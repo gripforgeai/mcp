@@ -50,7 +50,8 @@ export function registerAssetProductionTools(register: VfxProjectRegister, optio
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       q: schema.string().max(200).describe('Visual role or style, e.g. sci-fi turret, rock, soldier.'),
-      kind: schema.enum(['character','fps-arms','enemy','creatures','weapon','equipment','prop','vehicle','texture','skybox','vfx','animation','audio','kit']).optional().describe('Optional asset kind. `vehicle` = props qualified vehicle (cars, karts, bikes). A single plain word in q matches whole words only (car does not return carbine or carrot).'),
+      kind: schema.enum(['character','fps-arms','enemy','creatures','weapon','equipment','prop','vehicle','texture','skybox','vfx','animation','audio','kit','hud']).optional().describe('Optional asset kind. `vehicle` = props qualified vehicle (cars, karts, bikes). `hud` = interface assets: pictures, and asset HUDs (web component packages .gfhud.zip with typed props; each result says its props, permissions and compatibility). A single plain word in q matches whole words only (car does not return carbine or carrot).'),
+      label: schema.enum(['official','verified','community','recommended']).optional().describe('Only assets with this label. Labels are never self-declared, set by a site administrator only: official = designated by GripForge with a stable name; verified = checked by the team; recommended = the default a kit recommends for one of its slots.'),
       subtype: schema.string().max(40).optional().describe('Optional qualification inside the kind, e.g. vehicle, boot, door.'),
       source: schema.enum(['workspace','community','both']).optional().describe('Defaults to both.'),
       limit: schema.number().int().min(1).max(48).optional().describe('Results per source; default 12.'),
@@ -65,6 +66,7 @@ export function registerAssetProductionTools(register: VfxProjectRegister, optio
     const qs = new URLSearchParams({ q: String(args.q ?? ''), limit: String(limit), offset: String(offset), sort: args.sort === 'newest' ? 'newest' : 'rank', target, match: 'word' });
     if (args.kind) qs.set('kind', String(args.kind));
     if (args.subtype) qs.set('subtype', String(args.subtype));
+    if (args.label) qs.set('label', String(args.label));
     const sources = args.source === 'workspace' ? ['workspace'] : args.source === 'community' ? ['community'] : ['workspace','community'];
     const data = await Promise.all(sources.map(async source => {
       const response = await request(`${source === 'workspace' ? 'library' : 'community'}?${qs}`, args.workspace_id, 'GET', undefined, 'gripforge_asset_search');
@@ -72,7 +74,9 @@ export function registerAssetProductionTools(register: VfxProjectRegister, optio
       return { source, total: response.total ?? items.length, items: items.map(item => {
         const meta = (item.meta && typeof item.meta === 'object' ? item.meta : {}) as Record<string, unknown>;
         const rank = (item.rank && typeof item.rank === 'object' ? item.rank : null) as { score?: number; grade?: string; reasons?: Array<{ code: string; points: number; note: string }> } | null;
-        return { id: item.id, name: item.name, kind: item.kind, filename: item.filename, source,
+        const hud = meta.media === 'package' && meta.hud && typeof meta.hud === 'object' ? meta.hud as Record<string, unknown> : null;
+        return { id: item.id, name: item.name, kind: item.kind, filename: item.filename, source, labels: Array.isArray(item.labels) ? item.labels : [],
+          ...(hud ? { hud: { id: hud.id, version: hud.version, layer: hud.layer, valid: hud.valid, props: hud.props, values: hud.values, triggers: hud.triggers, permissions: hud.permissions, compat: hud.compat } } : {}),
           score: rank?.score ?? null, grade: rank?.grade ?? null, reasons: (rank?.reasons ?? []).slice(0, 5).map(r => `${r.points > 0 ? '+' : ''}${r.points} ${r.note}`),
           triangles: meta.triangles, tags: meta.tags, rigged: meta.rigged, placeholder: meta.placeholder === true || /proxy_|volume de travail/i.test(String(item.filename) + ' ' + String(item.name)),
           next: source === 'community' ? 'gripforge_asset_clone, then gripforge_library_pull' : 'gripforge_library_get / gripforge_library_pull',

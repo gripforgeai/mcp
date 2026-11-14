@@ -20,6 +20,7 @@ import { registerGamePublicationTools } from './game-publication-tools.js';
 import { registerServerTools } from './server-tools.js';
 import { registerCentralTools } from './central-tools.js';
 import { registerGameKitTools } from './gamekit-tools.js';
+import { registerStudioToolsTools } from './studio-tools-tools.js';
 import { registerJoystickTools } from './joystick-tools.js';
 import { registerAbilityTools } from './ability-tools.js';
 import { registerUiScreenTools } from './ui-screen-tools.js';
@@ -67,6 +68,7 @@ registerSceneTools((server as unknown as { registerTool: VfxProjectRegister }).r
 registerGamePublicationTools((server as unknown as { registerTool: VfxProjectRegister }).registerTool.bind(server), { apiUrl: API_URL, getToken: () => process.env.GRIPFORGE_PUBLICATION_TOKEN });
 registerServerTools((server as unknown as { registerTool: VfxProjectRegister }).registerTool.bind(server), { apiUrl: API_URL, getApiKey: () => API_KEY });
 registerGameKitTools((server as unknown as { registerTool: VfxProjectRegister }).registerTool.bind(server), { apiUrl: API_URL, getApiKey: () => API_KEY });
+registerStudioToolsTools((server as unknown as { registerTool: VfxProjectRegister }).registerTool.bind(server), { apiUrl: API_URL, getApiKey: () => API_KEY });
 registerGameKitLocalTools((server as unknown as { registerTool: VfxProjectRegister }).registerTool.bind(server), { apiUrl: API_URL, getApiKey: () => API_KEY, userAgent: `gripforge-mcp/${MCP_SELF}` });
 registerMapUnrealLocalTools((server as unknown as { registerTool: VfxProjectRegister }).registerTool.bind(server));
 registerThirdPartyKitTools((server as unknown as { registerTool: VfxProjectRegister }).registerTool.bind(server));
@@ -448,7 +450,7 @@ async function downloadTo(url: string, dest: string): Promise<boolean> {
   return true;
 }
 
-const KIND = z.enum(['character', 'fps-arms', 'enemy', 'creatures', 'weapon', 'prop', 'texture', 'skybox', 'loading', 'hud', 'button', 'bind', 'vfx', 'animation', 'audio']);
+const KIND = z.enum(['character', 'fps-arms', 'enemy', 'creatures', 'weapon', 'equipment', 'prop', 'texture', 'skybox', 'loading', 'hud', 'button', 'bind', 'vfx', 'animation', 'audio']);
 const TEX_EXTS = ['.png', '.jpg', '.jpeg', '.webp'];
 
 server.tool(
@@ -1070,6 +1072,7 @@ server.tool(
   'List the GripForge Library locker (characters, enemies, weapons, props, textures, HUD, buttons, binds). Filter by kind and/or game style. Every item carries `rank` {score/100, grade A–D, reasons}: fitness for a GripForge game; sort=rank lists the best fit first. engine filters on the generator: engine=compute lists GripForge Compute assets (manufactures and variants), each with a `compute` block {level scene/detail, family, triangles, edit_url, file_url}.',
   {
     kind: KIND.optional().describe('Filter by kind'),
+    roles: z.boolean().optional().describe('Also match secondary roles for the selected kind.'),
     q: z.string().optional().describe('Search name/filename'),
           subtype: z.string().optional().describe('Subtype within the selected kind, e.g. quadruped under creatures.'),
     style: z.string().optional().describe('Game look id or alias (e.g. souls-like, open-world-adventure)'),
@@ -1079,10 +1082,11 @@ server.tool(
     limit: z.number().int().min(1).max(500).optional().describe('Page size (default 200)'),
     workspace_id: z.string().max(100).optional().describe('Explicit workspace id. The key must have access to it.'),
   },
-  async ({ kind, q, subtype, style, sort, target, engine, limit, workspace_id }) => {
+  async ({ kind, roles, q, subtype, style, sort, target, engine, limit, workspace_id }) => {
     if (!API_KEY) return err('GRIPFORGE_API_KEY missing.');
     const qs = new URLSearchParams();
     if (kind) qs.set('kind', kind);
+    if (roles) qs.set('roles', '1');
     if (subtype) qs.set('subtype', subtype);
     if (q) qs.set('q', q);
     if (style) qs.set('style', style);
@@ -1122,7 +1126,7 @@ server.tool(
 server.tool(
   'gripforge_library_get',
   'Get one Library item (metadata + signed file URL). A forged mesh shows its game-ready verdict first (meta.gameReady: ready, missing checks; meta.collider). A GripForge Compute asset also returns `compute` {edit_url, family: original + colour / material / polygon versions}.',
-  { id: z.string().describe('Library id (lib_…)'), workspace_id: z.string().max(100).optional().describe('Explicit workspace id. The key must have access to it.') },
+  { id: z.string().describe('Library id (lib_…), or the stable name of an official asset with its range (asset.preload.preloader@^1: the highest published version in range), or a slot <kit>/<slot> (the official an administrator designated for it)'), workspace_id: z.string().max(100).optional().describe('Explicit workspace id. The key must have access to it.') },
   async ({ id, workspace_id }) => {
     if (!API_KEY) return err('GRIPFORGE_API_KEY missing.');
     const res = await fetch(`${API_URL}/api/v1/library/${encodeURIComponent(id)}`, { headers: { ...apiHeaders(), ...(workspace_id ? { 'x-workspace-id': workspace_id } : {}) } });
