@@ -1,4 +1,5 @@
 import { z } from 'zod/v4';
+import { selectionFields } from './animation-selection-schema.js';
 import type { VfxProjectRegister } from './vfx-project-tools.js';
 
 /** Shared hosted/npm contract: assets are discovered independently of game modules. */
@@ -46,7 +47,7 @@ export function registerAssetProductionTools(register: VfxProjectRegister, optio
   }));
   register('gripforge_asset_search', {
     title: 'Search workspace and Community assets',
-    description: 'Search actual asset models, materials and animations, independently of Game Kit modules. Returns provenance, import requirements and Library ids. Results are ranked best first by fitness for a GripForge game (score/100, grade A–D, reasons: triangle budget for the target, rigged and clean rig, clips, empty-handed characters, attachable weapons, classified, file size, adoption); `best` is the top pick across sources. Prefer grade A/B; read the reasons before choosing a C/D. Search both sources before manufacturing missing roles. An empty kit search does not mean there are no assets. Search is free; never substitutes proxy geometry for finished models. In a Game Kit project, use it to fill what gripforge_game_audit reports missing (a creature slot gets ranked proposals from gripforge_gamekit_creatures; a character without clips is animated, not left idle).',
+    description: 'Search actual asset models, materials and animations, independently of Game Kit modules. Returns provenance, import requirements and Library ids. Results are ranked best first by fitness for a GripForge game (score/100, grade A–D, reasons: triangle budget for the target, rigged and clean rig, clips, empty-handed characters, attachable weapons, classified, file size, adoption); `best` is the top pick across sources. Prefer grade A/B; read the reasons before choosing a C/D. Search both sources before manufacturing missing roles. For animations, use motionTags to shortlist packs, then call gripforge_animation_select with the required states and clip tags. An empty kit search does not mean there are no assets. Search is free; never substitutes proxy geometry for finished models. In a Game Kit project, use it to fill what gripforge_game_audit reports missing (a creature slot gets ranked proposals from gripforge_gamekit_creatures; a character without clips is animated, not left idle).',
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       q: schema.string().max(200).describe('Visual role or style, e.g. sci-fi turret, rock, soldier.'),
@@ -78,7 +79,7 @@ export function registerAssetProductionTools(register: VfxProjectRegister, optio
         return { id: item.id, name: item.name, kind: item.kind, filename: item.filename, source, labels: Array.isArray(item.labels) ? item.labels : [],
           ...(hud ? { hud: { id: hud.id, version: hud.version, layer: hud.layer, valid: hud.valid, props: hud.props, values: hud.values, triggers: hud.triggers, permissions: hud.permissions, compat: hud.compat } } : {}),
           score: rank?.score ?? null, grade: rank?.grade ?? null, reasons: (rank?.reasons ?? []).slice(0, 5).map(r => `${r.points > 0 ? '+' : ''}${r.points} ${r.note}`),
-          triangles: meta.triangles, tags: meta.tags, rigged: meta.rigged, placeholder: meta.placeholder === true || /proxy_|volume de travail/i.test(String(item.filename) + ' ' + String(item.name)),
+          ...(Array.isArray(item.motionTags) ? { motionTags: item.motionTags } : {}), triangles: meta.triangles, tags: meta.tags, rigged: meta.rigged, placeholder: meta.placeholder === true || /proxy_|volume de travail/i.test(String(item.filename) + ' ' + String(item.name)),
           next: source === 'community' ? 'gripforge_asset_clone, then gripforge_library_pull' : 'gripforge_library_get / gripforge_library_pull',
         };
       }) };
@@ -88,6 +89,12 @@ export function registerAssetProductionTools(register: VfxProjectRegister, optio
       .sort((a, b) => (b.score as number) - (a.score as number) || (a.source === 'workspace' ? -1 : 1))[0] ?? null;
     return { target, best, results: data, note: 'Ranked for a GripForge game (see reasons). Inspect suitability and textures/animations before importing. Downloads alone are not runtime integration.' };
   }));
+  register('gripforge_animation_select', {
+    title: 'Match gameplay states to playable animation clips',
+    description: 'Compare up to eight accessible Library models or animation packs by the states their real clips cover. Returns the best pack and a gripforge.animation.table/1 with exact clip names. For local core.animation games call registerTable(name, table), then setTable(entity, name) and emit the requested states. For hosted games pass bind to save matches on an already-bound model. Missing or ambiguous motions are listed. No generation or purchase.',
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    inputSchema: { ...selectionFields(schema), workspace_id: workspace },
+  }, wrap(({ workspace_id, ...body }) => request('animations/select', workspace_id, 'POST', body, 'gripforge_animation_select')));
   register('gripforge_asset_clone', {
     title: 'Copy a Community asset to the workspace',
     description: 'Copy a published Community asset into the connected workspace. Assets and armor sets are free by default. Only an explicit creator price is charged, using paid credits. Repeated takes are not billed again but may create another copy: reuse an existing workspace id when possible. Returns the private Library item and signed file URL. Download it with gripforge_library_pull, then import into the actual game.',
