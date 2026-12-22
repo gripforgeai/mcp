@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The single form of everything that takes time.",
+  "$defs": {
+    "job": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "status", "progress"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(?:gen|imp|stu)_.+$",
+          "description": "Pass it as job_id.",
+          "x-fr": "À passer dans job_id."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["generation", "import", "studio"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["queued", "running", "waiting_user", "succeeded", "failed", "cancelled"]
+        },
+        "progress": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percentage.",
+          "x-fr": "Pourcentage."
+        },
+        "title": {
+          "type": ["string", "null"]
+        },
+        "cost": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Cost in credits. Null when the account sees no cost.",
+          "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+        },
+        "charged": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Credits really charged. Nothing is charged for a failure.",
+          "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+        },
+        "poll_after_s": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Seconds to wait before job_get. Null when the job is over.",
+          "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["assets"],
+              "properties": {
+                "assets": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "asset.schema.json#/$defs/asset"
+                  }
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "error.schema.json#/$defs/error"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "studio_url": {
+          "type": ["string", "null"]
+        },
+        "next": {
+          "description": "The next call, ready to send.",
+          "x-fr": "L'appel suivant, prêt à envoyer.",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["tool", "args"],
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "args": {
+                  "type": "object"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "jobResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["job", "warnings"],
+      "properties": {
+        "job": {
+          "$ref": "#/$defs/job"
+        },
+        "url": {
+          "type": "string",
+          "description": "Page to open, for a job of kind studio.",
+          "x-fr": "Page à ouvrir, pour un travail de type studio."
+        },
+        "opened": {
+          "type": "string",
+          "enum": ["link", "window"],
+          "description": "link: give url to the user.",
+          "x-fr": "link : donner url à l'utilisateur."
+        },
+        "expires_at": {
+          "type": "string",
+          "description": "When url stops working (ISO 8601).",
+          "x-fr": "Quand url cesse de marcher (ISO 8601)."
+        },
+        "warnings": {
+          "$ref": "warning.schema.json#/$defs/warnings"
+        }
+      }
+    }
+  }
+}

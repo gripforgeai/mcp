@@ -28,18 +28,20 @@ your own diff.
 
 ## State of the project
 
-The repository is being rebuilt. The packages are empty and build. There is **no tool, no contract and
-no server yet**. Do not document, announce or imply a feature that is not in the code.
+The repository is being rebuilt. The format of the contract is there, with a first tool that is only
+planned. There is **no server yet**, and no tool can be called. Do not document, announce or imply a
+feature that is not in the code.
 
 ## Where things live
 
-| Path                                             | Role                                                       |
-| ------------------------------------------------ | ---------------------------------------------------------- |
-| [packages/contract](packages/contract/README.md) | The contract of the tools, as a package. Empty for now.    |
-| [packages/core](packages/core/README.md)         | Code shared by the packages. Empty for now.                |
-| [packages/mcp](packages/mcp/README.md)           | The only package meant for npm. Empty for now.             |
-| [tools](tools/README.md)                         | Checks. One file per check, no dependency on the packages. |
-| [test](test/README.md)                           | Tests of the packages and of the checks.                   |
+| Path                                             | Role                                                              |
+| ------------------------------------------------ | ----------------------------------------------------------------- |
+| [contract](contract/README.md)                   | What the tools are. Data only: the single source.                 |
+| [packages/contract](packages/contract/README.md) | Reads and checks the contract.                                    |
+| [packages/core](packages/core/README.md)         | Code shared by the packages. Empty for now.                       |
+| [packages/mcp](packages/mcp/README.md)           | The only package meant for npm. Empty for now.                    |
+| [tools](tools/README.md)                         | Checks. One file per check. Only `check-contract` uses a package. |
+| [test](test/README.md)                           | Tests of the packages and of the checks.                          |
 
 ## Rules
 
@@ -55,17 +57,16 @@ no server yet**. Do not document, announce or imply a feature that is not in the
   test with `#tools/…`.
 - **You do not publish, tag, merge or force-push**, and you do not skip a hook or a check.
 
-## Add a tool (announced, not available yet)
+## Add a tool
 
-The files this recipe needs arrive with the contract. Until then it only tells you what is coming; do
-not create them ahead.
-
-1. Prove the need: an existing page of the site, or a listed need. Otherwise, stop.
-2. Write one declaration file for the tool, with at least one example. It is the single source: the
-   schema, the types and the reference documentation are generated from it.
-3. Generate, then run `npm run check`.
-4. Open the pull request here. The tool stays marked as planned until GripForge serves it.
-5. Mark it as stable once it is served.
+1. Prove the need: a page of [studios.json](contract/studios.json) or a need of
+   [needs.json](contract/needs.json). Otherwise, stop: no declaration, even as planned.
+2. Write `contract/tools/<category>/<name>.tool.json`, with at least one example, following
+   [contract/schema](contract/schema/README.md). Its `availability` is `planned` until GripForge serves it.
+3. Build, then run `npm run guard:contract` until it is green, then `npm run check`.
+4. Add the tool to the `README.md` of its category, and open the pull request here.
+5. Once it is served, a second pull request sets it to `stable` and takes its name out of
+   [tools/contract-awaited.json](tools/contract-awaited.json) if it is there.
 
 ## Before you say it is done
 

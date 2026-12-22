@@ -1,0 +1,202 @@
+{
+  "schema": "gripforge.mcp-pages/1",
+  "pages": [
+    {
+      "id": "home",
+      "path": "/dashboard/",
+      "title": {
+        "en": "Home",
+        "fr": "Accueil"
+      }
+    },
+    {
+      "id": "account",
+      "path": "/account/",
+      "title": {
+        "en": "Account",
+        "fr": "Compte"
+      }
+    },
+    {
+      "id": "team",
+      "path": "/account/team/",
+      "title": {
+        "en": "Team",
+        "fr": "Équipe"
+      }
+    },
+    {
+      "id": "usage",
+      "path": "/account/usage/",
+      "title": {
+        "en": "Usage",
+        "fr": "Consommation"
+      }
+    },
+    {
+      "id": "assets",
+      "path": "/assets/",
+      "title": {
+        "en": "My assets",
+        "fr": "Mes assets"
+      }
+    },
+    {
+      "id": "asset",
+      "path": "/assets/[id]/",
+      "title": {
+        "en": "Asset page",
+        "fr": "Fiche d'un asset"
+      }
+    },
+    {
+      "id": "asset-edit",
+      "path": "/assets/[id]/edit/",
+      "title": {
+        "en": "Edit an asset",
+        "fr": "Modifier un asset"
+      }
+    },
+    {
+      "id": "asset-import",
+      "path": "/assets/import/",
+      "title": {
+        "en": "Import",
+        "fr": "Importer"
+      }
+    },
+    {
+      "id": "community",
+      "path": "/community/",
+      "title": {
+        "en": "Community assets",
+        "fr": "Assets de la communauté"
+      }
+    },
+    {
+      "id": "community-asset",
+      "path": "/community/[category]/[id]/",
+      "title": {
+        "en": "Community asset page",
+        "fr": "Fiche d'un asset de la communauté"
+      }
+    },
+    {
+      "id": "create",
+      "path": "/create/",
+      "title": {
+        "en": "Create a 3D model",
+        "fr": "Créer un modèle 3D"
+      }
+    },
+    {
+      "id": "create-texture",
+      "path": "/create/texture/",
+      "title": {
+        "en": "Create a texture or a sky",
+        "fr": "Créer une texture ou un ciel"
+      }
+    },
+    {
+      "id": "create-animation",
+      "path": "/create/animation/",
+      "title": {
+        "en": "Create an animation",
+        "fr": "Créer une animation"
+      }
+    },
+    {
+      "id": "create-hud",
+      "path": "/create/hud/",
+      "title": {
+        "en": "Create a HUD",
+        "fr": "Créer un HUD"
+      }
+    },
+    {
+      "id": "create-theme",
+      "path": "/studios/theme/",
+      "title": {
+        "en": "Create a HUD theme",
+        "fr": "Créer un thème de HUD"
+      }
+    },
+    {
+      "id": "studio-3d",
+      "path": "/studios/3d/[id]/[tab]/",
+      "title": {
+        "en": "3D model studio",
+        "fr": "Studio Modèle 3D"
+      },
+      "tabs": ["mesh", "texture", "rig", "visage", "habillage", "animation", "export"]
+    },
+    {
+      "id": "studio-texture",
+      "path": "/studios/texture/[id]/[tab]/",
+      "title": {
+        "en": "Texture and sky studio",
+        "fr": "Studio Texture et ciel"
+      },
+      "tabs": ["texture", "pinceau", "cartes", "phrase"]
+    },
+    {
+      "id": "studio-animation",
+      "path": "/studios/animation/[id]/[tab]/",
+      "title": {
+        "en": "Animation studio",
+        "fr": "Studio Animation"
+      },
+      "tabs": ["edit"]
+    },
+    {
+      "id": "studio-hud",
+      "path": "/studios/hud/[id]/[tab]/",
+      "title": {
+        "en": "HUD studio",
+        "fr": "Studio HUD"
+      },
+      "tabs": ["request", "settings", "code"]
+    },
+    {
+      "id": "studio-theme",
+      "path": "/studios/theme/[id]/",
+      "title": {
+        "en": "HUD theme studio",
+        "fr": "Studio Thème de HUD"
+      },
+      "tabs": ["colors", "shapes", "texts", "icons", "request"]
+    },
+    {
+      "id": "studio-embed",
+      "path": "/embed/studio/[id]/",
+      "title": {
+        "en": "Studio on its own page",
+        "fr": "Studio seul dans sa page"
+      }
+    },
+    {
+      "id": "generations",
+      "path": "/generations/",
+      "title": {
+        "en": "Generations in progress",
+        "fr": "Générations en cours"
+      }
+    },
+    {
+      "id": "generations-history",
+      "path": "/generations/history/",
+      "title": {
+        "en": "Past generations",
+        "fr": "Historique des générations"
+      }
+    },
+    {
+      "id": "docs",
+      "path": "/mcp-docs/",
+      "title": {
+        "en": "MCP documentation",
+        "fr": "Documentation du MCP"
+      }
+    }
+  ]
+}

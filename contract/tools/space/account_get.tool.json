@@ -1,0 +1,252 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "account_get",
+  "category": "space",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "home",
+      "action": "space and balance"
+    },
+    {
+      "page": "account",
+      "action": "profile"
+    },
+    {
+      "page": "team",
+      "action": "list of spaces"
+    },
+    {
+      "page": "usage",
+      "action": "credits, subscription and storage"
+    },
+    {
+      "need": "compte"
+    }
+  ],
+  "access": {
+    "scope": "read"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Read the account",
+    "fr": "Lire le compte"
+  },
+  "description": {
+    "en": "Account, space, credits, subscription usage and storage of the current key. Call it first: it says what the key may do, what blocks the account and where to buy credits.",
+    "fr": "Compte, espace, crédits, usage de l'abonnement et stockage de la clé actuelle. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {}
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "account",
+      "key",
+      "workspace",
+      "other_workspaces",
+      "credits",
+      "disk",
+      "client",
+      "warnings"
+    ],
+    "properties": {
+      "account": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["email"],
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "key": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scopes"],
+        "properties": {
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["read", "write", "spend", "publish"]
+            },
+            "description": "What this key may do.",
+            "x-fr": "Ce que cette clé permet."
+          }
+        }
+      },
+      "workspace": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["workspace_id", "name"],
+        "properties": {
+          "workspace_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "description": "The space of the key. Every tool works in it.",
+        "x-fr": "L'espace de la clé. Tous les outils y travaillent."
+      },
+      "other_workspaces": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["workspace_id", "name"],
+          "properties": {
+            "workspace_id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "Other spaces of the account. Each one needs its own key.",
+        "x-fr": "Autres espaces du compte. Chacun demande sa propre clé."
+      },
+      "credits": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["mode", "balance", "usage_percent", "blocked_reason", "buy_url"],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": ["credits", "subscriber"],
+            "description": "How the account pays.",
+            "x-fr": "Comment le compte paie."
+          },
+          "balance": {
+            "type": ["number", "null"],
+            "description": "Purchased credits left. Null when the account does not show them.",
+            "x-fr": "Crédits achetés restants. Null quand le compte ne les montre pas."
+          },
+          "usage_percent": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "description": "Part of the subscription already used. Null without a subscription.",
+            "x-fr": "Part de l'abonnement déjà utilisée. Null sans abonnement."
+          },
+          "blocked_reason": {
+            "type": ["string", "null"],
+            "enum": ["disk_quota_exceeded", "payment_overdue", "email_unverified", null],
+            "description": "Why the account can only read, if it does.",
+            "x-fr": "Pourquoi le compte ne peut que lire, le cas échéant."
+          },
+          "buy_url": {
+            "type": "string",
+            "description": "Page to buy credits, for the user.",
+            "x-fr": "Page d'achat de crédits, pour l'utilisateur."
+          }
+        }
+      },
+      "disk": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["used_bytes", "quota_bytes", "percent", "state"],
+        "properties": {
+          "used_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "quota_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "percent": {
+            "type": "number",
+            "minimum": 0
+          },
+          "state": {
+            "type": "string",
+            "enum": ["ok", "warning", "full", "over"],
+            "description": "over: sending and adding files is refused.",
+            "x-fr": "over : envoyer et ajouter des fichiers est refusé."
+          }
+        }
+      },
+      "client": {
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "required": ["version", "latest", "outdated"],
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "latest": {
+            "type": "string"
+          },
+          "outdated": {
+            "type": "boolean"
+          }
+        },
+        "description": "Local package in use. Null without it.",
+        "x-fr": "Paquet local utilisé. Null sans lui."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": ["auth.scope", "rate.limited", "tool.unavailable"],
+  "examples": [
+    {
+      "id": "first-call",
+      "given": "minimal",
+      "title": {
+        "en": "What this key may do, and with what",
+        "fr": "Ce que permet cette clé, et avec quoi"
+      },
+      "input": {},
+      "output": {
+        "account": {
+          "email": "$any"
+        },
+        "key": {
+          "scopes": ["read"]
+        },
+        "workspace": {
+          "workspace_id": "$any",
+          "name": "$any"
+        },
+        "other_workspaces": [],
+        "credits": {
+          "mode": "credits",
+          "balance": "$any",
+          "usage_percent": null,
+          "blocked_reason": null,
+          "buy_url": "$any"
+        },
+        "disk": {
+          "used_bytes": 0,
+          "quota_bytes": "$any",
+          "percent": 0,
+          "state": "ok"
+        },
+        "client": null,
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "schema": "gripforge.mcp-verbs/1",
+  "verbs": [
+    {
+      "id": "get",
+      "meaning": {
+        "en": "Read one thing.",
+        "fr": "Lire une chose."
+      },
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    {
+      "id": "list",
+      "meaning": {
+        "en": "Read several things.",
+        "fr": "Lire plusieurs choses."
+      },
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    {
+      "id": "search",
+      "meaning": {
+        "en": "Find things from words or filters.",
+        "fr": "Trouver des choses par des mots ou des filtres."
+      },
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    {
+      "id": "quote",
+      "meaning": {
+        "en": "Compute a cost without changing anything.",
+        "fr": "Calculer un coût sans rien changer."
+      },
+      "readOnlyHint": true,
+      "destructiveHint": false
+    },
+    {
+      "id": "update",
+      "meaning": {
+        "en": "Change what exists.",
+        "fr": "Modifier ce qui existe."
+      },
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    {
+      "id": "add",
+      "meaning": {
+        "en": "Add something to what the user owns.",
+        "fr": "Ajouter quelque chose à ce que l'utilisateur possède."
+      },
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    {
+      "id": "publish",
+      "meaning": {
+        "en": "Make something public, or withdraw it.",
+        "fr": "Rendre quelque chose public, ou le retirer."
+      },
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    {
+      "id": "start",
+      "meaning": {
+        "en": "Begin something that takes time.",
+        "fr": "Commencer quelque chose qui dure."
+      },
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    {
+      "id": "finish",
+      "meaning": {
+        "en": "Close what was started.",
+        "fr": "Terminer ce qui a été commencé."
+      },
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    {
+      "id": "upload",
+      "meaning": {
+        "en": "Send a file of the computer.",
+        "fr": "Envoyer un fichier du poste."
+      },
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    {
+      "id": "download",
+      "meaning": {
+        "en": "Save a file on the computer.",
+        "fr": "Enregistrer un fichier sur le poste."
+      },
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    {
+      "id": "open",
+      "meaning": {
+        "en": "Open a page for the user.",
+        "fr": "Ouvrir une page pour l'utilisateur."
+      },
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    {
+      "id": "delete",
+      "meaning": {
+        "en": "Remove for good.",
+        "fr": "Supprimer définitivement."
+      },
+      "readOnlyHint": false,
+      "destructiveHint": true
+    },
+    {
+      "id": "cancel",
+      "meaning": {
+        "en": "Stop something that is running.",
+        "fr": "Arrêter quelque chose en cours."
+      },
+      "readOnlyHint": false,
+      "destructiveHint": true
+    }
+  ]
+}

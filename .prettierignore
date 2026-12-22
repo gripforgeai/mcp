@@ -6,3 +6,6 @@ package-lock.json
 glama.json
 server.json
 smithery.yaml
+
+# Sent to the agent as it is: no blank line or indent may be added.
+contract/instructions.en.md

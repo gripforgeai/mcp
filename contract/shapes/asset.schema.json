@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An asset, as every tool names it.",
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id", "name", "category"],
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "description": "Version number.",
+          "x-fr": "Numéro de version."
+        },
+        "name": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "description": "3d, texture, sky, hud, animation…",
+          "x-fr": "3d, texture, sky, hud, animation…"
+        },
+        "studio_url": {
+          "type": ["string", "null"],
+          "description": "Studio page of this asset.",
+          "x-fr": "Page du studio de cet asset."
+        },
+        "proposal": {
+          "type": "boolean",
+          "description": "True for a generated image that is not kept yet.",
+          "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+        }
+      }
+    }
+  }
+}

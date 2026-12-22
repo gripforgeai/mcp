@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The single form of every error.",
+  "$defs": {
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "how_to_fix"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Stable code.",
+          "x-fr": "Code stable."
+        },
+        "message": {
+          "type": "string"
+        },
+        "how_to_fix": {
+          "type": "string",
+          "description": "What to do before calling again.",
+          "x-fr": "Ce qu'il faut faire avant de rappeler."
+        },
+        "url": {
+          "type": ["string", "null"],
+          "description": "Page to give to the user.",
+          "x-fr": "Page à donner à l'utilisateur."
+        },
+        "fields": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "Messages by path of the faulty argument.",
+          "x-fr": "Messages par chemin de l'argument fautif."
+        },
+        "retry_after_s": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Seconds to wait before calling again.",
+          "x-fr": "Secondes à attendre avant de rappeler."
+        }
+      }
+    },
+    "errorResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error"],
+      "properties": {
+        "error": {
+          "$ref": "#/$defs/error"
+        }
+      }
+    }
+  }
+}

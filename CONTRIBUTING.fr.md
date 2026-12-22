@@ -29,7 +29,7 @@ npm run check
    PR **en brouillon** vers `merge/clean_mcp`.
 2. S'en tenir à une fonctionnalité, avec ses tests et sa documentation, en anglais et en français.
 3. Ajouter une ligne à [CHANGELOG.md](CHANGELOG.md) quand un utilisateur verrait la différence.
-4. Pour ajouter un outil, suivre la [recette d'AGENTS.md](AGENTS.md#add-a-tool-announced-not-available-yet).
+4. Pour ajouter un outil, suivre la [recette d'AGENTS.md](AGENTS.md#add-a-tool).
 5. Lancer `npm run check`. Dans la PR, dire ce qui change, ce qui a été testé et ce qui ne l'a pas été.
 
 Pousser directement sur `main`, forcer un push ou sauter un hook n'est pas accepté.

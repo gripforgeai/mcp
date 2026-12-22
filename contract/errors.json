@@ -1,0 +1,143 @@
+{
+  "schema": "gripforge.mcp-errors/1",
+  "errors": [
+    {
+      "code": "auth.missing",
+      "how_to_fix": {
+        "en": "Create a key in the account page of https://gripforge.ai, then send it in the header \"Authorization: Bearer <key>\", or set GRIPFORGE_API_KEY for the local package.",
+        "fr": "Créer une clé dans la page Compte de https://gripforge.ai, puis l'envoyer dans l'en-tête « Authorization: Bearer <clé> », ou régler GRIPFORGE_API_KEY pour le paquet local."
+      }
+    },
+    {
+      "code": "auth.invalid",
+      "how_to_fix": {
+        "en": "This key is unknown, expired or revoked. Create another one in the account page of https://gripforge.ai and replace it in the settings of the client.",
+        "fr": "Cette clé est inconnue, expirée ou révoquée. En créer une autre dans la page Compte de https://gripforge.ai et la remplacer dans les réglages du client."
+      }
+    },
+    {
+      "code": "auth.key_in_url",
+      "how_to_fix": {
+        "en": "Remove the key from the address: it would be written in logs. Connect again with the header \"Authorization: Bearer <key>\".",
+        "fr": "Retirer la clé de l'adresse : elle finirait dans des journaux. Se reconnecter avec l'en-tête « Authorization: Bearer <clé> »."
+      }
+    },
+    {
+      "code": "auth.scope",
+      "how_to_fix": {
+        "en": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in the account page of https://gripforge.ai.",
+        "fr": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+      }
+    },
+    {
+      "code": "validation.failed",
+      "how_to_fix": {
+        "en": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again.",
+        "fr": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+      }
+    },
+    {
+      "code": "cost.over_max",
+      "how_to_fix": {
+        "en": "Nothing was started. Show the user the cost given in the message and get their agreement, then call again with max_cost: {max_cost}.",
+        "fr": "Rien n'a été lancé. Montrer à l'utilisateur le coût donné dans le message et obtenir son accord, puis rappeler avec max_cost : {max_cost}."
+      }
+    },
+    {
+      "code": "rate.limited",
+      "how_to_fix": {
+        "en": "Wait {retry_after_s} seconds, then call again with the same arguments.",
+        "fr": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
+      }
+    },
+    {
+      "code": "job.not_found",
+      "how_to_fix": {
+        "en": "Read the current identifiers with job_list, then call again.",
+        "fr": "Lire les identifiants actuels avec job_list, puis rappeler."
+      }
+    },
+    {
+      "code": "tool.unavailable",
+      "how_to_fix": {
+        "en": "This service is not available right now and nothing was charged. Tell the user and try again later.",
+        "fr": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+      }
+    },
+    {
+      "code": "tool.local_only",
+      "how_to_fix": {
+        "en": "Connect the client through the local package: npx -y @gripforgeai/mcp",
+        "fr": "Brancher le client par le paquet local : npx -y @gripforgeai/mcp"
+      },
+      "message": {
+        "en": "This tool works on files of the computer: it needs the local package.",
+        "fr": "Cet outil travaille sur les fichiers du poste : il a besoin du paquet local."
+      }
+    },
+    {
+      "code": "sdk.missing",
+      "how_to_fix": {
+        "en": "Install the SDK with \"gripforge sdk download\", then call again.",
+        "fr": "Installer le SDK avec « gripforge sdk download », puis rappeler."
+      },
+      "message": {
+        "en": "The GripForge SDK is not installed on this computer.",
+        "fr": "Le SDK GripForge n'est pas installé sur ce poste."
+      }
+    },
+    {
+      "code": "client.outdated",
+      "how_to_fix": {
+        "en": "Update the local package: npx -y @gripforgeai/mcp@latest",
+        "fr": "Mettre à jour le paquet local : npx -y @gripforgeai/mcp@latest"
+      },
+      "message": {
+        "en": "This version of the client is too old.",
+        "fr": "Cette version du client est trop ancienne."
+      }
+    },
+    {
+      "code": "workspace.current_forbidden",
+      "how_to_fix": {
+        "en": "A key works in one space only. Remove the space given in the request, or use a key created in that space.",
+        "fr": "Une clé ne sert que dans un seul espace. Retirer l'espace indiqué dans la requête, ou utiliser une clé créée dans cet espace."
+      }
+    },
+    {
+      "code": "credits.cannot_pay",
+      "how_to_fix": {
+        "en": "Nothing was started. Give the user the message and the link in \"url\" to unblock the account, then call again with the same arguments.",
+        "fr": "Rien n'a été lancé. Donner à l'utilisateur le message et le lien de « url » pour débloquer le compte, puis rappeler avec les mêmes arguments."
+      }
+    },
+    {
+      "code": "disk_usage.over",
+      "how_to_fix": {
+        "en": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again.",
+        "fr": "Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler."
+      }
+    },
+    {
+      "code": "generation.unknown_option",
+      "how_to_fix": {
+        "en": "This generator does not exist. Read the identifiers with generator_list.",
+        "fr": "Ce générateur n'existe pas. Lire les identifiants avec generator_list."
+      }
+    },
+    {
+      "code": "generation.invalid_params",
+      "how_to_fix": {
+        "en": "Correct the parameters listed in \"fields\". generator_get gives the exact schema of this generator.",
+        "fr": "Corriger les paramètres listés dans « fields ». generator_get donne le schéma exact de ce générateur."
+      }
+    },
+    {
+      "code": "generation.option_inactive",
+      "how_to_fix": {
+        "en": "This generator is not available for the moment. Choose another one with generator_list.",
+        "fr": "Ce générateur n'est pas disponible pour le moment. En choisir un autre avec generator_list."
+      }
+    }
+  ]
+}
