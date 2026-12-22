@@ -11,7 +11,10 @@ It cannot lock a program that is not Node.js: tests do not start one, except Git
 `contract.mjs` builds a small contract for the tests of [contract/](../contract/README.md) and
 of [gen/](../gen/README.md).
 
-**Français.** `contract.mjs` construit un petit contrat pour les tests de [contract/](../contract/README.md)
+`mcp-client.mjs` connects a real MCP client. [fake-backend/](fake-backend/README.md) is the server it talks to.
+
+**Français.** `mcp-client.mjs` branche un vrai client MCP, [fake-backend/](fake-backend/README.md) est le serveur
+en face. `contract.mjs` construit un petit contrat pour les tests de [contract/](../contract/README.md)
 et de [gen/](../gen/README.md).
 `no-network.mjs` est chargé avant chaque test et transmis aux processus Node.js qu'un test
 lance. Toute connexion hors de la boucle locale échoue. Lire une variable qui ressemble à une clé, un jeton

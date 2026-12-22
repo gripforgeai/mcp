@@ -4,7 +4,12 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkContract, loadContract, readContractFiles } from '@gripforgeai/mcp-contract'
+import {
+	checkContract,
+	createManifest,
+	loadContract,
+	readContractFiles
+} from '@gripforgeai/mcp-contract'
 
 export const CONTRACT = dirname(fileURLToPath(import.meta.resolve('#contract/verbs.json')))
 const real = readContractFiles(CONTRACT)
@@ -179,6 +184,13 @@ export function contractOf(options) {
 		rmSync(folder, { recursive: true })
 	}
 }
+
+/** The manifest of these tools, with the real error codes: a server may give any of them. */
+export const manifestOf = (tools) =>
+	createManifest(
+		contractOf({ tools, files: { 'errors.json': real.get('errors.json') } }),
+		'1.0.0'
+	)
 
 /** A list of the small contract, changed by `change`. */
 export function listWith(file, change) {
