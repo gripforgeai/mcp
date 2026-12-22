@@ -47,6 +47,7 @@
     "json-schema.org/draft/2020-12/schema",
     "github.com/gripforgeai/mcp",
     "github.com/gripforgeai/compiler",
+    "ts.sdk.modelcontextprotocol.io/v2/advanced/low-level-server.html",
     "github.com/modelcontextprotocol/registry/releases/download",
     "raw.githubusercontent.com/gripforgeai/mcp/main/icon.png"
   ],

@@ -1,0 +1,134 @@
+// The hosted server, as the contract describes it: it serves the tools of a manifest over HTTP, on the
+// loopback, and answers a call with the example that has the same input. It knows nothing else.
+import { once } from 'node:events'
+import { readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { fileURLToPath } from 'node:url'
+import { createValidator, problemsOf, toolListEntry } from '@gripforgeai/mcp-contract'
+import { toNodeHandler } from '@modelcontextprotocol/node'
+import {
+	createMcpHandler,
+	ProtocolError,
+	ProtocolErrorCode,
+	Server
+} from '@modelcontextprotocol/server'
+import { fillPlaceholders, matchInput } from './examples.mjs'
+
+/** @typedef {import('@gripforgeai/mcp-contract').Manifest} Manifest */
+/** @typedef {{ code: string, [field: string]: unknown }} Failure */
+
+export const readManifest = () =>
+	JSON.parse(readFileSync(fileURLToPath(import.meta.resolve('#generated/manifest.json')), 'utf8'))
+
+/**
+ * @param {object} [options]
+ * @param {Manifest} [options.manifest] the one of the repository by default
+ * @param {boolean} [options.planned] also serves the planned tools, which the real server does not
+ * @param {Record<string, Failure>} [options.failures] by tool, an error to give instead of its example
+ * @returns {Promise<{ url: string, close: () => Promise<void> }>}
+ */
+export async function startFakeBackend(options = {}) {
+	const mcp = createMcpHandler(fakeServer(options))
+	const handle = toNodeHandler(mcp)
+	const http = createServer((request, response) => {
+		if (request.url === '/mcp') return handle(request, response)
+		response.writeHead(404).end()
+	})
+	http.listen(0, '127.0.0.1')
+	await once(http, 'listening')
+	return {
+		url: `http://127.0.0.1:${http.address().port}/mcp`,
+		async close() {
+			await mcp.close()
+			http.closeAllConnections()
+			http.close()
+		}
+	}
+}
+
+function fakeServer({ manifest = readManifest(), planned = false, failures = {} }) {
+	const validator = createValidator()
+	const served = manifest.tools.filter(
+		({ runs, availability }) => runs === 'hosted' && (planned || availability !== 'planned')
+	)
+	const tools = served.map(toolListEntry)
+	const validators = new Map(
+		tools.map(({ name, inputSchema, outputSchema }) => [
+			name,
+			{ input: validator.compile(inputSchema), output: validator.compile(outputSchema) }
+		])
+	)
+	const checkError = validator.compile(manifest.shapes['error/errorResult'])
+
+	/** An error of the contract is a normal result, marked `isError`. */
+	function failure(tool, { code, message, ...fields }) {
+		const known = manifest.errors.find((error) => error.code === code)
+		if (!known) throw new Error(`Fake backend: ${code} is not in contract/errors.json`)
+		const values = { scope: tool.access.scope, ...fields }
+		const error = {
+			code,
+			message: message ?? known.message?.en ?? `Fake backend: ${code}.`,
+			how_to_fix: known.how_to_fix.en.replace(/\{(\w+)\}/g, (hole, name) =>
+				String(values[name] ?? hole)
+			),
+			...fields
+		}
+		assertValid(checkError, { error }, code)
+		return {
+			isError: true,
+			content: [{ type: 'text', text: `${error.message} ${error.how_to_fix}` }],
+			structuredContent: { error }
+		}
+	}
+
+	function call({ name, arguments: input = {} }) {
+		const tool = manifest.tools.find((candidate) => candidate.name === name)
+		if (tool?.runs === 'local') return failure(tool, { code: 'tool.local_only' })
+		if (!tool || !served.includes(tool))
+			throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown tool: ${name}`)
+
+		const validate = validators.get(name)
+		const problems = problemsOf(validate.input, input)
+		if (problems.length > 0)
+			return failure(tool, { code: 'validation.failed', fields: byPath(problems) })
+		if (failures[name]) return failure(tool, failures[name])
+
+		for (const example of tool.examples) {
+			const fixtures = matchInput(example.input, input)
+			if (!fixtures) continue
+			const output = fillPlaceholders(example.output, tool.output, fixtures)
+			assertValid(validate.output, output, `${name}, ${example.id}`)
+			return {
+				content: [{ type: 'text', text: JSON.stringify(output) }],
+				structuredContent: output
+			}
+		}
+		// Not an error of the contract: a test must not take a missing example for an answer.
+		throw new Error(`Fake backend: no example of ${name} has these arguments`)
+	}
+
+	return () => {
+		const server = new Server(
+			{ name: 'gripforge-fake-backend', version: manifest.version },
+			{ capabilities: { tools: {} }, instructions: manifest.instructions }
+		)
+		server.setRequestHandler('tools/list', () => ({ tools }))
+		server.setRequestHandler('tools/call', ({ params }) => call(params))
+		return server
+	}
+}
+
+/** `/size must be integer` is a problem of `/size`. */
+function byPath(problems) {
+	const fields = {}
+	for (const problem of problems) {
+		const [path] = problem.split(' ', 1)
+		;(fields[path] ??= []).push(problem.slice(path.length + 1))
+	}
+	return fields
+}
+
+function assertValid(validate, value, what) {
+	const problems = problemsOf(validate, value)
+	if (problems.length > 0) throw new Error(`Fake backend: ${what}: ${problems.join('; ')}`)
+}

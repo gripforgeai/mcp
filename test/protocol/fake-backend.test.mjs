@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { createValidator, problemsOf, toolListEntry } from '@gripforgeai/mcp-contract'
+import { manifestOf, readTool, spendingTool } from '#support/contract.mjs'
+import { inputOf } from '#support/fake-backend/examples.mjs'
+import { readManifest, startFakeBackend } from '#support/fake-backend/index.mjs'
+import { connectClient, REVISIONS } from '#support/mcp-client.mjs'
+
+const manifest = readManifest()
+const hosted = manifest.tools.filter(({ runs }) => runs === 'hosted')
+
+async function connect(t, options, revision) {
+	const backend = await startFakeBackend(options)
+	t.after(() => backend.close())
+	return connectClient(t, backend.url, revision)
+}
+
+for (const revision of Object.keys(REVISIONS)) {
+	test(`${revision}: a client receives the instructions and the tools of the manifest`, async (t) => {
+		const client = await connect(t, { planned: true }, revision)
+		assert.equal(client.getNegotiatedProtocolVersion(), revision)
+		assert.equal(client.getInstructions(), manifest.instructions)
+		assert.deepEqual((await client.listTools()).tools, hosted.map(toolListEntry))
+	})
+
+	test(`${revision}: account_get answers what its declaration promises`, async (t) => {
+		const client = await connect(t, { planned: true }, revision)
+		await client.listTools()
+		const result = await client.callTool({ name: 'account_get' })
+		assert.ok(!result.isError)
+		const { outputSchema } = toolListEntry(hosted.find(({ name }) => name === 'account_get'))
+		const validate = createValidator().compile(outputSchema)
+		assert.deepEqual(problemsOf(validate, result.structuredContent), [])
+		assert.deepEqual(result.structuredContent.key, { scopes: ['read'] })
+		assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent)
+	})
+
+	test(`${revision}: an error of the contract is a result marked isError`, async (t) => {
+		const failures = { account_get: { code: 'rate.limited', retry_after_s: 5 } }
+		const client = await connect(t, { planned: true, failures }, revision)
+		await client.listTools()
+		const result = await client.callTool({ name: 'account_get' })
+		assert.equal(result.isError, true)
+		const { error } = result.structuredContent
+		assert.equal(error.code, 'rate.limited')
+		assert.equal(error.retry_after_s, 5)
+		assert.match(error.how_to_fix, /^Wait 5 seconds/)
+		assert.ok(result.content[0].text.includes(error.how_to_fix))
+	})
+}
+
+test('every example of the contract can be called', async (t) => {
+	const client = await connect(t, { planned: true })
+	// With the list in hand, the client checks each structuredContent against its outputSchema.
+	await client.listTools()
+	for (const tool of hosted) {
+		for (const example of tool.examples) {
+			const call = { name: tool.name, arguments: inputOf(tool, example) }
+			const { isError, structuredContent } = await client.callTool(call)
+			assert.ok(!isError, `${tool.name}, ${example.id}`)
+			assert.ok(!JSON.stringify(structuredContent).includes('"$'), tool.name)
+		}
+	}
+})
+
+test('arguments outside the schema give validation.failed, with the faulty paths', async (t) => {
+	const client = await connect(t, { manifest: manifestOf([readTool()]) })
+	const { isError, structuredContent } = await client.callTool({
+		name: 'asset_get',
+		arguments: { asset_id: 3 }
+	})
+	assert.equal(isError, true)
+	assert.equal(structuredContent.error.code, 'validation.failed')
+	assert.deepEqual(structuredContent.error.fields, { '/asset_id': ['must be string'] })
+})
+
+test('a planned tool is neither listed nor callable, unless asked for', async (t) => {
+	const planned = spendingTool({ availability: 'planned' })
+	const client = await connect(t, { manifest: manifestOf([readTool(), planned]) })
+	assert.deepEqual(
+		(await client.listTools()).tools.map(({ name }) => name),
+		['asset_get']
+	)
+	await assert.rejects(client.callTool({ name: 'job_start' }), /Unknown tool: job_start/)
+})
+
+test('a tool of the computer is not listed, and says what it needs', async (t) => {
+	const local = spendingTool({ runs: 'local' })
+	const client = await connect(t, { manifest: manifestOf([readTool(), local]) })
+	assert.equal((await client.listTools()).tools.length, 1)
+	const { isError, structuredContent } = await client.callTool({ name: 'job_start' })
+	assert.equal(isError, true)
+	assert.equal(structuredContent.error.code, 'tool.local_only')
+})
+
+test('an unknown tool and a call without example are protocol errors, not answers', async (t) => {
+	const manifest = manifestOf([spendingTool()])
+	const client = await connect(t, { manifest })
+	await assert.rejects(client.callTool({ name: 'nothing_get' }), /Unknown tool/)
+	await assert.rejects(
+		client.callTool({ name: 'job_start', arguments: { max_cost: 11 } }),
+		/no example of job_start/
+	)
+})

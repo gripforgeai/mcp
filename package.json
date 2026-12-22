@@ -14,6 +14,8 @@
   ],
   "imports": {
     "#contract/*": "./contract/*",
+    "#docs/*": "./docs/*",
+    "#generated/*": "./generated/*",
     "#tools/*": "./tools/*",
     "#support/*": "./test/support/*"
   },
@@ -36,6 +38,9 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/node": "2.1.3",
+    "@modelcontextprotocol/server": "2.6.0",
     "@types/node": "22.20.8",
     "eslint": "10.17.0",
     "globals": "17.15.1",
