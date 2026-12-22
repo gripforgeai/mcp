@@ -29,7 +29,7 @@ npm run check
    request towards `merge/clean_mcp`.
 2. Keep to one feature, with its tests and its documentation, in English and in French.
 3. Add a line to [CHANGELOG.md](CHANGELOG.md) when a user would notice the change.
-4. To add a tool, follow the [recipe of AGENTS.md](AGENTS.md#add-a-tool-announced-not-available-yet).
+4. To add a tool, follow the [recipe of AGENTS.md](AGENTS.md#add-a-tool).
 5. Run `npm run check`. In the pull request, say what changes, what you tested and what you did not.
 
 Pushing to `main` directly, force-pushing and skipping a hook are not accepted.

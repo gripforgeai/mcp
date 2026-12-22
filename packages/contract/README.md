@@ -1,6 +1,26 @@
 # @gripforgeai/mcp-contract
 
-Will hold the contract of the tools, in a form that code can read. Empty for now, not published.
+Reads and checks the [contract of the tools](../../contract/README.md). Not published on its own.
 
-**Français.** Portera le contrat des outils, sous une forme lisible par le code. Vide pour l'instant, non
-publié.
+```js
+import { loadContract, toolListEntry } from '@gripforgeai/mcp-contract'
+
+const contract = loadContract('/path/to/contract')
+const list = contract.tools.map(toolListEntry)
+```
+
+- `loadContract(folder)` returns the lists, the shapes and the tools, with every `$ref` replaced by its shape.
+  It throws a `ContractError`, which lists every problem, when a rule about the content is broken.
+- `toolListEntry(tool)` gives a tool as `tools/list` sends it: in English only. It does not leave out the
+  planned tools: filter them on `availability`.
+- `checkContract(files, { version, awaited })` returns every problem, the rules about the whole included:
+  sizes, instructions, published tools. `npm run guard:contract` uses it.
+
+The only dependency is `ajv`, which validates JSON Schema.
+
+**Français.** Lit et vérifie le [contrat des outils](../../contract/README.md). Non publié seul.
+`loadContract(dossier)` rend les listes, les formes et les outils, chaque `$ref` remplacé par sa forme ; il
+lève une `ContractError` qui liste tous les problèmes. `toolListEntry(outil)` donne un outil tel que
+`tools/list` l'envoie, en anglais seulement ; il n'écarte pas les outils prévus, à filtrer sur
+`availability`. `checkContract` rend tous les problèmes, règles d'ensemble comprises (tailles, instructions,
+outils publiés). Seule dépendance : `ajv`, qui valide le JSON Schema.

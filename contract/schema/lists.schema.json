@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Closed lists of the GripForge MCP contract",
+  "$defs": {
+    "categories": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "categories"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.mcp-categories/1"
+        },
+        "categories": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "objects", "title"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z]+$"
+              },
+              "objects": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z]+$"
+                }
+              },
+              "title": {
+                "$ref": "tool.schema.json#/$defs/texts"
+              }
+            }
+          }
+        }
+      }
+    },
+    "verbs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "verbs"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.mcp-verbs/1"
+        },
+        "verbs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "meaning", "readOnlyHint", "destructiveHint"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z]+$"
+              },
+              "meaning": {
+                "$ref": "tool.schema.json#/$defs/texts"
+              },
+              "readOnlyHint": {
+                "type": "boolean"
+              },
+              "destructiveHint": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "studios": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "pages"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.mcp-pages/1"
+        },
+        "pages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "path", "title"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/(?:[a-z0-9-]+/|\\[[a-z]+\\]/)*$"
+              },
+              "title": {
+                "$ref": "tool.schema.json#/$defs/texts"
+              },
+              "tabs": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "needs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "needs"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.mcp-needs/1"
+        },
+        "needs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z]+$"
+              },
+              "title": {
+                "$ref": "tool.schema.json#/$defs/texts"
+              }
+            }
+          }
+        }
+      }
+    },
+    "errors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "errors"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.mcp-errors/1"
+        },
+        "errors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "how_to_fix"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[a-z_]+\\.[a-z_]+$"
+              },
+              "how_to_fix": {
+                "$ref": "tool.schema.json#/$defs/texts"
+              },
+              "message": {
+                "$ref": "tool.schema.json#/$defs/texts",
+                "description": "Only for a code that the local package alone emits."
+              }
+            }
+          }
+        }
+      }
+    },
+    "released": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "version", "tools"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.mcp-released/1"
+        },
+        "version": {
+          "type": ["string", "null"],
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z]+_[a-z]+$"
+              },
+              "deprecated_since": {
+                "type": "string",
+                "pattern": "^\\d+\\.\\d+\\.\\d+$"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

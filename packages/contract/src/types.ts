@@ -1,0 +1,109 @@
+export interface Texts {
+	en: string
+	fr: string
+}
+
+/** A JSON Schema, as plain data. */
+export type JsonSchema = { [keyword: string]: unknown }
+
+/** `file` is relative to the folder of the contract. */
+export interface Finding {
+	file: string
+	rule: string
+	message: string
+}
+
+export interface Category {
+	id: string
+	objects: string[]
+	title: Texts
+}
+
+export interface Verb {
+	id: string
+	meaning: Texts
+	readOnlyHint: boolean
+	destructiveHint: boolean
+}
+
+/** A page of the site that a tool can mirror. */
+export interface Page {
+	id: string
+	path: string
+	title: Texts
+	tabs?: string[]
+}
+
+export interface Need {
+	id: string
+	title: Texts
+}
+
+/** `message` is present only for a code that the local package alone emits. */
+export interface ErrorCode {
+	code: string
+	how_to_fix: Texts
+	message?: Texts
+}
+
+/** The stable tools of the last published version. `version` is null before the first one. */
+export interface Released {
+	version: string | null
+	tools: { name: string; deprecated_since?: string }[]
+}
+
+export interface ToolExample {
+	id: string
+	given: string
+	title: Texts
+	input: Record<string, unknown>
+	output: Record<string, unknown>
+}
+
+/** A tool declaration, as it is written in its file. */
+export interface ToolDeclaration {
+	schema: 'gripforge.mcp-tool/1'
+	name: string
+	category: string
+	since: string
+	availability: 'stable' | 'preview' | 'planned'
+	runs: 'hosted' | 'local'
+	reflects: ({ page: string; action?: string } | { need: string })[]
+	access: { scope: 'read' | 'write' | 'spend' | 'publish' }
+	cost: 'free' | 'quoted'
+	long: 'none' | 'job'
+	always_load: boolean
+	annotations: {
+		readOnlyHint: boolean
+		destructiveHint: boolean
+		idempotentHint: boolean
+		openWorldHint: boolean
+	}
+	hides?: string[]
+	relay?: string
+	deprecated?: { since: string; replaced_by: string }
+	title: Texts
+	description: Texts
+	input: JsonSchema
+	output: JsonSchema
+	errors: string[]
+	examples: ToolExample[]
+}
+
+/** A loaded tool: in `input` and `output`, every `$ref` is replaced by what it points to. */
+export interface Tool extends ToolDeclaration {
+	file: string
+}
+
+export interface Contract {
+	categories: Category[]
+	verbs: Verb[]
+	pages: Page[]
+	needs: Need[]
+	errors: ErrorCode[]
+	released: Released
+	/** Shared shapes by name (`job/jobResult`), without any `$ref`. */
+	shapes: Record<string, JsonSchema>
+	instructions: string
+	tools: Tool[]
+}

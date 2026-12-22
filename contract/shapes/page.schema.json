@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reading a long list page by page.",
+  "$defs": {
+    "cursor": {
+      "type": "string",
+      "description": "next_cursor of the previous page. Leave out for the first one.",
+      "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+    },
+    "nextCursor": {
+      "type": ["string", "null"],
+      "description": "Pass it as cursor to read on. Null on the last page.",
+      "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
+    }
+  }
+}

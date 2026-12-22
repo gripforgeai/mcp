@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Advice in a successful result. It never blocks.",
+  "$defs": {
+    "warning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "how_to_fix"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Stable code.",
+          "x-fr": "Code stable."
+        },
+        "message": {
+          "type": "string"
+        },
+        "how_to_fix": {
+          "type": "string",
+          "description": "What to do about it.",
+          "x-fr": "Ce qu'il faut faire."
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/warning"
+      },
+      "description": "Advice. Never blocks.",
+      "x-fr": "Conseils. Ne bloquent jamais."
+    }
+  }
+}

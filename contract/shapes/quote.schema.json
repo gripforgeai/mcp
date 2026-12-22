@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The cost of a request, before anything starts.",
+  "$defs": {
+    "quote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "cost", "can_pay", "max_cost"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["credits", "subscriber"],
+          "description": "How the account pays.",
+          "x-fr": "Comment le compte paie."
+        },
+        "cost": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Cost in credits. Null when the account sees no cost.",
+          "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+        },
+        "lines": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "credits"],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "credits": {
+                "type": "number"
+              }
+            }
+          },
+          "description": "Detail of the cost.",
+          "x-fr": "Détail du coût."
+        },
+        "can_pay": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": ["string", "null"],
+          "description": "Why the account cannot pay.",
+          "x-fr": "Pourquoi le compte ne peut pas payer."
+        },
+        "balance_after": {
+          "type": ["number", "null"],
+          "description": "Credits left afterwards.",
+          "x-fr": "Crédits restants ensuite."
+        },
+        "usage_percent": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Part of the subscription already used.",
+          "x-fr": "Part de l'abonnement déjà utilisée."
+        },
+        "max_cost": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Value to pass to the tool that spends.",
+          "x-fr": "Valeur à passer à l'outil qui dépense."
+        }
+      }
+    },
+    "quoteResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quote", "warnings"],
+      "properties": {
+        "quote": {
+          "$ref": "#/$defs/quote"
+        },
+        "warnings": {
+          "$ref": "warning.schema.json#/$defs/warnings"
+        }
+      }
+    }
+  }
+}

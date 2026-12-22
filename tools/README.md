@@ -2,13 +2,17 @@
 
 The checks of this repository. Each one is a script that prints what is wrong and exits with 1.
 
-| Script              | Command                | What it refuses                                                                                                                                                                                                                                                              |
-| ------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check-public.mjs`  | `npm run guard:public` | What is not in the allow list: hosts, repositories, environment variables, root files. Also secrets, e-mail and IP addresses, accounts of people, machine paths, paths that climb several folders, generated files in the wrong place, administration tools in the contract. |
-| `check-readme.mjs`  | `npm run guard:readme` | A folder without `README.md`, a missing entry document, a broken link.                                                                                                                                                                                                       |
-| `check-repo.mjs`    | `npm run guard:repo`   | A dependency or an action that is not pinned, a missing lock file, an install script, a secret or a wide permission in a workflow, another way to publish than a `v*` tag.                                                                                                   |
-| `check-pack.mjs`    | `npm run guard:pack`   | A package whose files differ from `pack-files.json`. Build first.                                                                                                                                                                                                            |
-| `check-release.mjs` | `publish.yml` only     | A tag that does not match the version of the package and of `server.json`, or a private package.                                                                                                                                                                             |
+| Script               | Command                  | What it refuses                                                                                                                                                                                                                                                              |
+| -------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check-public.mjs`   | `npm run guard:public`   | What is not in the allow list: hosts, repositories, environment variables, root files. Also secrets, e-mail and IP addresses, accounts of people, machine paths, paths that climb several folders, generated files in the wrong place, administration tools in the contract. |
+| `check-readme.mjs`   | `npm run guard:readme`   | A folder without `README.md`, a missing entry document, a broken link.                                                                                                                                                                                                       |
+| `check-repo.mjs`     | `npm run guard:repo`     | A dependency or an action that is not pinned, a missing lock file, an install script, a secret or a wide permission in a workflow, another way to publish than a `v*` tag.                                                                                                   |
+| `check-pack.mjs`     | `npm run guard:pack`     | A package whose files differ from `pack-files.json`. Build first.                                                                                                                                                                                                            |
+| `check-contract.mjs` | `npm run guard:contract` | A rule of the [contract](../contract/README.md) that is broken. The rules live in [packages/contract](../packages/contract/README.md). Build first.                                                                                                                          |
+| `check-release.mjs`  | `publish.yml` only       | A tag that does not match the version of the package and of `server.json`, a private package, a contract that does not record this version, or instructions that still wait for a tool.                                                                                      |
+
+`contract-awaited.json` lists the tools that the instructions of the contract name before they are stable. A name
+must leave the list as soon as the tool is stable, and a version is published only when the list is empty.
 
 `public-allow.json` is the allow list. An `exception` accepts an exact number of findings of one rule in one
 file, with a reason; it fails when the number changes, so it cannot go stale. Exceptions never repeat the
@@ -35,6 +39,8 @@ which are public too: see [AGENTS.md](../AGENTS.md#this-repository-is-public). I
 Read your diff.
 
 **Français.** Les contrôles du dépôt. Chacun est un script qui dit ce qui ne va pas et sort avec 1.
+`contract-awaited.json` liste les outils que les instructions du contrat nomment avant qu'ils soient stables :
+un nom sort de la liste dès que l'outil est stable, et une version ne se publie que liste vide.
 `public-allow.json` est la liste d'autorisation : tout ce qui n'y est pas est refusé. Une `exception` accepte
 un nombre exact de constats d'une règle dans un fichier, avec sa raison ; elle échoue si ce nombre change.
 Ni les exceptions ni les scripts ne répètent la valeur trouvée : ce serait la publier une fois de plus.

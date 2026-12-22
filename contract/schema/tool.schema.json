@@ -1,0 +1,529 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GripForge MCP tool declaration",
+  "description": "One file per tool. Every rule that a schema can express is here; the others are in packages/contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema",
+    "name",
+    "category",
+    "since",
+    "availability",
+    "runs",
+    "reflects",
+    "access",
+    "cost",
+    "long",
+    "always_load",
+    "annotations",
+    "title",
+    "description",
+    "input",
+    "output",
+    "errors",
+    "examples"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../schema/tool.schema.json"
+    },
+    "schema": {
+      "const": "gripforge.mcp-tool/1"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z]+_[a-z]+$",
+      "maxLength": 32,
+      "description": "<object>_<verb>. The object comes from categories.json, the verb from verbs.json."
+    },
+    "category": {
+      "type": "string",
+      "pattern": "^[a-z]+$"
+    },
+    "since": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "availability": {
+      "type": "string",
+      "enum": ["stable", "preview", "planned"],
+      "description": "planned: documented as coming, absent from tools/list."
+    },
+    "runs": {
+      "type": "string",
+      "enum": ["hosted", "local"],
+      "description": "hosted: served by GripForge. local: runs in the npm package."
+    },
+    "reflects": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "What proves that the tool is needed.",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["page"],
+            "properties": {
+              "page": {
+                "type": "string",
+                "description": "Identifier of studios.json."
+              },
+              "action": {
+                "type": "string",
+                "pattern": "\\S",
+                "description": "What the user does on that page."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["need"],
+            "properties": {
+              "need": {
+                "type": "string",
+                "description": "Identifier of needs.json."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope"],
+      "properties": {
+        "scope": {
+          "type": "string",
+          "enum": ["read", "write", "spend", "publish"]
+        }
+      }
+    },
+    "cost": {
+      "type": "string",
+      "enum": ["free", "quoted"]
+    },
+    "long": {
+      "type": "string",
+      "enum": ["none", "job"]
+    },
+    "always_load": {
+      "type": "boolean",
+      "description": "Asks the client to load the description at once. Three tools at most."
+    },
+    "annotations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"],
+      "properties": {
+        "readOnlyHint": {
+          "type": "boolean"
+        },
+        "destructiveHint": {
+          "type": "boolean"
+        },
+        "idempotentHint": {
+          "type": "boolean"
+        },
+        "openWorldHint": {
+          "type": "boolean"
+        }
+      }
+    },
+    "hides": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]+_[a-z]+$"
+      },
+      "description": "Local tool only: hosted tools it replaces in the list of the local package."
+    },
+    "relay": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Local tool only: SDK command it relays."
+    },
+    "deprecated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["since", "replaced_by"],
+      "properties": {
+        "since": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "replaced_by": {
+          "type": "string",
+          "pattern": "^[a-z]+_[a-z]+$"
+        }
+      }
+    },
+    "title": {
+      "$ref": "#/$defs/texts"
+    },
+    "description": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en", "fr"],
+      "properties": {
+        "en": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 400
+        },
+        "fr": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 400
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "required": ["type", "additionalProperties", "properties"],
+      "properties": {
+        "type": {
+          "const": "object"
+        },
+        "additionalProperties": {
+          "const": false
+        },
+        "properties": {
+          "$ref": "#/$defs/parameters"
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "anyOf": [
+        {
+          "required": ["$ref"]
+        },
+        {
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "const": "object"
+            }
+          }
+        }
+      ]
+    },
+    "errors": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "examples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "given", "title", "input", "output"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "given": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Set of test data the example is played on."
+          },
+          "title": {
+            "$ref": "#/$defs/texts"
+          },
+          "input": {
+            "type": "object"
+          },
+          "output": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["cost"],
+        "properties": {
+          "cost": {
+            "const": "quoted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "access": {
+            "properties": {
+              "scope": {
+                "const": "spend"
+              }
+            }
+          },
+          "input": {
+            "properties": {
+              "required": {
+                "contains": {
+                  "const": "max_cost"
+                }
+              },
+              "properties": {
+                "required": ["max_cost"],
+                "properties": {
+                  "max_cost": {
+                    "required": ["type"],
+                    "properties": {
+                      "type": {
+                        "const": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": ["required"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["long"],
+        "properties": {
+          "long": {
+            "const": "job"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "output": {
+            "required": ["$ref"],
+            "properties": {
+              "$ref": {
+                "const": "../../shapes/job.schema.json#/$defs/jobResult"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": ["hides"]
+          },
+          {
+            "required": ["relay"]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "runs": {
+            "const": "local"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["deprecated"]
+      },
+      "then": {
+        "properties": {
+          "availability": {
+            "const": "stable"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "texts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en", "fr"],
+      "properties": {
+        "en": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "fr": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+        "not": {
+          "anyOf": [
+            {
+              "enum": ["id", "action"]
+            },
+            {
+              "pattern": "^gripforge_"
+            }
+          ]
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/parameter"
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "anyOf": [
+        {
+          "required": ["$ref"]
+        },
+        {
+          "required": ["description", "x-fr"]
+        }
+      ],
+      "properties": {
+        "description": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 160
+        },
+        "x-fr": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 160
+        },
+        "properties": {
+          "$ref": "#/$defs/parameters"
+        },
+        "items": {
+          "$ref": "#/$defs/nested"
+        },
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/nested"
+            }
+          ]
+        },
+        "anyOf": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nested"
+          }
+        },
+        "oneOf": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nested"
+          }
+        },
+        "allOf": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nested"
+          }
+        },
+        "prefixItems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nested"
+          }
+        },
+        "then": {
+          "$ref": "#/$defs/nested"
+        },
+        "else": {
+          "$ref": "#/$defs/nested"
+        },
+        "patternProperties": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/nested"
+          }
+        }
+      }
+    },
+    "nested": {
+      "type": "object",
+      "properties": {
+        "properties": {
+          "$ref": "#/$defs/parameters"
+        },
+        "items": {
+          "$ref": "#/$defs/nested"
+        },
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/nested"
+            }
+          ]
+        },
+        "anyOf": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nested"
+          }
+        },
+        "oneOf": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nested"
+          }
+        },
+        "allOf": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nested"
+          }
+        },
+        "prefixItems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nested"
+          }
+        },
+        "then": {
+          "$ref": "#/$defs/nested"
+        },
+        "else": {
+          "$ref": "#/$defs/nested"
+        },
+        "patternProperties": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/nested"
+          }
+        }
+      }
+    }
+  }
+}

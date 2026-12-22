@@ -1,0 +1,48 @@
+# contract
+
+The single source of what the GripForge MCP tools are: data only, no code. The code that reads and checks
+it is in [packages/contract](../packages/contract/README.md); `npm run guard:contract` applies every rule.
+
+| Path                                     | Content                                                                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [tools/](tools/README.md)                | One file per tool.                                                                                            |
+| [schema/](schema/README.md)              | The form of a tool file and of the lists below.                                                               |
+| [shapes/](shapes/README.md)              | Results that several tools share: job, error, warning, quote, asset, page.                                    |
+| [categories.json](categories.json)       | The 7 categories and the objects each one may name, in the order of the menu of the site.                     |
+| [verbs.json](verbs.json)                 | The 14 verbs, and the annotations each one imposes.                                                           |
+| [studios.json](studios.json)             | The pages of the site that a tool may mirror. It never says whether a page is shown.                          |
+| [needs.json](needs.json)                 | The needs of an agent that helps to build a game. A need is what may justify a tool, not a promise of a tool. |
+| [errors.json](errors.json)               | The stable error codes and what to do about each one.                                                         |
+| [instructions.en.md](instructions.en.md) | The text an agent receives when it connects, sent as it is.                                                   |
+| [released.json](released.json)           | The stable tools of the last published version, to compare with. Empty before the first one.                  |
+
+The lists are closed: a name that is not there is refused. Adding an entry is a change of its own, to be
+explained in the pull request.
+
+- **Errors.** `how_to_fix` may hold values in braces (`{scope}`), the same ones in both languages. The text of
+  the error itself comes from GripForge. It is written here (`message`) only for the codes that the local
+  package alone emits.
+- **Instructions.** They may only name stable tools. While the tools are being built, the names that are
+  still waited for are listed in [tools/contract-awaited.json](../tools/contract-awaited.json); no version
+  can be published until that list is empty.
+- **Releases.** The change that prepares a version writes its number and its stable tools in `released.json`.
+  A published stable tool may then only leave after one minor version as `deprecated`.
+
+**Français.** La source unique de ce que sont les outils MCP de GripForge : des données, aucun code. Le code
+qui les lit et les vérifie est dans [packages/contract](../packages/contract/README.md) ;
+`npm run guard:contract` applique toutes les règles. Un fichier par outil dans `tools/`, leur forme dans
+`schema/`, les résultats partagés dans `shapes/`.
+
+Les listes sont fermées : un nom absent est refusé, et ajouter une entrée s'explique dans la PR.
+`studios.json` liste les pages du site qu'un outil peut refléter, sans jamais dire si une page est affichée.
+`needs.json` liste les besoins d'un agent qui aide à créer un jeu : un besoin peut justifier un outil, il
+n'en promet pas un.
+
+- **Erreurs.** `how_to_fix` peut contenir des valeurs entre accolades (`{scope}`), les mêmes dans les deux
+  langues. Le texte de l'erreur vient de GripForge ; il n'est écrit ici (`message`) que pour les codes que
+  seul le paquet local émet.
+- **Instructions.** Elles ne nomment que des outils stables. Pendant la construction, les noms encore attendus
+  sont dans [tools/contract-awaited.json](../tools/contract-awaited.json) ; aucune version ne peut être
+  publiée tant que cette liste n'est pas vide.
+- **Versions.** Le changement qui prépare une version écrit son numéro et ses outils stables dans
+  `released.json`. Un outil stable publié ne peut ensuite partir qu'après une version mineure en `deprecated`.

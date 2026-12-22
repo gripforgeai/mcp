@@ -1,0 +1,180 @@
+// A small contract for the tests: the real schemas and shapes, with lists and tools of its own, so
+// that a change in the real lists never breaks a test about a rule.
+import { dirname, posix } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { checkContract, readContractFiles } from '@gripforgeai/mcp-contract'
+
+export const CONTRACT = dirname(fileURLToPath(import.meta.resolve('#contract/verbs.json')))
+const real = readContractFiles(CONTRACT)
+
+/** Path written in a tool file to reach another file of the contract. */
+const fromTool = (file) => posix.relative('tools/assets', file)
+export const shapeRef = (file, name) => ({
+	$ref: `${fromTool(`shapes/${file}.schema.json`)}#/$defs/${name}`
+})
+
+const texts = (en) => ({ en, fr: `${en} (fr)` })
+const verb = (id, readOnlyHint, destructiveHint = false) => ({
+	id,
+	meaning: texts(id),
+	readOnlyHint,
+	destructiveHint
+})
+
+const lists = {
+	'categories.json': {
+		schema: 'gripforge.mcp-categories/1',
+		categories: [
+			{ id: 'assets', objects: ['asset'], title: texts('Assets') },
+			{ id: 'jobs', objects: ['job'], title: texts('Jobs') }
+		]
+	},
+	'verbs.json': {
+		schema: 'gripforge.mcp-verbs/1',
+		verbs: [verb('get', true), verb('start', false), verb('delete', false, true)]
+	},
+	'studios.json': {
+		schema: 'gripforge.mcp-pages/1',
+		pages: [{ id: 'assets', path: '/assets/', title: texts('Assets') }]
+	},
+	'needs.json': {
+		schema: 'gripforge.mcp-needs/1',
+		needs: [{ id: 'lib', title: texts('Find an asset.') }]
+	},
+	'errors.json': {
+		schema: 'gripforge.mcp-errors/1',
+		errors: [{ code: 'rate.limited', how_to_fix: texts('Wait {delay}.') }]
+	},
+	'released.json': { schema: 'gripforge.mcp-released/1', version: null, tools: [] }
+}
+
+/** A valid read-only tool, with the changes given. A change to `undefined` removes the key. */
+export function readTool(changes = {}) {
+	return {
+		$schema: fromTool('schema/tool.schema.json'),
+		schema: 'gripforge.mcp-tool/1',
+		name: 'asset_get',
+		category: 'assets',
+		since: '1.0.0',
+		availability: 'stable',
+		runs: 'hosted',
+		reflects: [{ page: 'assets', action: 'open' }],
+		access: { scope: 'read' },
+		cost: 'free',
+		long: 'none',
+		always_load: false,
+		annotations: {
+			readOnlyHint: true,
+			destructiveHint: false,
+			idempotentHint: true,
+			openWorldHint: false
+		},
+		title: texts('Read an asset'),
+		description: texts('Read an asset.'),
+		input: {
+			type: 'object',
+			additionalProperties: false,
+			required: ['asset_id'],
+			properties: { asset_id: parameter() }
+		},
+		output: {
+			type: 'object',
+			additionalProperties: false,
+			required: ['size'],
+			properties: { size: { type: 'integer' } }
+		},
+		errors: ['rate.limited'],
+		examples: [example()],
+		...changes
+	}
+}
+
+/** A valid tool that spends credits and returns a job. */
+export function spendingTool(changes = {}) {
+	return readTool({
+		name: 'job_start',
+		category: 'jobs',
+		access: { scope: 'spend' },
+		cost: 'quoted',
+		long: 'job',
+		annotations: {
+			readOnlyHint: false,
+			destructiveHint: false,
+			idempotentHint: true,
+			openWorldHint: false
+		},
+		input: {
+			type: 'object',
+			additionalProperties: false,
+			required: ['max_cost'],
+			properties: { max_cost: parameter({ type: 'number', minimum: 0 }) }
+		},
+		output: shapeRef('job', 'jobResult'),
+		examples: [
+			example({
+				input: { max_cost: 10 },
+				output: {
+					job: {
+						id: '$any',
+						kind: 'generation',
+						status: 'queued',
+						progress: 0,
+						cost: 10
+					},
+					warnings: []
+				}
+			})
+		],
+		...changes
+	})
+}
+
+export const parameter = (changes = {}) => ({
+	type: 'string',
+	description: 'The asset.',
+	'x-fr': "L'asset.",
+	...changes
+})
+
+export const example = (changes = {}) => ({
+	id: 'one',
+	given: 'minimal',
+	title: texts('One asset'),
+	input: { asset_id: '$fixture.asset' },
+	output: { size: 3 },
+	...changes
+})
+
+/**
+ * Files of the small contract.
+ * @param {object} [options]
+ * @param {object[]} [options.tools]
+ * @param {Record<string, any>} [options.files] added or replaced; an object is written as JSON, null removes
+ */
+export function contractFiles({ tools = [readTool()], files = {} } = {}) {
+	const result = new Map([...real].filter(([path]) => /^(?:schema|shapes)\//.test(path)))
+	const put = (path, value) =>
+		value === null
+			? result.delete(path)
+			: result.set(path, typeof value === 'string' ? value : JSON.stringify(value))
+	for (const [path, value] of Object.entries(lists)) put(path, value)
+	put('instructions.en.md', 'Hello.')
+	for (const tool of tools) put(`tools/${tool.category}/${tool.name}.tool.json`, tool)
+	for (const [path, value] of Object.entries(files)) put(path, value)
+	return result
+}
+
+/** A list of the small contract, changed by `change`. */
+export function listWith(file, change) {
+	const list = structuredClone(lists[file])
+	change(list)
+	return { [file]: list }
+}
+
+export const findingsOf = (options, state = {}) =>
+	checkContract(contractFiles(options), { version: '1.0.0', awaited: [], ...state })
+
+/** Rules broken, each one once. */
+export const rulesOf = (options, state) => [
+	...new Set(findingsOf(options, state).map(({ rule }) => rule))
+]

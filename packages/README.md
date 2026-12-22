@@ -1,6 +1,7 @@
 # packages
 
-The npm packages of this repository. They are empty for now: they only prove that the build works.
+The npm packages of this repository. `contract` reads and checks the
+[contract of the tools](../contract/README.md); the two others are empty for now.
 
 | Package                        | Name                        | Published on npm |
 | ------------------------------ | --------------------------- | ---------------- |
@@ -10,6 +11,6 @@ The npm packages of this repository. They are empty for now: they only prove tha
 
 `mcp` may use `core` and `contract`, `core` may use `contract`, `contract` uses neither.
 
-**Français.** Les paquets npm de ce dépôt. Ils sont vides pour l'instant : ils prouvent seulement que la
-construction marche. `mcp` peut utiliser `core` et `contract`, `core` peut utiliser `contract`,
+**Français.** Les paquets npm de ce dépôt. `contract` lit et vérifie le contrat des outils ; les deux
+autres sont vides pour l'instant. `mcp` peut utiliser `core` et `contract`, `core` peut utiliser `contract`,
 `contract` n'utilise aucun des deux. Seul `mcp` sera publié.

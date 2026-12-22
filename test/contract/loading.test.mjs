@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict'
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { ContractError, loadContract, toolListEntry } from '@gripforgeai/mcp-contract'
+import { CONTRACT } from '#support/contract.mjs'
+import { checkContractOf } from '#tools/check-contract.mjs'
+import { rootFromArgs } from '#tools/lib/tree.mjs'
+
+const contract = loadContract(CONTRACT)
+
+test('the contract of this repository respects every rule', () => {
+	assert.deepEqual(checkContractOf(rootFromArgs([])), [])
+})
+
+test('the closed lists hold what the documentation says', () => {
+	assert.deepEqual(
+		contract.categories.map(({ id }) => id),
+		['space', 'assets', 'create', 'studios', 'jobs', 'game', 'docs']
+	)
+	assert.equal(contract.verbs.length, 14)
+	assert.equal(contract.needs.length, 11)
+	assert.deepEqual(Object.keys(contract.shapes).sort(), [
+		'asset/asset',
+		'error/error',
+		'error/errorResult',
+		'job/job',
+		'job/jobResult',
+		'page/cursor',
+		'page/nextCursor',
+		'quote/quote',
+		'quote/quoteResult',
+		'warning/warning',
+		'warning/warnings'
+	])
+})
+
+test('a message is written here only for the codes that the local package alone emits', () => {
+	assert.deepEqual(
+		contract.errors.filter(({ message }) => message).map(({ code }) => code),
+		['tool.local_only', 'sdk.missing', 'client.outdated']
+	)
+})
+
+test('a loaded tool has no reference left, and is listed in English only', () => {
+	const tool = contract.tools.find(({ name }) => name === 'account_get')
+	assert.ok(!JSON.stringify([tool.input, tool.output, contract.shapes]).includes('$ref'))
+	const entry = toolListEntry(tool)
+	assert.deepEqual(Object.keys(entry), [
+		'name',
+		'title',
+		'description',
+		'inputSchema',
+		'outputSchema',
+		'annotations'
+	])
+	assert.equal(entry.title, tool.title.en)
+	assert.ok(!JSON.stringify(entry).includes('x-fr'))
+	assert.equal(entry.outputSchema.properties.warnings.items.required.length, 3)
+	assert.deepEqual(toolListEntry({ ...tool, always_load: true })._meta, {
+		'anthropic/alwaysLoad': true
+	})
+})
+
+test('a folder that breaks a rule does not load, and the error says where', () => {
+	const folder = mkdtempSync(join(tmpdir(), 'contract-'))
+	try {
+		cpSync(CONTRACT, folder, { recursive: true })
+		writeFileSync(join(folder, 'needs.json'), '{}')
+		assert.throws(
+			() => loadContract(folder),
+			(error) =>
+				error instanceof ContractError && /needs\.json \[schema\]/.test(error.message)
+		)
+	} finally {
+		rmSync(folder, { recursive: true })
+	}
+})

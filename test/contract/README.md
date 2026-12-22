@@ -1,0 +1,13 @@
+# Tests of the contract
+
+- `tool.test.mjs`: rules about one tool.
+- `lists.test.mjs`: closed lists and shapes.
+- `whole.test.mjs`: sizes, names against each other, instructions, published tools.
+- `loading.test.mjs`: the real contract of this repository, and how it loads.
+
+Every rule has a case that must be refused, and the lawful cases next to it. They run on a small contract
+built by [support/contract.mjs](../support/README.md), with the real schemas and shapes.
+
+**Français.** Chaque règle a un cas refusé et, à côté, les cas permis. Ils tournent sur un petit contrat
+construit par [support/contract.mjs](../support/README.md), avec les vrais schémas et les vraies formes.
+`loading.test.mjs` vérifie le vrai contrat du dépôt et son chargement.

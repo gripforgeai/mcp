@@ -3,8 +3,8 @@
 [Version française](README.fr.md)
 
 > **This repository is being rebuilt.** The code here does not do anything yet: it is the
-> foundation (packages, checks, documentation rules) of the next major version. There is nothing to
-> install from this branch.
+> foundation (packages, checks, documentation rules, format of the tools) of the next major version.
+> There is nothing to install from this branch.
 
 This is the public home of `@gripforgeai/mcp`, the client that connects an AI agent to
 [GripForge](https://gripforge.ai) over the Model Context Protocol (MCP).
@@ -22,6 +22,7 @@ This is the public home of `@gripforgeai/mcp`, the client that connects an AI ag
 
 | Folder                          | Content                                                      |
 | ------------------------------- | ------------------------------------------------------------ |
+| [contract/](contract/README.md) | What the tools are. Data only, the single source.            |
 | [packages/](packages/README.md) | The npm packages. Only `packages/mcp` is meant for npm.      |
 | [tools/](tools/README.md)       | The checks that keep this public repository clean.           |
 | [test/](test/README.md)         | The tests. They run without network and without any API key. |

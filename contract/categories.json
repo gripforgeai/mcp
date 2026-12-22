@@ -1,0 +1,24 @@
+{
+  "schema": "gripforge.mcp-categories/1",
+  "categories": [
+    { "id": "space", "objects": ["account"], "title": { "en": "Space", "fr": "Espace" } },
+    {
+      "id": "assets",
+      "objects": ["asset", "upload"],
+      "title": { "en": "My assets and community", "fr": "Mes assets et communauté" }
+    },
+    {
+      "id": "create",
+      "objects": ["generator", "generation"],
+      "title": { "en": "Create", "fr": "Créer" }
+    },
+    { "id": "studios", "objects": ["studio"], "title": { "en": "Studios", "fr": "Studios" } },
+    { "id": "jobs", "objects": ["job"], "title": { "en": "Generations", "fr": "Générations" } },
+    {
+      "id": "game",
+      "objects": ["kit", "game"],
+      "title": { "en": "Game (advanced users)", "fr": "Jeu (utilisateurs avancés)" }
+    },
+    { "id": "docs", "objects": ["doc"], "title": { "en": "Documentation", "fr": "Documentation" } }
+  ]
+}

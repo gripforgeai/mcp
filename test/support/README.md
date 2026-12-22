@@ -8,7 +8,10 @@
 
 It cannot lock a program that is not Node.js: tests do not start one, except Git and npm, offline.
 
-**Français.** `no-network.mjs` est chargé avant chaque test et transmis aux processus Node.js qu'un test
+`contract.mjs` builds a small contract for the tests of [contract/](../contract/README.md).
+
+**Français.** `contract.mjs` construit un petit contrat pour les tests de [contract/](../contract/README.md).
+`no-network.mjs` est chargé avant chaque test et transmis aux processus Node.js qu'un test
 lance. Toute connexion hors de la boucle locale échoue. Lire une variable qui ressemble à une clé, un jeton
 ou un mot de passe échoue, sauf `GRIPFORGE_API_KEY`. Il ne peut pas brider un programme qui n'est pas
 Node.js : les tests n'en lancent pas, sauf Git et npm, hors ligne.

@@ -53,6 +53,9 @@ jobs:
       - name: Guard, dependencies and workflows
         run: npm run guard:repo
 
+      - name: Guard, contract of the tools
+        run: npm run guard:contract
+
       - name: Guard, published files
         run: npm run guard:pack
 
