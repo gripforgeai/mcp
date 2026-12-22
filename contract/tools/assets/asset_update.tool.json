@@ -82,8 +82,8 @@
       "keep": {
         "type": "boolean",
         "const": true,
-        "description": "Saves a proposed image. Only with tags that say its use, and name. Example: 3d, humanoid.",
-        "x-fr": "Enregistre une image proposée. Seulement avec tags, qui disent son usage, et name. Exemple : 3d, humanoid."
+        "description": "Saves a proposed image. Needs tags that say its use (example: 3d, humanoid); name is optional; no other argument.",
+        "x-fr": "Enregistre une image proposée. Demande des tags qui disent son usage (exemple : 3d, humanoid) ; name est facultatif ; aucun autre argument."
       }
     }
   },

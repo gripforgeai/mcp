@@ -9,6 +9,9 @@ Generations and asset processes. All planned: GripForge does not serve them yet.
 
 A new generator adds no tool: its parameters are read with `generator_get`, and are not copied in this repository.
 
+Most generators create an asset or a new version. Some create none: `result` is then `values`, for example for a
+HUD theme.
+
 **Français.** Les générations et les traitements d'asset. Tous prévus : GripForge ne les sert pas encore.
 
 1. [generator_list](generator_list.tool.json) : ce qui peut être généré, ou ce qui s'applique à un asset.
@@ -18,3 +21,6 @@ A new generator adds no tool: its parameters are read with `generator_get`, and 
 
 Un nouveau générateur n'ajoute aucun outil : ses paramètres se lisent avec `generator_get` et ne sont pas
 recopiés dans ce dépôt.
+
+La plupart des générateurs créent un asset ou une nouvelle version. Certains n'en créent aucun : `result` vaut
+alors `values`, par exemple pour un thème de HUD.

@@ -107,8 +107,8 @@
             },
             "studio": {
               "type": ["string", "null"],
-              "description": "Studio that opens the result. Example: 3d, texture, animation, hud.",
-              "x-fr": "Studio qui ouvre le résultat. Exemple : 3d, texture, animation, hud."
+              "description": "Studio this generator belongs to. Example: 3d, texture, animation, hud.",
+              "x-fr": "Studio auquel ce générateur appartient. Exemple : 3d, texture, animation, hud."
             },
             "needs_asset": {
               "type": "boolean",
@@ -117,9 +117,9 @@
             },
             "result": {
               "type": "string",
-              "enum": ["new_asset", "new_version"],
-              "description": "new_version: a new version of the asset given.",
-              "x-fr": "new_version : une nouvelle version de l'asset donné."
+              "enum": ["new_asset", "new_version", "values"],
+              "description": "new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme.",
+              "x-fr": "new_version : une nouvelle version de l'asset donné. values : seulement des valeurs, aucun asset créé. Exemple : les couleurs d'un thème de HUD."
             },
             "from_cost": {
               "type": ["number", "null"],
@@ -214,6 +214,68 @@
             "result": "new_version",
             "from_cost": "$any",
             "duration_s": 60
+          }
+        ],
+        "next_cursor": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "huds",
+      "given": "minimal",
+      "title": {
+        "en": "What the HUD studio can generate, assets or values",
+        "fr": "Ce que le studio HUD sait générer, assets ou valeurs"
+      },
+      "input": {
+        "studio": "hud"
+      },
+      "output": {
+        "generators": [
+          {
+            "generator": "hud.concept",
+            "title": "$any",
+            "studio": "hud",
+            "needs_asset": false,
+            "result": "new_asset",
+            "from_cost": 2,
+            "duration_s": 60
+          },
+          {
+            "generator": "hud.detect",
+            "title": "$any",
+            "studio": "hud",
+            "needs_asset": true,
+            "result": "values",
+            "from_cost": 1,
+            "duration_s": 20
+          },
+          {
+            "generator": "hud.generate",
+            "title": "$any",
+            "studio": "hud",
+            "needs_asset": true,
+            "result": "new_asset",
+            "from_cost": 4,
+            "duration_s": 120
+          },
+          {
+            "generator": "hud.edit",
+            "title": "$any",
+            "studio": "hud",
+            "needs_asset": true,
+            "result": "new_version",
+            "from_cost": 2,
+            "duration_s": 90
+          },
+          {
+            "generator": "hud.theme",
+            "title": "$any",
+            "studio": "hud",
+            "needs_asset": false,
+            "result": "values",
+            "from_cost": 1,
+            "duration_s": 25
           }
         ],
         "next_cursor": null,

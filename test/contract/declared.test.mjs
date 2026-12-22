@@ -6,6 +6,7 @@ import { CONTRACT } from '#support/contract.mjs'
 
 const contract = loadContract(CONTRACT)
 const { tools } = contract
+const tool = (searched) => tools.find(({ name }) => name === searched)
 const namesWhere = (condition) =>
 	tools
 		.filter(condition)
@@ -84,8 +85,7 @@ test('a text that names a tool names a declared one', () => {
 })
 
 test('every way to call a tool that is described with conditions has an example', () => {
-	const inputs = (name) =>
-		tools.find((tool) => tool.name === name).examples.map(({ input }) => Object.keys(input))
+	const inputs = (name) => tool(name).examples.map(({ input }) => Object.keys(input))
 	const shows = (name, argument) => inputs(name).some((keys) => keys.includes(argument))
 	for (const [name, ...ways] of [
 		['asset_search', 'scope', 'proposals'],
@@ -96,4 +96,42 @@ test('every way to call a tool that is described with conditions has an example'
 		['doc_get', 'section']
 	])
 		for (const argument of ways) assert.ok(shows(name, argument), `${name}, ${argument}`)
+})
+
+test('a generator says what it creates, including when it creates no asset', () => {
+	const [listed, read] = [
+		tool('generator_list').output.properties.generators.items,
+		tool('generator_get').output.properties.generator
+	]
+	assert.deepEqual(read.properties.result, listed.properties.result)
+	assert.deepEqual(read.properties.studio, listed.properties.studio)
+	const shown = (name, generators) => {
+		const results = tool(name).examples.flatMap(({ output }) => generators(output))
+		return [...new Set(results.map(({ result }) => result))].sort()
+	}
+	const all = ['new_asset', 'new_version', 'values']
+	assert.deepEqual([...listed.properties.result.enum].sort(), all)
+	assert.deepEqual(
+		shown('generator_list', ({ generators }) => generators),
+		all
+	)
+	assert.deepEqual(
+		shown('generator_get', ({ generator }) => [generator]),
+		all
+	)
+})
+
+test('an image parameter is given by an asset only: no tool leaves an upload without an asset', () => {
+	const texts = JSON.stringify(tools.filter(({ category }) => category === 'create'))
+	assert.doesNotMatch(texts, /\bupload|\benvoi\b/i)
+})
+
+test('the arguments and limits that a text states are the real ones', () => {
+	const { keep } = tool('asset_update').input.properties
+	assert.match(keep.description, /name is optional/)
+	assert.match(keep['x-fr'], /name est facultatif/)
+	const { description, reflects } = tool('studio_open')
+	assert.ok(!reflects.some(({ page }) => page === 'studio-theme'))
+	assert.match(description.en, /not the HUD theme studio/i)
+	assert.match(description.fr, /pas le studio Thème de HUD/i)
 })
