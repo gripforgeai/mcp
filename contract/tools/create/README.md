@@ -10,8 +10,8 @@ Generations and asset processes. All planned: GripForge does not serve them yet.
 A new generator adds no tool: its parameters are read with `generator_get`, and are not copied in this repository.
 
 Most generators create an asset or a new version. Some create none: `result` is then `values`, for example for a
-HUD theme. The form of a job carries assets only for now: `job_get` cannot return these values yet. This must be
-solved before these tools are served.
+HUD theme or the elements found in a HUD image. The finished job carries them in `result.values`, whose content
+depends on the generator: the examples of [job_get](../jobs/job_get.tool.json) show both.
 
 **Français.** Les générations et les traitements d'asset. Tous prévus : GripForge ne les sert pas encore.
 
@@ -24,6 +24,6 @@ Un nouveau générateur n'ajoute aucun outil : ses paramètres se lisent avec `g
 recopiés dans ce dépôt.
 
 La plupart des générateurs créent un asset ou une nouvelle version. Certains n'en créent aucun : `result` vaut
-alors `values`, par exemple pour un thème de HUD. La forme d'un travail ne porte que des assets pour
-l'instant : `job_get` ne peut pas encore rendre ces valeurs. À régler avant que ces
-outils soient servis.
+alors `values`, par exemple pour un thème de HUD ou les éléments trouvés dans une image de HUD. Le travail
+terminé les porte dans `result.values`, dont le contenu dépend du générateur : les exemples de
+[job_get](../jobs/job_get.tool.json) montrent les deux.

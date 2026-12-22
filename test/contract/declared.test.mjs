@@ -164,6 +164,33 @@ test('what a tool refuses to do has its error code', () => {
 	assert.ok(tool('generation_start').errors.includes('generation.category_unavailable'))
 })
 
+test('a storage over its limit also stops a change of an asset and its download addresses', () => {
+	assert.deepEqual(
+		namesWhere(({ errors }) => errors.includes('disk_usage.over')),
+		[
+			'asset_add',
+			'asset_get',
+			'asset_update',
+			'generation_start',
+			'upload_finish',
+			'upload_start'
+		]
+	)
+})
+
+test('a job carries the values of a generator that creates no asset', () => {
+	const shown = tool('generator_list').examples.flatMap(({ output }) => output.generators)
+	const withoutAsset = shown.filter(({ result }) => result === 'values')
+	assert.ok(withoutAsset.length > 0)
+	for (const { generator } of withoutAsset) {
+		const id = generator.replace('.', '-')
+		const result = tool('job_get').examples.find((example) => example.id === id)?.output.job
+			.result
+		assert.ok(result?.values, `job_get has no example "${id}" with values`)
+		assert.deepEqual(result.assets, [])
+	}
+})
+
 test('a proposed image is kept without a name', () => {
 	const kept = tool('asset_update').examples.filter(({ input }) => input.keep)
 	assert.ok(kept.some(({ input }) => input.tags.length > 0 && !('name' in input)))

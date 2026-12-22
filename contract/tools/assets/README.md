@@ -11,6 +11,9 @@ Assets of the user and of the community. All planned: GripForge does not serve t
 - [upload_start](upload_start.tool.json), then [upload_finish](upload_finish.tool.json): sends a file, which
   becomes a new asset or a new version. The bytes go straight to the addresses returned, never through a tool.
 
+When the storage of the account is over its limit, adding, sending and changing an asset answer
+`disk_usage.over`, and so do the download addresses of `asset_get`. Reading an asset without them still works.
+
 `asset_id` is an asset of the space of the key. `community_id` is one published version, whoever owns it.
 Some arguments only work together or with one `scope`: their description says so, since many clients refuse a
 condition at the top of an input schema. A wrong mix answers `validation.failed`.
@@ -26,6 +29,9 @@ condition at the top of an input schema. A wrong mix answers `validation.failed`
 - [asset_add](asset_add.tool.json) : copie un asset de la communauté dans ceux de l'utilisateur.
 - [upload_start](upload_start.tool.json), puis [upload_finish](upload_finish.tool.json) : envoie un fichier, qui
   devient un nouvel asset ou une nouvelle version. Les octets vont droit aux adresses rendues, jamais par un outil.
+
+Quand le stockage du compte dépasse sa limite, ajouter, envoyer et modifier un asset rendent
+`disk_usage.over`, comme les adresses de téléchargement d'`asset_get`. Lire un asset sans elles marche encore.
 
 `asset_id` est un asset de l'espace de la clé. `community_id` est une version publiée, quel que soit son
 propriétaire. Certains arguments ne vont qu'ensemble ou avec un seul `scope` : leur description le dit, car

@@ -4,6 +4,7 @@ import { once } from 'node:events'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
+import { isDeepStrictEqual } from 'node:util'
 import { createValidator, problemsOf, toolListEntry } from '@gripforgeai/mcp-contract'
 import { toNodeHandler } from '@modelcontextprotocol/node'
 import {
@@ -12,7 +13,7 @@ import {
 	ProtocolErrorCode,
 	Server
 } from '@modelcontextprotocol/server'
-import { fillPlaceholders, matchInput } from './examples.mjs'
+import { fillPlaceholders, inputOf, matchInput } from './examples.mjs'
 
 /** @typedef {import('@gripforgeai/mcp-contract').Manifest} Manifest */
 /** @typedef {{ code: string, [field: string]: unknown }} Failure */
@@ -93,7 +94,11 @@ function fakeServer({ manifest = readManifest(), planned = false, failures = {} 
 			return failure(tool, { code: 'validation.failed', fields: byPath(problems) })
 		if (failures[name]) return failure(tool, failures[name])
 
-		for (const example of tool.examples) {
+		// Two examples may only differ by their test data: the arguments made for one of them choose it.
+		const chosen = tool.examples.find((example) =>
+			isDeepStrictEqual(inputOf(tool, example), input)
+		)
+		for (const example of chosen ? [chosen] : tool.examples) {
 			const fixtures = matchInput(example.input, input)
 			if (!fixtures) continue
 			const output = fillPlaceholders(example.output, tool.output, fixtures)

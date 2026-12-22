@@ -12,7 +12,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: files generated from the contract: manifest, types, reference in English and in French, `server.json`.
 - Added: tests with a real MCP client, and a note on publishing received tools again.
 - Added: the declaration of the 16 other hosted tools, planned: assets, uploads, generations, studios, jobs,
-  documentation. None can be called yet.
+  documentation. None can be called yet. A finished job can carry values as well as assets.
 - Changed: a version is published by a `v*` tag only. A push to a branch no longer publishes.
 - Changed: Node.js 22.13 or later will be required.
 

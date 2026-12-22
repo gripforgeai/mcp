@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:72031a1b5be06b79154506e2e5fa735cc28b3594f1ec19ebe4dbce00a87f50d2",
+  "fingerprint": "sha256:b92db3158e47c12fb85212e093eecc8ab4ca38b67d44b651695d7f07d59b9c01",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes game assets (3D models, textures, skies, animations, HUD) and games built from kits. Each tool mirrors a page of gripforge.ai.\nStart with account_get. Find assets with asset_search. See what can be generated with generator_list.\n\nRules:\n1. Paid work: call generation_quote, show the result, get the user's agreement, then call generation_start with the max_cost the quote gives.\n2. Long work returns a job. Read it with job_get after poll_after_s seconds, not sooner.\n3. Manual edits (scale, paint, rig) happen in a studio: studio_open gives a link, job_get tells when the user saved.\n4. Never guess parameters: generator_get gives the exact schema.\n5. An error carries how_to_fix: do it before retrying. Warnings advise, they never block.\nMore: doc_search.",
   "categories": [
@@ -519,6 +519,139 @@
         "en": "This generator is not available for the moment. Choose another one with generator_list.",
         "fr": "Ce générateur n'est pas disponible pour le moment. En choisir un autre avec generator_list."
       }
+    },
+    {
+      "code": "generation.category_unavailable",
+      "how_to_fix": {
+        "en": "Nothing was started: the category that would receive the result is not available for the moment. Tell the user, and try again later.",
+        "fr": "Rien n'a été lancé : la catégorie qui doit recevoir le résultat n'est pas disponible pour le moment. Le dire à l'utilisateur, et réessayer plus tard."
+      }
+    },
+    {
+      "code": "asset.not_found",
+      "how_to_fix": {
+        "en": "There is no such asset in the space of this key. Read its asset_id with asset_search, then call again.",
+        "fr": "Cet asset n'existe pas dans l'espace de cette clé. Lire son asset_id avec asset_search, puis rappeler."
+      }
+    },
+    {
+      "code": "asset.version_not_found",
+      "how_to_fix": {
+        "en": "This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search.",
+        "fr": "Cette version n'existe pas, ou n'est plus publiée. Lire les versions avec asset_get, ou un community_id actuel avec asset_search."
+      }
+    },
+    {
+      "code": "asset.version_not_ready",
+      "how_to_fix": {
+        "en": "This version is still being prepared, or its preparation failed. Read its status with asset_get, then use a version that is ready.",
+        "fr": "Cette version est encore en préparation, ou sa préparation a échoué. Lire son état avec asset_get, puis utiliser une version prête."
+      }
+    },
+    {
+      "code": "asset.category_not_found",
+      "how_to_fix": {
+        "en": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound.",
+        "fr": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound."
+      }
+    },
+    {
+      "code": "asset.kind_category",
+      "how_to_fix": {
+        "en": "Use a main type of this category, or leave \"kind\" out.",
+        "fr": "Utiliser un type principal de cette catégorie, ou ne pas donner « kind »."
+      }
+    },
+    {
+      "code": "asset.format_to_convert",
+      "how_to_fix": {
+        "en": "This category does not take this format. Send a file in a format given in the message, or choose the category that fits the file.",
+        "fr": "Cette catégorie ne prend pas ce format. Envoyer un fichier dans un format donné par le message, ou choisir la catégorie qui convient au fichier."
+      }
+    },
+    {
+      "code": "asset.license_private",
+      "how_to_fix": {
+        "en": "The license of this asset keeps it private. Tell the user: only they can choose another license, in the page of the asset.",
+        "fr": "La licence de cet asset le garde privé. Le dire à l'utilisateur : lui seul peut choisir une autre licence, dans la page de l'asset."
+      }
+    },
+    {
+      "code": "asset.license_conflict",
+      "how_to_fix": {
+        "en": "The licenses of this HUD and of the HUDs it uses cannot be combined: the message names both. Tell the user: only they can change a license, or replace the HUD used, on the site.",
+        "fr": "Les licences de ce HUD et des HUD qu'il utilise ne peuvent pas être cumulées : le message nomme les deux. Le dire à l'utilisateur : lui seul peut changer une licence, ou remplacer le HUD utilisé, sur le site."
+      }
+    },
+    {
+      "code": "asset.hud_use_unpublished",
+      "how_to_fix": {
+        "en": "This HUD uses another one that is not published. With the agreement of the user, publish the one named in the message first, then call again.",
+        "fr": "Ce HUD en utilise un autre qui n'est pas publié. Avec l'accord de l'utilisateur, publier d'abord celui que nomme le message, puis rappeler."
+      }
+    },
+    {
+      "code": "asset.hud_use_unavailable",
+      "how_to_fix": {
+        "en": "This HUD uses another one that is no longer published. The user must replace it in the HUD studio, then publish the new version.",
+        "fr": "Ce HUD en utilise un autre qui n'est plus publié. L'utilisateur doit le remplacer dans le studio HUD, puis publier la nouvelle version."
+      }
+    },
+    {
+      "code": "upload.type_refused",
+      "how_to_fix": {
+        "en": "This type of file is not accepted. Convert the file to one of the types given in the message, then call upload_start again.",
+        "fr": "Ce type de fichier n'est pas accepté. Convertir le fichier dans un des types donnés par le message, puis rappeler upload_start."
+      }
+    },
+    {
+      "code": "upload.too_large",
+      "how_to_fix": {
+        "en": "The file is over the size given in the message. Make it lighter, then call upload_start again.",
+        "fr": "Le fichier dépasse la taille donnée par le message. L'alléger, puis rappeler upload_start."
+      }
+    },
+    {
+      "code": "upload.not_found",
+      "how_to_fix": {
+        "en": "This upload does not exist or was cleaned up. Start again with upload_start.",
+        "fr": "Cet envoi n'existe pas ou a été nettoyé. Recommencer avec upload_start."
+      }
+    },
+    {
+      "code": "upload.not_pending",
+      "how_to_fix": {
+        "en": "This upload is already finished or refused. Look for its import with job_list before sending the file again.",
+        "fr": "Cet envoi est déjà terminé ou refusé. Chercher son import avec job_list avant d'envoyer de nouveau le fichier."
+      }
+    },
+    {
+      "code": "upload.incomplete",
+      "how_to_fix": {
+        "en": "Some parts are missing. Send every part to its address, then call upload_finish again with the same upload_id.",
+        "fr": "Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler upload_finish avec le même upload_id."
+      }
+    },
+    {
+      "code": "upload.content_refused",
+      "how_to_fix": {
+        "en": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start.",
+        "fr": "Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start."
+      }
+    },
+    {
+      "code": "disk_usage.quota_exceeded",
+      "how_to_fix": {
+        "en": "There is not enough storage left for this file. Ask the user to free space or to get more, then call again.",
+        "fr": "Il ne reste pas assez de stockage pour ce fichier. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler."
+      }
+    },
+    {
+      "code": "doc.not_found",
+      "how_to_fix": {
+        "en": "This page or section does not exist. Find a page with doc_search; doc_get without section lists its sections.",
+        "fr": "Cette page ou cette section n'existe pas. Trouver une page avec doc_search ; doc_get sans section liste ses sections."
+      }
     }
   ],
   "shapes": {
@@ -818,6 +951,11 @@
                       }
                     }
                   }
+                },
+                "values": {
+                  "type": "object",
+                  "description": "What was made when no asset is created: assets is then empty. Example: a HUD theme.",
+                  "x-fr": "Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD."
                 }
               }
             },
@@ -1062,6 +1200,11 @@
                           }
                         }
                       }
+                    },
+                    "values": {
+                      "type": "object",
+                      "description": "What was made when no asset is created: assets is then empty. Example: a HUD theme.",
+                      "x-fr": "Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD."
                     }
                   }
                 },
@@ -1830,6 +1973,5287 @@
               "state": "ok"
             },
             "client": null,
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset_add",
+      "category": "assets",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "community-asset",
+          "action": "add to my assets"
+        },
+        {
+          "page": "community",
+          "action": "add to my assets"
+        }
+      ],
+      "access": {
+        "scope": "write"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Add a community asset",
+        "fr": "Ajouter un asset de la communauté"
+      },
+      "description": {
+        "en": "Add an asset of the community to the assets of the user: a free copy, with its files, that can then be changed. It takes storage. Each call makes a new copy. A pack comes with the assets it holds.",
+        "fr": "Ajoute un asset de la communauté aux assets de l'utilisateur : une copie gratuite, avec ses fichiers, qui peut ensuite être modifiée. Elle prend du stockage. Chaque appel fait une nouvelle copie. Un pack arrive avec les assets qu'il contient."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "community_id"
+        ],
+        "properties": {
+          "community_id": {
+            "type": "string",
+            "description": "Published version, from asset_search with scope community.",
+            "x-fr": "Version publiée, lue dans asset_search avec scope community."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Name of the copy. Left out: the same name.",
+            "x-fr": "Nom de la copie. Absent : le même nom."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset",
+          "warnings"
+        ],
+        "properties": {
+          "asset": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_id",
+              "name",
+              "category"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "description": "Version number.",
+                "x-fr": "Numéro de version."
+              },
+              "name": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string",
+                "description": "3d, texture, sky, hud, animation…",
+                "x-fr": "3d, texture, sky, hud, animation…"
+              },
+              "studio_url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Studio page of this asset.",
+                "x-fr": "Page du studio de cet asset."
+              },
+              "proposal": {
+                "type": "boolean",
+                "description": "True for a generated image that is not kept yet.",
+                "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+              }
+            },
+            "description": "The copy.",
+            "x-fr": "La copie."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "asset.version_not_found",
+        "disk_usage.over",
+        "disk_usage.quota_exceeded",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "add-texture",
+          "given": "minimal",
+          "title": {
+            "en": "Add a published texture",
+            "fr": "Ajouter une texture publiée"
+          },
+          "input": {
+            "community_id": "$fixture.communityTexture"
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$any",
+              "version": 1,
+              "name": "$any",
+              "category": "texture",
+              "studio_url": "$any",
+              "proposal": false
+            },
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset_get",
+      "category": "assets",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "asset",
+          "action": "asset page, versions and files"
+        },
+        {
+          "page": "community-asset",
+          "action": "public page"
+        },
+        {
+          "need": "lib"
+        },
+        {
+          "need": "hud"
+        }
+      ],
+      "access": {
+        "scope": "read"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Read an asset",
+        "fr": "Lire un asset"
+      },
+      "description": {
+        "en": "Asset details: description, tags, versions, files, and the link of its studio. Give asset_id for an asset of the user, or community_id for a published one. download_urls adds a temporary address to each file that may be downloaded.",
+        "fr": "Fiche d'un asset : description, étiquettes, versions, fichiers et lien de son studio. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. download_urls ajoute une adresse temporaire à chaque fichier téléchargeable."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "description": "Asset of the space of this key. Give either asset_id or community_id.",
+            "x-fr": "Asset de l'espace de cette clé. Donner asset_id ou community_id, pas les deux."
+          },
+          "community_id": {
+            "type": "string",
+            "description": "Published version, from asset_search. Give either asset_id or community_id.",
+            "x-fr": "Version publiée, lue dans asset_search. Donner asset_id ou community_id, pas les deux."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Version whose files are listed, with asset_id. Left out: the current one.",
+            "x-fr": "Version dont les fichiers sont listés, avec asset_id. Absent : la version courante."
+          },
+          "download_urls": {
+            "type": "boolean",
+            "default": false,
+            "description": "true: give an address to each file.",
+            "x-fr": "true : donner une adresse à chaque fichier."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset",
+          "description",
+          "kind",
+          "tags",
+          "versions",
+          "files",
+          "warnings"
+        ],
+        "properties": {
+          "asset": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_id",
+              "name",
+              "category"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "description": "Version number.",
+                "x-fr": "Numéro de version."
+              },
+              "name": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string",
+                "description": "3d, texture, sky, hud, animation…",
+                "x-fr": "3d, texture, sky, hud, animation…"
+              },
+              "studio_url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Studio page of this asset.",
+                "x-fr": "Page du studio de cet asset."
+              },
+              "proposal": {
+                "type": "boolean",
+                "description": "True for a generated image that is not kept yet.",
+                "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+              }
+            }
+          },
+          "community_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Published version that was read. Null for an asset of the user.",
+            "x-fr": "Version publiée lue. Null pour un asset de l'utilisateur."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "published_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Space that published it.",
+            "x-fr": "Espace qui l'a publié."
+          },
+          "licenses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "version",
+                "status",
+                "is_current",
+                "is_published",
+                "created_at"
+              ],
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "processing",
+                    "ready",
+                    "failed"
+                  ]
+                },
+                "is_current": {
+                  "type": "boolean"
+                },
+                "is_published": {
+                  "type": "boolean"
+                },
+                "notes": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "created_at": {
+                  "type": "string"
+                }
+              }
+            },
+            "maxItems": 20,
+            "description": "The 20 last ones, latest first. Only the one read, for a published asset.",
+            "x-fr": "Les 20 dernières, la plus récente en premier. Seulement celle lue, pour un asset publié."
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "file_id",
+                "name",
+                "role",
+                "content_type",
+                "size_bytes",
+                "sha256"
+              ],
+              "properties": {
+                "file_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "description": "main: the asset itself. Others: original, preview, thumbnail, texture, lod…",
+                  "x-fr": "main : l'asset lui-même. Autres : original, preview, thumbnail, texture, lod…"
+                },
+                "content_type": {
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sha256": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Send no key to it. Null when this file cannot be downloaded.",
+                  "x-fr": "Ne pas y envoyer la clé. Null quand ce fichier ne se télécharge pas."
+                },
+                "url_expires_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "ISO 8601.",
+                  "x-fr": "ISO 8601."
+                }
+              }
+            },
+            "description": "Files of the version read.",
+            "x-fr": "Fichiers de la version lue."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "asset.not_found",
+        "asset.version_not_found",
+        "disk_usage.over",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "my-model",
+          "given": "minimal",
+          "title": {
+            "en": "A model and its files",
+            "fr": "Un modèle et ses fichiers"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "download_urls": true
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$fixture.asset3d",
+              "version": 1,
+              "name": "$any",
+              "category": "3d",
+              "studio_url": "$any",
+              "proposal": false
+            },
+            "community_id": null,
+            "description": null,
+            "kind": "$any",
+            "tags": [],
+            "versions": [
+              {
+                "version": 1,
+                "status": "ready",
+                "is_current": true,
+                "is_published": false,
+                "notes": null,
+                "created_at": "$any"
+              }
+            ],
+            "files": [
+              {
+                "file_id": "$any",
+                "name": "$any",
+                "role": "main",
+                "content_type": "model/gltf-binary",
+                "size_bytes": "$any",
+                "sha256": "$any",
+                "url": "$any",
+                "url_expires_at": "$any"
+              }
+            ],
+            "warnings": []
+          }
+        },
+        {
+          "id": "published-texture",
+          "given": "minimal",
+          "title": {
+            "en": "A published texture",
+            "fr": "Une texture publiée"
+          },
+          "input": {
+            "community_id": "$fixture.communityTexture"
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$any",
+              "version": 1,
+              "name": "$any",
+              "category": "texture",
+              "studio_url": null
+            },
+            "community_id": "$fixture.communityTexture",
+            "description": null,
+            "kind": null,
+            "tags": [],
+            "published_by": "$any",
+            "licenses": [
+              "cc0"
+            ],
+            "versions": [
+              {
+                "version": 1,
+                "status": "ready",
+                "is_current": true,
+                "is_published": true,
+                "notes": null,
+                "created_at": "$any"
+              }
+            ],
+            "files": [
+              {
+                "file_id": "$any",
+                "name": "$any",
+                "role": "main",
+                "content_type": "$any",
+                "size_bytes": "$any",
+                "sha256": "$any"
+              }
+            ],
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset_publish",
+      "category": "assets",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "asset",
+          "action": "publish and withdraw buttons"
+        },
+        {
+          "need": "hud"
+        }
+      ],
+      "access": {
+        "scope": "publish"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Publish or withdraw an asset",
+        "fr": "Publier ou retirer un asset"
+      },
+      "description": {
+        "en": "Publish one version of an asset to the community, where anyone may see it and add it to their assets, or withdraw it. Ask the user before publishing. Copies already added by others stay after a withdrawal.",
+        "fr": "Publie une version d'un asset dans la communauté, où chacun peut la voir et l'ajouter à ses assets, ou la retire. Demander à l'utilisateur avant de publier. Les copies déjà ajoutées par d'autres restent après un retrait."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "version",
+          "published"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "description": "Asset of the space of this key, from asset_search.",
+            "x-fr": "Asset de l'espace de cette clé, lu dans asset_search."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Version to publish or withdraw. asset_get lists them.",
+            "x-fr": "Version à publier ou à retirer. asset_get les liste."
+          },
+          "published": {
+            "type": "boolean",
+            "description": "true: publish. false: withdraw.",
+            "x-fr": "true : publier. false : retirer."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset",
+          "published",
+          "community_id",
+          "url",
+          "warnings"
+        ],
+        "properties": {
+          "asset": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_id",
+              "name",
+              "category"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "description": "Version number.",
+                "x-fr": "Numéro de version."
+              },
+              "name": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string",
+                "description": "3d, texture, sky, hud, animation…",
+                "x-fr": "3d, texture, sky, hud, animation…"
+              },
+              "studio_url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Studio page of this asset.",
+                "x-fr": "Page du studio de cet asset."
+              },
+              "proposal": {
+                "type": "boolean",
+                "description": "True for a generated image that is not kept yet.",
+                "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+              }
+            },
+            "description": "The asset, with the version published or withdrawn.",
+            "x-fr": "L'asset, avec la version publiée ou retirée."
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "community_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null once withdrawn.",
+            "x-fr": "Null une fois retirée."
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Public page. Null once withdrawn.",
+            "x-fr": "Page publique. Null une fois retirée."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "asset.not_found",
+        "asset.version_not_found",
+        "asset.version_not_ready",
+        "asset.license_private",
+        "asset.license_conflict",
+        "asset.hud_use_unpublished",
+        "asset.hud_use_unavailable",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "publish",
+          "given": "minimal",
+          "title": {
+            "en": "Publish the first version",
+            "fr": "Publier la première version"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "version": 1,
+            "published": true
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$fixture.asset3d",
+              "version": 1,
+              "name": "$any",
+              "category": "3d",
+              "studio_url": "$any"
+            },
+            "published": true,
+            "community_id": "$any",
+            "url": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "withdraw",
+          "given": "minimal",
+          "title": {
+            "en": "Withdraw it",
+            "fr": "La retirer"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "version": 1,
+            "published": false
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$fixture.asset3d",
+              "version": 1,
+              "name": "$any",
+              "category": "3d",
+              "studio_url": "$any"
+            },
+            "published": false,
+            "community_id": null,
+            "url": null,
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset_search",
+      "category": "assets",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "assets",
+          "action": "search, filters and order"
+        },
+        {
+          "page": "community",
+          "action": "search, filters and order"
+        },
+        {
+          "page": "create",
+          "action": "choose one of the images proposed by a generation"
+        },
+        {
+          "need": "lib"
+        },
+        {
+          "need": "hud"
+        }
+      ],
+      "access": {
+        "scope": "read"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Search assets",
+        "fr": "Chercher des assets"
+      },
+      "description": {
+        "en": "Find assets (3D models, textures, skies, animations, HUD, images, sounds) among those of the user or of the community, with the filters of the site. proposals lists the images proposed by a generation and not kept yet. Then read one with asset_get.",
+        "fr": "Trouve des assets (modèles 3D, textures, ciels, animations, HUD, images, sons) parmi ceux de l'utilisateur ou de la communauté, avec les filtres du site. proposals liste les images proposées par une génération et pas encore gardées. Ensuite, en lire un avec asset_get."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "mine",
+              "community"
+            ],
+            "default": "mine",
+            "description": "mine: the space of this key. community: published by anyone.",
+            "x-fr": "mine : l'espace de cette clé. community : publiés par tous."
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Words of the name, the tags or the description. In the community: of the name only.",
+            "x-fr": "Mots du nom, des étiquettes ou de la description. Dans la communauté : du nom seulement."
+          },
+          "category": {
+            "type": "string",
+            "description": "Example: 3d, texture, sky, hud, animation, image, sound.",
+            "x-fr": "Exemple : 3d, texture, sky, hud, animation, image, sound."
+          },
+          "kind": {
+            "type": "string",
+            "description": "Main type inside the category. Example: humanoid.",
+            "x-fr": "Type principal dans la catégorie. Exemple : humanoid."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "description": "The asset has all of them.",
+            "x-fr": "L'asset les porte toutes."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "ready",
+              "failed"
+            ],
+            "description": "State of the last version. Only with scope mine.",
+            "x-fr": "État de la dernière version. Seulement avec scope mine."
+          },
+          "license": {
+            "type": "string",
+            "description": "License code. Only with scope community. Example: cc0.",
+            "x-fr": "Code de licence. Seulement avec scope community. Exemple : cc0."
+          },
+          "proposals": {
+            "type": "boolean",
+            "default": false,
+            "description": "true: only the images proposed by a generation and not kept yet. Only with scope mine.",
+            "x-fr": "true : seulement les images proposées par une génération et pas encore gardées. Seulement avec scope mine."
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "recent",
+              "updated",
+              "name",
+              "popular"
+            ],
+            "default": "recent",
+            "description": "updated and name: scope mine. popular: scope community, the most added first.",
+            "x-fr": "updated et name : scope mine. popular : scope community, les plus ajoutés en premier."
+          },
+          "response_format": {
+            "type": "string",
+            "enum": [
+              "concise",
+              "detailed"
+            ],
+            "default": "concise",
+            "description": "detailed adds tags, size, preview, publisher and licenses.",
+            "x-fr": "detailed ajoute étiquettes, taille, aperçu, auteur et licences."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "next_cursor of the previous page. Leave out for the first one.",
+            "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assets",
+          "total",
+          "next_cursor",
+          "warnings"
+        ],
+        "properties": {
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "asset_id",
+                "name",
+                "category"
+              ],
+              "properties": {
+                "asset_id": {
+                  "type": "string"
+                },
+                "community_id": {
+                  "type": "string",
+                  "description": "Published version, to pass to asset_get or asset_add. Only with scope community.",
+                  "x-fr": "Version publiée, à passer à asset_get ou asset_add. Seulement avec scope community."
+                },
+                "version": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "processing",
+                    "ready",
+                    "failed",
+                    null
+                  ]
+                },
+                "proposal": {
+                  "type": "boolean"
+                },
+                "studio_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "size_bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "thumbnail_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Signed address, for a short time.",
+                  "x-fr": "Adresse signée, pour peu de temps."
+                },
+                "published_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "licenses": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "maxItems": 10
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass it as cursor to read on. Null on the last page.",
+            "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "asset.category_not_found",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "my-models",
+          "given": "minimal",
+          "title": {
+            "en": "My 3D models",
+            "fr": "Mes modèles 3D"
+          },
+          "input": {
+            "scope": "mine",
+            "category": "3d"
+          },
+          "output": {
+            "assets": [
+              {
+                "asset_id": "$fixture.asset3d",
+                "version": 1,
+                "name": "$any",
+                "category": "3d",
+                "kind": "$any",
+                "status": "ready",
+                "proposal": false,
+                "studio_url": "$any"
+              }
+            ],
+            "total": "$any",
+            "next_cursor": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "community-textures",
+          "given": "minimal",
+          "title": {
+            "en": "The most added textures of the community",
+            "fr": "Les textures les plus ajoutées de la communauté"
+          },
+          "input": {
+            "scope": "community",
+            "category": "texture",
+            "order": "popular",
+            "response_format": "detailed"
+          },
+          "output": {
+            "assets": [
+              {
+                "asset_id": "$any",
+                "community_id": "$fixture.communityTexture",
+                "version": 1,
+                "name": "$any",
+                "category": "texture",
+                "kind": null,
+                "tags": [],
+                "size_bytes": "$any",
+                "thumbnail_url": "$any",
+                "published_by": "$any",
+                "licenses": [
+                  "cc0"
+                ]
+              }
+            ],
+            "total": "$any",
+            "next_cursor": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "proposed-images",
+          "given": "minimal",
+          "title": {
+            "en": "Images proposed by a generation",
+            "fr": "Images proposées par une génération"
+          },
+          "input": {
+            "proposals": true
+          },
+          "output": {
+            "assets": [
+              {
+                "asset_id": "$fixture.concept",
+                "version": 1,
+                "name": "$any",
+                "category": "image",
+                "kind": null,
+                "status": "ready",
+                "proposal": true,
+                "studio_url": null
+              }
+            ],
+            "total": "$any",
+            "next_cursor": null,
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset_update",
+      "category": "assets",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "asset-edit",
+          "action": "name, description and tags"
+        },
+        {
+          "page": "asset",
+          "action": "choose the current version"
+        },
+        {
+          "page": "create",
+          "action": "keep a proposed image"
+        }
+      ],
+      "access": {
+        "scope": "write"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Change or keep an asset",
+        "fr": "Modifier ou garder un asset"
+      },
+      "description": {
+        "en": "Change the name, description, tags or current version of an asset. With keep, saves an image proposed by a generation into the assets of the user. What is left out does not change. No file changes: a new file is a new version.",
+        "fr": "Modifie le nom, la description, les étiquettes ou la version courante d'un asset. Avec keep, enregistre une image proposée par une génération dans les assets de l'utilisateur. Ce qui est absent ne change pas. Aucun fichier ne change : un nouveau fichier est une nouvelle version."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "description": "Asset of the space of this key, from asset_search.",
+            "x-fr": "Asset de l'espace de cette clé, lu dans asset_search."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "New name.",
+            "x-fr": "Nouveau nom."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000,
+            "description": "New description, in the language of the account. null removes it.",
+            "x-fr": "Nouvelle description, dans la langue du compte. null la retire."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "maxItems": 30,
+            "description": "Replaces the whole list. With keep: added to it, and at least one is needed.",
+            "x-fr": "Remplace toute la liste. Avec keep : ajoutées à la liste, et il en faut au moins une."
+          },
+          "current_version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Version shown and used by default. It must be ready.",
+            "x-fr": "Version montrée et utilisée par défaut. Elle doit être prête."
+          },
+          "keep": {
+            "type": "boolean",
+            "const": true,
+            "description": "Saves a proposed image. Needs tags that say its use (example: 3d, humanoid); name is optional; no other argument.",
+            "x-fr": "Enregistre une image proposée. Demande des tags qui disent son usage (exemple : 3d, humanoid) ; name est facultatif ; aucun autre argument."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset",
+          "description",
+          "tags",
+          "warnings"
+        ],
+        "properties": {
+          "asset": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_id",
+              "name",
+              "category"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "description": "Version number.",
+                "x-fr": "Numéro de version."
+              },
+              "name": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string",
+                "description": "3d, texture, sky, hud, animation…",
+                "x-fr": "3d, texture, sky, hud, animation…"
+              },
+              "studio_url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Studio page of this asset.",
+                "x-fr": "Page du studio de cet asset."
+              },
+              "proposal": {
+                "type": "boolean",
+                "description": "True for a generated image that is not kept yet.",
+                "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+              }
+            }
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "asset.not_found",
+        "asset.version_not_found",
+        "asset.version_not_ready",
+        "disk_usage.over",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "rename",
+          "given": "minimal",
+          "title": {
+            "en": "Rename and tag",
+            "fr": "Renommer et étiqueter"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "name": "Stone well",
+            "tags": [
+              "village",
+              "stone"
+            ]
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$fixture.asset3d",
+              "version": 1,
+              "name": "Stone well",
+              "category": "3d",
+              "studio_url": "$any",
+              "proposal": false
+            },
+            "description": null,
+            "tags": [
+              "village",
+              "stone"
+            ],
+            "warnings": []
+          }
+        },
+        {
+          "id": "keep-image",
+          "given": "minimal",
+          "title": {
+            "en": "Keep a proposed image",
+            "fr": "Garder une image proposée"
+          },
+          "input": {
+            "asset_id": "$fixture.concept",
+            "keep": true,
+            "tags": [
+              "3d"
+            ]
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$fixture.concept",
+              "version": 1,
+              "name": "$any",
+              "category": "image",
+              "studio_url": null,
+              "proposal": false
+            },
+            "description": null,
+            "tags": [
+              "3d"
+            ],
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "upload_finish",
+      "category": "assets",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "asset-import",
+          "action": "import"
+        },
+        {
+          "page": "studio-3d",
+          "action": "save"
+        },
+        {
+          "page": "studio-texture",
+          "action": "save"
+        },
+        {
+          "page": "studio-hud",
+          "action": "save"
+        }
+      ],
+      "access": {
+        "scope": "write"
+      },
+      "cost": "free",
+      "long": "job",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Finish an upload",
+        "fr": "Terminer un envoi"
+      },
+      "description": {
+        "en": "Finish an upload once every part is sent: creates a new asset (give category and name) or a new version of an asset (give asset_id). The file is checked, and converted if needed. Returns a job of kind import; read it with job_get.",
+        "fr": "Termine un envoi une fois toutes les parties envoyées : crée un nouvel asset (donner category et name) ou une nouvelle version d'un asset (donner asset_id). Le fichier est vérifié, et converti si besoin. Rend un travail de type import ; le lire avec job_get."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "upload_id"
+        ],
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "description": "From upload_start.",
+            "x-fr": "Rendu par upload_start."
+          },
+          "asset_id": {
+            "type": "string",
+            "description": "Asset that receives a new version. Left out: a new asset.",
+            "x-fr": "Asset qui reçoit une nouvelle version. Absent : un nouvel asset."
+          },
+          "category": {
+            "type": "string",
+            "description": "Needed for a new asset. Example: 3d, texture, sky, hud, animation, image, sound.",
+            "x-fr": "Nécessaire pour un nouvel asset. Exemple : 3d, texture, sky, hud, animation, image, sound."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Needed for a new asset.",
+            "x-fr": "Nécessaire pour un nouvel asset."
+          },
+          "kind": {
+            "type": "string",
+            "description": "New asset only: main type inside the category. Example: humanoid.",
+            "x-fr": "Nouvel asset seulement : type principal dans la catégorie. Exemple : humanoid."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "maxItems": 30,
+            "description": "New asset only.",
+            "x-fr": "Nouvel asset seulement."
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "What this version changes.",
+            "x-fr": "Ce que cette version change."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "job",
+          "warnings"
+        ],
+        "properties": {
+          "job": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "status",
+              "progress"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?:gen|imp|stu)_.+$",
+                "description": "Pass it as job_id.",
+                "x-fr": "À passer dans job_id."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "generation",
+                  "import",
+                  "studio"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "queued",
+                  "running",
+                  "waiting_user",
+                  "succeeded",
+                  "failed",
+                  "cancelled"
+                ]
+              },
+              "progress": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percentage.",
+                "x-fr": "Pourcentage."
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cost": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Cost in credits. Null when the account sees no cost.",
+                "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+              },
+              "charged": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Credits really charged. Nothing is charged for a failure.",
+                "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+              },
+              "poll_after_s": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Seconds to wait before job_get. Null when the job is over.",
+                "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+              },
+              "result": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "assets"
+                    ],
+                    "properties": {
+                      "assets": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "asset_id",
+                            "name",
+                            "category"
+                          ],
+                          "properties": {
+                            "asset_id": {
+                              "type": "string"
+                            },
+                            "version": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 1,
+                              "description": "Version number.",
+                              "x-fr": "Numéro de version."
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "category": {
+                              "type": "string",
+                              "description": "3d, texture, sky, hud, animation…",
+                              "x-fr": "3d, texture, sky, hud, animation…"
+                            },
+                            "studio_url": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "description": "Studio page of this asset.",
+                              "x-fr": "Page du studio de cet asset."
+                            },
+                            "proposal": {
+                              "type": "boolean",
+                              "description": "True for a generated image that is not kept yet.",
+                              "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+                            }
+                          }
+                        }
+                      },
+                      "values": {
+                        "type": "object",
+                        "description": "What was made when no asset is created: assets is then empty. Example: a HUD theme.",
+                        "x-fr": "Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD."
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "code",
+                      "message",
+                      "how_to_fix"
+                    ],
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "Stable code.",
+                        "x-fr": "Code stable."
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "how_to_fix": {
+                        "type": "string",
+                        "description": "What to do before calling again.",
+                        "x-fr": "Ce qu'il faut faire avant de rappeler."
+                      },
+                      "url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Page to give to the user.",
+                        "x-fr": "Page à donner à l'utilisateur."
+                      },
+                      "fields": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "additionalProperties": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "description": "Messages by path of the faulty argument.",
+                        "x-fr": "Messages par chemin de l'argument fautif."
+                      },
+                      "retry_after_s": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "description": "Seconds to wait before calling again.",
+                        "x-fr": "Secondes à attendre avant de rappeler."
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "studio_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "next": {
+                "description": "The next call, ready to send.",
+                "x-fr": "L'appel suivant, prêt à envoyer.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tool",
+                      "args"
+                    ],
+                    "properties": {
+                      "tool": {
+                        "type": "string"
+                      },
+                      "args": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "url": {
+            "type": "string",
+            "description": "Page to open, for a job of kind studio.",
+            "x-fr": "Page à ouvrir, pour un travail de type studio."
+          },
+          "opened": {
+            "type": "string",
+            "enum": [
+              "link",
+              "window"
+            ],
+            "description": "link: give url to the user.",
+            "x-fr": "link : donner url à l'utilisateur."
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When url stops working (ISO 8601).",
+            "x-fr": "Quand url cesse de marcher (ISO 8601)."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "upload.not_found",
+        "upload.incomplete",
+        "upload.not_pending",
+        "upload.content_refused",
+        "asset.not_found",
+        "asset.category_not_found",
+        "asset.kind_category",
+        "asset.format_to_convert",
+        "disk_usage.over",
+        "disk_usage.quota_exceeded",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "new-asset",
+          "given": "minimal",
+          "title": {
+            "en": "Create an asset",
+            "fr": "Créer un asset"
+          },
+          "input": {
+            "upload_id": "$fixture.upload",
+            "category": "3d",
+            "name": "Stone well"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "$any",
+              "progress": "$any",
+              "cost": 0
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "new-version",
+          "given": "minimal",
+          "title": {
+            "en": "Add a version",
+            "fr": "Ajouter une version"
+          },
+          "input": {
+            "upload_id": "$fixture.upload",
+            "asset_id": "$fixture.asset3d",
+            "notes": "Lighter roof"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "$any",
+              "progress": "$any",
+              "cost": 0
+            },
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "upload_start",
+      "category": "assets",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "asset-import",
+          "action": "choose a file"
+        }
+      ],
+      "access": {
+        "scope": "write"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Start an upload",
+        "fr": "Commencer un envoi"
+      },
+      "description": {
+        "en": "Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which makes it an asset or a new version. Models, textures, images, sounds, HUD archives.",
+        "fr": "Envoyer un fichier, première étape : rend les adresses où envoyer ses octets avec PUT, sans aucune clé. Envoyer toutes les parties, puis appeler upload_finish, qui en fait un asset ou une nouvelle version. Modèles, textures, images, sons, archives de HUD."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file_name",
+          "content_type",
+          "size_bytes"
+        ],
+        "properties": {
+          "file_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Name with its extension, without folder.",
+            "x-fr": "Nom avec son extension, sans dossier."
+          },
+          "content_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Real type of the file. Example: model/gltf-binary, image/png.",
+            "x-fr": "Vrai type du fichier. Exemple : model/gltf-binary, image/png."
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Exact size of the file.",
+            "x-fr": "Taille exacte du fichier."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "upload_id",
+          "parts",
+          "part_size_bytes",
+          "expires_at",
+          "warnings"
+        ],
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "description": "Pass it to upload_finish.",
+            "x-fr": "À passer à upload_finish."
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "number",
+                "url"
+              ],
+              "properties": {
+                "number": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "url": {
+                  "type": "string"
+                }
+              }
+            },
+            "minItems": 1,
+            "description": "One part: PUT the whole file with the header Content-Type. Several: PUT each slice without header.",
+            "x-fr": "Une partie : PUT du fichier entier avec l'en-tête Content-Type. Plusieurs : PUT de chaque tranche sans en-tête."
+          },
+          "part_size_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Part n starts at (n - 1) x part_size_bytes. The last one may be shorter.",
+            "x-fr": "La partie n commence à (n - 1) x part_size_bytes. La dernière peut être plus courte."
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When the addresses stop working (ISO 8601).",
+            "x-fr": "Quand les adresses cessent de marcher (ISO 8601)."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "upload.type_refused",
+        "upload.too_large",
+        "disk_usage.over",
+        "disk_usage.quota_exceeded",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "small-model",
+          "given": "minimal",
+          "title": {
+            "en": "A small model, in one part",
+            "fr": "Un petit modèle, en une partie"
+          },
+          "input": {
+            "file_name": "well.glb",
+            "content_type": "model/gltf-binary",
+            "size_bytes": 1048576
+          },
+          "output": {
+            "upload_id": "$any",
+            "parts": [
+              {
+                "number": 1,
+                "url": "$any"
+              }
+            ],
+            "part_size_bytes": 1048576,
+            "expires_at": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "large-model",
+          "given": "minimal",
+          "title": {
+            "en": "Over 16 MiB, in several parts",
+            "fr": "Plus de 16 Mio, en plusieurs parties"
+          },
+          "input": {
+            "file_name": "castle.glb",
+            "content_type": "model/gltf-binary",
+            "size_bytes": 20971520
+          },
+          "output": {
+            "upload_id": "$any",
+            "parts": [
+              {
+                "number": 1,
+                "url": "$any"
+              },
+              {
+                "number": 2,
+                "url": "$any"
+              },
+              {
+                "number": 3,
+                "url": "$any"
+              }
+            ],
+            "part_size_bytes": 8388608,
+            "expires_at": "$any",
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "generation_quote",
+      "category": "create",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "create",
+          "action": "total on the start button"
+        },
+        {
+          "page": "create-texture",
+          "action": "total on the start button"
+        },
+        {
+          "page": "create-animation",
+          "action": "total on the start button"
+        },
+        {
+          "page": "create-hud",
+          "action": "total on the start button"
+        },
+        {
+          "need": "quote"
+        }
+      ],
+      "access": {
+        "scope": "read"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Quote a generation",
+        "fr": "Chiffrer une génération"
+      },
+      "description": {
+        "en": "Cost of a generation before starting it, and whether the account can pay. Nothing is started and nothing is charged. Show the result to the user, get their agreement, then call generation_start with the same params and the max_cost given here.",
+        "fr": "Coût d'une génération avant de la lancer, et si le compte peut payer. Rien n'est lancé ni débité. Montrer le résultat à l'utilisateur, obtenir son accord, puis appeler generation_start avec les mêmes params et le max_cost donné ici."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "generator",
+          "params"
+        ],
+        "properties": {
+          "generator": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Generator id from generator_list. Example: model3d.generate.",
+            "x-fr": "Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate."
+          },
+          "params": {
+            "type": "object",
+            "description": "Parameters of this generator. Their schema comes from generator_get.",
+            "x-fr": "Paramètres de ce générateur. Leur schéma vient de generator_get."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "quote",
+          "warnings"
+        ],
+        "properties": {
+          "quote": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode",
+              "cost",
+              "can_pay",
+              "max_cost"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "credits",
+                  "subscriber"
+                ],
+                "description": "How the account pays.",
+                "x-fr": "Comment le compte paie."
+              },
+              "cost": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Cost in credits. Null when the account sees no cost.",
+                "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+              },
+              "lines": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "key",
+                    "credits"
+                  ],
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "credits": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "description": "Detail of the cost.",
+                "x-fr": "Détail du coût."
+              },
+              "can_pay": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Why the account cannot pay.",
+                "x-fr": "Pourquoi le compte ne peut pas payer."
+              },
+              "balance_after": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Credits left afterwards.",
+                "x-fr": "Crédits restants ensuite."
+              },
+              "usage_percent": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Part of the subscription already used.",
+                "x-fr": "Part de l'abonnement déjà utilisée."
+              },
+              "max_cost": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Value to pass to the tool that spends.",
+                "x-fr": "Valeur à passer à l'outil qui dépense."
+              }
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "generation.unknown_option",
+        "generation.invalid_params",
+        "generation.option_inactive",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "stone-well",
+          "given": "minimal",
+          "title": {
+            "en": "A 3D model from an image",
+            "fr": "Un modèle 3D depuis une image"
+          },
+          "input": {
+            "generator": "model3d.generate",
+            "params": {
+              "image": "$fixture.concept",
+              "type": "object",
+              "profil": "standard"
+            }
+          },
+          "output": {
+            "quote": {
+              "mode": "credits",
+              "cost": 10,
+              "lines": "$any",
+              "can_pay": true,
+              "reason": null,
+              "balance_after": "$any",
+              "usage_percent": null,
+              "max_cost": 10
+            },
+            "warnings": "$any"
+          }
+        },
+        {
+          "id": "free",
+          "given": "minimal",
+          "title": {
+            "en": "A free process",
+            "fr": "Un traitement gratuit"
+          },
+          "input": {
+            "generator": "model3d.etalon",
+            "params": {
+              "assetId": "$fixture.asset3d"
+            }
+          },
+          "output": {
+            "quote": {
+              "mode": "credits",
+              "cost": 0,
+              "lines": [],
+              "can_pay": true,
+              "reason": null,
+              "balance_after": "$any",
+              "usage_percent": null,
+              "max_cost": 0
+            },
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "generation_start",
+      "category": "create",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "create",
+          "action": "start button"
+        },
+        {
+          "page": "create-texture",
+          "action": "start button"
+        },
+        {
+          "page": "create-animation",
+          "action": "start button"
+        },
+        {
+          "page": "create-hud",
+          "action": "start button"
+        },
+        {
+          "page": "studio-3d",
+          "action": "requests in words, game format, missing maps"
+        },
+        {
+          "page": "studio-texture",
+          "action": "requests in words"
+        },
+        {
+          "page": "studio-animation",
+          "action": "animation request"
+        },
+        {
+          "page": "studio-hud",
+          "action": "request tab"
+        },
+        {
+          "page": "studio-theme",
+          "action": "request tab"
+        },
+        {
+          "need": "gen"
+        }
+      ],
+      "access": {
+        "scope": "spend"
+      },
+      "cost": "quoted",
+      "long": "job",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Start a generation",
+        "fr": "Lancer une génération"
+      },
+      "description": {
+        "en": "Start a generation or an asset process (3D model, texture, sky, animation, HUD, rig, LOD). May cost credits: pass the max_cost given by generation_quote. Returns a job at once; read it with job_get.",
+        "fr": "Lance une génération ou un traitement d'asset (modèle 3D, texture, ciel, animation, HUD, rig, LOD). Peut coûter des crédits : passer le max_cost rendu par generation_quote. Rend un travail tout de suite ; le lire avec job_get."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "generator",
+          "params",
+          "max_cost",
+          "idempotency_key"
+        ],
+        "properties": {
+          "generator": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Generator id from generator_list. Example: model3d.generate.",
+            "x-fr": "Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate."
+          },
+          "params": {
+            "type": "object",
+            "description": "Parameters of this generator. Their schema comes from generator_get.",
+            "x-fr": "Paramètres de ce générateur. Leur schéma vient de generator_get."
+          },
+          "max_cost": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Highest cost accepted, in credits: copy max_cost from generation_quote. Nothing starts above it.",
+            "x-fr": "Coût maximal accepté, en crédits : recopier max_cost de generation_quote. Rien ne démarre au-dessus."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 64,
+            "description": "Any unique string. Same key = same job, never charged twice.",
+            "x-fr": "Une chaîne unique. Même clé = même travail, jamais débité deux fois."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "job",
+          "warnings"
+        ],
+        "properties": {
+          "job": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "status",
+              "progress"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?:gen|imp|stu)_.+$",
+                "description": "Pass it as job_id.",
+                "x-fr": "À passer dans job_id."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "generation",
+                  "import",
+                  "studio"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "queued",
+                  "running",
+                  "waiting_user",
+                  "succeeded",
+                  "failed",
+                  "cancelled"
+                ]
+              },
+              "progress": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percentage.",
+                "x-fr": "Pourcentage."
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cost": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Cost in credits. Null when the account sees no cost.",
+                "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+              },
+              "charged": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Credits really charged. Nothing is charged for a failure.",
+                "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+              },
+              "poll_after_s": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Seconds to wait before job_get. Null when the job is over.",
+                "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+              },
+              "result": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "assets"
+                    ],
+                    "properties": {
+                      "assets": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "asset_id",
+                            "name",
+                            "category"
+                          ],
+                          "properties": {
+                            "asset_id": {
+                              "type": "string"
+                            },
+                            "version": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 1,
+                              "description": "Version number.",
+                              "x-fr": "Numéro de version."
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "category": {
+                              "type": "string",
+                              "description": "3d, texture, sky, hud, animation…",
+                              "x-fr": "3d, texture, sky, hud, animation…"
+                            },
+                            "studio_url": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "description": "Studio page of this asset.",
+                              "x-fr": "Page du studio de cet asset."
+                            },
+                            "proposal": {
+                              "type": "boolean",
+                              "description": "True for a generated image that is not kept yet.",
+                              "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+                            }
+                          }
+                        }
+                      },
+                      "values": {
+                        "type": "object",
+                        "description": "What was made when no asset is created: assets is then empty. Example: a HUD theme.",
+                        "x-fr": "Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD."
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "code",
+                      "message",
+                      "how_to_fix"
+                    ],
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "Stable code.",
+                        "x-fr": "Code stable."
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "how_to_fix": {
+                        "type": "string",
+                        "description": "What to do before calling again.",
+                        "x-fr": "Ce qu'il faut faire avant de rappeler."
+                      },
+                      "url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Page to give to the user.",
+                        "x-fr": "Page à donner à l'utilisateur."
+                      },
+                      "fields": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "additionalProperties": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "description": "Messages by path of the faulty argument.",
+                        "x-fr": "Messages par chemin de l'argument fautif."
+                      },
+                      "retry_after_s": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "description": "Seconds to wait before calling again.",
+                        "x-fr": "Secondes à attendre avant de rappeler."
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "studio_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "next": {
+                "description": "The next call, ready to send.",
+                "x-fr": "L'appel suivant, prêt à envoyer.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tool",
+                      "args"
+                    ],
+                    "properties": {
+                      "tool": {
+                        "type": "string"
+                      },
+                      "args": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "url": {
+            "type": "string",
+            "description": "Page to open, for a job of kind studio.",
+            "x-fr": "Page à ouvrir, pour un travail de type studio."
+          },
+          "opened": {
+            "type": "string",
+            "enum": [
+              "link",
+              "window"
+            ],
+            "description": "link: give url to the user.",
+            "x-fr": "link : donner url à l'utilisateur."
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When url stops working (ISO 8601).",
+            "x-fr": "Quand url cesse de marcher (ISO 8601)."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "generation.unknown_option",
+        "generation.invalid_params",
+        "generation.option_inactive",
+        "generation.category_unavailable",
+        "cost.over_max",
+        "credits.cannot_pay",
+        "disk_usage.over",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "game-format",
+          "given": "minimal",
+          "title": {
+            "en": "Put a model in game format (free)",
+            "fr": "Mettre un modèle au format jeu (gratuit)"
+          },
+          "input": {
+            "generator": "model3d.etalon",
+            "params": {
+              "assetId": "$fixture.asset3d"
+            },
+            "max_cost": 0,
+            "idempotency_key": "doc-etalon-1"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "generation",
+              "status": "queued",
+              "progress": 0,
+              "cost": 0
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "stone-well",
+          "given": "minimal",
+          "title": {
+            "en": "A 3D model from a concept image",
+            "fr": "Un modèle 3D depuis une image de concept"
+          },
+          "input": {
+            "generator": "model3d.generate",
+            "params": {
+              "image": "$fixture.concept",
+              "type": "object",
+              "profil": "standard"
+            },
+            "max_cost": 10,
+            "idempotency_key": "doc-well-1"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "generation",
+              "status": "queued",
+              "progress": 0,
+              "cost": 10,
+              "charged": 0
+            },
+            "warnings": "$any"
+          }
+        }
+      ]
+    },
+    {
+      "name": "generator_get",
+      "category": "create",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "create",
+          "action": "form of the page"
+        },
+        {
+          "page": "create-texture",
+          "action": "form of the page"
+        },
+        {
+          "page": "create-animation",
+          "action": "form of the page"
+        },
+        {
+          "page": "create-hud",
+          "action": "form of the page"
+        },
+        {
+          "need": "gen"
+        }
+      ],
+      "access": {
+        "scope": "read"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Read a generator",
+        "fr": "Lire un générateur"
+      },
+      "description": {
+        "en": "Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and the rules between them. Also what the site recommends for each type. Read it before generation_quote or generation_start: never guess a parameter.",
+        "fr": "Paramètres exacts d'un générateur, en JSON Schema : valeurs, défauts, limites et règles entre eux. Aussi ce que le site conseille pour chaque type. À lire avant generation_quote ou generation_start : ne jamais deviner un paramètre."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "generator"
+        ],
+        "properties": {
+          "generator": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Generator id from generator_list. Example: model3d.generate.",
+            "x-fr": "Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate."
+          },
+          "response_format": {
+            "type": "string",
+            "enum": [
+              "concise",
+              "detailed"
+            ],
+            "default": "concise",
+            "description": "detailed adds examples of the site.",
+            "x-fr": "detailed ajoute des exemples du site."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "generator",
+          "params_schema",
+          "rules",
+          "recommended",
+          "warnings"
+        ],
+        "properties": {
+          "generator": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "generator",
+              "title",
+              "studio",
+              "needs_asset",
+              "result",
+              "from_cost",
+              "duration_s"
+            ],
+            "properties": {
+              "generator": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "studio": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Studio this generator belongs to. Example: 3d, texture, animation, hud.",
+                "x-fr": "Studio auquel ce générateur appartient. Exemple : 3d, texture, animation, hud."
+              },
+              "needs_asset": {
+                "type": "boolean",
+                "description": "true: it cannot start without an asset of the user, or an image. An optional one does not count.",
+                "x-fr": "true : il ne peut pas démarrer sans un asset de l'utilisateur, ou une image. Un asset facultatif ne compte pas."
+              },
+              "result": {
+                "type": "string",
+                "enum": [
+                  "new_asset",
+                  "new_version",
+                  "values"
+                ],
+                "description": "new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme.",
+                "x-fr": "new_version : une nouvelle version de l'asset donné. values : seulement des valeurs, aucun asset créé. Exemple : les couleurs d'un thème de HUD."
+              },
+              "from_cost": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Cost with the default parameters, in credits. Null when the account sees no cost.",
+                "x-fr": "Coût avec les paramètres par défaut, en crédits. Null quand le compte ne voit pas de coût."
+              },
+              "duration_s": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Estimated duration. Null when unknown.",
+                "x-fr": "Durée estimée. Null quand elle est inconnue."
+              }
+            }
+          },
+          "params_schema": {
+            "type": "object",
+            "description": "JSON Schema of params. An image is given by its asset_id.",
+            "x-fr": "JSON Schema de params. Une image se donne par son asset_id."
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What the schema cannot say. Example: an option that exists for one type only.",
+            "x-fr": "Ce que le schéma ne peut pas dire. Exemple : une option qui n'existe que pour un type."
+          },
+          "recommended": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "when",
+                "params"
+              ],
+              "properties": {
+                "when": {
+                  "type": "object",
+                  "description": "Values of params for which it holds. Empty: always.",
+                  "x-fr": "Valeurs de params pour lesquelles il vaut. Vide : toujours."
+                },
+                "params": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Settings that the page of the site selects by itself.",
+            "x-fr": "Réglages que la page du site choisit seule."
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "params"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "asset_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Image of the example.",
+                  "x-fr": "Image de l'exemple."
+                },
+                "thumbnail_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "params": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "generation.unknown_option",
+        "generation.option_inactive",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "game-format",
+          "given": "minimal",
+          "title": {
+            "en": "Put a model in game format",
+            "fr": "Mettre un modèle au format jeu"
+          },
+          "input": {
+            "generator": "model3d.etalon"
+          },
+          "output": {
+            "generator": {
+              "generator": "model3d.etalon",
+              "title": "$any",
+              "studio": "3d",
+              "needs_asset": true,
+              "result": "new_version",
+              "from_cost": 0,
+              "duration_s": null
+            },
+            "params_schema": "$any",
+            "rules": "$any",
+            "recommended": [],
+            "warnings": []
+          }
+        },
+        {
+          "id": "model",
+          "given": "minimal",
+          "title": {
+            "en": "Create a 3D model, with examples",
+            "fr": "Créer un modèle 3D, avec des exemples"
+          },
+          "input": {
+            "generator": "model3d.generate",
+            "response_format": "detailed"
+          },
+          "output": {
+            "generator": {
+              "generator": "model3d.generate",
+              "title": "$any",
+              "studio": "3d",
+              "needs_asset": true,
+              "result": "new_asset",
+              "from_cost": 10,
+              "duration_s": 600
+            },
+            "params_schema": "$any",
+            "rules": "$any",
+            "recommended": [
+              {
+                "when": {
+                  "type": "humanoid"
+                },
+                "params": "$any"
+              }
+            ],
+            "examples": [],
+            "warnings": []
+          }
+        },
+        {
+          "id": "hud-theme",
+          "given": "minimal",
+          "title": {
+            "en": "HUD theme from a sentence: values, no asset",
+            "fr": "Thème de HUD depuis une phrase : des valeurs, aucun asset"
+          },
+          "input": {
+            "generator": "hud.theme"
+          },
+          "output": {
+            "generator": {
+              "generator": "hud.theme",
+              "title": "$any",
+              "studio": "hud",
+              "needs_asset": false,
+              "result": "values",
+              "from_cost": 1,
+              "duration_s": 25
+            },
+            "params_schema": "$any",
+            "rules": "$any",
+            "recommended": [],
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "generator_list",
+      "category": "create",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "create",
+          "action": "choose what to create"
+        },
+        {
+          "page": "create-texture",
+          "action": "choose what to create"
+        },
+        {
+          "page": "create-animation",
+          "action": "choose what to create"
+        },
+        {
+          "page": "create-hud",
+          "action": "choose what to create"
+        },
+        {
+          "page": "studio-3d",
+          "action": "processes offered for this model"
+        },
+        {
+          "page": "studio-texture",
+          "action": "processes offered for this texture"
+        }
+      ],
+      "access": {
+        "scope": "read"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "List what can be generated",
+        "fr": "Lister ce qui peut être généré"
+      },
+      "description": {
+        "en": "What GripForge can generate or process: 3D model, texture, sky, animation, HUD, image, rig, LOD. Gives each generator with its studio, starting cost and duration. With asset_id: only what applies to this asset. Then read one with generator_get.",
+        "fr": "Ce que GripForge sait générer ou traiter : modèle 3D, texture, ciel, animation, HUD, image, rig, LOD. Donne chaque générateur avec son studio, son coût de départ et sa durée. Avec asset_id : seulement ce qui s'applique à cet asset. Ensuite, en lire un avec generator_get."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "description": "Only the generators that can start from this asset.",
+            "x-fr": "Seulement les générateurs qui peuvent partir de cet asset."
+          },
+          "studio": {
+            "type": "string",
+            "description": "Only the generators of this studio. Example: 3d, texture, animation, hud.",
+            "x-fr": "Seulement les générateurs de ce studio. Exemple : 3d, texture, animation, hud."
+          },
+          "response_format": {
+            "type": "string",
+            "enum": [
+              "concise",
+              "detailed"
+            ],
+            "default": "concise",
+            "description": "detailed adds the names of the parameters.",
+            "x-fr": "detailed ajoute les noms des paramètres."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "next_cursor of the previous page. Leave out for the first one.",
+            "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "generators",
+          "next_cursor",
+          "warnings"
+        ],
+        "properties": {
+          "generators": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "generator",
+                "title",
+                "studio",
+                "needs_asset",
+                "result",
+                "from_cost",
+                "duration_s"
+              ],
+              "properties": {
+                "generator": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "studio": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Studio this generator belongs to. Example: 3d, texture, animation, hud.",
+                  "x-fr": "Studio auquel ce générateur appartient. Exemple : 3d, texture, animation, hud."
+                },
+                "needs_asset": {
+                  "type": "boolean",
+                  "description": "true: it cannot start without an asset of the user, or an image. An optional one does not count.",
+                  "x-fr": "true : il ne peut pas démarrer sans un asset de l'utilisateur, ou une image. Un asset facultatif ne compte pas."
+                },
+                "result": {
+                  "type": "string",
+                  "enum": [
+                    "new_asset",
+                    "new_version",
+                    "values"
+                  ],
+                  "description": "new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme.",
+                  "x-fr": "new_version : une nouvelle version de l'asset donné. values : seulement des valeurs, aucun asset créé. Exemple : les couleurs d'un thème de HUD."
+                },
+                "from_cost": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Cost with the default parameters, in credits. Null when the account sees no cost.",
+                  "x-fr": "Coût avec les paramètres par défaut, en crédits. Null quand le compte ne voit pas de coût."
+                },
+                "duration_s": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Estimated duration. Null when unknown.",
+                  "x-fr": "Durée estimée. Null quand elle est inconnue."
+                },
+                "param_names": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "maxItems": 10
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass it as cursor to read on. Null on the last page.",
+            "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "asset.not_found",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "animations",
+          "given": "minimal",
+          "title": {
+            "en": "What the Animation studio can generate",
+            "fr": "Ce que le studio Animation sait générer"
+          },
+          "input": {
+            "studio": "animation"
+          },
+          "output": {
+            "generators": [
+              {
+                "generator": "animation.generate",
+                "title": "$any",
+                "studio": "animation",
+                "needs_asset": false,
+                "result": "new_asset",
+                "from_cost": 3,
+                "duration_s": 90
+              }
+            ],
+            "next_cursor": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "for-a-texture",
+          "given": "minimal",
+          "title": {
+            "en": "What applies to a texture",
+            "fr": "Ce qui s'applique à une texture"
+          },
+          "input": {
+            "asset_id": "$fixture.texture"
+          },
+          "output": {
+            "generators": [
+              {
+                "generator": "texture.maps",
+                "title": "$any",
+                "studio": "texture",
+                "needs_asset": true,
+                "result": "new_version",
+                "from_cost": "$any",
+                "duration_s": 15
+              },
+              {
+                "generator": "texture.edit",
+                "title": "$any",
+                "studio": "texture",
+                "needs_asset": true,
+                "result": "new_version",
+                "from_cost": "$any",
+                "duration_s": 60
+              }
+            ],
+            "next_cursor": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "huds",
+          "given": "minimal",
+          "title": {
+            "en": "What the HUD studio can generate, assets or values",
+            "fr": "Ce que le studio HUD sait générer, assets ou valeurs"
+          },
+          "input": {
+            "studio": "hud"
+          },
+          "output": {
+            "generators": [
+              {
+                "generator": "hud.concept",
+                "title": "$any",
+                "studio": "hud",
+                "needs_asset": false,
+                "result": "new_asset",
+                "from_cost": 2,
+                "duration_s": 60
+              },
+              {
+                "generator": "hud.detect",
+                "title": "$any",
+                "studio": "hud",
+                "needs_asset": true,
+                "result": "values",
+                "from_cost": 1,
+                "duration_s": 20
+              },
+              {
+                "generator": "hud.generate",
+                "title": "$any",
+                "studio": "hud",
+                "needs_asset": true,
+                "result": "new_asset",
+                "from_cost": 4,
+                "duration_s": 120
+              },
+              {
+                "generator": "hud.edit",
+                "title": "$any",
+                "studio": "hud",
+                "needs_asset": true,
+                "result": "new_version",
+                "from_cost": 2,
+                "duration_s": 90
+              },
+              {
+                "generator": "hud.theme",
+                "title": "$any",
+                "studio": "hud",
+                "needs_asset": false,
+                "result": "values",
+                "from_cost": 1,
+                "duration_s": 25
+              }
+            ],
+            "next_cursor": null,
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "studio_open",
+      "category": "studios",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "studio-embed",
+          "action": "open a studio on an asset"
+        },
+        {
+          "page": "studio-3d",
+          "action": "open"
+        },
+        {
+          "page": "studio-texture",
+          "action": "open"
+        },
+        {
+          "page": "studio-animation",
+          "action": "open"
+        },
+        {
+          "page": "studio-hud",
+          "action": "open"
+        }
+      ],
+      "access": {
+        "scope": "write"
+      },
+      "cost": "free",
+      "long": "job",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Open a studio",
+        "fr": "Ouvrir un studio"
+      },
+      "description": {
+        "en": "Open an existing asset in its studio, for work by hand: scale, paint, rig, face, HUD; not the HUD theme studio. Returns a link to give to the user, valid for a short time, and a job: job_get says when the user has saved, and which version was created. Opening starts and changes nothing.",
+        "fr": "Ouvre un asset existant dans son studio, pour un travail à la main : échelle, peinture, rig, visage, HUD ; pas le studio Thème de HUD. Rend un lien à donner à l'utilisateur, valable peu de temps, et un travail : job_get dit quand l'utilisateur a enregistré et quelle version a été créée. Ouvrir ne lance et ne change rien."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "description": "Asset of the space of this key, from asset_search.",
+            "x-fr": "Asset de l'espace de cette clé, lu dans asset_search."
+          },
+          "tab": {
+            "type": "string",
+            "description": "Tab to show first. In the 3D studio: mesh, texture, face or export.",
+            "x-fr": "Onglet à montrer en premier. Dans le studio 3D : mesh, texture, face ou export."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Version to open. Left out: the latest one.",
+            "x-fr": "Version à ouvrir. Absent : la plus récente."
+          },
+          "state": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            },
+            "description": "View and settings to show, named as in the address of the studio. Example: {\"light\": \"sunset\"}.",
+            "x-fr": "Vue et réglages à montrer, nommés comme dans l'adresse du studio. Exemple : {\"light\": \"sunset\"}."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "job",
+          "warnings"
+        ],
+        "properties": {
+          "job": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "status",
+              "progress"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?:gen|imp|stu)_.+$",
+                "description": "Pass it as job_id.",
+                "x-fr": "À passer dans job_id."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "generation",
+                  "import",
+                  "studio"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "queued",
+                  "running",
+                  "waiting_user",
+                  "succeeded",
+                  "failed",
+                  "cancelled"
+                ]
+              },
+              "progress": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percentage.",
+                "x-fr": "Pourcentage."
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cost": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Cost in credits. Null when the account sees no cost.",
+                "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+              },
+              "charged": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Credits really charged. Nothing is charged for a failure.",
+                "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+              },
+              "poll_after_s": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Seconds to wait before job_get. Null when the job is over.",
+                "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+              },
+              "result": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "assets"
+                    ],
+                    "properties": {
+                      "assets": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "asset_id",
+                            "name",
+                            "category"
+                          ],
+                          "properties": {
+                            "asset_id": {
+                              "type": "string"
+                            },
+                            "version": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 1,
+                              "description": "Version number.",
+                              "x-fr": "Numéro de version."
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "category": {
+                              "type": "string",
+                              "description": "3d, texture, sky, hud, animation…",
+                              "x-fr": "3d, texture, sky, hud, animation…"
+                            },
+                            "studio_url": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "description": "Studio page of this asset.",
+                              "x-fr": "Page du studio de cet asset."
+                            },
+                            "proposal": {
+                              "type": "boolean",
+                              "description": "True for a generated image that is not kept yet.",
+                              "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+                            }
+                          }
+                        }
+                      },
+                      "values": {
+                        "type": "object",
+                        "description": "What was made when no asset is created: assets is then empty. Example: a HUD theme.",
+                        "x-fr": "Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD."
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "code",
+                      "message",
+                      "how_to_fix"
+                    ],
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "Stable code.",
+                        "x-fr": "Code stable."
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "how_to_fix": {
+                        "type": "string",
+                        "description": "What to do before calling again.",
+                        "x-fr": "Ce qu'il faut faire avant de rappeler."
+                      },
+                      "url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Page to give to the user.",
+                        "x-fr": "Page à donner à l'utilisateur."
+                      },
+                      "fields": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "additionalProperties": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "description": "Messages by path of the faulty argument.",
+                        "x-fr": "Messages par chemin de l'argument fautif."
+                      },
+                      "retry_after_s": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "description": "Seconds to wait before calling again.",
+                        "x-fr": "Secondes à attendre avant de rappeler."
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "studio_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "next": {
+                "description": "The next call, ready to send.",
+                "x-fr": "L'appel suivant, prêt à envoyer.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tool",
+                      "args"
+                    ],
+                    "properties": {
+                      "tool": {
+                        "type": "string"
+                      },
+                      "args": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "url": {
+            "type": "string",
+            "description": "Page to open, for a job of kind studio.",
+            "x-fr": "Page à ouvrir, pour un travail de type studio."
+          },
+          "opened": {
+            "type": "string",
+            "enum": [
+              "link",
+              "window"
+            ],
+            "description": "link: give url to the user.",
+            "x-fr": "link : donner url à l'utilisateur."
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When url stops working (ISO 8601).",
+            "x-fr": "Quand url cesse de marcher (ISO 8601)."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "asset.not_found",
+        "asset.version_not_found",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "paint-a-model",
+          "given": "minimal",
+          "title": {
+            "en": "Let the user paint a model",
+            "fr": "Laisser l'utilisateur peindre un modèle"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "tab": "texture"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "studio",
+              "status": "waiting_user",
+              "progress": null
+            },
+            "url": "$any",
+            "opened": "link",
+            "expires_at": "$any",
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "job_get",
+      "category": "jobs",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "generations",
+          "action": "progress of a generation"
+        },
+        {
+          "page": "studio-embed",
+          "action": "save"
+        },
+        {
+          "need": "gen"
+        }
+      ],
+      "access": {
+        "scope": "read"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Read a job",
+        "fr": "Lire un travail"
+      },
+      "description": {
+        "en": "State of a long job: generation, import or studio session. Gives progress, then the assets created or the values made, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still working in a studio.",
+        "fr": "État d'un travail long : génération, import ou session de studio. Donne l'avancement, puis les assets créés ou les valeurs obtenues, ou l'erreur. Tant qu'il tourne, attendre poll_after_s secondes avant de le relire. waiting_user : l'utilisateur travaille encore dans un studio."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ],
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "description": "id of the job, as returned by the tool that started it or by job_list.",
+            "x-fr": "id du travail, rendu par l'outil qui l'a lancé ou par job_list."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "job",
+          "warnings"
+        ],
+        "properties": {
+          "job": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "status",
+              "progress"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?:gen|imp|stu)_.+$",
+                "description": "Pass it as job_id.",
+                "x-fr": "À passer dans job_id."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "generation",
+                  "import",
+                  "studio"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "queued",
+                  "running",
+                  "waiting_user",
+                  "succeeded",
+                  "failed",
+                  "cancelled"
+                ]
+              },
+              "progress": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percentage.",
+                "x-fr": "Pourcentage."
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cost": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Cost in credits. Null when the account sees no cost.",
+                "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+              },
+              "charged": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Credits really charged. Nothing is charged for a failure.",
+                "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+              },
+              "poll_after_s": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Seconds to wait before job_get. Null when the job is over.",
+                "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+              },
+              "result": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "assets"
+                    ],
+                    "properties": {
+                      "assets": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "asset_id",
+                            "name",
+                            "category"
+                          ],
+                          "properties": {
+                            "asset_id": {
+                              "type": "string"
+                            },
+                            "version": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 1,
+                              "description": "Version number.",
+                              "x-fr": "Numéro de version."
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "category": {
+                              "type": "string",
+                              "description": "3d, texture, sky, hud, animation…",
+                              "x-fr": "3d, texture, sky, hud, animation…"
+                            },
+                            "studio_url": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "description": "Studio page of this asset.",
+                              "x-fr": "Page du studio de cet asset."
+                            },
+                            "proposal": {
+                              "type": "boolean",
+                              "description": "True for a generated image that is not kept yet.",
+                              "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+                            }
+                          }
+                        }
+                      },
+                      "values": {
+                        "type": "object",
+                        "description": "What was made when no asset is created: assets is then empty. Example: a HUD theme.",
+                        "x-fr": "Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD."
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "code",
+                      "message",
+                      "how_to_fix"
+                    ],
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "Stable code.",
+                        "x-fr": "Code stable."
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "how_to_fix": {
+                        "type": "string",
+                        "description": "What to do before calling again.",
+                        "x-fr": "Ce qu'il faut faire avant de rappeler."
+                      },
+                      "url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Page to give to the user.",
+                        "x-fr": "Page à donner à l'utilisateur."
+                      },
+                      "fields": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "additionalProperties": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "description": "Messages by path of the faulty argument.",
+                        "x-fr": "Messages par chemin de l'argument fautif."
+                      },
+                      "retry_after_s": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "description": "Seconds to wait before calling again.",
+                        "x-fr": "Secondes à attendre avant de rappeler."
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "studio_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "next": {
+                "description": "The next call, ready to send.",
+                "x-fr": "L'appel suivant, prêt à envoyer.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tool",
+                      "args"
+                    ],
+                    "properties": {
+                      "tool": {
+                        "type": "string"
+                      },
+                      "args": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "url": {
+            "type": "string",
+            "description": "Page to open, for a job of kind studio.",
+            "x-fr": "Page à ouvrir, pour un travail de type studio."
+          },
+          "opened": {
+            "type": "string",
+            "enum": [
+              "link",
+              "window"
+            ],
+            "description": "link: give url to the user.",
+            "x-fr": "link : donner url à l'utilisateur."
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When url stops working (ISO 8601).",
+            "x-fr": "Quand url cesse de marcher (ISO 8601)."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "job.not_found",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "finished",
+          "given": "minimal",
+          "title": {
+            "en": "A finished generation",
+            "fr": "Une génération terminée"
+          },
+          "input": {
+            "job_id": "$fixture.generation"
+          },
+          "output": {
+            "job": {
+              "id": "$fixture.generation",
+              "kind": "generation",
+              "status": "succeeded",
+              "progress": 100,
+              "title": "$any",
+              "cost": "$any",
+              "charged": "$any",
+              "poll_after_s": null,
+              "result": {
+                "assets": [
+                  {
+                    "asset_id": "$any",
+                    "version": 1,
+                    "name": "$any",
+                    "category": "3d",
+                    "studio_url": "$any"
+                  }
+                ]
+              },
+              "error": null,
+              "studio_url": "$any",
+              "next": null
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "hud-theme",
+          "given": "minimal",
+          "title": {
+            "en": "A finished HUD theme: values, no asset",
+            "fr": "Un thème de HUD terminé : des valeurs, aucun asset"
+          },
+          "input": {
+            "job_id": "$fixture.themeGeneration"
+          },
+          "output": {
+            "job": {
+              "id": "$fixture.themeGeneration",
+              "kind": "generation",
+              "status": "succeeded",
+              "progress": 100,
+              "title": "$any",
+              "cost": "$any",
+              "charged": "$any",
+              "poll_after_s": null,
+              "result": {
+                "assets": [],
+                "values": {
+                  "summary": "$any",
+                  "vars": "$any"
+                }
+              },
+              "error": null,
+              "studio_url": null,
+              "next": null
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "hud-detect",
+          "given": "minimal",
+          "title": {
+            "en": "The elements found in a HUD image",
+            "fr": "Les éléments trouvés dans une image de HUD"
+          },
+          "input": {
+            "job_id": "$fixture.detectGeneration"
+          },
+          "output": {
+            "job": {
+              "id": "$fixture.detectGeneration",
+              "kind": "generation",
+              "status": "succeeded",
+              "progress": 100,
+              "title": "$any",
+              "cost": "$any",
+              "charged": "$any",
+              "poll_after_s": null,
+              "result": {
+                "assets": [],
+                "values": {
+                  "style": "$any",
+                  "palette": [
+                    "$any"
+                  ],
+                  "elements": [
+                    {
+                      "name": "$any",
+                      "kind": "health",
+                      "description": "$any",
+                      "zone": {
+                        "x": 0.03,
+                        "y": 0.05,
+                        "width": 0.24,
+                        "height": 0.08
+                      }
+                    }
+                  ]
+                }
+              },
+              "error": null,
+              "studio_url": null,
+              "next": null
+            },
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "job_list",
+      "category": "jobs",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "generations",
+          "action": "generations in progress"
+        },
+        {
+          "page": "generations-history",
+          "action": "history"
+        },
+        {
+          "need": "gen"
+        }
+      ],
+      "access": {
+        "scope": "read"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "List jobs",
+        "fr": "Lister les travaux"
+      },
+      "description": {
+        "en": "Jobs of the space, latest first: generations, imports and studio sessions, in progress or finished. Use it to find a job_id again, or to see what is still running.",
+        "fr": "Travaux de l'espace, les plus récents en premier : générations, imports et sessions de studio, en cours ou terminés. Sert à retrouver un job_id, ou à voir ce qui tourne encore."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "finished"
+            ],
+            "description": "active: queued, running or waiting for the user. Left out: all.",
+            "x-fr": "active : en file, en cours ou en attente de l'utilisateur. Absent : tous."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "generation",
+              "import",
+              "studio"
+            ],
+            "description": "Only this kind of job.",
+            "x-fr": "Seulement ce type de travail."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "next_cursor of the previous page. Leave out for the first one.",
+            "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "jobs",
+          "next_cursor",
+          "warnings"
+        ],
+        "properties": {
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "status",
+                "progress"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^(?:gen|imp|stu)_.+$",
+                  "description": "Pass it as job_id.",
+                  "x-fr": "À passer dans job_id."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "generation",
+                    "import",
+                    "studio"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "queued",
+                    "running",
+                    "waiting_user",
+                    "succeeded",
+                    "failed",
+                    "cancelled"
+                  ]
+                },
+                "progress": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 100,
+                  "description": "Percentage.",
+                  "x-fr": "Pourcentage."
+                },
+                "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "cost": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Cost in credits. Null when the account sees no cost.",
+                  "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+                },
+                "charged": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Credits really charged. Nothing is charged for a failure.",
+                  "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+                },
+                "poll_after_s": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Seconds to wait before job_get. Null when the job is over.",
+                  "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                },
+                "result": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "assets"
+                      ],
+                      "properties": {
+                        "assets": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "asset_id",
+                              "name",
+                              "category"
+                            ],
+                            "properties": {
+                              "asset_id": {
+                                "type": "string"
+                              },
+                              "version": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ],
+                                "minimum": 1,
+                                "description": "Version number.",
+                                "x-fr": "Numéro de version."
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "category": {
+                                "type": "string",
+                                "description": "3d, texture, sky, hud, animation…",
+                                "x-fr": "3d, texture, sky, hud, animation…"
+                              },
+                              "studio_url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "description": "Studio page of this asset.",
+                                "x-fr": "Page du studio de cet asset."
+                              },
+                              "proposal": {
+                                "type": "boolean",
+                                "description": "True for a generated image that is not kept yet.",
+                                "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+                              }
+                            }
+                          }
+                        },
+                        "values": {
+                          "type": "object",
+                          "description": "What was made when no asset is created: assets is then empty. Example: a HUD theme.",
+                          "x-fr": "Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD."
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "error": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "code",
+                        "message",
+                        "how_to_fix"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "description": "Stable code.",
+                          "x-fr": "Code stable."
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "how_to_fix": {
+                          "type": "string",
+                          "description": "What to do before calling again.",
+                          "x-fr": "Ce qu'il faut faire avant de rappeler."
+                        },
+                        "url": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "Page to give to the user.",
+                          "x-fr": "Page à donner à l'utilisateur."
+                        },
+                        "fields": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "description": "Messages by path of the faulty argument.",
+                          "x-fr": "Messages par chemin de l'argument fautif."
+                        },
+                        "retry_after_s": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "description": "Seconds to wait before calling again.",
+                          "x-fr": "Secondes à attendre avant de rappeler."
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "studio_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "next": {
+                  "description": "The next call, ready to send.",
+                  "x-fr": "L'appel suivant, prêt à envoyer.",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "tool",
+                        "args"
+                      ],
+                      "properties": {
+                        "tool": {
+                          "type": "string"
+                        },
+                        "args": {
+                          "type": "object"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "maxItems": 10
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass it as cursor to read on. Null on the last page.",
+            "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "finished",
+          "given": "minimal",
+          "title": {
+            "en": "Finished generations",
+            "fr": "Générations terminées"
+          },
+          "input": {
+            "state": "finished",
+            "kind": "generation"
+          },
+          "output": {
+            "jobs": [
+              {
+                "id": "$fixture.generation",
+                "kind": "generation",
+                "status": "succeeded",
+                "progress": 100,
+                "title": "$any",
+                "cost": "$any",
+                "charged": "$any",
+                "poll_after_s": null,
+                "result": {
+                  "assets": [
+                    {
+                      "asset_id": "$any",
+                      "version": 1,
+                      "name": "$any",
+                      "category": "3d",
+                      "studio_url": "$any"
+                    }
+                  ]
+                },
+                "error": null,
+                "studio_url": "$any",
+                "next": null
+              }
+            ],
+            "next_cursor": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "running",
+          "given": "minimal",
+          "title": {
+            "en": "What is running",
+            "fr": "Ce qui tourne"
+          },
+          "input": {
+            "state": "active"
+          },
+          "output": {
+            "jobs": [],
+            "next_cursor": null,
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "doc_get",
+      "category": "docs",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "docs",
+          "action": "read a page"
+        }
+      ],
+      "access": {
+        "scope": "read"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Read the documentation",
+        "fr": "Lire la documentation"
+      },
+      "description": {
+        "en": "Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search.",
+        "fr": "Lit une page de la documentation de GripForge, en Markdown. Une page longue donne d'abord son introduction et ses sections : rappeler avec une section. Trouver une page avec doc_search."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "doc_id"
+        ],
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "description": "Page, from doc_search.",
+            "x-fr": "Page, lue dans doc_search."
+          },
+          "section": {
+            "type": "string",
+            "description": "One section of the page, from sections.",
+            "x-fr": "Une section de la page, lue dans sections."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "fr"
+            ],
+            "default": "en",
+            "description": "Language of the texts.",
+            "x-fr": "Langue des textes."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "doc_id",
+          "title",
+          "text",
+          "complete",
+          "sections",
+          "warnings"
+        ],
+        "properties": {
+          "doc_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "description": "Markdown.",
+            "x-fr": "Markdown."
+          },
+          "complete": {
+            "type": "boolean",
+            "description": "false: only the introduction is given, read the sections one by one.",
+            "x-fr": "false : seule l'introduction est donnée, lire les sections une par une."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "section",
+                "title"
+              ],
+              "properties": {
+                "section": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "doc.not_found",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "page",
+          "given": "minimal",
+          "title": {
+            "en": "Read a page",
+            "fr": "Lire une page"
+          },
+          "input": {
+            "doc_id": "$fixture.doc"
+          },
+          "output": {
+            "doc_id": "$fixture.doc",
+            "title": "$any",
+            "text": "$any",
+            "complete": "$any",
+            "sections": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "section",
+          "given": "minimal",
+          "title": {
+            "en": "Read one section, in French",
+            "fr": "Lire une section, en français"
+          },
+          "input": {
+            "doc_id": "$fixture.doc",
+            "section": "$fixture.docSection",
+            "language": "fr"
+          },
+          "output": {
+            "doc_id": "$fixture.doc",
+            "title": "$any",
+            "text": "$any",
+            "complete": true,
+            "sections": "$any",
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "doc_search",
+      "category": "docs",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "docs",
+          "action": "search"
+        }
+      ],
+      "access": {
+        "scope": "read"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Search the documentation",
+        "fr": "Chercher dans la documentation"
+      },
+      "description": {
+        "en": "Search the GripForge documentation and guides: tools, generations, credits, studios, errors. Returns one line per page; read one with doc_get.",
+        "fr": "Cherche dans la documentation et les guides de GripForge : outils, générations, crédits, studios, erreurs. Rend une ligne par page ; en lire une avec doc_get."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "description": "A few words. Example: cost of a generation.",
+            "x-fr": "Quelques mots. Exemple : coût d'une génération."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "fr"
+            ],
+            "default": "en",
+            "description": "Language of the texts.",
+            "x-fr": "Langue des textes."
+          },
+          "response_format": {
+            "type": "string",
+            "enum": [
+              "concise",
+              "detailed"
+            ],
+            "default": "concise",
+            "description": "detailed adds the passage found.",
+            "x-fr": "detailed ajoute le passage trouvé."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "next_cursor of the previous page. Leave out for the first one.",
+            "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "results",
+          "next_cursor",
+          "warnings"
+        ],
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "doc_id",
+                "title",
+                "summary"
+              ],
+              "properties": {
+                "doc_id": {
+                  "type": "string",
+                  "description": "Pass it to doc_get.",
+                  "x-fr": "À passer à doc_get."
+                },
+                "title": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "section": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Section where it was found.",
+                  "x-fr": "Section où cela a été trouvé."
+                },
+                "passage": {
+                  "type": "string"
+                }
+              }
+            },
+            "maxItems": 10
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass it as cursor to read on. Null on the last page.",
+            "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "cost",
+          "given": "minimal",
+          "title": {
+            "en": "How a generation is paid",
+            "fr": "Comment une génération est payée"
+          },
+          "input": {
+            "query": "generation cost"
+          },
+          "output": {
+            "results": [
+              {
+                "doc_id": "$any",
+                "title": "$any",
+                "summary": "$any",
+                "section": "$any"
+              }
+            ],
+            "next_cursor": "$any",
             "warnings": []
           }
         }

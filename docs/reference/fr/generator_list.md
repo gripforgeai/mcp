@@ -1,0 +1,209 @@
+# generator_list
+
+[Référence des outils](README.md) / [Créer](create.md)
+
+**Lister ce qui peut être généré**
+
+> **Prévu.** Cet outil n'est pas encore disponible.
+
+Ce que GripForge sait générer ou traiter : modèle 3D, texture, ciel, animation, HUD, image, rig, LOD. Donne chaque générateur avec son studio, son coût de départ et sa durée. Avec asset_id : seulement ce qui s'applique à cet asset. Ensuite, en lire un avec generator_get.
+
+|  |  |
+| --- | --- |
+| Lieu d'exécution | Chez GripForge |
+| Portée de la clé | `read` |
+| Coût | Gratuit |
+| Réponse | Tout de suite |
+| Effet | Lit seulement |
+| Depuis la version | 1.0.0 |
+| Page du site | Créer un modèle 3D, Créer une texture ou un ciel, Créer une animation, Créer un HUD, Studio Modèle 3D, Studio Texture et ciel |
+
+## Arguments
+
+| Nom | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| `asset_id` | `string` | non | Seulement les générateurs qui peuvent partir de cet asset. |
+| `studio` | `string` | non | Seulement les générateurs de ce studio. Exemple : 3d, texture, animation, hud. |
+| `response_format` | `"concise" \| "detailed"` | non | detailed ajoute les noms des paramètres. |
+| `cursor` | `string` | non | next_cursor de la page précédente. À omettre pour la première. |
+
+## Résultat
+
+| Nom | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| `generators` | `object[]` | oui |  |
+| `generators[].generator` | `string` | oui |  |
+| `generators[].title` | `string` | oui |  |
+| `generators[].studio` | `string \| null` | oui | Studio auquel ce générateur appartient. Exemple : 3d, texture, animation, hud. |
+| `generators[].needs_asset` | `boolean` | oui | true : il ne peut pas démarrer sans un asset de l'utilisateur, ou une image. Un asset facultatif ne compte pas. |
+| `generators[].result` | `"new_asset" \| "new_version" \| "values"` | oui | new_version : une nouvelle version de l'asset donné. values : seulement des valeurs, aucun asset créé. Exemple : les couleurs d'un thème de HUD. |
+| `generators[].from_cost` | `number \| null` | oui | Coût avec les paramètres par défaut, en crédits. Null quand le compte ne voit pas de coût. |
+| `generators[].duration_s` | `number \| null` | oui | Durée estimée. Null quand elle est inconnue. |
+| `generators[].param_names` | `string[]` | non |  |
+| `next_cursor` | `string \| null` | oui | À passer dans cursor pour lire la suite. Null sur la dernière page. |
+| `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
+| `warnings[].code` | `string` | oui | Code stable. |
+| `warnings[].message` | `string` | oui |  |
+| `warnings[].how_to_fix` | `string` | oui | Ce qu'il faut faire. |
+
+## Erreurs
+
+| Code | Que faire |
+| --- | --- |
+| `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
+| `asset.not_found` | Cet asset n'existe pas dans l'espace de cette clé. Lire son asset_id avec asset_search, puis rappeler. |
+| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai. |
+| `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
+| `tool.unavailable` | Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard. |
+
+## Exemples
+
+### Ce que le studio Animation sait générer
+
+Appel :
+
+```json
+{
+  "name": "generator_list",
+  "arguments": {
+    "studio": "animation"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "generators": [
+    {
+      "generator": "animation.generate",
+      "title": "$any",
+      "studio": "animation",
+      "needs_asset": false,
+      "result": "new_asset",
+      "from_cost": 3,
+      "duration_s": 90
+    }
+  ],
+  "next_cursor": null,
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.
+
+### Ce qui s'applique à une texture
+
+Appel :
+
+```json
+{
+  "name": "generator_list",
+  "arguments": {
+    "asset_id": "$fixture.texture"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "generators": [
+    {
+      "generator": "texture.maps",
+      "title": "$any",
+      "studio": "texture",
+      "needs_asset": true,
+      "result": "new_version",
+      "from_cost": "$any",
+      "duration_s": 15
+    },
+    {
+      "generator": "texture.edit",
+      "title": "$any",
+      "studio": "texture",
+      "needs_asset": true,
+      "result": "new_version",
+      "from_cost": "$any",
+      "duration_s": 60
+    }
+  ],
+  "next_cursor": null,
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Ce que le studio HUD sait générer, assets ou valeurs
+
+Appel :
+
+```json
+{
+  "name": "generator_list",
+  "arguments": {
+    "studio": "hud"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "generators": [
+    {
+      "generator": "hud.concept",
+      "title": "$any",
+      "studio": "hud",
+      "needs_asset": false,
+      "result": "new_asset",
+      "from_cost": 2,
+      "duration_s": 60
+    },
+    {
+      "generator": "hud.detect",
+      "title": "$any",
+      "studio": "hud",
+      "needs_asset": true,
+      "result": "values",
+      "from_cost": 1,
+      "duration_s": 20
+    },
+    {
+      "generator": "hud.generate",
+      "title": "$any",
+      "studio": "hud",
+      "needs_asset": true,
+      "result": "new_asset",
+      "from_cost": 4,
+      "duration_s": 120
+    },
+    {
+      "generator": "hud.edit",
+      "title": "$any",
+      "studio": "hud",
+      "needs_asset": true,
+      "result": "new_version",
+      "from_cost": 2,
+      "duration_s": 90
+    },
+    {
+      "generator": "hud.theme",
+      "title": "$any",
+      "studio": "hud",
+      "needs_asset": false,
+      "result": "values",
+      "from_cost": 1,
+      "duration_s": 25
+    }
+  ],
+  "next_cursor": null,
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.

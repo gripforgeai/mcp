@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createValidator, problemsOf, toolListEntry } from '@gripforgeai/mcp-contract'
 import { manifestOf, readTool, spendingTool } from '#support/contract.mjs'
-import { inputOf } from '#support/fake-backend/examples.mjs'
+import { fillPlaceholders, inputOf } from '#support/fake-backend/examples.mjs'
 import { readManifest, startFakeBackend } from '#support/fake-backend/index.mjs'
 import { connectClient, REVISIONS } from '#support/mcp-client.mjs'
 
@@ -59,6 +59,12 @@ test('every example of the contract can be called', async (t) => {
 			const { isError, structuredContent } = await client.callTool(call)
 			assert.ok(!isError, `${tool.name}, ${example.id}`)
 			assert.ok(!JSON.stringify(structuredContent).includes('"$'), tool.name)
+			// Two examples may only differ by their test data: each one still gets its own answer.
+			assert.deepEqual(
+				structuredContent,
+				fillPlaceholders(example.output, tool.output),
+				`${tool.name}, ${example.id}`
+			)
 		}
 	}
 })

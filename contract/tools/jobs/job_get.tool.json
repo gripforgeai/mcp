@@ -36,8 +36,8 @@
     "fr": "Lire un travail"
   },
   "description": {
-    "en": "State of a long job: generation, import or studio session. Gives progress, then the assets created, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still working in a studio.",
-    "fr": "État d'un travail long : génération, import ou session de studio. Donne l'avancement, puis les assets créés, ou l'erreur. Tant qu'il tourne, attendre poll_after_s secondes avant de le relire. waiting_user : l'utilisateur travaille encore dans un studio."
+    "en": "State of a long job: generation, import or studio session. Gives progress, then the assets created or the values made, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still working in a studio.",
+    "fr": "État d'un travail long : génération, import ou session de studio. Donne l'avancement, puis les assets créés ou les valeurs obtenues, ou l'erreur. Tant qu'il tourne, attendre poll_after_s secondes avant de le relire. waiting_user : l'utilisateur travaille encore dans un studio."
   },
   "input": {
     "type": "object",
@@ -95,6 +95,79 @@
           },
           "error": null,
           "studio_url": "$any",
+          "next": null
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "hud-theme",
+      "given": "minimal",
+      "title": {
+        "en": "A finished HUD theme: values, no asset",
+        "fr": "Un thème de HUD terminé : des valeurs, aucun asset"
+      },
+      "input": {
+        "job_id": "$fixture.themeGeneration"
+      },
+      "output": {
+        "job": {
+          "id": "$fixture.themeGeneration",
+          "kind": "generation",
+          "status": "succeeded",
+          "progress": 100,
+          "title": "$any",
+          "cost": "$any",
+          "charged": "$any",
+          "poll_after_s": null,
+          "result": {
+            "assets": [],
+            "values": { "summary": "$any", "vars": "$any" }
+          },
+          "error": null,
+          "studio_url": null,
+          "next": null
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "hud-detect",
+      "given": "minimal",
+      "title": {
+        "en": "The elements found in a HUD image",
+        "fr": "Les éléments trouvés dans une image de HUD"
+      },
+      "input": {
+        "job_id": "$fixture.detectGeneration"
+      },
+      "output": {
+        "job": {
+          "id": "$fixture.detectGeneration",
+          "kind": "generation",
+          "status": "succeeded",
+          "progress": 100,
+          "title": "$any",
+          "cost": "$any",
+          "charged": "$any",
+          "poll_after_s": null,
+          "result": {
+            "assets": [],
+            "values": {
+              "style": "$any",
+              "palette": ["$any"],
+              "elements": [
+                {
+                  "name": "$any",
+                  "kind": "health",
+                  "description": "$any",
+                  "zone": { "x": 0.03, "y": 0.05, "width": 0.24, "height": 0.08 }
+                }
+              ]
+            }
+          },
+          "error": null,
+          "studio_url": null,
           "next": null
         },
         "warnings": []

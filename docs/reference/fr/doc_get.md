@@ -1,0 +1,113 @@
+# doc_get
+
+[Référence des outils](README.md) / [Documentation](docs.md)
+
+**Lire la documentation**
+
+> **Prévu.** Cet outil n'est pas encore disponible.
+
+Lit une page de la documentation de GripForge, en Markdown. Une page longue donne d'abord son introduction et ses sections : rappeler avec une section. Trouver une page avec doc_search.
+
+|  |  |
+| --- | --- |
+| Lieu d'exécution | Chez GripForge |
+| Portée de la clé | `read` |
+| Coût | Gratuit |
+| Réponse | Tout de suite |
+| Effet | Lit seulement |
+| Depuis la version | 1.0.0 |
+| Page du site | Documentation du MCP |
+
+## Arguments
+
+| Nom | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| `doc_id` | `string` | oui | Page, lue dans doc_search. |
+| `section` | `string` | non | Une section de la page, lue dans sections. |
+| `language` | `"en" \| "fr"` | non | Langue des textes. |
+
+## Résultat
+
+| Nom | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| `doc_id` | `string` | oui |  |
+| `title` | `string` | oui |  |
+| `text` | `string` | oui | Markdown. |
+| `complete` | `boolean` | oui | false : seule l'introduction est donnée, lire les sections une par une. |
+| `sections` | `object[]` | oui |  |
+| `sections[].section` | `string` | oui |  |
+| `sections[].title` | `string` | oui |  |
+| `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
+| `warnings[].code` | `string` | oui | Code stable. |
+| `warnings[].message` | `string` | oui |  |
+| `warnings[].how_to_fix` | `string` | oui | Ce qu'il faut faire. |
+
+## Erreurs
+
+| Code | Que faire |
+| --- | --- |
+| `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
+| `doc.not_found` | Cette page ou cette section n'existe pas. Trouver une page avec doc_search ; doc_get sans section liste ses sections. |
+| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai. |
+| `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
+| `tool.unavailable` | Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard. |
+
+## Exemples
+
+### Lire une page
+
+Appel :
+
+```json
+{
+  "name": "doc_get",
+  "arguments": {
+    "doc_id": "$fixture.doc"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "doc_id": "$fixture.doc",
+  "title": "$any",
+  "text": "$any",
+  "complete": "$any",
+  "sections": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Lire une section, en français
+
+Appel :
+
+```json
+{
+  "name": "doc_get",
+  "arguments": {
+    "doc_id": "$fixture.doc",
+    "section": "$fixture.docSection",
+    "language": "fr"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "doc_id": "$fixture.doc",
+  "title": "$any",
+  "text": "$any",
+  "complete": true,
+  "sections": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.

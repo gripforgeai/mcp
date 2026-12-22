@@ -1,0 +1,113 @@
+# doc_get
+
+[Tools reference](README.md) / [Documentation](docs.md)
+
+**Read the documentation**
+
+> **Planned.** This tool is not available yet.
+
+Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search.
+
+|  |  |
+| --- | --- |
+| Runs | On GripForge |
+| Scope of the key | `read` |
+| Cost | Free |
+| Answer | At once |
+| Effect | Reads only |
+| Since version | 1.0.0 |
+| Page of the site | MCP documentation |
+
+## Arguments
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `doc_id` | `string` | yes | Page, from doc_search. |
+| `section` | `string` | no | One section of the page, from sections. |
+| `language` | `"en" \| "fr"` | no | Language of the texts. |
+
+## Result
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `doc_id` | `string` | yes |  |
+| `title` | `string` | yes |  |
+| `text` | `string` | yes | Markdown. |
+| `complete` | `boolean` | yes | false: only the introduction is given, read the sections one by one. |
+| `sections` | `object[]` | yes |  |
+| `sections[].section` | `string` | yes |  |
+| `sections[].title` | `string` | yes |  |
+| `warnings` | `object[]` | yes | Advice. Never blocks. |
+| `warnings[].code` | `string` | yes | Stable code. |
+| `warnings[].message` | `string` | yes |  |
+| `warnings[].how_to_fix` | `string` | yes | What to do about it. |
+
+## Errors
+
+| Code | What to do |
+| --- | --- |
+| `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
+| `doc.not_found` | This page or section does not exist. Find a page with doc_search; doc_get without section lists its sections. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in the account page of https://gripforge.ai. |
+| `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
+| `tool.unavailable` | This service is not available right now and nothing was charged. Tell the user and try again later. |
+
+## Examples
+
+### Read a page
+
+Call:
+
+```json
+{
+  "name": "doc_get",
+  "arguments": {
+    "doc_id": "$fixture.doc"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "doc_id": "$fixture.doc",
+  "title": "$any",
+  "text": "$any",
+  "complete": "$any",
+  "sections": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Read one section, in French
+
+Call:
+
+```json
+{
+  "name": "doc_get",
+  "arguments": {
+    "doc_id": "$fixture.doc",
+    "section": "$fixture.docSection",
+    "language": "fr"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "doc_id": "$fixture.doc",
+  "title": "$any",
+  "text": "$any",
+  "complete": true,
+  "sections": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.

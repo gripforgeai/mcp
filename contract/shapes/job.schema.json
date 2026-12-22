@@ -61,6 +61,11 @@
                   "items": {
                     "$ref": "asset.schema.json#/$defs/asset"
                   }
+                },
+                "values": {
+                  "type": "object",
+                  "description": "What was made when no asset is created: assets is then empty. Example: a HUD theme.",
+                  "x-fr": "Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD."
                 }
               }
             },

@@ -192,6 +192,7 @@
     "validation.failed",
     "asset.not_found",
     "asset.version_not_found",
+    "disk_usage.over",
     "auth.scope",
     "rate.limited",
     "tool.unavailable"

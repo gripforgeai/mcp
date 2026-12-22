@@ -49,6 +49,8 @@ export interface Shapes {
 		poll_after_s?: number | null
 		result?: {
 			assets: Shapes['asset/asset'][]
+			/** What was made when no asset is created: assets is then empty. Example: a HUD theme. */
+			values?: Record<string, unknown>
 		} | null
 		error?: Shapes['error/error'] | null
 		studio_url?: string | null
@@ -157,6 +159,409 @@ export interface Tools {
 				latest: string
 				outdated: boolean
 			} | null
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Add an asset of the community to the assets of the user: a free copy, with its files, that can then be changed. It takes storage. Each call makes a new copy. A pack comes with the assets it holds. */
+	asset_add: {
+		input: {
+			/** Published version, from asset_search with scope community. */
+			community_id: string
+			/** Name of the copy. Left out: the same name. */
+			name?: string
+		}
+		output: {
+			/** The copy. */
+			asset: Shapes['asset/asset']
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Asset details: description, tags, versions, files, and the link of its studio. Give asset_id for an asset of the user, or community_id for a published one. download_urls adds a temporary address to each file that may be downloaded. */
+	asset_get: {
+		input: {
+			/** Asset of the space of this key. Give either asset_id or community_id. */
+			asset_id?: string
+			/** Published version, from asset_search. Give either asset_id or community_id. */
+			community_id?: string
+			/** Version whose files are listed, with asset_id. Left out: the current one. */
+			version?: number
+			/** true: give an address to each file. */
+			download_urls?: boolean
+		}
+		output: {
+			asset: Shapes['asset/asset']
+			/** Published version that was read. Null for an asset of the user. */
+			community_id?: string | null
+			description: string | null
+			kind: string | null
+			tags: string[]
+			/** Space that published it. */
+			published_by?: string | null
+			licenses?: string[]
+			/** The 20 last ones, latest first. Only the one read, for a published asset. */
+			versions: ({
+				version: number
+				status: "processing" | "ready" | "failed"
+				is_current: boolean
+				is_published: boolean
+				notes?: string | null
+				created_at: string
+			})[]
+			/** Files of the version read. */
+			files: ({
+				file_id: string
+				name: string
+				/** main: the asset itself. Others: original, preview, thumbnail, texture, lod… */
+				role: string
+				content_type: string
+				size_bytes: number
+				sha256: string | null
+				/** Send no key to it. Null when this file cannot be downloaded. */
+				url?: string | null
+				/** ISO 8601. */
+				url_expires_at?: string | null
+			})[]
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Publish one version of an asset to the community, where anyone may see it and add it to their assets, or withdraw it. Ask the user before publishing. Copies already added by others stay after a withdrawal. */
+	asset_publish: {
+		input: {
+			/** Asset of the space of this key, from asset_search. */
+			asset_id: string
+			/** Version to publish or withdraw. asset_get lists them. */
+			version: number
+			/** true: publish. false: withdraw. */
+			published: boolean
+		}
+		output: {
+			/** The asset, with the version published or withdrawn. */
+			asset: Shapes['asset/asset']
+			published: boolean
+			/** Null once withdrawn. */
+			community_id: string | null
+			/** Public page. Null once withdrawn. */
+			url: string | null
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Find assets (3D models, textures, skies, animations, HUD, images, sounds) among those of the user or of the community, with the filters of the site. proposals lists the images proposed by a generation and not kept yet. Then read one with asset_get. */
+	asset_search: {
+		input: {
+			/** mine: the space of this key. community: published by anyone. */
+			scope?: "mine" | "community"
+			/** Words of the name, the tags or the description. In the community: of the name only. */
+			query?: string
+			/** Example: 3d, texture, sky, hud, animation, image, sound. */
+			category?: string
+			/** Main type inside the category. Example: humanoid. */
+			kind?: string
+			/** The asset has all of them. */
+			tags?: string[]
+			/** State of the last version. Only with scope mine. */
+			status?: "processing" | "ready" | "failed"
+			/** License code. Only with scope community. Example: cc0. */
+			license?: string
+			/** true: only the images proposed by a generation and not kept yet. Only with scope mine. */
+			proposals?: boolean
+			/** updated and name: scope mine. popular: scope community, the most added first. */
+			order?: "recent" | "updated" | "name" | "popular"
+			/** detailed adds tags, size, preview, publisher and licenses. */
+			response_format?: "concise" | "detailed"
+			/** next_cursor of the previous page. Leave out for the first one. */
+			cursor?: string
+		}
+		output: {
+			assets: ({
+				asset_id: string
+				/** Published version, to pass to asset_get or asset_add. Only with scope community. */
+				community_id?: string
+				version?: number | null
+				name: string
+				category: string
+				kind?: string | null
+				status?: "processing" | "ready" | "failed" | null
+				proposal?: boolean
+				studio_url?: string | null
+				tags?: string[]
+				size_bytes?: number | null
+				/** Signed address, for a short time. */
+				thumbnail_url?: string | null
+				published_by?: string | null
+				licenses?: string[]
+			})[]
+			total: number
+			/** Pass it as cursor to read on. Null on the last page. */
+			next_cursor: string | null
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Change the name, description, tags or current version of an asset. With keep, saves an image proposed by a generation into the assets of the user. What is left out does not change. No file changes: a new file is a new version. */
+	asset_update: {
+		input: {
+			/** Asset of the space of this key, from asset_search. */
+			asset_id: string
+			/** New name. */
+			name?: string
+			/** New description, in the language of the account. null removes it. */
+			description?: string | null
+			/** Replaces the whole list. With keep: added to it, and at least one is needed. */
+			tags?: string[]
+			/** Version shown and used by default. It must be ready. */
+			current_version?: number
+			/** Saves a proposed image. Needs tags that say its use (example: 3d, humanoid); name is optional; no other argument. */
+			keep?: true
+		}
+		output: {
+			asset: Shapes['asset/asset']
+			description: string | null
+			tags: string[]
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Finish an upload once every part is sent: creates a new asset (give category and name) or a new version of an asset (give asset_id). The file is checked, and converted if needed. Returns a job of kind import; read it with job_get. */
+	upload_finish: {
+		input: {
+			/** From upload_start. */
+			upload_id: string
+			/** Asset that receives a new version. Left out: a new asset. */
+			asset_id?: string
+			/** Needed for a new asset. Example: 3d, texture, sky, hud, animation, image, sound. */
+			category?: string
+			/** Needed for a new asset. */
+			name?: string
+			/** New asset only: main type inside the category. Example: humanoid. */
+			kind?: string
+			/** New asset only. */
+			tags?: string[]
+			/** What this version changes. */
+			notes?: string
+		}
+		output: Shapes['job/jobResult']
+	}
+	/** Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which makes it an asset or a new version. Models, textures, images, sounds, HUD archives. */
+	upload_start: {
+		input: {
+			/** Name with its extension, without folder. */
+			file_name: string
+			/** Real type of the file. Example: model/gltf-binary, image/png. */
+			content_type: string
+			/** Exact size of the file. */
+			size_bytes: number
+		}
+		output: {
+			/** Pass it to upload_finish. */
+			upload_id: string
+			/** One part: PUT the whole file with the header Content-Type. Several: PUT each slice without header. */
+			parts: {
+				number: number
+				url: string
+			}[]
+			/** Part n starts at (n - 1) x part_size_bytes. The last one may be shorter. */
+			part_size_bytes: number
+			/** When the addresses stop working (ISO 8601). */
+			expires_at: string
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Cost of a generation before starting it, and whether the account can pay. Nothing is started and nothing is charged. Show the result to the user, get their agreement, then call generation_start with the same params and the max_cost given here. */
+	generation_quote: {
+		input: {
+			/** Generator id from generator_list. Example: model3d.generate. */
+			generator: string
+			/** Parameters of this generator. Their schema comes from generator_get. */
+			params: Record<string, unknown>
+		}
+		output: Shapes['quote/quoteResult']
+	}
+	/** Start a generation or an asset process (3D model, texture, sky, animation, HUD, rig, LOD). May cost credits: pass the max_cost given by generation_quote. Returns a job at once; read it with job_get. */
+	generation_start: {
+		input: {
+			/** Generator id from generator_list. Example: model3d.generate. */
+			generator: string
+			/** Parameters of this generator. Their schema comes from generator_get. */
+			params: Record<string, unknown>
+			/** Highest cost accepted, in credits: copy max_cost from generation_quote. Nothing starts above it. */
+			max_cost: number
+			/** Any unique string. Same key = same job, never charged twice. */
+			idempotency_key: string
+		}
+		output: Shapes['job/jobResult']
+	}
+	/** Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and the rules between them. Also what the site recommends for each type. Read it before generation_quote or generation_start: never guess a parameter. */
+	generator_get: {
+		input: {
+			/** Generator id from generator_list. Example: model3d.generate. */
+			generator: string
+			/** detailed adds examples of the site. */
+			response_format?: "concise" | "detailed"
+		}
+		output: {
+			generator: {
+				generator: string
+				title: string
+				/** Studio this generator belongs to. Example: 3d, texture, animation, hud. */
+				studio: string | null
+				/** true: it cannot start without an asset of the user, or an image. An optional one does not count. */
+				needs_asset: boolean
+				/** new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme. */
+				result: "new_asset" | "new_version" | "values"
+				/** Cost with the default parameters, in credits. Null when the account sees no cost. */
+				from_cost: number | null
+				/** Estimated duration. Null when unknown. */
+				duration_s: number | null
+			}
+			/** JSON Schema of params. An image is given by its asset_id. */
+			params_schema: Record<string, unknown>
+			/** What the schema cannot say. Example: an option that exists for one type only. */
+			rules: string[]
+			/** Settings that the page of the site selects by itself. */
+			recommended: {
+				/** Values of params for which it holds. Empty: always. */
+				when: Record<string, unknown>
+				params: Record<string, unknown>
+			}[]
+			examples?: ({
+				name: string
+				/** Image of the example. */
+				asset_id?: string | null
+				thumbnail_url?: string | null
+				params: Record<string, unknown>
+			})[]
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** What GripForge can generate or process: 3D model, texture, sky, animation, HUD, image, rig, LOD. Gives each generator with its studio, starting cost and duration. With asset_id: only what applies to this asset. Then read one with generator_get. */
+	generator_list: {
+		input: {
+			/** Only the generators that can start from this asset. */
+			asset_id?: string
+			/** Only the generators of this studio. Example: 3d, texture, animation, hud. */
+			studio?: string
+			/** detailed adds the names of the parameters. */
+			response_format?: "concise" | "detailed"
+			/** next_cursor of the previous page. Leave out for the first one. */
+			cursor?: string
+		}
+		output: {
+			generators: ({
+				generator: string
+				title: string
+				/** Studio this generator belongs to. Example: 3d, texture, animation, hud. */
+				studio: string | null
+				/** true: it cannot start without an asset of the user, or an image. An optional one does not count. */
+				needs_asset: boolean
+				/** new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme. */
+				result: "new_asset" | "new_version" | "values"
+				/** Cost with the default parameters, in credits. Null when the account sees no cost. */
+				from_cost: number | null
+				/** Estimated duration. Null when unknown. */
+				duration_s: number | null
+				param_names?: string[]
+			})[]
+			/** Pass it as cursor to read on. Null on the last page. */
+			next_cursor: string | null
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Open an existing asset in its studio, for work by hand: scale, paint, rig, face, HUD; not the HUD theme studio. Returns a link to give to the user, valid for a short time, and a job: job_get says when the user has saved, and which version was created. Opening starts and changes nothing. */
+	studio_open: {
+		input: {
+			/** Asset of the space of this key, from asset_search. */
+			asset_id: string
+			/** Tab to show first. In the 3D studio: mesh, texture, face or export. */
+			tab?: string
+			/** Version to open. Left out: the latest one. */
+			version?: number
+			/** View and settings to show, named as in the address of the studio. Example: {"light": "sunset"}. */
+			state?: Record<string, string | number | boolean>
+		}
+		output: Shapes['job/jobResult']
+	}
+	/** State of a long job: generation, import or studio session. Gives progress, then the assets created or the values made, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still working in a studio. */
+	job_get: {
+		input: {
+			/** id of the job, as returned by the tool that started it or by job_list. */
+			job_id: string
+		}
+		output: Shapes['job/jobResult']
+	}
+	/** Jobs of the space, latest first: generations, imports and studio sessions, in progress or finished. Use it to find a job_id again, or to see what is still running. */
+	job_list: {
+		input: {
+			/** active: queued, running or waiting for the user. Left out: all. */
+			state?: "active" | "finished"
+			/** Only this kind of job. */
+			kind?: "generation" | "import" | "studio"
+			/** next_cursor of the previous page. Leave out for the first one. */
+			cursor?: string
+		}
+		output: {
+			jobs: Shapes['job/job'][]
+			/** Pass it as cursor to read on. Null on the last page. */
+			next_cursor: string | null
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search. */
+	doc_get: {
+		input: {
+			/** Page, from doc_search. */
+			doc_id: string
+			/** One section of the page, from sections. */
+			section?: string
+			/** Language of the texts. */
+			language?: "en" | "fr"
+		}
+		output: {
+			doc_id: string
+			title: string
+			/** Markdown. */
+			text: string
+			/** false: only the introduction is given, read the sections one by one. */
+			complete: boolean
+			sections: {
+				section: string
+				title: string
+			}[]
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Search the GripForge documentation and guides: tools, generations, credits, studios, errors. Returns one line per page; read one with doc_get. */
+	doc_search: {
+		input: {
+			/** A few words. Example: cost of a generation. */
+			query: string
+			/** Language of the texts. */
+			language?: "en" | "fr"
+			/** detailed adds the passage found. */
+			response_format?: "concise" | "detailed"
+			/** next_cursor of the previous page. Leave out for the first one. */
+			cursor?: string
+		}
+		output: {
+			results: ({
+				/** Pass it to doc_get. */
+				doc_id: string
+				title: string
+				summary: string
+				/** Section where it was found. */
+				section?: string | null
+				passage?: string
+			})[]
+			/** Pass it as cursor to read on. Null on the last page. */
+			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
 		}
