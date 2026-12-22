@@ -1,0 +1,16 @@
+# Changelog
+
+Versions follow semantic versioning. Dates are written year-month-day.
+
+## Unreleased
+
+The client is being rebuilt from an empty repository. Nothing is usable yet.
+
+- Removed: the code of the 0.1.x versions. It stays in the Git history and on npm.
+- Added: empty packages, checks of the public repository, tests, continuous integration.
+- Changed: a version is published by a `v*` tag only. A push to a branch no longer publishes.
+- Changed: Node.js 22.13 or later will be required.
+
+## 0.1.168
+
+Last version built from the previous code.

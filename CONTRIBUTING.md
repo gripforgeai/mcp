@@ -1,0 +1,49 @@
+# Contributing
+
+[Version française](CONTRIBUTING.fr.md)
+
+The repository is being rebuilt: see [README.md](README.md) for its state. AI agents also follow
+[AGENTS.md](AGENTS.md).
+
+## Set up
+
+Node.js 22.13 or later, and npm. Nothing else.
+
+```sh
+npm ci
+npm run check
+```
+
+| Command          | What it does                                                       |
+| ---------------- | ------------------------------------------------------------------ |
+| `npm run format` | Formats every file.                                                |
+| `npm run lint`   | Looks for mistakes in the code.                                    |
+| `npm run build`  | Compiles the packages.                                             |
+| `npm run guard`  | Runs the checks of this repository, see [tools/](tools/README.md). |
+| `npm test`       | Compiles, then runs the tests, see [test/](test/README.md).        |
+| `npm run check`  | All of the above, as the CI does.                                  |
+
+## Propose a change
+
+1. During the rebuild, start a `feat/<topic>` branch from `merge/clean_mcp` and open a **draft** pull
+   request towards `merge/clean_mcp`.
+2. Keep to one feature, with its tests and its documentation, in English and in French.
+3. Add a line to [CHANGELOG.md](CHANGELOG.md) when a user would notice the change.
+4. Run `npm run check`. In the pull request, say what changes, what you tested and what you did not.
+
+Pushing to `main` directly, force-pushing and skipping a hook are not accepted.
+
+## This repository is public
+
+No internal information, no personal data, no secret, in files as in commit messages and pull requests.
+The checks use allow lists: when one refuses a legitimate address or file, add it to
+[tools/public-allow.json](tools/public-allow.json) and explain why in the pull request.
+
+If you find a leaked secret, do not open an issue about it: it would point everyone to it. Contact
+GripForge through [gripforge.ai](https://gripforge.ai).
+
+## Publish
+
+Only a maintainer publishes, by setting a `v*` tag on `main`. A push to a branch never publishes. The
+publishing workflow stops unless the tag, the package and `server.json` all carry the same version. The
+package is marked `private` for now, so a tag would be refused.

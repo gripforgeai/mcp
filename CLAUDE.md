@@ -1,1 +1,1 @@
-Voir AGENTS.md.
+Read [AGENTS.md](AGENTS.md).

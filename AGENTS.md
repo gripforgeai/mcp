@@ -1,10 +1,69 @@
-# Consignes pour les agents IA
+# Instructions for AI agents
 
-Ce dépôt est **public** : rien d'interne n'y entre (outils de l'équipe, machines, adresses, liens vers des dépôts
-privés, secrets).
+Read this file in full before you change anything, then [CONTRIBUTING.md](CONTRIBUTING.md) for the
+workflow.
 
-- `src/`, `runtime/`, `package.json`, `server.json`, `tsconfig.json`, `icon.png` et `.github/workflows/publish.yml`
-  sont recopiés depuis le dépôt du produit à chaque version : ne pas les modifier ici, une modification serait écrasée.
-- README, docs, modèles d'issue et de PR se modifient ici, par une PR (voir `CONTRIBUTING.md`).
-- Les outils propres à l'équipe (bus des agents, hooks de session) restent sur la machine de chacun : ils sont exclus
-  par `.gitignore`.
+## This repository is public
+
+Everything you commit is public **and permanent**: file contents, file names, commit messages, branch
+names, pull request text. A later commit does not erase it.
+
+Never write here:
+
+- anything about how GripForge is built or run: private repositories, machines, internal addresses,
+  development hosts, server settings, suppliers, internal routes or permission names;
+- a name, an account or an e-mail address of a person;
+- a path of your machine, a key, a token, even an expired one;
+- a text copied from an internal document. Write public documentation from scratch.
+
+`npm run guard:public` refuses what it can recognise. It is an **allow list**
+([tools/public-allow.json](tools/public-allow.json)): a new host, repository, environment variable or
+root file is refused until it is added there. Adding an entry is a decision to make it public: explain
+it in the pull request. The guard cannot understand meaning, so a green guard does not replace reading
+your own diff.
+
+## State of the project
+
+The repository is being rebuilt. The packages are empty and build. There is **no tool, no contract and
+no server yet**. Do not document, announce or imply a feature that is not in the code.
+
+## Where things live
+
+| Path                                             | Role                                                       |
+| ------------------------------------------------ | ---------------------------------------------------------- |
+| [packages/contract](packages/contract/README.md) | The contract of the tools, as a package. Empty for now.    |
+| [packages/core](packages/core/README.md)         | Code shared by the packages. Empty for now.                |
+| [packages/mcp](packages/mcp/README.md)           | The only package meant for npm. Empty for now.             |
+| [tools](tools/README.md)                         | Checks. One file per check, no dependency on the packages. |
+| [test](test/README.md)                           | Tests of the packages and of the checks.                   |
+
+## Rules
+
+- **One pull request = one feature, its tests and its documentation.** Write the failing test first.
+- **Look for what exists before you write.** No duplicate, no copy of another repository.
+- **One `README.md` per folder**, in English then French. `npm run guard:readme` checks it, and checks
+  that links lead somewhere. `README` and `CONTRIBUTING` exist in both languages: change both.
+- **Tests reach nothing.** No outgoing connection, no key, no paid call. See
+  [test/support](test/support/README.md).
+- **Dependencies are pinned** to an exact version, the lock file is committed, and nothing runs at
+  install time.
+- **No path climbs several folders** in code. Import another package by its name, and a check from a
+  test with `#tools/…`.
+- **You do not publish, tag, merge or force-push**, and you do not skip a hook or a check.
+
+## Add a tool (announced, not available yet)
+
+The files this recipe needs arrive with the contract. Until then it only tells you what is coming; do
+not create them ahead.
+
+1. Prove the need: an existing page of the site, or a listed need. Otherwise, stop.
+2. Write one declaration file for the tool, with at least one example. It is the single source: the
+   schema, the types and the reference documentation are generated from it.
+3. Generate, then run `npm run check`.
+4. Open the pull request here. The tool stays marked as planned until GripForge serves it.
+5. Mark it as stable once it is served.
+
+## Before you say it is done
+
+Run `npm run check`, read your whole diff once more as a stranger would, and report what you did not
+run or could not verify.

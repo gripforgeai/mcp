@@ -1,0 +1,50 @@
+# Contribuer
+
+[English version](CONTRIBUTING.md)
+
+Le dépôt est en reconstruction : son état est dans [README.fr.md](README.fr.md). Les agents IA suivent
+aussi [AGENTS.md](AGENTS.md).
+
+## Installer
+
+Node.js 22.13 ou plus récent, et npm. Rien d'autre.
+
+```sh
+npm ci
+npm run check
+```
+
+| Commande         | Ce qu'elle fait                                               |
+| ---------------- | ------------------------------------------------------------- |
+| `npm run format` | Met en forme tous les fichiers.                               |
+| `npm run lint`   | Cherche les erreurs dans le code.                             |
+| `npm run build`  | Compile les paquets.                                          |
+| `npm run guard`  | Lance les contrôles du dépôt, voir [tools/](tools/README.md). |
+| `npm test`       | Compile, puis lance les tests, voir [test/](test/README.md).  |
+| `npm run check`  | Tout ce qui précède, comme la CI.                             |
+
+## Proposer un changement
+
+1. Pendant la reconstruction, partir de `merge/clean_mcp` avec une branche `feat/<sujet>` et ouvrir une
+   PR **en brouillon** vers `merge/clean_mcp`.
+2. S'en tenir à une fonctionnalité, avec ses tests et sa documentation, en anglais et en français.
+3. Ajouter une ligne à [CHANGELOG.md](CHANGELOG.md) quand un utilisateur verrait la différence.
+4. Lancer `npm run check`. Dans la PR, dire ce qui change, ce qui a été testé et ce qui ne l'a pas été.
+
+Pousser directement sur `main`, forcer un push ou sauter un hook n'est pas accepté.
+
+## Ce dépôt est public
+
+Aucune information interne, aucune donnée personnelle, aucun secret, dans les fichiers comme dans les
+messages de commit et les PR. Les contrôles sont des listes d'autorisation : si l'un d'eux refuse une
+adresse ou un fichier légitime, l'ajouter à [tools/public-allow.json](tools/public-allow.json) et
+expliquer pourquoi dans la PR.
+
+Un secret trouvé dans le dépôt ne se signale pas dans une issue : elle l'indiquerait à tout le monde.
+Contacter GripForge par [gripforge.ai](https://gripforge.ai).
+
+## Publier
+
+Seul un mainteneur publie, en posant un tag `v*` sur `main`. Un push sur une branche ne publie jamais.
+Le workflow de publication s'arrête si le tag, le paquet et `server.json` ne portent pas la même
+version. Le paquet est marqué `private` pour l'instant : un tag serait donc refusé.
