@@ -1,0 +1,29 @@
+{
+  "name": "@gripforgeai/mcp",
+  "version": "1.0.0-dev.0",
+  "private": true,
+  "description": "MCP client for GripForge.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "exports": {
+    ".": {
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/**/*.js"
+  ],
+  "mcpName": "io.github.gripforgeai/mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gripforgeai/mcp.git",
+    "directory": "packages/mcp"
+  },
+  "dependencies": {
+    "@gripforgeai/mcp-contract": "1.0.0-dev.0",
+    "@gripforgeai/mcp-core": "1.0.0-dev.0"
+  }
+}

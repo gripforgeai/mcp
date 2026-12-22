@@ -1,0 +1,43 @@
+{
+  "name": "gripforge-mcp-workspace",
+  "private": true,
+  "description": "Workspace of the GripForge MCP client. The published package lives in packages/mcp.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "workspaces": [
+    "packages/contract",
+    "packages/core",
+    "packages/mcp"
+  ],
+  "imports": {
+    "#tools/*": "./tools/*",
+    "#support/*": "./test/support/*"
+  },
+  "scripts": {
+    "build": "tsc --build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
+    "guard": "npm run guard:public && npm run guard:readme && npm run guard:repo && npm run guard:pack",
+    "guard:public": "node tools/check-public.mjs",
+    "guard:readme": "node tools/check-readme.mjs",
+    "guard:repo": "node tools/check-repo.mjs",
+    "guard:pack": "node tools/check-pack.mjs",
+    "pretest": "npm run build",
+    "test": "node --import ./test/support/no-network.mjs --test \"test/**/*.test.mjs\"",
+    "check": "npm run format:check && npm run lint && npm run build && npm run guard && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "yaml": "2.9.1"
+  }
+}

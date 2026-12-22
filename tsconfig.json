@@ -1,0 +1,8 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/contract" },
+    { "path": "packages/core" },
+    { "path": "packages/mcp" }
+  ]
+}
