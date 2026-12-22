@@ -24,6 +24,8 @@ try {
 		hideKey: http.hideKey,
 		log
 	})
+	// The client has left: nobody reads the answers that are still awaited.
+	process.stdin.once('end', () => void hosted.close())
 	serveStdio(relay, { onerror: () => log('a message of the client could not be handled') })
 } catch (error) {
 	if (!(error instanceof SettingsError)) throw error

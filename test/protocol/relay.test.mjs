@@ -1,9 +1,10 @@
 // The published program, started as an agent starts it, between a real client and the fake backend.
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { createServer } from 'node:http'
 import test from 'node:test'
+import { setTimeout } from 'node:timers/promises'
 import { createValidator, problemsOf, toolListEntry } from '@gripforgeai/mcp-contract'
 import { createHttpClient, readSettings } from '@gripforgeai/mcp-core'
 import { createMcpHandler } from '@modelcontextprotocol/server'
@@ -106,6 +107,100 @@ test('a refused key gives auth.invalid, and the tools stay listed', async (t) =>
 	assert.deepEqual((await client.listTools()).tools, listed)
 	assert.match(journal(), /auth\.invalid/)
 	assert.equal(errorOf(await client.callTool(readAsset)).code, 'auth.invalid')
+})
+
+/** Refusals that come before MCP: [status, body, headers], and what the agent must read. */
+const REFUSED = /^GripForge refused this request/
+const refusals = {
+	'an unknown code': [
+		[403, { code: 'new.refusal', message: 'This space is archived.' }],
+		{ code: 'new.refusal', message: 'This space is archived.', how_to_fix: REFUSED }
+	],
+	'an unknown code with its instruction': [
+		[
+			402,
+			{
+				code: 'new.code',
+				message: 'New.',
+				details: {
+					how_to_fix: `Do this, not ${KEY}.`,
+					url: 'https://gripforge.ai/',
+					fields: { '/a': ['wrong'] }
+				}
+			}
+		],
+		{
+			code: 'new.code',
+			message: 'New.',
+			how_to_fix: /^Do this, not \[key\]\.$/,
+			url: 'https://gripforge.ai/',
+			fields: { '/a': ['wrong'] }
+		}
+	],
+	'details of the wrong form': [
+		[403, { code: 'new.code', message: 'New.', details: { fields: { a: 1 }, url: 3 } }],
+		{ code: 'new.code', message: 'New.', how_to_fix: REFUSED }
+	],
+	'a missing scope': [
+		[403, { code: 'auth.scope', message: 'Not with this key.' }],
+		{ code: 'auth.scope', message: 'Not with this key.', how_to_fix: /"read" scope/ }
+	],
+	'too many calls, the delay in a header': [
+		[429, { code: 'rate.limited', message: 'Slow down.' }, { 'retry-after': '7' }],
+		{
+			code: 'rate.limited',
+			message: 'Slow down.',
+			how_to_fix: /^Wait 7 seconds/,
+			retry_after_s: 7
+		}
+	],
+	'too many calls, a page and a date that has passed': [
+		[429, '<html>', { 'retry-after': 'Wed, 21 Oct 2015 07:28:00 GMT' }],
+		{
+			code: 'rate.limited',
+			message: 'Too many requests.',
+			how_to_fix: /^Wait 0 seconds/,
+			retry_after_s: 0
+		}
+	],
+	'too many calls, no delay': [
+		[429, { code: 'rate.limited', message: 'Slow down.' }],
+		{ code: 'rate.limited', message: 'Slow down.', how_to_fix: REFUSED }
+	],
+	'an unknown code for a refused key': [
+		[401, { code: 'http.unauthorized', message: 'Unauthorized' }],
+		{
+			code: 'auth.invalid',
+			message: 'The GripForge API key was not accepted.',
+			how_to_fix: /Create another one/
+		}
+	],
+	'a failure of the server': [
+		[500, { code: 'http.server_error', message: 'Oops.' }],
+		{
+			code: 'service.no_answer',
+			message: 'GripForge could not be reached, or gave no usable answer. (HTTP 500)',
+			how_to_fix: /it may have worked/
+		}
+	]
+}
+
+test('an HTTP refusal is not taken for a lost connection', async (t) => {
+	let answer
+	const url = await serve(t, (_request, response) => {
+		const [status, body, headers] = answer
+		response.writeHead(status, { 'content-type': 'application/json', ...headers })
+		response.end(typeof body === 'string' ? body : JSON.stringify(body))
+	})
+	const { client } = await connectProgram(t, { env: env(url), manifest })
+	for (const [name, [refusal, { how_to_fix, ...expected }]] of Object.entries(refusals)) {
+		await t.test(name, async () => {
+			answer = refusal
+			const { how_to_fix: fix, ...error } = errorOf(await client.callTool(readAsset))
+			assert.deepEqual(error, expected)
+			assert.match(fix, how_to_fix)
+		})
+	}
 })
 
 test('a key that was badly copied is not sent', async (t) => {
@@ -228,6 +323,46 @@ test('the program stops when the client leaves', (t) => {
 	assert.deepEqual([status, signal], [0, null])
 })
 
+/** Starts the program, sends it a call, and closes its input once `asked` is settled. */
+async function leaveDuringCall(t, url, asked) {
+	const program = spawn(process.execPath, [installProgram(t, manifest)], {
+		env: { ...process.env, ...env(url) },
+		stdio: ['pipe', 'ignore', 'inherit']
+	})
+	t.after(() => program.kill('SIGKILL'))
+	const params = {
+		protocolVersion: '2025-11-25',
+		capabilities: {},
+		clientInfo: { name: 'test', version: '1.0.0' }
+	}
+	for (const message of [
+		{ id: 1, method: 'initialize', params },
+		{ method: 'notifications/initialized' },
+		{ id: 2, method: 'tools/call', params: readAsset }
+	])
+		program.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`)
+	await asked
+	program.stdin.end()
+	// Well under the limits of the program, which would end it too.
+	return once(program, 'exit', { signal: AbortSignal.timeout(5000) })
+}
+
+test('the program stops when the client leaves while it connects', async (t) => {
+	const { promise: asked, resolve } = Promise.withResolvers()
+	const url = await serve(t, resolve)
+	assert.deepEqual(await leaveDuringCall(t, url, asked), [0, null])
+})
+
+test('the program stops when the client leaves during a call', async (t) => {
+	const { url } = await backendFor(t)
+	const { promise: asked, resolve } = Promise.withResolvers()
+	const way = await lossyWay(t, url, (body) => {
+		if (isCall(body)) resolve()
+		return isCall(body)
+	})
+	assert.deepEqual(await leaveDuringCall(t, way, asked), [0, null])
+})
+
 /** The same relay inside the test, to choose how long it waits. */
 async function connectImpatient(t, url, limits) {
 	const settings = readSettings(env(url))
@@ -264,4 +399,27 @@ test('a server that does not answer is given up after the limit', async (t) => {
 	const error = errorOf(await client.callTool(readAsset))
 	assert.equal(error.code, 'service.no_answer')
 	assert.match(error.message, /\(timeout\)$/)
+})
+
+test('the limit of the connection covers all the requests that it takes', async (t) => {
+	const url = await serve(t, async (request, response) => {
+		const { id, method } = JSON.parse(Buffer.concat(await request.toArray()).toString() || '{}')
+		const result = {
+			initialize: {
+				protocolVersion: '2025-11-25',
+				capabilities: { tools: {} },
+				serverInfo: { name: 'slow', version: '1.0.0' }
+			},
+			'tools/list': { tools: [] }
+		}[method]
+		if (method === 'server/discover' || method === 'initialize') await setTimeout(300)
+		if (!result) return response.writeHead(method === 'server/discover' ? 404 : 202).end()
+		response.writeHead(200, { 'content-type': 'application/json' })
+		response.end(JSON.stringify({ jsonrpc: '2.0', id, result }))
+	})
+	const slow = await connectImpatient(t, url, { connect: 2000, call: 100 })
+	assert.deepEqual((await slow.client.listTools()).tools, [])
+	const { client, lines } = await connectImpatient(t, url, { connect: 450, call: 100 })
+	assert.deepEqual((await client.listTools()).tools, listed)
+	assert.match(lines[0], /\(timeout\)/)
 })

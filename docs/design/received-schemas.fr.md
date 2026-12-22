@@ -60,7 +60,8 @@ function wrappingRelay(tools, upstream) {
 
 **Le paquet local utilise le serveur bas niveau**, dans [packages/mcp](../../packages/mcp/src/proxy/README.md).
 Aucun outil hébergé n'est à lui : il n'a pas à juger leurs arguments. Le serveur qui porte l'outil le fait, une
-seule fois, et sa réponse dit comment corriger l'appel. Un schéma écrit pour un validateur plus récent ne doit pas non plus faire tomber les autres outils.
+seule fois, et sa réponse dit comment corriger l'appel. Un schéma écrit pour un validateur plus récent ne doit
+pas non plus faire tomber les autres outils.
 
 Le même raisonnement vaut pour tout serveur qui doit répondre à des arguments faux dans la forme d'erreur du
 contrat : `McpServer` valide avant notre code, et rédige l'erreur lui-même.

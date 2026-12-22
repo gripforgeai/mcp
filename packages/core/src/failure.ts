@@ -6,12 +6,18 @@ export interface Failure {
 	code: string
 	/** Text of the hosted server. Without it, the one of the contract is used. */
 	message?: string | undefined
+	/** Instruction of the hosted server. Without it, the one of the contract is used. */
+	how_to_fix?: string
 	/** Technical detail without anything private, such as `HTTP 502`. */
 	detail?: string | undefined
 	url?: string
+	/** Messages by path of the faulty argument. */
+	fields?: Record<string, string[]>
 	retry_after_s?: number
 	/** Scope that the called tool needs. */
 	scope?: string | undefined
+	/** Given instead when nothing says how to fix this one. `service.no_answer` by default. */
+	otherwise?: Failure
 }
 
 /** The result of a tool call that failed: an ordinary MCP result, marked `isError`. */
@@ -22,17 +28,20 @@ export interface FailureResult {
 	structuredContent: { error: Record<string, unknown> }
 }
 
-/** Code given when the hosted server gave none, or one that this version cannot explain. */
+/** Code of an error that nothing else can explain. */
 const NO_ANSWER = 'service.no_answer'
 
 export function contractFailure(manifest: Manifest, failure: Failure): FailureResult {
-	const { code, detail, url, retry_after_s, scope } = failure
+	const { code, detail, url, fields, retry_after_s, scope } = failure
 	const known = manifest.errors.find((error) => error.code === code)
 	const text = failure.message ?? known?.message?.en
-	const fix = known && fill(known.how_to_fix.en, { scope, retry_after_s })
+	const fix = failure.how_to_fix || (known && fill(known.how_to_fix.en, { scope, retry_after_s }))
 	if (!text || !fix) {
 		if (code === NO_ANSWER) throw new Error(`${NO_ANSWER} has no text in the manifest`)
-		return contractFailure(manifest, { code: NO_ANSWER, detail: detail ?? code })
+		return contractFailure(
+			manifest,
+			failure.otherwise ?? { code: NO_ANSWER, detail: detail ?? code }
+		)
 	}
 	const message = detail ? `${text} (${detail})` : text
 	return {
@@ -44,6 +53,7 @@ export function contractFailure(manifest: Manifest, failure: Failure): FailureRe
 				message,
 				how_to_fix: fix,
 				...(url !== undefined && { url }),
+				...(fields !== undefined && { fields }),
 				...(retry_after_s !== undefined && { retry_after_s })
 			}
 		}

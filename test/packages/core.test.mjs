@@ -78,3 +78,15 @@ test('an error that cannot be explained becomes service.no_answer', () => {
 	const limited = errorOf({ code: 'rate.limited', message: 'Slow.', retry_after_s: 3 })
 	assert.match(limited.how_to_fix, /^Wait 3 seconds/)
 })
+
+test('an error that this version does not know keeps what the server says of it', () => {
+	const errorOf = (failure) => contractFailure(readManifest(), failure).structuredContent.error
+	const said = { code: 'new.code', message: 'Something new.', how_to_fix: 'Do this.' }
+	const more = { url: 'https://gripforge.ai/', fields: { '/a': ['b'] } }
+	assert.deepEqual(errorOf({ ...said, ...more }), { ...said, ...more })
+	// The server may be newer than the package: its instruction wins.
+	assert.equal(errorOf({ ...said, code: 'job.not_found' }).how_to_fix, 'Do this.')
+	const otherwise = { code: 'auth.invalid' }
+	assert.equal(errorOf({ code: 'new.code', message: 'New.', otherwise }).code, 'auth.invalid')
+	assert.equal(errorOf({ ...said, otherwise }).code, 'new.code')
+})
