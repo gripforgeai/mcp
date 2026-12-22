@@ -9,6 +9,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Removed: the code of the 0.1.x versions. It stays in the Git history and on npm.
 - Added: empty packages, checks of the public repository, tests, continuous integration.
 - Added: the format of the contract of the tools, its checks, and the declaration of a first planned tool.
+- Added: the declaration of the 16 other hosted tools, planned: assets, uploads, generations, studios, jobs,
+  documentation. None can be called yet.
 - Changed: a version is published by a `v*` tag only. A push to a branch no longer publishes.
 - Changed: Node.js 22.13 or later will be required.
 

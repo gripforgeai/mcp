@@ -1,0 +1,305 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "asset_search",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "assets",
+      "action": "search, filters and order"
+    },
+    {
+      "page": "community",
+      "action": "search, filters and order"
+    },
+    {
+      "page": "create",
+      "action": "choose one of the images proposed by a generation"
+    },
+    {
+      "need": "lib"
+    },
+    {
+      "need": "hud"
+    }
+  ],
+  "access": {
+    "scope": "read"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": true,
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Search assets",
+    "fr": "Chercher des assets"
+  },
+  "description": {
+    "en": "Find assets (3D models, textures, skies, animations, HUD, images, sounds) among those of the user or of the community, with the filters of the site. proposals lists the images proposed by a generation and not kept yet. Then read one with asset_get.",
+    "fr": "Trouve des assets (modèles 3D, textures, ciels, animations, HUD, images, sons) parmi ceux de l'utilisateur ou de la communauté, avec les filtres du site. proposals liste les images proposées par une génération et pas encore gardées. Ensuite, en lire un avec asset_get."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "scope": {
+        "type": "string",
+        "enum": ["mine", "community"],
+        "default": "mine",
+        "description": "mine: the space of this key. community: published by anyone.",
+        "x-fr": "mine : l'espace de cette clé. community : publiés par tous."
+      },
+      "query": {
+        "type": "string",
+        "maxLength": 200,
+        "description": "Words of the name, the tags or the description. In the community: of the name only.",
+        "x-fr": "Mots du nom, des étiquettes ou de la description. Dans la communauté : du nom seulement."
+      },
+      "category": {
+        "type": "string",
+        "description": "Example: 3d, texture, sky, hud, animation, image, sound.",
+        "x-fr": "Exemple : 3d, texture, sky, hud, animation, image, sound."
+      },
+      "kind": {
+        "type": "string",
+        "description": "Main type inside the category. Example: humanoid.",
+        "x-fr": "Type principal dans la catégorie. Exemple : humanoid."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 10,
+        "description": "The asset has all of them.",
+        "x-fr": "L'asset les porte toutes."
+      },
+      "status": {
+        "type": "string",
+        "enum": ["processing", "ready", "failed"],
+        "description": "State of the last version. Only with scope mine.",
+        "x-fr": "État de la dernière version. Seulement avec scope mine."
+      },
+      "license": {
+        "type": "string",
+        "description": "License code. Only with scope community. Example: cc0.",
+        "x-fr": "Code de licence. Seulement avec scope community. Exemple : cc0."
+      },
+      "proposals": {
+        "type": "boolean",
+        "default": false,
+        "description": "true: only the images proposed by a generation and not kept yet. Only with scope mine.",
+        "x-fr": "true : seulement les images proposées par une génération et pas encore gardées. Seulement avec scope mine."
+      },
+      "order": {
+        "type": "string",
+        "enum": ["recent", "updated", "name", "popular"],
+        "default": "recent",
+        "description": "updated and name: scope mine. popular: scope community, the most added first.",
+        "x-fr": "updated et name : scope mine. popular : scope community, les plus ajoutés en premier."
+      },
+      "response_format": {
+        "type": "string",
+        "enum": ["concise", "detailed"],
+        "default": "concise",
+        "description": "detailed adds tags, size, preview, publisher and licenses.",
+        "x-fr": "detailed ajoute étiquettes, taille, aperçu, auteur et licences."
+      },
+      "cursor": {
+        "$ref": "../../shapes/page.schema.json#/$defs/cursor"
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["assets", "total", "next_cursor", "warnings"],
+    "properties": {
+      "assets": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["asset_id", "name", "category"],
+          "properties": {
+            "asset_id": {
+              "type": "string"
+            },
+            "community_id": {
+              "type": "string",
+              "description": "Published version, to pass to asset_get or asset_add. Only with scope community.",
+              "x-fr": "Version publiée, à passer à asset_get ou asset_add. Seulement avec scope community."
+            },
+            "version": {
+              "type": ["integer", "null"],
+              "minimum": 1
+            },
+            "name": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "kind": {
+              "type": ["string", "null"]
+            },
+            "status": {
+              "type": ["string", "null"],
+              "enum": ["processing", "ready", "failed", null]
+            },
+            "proposal": {
+              "type": "boolean"
+            },
+            "studio_url": {
+              "type": ["string", "null"]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "size_bytes": {
+              "type": ["integer", "null"],
+              "minimum": 0
+            },
+            "thumbnail_url": {
+              "type": ["string", "null"],
+              "description": "Signed address, for a short time.",
+              "x-fr": "Adresse signée, pour peu de temps."
+            },
+            "published_by": {
+              "type": ["string", "null"]
+            },
+            "licenses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "maxItems": 10
+      },
+      "total": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "next_cursor": {
+        "$ref": "../../shapes/page.schema.json#/$defs/nextCursor"
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "asset.category_not_found",
+    "auth.scope",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "my-models",
+      "given": "minimal",
+      "title": {
+        "en": "My 3D models",
+        "fr": "Mes modèles 3D"
+      },
+      "input": {
+        "scope": "mine",
+        "category": "3d"
+      },
+      "output": {
+        "assets": [
+          {
+            "asset_id": "$fixture.asset3d",
+            "version": 1,
+            "name": "$any",
+            "category": "3d",
+            "kind": "$any",
+            "status": "ready",
+            "proposal": false,
+            "studio_url": "$any"
+          }
+        ],
+        "total": "$any",
+        "next_cursor": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "community-textures",
+      "given": "minimal",
+      "title": {
+        "en": "The most added textures of the community",
+        "fr": "Les textures les plus ajoutées de la communauté"
+      },
+      "input": {
+        "scope": "community",
+        "category": "texture",
+        "order": "popular",
+        "response_format": "detailed"
+      },
+      "output": {
+        "assets": [
+          {
+            "asset_id": "$any",
+            "community_id": "$fixture.communityTexture",
+            "version": 1,
+            "name": "$any",
+            "category": "texture",
+            "kind": null,
+            "tags": [],
+            "size_bytes": "$any",
+            "thumbnail_url": "$any",
+            "published_by": "$any",
+            "licenses": ["cc0"]
+          }
+        ],
+        "total": "$any",
+        "next_cursor": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "proposed-images",
+      "given": "minimal",
+      "title": {
+        "en": "Images proposed by a generation",
+        "fr": "Images proposées par une génération"
+      },
+      "input": {
+        "proposals": true
+      },
+      "output": {
+        "assets": [
+          {
+            "asset_id": "$fixture.concept",
+            "version": 1,
+            "name": "$any",
+            "category": "image",
+            "kind": null,
+            "status": "ready",
+            "proposal": true,
+            "studio_url": null
+          }
+        ],
+        "total": "$any",
+        "next_cursor": null,
+        "warnings": []
+      }
+    }
+  ]
+}

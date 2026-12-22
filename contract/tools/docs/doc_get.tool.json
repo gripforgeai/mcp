@@ -1,0 +1,150 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "doc_get",
+  "category": "docs",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "docs",
+      "action": "read a page"
+    }
+  ],
+  "access": {
+    "scope": "read"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": true,
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Read the documentation",
+    "fr": "Lire la documentation"
+  },
+  "description": {
+    "en": "Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search.",
+    "fr": "Lit une page de la documentation de GripForge, en Markdown. Une page longue donne d'abord son introduction et ses sections : rappeler avec une section. Trouver une page avec doc_search."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["doc_id"],
+    "properties": {
+      "doc_id": {
+        "type": "string",
+        "description": "Page, from doc_search.",
+        "x-fr": "Page, lue dans doc_search."
+      },
+      "section": {
+        "type": "string",
+        "description": "One section of the page, from sections.",
+        "x-fr": "Une section de la page, lue dans sections."
+      },
+      "language": {
+        "type": "string",
+        "enum": ["en", "fr"],
+        "default": "en",
+        "description": "Language of the texts.",
+        "x-fr": "Langue des textes."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["doc_id", "title", "text", "complete", "sections", "warnings"],
+    "properties": {
+      "doc_id": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string",
+        "description": "Markdown.",
+        "x-fr": "Markdown."
+      },
+      "complete": {
+        "type": "boolean",
+        "description": "false: only the introduction is given, read the sections one by one.",
+        "x-fr": "false : seule l'introduction est donnée, lire les sections une par une."
+      },
+      "sections": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["section", "title"],
+          "properties": {
+            "section": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "doc.not_found",
+    "auth.scope",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "page",
+      "given": "minimal",
+      "title": {
+        "en": "Read a page",
+        "fr": "Lire une page"
+      },
+      "input": {
+        "doc_id": "$fixture.doc"
+      },
+      "output": {
+        "doc_id": "$fixture.doc",
+        "title": "$any",
+        "text": "$any",
+        "complete": "$any",
+        "sections": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "section",
+      "given": "minimal",
+      "title": {
+        "en": "Read one section, in French",
+        "fr": "Lire une section, en français"
+      },
+      "input": {
+        "doc_id": "$fixture.doc",
+        "section": "$fixture.docSection",
+        "language": "fr"
+      },
+      "output": {
+        "doc_id": "$fixture.doc",
+        "title": "$any",
+        "text": "$any",
+        "complete": true,
+        "sections": "$any",
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "generation_quote",
+  "category": "create",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "create",
+      "action": "total on the start button"
+    },
+    {
+      "page": "create-texture",
+      "action": "total on the start button"
+    },
+    {
+      "page": "create-animation",
+      "action": "total on the start button"
+    },
+    {
+      "page": "create-hud",
+      "action": "total on the start button"
+    },
+    {
+      "need": "quote"
+    }
+  ],
+  "access": {
+    "scope": "read"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Quote a generation",
+    "fr": "Chiffrer une génération"
+  },
+  "description": {
+    "en": "Cost of a generation before starting it, and whether the account can pay. Nothing is started and nothing is charged. Show the result to the user, get their agreement, then call generation_start with the same params and the max_cost given here.",
+    "fr": "Coût d'une génération avant de la lancer, et si le compte peut payer. Rien n'est lancé ni débité. Montrer le résultat à l'utilisateur, obtenir son accord, puis appeler generation_start avec les mêmes params et le max_cost donné ici."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["generator", "params"],
+    "properties": {
+      "generator": {
+        "type": "string",
+        "maxLength": 80,
+        "description": "Generator id from generator_list. Example: model3d.generate.",
+        "x-fr": "Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate."
+      },
+      "params": {
+        "type": "object",
+        "description": "Parameters of this generator. Their schema comes from generator_get.",
+        "x-fr": "Paramètres de ce générateur. Leur schéma vient de generator_get."
+      }
+    }
+  },
+  "output": {
+    "$ref": "../../shapes/quote.schema.json#/$defs/quoteResult"
+  },
+  "errors": [
+    "validation.failed",
+    "generation.unknown_option",
+    "generation.invalid_params",
+    "generation.option_inactive",
+    "auth.scope",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "stone-well",
+      "given": "minimal",
+      "title": {
+        "en": "A 3D model from an image",
+        "fr": "Un modèle 3D depuis une image"
+      },
+      "input": {
+        "generator": "model3d.generate",
+        "params": {
+          "image": "$fixture.concept",
+          "type": "object",
+          "profil": "standard"
+        }
+      },
+      "output": {
+        "quote": {
+          "mode": "credits",
+          "cost": 10,
+          "lines": "$any",
+          "can_pay": true,
+          "reason": null,
+          "balance_after": "$any",
+          "usage_percent": null,
+          "max_cost": 10
+        },
+        "warnings": "$any"
+      }
+    },
+    {
+      "id": "free",
+      "given": "minimal",
+      "title": {
+        "en": "A free process",
+        "fr": "Un traitement gratuit"
+      },
+      "input": {
+        "generator": "model3d.etalon",
+        "params": {
+          "assetId": "$fixture.asset3d"
+        }
+      },
+      "output": {
+        "quote": {
+          "mode": "credits",
+          "cost": 0,
+          "lines": [],
+          "can_pay": true,
+          "reason": null,
+          "balance_after": "$any",
+          "usage_percent": null,
+          "max_cost": 0
+        },
+        "warnings": []
+      }
+    }
+  ]
+}

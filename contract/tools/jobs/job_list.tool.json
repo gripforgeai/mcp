@@ -1,0 +1,145 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "job_list",
+  "category": "jobs",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "generations",
+      "action": "generations in progress"
+    },
+    {
+      "page": "generations-history",
+      "action": "history"
+    },
+    {
+      "need": "gen"
+    }
+  ],
+  "access": {
+    "scope": "read"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "List jobs",
+    "fr": "Lister les travaux"
+  },
+  "description": {
+    "en": "Jobs of the space, latest first: generations, imports and studio sessions, in progress or finished. Use it to find a job_id again, or to see what is still running.",
+    "fr": "Travaux de l'espace, les plus récents en premier : générations, imports et sessions de studio, en cours ou terminés. Sert à retrouver un job_id, ou à voir ce qui tourne encore."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "state": {
+        "type": "string",
+        "enum": ["active", "finished"],
+        "description": "active: queued, running or waiting for the user. Left out: all.",
+        "x-fr": "active : en file, en cours ou en attente de l'utilisateur. Absent : tous."
+      },
+      "kind": {
+        "type": "string",
+        "enum": ["generation", "import", "studio"],
+        "description": "Only this kind of job.",
+        "x-fr": "Seulement ce type de travail."
+      },
+      "cursor": {
+        "$ref": "../../shapes/page.schema.json#/$defs/cursor"
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["jobs", "next_cursor", "warnings"],
+    "properties": {
+      "jobs": {
+        "type": "array",
+        "items": {
+          "$ref": "../../shapes/job.schema.json#/$defs/job"
+        },
+        "maxItems": 10
+      },
+      "next_cursor": {
+        "$ref": "../../shapes/page.schema.json#/$defs/nextCursor"
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": ["validation.failed", "auth.scope", "rate.limited", "tool.unavailable"],
+  "examples": [
+    {
+      "id": "finished",
+      "given": "minimal",
+      "title": {
+        "en": "Finished generations",
+        "fr": "Générations terminées"
+      },
+      "input": {
+        "state": "finished",
+        "kind": "generation"
+      },
+      "output": {
+        "jobs": [
+          {
+            "id": "$fixture.generation",
+            "kind": "generation",
+            "status": "succeeded",
+            "progress": 100,
+            "title": "$any",
+            "cost": "$any",
+            "charged": "$any",
+            "poll_after_s": null,
+            "result": {
+              "assets": [
+                {
+                  "asset_id": "$any",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "3d",
+                  "studio_url": "$any"
+                }
+              ]
+            },
+            "error": null,
+            "studio_url": "$any",
+            "next": null
+          }
+        ],
+        "next_cursor": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "running",
+      "given": "minimal",
+      "title": {
+        "en": "What is running",
+        "fr": "Ce qui tourne"
+      },
+      "input": {
+        "state": "active"
+      },
+      "output": {
+        "jobs": [],
+        "next_cursor": null,
+        "warnings": []
+      }
+    }
+  ]
+}

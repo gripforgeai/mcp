@@ -28,9 +28,9 @@ your own diff.
 
 ## State of the project
 
-The repository is being rebuilt. The format of the contract is there, with a first tool that is only
-planned. There is **no server yet**, and no tool can be called. Do not document, announce or imply a
-feature that is not in the code.
+The repository is being rebuilt. The format of the contract is there, with the hosted tools declared,
+all of them only planned. There is **no server yet**, and no tool can be called. Do not document,
+announce or imply a feature that is not in the code.
 
 ## Where things live
 

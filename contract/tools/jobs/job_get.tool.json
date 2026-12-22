@@ -1,0 +1,104 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "job_get",
+  "category": "jobs",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "generations",
+      "action": "progress of a generation"
+    },
+    {
+      "page": "studio-embed",
+      "action": "save"
+    },
+    {
+      "need": "gen"
+    }
+  ],
+  "access": {
+    "scope": "read"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Read a job",
+    "fr": "Lire un travail"
+  },
+  "description": {
+    "en": "State of a long job: generation, import or studio session. Gives progress, then the assets created, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still working in a studio.",
+    "fr": "État d'un travail long : génération, import ou session de studio. Donne l'avancement, puis les assets créés, ou l'erreur. Tant qu'il tourne, attendre poll_after_s secondes avant de le relire. waiting_user : l'utilisateur travaille encore dans un studio."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["job_id"],
+    "properties": {
+      "job_id": {
+        "type": "string",
+        "description": "id of the job, as returned by the tool that started it or by job_list.",
+        "x-fr": "id du travail, rendu par l'outil qui l'a lancé ou par job_list."
+      }
+    }
+  },
+  "output": {
+    "$ref": "../../shapes/job.schema.json#/$defs/jobResult"
+  },
+  "errors": [
+    "validation.failed",
+    "job.not_found",
+    "auth.scope",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "finished",
+      "given": "minimal",
+      "title": {
+        "en": "A finished generation",
+        "fr": "Une génération terminée"
+      },
+      "input": {
+        "job_id": "$fixture.generation"
+      },
+      "output": {
+        "job": {
+          "id": "$fixture.generation",
+          "kind": "generation",
+          "status": "succeeded",
+          "progress": 100,
+          "title": "$any",
+          "cost": "$any",
+          "charged": "$any",
+          "poll_after_s": null,
+          "result": {
+            "assets": [
+              {
+                "asset_id": "$any",
+                "version": 1,
+                "name": "$any",
+                "category": "3d",
+                "studio_url": "$any"
+              }
+            ]
+          },
+          "error": null,
+          "studio_url": "$any",
+          "next": null
+        },
+        "warnings": []
+      }
+    }
+  ]
+}

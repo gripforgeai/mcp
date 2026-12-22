@@ -1,0 +1,119 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "studio_open",
+  "category": "studios",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "studio-embed",
+      "action": "open a studio on an asset"
+    },
+    {
+      "page": "studio-3d",
+      "action": "open"
+    },
+    {
+      "page": "studio-texture",
+      "action": "open"
+    },
+    {
+      "page": "studio-animation",
+      "action": "open"
+    },
+    {
+      "page": "studio-hud",
+      "action": "open"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "job",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Open a studio",
+    "fr": "Ouvrir un studio"
+  },
+  "description": {
+    "en": "Open an existing asset in its studio, for work by hand: scale, paint, rig, face, HUD. Returns a link to give to the user, valid for a short time, and a job: job_get says when the user has saved, and which version was created. Opening starts and changes nothing.",
+    "fr": "Ouvre un asset existant dans son studio, pour un travail à la main : échelle, peinture, rig, visage, HUD. Rend un lien à donner à l'utilisateur, valable peu de temps, et un travail : job_get dit quand l'utilisateur a enregistré et quelle version a été créée. Ouvrir ne lance et ne change rien."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset_id"],
+    "properties": {
+      "asset_id": {
+        "type": "string",
+        "description": "Asset of the space of this key, from asset_search.",
+        "x-fr": "Asset de l'espace de cette clé, lu dans asset_search."
+      },
+      "tab": {
+        "type": "string",
+        "description": "Tab to show first. In the 3D studio: mesh, texture, face or export.",
+        "x-fr": "Onglet à montrer en premier. Dans le studio 3D : mesh, texture, face ou export."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version to open. Left out: the latest one.",
+        "x-fr": "Version à ouvrir. Absent : la plus récente."
+      },
+      "state": {
+        "type": "object",
+        "additionalProperties": {
+          "type": ["string", "number", "boolean"]
+        },
+        "description": "View and settings to show, named as in the address of the studio. Example: {\"light\": \"sunset\"}.",
+        "x-fr": "Vue et réglages à montrer, nommés comme dans l'adresse du studio. Exemple : {\"light\": \"sunset\"}."
+      }
+    }
+  },
+  "output": {
+    "$ref": "../../shapes/job.schema.json#/$defs/jobResult"
+  },
+  "errors": [
+    "validation.failed",
+    "asset.not_found",
+    "asset.version_not_found",
+    "auth.scope",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "paint-a-model",
+      "given": "minimal",
+      "title": {
+        "en": "Let the user paint a model",
+        "fr": "Laisser l'utilisateur peindre un modèle"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "tab": "texture"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "studio",
+          "status": "waiting_user",
+          "progress": null
+        },
+        "url": "$any",
+        "opened": "link",
+        "expires_at": "$any",
+        "warnings": []
+      }
+    }
+  ]
+}
