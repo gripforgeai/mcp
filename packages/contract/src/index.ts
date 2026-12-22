@@ -11,4 +11,4 @@ export { checkContract, ContractError, loadContract, readContractFiles } from '.
 export { createManifest, fingerprintOf, type Manifest, type ManifestTool } from './manifest.js'
 export type { ContractFiles } from './parse.js'
 export type * from './types.js'
-export { createValidator, problemsOf, type Validator } from './validator.js'
+export { createValidator, problemsByPath, problemsOf, type Validator } from './validator.js'

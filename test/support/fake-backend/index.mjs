@@ -5,7 +5,12 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
-import { createValidator, problemsOf, toolListEntry } from '@gripforgeai/mcp-contract'
+import {
+	createValidator,
+	problemsByPath,
+	problemsOf,
+	toolListEntry
+} from '@gripforgeai/mcp-contract'
 import { toNodeHandler } from '@modelcontextprotocol/node'
 import {
 	createMcpHandler,
@@ -26,6 +31,8 @@ export const readManifest = () =>
  * @param {Manifest} [options.manifest] the one of the repository by default
  * @param {boolean} [options.planned] also serves the planned tools, which the real server does not
  * @param {Record<string, Failure>} [options.failures] by tool, an error to give instead of its example
+ * @param {Record<string, (input: any) => any>} [options.answers] by tool, what gives its result in place of an
+ * example, or `{ error }`; the result is checked as an example is
  * @param {Record<string, string[]>} [options.keys] scopes by key; without it, no key is asked for
  * @returns {Promise<{ url: string, requests: import('node:http').IncomingHttpHeaders[], close: () => Promise<void> }>}
  */
@@ -66,7 +73,7 @@ function refuse(response, code) {
 	response.end(JSON.stringify({ code, message: `Fake backend: ${code}.` }))
 }
 
-function fakeServer({ manifest = readManifest(), planned = false, failures = {} }) {
+function fakeServer({ manifest = readManifest(), planned = false, failures = {}, answers = {} }) {
 	const validator = createValidator()
 	const served = manifest.tools.filter(
 		({ runs, availability }) => runs === 'hosted' && (planned || availability !== 'planned')
@@ -101,6 +108,14 @@ function fakeServer({ manifest = readManifest(), planned = false, failures = {} 
 		}
 	}
 
+	function result(name, output, what = 'answer') {
+		assertValid(validators.get(name).output, output, `${name}, ${what}`)
+		return {
+			content: [{ type: 'text', text: JSON.stringify(output) }],
+			structuredContent: output
+		}
+	}
+
 	function call({ name, arguments: input = {} }, scopes) {
 		const tool = manifest.tools.find((candidate) => candidate.name === name)
 		if (tool?.runs === 'local') return failure(tool, { code: 'tool.local_only' })
@@ -112,8 +127,12 @@ function fakeServer({ manifest = readManifest(), planned = false, failures = {} 
 		const validate = validators.get(name)
 		const problems = problemsOf(validate.input, input)
 		if (problems.length > 0)
-			return failure(tool, { code: 'validation.failed', fields: byPath(problems) })
+			return failure(tool, { code: 'validation.failed', fields: problemsByPath(problems) })
 		if (failures[name]) return failure(tool, failures[name])
+		if (answers[name]) {
+			const output = answers[name](input)
+			return output.error ? failure(tool, output.error) : result(name, output)
+		}
 
 		// Two examples may only differ by their test data: the arguments made for one of them choose it.
 		const chosen = tool.examples.find((example) =>
@@ -123,11 +142,7 @@ function fakeServer({ manifest = readManifest(), planned = false, failures = {} 
 			const fixtures = matchInput(example.input, input)
 			if (!fixtures) continue
 			const output = fillPlaceholders(example.output, tool.output, fixtures)
-			assertValid(validate.output, output, `${name}, ${example.id}`)
-			return {
-				content: [{ type: 'text', text: JSON.stringify(output) }],
-				structuredContent: output
-			}
+			return result(name, output, example.id)
 		}
 		// Not an error of the contract: a test must not take a missing example for an answer.
 		throw new Error(`Fake backend: no example of ${name} has these arguments`)
@@ -142,16 +157,6 @@ function fakeServer({ manifest = readManifest(), planned = false, failures = {} 
 		server.setRequestHandler('tools/call', ({ params }) => call(params, authInfo?.scopes))
 		return server
 	}
-}
-
-/** `/size must be integer` is a problem of `/size`. */
-function byPath(problems) {
-	const fields = {}
-	for (const problem of problems) {
-		const [path] = problem.split(' ', 1)
-		;(fields[path] ??= []).push(problem.slice(path.length + 1))
-	}
-	return fields
 }
 
 function assertValid(validate, value, what) {

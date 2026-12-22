@@ -47,8 +47,8 @@ Upload a file, first step: returns the addresses where to send its bytes with PU
 | Code | What to do |
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
-| `upload.type_refused` | This type of file is not accepted. Convert the file to one of the types given in the message, then call upload_start again. |
-| `upload.too_large` | The file is over the size given in the message. Make it lighter, then call upload_start again. |
+| `upload.type_refused` | This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package. |
+| `upload.too_large` | The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `disk_usage.quota_exceeded` | There is not enough storage left for this file. Ask the user to free space or to get more, then call again. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in the account page of https://gripforge.ai. |

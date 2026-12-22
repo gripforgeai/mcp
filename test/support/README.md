@@ -14,9 +14,13 @@ of [gen/](../gen/README.md).
 `mcp-client.mjs` connects a real MCP client, to an address or to the program of `packages/mcp`, installed in a
 temporary folder as npm would. [fake-backend/](fake-backend/README.md) is the server it talks to.
 
+`fake-storage.mjs` is what the signed addresses lead to. It keeps the parts it receives, gives files, and can be
+disturbed; its `answers` make the fake backend give these addresses.
+
 **Français.** `mcp-client.mjs` branche un vrai client MCP, à une adresse ou au programme de `packages/mcp`,
 installé dans un dossier temporaire comme le ferait npm ; [fake-backend/](fake-backend/README.md) est le serveur
-en face. `contract.mjs` construit un petit contrat pour les tests de [contract/](../contract/README.md)
+en face ; `fake-storage.mjs` est ce que visent les adresses signées : il garde les parties reçues, rend des fichiers, et
+peut être perturbé. `contract.mjs` construit un petit contrat pour les tests de [contract/](../contract/README.md)
 et de [gen/](../gen/README.md).
 `no-network.mjs` est chargé avant chaque test et transmis aux processus Node.js qu'un test
 lance. Toute connexion hors de la boucle locale échoue. Lire une variable qui ressemble à une clé, un jeton

@@ -178,6 +178,40 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
+	/** Save the files of an asset in a folder of this computer. Give asset_id for an asset of the user, or community_id for a published one. Each file is checked before it takes its place. A file that is already there is never replaced, unless overwrite is true. */
+	asset_download: {
+		input: {
+			/** Asset of the space of this key. Give either asset_id or community_id. */
+			asset_id?: string
+			/** Published version, from asset_search. Give either asset_id or community_id. */
+			community_id?: string
+			/** Version to save, with asset_id. Left out: the current one. */
+			version?: number
+			/** Absolute path of an existing folder. Nothing is written outside it. */
+			folder: string
+			/** Only the files with these roles, as asset_get gives them. Example: main. Left out: every file. */
+			roles?: string[]
+			/** true: replace the files of the same name. Get the agreement of the user first. */
+			overwrite?: boolean
+		}
+		output: {
+			asset: Shapes['asset/asset']
+			/** Files saved. */
+			files: {
+				file_id: string
+				role: string
+				/** Where the file was saved. */
+				path: string
+				size_bytes: number
+				/** Fingerprint of what was saved. */
+				sha256: string
+				/** False when GripForge gave no fingerprint: only the size was then checked. */
+				verified: boolean
+			}[]
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
 	/** Asset details: description, tags, versions, files, and the link of its studio. Give asset_id for an asset of the user, or community_id for a published one. download_urls adds a temporary address to each file that may be downloaded. */
 	asset_get: {
 		input: {
@@ -324,6 +358,26 @@ export interface Tools {
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
 		}
+	}
+	/** Upload a file of this computer: it becomes a new asset (give category and name) or a new version of an asset (give asset_id). Models, textures, images, sounds, HUD archives. Returns a job of kind import; read it with job_get. After a failure, call again with the same file: what was already sent is kept. */
+	asset_upload: {
+		input: {
+			/** Absolute path of the file. Its extension gives its type. A link is refused. */
+			file_path: string
+			/** Asset that receives a new version. Left out: a new asset. */
+			asset_id?: string
+			/** Needed for a new asset. Example: 3d, texture, sky, hud, animation, image, sound. */
+			category?: string
+			/** Needed for a new asset. */
+			name?: string
+			/** New asset only: main type inside the category. Example: humanoid. */
+			kind?: string
+			/** New asset only. */
+			tags?: string[]
+			/** What this version changes. */
+			notes?: string
+		}
+		output: Shapes['job/jobResult']
 	}
 	/** Finish an upload once every part is sent: creates a new asset (give category and name) or a new version of an asset (give asset_id). The file is checked, and converted if needed. Returns a job of kind import; read it with job_get. */
 	upload_finish: {

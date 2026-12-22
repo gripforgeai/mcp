@@ -1,4 +1,6 @@
 // A real MCP client: the one of the official SDK.
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import {
 	cpSync,
 	mkdirSync,
@@ -11,7 +13,7 @@ import {
 import { findPackageJSON } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 
@@ -72,6 +74,33 @@ export async function connectProgram(t, { env = {}, manifest, revision = '2026-0
 	return { client, journal: () => journal }
 }
 
+/**
+ * Starts the program, sends it a call, and closes its input once `asked` is settled.
+ * @returns {Promise<[number | null, string | null]>} how it ended: its exit code and its signal
+ */
+export async function leaveDuringCall(t, { env, manifest, call, asked }) {
+	const program = spawn(process.execPath, [installProgram(t, manifest)], {
+		env: { ...process.env, ...env },
+		stdio: ['pipe', 'ignore', 'inherit']
+	})
+	t.after(() => program.kill('SIGKILL'))
+	const params = {
+		protocolVersion: '2025-11-25',
+		capabilities: {},
+		clientInfo: { name: 'test', version: '1.0.0' }
+	}
+	for (const message of [
+		{ id: 1, method: 'initialize', params },
+		{ method: 'notifications/initialized' },
+		{ id: 2, method: 'tools/call', params: call }
+	])
+		program.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`)
+	await asked
+	program.stdin.end()
+	// Well under the limits of the program, which would end it too.
+	return once(program, 'exit', { signal: AbortSignal.timeout(5000) })
+}
+
 /** @returns {string} path of the program */
 export function installProgram(t, manifest) {
 	const folder = mkdtempSync(join(tmpdir(), 'gripforge-mcp-'))
@@ -83,7 +112,7 @@ export function installProgram(t, manifest) {
 	for (const name of Object.keys(dependencies)) {
 		const target = join(folder, 'node_modules', name)
 		mkdirSync(dirname(target), { recursive: true })
-		symlinkSync(dirname(findPackageJSON(name, import.meta.url)), target, 'junction')
+		symlinkSync(dirname(findPackageJSON(name, pathToFileURL(packageFile))), target, 'junction')
 	}
 	if (manifest) writeFileSync(join(folder, 'bin/manifest.json'), JSON.stringify(manifest))
 	return join(folder, 'bin/gripforge-mcp.js')

@@ -41,6 +41,16 @@ export function problemsOf(validate: ValidateFunction, value: unknown): string[]
 	return [...new Set((useful.length > 0 ? useful : errors).map(describe))]
 }
 
+/** The same problems, by path of the faulty value: the `fields` of an error. */
+export function problemsByPath(problems: string[]): Record<string, string[]> {
+	const fields: Record<string, string[]> = {}
+	for (const problem of problems) {
+		const path = problem.split(' ', 1)[0]!
+		;(fields[path] ??= []).push(problem.slice(path.length + 1))
+	}
+	return fields
+}
+
 function describe({ instancePath, message, params, propertyName }: ErrorObject): string {
 	const detail =
 		params.additionalProperty ?? params.allowedValues?.join(', ') ?? params.allowedValue

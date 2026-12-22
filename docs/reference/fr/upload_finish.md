@@ -78,10 +78,10 @@ Termine un envoi une fois toutes les parties envoyées : crée un nouvel asset (
 | Code | Que faire |
 | --- | --- |
 | `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
-| `upload.not_found` | Cet envoi n'existe pas ou a été nettoyé. Recommencer avec upload_start. |
-| `upload.incomplete` | Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler upload_finish avec le même upload_id. |
+| `upload.not_found` | Cet envoi n'existe pas ou a été nettoyé. Recommencer avec upload_start, ou asset_upload dans le paquet local. |
+| `upload.incomplete` | Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler upload_finish avec le même upload_id. Dans le paquet local : rappeler asset_upload. |
 | `upload.not_pending` | Cet envoi est déjà terminé ou refusé. Chercher son import avec job_list avant d'envoyer de nouveau le fichier. |
-| `upload.content_refused` | Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start. |
+| `upload.content_refused` | Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local. |
 | `asset.not_found` | Cet asset n'existe pas dans l'espace de cette clé. Lire son asset_id avec asset_search, puis rappeler. |
 | `asset.category_not_found` | Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound. |
 | `asset.kind_category` | Utiliser un type principal de cette catégorie, ou ne pas donner « kind ». |

@@ -25,7 +25,8 @@
   },
   "dependencies": {
     "@modelcontextprotocol/client": "2.6.0",
-    "@modelcontextprotocol/server": "2.6.0"
+    "@modelcontextprotocol/server": "2.6.0",
+    "ajv": "8.20.0"
   },
   "devDependencies": {
     "@gripforgeai/mcp-contract": "1.0.0-dev.0",

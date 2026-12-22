@@ -1,6 +1,6 @@
 // The published program, started as an agent starts it, between a real client and the fake backend.
 import assert from 'node:assert/strict'
-import { spawn, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { createServer } from 'node:http'
 import test from 'node:test'
@@ -12,7 +12,13 @@ import { createHosted } from '#mcp/proxy/hosted.js'
 import { createRelay } from '#mcp/proxy/relay.js'
 import { readTool, manifestOf, spendingTool } from '#support/contract.mjs'
 import { readManifest, startFakeBackend } from '#support/fake-backend/index.mjs'
-import { connectClient, connectProgram, installProgram, REVISIONS } from '#support/mcp-client.mjs'
+import {
+	connectClient,
+	connectProgram,
+	installProgram,
+	leaveDuringCall,
+	REVISIONS
+} from '#support/mcp-client.mjs'
 
 const KEY = ['gf', 'test', 'only'].join('_')
 // The tools of the tests, with the real errors.
@@ -323,34 +329,13 @@ test('the program stops when the client leaves', (t) => {
 	assert.deepEqual([status, signal], [0, null])
 })
 
-/** Starts the program, sends it a call, and closes its input once `asked` is settled. */
-async function leaveDuringCall(t, url, asked) {
-	const program = spawn(process.execPath, [installProgram(t, manifest)], {
-		env: { ...process.env, ...env(url) },
-		stdio: ['pipe', 'ignore', 'inherit']
-	})
-	t.after(() => program.kill('SIGKILL'))
-	const params = {
-		protocolVersion: '2025-11-25',
-		capabilities: {},
-		clientInfo: { name: 'test', version: '1.0.0' }
-	}
-	for (const message of [
-		{ id: 1, method: 'initialize', params },
-		{ method: 'notifications/initialized' },
-		{ id: 2, method: 'tools/call', params: readAsset }
-	])
-		program.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`)
-	await asked
-	program.stdin.end()
-	// Well under the limits of the program, which would end it too.
-	return once(program, 'exit', { signal: AbortSignal.timeout(5000) })
-}
-
 test('the program stops when the client leaves while it connects', async (t) => {
 	const { promise: asked, resolve } = Promise.withResolvers()
 	const url = await serve(t, resolve)
-	assert.deepEqual(await leaveDuringCall(t, url, asked), [0, null])
+	assert.deepEqual(
+		await leaveDuringCall(t, { env: env(url), manifest, call: readAsset, asked }),
+		[0, null]
+	)
 })
 
 test('the program stops when the client leaves during a call', async (t) => {
@@ -360,7 +345,10 @@ test('the program stops when the client leaves during a call', async (t) => {
 		if (isCall(body)) resolve()
 		return isCall(body)
 	})
-	assert.deepEqual(await leaveDuringCall(t, way, asked), [0, null])
+	assert.deepEqual(
+		await leaveDuringCall(t, { env: env(way), manifest, call: readAsset, asked }),
+		[0, null]
+	)
 })
 
 /** The same relay inside the test, to choose how long it waits. */

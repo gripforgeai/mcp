@@ -13,6 +13,7 @@ const namesWhere = (condition) =>
 		.map(({ name }) => name)
 		.sort()
 
+const LOCAL = ['asset_download', 'asset_upload']
 const HOSTED = {
 	space: ['account_get'],
 	assets: [
@@ -31,12 +32,17 @@ const HOSTED = {
 	docs: ['doc_get', 'doc_search']
 }
 
-test('the hosted tools are declared in their category, and none is served yet', () => {
+test('the tools are declared in their category, and none is served yet', () => {
 	for (const [id, names] of Object.entries(HOSTED))
 		assert.deepEqual(
 			namesWhere(({ category, runs }) => category === id && runs === 'hosted'),
 			names
 		)
+	assert.deepEqual(
+		namesWhere(({ category, runs }) => category === 'assets' && runs === 'local'),
+		LOCAL
+	)
+	assert.equal(tools.length, Object.values(HOSTED).flat().length + LOCAL.length)
 	assert.deepEqual(
 		namesWhere(({ availability }) => availability !== 'planned'),
 		[]
@@ -57,13 +63,15 @@ test('a key needs more than reading only for what writes, publishes or spends', 
 	assert.deepEqual(withScope('write'), [
 		'asset_add',
 		'asset_update',
+		'asset_upload',
 		'studio_open',
 		'upload_finish',
 		'upload_start'
 	])
+	// asset_download only reads the account, but it writes on the computer.
 	assert.deepEqual(
 		withScope('read'),
-		namesWhere(({ annotations }) => annotations.readOnlyHint)
+		namesWhere(({ name, annotations }) => annotations.readOnlyHint || name === 'asset_download')
 	)
 })
 
@@ -92,6 +100,8 @@ test('every way to call a tool that is described with conditions has an example'
 		['asset_get', 'asset_id', 'community_id'],
 		['asset_update', 'name', 'keep'],
 		['upload_finish', 'asset_id', 'category'],
+		['asset_upload', 'asset_id', 'category'],
+		['asset_download', 'asset_id', 'community_id', 'roles'],
 		['generator_list', 'asset_id'],
 		['doc_get', 'section']
 	])
@@ -169,8 +179,10 @@ test('a storage over its limit also stops a change of an asset and its download 
 		namesWhere(({ errors }) => errors.includes('disk_usage.over')),
 		[
 			'asset_add',
+			'asset_download',
 			'asset_get',
 			'asset_update',
+			'asset_upload',
 			'generation_start',
 			'upload_finish',
 			'upload_start'
@@ -198,4 +210,15 @@ test('a proposed image is kept without a name', () => {
 
 test('studio_open does not reflect the HUD theme studio', () => {
 	assert.ok(!tool('studio_open').reflects.some(({ page }) => page === 'studio-theme'))
+})
+
+test('asset_upload takes what upload_finish takes, and gives the same job', () => {
+	const [upload, finish] = [tool('asset_upload'), tool('upload_finish')]
+	assert.deepEqual(upload.hides, ['upload_start', 'upload_finish'])
+	const { file_path, ...shared } = upload.input.properties
+	const { upload_id, ...expected } = finish.input.properties
+	assert.ok(file_path && upload_id)
+	assert.deepEqual(shared, expected)
+	assert.deepEqual(upload.output, finish.output)
+	for (const code of finish.errors) assert.ok(upload.errors.includes(code), code)
 })

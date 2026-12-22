@@ -1,5 +1,6 @@
-// The server that the agent talks to. It owns no tool: it publishes again what the hosted server lists,
-// and passes the calls on. docs/design/received-schemas.md says why it uses the low-level server.
+// The server that the agent talks to. It publishes again what the hosted server lists and passes the calls on,
+// except for the tools of this computer, which run in src/local/. docs/design/received-schemas.md says why it
+// uses the low-level server.
 import { toolListEntry, type Manifest } from '@gripforgeai/mcp-contract'
 import { contractFailure, type Failure, type HttpClient } from '@gripforgeai/mcp-core'
 import {
@@ -9,6 +10,7 @@ import {
 	type CallToolResult,
 	type Tool
 } from '@modelcontextprotocol/server'
+import { LocalFailure, type LocalTools } from '../local/index.js'
 import { failureOf } from './failure.js'
 import type { Hosted } from './hosted.js'
 
@@ -17,6 +19,7 @@ export interface RelayOptions {
 	/** Error given to every call when there is no usable key. Nothing is sent then. */
 	refusal: Failure['code'] | null
 	hosted: Hosted
+	local?: LocalTools
 	/** Applied to all that comes from the hosted server: whatever it quotes, the agent never reads the key. */
 	hideKey: HttpClient['hideKey']
 	log: (line: string) => void
@@ -27,13 +30,23 @@ export function createRelay({
 	manifest,
 	refusal,
 	hosted,
+	local = new Map(),
 	hideKey,
 	log
 }: RelayOptions): () => Server {
 	const { version, instructions } = manifest
-	const embedded = manifest.tools
-		.filter(({ runs, availability }) => runs === 'hosted' && availability !== 'planned')
-		.map((tool) => toolListEntry(tool) as Tool)
+	const own = manifest.tools.filter(({ name }) => local.has(name))
+	/** Listed by the hosted server, but replaced here by something simpler. They can still be called. */
+	const hidden = new Set(own.flatMap(({ name, hides = [] }) => [name, ...hides]))
+	const withOwn = (hostedTools: Tool[]) => [
+		...hostedTools.filter(({ name }) => !hidden.has(name)),
+		...own.map((tool) => toolListEntry(tool) as Tool)
+	]
+	const embedded = withOwn(
+		manifest.tools
+			.filter(({ runs, availability }) => runs === 'hosted' && availability !== 'planned')
+			.map((tool) => toolListEntry(tool) as Tool)
+	)
 
 	const failed = (name: string, failure: Failure): CallToolResult =>
 		contractFailure(manifest, {
@@ -44,7 +57,7 @@ export function createRelay({
 	async function listTools(signal: AbortSignal): Promise<Tool[]> {
 		if (refusal) return embedded
 		try {
-			return hideKey(await hosted.listTools(signal))
+			return withOwn(hideKey(await hosted.listTools(signal)))
 		} catch (error) {
 			const { code, detail } = failureOf(error)
 			log(
@@ -60,10 +73,19 @@ export function createRelay({
 			throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown tool: ${name}`)
 		}
 		try {
-			return hideKey(await hosted.callTool({ name, arguments: input }, signal))
+			const run = local.get(name)
+			return hideKey(
+				run
+					? await run(input ?? {}, signal)
+					: await hosted.callTool({ name, arguments: input }, signal)
+			)
 		} catch (error) {
+			if (error instanceof LocalFailure) return hideKey(failed(name, error.failure))
+			// The hosted server does not have what this tool is made of.
+			if (local.has(name) && isUnknownTool(error))
+				return failed(name, { code: 'tool.unavailable' })
 			// An error of the protocol, such as an unknown tool, stays one.
-			if (error instanceof ProtocolError)
+			if (error instanceof ProtocolError && !local.has(name))
 				throw new ProtocolError(error.code, hideKey(error.message), hideKey(error.data))
 			return hideKey(failed(name, failureOf(error)))
 		}
@@ -83,5 +105,8 @@ export function createRelay({
 		return server
 	}
 }
+
+const isUnknownTool = (error: unknown) =>
+	error instanceof ProtocolError && error.code === ProtocolErrorCode.InvalidParams
 
 type ToolInput = Record<string, unknown> | undefined

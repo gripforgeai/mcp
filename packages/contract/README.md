@@ -19,7 +19,7 @@ const list = contract.tools.map(toolListEntry)
 - `checkContract(files, { version, awaited })` returns every problem, the rules about the whole included:
   sizes, instructions, published tools. `npm run guard:contract` uses it.
 - `createValidator()` gives the JSON Schema validator of the contract, and `problemsOf(validate, value)` one
-  readable line per problem.
+  readable line per problem. `problemsByPath(problems)` sorts them by faulty value, as `fields` of an error does.
 - `measureContract(contract)` returns every size that has a ceiling, with that ceiling.
 
 The only dependency is `ajv`, which validates JSON Schema.
@@ -30,7 +30,7 @@ lève une `ContractError` qui liste tous les problèmes. `toolListEntry(outil)` 
 `tools/list` l'envoie, en anglais seulement ; il n'écarte pas les outils prévus, à filtrer sur
 `availability`. `createManifest(contrat, version)` donne le contrat entier en un objet, dans un ordre stable
 : c'est [generated/manifest.json](../../generated/README.md) ; `fingerprintOf` recalcule son empreinte.
-`createValidator` donne le validateur JSON Schema du contrat, `problemsOf` une ligne par problème.
+`createValidator` donne le validateur JSON Schema du contrat, `problemsOf` une ligne par problème et `problemsByPath` les range par valeur fautive.
 `measureContract` rend chaque taille plafonnée et son plafond. `checkContract` rend tous les problèmes,
 règles d'ensemble comprises (tailles, instructions, outils publiés). Seule dépendance : `ajv`, qui valide le
 JSON Schema.

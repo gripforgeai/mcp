@@ -42,10 +42,17 @@ test('a message is written here only for the codes that the local package gives 
 		[
 			'auth.missing',
 			'auth.invalid',
+			'validation.failed',
+			'tool.unavailable',
 			'tool.local_only',
 			'sdk.missing',
 			'client.outdated',
-			'service.no_answer'
+			'service.no_answer',
+			'asset.file_not_downloadable',
+			'upload.type_refused',
+			'transfer.failed',
+			'file.exists',
+			'file.write_failed'
 		]
 	)
 })

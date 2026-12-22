@@ -6,6 +6,8 @@ Tests that speak MCP, with the real client of the official SDK, in the revisions
   answers `account_get` and every other example, and gives its errors in the form of the contract.
 - `relay.test.mjs`: the program of [packages/mcp](../../packages/mcp/README.md), started as an agent starts it, in
   front of the fake backend: list, calls, refusals, scopes, cuts, delays, and the key that does not get out.
+- `local-tools.test.mjs`: the tools of the computer, with a [storage](../support/README.md) that really receives and gives the
+  files: parts, failures, files and folders that are refused, and where the key goes.
 - `received-schema.test.mjs`: publishing a tool again from the JSON Schema that was received. The answer is in
   [docs/design](../../docs/design/README.md), whose code must stay the same as here.
 
@@ -14,5 +16,7 @@ Tests that speak MCP, with the real client of the official SDK, in the revisions
 manifeste, répond à `account_get` et à tous les autres exemples, et rend ses erreurs dans la forme du contrat.
 `relay.test.mjs` : le programme de [packages/mcp](../../packages/mcp/README.md), lancé comme un agent le lance, face
 au faux backend : liste, appels, refus, portées, coupures, délais, et la clé qui ne sort pas.
+`local-tools.test.mjs` : les outils du poste, avec un [stockage](../support/README.md) qui reçoit et rend vraiment les fichiers :
+parties, échecs, fichiers et dossiers refusés, et où va la clé.
 `received-schema.test.mjs` : republier un outil depuis le JSON Schema reçu ; la réponse est dans
 [docs/design](../../docs/design/README.md), dont le code doit rester le même qu'ici.

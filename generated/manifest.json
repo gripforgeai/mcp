@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:699e2802ab369bf390bbfafa5a80f30d98e932a88dcfc8920c89d09e83533f38",
+  "fingerprint": "sha256:4693c95f88700bfc56c4e9b640c5b6c367337113514f2a01b9696701c7669c3a",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes game assets (3D models, textures, skies, animations, HUD) and games built from kits. Each tool mirrors a page of gripforge.ai.\nStart with account_get. Find assets with asset_search. See what can be generated with generator_list.\n\nRules:\n1. Paid work: call generation_quote, show the result, get the user's agreement, then call generation_start with the max_cost the quote gives.\n2. Long work returns a job. Read it with job_get after poll_after_s seconds, not sooner.\n3. Manual edits (scale, paint, rig) happen in a studio: studio_open gives a link, job_get tells when the user saved.\n4. Never guess parameters: generator_get gives the exact schema.\n5. An error carries how_to_fix: do it before retrying. Warnings advise, they never block.\nMore: doc_search.",
   "categories": [
@@ -423,6 +423,10 @@
       "how_to_fix": {
         "en": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again.",
         "fr": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+      },
+      "message": {
+        "en": "Some arguments cannot be used.",
+        "fr": "Certains arguments sont inutilisables."
       }
     },
     {
@@ -451,6 +455,10 @@
       "how_to_fix": {
         "en": "This service is not available right now and nothing was charged. Tell the user and try again later.",
         "fr": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+      },
+      "message": {
+        "en": "This service is not available for the moment.",
+        "fr": "Ce service n'est pas disponible pour le moment."
       }
     },
     {
@@ -568,6 +576,17 @@
       }
     },
     {
+      "code": "asset.file_not_downloadable",
+      "how_to_fix": {
+        "en": "Calling again would change nothing. Tell the user which file is concerned: the page of the asset on https://gripforge.ai shows it. With roles, the other files can still be saved.",
+        "fr": "Rappeler ne changerait rien. Dire à l'utilisateur quel fichier est concerné : la page de l'asset sur https://gripforge.ai le montre. Avec roles, les autres fichiers peuvent être enregistrés."
+      },
+      "message": {
+        "en": "A file of this asset cannot be downloaded.",
+        "fr": "Un fichier de cet asset ne peut pas être téléchargé."
+      }
+    },
+    {
       "code": "asset.category_not_found",
       "how_to_fix": {
         "en": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound.",
@@ -619,22 +638,26 @@
     {
       "code": "upload.type_refused",
       "how_to_fix": {
-        "en": "This type of file is not accepted. Convert the file to one of the types given in the message, then call upload_start again.",
-        "fr": "Ce type de fichier n'est pas accepté. Convertir le fichier dans un des types donnés par le message, puis rappeler upload_start."
+        "en": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package.",
+        "fr": "Ce type de fichier n'est pas accepté. Convertir le fichier dans un des types donnés par le message, puis l'envoyer avec upload_start, ou asset_upload dans le paquet local."
+      },
+      "message": {
+        "en": "This type of file cannot be sent.",
+        "fr": "Ce type de fichier ne peut pas être envoyé."
       }
     },
     {
       "code": "upload.too_large",
       "how_to_fix": {
-        "en": "The file is over the size given in the message. Make it lighter, then call upload_start again.",
-        "fr": "Le fichier dépasse la taille donnée par le message. L'alléger, puis rappeler upload_start."
+        "en": "The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package.",
+        "fr": "Le fichier dépasse la taille donnée par le message. L'alléger, puis le renvoyer avec upload_start, ou asset_upload dans le paquet local."
       }
     },
     {
       "code": "upload.not_found",
       "how_to_fix": {
-        "en": "This upload does not exist or was cleaned up. Start again with upload_start.",
-        "fr": "Cet envoi n'existe pas ou a été nettoyé. Recommencer avec upload_start."
+        "en": "This upload does not exist or was cleaned up. Start again with upload_start, or asset_upload in the local package.",
+        "fr": "Cet envoi n'existe pas ou a été nettoyé. Recommencer avec upload_start, ou asset_upload dans le paquet local."
       }
     },
     {
@@ -647,15 +670,48 @@
     {
       "code": "upload.incomplete",
       "how_to_fix": {
-        "en": "Some parts are missing. Send every part to its address, then call upload_finish again with the same upload_id.",
-        "fr": "Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler upload_finish avec le même upload_id."
+        "en": "Some parts are missing. Send every part to its address, then call upload_finish again with the same upload_id. In the local package: call asset_upload again.",
+        "fr": "Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler upload_finish avec le même upload_id. Dans le paquet local : rappeler asset_upload."
       }
     },
     {
       "code": "upload.content_refused",
       "how_to_fix": {
-        "en": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start.",
-        "fr": "Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start."
+        "en": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package.",
+        "fr": "Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local."
+      }
+    },
+    {
+      "code": "transfer.failed",
+      "how_to_fix": {
+        "en": "The file was not used: no asset was made, and nothing was written on the computer. Check the internet connection, then call again with the same arguments.",
+        "fr": "Le fichier n'a pas servi : aucun asset n'a été créé, et rien n'a été écrit sur le poste. Vérifier la connexion à internet, puis rappeler avec les mêmes arguments."
+      },
+      "message": {
+        "en": "The file could not be transferred entirely.",
+        "fr": "Le fichier n'a pas pu être transféré en entier."
+      }
+    },
+    {
+      "code": "file.exists",
+      "how_to_fix": {
+        "en": "Nothing was written. Choose another folder, or get the agreement of the user to replace these files, then call again with overwrite: true.",
+        "fr": "Rien n'a été écrit. Choisir un autre dossier, ou obtenir l'accord de l'utilisateur pour remplacer ces fichiers, puis rappeler avec overwrite : true."
+      },
+      "message": {
+        "en": "Files of the same name are already in this folder.",
+        "fr": "Des fichiers du même nom sont déjà dans ce dossier."
+      }
+    },
+    {
+      "code": "file.write_failed",
+      "how_to_fix": {
+        "en": "Check that the disk has room left and that this folder can be written, or choose another folder, then call again.",
+        "fr": "Vérifier qu'il reste de la place sur le disque et que ce dossier est accessible en écriture, ou choisir un autre dossier, puis rappeler."
+      },
+      "message": {
+        "en": "A file could not be written on this computer.",
+        "fr": "Un fichier n'a pas pu être écrit sur ce poste."
       }
     },
     {
@@ -2173,6 +2229,299 @@
       ]
     },
     {
+      "name": "asset_download",
+      "category": "assets",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "local",
+      "reflects": [
+        {
+          "page": "studio-3d",
+          "action": "export tab"
+        },
+        {
+          "need": "lib"
+        }
+      ],
+      "access": {
+        "scope": "read"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Download an asset",
+        "fr": "Télécharger un asset"
+      },
+      "description": {
+        "en": "Save the files of an asset in a folder of this computer. Give asset_id for an asset of the user, or community_id for a published one. Each file is checked before it takes its place. A file that is already there is never replaced, unless overwrite is true.",
+        "fr": "Enregistrer les fichiers d'un asset dans un dossier de ce poste. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. Chaque fichier est vérifié avant de prendre sa place. Un fichier déjà là n'est jamais remplacé, sauf si overwrite vaut true."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "folder"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "description": "Asset of the space of this key. Give either asset_id or community_id.",
+            "x-fr": "Asset de l'espace de cette clé. Donner asset_id ou community_id, pas les deux."
+          },
+          "community_id": {
+            "type": "string",
+            "description": "Published version, from asset_search. Give either asset_id or community_id.",
+            "x-fr": "Version publiée, lue dans asset_search. Donner asset_id ou community_id, pas les deux."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Version to save, with asset_id. Left out: the current one.",
+            "x-fr": "Version à enregistrer, avec asset_id. Absent : la version courante."
+          },
+          "folder": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Absolute path of an existing folder. Nothing is written outside it.",
+            "x-fr": "Chemin absolu d'un dossier existant. Rien n'est écrit en dehors."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Only the files with these roles, as asset_get gives them. Example: main. Left out: every file.",
+            "x-fr": "Seulement les fichiers de ces rôles, donnés par asset_get. Exemple : main. Absent : tous les fichiers."
+          },
+          "overwrite": {
+            "type": "boolean",
+            "default": false,
+            "description": "true: replace the files of the same name. Get the agreement of the user first.",
+            "x-fr": "true : remplacer les fichiers du même nom. Obtenir d'abord l'accord de l'utilisateur."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset",
+          "files",
+          "warnings"
+        ],
+        "properties": {
+          "asset": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_id",
+              "name",
+              "category"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "description": "Version number.",
+                "x-fr": "Numéro de version."
+              },
+              "name": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string",
+                "description": "3d, texture, sky, hud, animation…",
+                "x-fr": "3d, texture, sky, hud, animation…"
+              },
+              "studio_url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Studio page of this asset.",
+                "x-fr": "Page du studio de cet asset."
+              },
+              "proposal": {
+                "type": "boolean",
+                "description": "True for a generated image that is not kept yet.",
+                "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+              }
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "file_id",
+                "role",
+                "path",
+                "size_bytes",
+                "sha256",
+                "verified"
+              ],
+              "properties": {
+                "file_id": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Where the file was saved.",
+                  "x-fr": "Où le fichier a été enregistré."
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sha256": {
+                  "type": "string",
+                  "description": "Fingerprint of what was saved.",
+                  "x-fr": "Empreinte de ce qui a été enregistré."
+                },
+                "verified": {
+                  "type": "boolean",
+                  "description": "False when GripForge gave no fingerprint: only the size was then checked.",
+                  "x-fr": "Faux quand GripForge n'a pas donné d'empreinte : seule la taille est alors vérifiée."
+                }
+              }
+            },
+            "description": "Files saved.",
+            "x-fr": "Fichiers enregistrés."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "asset.not_found",
+        "asset.version_not_found",
+        "asset.file_not_downloadable",
+        "file.exists",
+        "file.write_failed",
+        "transfer.failed",
+        "disk_usage.over",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "my-model",
+          "given": "minimal",
+          "title": {
+            "en": "The model, without its other files",
+            "fr": "Le modèle, sans ses autres fichiers"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "folder": "/projects/castle/assets",
+            "roles": [
+              "main"
+            ]
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$fixture.asset3d",
+              "version": 1,
+              "name": "$any",
+              "category": "3d",
+              "studio_url": "$any",
+              "proposal": false
+            },
+            "files": [
+              {
+                "file_id": "$any",
+                "role": "main",
+                "path": "/projects/castle/assets/well.glb",
+                "size_bytes": "$any",
+                "sha256": "$any",
+                "verified": true
+              }
+            ],
+            "warnings": []
+          }
+        },
+        {
+          "id": "published-texture",
+          "given": "minimal",
+          "title": {
+            "en": "A published texture",
+            "fr": "Une texture publiée"
+          },
+          "input": {
+            "community_id": "$fixture.communityTexture",
+            "folder": "/projects/castle/assets"
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$any",
+              "version": 1,
+              "name": "$any",
+              "category": "texture",
+              "studio_url": null
+            },
+            "files": [
+              {
+                "file_id": "$any",
+                "role": "main",
+                "path": "/projects/castle/assets/stone.ktx2",
+                "size_bytes": "$any",
+                "sha256": "$any",
+                "verified": true
+              }
+            ],
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
       "name": "asset_get",
       "category": "assets",
       "since": "1.0.0",
@@ -3470,6 +3819,462 @@
             "tags": [
               "3d"
             ],
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset_upload",
+      "category": "assets",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "local",
+      "reflects": [
+        {
+          "page": "asset-import",
+          "action": "choose a file, then import it"
+        }
+      ],
+      "access": {
+        "scope": "write"
+      },
+      "cost": "free",
+      "long": "job",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "hides": [
+        "upload_start",
+        "upload_finish"
+      ],
+      "title": {
+        "en": "Upload a file",
+        "fr": "Envoyer un fichier"
+      },
+      "description": {
+        "en": "Upload a file of this computer: it becomes a new asset (give category and name) or a new version of an asset (give asset_id). Models, textures, images, sounds, HUD archives. Returns a job of kind import; read it with job_get. After a failure, call again with the same file: what was already sent is kept.",
+        "fr": "Envoyer un fichier de ce poste : il devient un nouvel asset (donner category et name) ou une nouvelle version d'un asset (donner asset_id). Modèles, textures, images, sons, archives de HUD. Rend un travail de type import ; le lire avec job_get. Après un échec, rappeler avec le même fichier : ce qui est déjà envoyé est gardé."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file_path"
+        ],
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Absolute path of the file. Its extension gives its type. A link is refused.",
+            "x-fr": "Chemin absolu du fichier. Son extension donne son type. Un lien est refusé."
+          },
+          "asset_id": {
+            "type": "string",
+            "description": "Asset that receives a new version. Left out: a new asset.",
+            "x-fr": "Asset qui reçoit une nouvelle version. Absent : un nouvel asset."
+          },
+          "category": {
+            "type": "string",
+            "description": "Needed for a new asset. Example: 3d, texture, sky, hud, animation, image, sound.",
+            "x-fr": "Nécessaire pour un nouvel asset. Exemple : 3d, texture, sky, hud, animation, image, sound."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Needed for a new asset.",
+            "x-fr": "Nécessaire pour un nouvel asset."
+          },
+          "kind": {
+            "type": "string",
+            "description": "New asset only: main type inside the category. Example: humanoid.",
+            "x-fr": "Nouvel asset seulement : type principal dans la catégorie. Exemple : humanoid."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "maxItems": 30,
+            "description": "New asset only.",
+            "x-fr": "Nouvel asset seulement."
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "What this version changes.",
+            "x-fr": "Ce que cette version change."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "job",
+          "warnings"
+        ],
+        "properties": {
+          "job": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "status",
+              "progress"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(?:gen|imp|stu)_.+$",
+                "description": "Pass it as job_id.",
+                "x-fr": "À passer dans job_id."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "generation",
+                  "import",
+                  "studio"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "queued",
+                  "running",
+                  "waiting_user",
+                  "succeeded",
+                  "failed",
+                  "cancelled"
+                ]
+              },
+              "progress": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Percentage.",
+                "x-fr": "Pourcentage."
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cost": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Cost in credits. Null when the account sees no cost.",
+                "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+              },
+              "charged": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Credits really charged. Nothing is charged for a failure.",
+                "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+              },
+              "poll_after_s": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Seconds to wait before job_get. Null when the job is over.",
+                "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+              },
+              "result": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "assets"
+                    ],
+                    "properties": {
+                      "assets": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "asset_id",
+                            "name",
+                            "category"
+                          ],
+                          "properties": {
+                            "asset_id": {
+                              "type": "string"
+                            },
+                            "version": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": 1,
+                              "description": "Version number.",
+                              "x-fr": "Numéro de version."
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "category": {
+                              "type": "string",
+                              "description": "3d, texture, sky, hud, animation…",
+                              "x-fr": "3d, texture, sky, hud, animation…"
+                            },
+                            "studio_url": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "description": "Studio page of this asset.",
+                              "x-fr": "Page du studio de cet asset."
+                            },
+                            "proposal": {
+                              "type": "boolean",
+                              "description": "True for a generated image that is not kept yet.",
+                              "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+                            }
+                          }
+                        }
+                      },
+                      "values": {
+                        "type": "object",
+                        "description": "What was made when no asset is created: assets is then empty. Example: a HUD theme.",
+                        "x-fr": "Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD."
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "code",
+                      "message",
+                      "how_to_fix"
+                    ],
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "Stable code.",
+                        "x-fr": "Code stable."
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "how_to_fix": {
+                        "type": "string",
+                        "description": "What to do before calling again.",
+                        "x-fr": "Ce qu'il faut faire avant de rappeler."
+                      },
+                      "url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Page to give to the user.",
+                        "x-fr": "Page à donner à l'utilisateur."
+                      },
+                      "fields": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "additionalProperties": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "description": "Messages by path of the faulty argument.",
+                        "x-fr": "Messages par chemin de l'argument fautif."
+                      },
+                      "retry_after_s": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "description": "Seconds to wait before calling again.",
+                        "x-fr": "Secondes à attendre avant de rappeler."
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "studio_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "next": {
+                "description": "The next call, ready to send.",
+                "x-fr": "L'appel suivant, prêt à envoyer.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tool",
+                      "args"
+                    ],
+                    "properties": {
+                      "tool": {
+                        "type": "string"
+                      },
+                      "args": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "url": {
+            "type": "string",
+            "description": "Page to open, for a job of kind studio.",
+            "x-fr": "Page à ouvrir, pour un travail de type studio."
+          },
+          "opened": {
+            "type": "string",
+            "enum": [
+              "link",
+              "window"
+            ],
+            "description": "link: give url to the user.",
+            "x-fr": "link : donner url à l'utilisateur."
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When url stops working (ISO 8601).",
+            "x-fr": "Quand url cesse de marcher (ISO 8601)."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "upload.type_refused",
+        "upload.too_large",
+        "upload.not_found",
+        "upload.incomplete",
+        "upload.not_pending",
+        "upload.content_refused",
+        "transfer.failed",
+        "asset.not_found",
+        "asset.category_not_found",
+        "asset.kind_category",
+        "asset.format_to_convert",
+        "disk_usage.over",
+        "disk_usage.quota_exceeded",
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "new-asset",
+          "given": "minimal",
+          "title": {
+            "en": "Create an asset",
+            "fr": "Créer un asset"
+          },
+          "input": {
+            "file_path": "/projects/castle/well.glb",
+            "category": "3d",
+            "name": "Stone well"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "$any",
+              "progress": "$any",
+              "cost": 0
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "new-version",
+          "given": "minimal",
+          "title": {
+            "en": "Add a version",
+            "fr": "Ajouter une version"
+          },
+          "input": {
+            "file_path": "/projects/castle/well.glb",
+            "asset_id": "$fixture.asset3d",
+            "notes": "Lighter roof"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "$any",
+              "progress": "$any",
+              "cost": 0
+            },
             "warnings": []
           }
         }

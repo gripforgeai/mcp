@@ -1,0 +1,157 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "asset_upload",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "local",
+  "reflects": [
+    {
+      "page": "asset-import",
+      "action": "choose a file, then import it"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "job",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "hides": ["upload_start", "upload_finish"],
+  "title": {
+    "en": "Upload a file",
+    "fr": "Envoyer un fichier"
+  },
+  "description": {
+    "en": "Upload a file of this computer: it becomes a new asset (give category and name) or a new version of an asset (give asset_id). Models, textures, images, sounds, HUD archives. Returns a job of kind import; read it with job_get. After a failure, call again with the same file: what was already sent is kept.",
+    "fr": "Envoyer un fichier de ce poste : il devient un nouvel asset (donner category et name) ou une nouvelle version d'un asset (donner asset_id). Modèles, textures, images, sons, archives de HUD. Rend un travail de type import ; le lire avec job_get. Après un échec, rappeler avec le même fichier : ce qui est déjà envoyé est gardé."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["file_path"],
+    "properties": {
+      "file_path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Absolute path of the file. Its extension gives its type. A link is refused.",
+        "x-fr": "Chemin absolu du fichier. Son extension donne son type. Un lien est refusé."
+      },
+      "asset_id": {
+        "type": "string",
+        "description": "Asset that receives a new version. Left out: a new asset.",
+        "x-fr": "Asset qui reçoit une nouvelle version. Absent : un nouvel asset."
+      },
+      "category": {
+        "type": "string",
+        "description": "Needed for a new asset. Example: 3d, texture, sky, hud, animation, image, sound.",
+        "x-fr": "Nécessaire pour un nouvel asset. Exemple : 3d, texture, sky, hud, animation, image, sound."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "description": "Needed for a new asset.",
+        "x-fr": "Nécessaire pour un nouvel asset."
+      },
+      "kind": {
+        "type": "string",
+        "description": "New asset only: main type inside the category. Example: humanoid.",
+        "x-fr": "Nouvel asset seulement : type principal dans la catégorie. Exemple : humanoid."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "maxItems": 30,
+        "description": "New asset only.",
+        "x-fr": "Nouvel asset seulement."
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 2000,
+        "description": "What this version changes.",
+        "x-fr": "Ce que cette version change."
+      }
+    }
+  },
+  "output": {
+    "$ref": "../../shapes/job.schema.json#/$defs/jobResult"
+  },
+  "errors": [
+    "validation.failed",
+    "upload.type_refused",
+    "upload.too_large",
+    "upload.not_found",
+    "upload.incomplete",
+    "upload.not_pending",
+    "upload.content_refused",
+    "transfer.failed",
+    "asset.not_found",
+    "asset.category_not_found",
+    "asset.kind_category",
+    "asset.format_to_convert",
+    "disk_usage.over",
+    "disk_usage.quota_exceeded",
+    "auth.scope",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "new-asset",
+      "given": "minimal",
+      "title": {
+        "en": "Create an asset",
+        "fr": "Créer un asset"
+      },
+      "input": {
+        "file_path": "/projects/castle/well.glb",
+        "category": "3d",
+        "name": "Stone well"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "$any",
+          "progress": "$any",
+          "cost": 0
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "new-version",
+      "given": "minimal",
+      "title": {
+        "en": "Add a version",
+        "fr": "Ajouter une version"
+      },
+      "input": {
+        "file_path": "/projects/castle/well.glb",
+        "asset_id": "$fixture.asset3d",
+        "notes": "Lighter roof"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "$any",
+          "progress": "$any",
+          "cost": 0
+        },
+        "warnings": []
+      }
+    }
+  ]
+}

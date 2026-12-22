@@ -42,6 +42,10 @@
       "how_to_fix": {
         "en": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again.",
         "fr": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+      },
+      "message": {
+        "en": "Some arguments cannot be used.",
+        "fr": "Certains arguments sont inutilisables."
       }
     },
     {
@@ -70,6 +74,10 @@
       "how_to_fix": {
         "en": "This service is not available right now and nothing was charged. Tell the user and try again later.",
         "fr": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+      },
+      "message": {
+        "en": "This service is not available for the moment.",
+        "fr": "Ce service n'est pas disponible pour le moment."
       }
     },
     {
@@ -187,6 +195,17 @@
       }
     },
     {
+      "code": "asset.file_not_downloadable",
+      "how_to_fix": {
+        "en": "Calling again would change nothing. Tell the user which file is concerned: the page of the asset on https://gripforge.ai shows it. With roles, the other files can still be saved.",
+        "fr": "Rappeler ne changerait rien. Dire à l'utilisateur quel fichier est concerné : la page de l'asset sur https://gripforge.ai le montre. Avec roles, les autres fichiers peuvent être enregistrés."
+      },
+      "message": {
+        "en": "A file of this asset cannot be downloaded.",
+        "fr": "Un fichier de cet asset ne peut pas être téléchargé."
+      }
+    },
+    {
       "code": "asset.category_not_found",
       "how_to_fix": {
         "en": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound.",
@@ -238,22 +257,26 @@
     {
       "code": "upload.type_refused",
       "how_to_fix": {
-        "en": "This type of file is not accepted. Convert the file to one of the types given in the message, then call upload_start again.",
-        "fr": "Ce type de fichier n'est pas accepté. Convertir le fichier dans un des types donnés par le message, puis rappeler upload_start."
+        "en": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package.",
+        "fr": "Ce type de fichier n'est pas accepté. Convertir le fichier dans un des types donnés par le message, puis l'envoyer avec upload_start, ou asset_upload dans le paquet local."
+      },
+      "message": {
+        "en": "This type of file cannot be sent.",
+        "fr": "Ce type de fichier ne peut pas être envoyé."
       }
     },
     {
       "code": "upload.too_large",
       "how_to_fix": {
-        "en": "The file is over the size given in the message. Make it lighter, then call upload_start again.",
-        "fr": "Le fichier dépasse la taille donnée par le message. L'alléger, puis rappeler upload_start."
+        "en": "The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package.",
+        "fr": "Le fichier dépasse la taille donnée par le message. L'alléger, puis le renvoyer avec upload_start, ou asset_upload dans le paquet local."
       }
     },
     {
       "code": "upload.not_found",
       "how_to_fix": {
-        "en": "This upload does not exist or was cleaned up. Start again with upload_start.",
-        "fr": "Cet envoi n'existe pas ou a été nettoyé. Recommencer avec upload_start."
+        "en": "This upload does not exist or was cleaned up. Start again with upload_start, or asset_upload in the local package.",
+        "fr": "Cet envoi n'existe pas ou a été nettoyé. Recommencer avec upload_start, ou asset_upload dans le paquet local."
       }
     },
     {
@@ -266,15 +289,48 @@
     {
       "code": "upload.incomplete",
       "how_to_fix": {
-        "en": "Some parts are missing. Send every part to its address, then call upload_finish again with the same upload_id.",
-        "fr": "Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler upload_finish avec le même upload_id."
+        "en": "Some parts are missing. Send every part to its address, then call upload_finish again with the same upload_id. In the local package: call asset_upload again.",
+        "fr": "Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler upload_finish avec le même upload_id. Dans le paquet local : rappeler asset_upload."
       }
     },
     {
       "code": "upload.content_refused",
       "how_to_fix": {
-        "en": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start.",
-        "fr": "Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start."
+        "en": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package.",
+        "fr": "Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local."
+      }
+    },
+    {
+      "code": "transfer.failed",
+      "how_to_fix": {
+        "en": "The file was not used: no asset was made, and nothing was written on the computer. Check the internet connection, then call again with the same arguments.",
+        "fr": "Le fichier n'a pas servi : aucun asset n'a été créé, et rien n'a été écrit sur le poste. Vérifier la connexion à internet, puis rappeler avec les mêmes arguments."
+      },
+      "message": {
+        "en": "The file could not be transferred entirely.",
+        "fr": "Le fichier n'a pas pu être transféré en entier."
+      }
+    },
+    {
+      "code": "file.exists",
+      "how_to_fix": {
+        "en": "Nothing was written. Choose another folder, or get the agreement of the user to replace these files, then call again with overwrite: true.",
+        "fr": "Rien n'a été écrit. Choisir un autre dossier, ou obtenir l'accord de l'utilisateur pour remplacer ces fichiers, puis rappeler avec overwrite : true."
+      },
+      "message": {
+        "en": "Files of the same name are already in this folder.",
+        "fr": "Des fichiers du même nom sont déjà dans ce dossier."
+      }
+    },
+    {
+      "code": "file.write_failed",
+      "how_to_fix": {
+        "en": "Check that the disk has room left and that this folder can be written, or choose another folder, then call again.",
+        "fr": "Vérifier qu'il reste de la place sur le disque et que ce dossier est accessible en écriture, ou choisir un autre dossier, puis rappeler."
+      },
+      "message": {
+        "en": "A file could not be written on this computer.",
+        "fr": "Un fichier n'a pas pu être écrit sur ce poste."
       }
     },
     {

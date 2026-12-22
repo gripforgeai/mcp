@@ -78,10 +78,10 @@ Finish an upload once every part is sent: creates a new asset (give category and
 | Code | What to do |
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
-| `upload.not_found` | This upload does not exist or was cleaned up. Start again with upload_start. |
-| `upload.incomplete` | Some parts are missing. Send every part to its address, then call upload_finish again with the same upload_id. |
+| `upload.not_found` | This upload does not exist or was cleaned up. Start again with upload_start, or asset_upload in the local package. |
+| `upload.incomplete` | Some parts are missing. Send every part to its address, then call upload_finish again with the same upload_id. In the local package: call asset_upload again. |
 | `upload.not_pending` | This upload is already finished or refused. Look for its import with job_list before sending the file again. |
-| `upload.content_refused` | The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start. |
+| `upload.content_refused` | The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package. |
 | `asset.not_found` | There is no such asset in the space of this key. Read its asset_id with asset_search, then call again. |
 | `asset.category_not_found` | Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound. |
 | `asset.kind_category` | Use a main type of this category, or leave "kind" out. |

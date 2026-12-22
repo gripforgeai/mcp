@@ -13,11 +13,12 @@ schema accepts, and `$fixture.name` takes the value received in the call. `input
 `examples.mjs`, gives the arguments to send. When two examples only differ by their test data, these arguments
 get the right one; any other value gets the first example that fits.
 
-| Option     | Effect                                                                                |
-| ---------- | ------------------------------------------------------------------------------------- |
-| `manifest` | Another manifest than `generated/manifest.json`.                                      |
-| `planned`  | Also serves the planned tools. The real server does not: without it, they are absent. |
-| `failures` | Error to give instead of an example: `{ account_get: { code: 'rate.limited', … } }`.  |
+| Option     | Effect                                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------------------------- |
+| `manifest` | Another manifest than `generated/manifest.json`.                                                         |
+| `planned`  | Also serves the planned tools. The real server does not: without it, they are absent.                    |
+| `failures` | Error to give instead of an example: `{ account_get: { code: 'rate.limited', … } }`.                     |
+| `answers`  | Function that gives the result of a tool, or `{ error }`, in place of an example. The result is checked. |
 
 `keys` gives the scopes of each key: `{ keys: { [key]: ['read'] } }`. The key is then checked as the real server
 does: none or an unknown one gives HTTP 401 with `{ code, message }` (`auth.missing`, `auth.invalid`), before MCP; a
@@ -33,7 +34,8 @@ sur la boucle locale. Il répond à un appel par l'exemple du manifeste qui a la
 une valeur acceptée par le schéma, `$fixture.nom` prend la valeur reçue. Quand deux exemples ne diffèrent que par leurs données de test, les
 arguments donnés par `inputOf` obtiennent le bon ; toute autre valeur obtient le premier qui convient. Options : `manifest` (un autre
 manifeste), `planned` (sert aussi les outils prévus, ce que le vrai serveur ne fait pas), `failures` (erreur
-à rendre à la place d'un exemple). Des arguments hors schéma rendent `validation.failed`, un outil du poste
+à rendre à la place d'un exemple), `answers` (fonction qui donne le résultat d'un outil, ou `{ error }`, vérifié comme
+un exemple). Des arguments hors schéma rendent `validation.failed`, un outil du poste
 `tool.local_only` ; des arguments valides sans exemple sont une erreur de protocole. `keys` donne
 les portées de chaque clé : sans clé ou avec une clé inconnue, HTTP 401 avec `{ code, message }`, avant MCP ; portée
 absente, erreur `auth.scope` comme résultat. Sans cette option, aucune clé n'est demandée. `backend.requests` garde

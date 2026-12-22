@@ -27,11 +27,15 @@ export function readSettings(env: Record<string, string | undefined>): Settings 
 	return { address, key, refusal: null }
 }
 
+export const isEncrypted = (address: URL) => address.protocol === 'https:'
+
+/** Not encrypted, but it does not leave the computer: a server that someone runs to try things. */
+export const isPlainLocal = (address: URL) =>
+	address.protocol === 'http:' && LOOPBACK.test(address.hostname)
+
 function readAddress(value: string): URL {
 	const address = URL.canParse(value) ? new URL(value) : null
-	const encrypted = address?.protocol === 'https:'
-	const local = address?.protocol === 'http:' && LOOPBACK.test(address.hostname)
-	if (!address || !(encrypted || local))
+	if (!address || !(isEncrypted(address) || isPlainLocal(address)))
 		throw new SettingsError('GRIPFORGE_API_URL must be an address that starts with https://')
 	if (address.username || address.password || address.search || address.hash)
 		throw new SettingsError(

@@ -7,7 +7,8 @@ import {
 	createHttpClient,
 	DEFAULT_ADDRESS,
 	readSettings,
-	SettingsError
+	SettingsError,
+	UnsafeAddressError
 } from '@gripforgeai/mcp-core'
 import { readManifest } from '#support/fake-backend/index.mjs'
 
@@ -66,6 +67,36 @@ test('the key is sent to the configured origin, and to no other one', async (t) 
 	await client.fetch(`http://localhost:${port}/mcp`)
 	await createHttpClient({ address, key: null }, 'test').fetch(address)
 	assert.deepEqual(seen, [`Bearer ${KEY}`, undefined, undefined])
+})
+
+test('a signed address never gets the key, and must be encrypted or on this computer', async (t) => {
+	const seen = []
+	const http = createServer((request, response) => {
+		seen.push(request.headers.authorization)
+		response.end()
+	}).listen(0, '127.0.0.1')
+	await once(http, 'listening')
+	t.after(() => http.close())
+	const address = new URL(`http://127.0.0.1:${http.address().port}/mcp`)
+	const local = createHttpClient({ address, key: KEY }, 'test')
+	assert.equal((await local.fetchSigned(address.href)).status, 200)
+	assert.deepEqual(seen, [undefined])
+
+	const hosted = createHttpClient({ address: new URL(DEFAULT_ADDRESS), key: KEY }, 'test')
+	for (const [client, wrong] of [
+		[local, 'http://media.gripforge.ai/file'],
+		[local, 'data:,file'],
+		[local, 'file'],
+		[local, 'https://media.gripforge.ai/file'.replace('//', '//user@')],
+		// What the hosted server gives must not reach the services of the computer.
+		[hosted, address.href]
+	])
+		await assert.rejects(
+			client.fetchSigned(wrong),
+			(error) => error instanceof UnsafeAddressError && !error.message.includes(wrong),
+			wrong
+		)
+	assert.equal(seen.length, 1)
 })
 
 test('an error that cannot be explained becomes service.no_answer', () => {

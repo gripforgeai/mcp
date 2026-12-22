@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:699e2802ab369bf390bbfafa5a80f30d98e932a88dcfc8920c89d09e83533f38",
+  "fingerprint": "sha256:4693c95f88700bfc56c4e9b640c5b6c367337113514f2a01b9696701c7669c3a",
   "language": "en",
   "categories": [
     {
@@ -391,6 +391,273 @@
                   "studio_url": "$any",
                   "proposal": false
                 },
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "asset_download",
+          "title": "Download an asset",
+          "description": "Save the files of an asset in a folder of this computer. Give asset_id for an asset of the user, or community_id for a published one. Each file is checked before it takes its place. A file that is already there is never replaced, unless overwrite is true.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "local",
+          "scope": "read",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "asset_id",
+              "type": "string",
+              "required": false,
+              "description": "Asset of the space of this key. Give either asset_id or community_id."
+            },
+            {
+              "name": "community_id",
+              "type": "string",
+              "required": false,
+              "description": "Published version, from asset_search. Give either asset_id or community_id."
+            },
+            {
+              "name": "version",
+              "type": "integer",
+              "required": false,
+              "description": "Version to save, with asset_id. Left out: the current one."
+            },
+            {
+              "name": "folder",
+              "type": "string",
+              "required": true,
+              "description": "Absolute path of an existing folder. Nothing is written outside it."
+            },
+            {
+              "name": "roles",
+              "type": "string[]",
+              "required": false,
+              "description": "Only the files with these roles, as asset_get gives them. Example: main. Left out: every file."
+            },
+            {
+              "name": "overwrite",
+              "type": "boolean",
+              "required": false,
+              "description": "true: replace the files of the same name. Get the agreement of the user first."
+            }
+          ],
+          "result": [
+            {
+              "name": "asset",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "asset.asset_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "asset.version",
+              "type": "integer | null",
+              "required": false,
+              "description": "Version number."
+            },
+            {
+              "name": "asset.name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "asset.category",
+              "type": "string",
+              "required": true,
+              "description": "3d, texture, sky, hud, animation…"
+            },
+            {
+              "name": "asset.studio_url",
+              "type": "string | null",
+              "required": false,
+              "description": "Studio page of this asset."
+            },
+            {
+              "name": "asset.proposal",
+              "type": "boolean",
+              "required": false,
+              "description": "True for a generated image that is not kept yet."
+            },
+            {
+              "name": "files",
+              "type": "object[]",
+              "required": true,
+              "description": "Files saved."
+            },
+            {
+              "name": "files[].file_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "files[].role",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "files[].path",
+              "type": "string",
+              "required": true,
+              "description": "Where the file was saved."
+            },
+            {
+              "name": "files[].size_bytes",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "files[].sha256",
+              "type": "string",
+              "required": true,
+              "description": "Fingerprint of what was saved."
+            },
+            {
+              "name": "files[].verified",
+              "type": "boolean",
+              "required": true,
+              "description": "False when GripForge gave no fingerprint: only the size was then checked."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": "Stable code."
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": "What to do about it."
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "asset.not_found",
+              "how_to_fix": "There is no such asset in the space of this key. Read its asset_id with asset_search, then call again."
+            },
+            {
+              "code": "asset.version_not_found",
+              "how_to_fix": "This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search."
+            },
+            {
+              "code": "asset.file_not_downloadable",
+              "how_to_fix": "Calling again would change nothing. Tell the user which file is concerned: the page of the asset on https://gripforge.ai shows it. With roles, the other files can still be saved."
+            },
+            {
+              "code": "file.exists",
+              "how_to_fix": "Nothing was written. Choose another folder, or get the agreement of the user to replace these files, then call again with overwrite: true."
+            },
+            {
+              "code": "file.write_failed",
+              "how_to_fix": "Check that the disk has room left and that this folder can be written, or choose another folder, then call again."
+            },
+            {
+              "code": "transfer.failed",
+              "how_to_fix": "The file was not used: no asset was made, and nothing was written on the computer. Check the internet connection, then call again with the same arguments."
+            },
+            {
+              "code": "disk_usage.over",
+              "how_to_fix": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in the account page of https://gripforge.ai."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Wait {retry_after_s} seconds, then call again with the same arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "This service is not available right now and nothing was charged. Tell the user and try again later."
+            }
+          ],
+          "examples": [
+            {
+              "id": "my-model",
+              "title": "The model, without its other files",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "folder": "/projects/castle/assets",
+                "roles": [
+                  "main"
+                ]
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.asset3d",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "3d",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "files": [
+                  {
+                    "file_id": "$any",
+                    "role": "main",
+                    "path": "/projects/castle/assets/well.glb",
+                    "size_bytes": "$any",
+                    "sha256": "$any",
+                    "verified": true
+                  }
+                ],
+                "warnings": []
+              }
+            },
+            {
+              "id": "published-texture",
+              "title": "A published texture",
+              "input": {
+                "community_id": "$fixture.communityTexture",
+                "folder": "/projects/castle/assets"
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$any",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "texture",
+                  "studio_url": null
+                },
+                "files": [
+                  {
+                    "file_id": "$any",
+                    "role": "main",
+                    "path": "/projects/castle/assets/stone.ktx2",
+                    "size_bytes": "$any",
+                    "sha256": "$any",
+                    "verified": true
+                  }
+                ],
                 "warnings": []
               }
             }
@@ -1496,6 +1763,395 @@
           ]
         },
         {
+          "name": "asset_upload",
+          "title": "Upload a file",
+          "description": "Upload a file of this computer: it becomes a new asset (give category and name) or a new version of an asset (give asset_id). Models, textures, images, sounds, HUD archives. Returns a job of kind import; read it with job_get. After a failure, call again with the same file: what was already sent is kept.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "local",
+          "scope": "write",
+          "cost": "free",
+          "long": "job",
+          "arguments": [
+            {
+              "name": "file_path",
+              "type": "string",
+              "required": true,
+              "description": "Absolute path of the file. Its extension gives its type. A link is refused."
+            },
+            {
+              "name": "asset_id",
+              "type": "string",
+              "required": false,
+              "description": "Asset that receives a new version. Left out: a new asset."
+            },
+            {
+              "name": "category",
+              "type": "string",
+              "required": false,
+              "description": "Needed for a new asset. Example: 3d, texture, sky, hud, animation, image, sound."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "description": "Needed for a new asset."
+            },
+            {
+              "name": "kind",
+              "type": "string",
+              "required": false,
+              "description": "New asset only: main type inside the category. Example: humanoid."
+            },
+            {
+              "name": "tags",
+              "type": "string[]",
+              "required": false,
+              "description": "New asset only."
+            },
+            {
+              "name": "notes",
+              "type": "string",
+              "required": false,
+              "description": "What this version changes."
+            }
+          ],
+          "result": [
+            {
+              "name": "job",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.id",
+              "type": "string",
+              "required": true,
+              "description": "Pass it as job_id."
+            },
+            {
+              "name": "job.kind",
+              "type": "\"generation\" | \"import\" | \"studio\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.status",
+              "type": "\"queued\" | \"running\" | \"waiting_user\" | \"succeeded\" | \"failed\" | \"cancelled\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.progress",
+              "type": "number | null",
+              "required": true,
+              "description": "Percentage."
+            },
+            {
+              "name": "job.title",
+              "type": "string | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.cost",
+              "type": "number | null",
+              "required": false,
+              "description": "Cost in credits. Null when the account sees no cost."
+            },
+            {
+              "name": "job.charged",
+              "type": "number | null",
+              "required": false,
+              "description": "Credits really charged. Nothing is charged for a failure."
+            },
+            {
+              "name": "job.poll_after_s",
+              "type": "number | null",
+              "required": false,
+              "description": "Seconds to wait before job_get. Null when the job is over."
+            },
+            {
+              "name": "job.result",
+              "type": "object | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].asset_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].version",
+              "type": "integer | null",
+              "required": false,
+              "description": "Version number."
+            },
+            {
+              "name": "job.result.assets[].name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].category",
+              "type": "string",
+              "required": true,
+              "description": "3d, texture, sky, hud, animation…"
+            },
+            {
+              "name": "job.result.assets[].studio_url",
+              "type": "string | null",
+              "required": false,
+              "description": "Studio page of this asset."
+            },
+            {
+              "name": "job.result.assets[].proposal",
+              "type": "boolean",
+              "required": false,
+              "description": "True for a generated image that is not kept yet."
+            },
+            {
+              "name": "job.result.values",
+              "type": "object",
+              "required": false,
+              "description": "What was made when no asset is created: assets is then empty. Example: a HUD theme."
+            },
+            {
+              "name": "job.error",
+              "type": "object | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.error.code",
+              "type": "string",
+              "required": true,
+              "description": "Stable code."
+            },
+            {
+              "name": "job.error.message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.error.how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": "What to do before calling again."
+            },
+            {
+              "name": "job.error.url",
+              "type": "string | null",
+              "required": false,
+              "description": "Page to give to the user."
+            },
+            {
+              "name": "job.error.fields",
+              "type": "object | null",
+              "required": false,
+              "description": "Messages by path of the faulty argument."
+            },
+            {
+              "name": "job.error.fields.*",
+              "type": "string[]",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.error.retry_after_s",
+              "type": "number | null",
+              "required": false,
+              "description": "Seconds to wait before calling again."
+            },
+            {
+              "name": "job.studio_url",
+              "type": "string | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.next",
+              "type": "object | null",
+              "required": false,
+              "description": "The next call, ready to send."
+            },
+            {
+              "name": "job.next.tool",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.next.args",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "required": false,
+              "description": "Page to open, for a job of kind studio."
+            },
+            {
+              "name": "opened",
+              "type": "\"link\" | \"window\"",
+              "required": false,
+              "description": "link: give url to the user."
+            },
+            {
+              "name": "expires_at",
+              "type": "string",
+              "required": false,
+              "description": "When url stops working (ISO 8601)."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": "Stable code."
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": "What to do about it."
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "upload.type_refused",
+              "how_to_fix": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package."
+            },
+            {
+              "code": "upload.too_large",
+              "how_to_fix": "The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package."
+            },
+            {
+              "code": "upload.not_found",
+              "how_to_fix": "This upload does not exist or was cleaned up. Start again with upload_start, or asset_upload in the local package."
+            },
+            {
+              "code": "upload.incomplete",
+              "how_to_fix": "Some parts are missing. Send every part to its address, then call upload_finish again with the same upload_id. In the local package: call asset_upload again."
+            },
+            {
+              "code": "upload.not_pending",
+              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list before sending the file again."
+            },
+            {
+              "code": "upload.content_refused",
+              "how_to_fix": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package."
+            },
+            {
+              "code": "transfer.failed",
+              "how_to_fix": "The file was not used: no asset was made, and nothing was written on the computer. Check the internet connection, then call again with the same arguments."
+            },
+            {
+              "code": "asset.not_found",
+              "how_to_fix": "There is no such asset in the space of this key. Read its asset_id with asset_search, then call again."
+            },
+            {
+              "code": "asset.category_not_found",
+              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound."
+            },
+            {
+              "code": "asset.kind_category",
+              "how_to_fix": "Use a main type of this category, or leave \"kind\" out."
+            },
+            {
+              "code": "asset.format_to_convert",
+              "how_to_fix": "This category does not take this format. Send a file in a format given in the message, or choose the category that fits the file."
+            },
+            {
+              "code": "disk_usage.over",
+              "how_to_fix": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again."
+            },
+            {
+              "code": "disk_usage.quota_exceeded",
+              "how_to_fix": "There is not enough storage left for this file. Ask the user to free space or to get more, then call again."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in the account page of https://gripforge.ai."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Wait {retry_after_s} seconds, then call again with the same arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "This service is not available right now and nothing was charged. Tell the user and try again later."
+            }
+          ],
+          "examples": [
+            {
+              "id": "new-asset",
+              "title": "Create an asset",
+              "input": {
+                "file_path": "/projects/castle/well.glb",
+                "category": "3d",
+                "name": "Stone well"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "$any",
+                  "progress": "$any",
+                  "cost": 0
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "new-version",
+              "title": "Add a version",
+              "input": {
+                "file_path": "/projects/castle/well.glb",
+                "asset_id": "$fixture.asset3d",
+                "notes": "Lighter roof"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "$any",
+                  "progress": "$any",
+                  "cost": 0
+                },
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
           "name": "upload_finish",
           "title": "Finish an upload",
           "description": "Finish an upload once every part is sent: creates a new asset (give category and name) or a new version of an asset (give asset_id). The file is checked, and converted if needed. Returns a job of kind import; read it with job_get.",
@@ -1780,11 +2436,11 @@
             },
             {
               "code": "upload.not_found",
-              "how_to_fix": "This upload does not exist or was cleaned up. Start again with upload_start."
+              "how_to_fix": "This upload does not exist or was cleaned up. Start again with upload_start, or asset_upload in the local package."
             },
             {
               "code": "upload.incomplete",
-              "how_to_fix": "Some parts are missing. Send every part to its address, then call upload_finish again with the same upload_id."
+              "how_to_fix": "Some parts are missing. Send every part to its address, then call upload_finish again with the same upload_id. In the local package: call asset_upload again."
             },
             {
               "code": "upload.not_pending",
@@ -1792,7 +2448,7 @@
             },
             {
               "code": "upload.content_refused",
-              "how_to_fix": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start."
+              "how_to_fix": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package."
             },
             {
               "code": "asset.not_found",
@@ -1971,11 +2627,11 @@
             },
             {
               "code": "upload.type_refused",
-              "how_to_fix": "This type of file is not accepted. Convert the file to one of the types given in the message, then call upload_start again."
+              "how_to_fix": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package."
             },
             {
               "code": "upload.too_large",
-              "how_to_fix": "The file is over the size given in the message. Make it lighter, then call upload_start again."
+              "how_to_fix": "The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package."
             },
             {
               "code": "disk_usage.over",

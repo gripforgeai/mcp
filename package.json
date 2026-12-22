@@ -22,7 +22,7 @@
   },
   "scripts": {
     "build": "tsc --build && node tools/bundle.mjs",
-    "gen": "npm run build && node tools/gen.mjs",
+    "gen": "tsc --build packages/contract && node tools/gen.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",

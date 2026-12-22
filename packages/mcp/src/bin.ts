@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { createHttpClient, readSettings, SettingsError } from '@gripforgeai/mcp-core'
 import type { Manifest } from '@gripforgeai/mcp-contract'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
+import { createLocalTools } from './local/index.js'
 import { createHosted } from './proxy/hosted.js'
 import { createRelay } from './proxy/relay.js'
 
@@ -21,6 +22,7 @@ try {
 		manifest,
 		refusal: settings.refusal,
 		hosted,
+		local: createLocalTools({ manifest, hosted, http }),
 		hideKey: http.hideKey,
 		log
 	})

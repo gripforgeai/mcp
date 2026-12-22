@@ -11,8 +11,14 @@ Assets of the user and of the community. All planned: GripForge does not serve t
 - [upload_start](upload_start.tool.json), then [upload_finish](upload_finish.tool.json): sends a file, which
   becomes a new asset or a new version. The bytes go straight to the addresses returned, never through a tool.
 
+Two tools run in the local package, since the hosted server cannot reach the files of a computer:
+
+- [asset_upload](asset_upload.tool.json): sends a file in one call. It replaces the two tools above in the list of the
+  local package.
+- [asset_download](asset_download.tool.json): saves the files of an asset in a folder.
+
 When the storage of the account is over its limit, adding, sending and changing an asset answer
-`disk_usage.over`, and so do the download addresses of `asset_get`. Reading an asset without them still works.
+`disk_usage.over`, and so do the download addresses of `asset_get`, hence `asset_download`. Reading an asset without them still works.
 
 `asset_id` is an asset of the space of the key. `community_id` is one published version, whoever owns it.
 Some arguments only work together or with one `scope`: their description says so, since many clients refuse a
@@ -30,8 +36,14 @@ condition at the top of an input schema. A wrong mix answers `validation.failed`
 - [upload_start](upload_start.tool.json), puis [upload_finish](upload_finish.tool.json) : envoie un fichier, qui
   devient un nouvel asset ou une nouvelle version. Les octets vont droit aux adresses rendues, jamais par un outil.
 
+Deux outils tournent dans le paquet local, car le serveur hébergé n'atteint pas les fichiers d'un poste :
+
+- [asset_upload](asset_upload.tool.json) : envoie un fichier en un appel. Il remplace les deux outils ci-dessus dans la
+  liste du paquet local.
+- [asset_download](asset_download.tool.json) : enregistre les fichiers d'un asset dans un dossier.
+
 Quand le stockage du compte dépasse sa limite, ajouter, envoyer et modifier un asset rendent
-`disk_usage.over`, comme les adresses de téléchargement d'`asset_get`. Lire un asset sans elles marche encore.
+`disk_usage.over`, comme les adresses de téléchargement d'`asset_get`, donc `asset_download`. Lire un asset sans elles marche encore.
 
 `asset_id` est un asset de l'espace de la clé. `community_id` est une version publiée, quel que soit son
 propriétaire. Certains arguments ne vont qu'ensemble ou avec un seul `scope` : leur description le dit, car

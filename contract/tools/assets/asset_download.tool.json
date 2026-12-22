@@ -1,0 +1,213 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "asset_download",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "local",
+  "reflects": [
+    {
+      "page": "studio-3d",
+      "action": "export tab"
+    },
+    {
+      "need": "lib"
+    }
+  ],
+  "access": {
+    "scope": "read"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Download an asset",
+    "fr": "Télécharger un asset"
+  },
+  "description": {
+    "en": "Save the files of an asset in a folder of this computer. Give asset_id for an asset of the user, or community_id for a published one. Each file is checked before it takes its place. A file that is already there is never replaced, unless overwrite is true.",
+    "fr": "Enregistrer les fichiers d'un asset dans un dossier de ce poste. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. Chaque fichier est vérifié avant de prendre sa place. Un fichier déjà là n'est jamais remplacé, sauf si overwrite vaut true."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["folder"],
+    "properties": {
+      "asset_id": {
+        "type": "string",
+        "description": "Asset of the space of this key. Give either asset_id or community_id.",
+        "x-fr": "Asset de l'espace de cette clé. Donner asset_id ou community_id, pas les deux."
+      },
+      "community_id": {
+        "type": "string",
+        "description": "Published version, from asset_search. Give either asset_id or community_id.",
+        "x-fr": "Version publiée, lue dans asset_search. Donner asset_id ou community_id, pas les deux."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version to save, with asset_id. Left out: the current one.",
+        "x-fr": "Version à enregistrer, avec asset_id. Absent : la version courante."
+      },
+      "folder": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Absolute path of an existing folder. Nothing is written outside it.",
+        "x-fr": "Chemin absolu d'un dossier existant. Rien n'est écrit en dehors."
+      },
+      "roles": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "description": "Only the files with these roles, as asset_get gives them. Example: main. Left out: every file.",
+        "x-fr": "Seulement les fichiers de ces rôles, donnés par asset_get. Exemple : main. Absent : tous les fichiers."
+      },
+      "overwrite": {
+        "type": "boolean",
+        "default": false,
+        "description": "true: replace the files of the same name. Get the agreement of the user first.",
+        "x-fr": "true : remplacer les fichiers du même nom. Obtenir d'abord l'accord de l'utilisateur."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset", "files", "warnings"],
+    "properties": {
+      "asset": {
+        "$ref": "../../shapes/asset.schema.json#/$defs/asset"
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file_id", "role", "path", "size_bytes", "sha256", "verified"],
+          "properties": {
+            "file_id": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string",
+              "description": "Where the file was saved.",
+              "x-fr": "Où le fichier a été enregistré."
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sha256": {
+              "type": "string",
+              "description": "Fingerprint of what was saved.",
+              "x-fr": "Empreinte de ce qui a été enregistré."
+            },
+            "verified": {
+              "type": "boolean",
+              "description": "False when GripForge gave no fingerprint: only the size was then checked.",
+              "x-fr": "Faux quand GripForge n'a pas donné d'empreinte : seule la taille est alors vérifiée."
+            }
+          }
+        },
+        "description": "Files saved.",
+        "x-fr": "Fichiers enregistrés."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "asset.not_found",
+    "asset.version_not_found",
+    "asset.file_not_downloadable",
+    "file.exists",
+    "file.write_failed",
+    "transfer.failed",
+    "disk_usage.over",
+    "auth.scope",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "my-model",
+      "given": "minimal",
+      "title": {
+        "en": "The model, without its other files",
+        "fr": "Le modèle, sans ses autres fichiers"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "folder": "/projects/castle/assets",
+        "roles": ["main"]
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "$any",
+          "category": "3d",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "files": [
+          {
+            "file_id": "$any",
+            "role": "main",
+            "path": "/projects/castle/assets/well.glb",
+            "size_bytes": "$any",
+            "sha256": "$any",
+            "verified": true
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "published-texture",
+      "given": "minimal",
+      "title": {
+        "en": "A published texture",
+        "fr": "Une texture publiée"
+      },
+      "input": {
+        "community_id": "$fixture.communityTexture",
+        "folder": "/projects/castle/assets"
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$any",
+          "version": 1,
+          "name": "$any",
+          "category": "texture",
+          "studio_url": null
+        },
+        "files": [
+          {
+            "file_id": "$any",
+            "role": "main",
+            "path": "/projects/castle/assets/stone.ktx2",
+            "size_bytes": "$any",
+            "sha256": "$any",
+            "verified": true
+          }
+        ],
+        "warnings": []
+      }
+    }
+  ]
+}

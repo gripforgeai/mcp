@@ -28,9 +28,9 @@ your own diff.
 
 ## State of the project
 
-The repository is being rebuilt. The format of the contract is there, with the hosted tools declared, all of
-them only planned. The local program is there too, and only passes calls on: GripForge does **not serve these
-tools yet**. Do not document, announce or imply a feature that is not in the code. A tool declared as planned
+The repository is being rebuilt. The format of the contract is there, with its tools declared, all of
+them only planned. The local program is there too: it passes calls on, sends files and saves assets. GripForge does
+**not serve these tools yet**, so it lists none. Do not document, announce or imply a feature that is not in the code. A tool declared as planned
 appears in the reference, marked as such.
 
 ## Where things live
@@ -71,6 +71,7 @@ appears in the reference, marked as such.
 2. Write `contract/tools/<category>/<name>.tool.json`, with at least one example, following
    [contract/schema](contract/schema/README.md). Its `availability` is `planned` until GripForge serves it.
 3. Run `npm run gen` until the contract is accepted, then `npm run check`. Commit what was generated.
+   A `local` tool is then written in [packages/mcp/src/local](packages/mcp/src/local/README.md), in the same pull request.
 4. Add the tool to the `README.md` of its category, and open the pull request here.
 5. Once it is served, a second pull request sets it to `stable` and takes its name out of
    [tools/contract-awaited.json](tools/contract-awaited.json) if it is there.
