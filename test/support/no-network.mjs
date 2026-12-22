@@ -6,7 +6,8 @@ import dns from 'node:dns'
 import { syncBuiltinESMExports } from 'node:module'
 import net from 'node:net'
 
-const LOOPBACK = /^(?:localhost|127(?:\.\d{1,3}){3}|::1|::ffff:127(?:\.\d{1,3}){3})$/i
+// 0.0.0.0 and :: are this machine too: Node 22 looks them up when it binds a datagram socket.
+const LOOPBACK = /^(?:localhost|0\.0\.0\.0|::|127(?:\.\d{1,3}){3}|::1|::ffff:127(?:\.\d{1,3}){3})$/i
 const CREDENTIAL = /_(?:API_?KEY|KEY|TOKEN|SECRET|PASSWORD|CREDENTIALS)$/i
 const OWN_KEY = 'GRIPFORGE_API_KEY'
 
