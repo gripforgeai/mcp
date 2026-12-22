@@ -7,7 +7,8 @@ import { build } from 'esbuild'
 import { isMain } from './lib/report.mjs'
 import { rootFromArgs } from './lib/tree.mjs'
 
-async function bundle(root) {
+/** @param {string} root folder of the repository */
+export async function bundle(root) {
 	const folder = join(root, 'packages/mcp')
 	const { dependencies } = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8'))
 	rmSync(join(folder, 'bin'), { recursive: true, force: true })
@@ -25,8 +26,10 @@ async function bundle(root) {
 	})
 	const [output] = Object.values(metafile.outputs)
 	const foreign = Object.keys(output.inputs).filter((path) => path.includes('node_modules/'))
-	if (foreign.length > 0)
+	if (foreign.length > 0) {
+		rmSync(join(folder, 'bin'), { recursive: true })
 		throw new Error(`a dependency is missing in packages/mcp/package.json: ${foreign[0]}`)
+	}
 	cpSync(join(root, 'generated/manifest.json'), join(folder, 'bin/manifest.json'))
 }
 
