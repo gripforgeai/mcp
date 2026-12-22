@@ -14,14 +14,15 @@ npm ci
 npm run check
 ```
 
-| Commande         | Ce qu'elle fait                                               |
-| ---------------- | ------------------------------------------------------------- |
-| `npm run format` | Met en forme tous les fichiers.                               |
-| `npm run lint`   | Cherche les erreurs dans le code.                             |
-| `npm run build`  | Compile les paquets.                                          |
-| `npm run guard`  | Lance les contrôles du dépôt, voir [tools/](tools/README.md). |
-| `npm test`       | Compile, puis lance les tests, voir [test/](test/README.md).  |
-| `npm run check`  | Tout ce qui précède, comme la CI.                             |
+| Commande         | Ce qu'elle fait                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| `npm run format` | Met en forme tous les fichiers.                                                                               |
+| `npm run lint`   | Cherche les erreurs dans le code.                                                                             |
+| `npm run build`  | Compile les paquets.                                                                                          |
+| `npm run gen`    | Compile, puis écrit ce qui vient du contrat : [generated/](generated/README.md), la référence, `server.json`. |
+| `npm run guard`  | Lance les contrôles du dépôt, voir [tools/](tools/README.md).                                                 |
+| `npm test`       | Compile, puis lance les tests, voir [test/](test/README.md).                                                  |
+| `npm run check`  | Les contrôles ci-dessus, comme la CI. N'écrit rien.                                                           |
 
 ## Proposer un changement
 
@@ -30,7 +31,8 @@ npm run check
 2. S'en tenir à une fonctionnalité, avec ses tests et sa documentation, en anglais et en français.
 3. Ajouter une ligne à [CHANGELOG.md](CHANGELOG.md) quand un utilisateur verrait la différence.
 4. Pour ajouter un outil, suivre la [recette d'AGENTS.md](AGENTS.md#add-a-tool).
-5. Lancer `npm run check`. Dans la PR, dire ce qui change, ce qui a été testé et ce qui ne l'a pas été.
+5. Après un changement dans `contract/` ou de version, lancer `npm run gen` et commiter ce qu'il écrit.
+6. Lancer `npm run check`. Dans la PR, dire ce qui change, ce qui a été testé et ce qui ne l'a pas été.
 
 Pousser directement sur `main`, forcer un push ou sauter un hook n'est pas accepté.
 
@@ -47,6 +49,7 @@ Contacter GripForge par [gripforge.ai](https://gripforge.ai).
 
 ## Publier
 
-Seul un mainteneur publie, en posant un tag `v*` sur `main`. Un push sur une branche ne publie jamais.
-Le workflow de publication s'arrête si le tag, le paquet et `server.json` ne portent pas la même
-version. Le paquet est marqué `private` pour l'instant : un tag serait donc refusé.
+Seul un mainteneur publie, en posant un tag `v*` sur `main`. Un push sur une branche ne publie jamais. `npm
+run gen` recopie la version du paquet dans `server.json`. Le workflow de publication s'arrête si le tag, le
+paquet et `server.json` ne portent pas la même version. Le paquet est marqué `private` pour l'instant : un
+tag serait donc refusé.

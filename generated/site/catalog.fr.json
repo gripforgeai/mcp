@@ -1,0 +1,253 @@
+{
+  "schema": "gripforge.mcp-catalog/1",
+  "version": "1.0.0-dev.0",
+  "fingerprint": "sha256:72031a1b5be06b79154506e2e5fa735cc28b3594f1ec19ebe4dbce00a87f50d2",
+  "language": "fr",
+  "categories": [
+    {
+      "id": "space",
+      "title": "Espace",
+      "tools": [
+        {
+          "name": "account_get",
+          "title": "Lire le compte",
+          "description": "Compte, espace, crédits, usage de l'abonnement et stockage de la clé actuelle. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "read",
+          "cost": "free",
+          "long": "none",
+          "arguments": [],
+          "result": [
+            {
+              "name": "account",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "account.email",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "key",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "key.scopes",
+              "type": "(\"read\" | \"write\" | \"spend\" | \"publish\")[]",
+              "required": true,
+              "description": "Ce que cette clé permet."
+            },
+            {
+              "name": "workspace",
+              "type": "object",
+              "required": true,
+              "description": "L'espace de la clé. Tous les outils y travaillent."
+            },
+            {
+              "name": "workspace.workspace_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "workspace.name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "other_workspaces",
+              "type": "object[]",
+              "required": true,
+              "description": "Autres espaces du compte. Chacun demande sa propre clé."
+            },
+            {
+              "name": "other_workspaces[].workspace_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "other_workspaces[].name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "credits",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "credits.mode",
+              "type": "\"credits\" | \"subscriber\"",
+              "required": true,
+              "description": "Comment le compte paie."
+            },
+            {
+              "name": "credits.balance",
+              "type": "number | null",
+              "required": true,
+              "description": "Crédits achetés restants. Null quand le compte ne les montre pas."
+            },
+            {
+              "name": "credits.usage_percent",
+              "type": "number | null",
+              "required": true,
+              "description": "Part de l'abonnement déjà utilisée. Null sans abonnement."
+            },
+            {
+              "name": "credits.blocked_reason",
+              "type": "\"disk_quota_exceeded\" | \"payment_overdue\" | \"email_unverified\" | null",
+              "required": true,
+              "description": "Pourquoi le compte ne peut que lire, le cas échéant."
+            },
+            {
+              "name": "credits.buy_url",
+              "type": "string",
+              "required": true,
+              "description": "Page d'achat de crédits, pour l'utilisateur."
+            },
+            {
+              "name": "disk",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "disk.used_bytes",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "disk.quota_bytes",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "disk.percent",
+              "type": "number",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "disk.state",
+              "type": "\"ok\" | \"warning\" | \"full\" | \"over\"",
+              "required": true,
+              "description": "over : envoyer et ajouter des fichiers est refusé."
+            },
+            {
+              "name": "client",
+              "type": "object | null",
+              "required": true,
+              "description": "Paquet local utilisé. Null sans lui."
+            },
+            {
+              "name": "client.version",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "client.latest",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "client.outdated",
+              "type": "boolean",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Conseils. Ne bloquent jamais."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": "Code stable."
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": "Ce qu'il faut faire."
+            }
+          ],
+          "errors": [
+            {
+              "code": "auth.scope",
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+            }
+          ],
+          "examples": [
+            {
+              "id": "first-call",
+              "title": "Ce que permet cette clé, et avec quoi",
+              "input": {},
+              "output": {
+                "account": {
+                  "email": "$any"
+                },
+                "key": {
+                  "scopes": [
+                    "read"
+                  ]
+                },
+                "workspace": {
+                  "workspace_id": "$any",
+                  "name": "$any"
+                },
+                "other_workspaces": [],
+                "credits": {
+                  "mode": "credits",
+                  "balance": "$any",
+                  "usage_percent": null,
+                  "blocked_reason": null,
+                  "buy_url": "$any"
+                },
+                "disk": {
+                  "used_bytes": 0,
+                  "quota_bytes": "$any",
+                  "percent": 0,
+                  "state": "ok"
+                },
+                "client": null,
+                "warnings": []
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

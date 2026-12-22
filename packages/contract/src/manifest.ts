@@ -1,0 +1,77 @@
+// The manifest: the whole contract in one file, for readers that must not run or parse anything else.
+import { createHash } from 'node:crypto'
+import type { Contract, Tool, ToolDeclaration } from './types.js'
+
+/** A tool of the manifest: its declaration, where every `$ref` is replaced by what it points to. */
+export type ManifestTool = Omit<ToolDeclaration, 'schema'>
+
+export interface Manifest extends Omit<Contract, 'verbs' | 'released' | 'tools'> {
+	schema: 'gripforge.mcp-manifest/1'
+	/** Version of the package this contract belongs to. */
+	version: string
+	/** See {@link fingerprintOf}. */
+	fingerprint: string
+	/** Planned tools included: filter them on `availability`. */
+	tools: ManifestTool[]
+}
+
+/** The order of everything that is generated: categories as in their list, then names. */
+export function createManifest(contract: Contract, version: string): Manifest {
+	const rank = (tool: Tool) => contract.categories.findIndex(({ id }) => id === tool.category)
+	const { instructions, categories, pages, needs, errors, shapes } = contract
+	const content = {
+		schema: 'gripforge.mcp-manifest/1' as const,
+		version,
+		instructions,
+		categories,
+		pages,
+		needs,
+		errors,
+		shapes: Object.fromEntries(
+			Object.keys(shapes)
+				.sort()
+				.map((name) => [name, shapes[name]!])
+		),
+		tools: contract.tools
+			.toSorted((a, b) => rank(a) - rank(b) || (a.name < b.name ? -1 : 1))
+			.map(manifestTool)
+	}
+	const { schema, ...rest } = content
+	return { schema, fingerprint: fingerprintOf(content), ...rest }
+}
+
+/** SHA-256 of the manifest without its fingerprint, written as compact JSON in the order of its keys. */
+export function fingerprintOf(manifest: Omit<Manifest, 'fingerprint'>): string {
+	const content = Object.entries(manifest).filter(([key]) => key !== 'fingerprint')
+	const hash = createHash('sha256').update(JSON.stringify(Object.fromEntries(content)))
+	return `sha256:${hash.digest('hex')}`
+}
+
+/** Keys are written one by one: their order does not depend on the file of the tool. */
+function manifestTool(tool: Tool): ManifestTool {
+	const { name, category, since, availability, runs, reflects, access, cost, long } = tool
+	const { always_load, annotations, hides, relay, deprecated } = tool
+	const { title, description, input, output, errors, examples } = tool
+	return {
+		name,
+		category,
+		since,
+		availability,
+		runs,
+		reflects,
+		access,
+		cost,
+		long,
+		always_load,
+		annotations,
+		...(hides && { hides }),
+		...(relay && { relay }),
+		...(deprecated && { deprecated }),
+		title,
+		description,
+		input,
+		output,
+		errors,
+		examples
+	}
+}

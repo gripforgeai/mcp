@@ -1,7 +1,9 @@
 # contract
 
-The single source of what the GripForge MCP tools are: data only, no code. The code that reads and checks
-it is in [packages/contract](../packages/contract/README.md); `npm run guard:contract` applies every rule.
+The single source of what the GripForge MCP tools are: data only, no code. The code that reads and checks it
+is in [packages/contract](../packages/contract/README.md); `npm run guard:contract` applies every rule.
+After any change here, `npm run gen` writes the files that come from it: see
+[generated/](../generated/README.md).
 
 | Path                                     | Content                                                                                                       |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -31,7 +33,8 @@ explained in the pull request.
 
 **Français.** La source unique de ce que sont les outils MCP de GripForge : des données, aucun code. Le code
 qui les lit et les vérifie est dans [packages/contract](../packages/contract/README.md) ;
-`npm run guard:contract` applique toutes les règles. Un fichier par outil dans `tools/`, leur forme dans
+`npm run guard:contract` applique toutes les règles. Après un changement ici, `npm run gen` écrit les fichiers qui en
+viennent : voir [generated/](../generated/README.md). Un fichier par outil dans `tools/`, leur forme dans
 `schema/`, les résultats partagés dans `shapes/`.
 
 Les listes sont fermées : un nom absent est refusé, et ajouter une entrée s'explique dans la PR.

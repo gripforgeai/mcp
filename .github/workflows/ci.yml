@@ -56,6 +56,9 @@ jobs:
       - name: Guard, contract of the tools
         run: npm run guard:contract
 
+      - name: Guard, generated files
+        run: npm run guard:gen
+
       - name: Guard, published files
         run: npm run guard:pack
 

@@ -1,0 +1,1839 @@
+{
+  "schema": "gripforge.mcp-manifest/1",
+  "fingerprint": "sha256:72031a1b5be06b79154506e2e5fa735cc28b3594f1ec19ebe4dbce00a87f50d2",
+  "version": "1.0.0-dev.0",
+  "instructions": "GripForge makes game assets (3D models, textures, skies, animations, HUD) and games built from kits. Each tool mirrors a page of gripforge.ai.\nStart with account_get. Find assets with asset_search. See what can be generated with generator_list.\n\nRules:\n1. Paid work: call generation_quote, show the result, get the user's agreement, then call generation_start with the max_cost the quote gives.\n2. Long work returns a job. Read it with job_get after poll_after_s seconds, not sooner.\n3. Manual edits (scale, paint, rig) happen in a studio: studio_open gives a link, job_get tells when the user saved.\n4. Never guess parameters: generator_get gives the exact schema.\n5. An error carries how_to_fix: do it before retrying. Warnings advise, they never block.\nMore: doc_search.",
+  "categories": [
+    {
+      "id": "space",
+      "objects": [
+        "account"
+      ],
+      "title": {
+        "en": "Space",
+        "fr": "Espace"
+      }
+    },
+    {
+      "id": "assets",
+      "objects": [
+        "asset",
+        "upload"
+      ],
+      "title": {
+        "en": "My assets and community",
+        "fr": "Mes assets et communauté"
+      }
+    },
+    {
+      "id": "create",
+      "objects": [
+        "generator",
+        "generation"
+      ],
+      "title": {
+        "en": "Create",
+        "fr": "Créer"
+      }
+    },
+    {
+      "id": "studios",
+      "objects": [
+        "studio"
+      ],
+      "title": {
+        "en": "Studios",
+        "fr": "Studios"
+      }
+    },
+    {
+      "id": "jobs",
+      "objects": [
+        "job"
+      ],
+      "title": {
+        "en": "Generations",
+        "fr": "Générations"
+      }
+    },
+    {
+      "id": "game",
+      "objects": [
+        "kit",
+        "game"
+      ],
+      "title": {
+        "en": "Game (advanced users)",
+        "fr": "Jeu (utilisateurs avancés)"
+      }
+    },
+    {
+      "id": "docs",
+      "objects": [
+        "doc"
+      ],
+      "title": {
+        "en": "Documentation",
+        "fr": "Documentation"
+      }
+    }
+  ],
+  "pages": [
+    {
+      "id": "home",
+      "path": "/dashboard/",
+      "title": {
+        "en": "Home",
+        "fr": "Accueil"
+      }
+    },
+    {
+      "id": "account",
+      "path": "/account/",
+      "title": {
+        "en": "Account",
+        "fr": "Compte"
+      }
+    },
+    {
+      "id": "team",
+      "path": "/account/team/",
+      "title": {
+        "en": "Team",
+        "fr": "Équipe"
+      }
+    },
+    {
+      "id": "usage",
+      "path": "/account/usage/",
+      "title": {
+        "en": "Usage",
+        "fr": "Consommation"
+      }
+    },
+    {
+      "id": "assets",
+      "path": "/assets/",
+      "title": {
+        "en": "My assets",
+        "fr": "Mes assets"
+      }
+    },
+    {
+      "id": "asset",
+      "path": "/assets/[id]/",
+      "title": {
+        "en": "Asset page",
+        "fr": "Fiche d'un asset"
+      }
+    },
+    {
+      "id": "asset-edit",
+      "path": "/assets/[id]/edit/",
+      "title": {
+        "en": "Edit an asset",
+        "fr": "Modifier un asset"
+      }
+    },
+    {
+      "id": "asset-import",
+      "path": "/assets/import/",
+      "title": {
+        "en": "Import",
+        "fr": "Importer"
+      }
+    },
+    {
+      "id": "community",
+      "path": "/community/",
+      "title": {
+        "en": "Community assets",
+        "fr": "Assets de la communauté"
+      }
+    },
+    {
+      "id": "community-asset",
+      "path": "/community/[category]/[id]/",
+      "title": {
+        "en": "Community asset page",
+        "fr": "Fiche d'un asset de la communauté"
+      }
+    },
+    {
+      "id": "create",
+      "path": "/create/",
+      "title": {
+        "en": "Create a 3D model",
+        "fr": "Créer un modèle 3D"
+      }
+    },
+    {
+      "id": "create-texture",
+      "path": "/create/texture/",
+      "title": {
+        "en": "Create a texture or a sky",
+        "fr": "Créer une texture ou un ciel"
+      }
+    },
+    {
+      "id": "create-animation",
+      "path": "/create/animation/",
+      "title": {
+        "en": "Create an animation",
+        "fr": "Créer une animation"
+      }
+    },
+    {
+      "id": "create-hud",
+      "path": "/create/hud/",
+      "title": {
+        "en": "Create a HUD",
+        "fr": "Créer un HUD"
+      }
+    },
+    {
+      "id": "create-theme",
+      "path": "/studios/theme/",
+      "title": {
+        "en": "Create a HUD theme",
+        "fr": "Créer un thème de HUD"
+      }
+    },
+    {
+      "id": "studio-3d",
+      "path": "/studios/3d/[id]/[tab]/",
+      "title": {
+        "en": "3D model studio",
+        "fr": "Studio Modèle 3D"
+      },
+      "tabs": [
+        "mesh",
+        "texture",
+        "rig",
+        "visage",
+        "habillage",
+        "animation",
+        "export"
+      ]
+    },
+    {
+      "id": "studio-texture",
+      "path": "/studios/texture/[id]/[tab]/",
+      "title": {
+        "en": "Texture and sky studio",
+        "fr": "Studio Texture et ciel"
+      },
+      "tabs": [
+        "texture",
+        "pinceau",
+        "cartes",
+        "phrase"
+      ]
+    },
+    {
+      "id": "studio-animation",
+      "path": "/studios/animation/[id]/[tab]/",
+      "title": {
+        "en": "Animation studio",
+        "fr": "Studio Animation"
+      },
+      "tabs": [
+        "edit"
+      ]
+    },
+    {
+      "id": "studio-hud",
+      "path": "/studios/hud/[id]/[tab]/",
+      "title": {
+        "en": "HUD studio",
+        "fr": "Studio HUD"
+      },
+      "tabs": [
+        "request",
+        "settings",
+        "code"
+      ]
+    },
+    {
+      "id": "studio-theme",
+      "path": "/studios/theme/[id]/",
+      "title": {
+        "en": "HUD theme studio",
+        "fr": "Studio Thème de HUD"
+      },
+      "tabs": [
+        "colors",
+        "shapes",
+        "texts",
+        "icons",
+        "request"
+      ]
+    },
+    {
+      "id": "studio-embed",
+      "path": "/embed/studio/[id]/",
+      "title": {
+        "en": "Studio on its own page",
+        "fr": "Studio seul dans sa page"
+      }
+    },
+    {
+      "id": "generations",
+      "path": "/generations/",
+      "title": {
+        "en": "Generations in progress",
+        "fr": "Générations en cours"
+      }
+    },
+    {
+      "id": "generations-history",
+      "path": "/generations/history/",
+      "title": {
+        "en": "Past generations",
+        "fr": "Historique des générations"
+      }
+    },
+    {
+      "id": "docs",
+      "path": "/mcp-docs/",
+      "title": {
+        "en": "MCP documentation",
+        "fr": "Documentation du MCP"
+      }
+    }
+  ],
+  "needs": [
+    {
+      "id": "cat",
+      "title": {
+        "en": "Read the catalogue of kits and templates.",
+        "fr": "Lire le catalogue des kits et des templates."
+      }
+    },
+    {
+      "id": "kitdoc",
+      "title": {
+        "en": "Read the documentation of a kit.",
+        "fr": "Lire la documentation d'un kit."
+      }
+    },
+    {
+      "id": "proj",
+      "title": {
+        "en": "Read the state of a game project.",
+        "fr": "Lire l'état d'un projet de jeu."
+      }
+    },
+    {
+      "id": "lib",
+      "title": {
+        "en": "Find an asset, own or from the community.",
+        "fr": "Trouver un asset, à soi ou de la communauté."
+      }
+    },
+    {
+      "id": "quote",
+      "title": {
+        "en": "Know what a generation costs before starting it.",
+        "fr": "Connaître le coût d'une génération avant de la lancer."
+      }
+    },
+    {
+      "id": "gen",
+      "title": {
+        "en": "Start a generation and follow it.",
+        "fr": "Lancer une génération et la suivre."
+      }
+    },
+    {
+      "id": "page",
+      "title": {
+        "en": "Open the page of a generation with its settings already filled in.",
+        "fr": "Ouvrir la page d'une génération avec ses réglages déjà remplis."
+      }
+    },
+    {
+      "id": "hud",
+      "title": {
+        "en": "Find or publish a HUD asset.",
+        "fr": "Trouver ou publier un asset HUD."
+      }
+    },
+    {
+      "id": "rooms",
+      "title": {
+        "en": "Create and manage online rooms.",
+        "fr": "Créer et gérer des salons en ligne."
+      }
+    },
+    {
+      "id": "pub",
+      "title": {
+        "en": "Publish the game and get a link.",
+        "fr": "Publier le jeu et obtenir un lien."
+      }
+    },
+    {
+      "id": "compte",
+      "title": {
+        "en": "Read the account, its space and its credits.",
+        "fr": "Lire le compte, son espace et ses crédits."
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": "auth.missing",
+      "how_to_fix": {
+        "en": "Create a key in the account page of https://gripforge.ai, then send it in the header \"Authorization: Bearer <key>\", or set GRIPFORGE_API_KEY for the local package.",
+        "fr": "Créer une clé dans la page Compte de https://gripforge.ai, puis l'envoyer dans l'en-tête « Authorization: Bearer <clé> », ou régler GRIPFORGE_API_KEY pour le paquet local."
+      }
+    },
+    {
+      "code": "auth.invalid",
+      "how_to_fix": {
+        "en": "This key is unknown, expired or revoked. Create another one in the account page of https://gripforge.ai and replace it in the settings of the client.",
+        "fr": "Cette clé est inconnue, expirée ou révoquée. En créer une autre dans la page Compte de https://gripforge.ai et la remplacer dans les réglages du client."
+      }
+    },
+    {
+      "code": "auth.key_in_url",
+      "how_to_fix": {
+        "en": "Remove the key from the address: it would be written in logs. Connect again with the header \"Authorization: Bearer <key>\".",
+        "fr": "Retirer la clé de l'adresse : elle finirait dans des journaux. Se reconnecter avec l'en-tête « Authorization: Bearer <clé> »."
+      }
+    },
+    {
+      "code": "auth.scope",
+      "how_to_fix": {
+        "en": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in the account page of https://gripforge.ai.",
+        "fr": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+      }
+    },
+    {
+      "code": "validation.failed",
+      "how_to_fix": {
+        "en": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again.",
+        "fr": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+      }
+    },
+    {
+      "code": "cost.over_max",
+      "how_to_fix": {
+        "en": "Nothing was started. Show the user the cost given in the message and get their agreement, then call again with max_cost: {max_cost}.",
+        "fr": "Rien n'a été lancé. Montrer à l'utilisateur le coût donné dans le message et obtenir son accord, puis rappeler avec max_cost : {max_cost}."
+      }
+    },
+    {
+      "code": "rate.limited",
+      "how_to_fix": {
+        "en": "Wait {retry_after_s} seconds, then call again with the same arguments.",
+        "fr": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
+      }
+    },
+    {
+      "code": "job.not_found",
+      "how_to_fix": {
+        "en": "Read the current identifiers with job_list, then call again.",
+        "fr": "Lire les identifiants actuels avec job_list, puis rappeler."
+      }
+    },
+    {
+      "code": "tool.unavailable",
+      "how_to_fix": {
+        "en": "This service is not available right now and nothing was charged. Tell the user and try again later.",
+        "fr": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+      }
+    },
+    {
+      "code": "tool.local_only",
+      "how_to_fix": {
+        "en": "Connect the client through the local package: npx -y @gripforgeai/mcp",
+        "fr": "Brancher le client par le paquet local : npx -y @gripforgeai/mcp"
+      },
+      "message": {
+        "en": "This tool works on files of the computer: it needs the local package.",
+        "fr": "Cet outil travaille sur les fichiers du poste : il a besoin du paquet local."
+      }
+    },
+    {
+      "code": "sdk.missing",
+      "how_to_fix": {
+        "en": "Install the SDK with \"gripforge sdk download\", then call again.",
+        "fr": "Installer le SDK avec « gripforge sdk download », puis rappeler."
+      },
+      "message": {
+        "en": "The GripForge SDK is not installed on this computer.",
+        "fr": "Le SDK GripForge n'est pas installé sur ce poste."
+      }
+    },
+    {
+      "code": "client.outdated",
+      "how_to_fix": {
+        "en": "Update the local package: npx -y @gripforgeai/mcp@latest",
+        "fr": "Mettre à jour le paquet local : npx -y @gripforgeai/mcp@latest"
+      },
+      "message": {
+        "en": "This version of the client is too old.",
+        "fr": "Cette version du client est trop ancienne."
+      }
+    },
+    {
+      "code": "workspace.current_forbidden",
+      "how_to_fix": {
+        "en": "A key works in one space only. Remove the space given in the request, or use a key created in that space.",
+        "fr": "Une clé ne sert que dans un seul espace. Retirer l'espace indiqué dans la requête, ou utiliser une clé créée dans cet espace."
+      }
+    },
+    {
+      "code": "credits.cannot_pay",
+      "how_to_fix": {
+        "en": "Nothing was started. Give the user the message and the link in \"url\" to unblock the account, then call again with the same arguments.",
+        "fr": "Rien n'a été lancé. Donner à l'utilisateur le message et le lien de « url » pour débloquer le compte, puis rappeler avec les mêmes arguments."
+      }
+    },
+    {
+      "code": "disk_usage.over",
+      "how_to_fix": {
+        "en": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again.",
+        "fr": "Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler."
+      }
+    },
+    {
+      "code": "generation.unknown_option",
+      "how_to_fix": {
+        "en": "This generator does not exist. Read the identifiers with generator_list.",
+        "fr": "Ce générateur n'existe pas. Lire les identifiants avec generator_list."
+      }
+    },
+    {
+      "code": "generation.invalid_params",
+      "how_to_fix": {
+        "en": "Correct the parameters listed in \"fields\". generator_get gives the exact schema of this generator.",
+        "fr": "Corriger les paramètres listés dans « fields ». generator_get donne le schéma exact de ce générateur."
+      }
+    },
+    {
+      "code": "generation.option_inactive",
+      "how_to_fix": {
+        "en": "This generator is not available for the moment. Choose another one with generator_list.",
+        "fr": "Ce générateur n'est pas disponible pour le moment. En choisir un autre avec generator_list."
+      }
+    }
+  ],
+  "shapes": {
+    "asset/asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id",
+        "name",
+        "category"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "Version number.",
+          "x-fr": "Numéro de version."
+        },
+        "name": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "description": "3d, texture, sky, hud, animation…",
+          "x-fr": "3d, texture, sky, hud, animation…"
+        },
+        "studio_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Studio page of this asset.",
+          "x-fr": "Page du studio de cet asset."
+        },
+        "proposal": {
+          "type": "boolean",
+          "description": "True for a generated image that is not kept yet.",
+          "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+        }
+      }
+    },
+    "error/error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "how_to_fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Stable code.",
+          "x-fr": "Code stable."
+        },
+        "message": {
+          "type": "string"
+        },
+        "how_to_fix": {
+          "type": "string",
+          "description": "What to do before calling again.",
+          "x-fr": "Ce qu'il faut faire avant de rappeler."
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Page to give to the user.",
+          "x-fr": "Page à donner à l'utilisateur."
+        },
+        "fields": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "Messages by path of the faulty argument.",
+          "x-fr": "Messages par chemin de l'argument fautif."
+        },
+        "retry_after_s": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Seconds to wait before calling again.",
+          "x-fr": "Secondes à attendre avant de rappeler."
+        }
+      }
+    },
+    "error/errorResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message",
+            "how_to_fix"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Stable code.",
+              "x-fr": "Code stable."
+            },
+            "message": {
+              "type": "string"
+            },
+            "how_to_fix": {
+              "type": "string",
+              "description": "What to do before calling again.",
+              "x-fr": "Ce qu'il faut faire avant de rappeler."
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Page to give to the user.",
+              "x-fr": "Page à donner à l'utilisateur."
+            },
+            "fields": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "description": "Messages by path of the faulty argument.",
+              "x-fr": "Messages par chemin de l'argument fautif."
+            },
+            "retry_after_s": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Seconds to wait before calling again.",
+              "x-fr": "Secondes à attendre avant de rappeler."
+            }
+          }
+        }
+      }
+    },
+    "job/job": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "status",
+        "progress"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(?:gen|imp|stu)_.+$",
+          "description": "Pass it as job_id.",
+          "x-fr": "À passer dans job_id."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "generation",
+            "import",
+            "studio"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "waiting_user",
+            "succeeded",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "progress": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percentage.",
+          "x-fr": "Pourcentage."
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cost": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Cost in credits. Null when the account sees no cost.",
+          "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+        },
+        "charged": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Credits really charged. Nothing is charged for a failure.",
+          "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+        },
+        "poll_after_s": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Seconds to wait before job_get. Null when the job is over.",
+          "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "assets"
+              ],
+              "properties": {
+                "assets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "asset_id",
+                      "name",
+                      "category"
+                    ],
+                    "properties": {
+                      "asset_id": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1,
+                        "description": "Version number.",
+                        "x-fr": "Numéro de version."
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "category": {
+                        "type": "string",
+                        "description": "3d, texture, sky, hud, animation…",
+                        "x-fr": "3d, texture, sky, hud, animation…"
+                      },
+                      "studio_url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Studio page of this asset.",
+                        "x-fr": "Page du studio de cet asset."
+                      },
+                      "proposal": {
+                        "type": "boolean",
+                        "description": "True for a generated image that is not kept yet.",
+                        "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do before calling again.",
+                  "x-fr": "Ce qu'il faut faire avant de rappeler."
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Page to give to the user.",
+                  "x-fr": "Page à donner à l'utilisateur."
+                },
+                "fields": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "description": "Messages by path of the faulty argument.",
+                  "x-fr": "Messages par chemin de l'argument fautif."
+                },
+                "retry_after_s": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Seconds to wait before calling again.",
+                  "x-fr": "Secondes à attendre avant de rappeler."
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "studio_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next": {
+          "description": "The next call, ready to send.",
+          "x-fr": "L'appel suivant, prêt à envoyer.",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tool",
+                "args"
+              ],
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "args": {
+                  "type": "object"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "job/jobResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job",
+        "warnings"
+      ],
+      "properties": {
+        "job": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "status",
+            "progress"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(?:gen|imp|stu)_.+$",
+              "description": "Pass it as job_id.",
+              "x-fr": "À passer dans job_id."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "generation",
+                "import",
+                "studio"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "queued",
+                "running",
+                "waiting_user",
+                "succeeded",
+                "failed",
+                "cancelled"
+              ]
+            },
+            "progress": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Percentage.",
+              "x-fr": "Pourcentage."
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cost": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Cost in credits. Null when the account sees no cost.",
+              "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+            },
+            "charged": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Credits really charged. Nothing is charged for a failure.",
+              "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+            },
+            "poll_after_s": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Seconds to wait before job_get. Null when the job is over.",
+              "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+            },
+            "result": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "assets"
+                  ],
+                  "properties": {
+                    "assets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "asset_id",
+                          "name",
+                          "category"
+                        ],
+                        "properties": {
+                          "asset_id": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 1,
+                            "description": "Version number.",
+                            "x-fr": "Numéro de version."
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "type": "string",
+                            "description": "3d, texture, sky, hud, animation…",
+                            "x-fr": "3d, texture, sky, hud, animation…"
+                          },
+                          "studio_url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Studio page of this asset.",
+                            "x-fr": "Page du studio de cet asset."
+                          },
+                          "proposal": {
+                            "type": "boolean",
+                            "description": "True for a generated image that is not kept yet.",
+                            "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "message",
+                    "how_to_fix"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "Stable code.",
+                      "x-fr": "Code stable."
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "how_to_fix": {
+                      "type": "string",
+                      "description": "What to do before calling again.",
+                      "x-fr": "Ce qu'il faut faire avant de rappeler."
+                    },
+                    "url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Page to give to the user.",
+                      "x-fr": "Page à donner à l'utilisateur."
+                    },
+                    "fields": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "description": "Messages by path of the faulty argument.",
+                      "x-fr": "Messages par chemin de l'argument fautif."
+                    },
+                    "retry_after_s": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "description": "Seconds to wait before calling again.",
+                      "x-fr": "Secondes à attendre avant de rappeler."
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "studio_url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "next": {
+              "description": "The next call, ready to send.",
+              "x-fr": "L'appel suivant, prêt à envoyer.",
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "tool",
+                    "args"
+                  ],
+                  "properties": {
+                    "tool": {
+                      "type": "string"
+                    },
+                    "args": {
+                      "type": "object"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "url": {
+          "type": "string",
+          "description": "Page to open, for a job of kind studio.",
+          "x-fr": "Page à ouvrir, pour un travail de type studio."
+        },
+        "opened": {
+          "type": "string",
+          "enum": [
+            "link",
+            "window"
+          ],
+          "description": "link: give url to the user.",
+          "x-fr": "link : donner url à l'utilisateur."
+        },
+        "expires_at": {
+          "type": "string",
+          "description": "When url stops working (ISO 8601).",
+          "x-fr": "Quand url cesse de marcher (ISO 8601)."
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message",
+              "how_to_fix"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Stable code.",
+                "x-fr": "Code stable."
+              },
+              "message": {
+                "type": "string"
+              },
+              "how_to_fix": {
+                "type": "string",
+                "description": "What to do about it.",
+                "x-fr": "Ce qu'il faut faire."
+              }
+            }
+          },
+          "description": "Advice. Never blocks.",
+          "x-fr": "Conseils. Ne bloquent jamais."
+        }
+      }
+    },
+    "page/cursor": {
+      "type": "string",
+      "description": "next_cursor of the previous page. Leave out for the first one.",
+      "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+    },
+    "page/nextCursor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Pass it as cursor to read on. Null on the last page.",
+      "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
+    },
+    "quote/quote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "cost",
+        "can_pay",
+        "max_cost"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "credits",
+            "subscriber"
+          ],
+          "description": "How the account pays.",
+          "x-fr": "Comment le compte paie."
+        },
+        "cost": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Cost in credits. Null when the account sees no cost.",
+          "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+        },
+        "lines": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "credits"
+            ],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "credits": {
+                "type": "number"
+              }
+            }
+          },
+          "description": "Detail of the cost.",
+          "x-fr": "Détail du coût."
+        },
+        "can_pay": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why the account cannot pay.",
+          "x-fr": "Pourquoi le compte ne peut pas payer."
+        },
+        "balance_after": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Credits left afterwards.",
+          "x-fr": "Crédits restants ensuite."
+        },
+        "usage_percent": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Part of the subscription already used.",
+          "x-fr": "Part de l'abonnement déjà utilisée."
+        },
+        "max_cost": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Value to pass to the tool that spends.",
+          "x-fr": "Valeur à passer à l'outil qui dépense."
+        }
+      }
+    },
+    "quote/quoteResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quote",
+        "warnings"
+      ],
+      "properties": {
+        "quote": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "cost",
+            "can_pay",
+            "max_cost"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "credits",
+                "subscriber"
+              ],
+              "description": "How the account pays.",
+              "x-fr": "Comment le compte paie."
+            },
+            "cost": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Cost in credits. Null when the account sees no cost.",
+              "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+            },
+            "lines": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "key",
+                  "credits"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "credits": {
+                    "type": "number"
+                  }
+                }
+              },
+              "description": "Detail of the cost.",
+              "x-fr": "Détail du coût."
+            },
+            "can_pay": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Why the account cannot pay.",
+              "x-fr": "Pourquoi le compte ne peut pas payer."
+            },
+            "balance_after": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Credits left afterwards.",
+              "x-fr": "Crédits restants ensuite."
+            },
+            "usage_percent": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Part of the subscription already used.",
+              "x-fr": "Part de l'abonnement déjà utilisée."
+            },
+            "max_cost": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Value to pass to the tool that spends.",
+              "x-fr": "Valeur à passer à l'outil qui dépense."
+            }
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message",
+              "how_to_fix"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Stable code.",
+                "x-fr": "Code stable."
+              },
+              "message": {
+                "type": "string"
+              },
+              "how_to_fix": {
+                "type": "string",
+                "description": "What to do about it.",
+                "x-fr": "Ce qu'il faut faire."
+              }
+            }
+          },
+          "description": "Advice. Never blocks.",
+          "x-fr": "Conseils. Ne bloquent jamais."
+        }
+      }
+    },
+    "warning/warning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "how_to_fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Stable code.",
+          "x-fr": "Code stable."
+        },
+        "message": {
+          "type": "string"
+        },
+        "how_to_fix": {
+          "type": "string",
+          "description": "What to do about it.",
+          "x-fr": "Ce qu'il faut faire."
+        }
+      }
+    },
+    "warning/warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "how_to_fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Stable code.",
+            "x-fr": "Code stable."
+          },
+          "message": {
+            "type": "string"
+          },
+          "how_to_fix": {
+            "type": "string",
+            "description": "What to do about it.",
+            "x-fr": "Ce qu'il faut faire."
+          }
+        }
+      },
+      "description": "Advice. Never blocks.",
+      "x-fr": "Conseils. Ne bloquent jamais."
+    }
+  },
+  "tools": [
+    {
+      "name": "account_get",
+      "category": "space",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "home",
+          "action": "space and balance"
+        },
+        {
+          "page": "account",
+          "action": "profile"
+        },
+        {
+          "page": "team",
+          "action": "list of spaces"
+        },
+        {
+          "page": "usage",
+          "action": "credits, subscription and storage"
+        },
+        {
+          "need": "compte"
+        }
+      ],
+      "access": {
+        "scope": "read"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Read the account",
+        "fr": "Lire le compte"
+      },
+      "description": {
+        "en": "Account, space, credits, subscription usage and storage of the current key. Call it first: it says what the key may do, what blocks the account and where to buy credits.",
+        "fr": "Compte, espace, crédits, usage de l'abonnement et stockage de la clé actuelle. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "account",
+          "key",
+          "workspace",
+          "other_workspaces",
+          "credits",
+          "disk",
+          "client",
+          "warnings"
+        ],
+        "properties": {
+          "account": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "email"
+            ],
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            }
+          },
+          "key": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scopes"
+            ],
+            "properties": {
+              "scopes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "read",
+                    "write",
+                    "spend",
+                    "publish"
+                  ]
+                },
+                "description": "What this key may do.",
+                "x-fr": "Ce que cette clé permet."
+              }
+            }
+          },
+          "workspace": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "workspace_id",
+              "name"
+            ],
+            "properties": {
+              "workspace_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "description": "The space of the key. Every tool works in it.",
+            "x-fr": "L'espace de la clé. Tous les outils y travaillent."
+          },
+          "other_workspaces": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "workspace_id",
+                "name"
+              ],
+              "properties": {
+                "workspace_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Other spaces of the account. Each one needs its own key.",
+            "x-fr": "Autres espaces du compte. Chacun demande sa propre clé."
+          },
+          "credits": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode",
+              "balance",
+              "usage_percent",
+              "blocked_reason",
+              "buy_url"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "credits",
+                  "subscriber"
+                ],
+                "description": "How the account pays.",
+                "x-fr": "Comment le compte paie."
+              },
+              "balance": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Purchased credits left. Null when the account does not show them.",
+                "x-fr": "Crédits achetés restants. Null quand le compte ne les montre pas."
+              },
+              "usage_percent": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "description": "Part of the subscription already used. Null without a subscription.",
+                "x-fr": "Part de l'abonnement déjà utilisée. Null sans abonnement."
+              },
+              "blocked_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "disk_quota_exceeded",
+                  "payment_overdue",
+                  "email_unverified",
+                  null
+                ],
+                "description": "Why the account can only read, if it does.",
+                "x-fr": "Pourquoi le compte ne peut que lire, le cas échéant."
+              },
+              "buy_url": {
+                "type": "string",
+                "description": "Page to buy credits, for the user.",
+                "x-fr": "Page d'achat de crédits, pour l'utilisateur."
+              }
+            }
+          },
+          "disk": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "used_bytes",
+              "quota_bytes",
+              "percent",
+              "state"
+            ],
+            "properties": {
+              "used_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "quota_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "percent": {
+                "type": "number",
+                "minimum": 0
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "warning",
+                  "full",
+                  "over"
+                ],
+                "description": "over: sending and adding files is refused.",
+                "x-fr": "over : envoyer et ajouter des fichiers est refusé."
+              }
+            }
+          },
+          "client": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "version",
+              "latest",
+              "outdated"
+            ],
+            "properties": {
+              "version": {
+                "type": "string"
+              },
+              "latest": {
+                "type": "string"
+              },
+              "outdated": {
+                "type": "boolean"
+              }
+            },
+            "description": "Local package in use. Null without it.",
+            "x-fr": "Paquet local utilisé. Null sans lui."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Stable code.",
+                  "x-fr": "Code stable."
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string",
+                  "description": "What to do about it.",
+                  "x-fr": "Ce qu'il faut faire."
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais."
+          }
+        }
+      },
+      "errors": [
+        "auth.scope",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "first-call",
+          "given": "minimal",
+          "title": {
+            "en": "What this key may do, and with what",
+            "fr": "Ce que permet cette clé, et avec quoi"
+          },
+          "input": {},
+          "output": {
+            "account": {
+              "email": "$any"
+            },
+            "key": {
+              "scopes": [
+                "read"
+              ]
+            },
+            "workspace": {
+              "workspace_id": "$any",
+              "name": "$any"
+            },
+            "other_workspaces": [],
+            "credits": {
+              "mode": "credits",
+              "balance": "$any",
+              "usage_percent": null,
+              "blocked_reason": null,
+              "buy_url": "$any"
+            },
+            "disk": {
+              "used_bytes": 0,
+              "quota_bytes": "$any",
+              "percent": 0,
+              "state": "ok"
+            },
+            "client": null,
+            "warnings": []
+          }
+        }
+      ]
+    }
+  ]
+}

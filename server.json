@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.gripforgeai/mcp",
   "title": "GripForge",
-  "description": "Turn prompts into production-ready game assets: animated characters, textures, terrain, VFX, HUD.",
+  "description": "Make game assets from a prompt: 3D models, textures, skies, animations, HUD.",
   "websiteUrl": "https://gripforge.ai",
   "icons": [
     {
@@ -17,7 +17,7 @@
     "url": "https://github.com/gripforgeai/mcp",
     "source": "github"
   },
-  "version": "0.1.168",
+  "version": "1.0.0-dev.0",
   "remotes": [
     {
       "type": "streamable-http",
@@ -35,7 +35,7 @@
   "packages": [
     {
       "identifier": "@gripforgeai/mcp",
-      "version": "0.1.168",
+      "version": "1.0.0-dev.0",
       "transport": {
         "type": "stdio"
       },

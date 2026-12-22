@@ -1,8 +1,10 @@
 // A small contract for the tests: the real schemas and shapes, with lists and tools of its own, so
 // that a change in the real lists never breaks a test about a rule.
-import { dirname, posix } from 'node:path'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkContract, readContractFiles } from '@gripforgeai/mcp-contract'
+import { checkContract, loadContract, readContractFiles } from '@gripforgeai/mcp-contract'
 
 export const CONTRACT = dirname(fileURLToPath(import.meta.resolve('#contract/verbs.json')))
 const real = readContractFiles(CONTRACT)
@@ -162,6 +164,20 @@ export function contractFiles({ tools = [readTool()], files = {} } = {}) {
 	for (const tool of tools) put(`tools/${tool.category}/${tool.name}.tool.json`, tool)
 	for (const [path, value] of Object.entries(files)) put(path, value)
 	return result
+}
+
+/** The small contract, loaded as a real one: every `$ref` is replaced. */
+export function contractOf(options) {
+	const folder = mkdtempSync(join(tmpdir(), 'mcp-contract-'))
+	try {
+		for (const [path, text] of contractFiles(options)) {
+			mkdirSync(dirname(join(folder, path)), { recursive: true })
+			writeFileSync(join(folder, path), text)
+		}
+		return loadContract(folder)
+	} finally {
+		rmSync(folder, { recursive: true })
+	}
 }
 
 /** A list of the small contract, changed by `change`. */
