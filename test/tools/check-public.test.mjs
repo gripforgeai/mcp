@@ -25,6 +25,11 @@ const refused = {
 		'host',
 		join('https:/', '/gripforge.ai', '@', 'example', '.org')
 	],
+	'an allowed host hiding another behind a port': [
+		'host',
+		join('https:/', '/gripforge.ai:$', '@', 'example', '.org/x')
+	],
+	'a short development host': ['host', join('open corp', '.dev now')],
 	'a host name in a path': ['host', join('a/staging', '.gripforge.ai')],
 	'a bare host name': ['host', join('open staging', '.gripforge.ai now')],
 	'another repository on an allowed site': [
@@ -54,10 +59,14 @@ const refused = {
 	'an access token': ['secret', join('gh', 'p_', 'a1B2'.repeat(9))],
 	'a private key': ['secret', join('-----BEGIN ', 'PRIVATE KEY-----')],
 	'a password in an assignment': ['secret', join('pass', 'word: "', 'x9'.repeat(10), '"')],
-	'a server variable read by code': ['environment', join('process.en', 'v.QUEUE_NAME')],
-	'a server variable in a document': ['environment', join('set MAIN_DATABASE', '_URL first')],
+	'a secret without quotes': ['secret', join('sec', 'ret=', 'abcdefgh'.repeat(3))],
+	'a bearer token': ['secret', join('Authorization: Bea', 'rer ', 'a1B2'.repeat(6))],
+	'a server variable read by code': ['environment', join('process.en', 'v.QUEUE', '_NAME')],
+	'a server variable in a document': ['environment', join('set MAIN', '_DATABASE', '_URL first')],
+	'a server variable without a known ending': ['environment', join('set QUEUE', '_NAME first')],
 	'the mention of an account': ['personal-id', join('thanks to ', '@', 'someone')],
-	'a path that leaves the repository': ['parent-path', join('../', '../', 'other/file')]
+	'a path that leaves the repository': ['parent-path', join('../', '../', 'other/file')],
+	'a path that ends on a parent step': ['parent-path', join('../', '../', '..')]
 }
 
 for (const [name, [rule, text]] of Object.entries(refused)) {
@@ -99,10 +108,62 @@ test('files: secrets, copies, links, binaries and unknown root entries are refus
 	assert.deepEqual(rulesOf('.hidden/a.md', ''), ['top-level'])
 })
 
+test('server variables are refused in code, whatever the way they are written', () => {
+	const name = join('MAIN', '_DATABASE', '_URL')
+	for (const text of [
+		`const { ${name} } = process.env`,
+		`const { ${name}: url = '' } = process.env`,
+		`// reads ${name}`,
+		`get('${name}')`,
+		`const ${name} = get('${name}')`,
+		join('process.env', '?.QUEUE', '_NAME'),
+		join('process.env', '?.QUEUE'),
+		join('process.env', "?.['QUEUE", "']"),
+		join('const { QUEUE } = process', '.env'),
+		join('const { a,\n\tQUEUE', ': b } = env')
+	])
+		assert.deepEqual(rulesOf('packages/mcp/src/a.ts', text), ['environment'], text)
+})
+
+test('constants that a file declares or imports are not server variables', () => {
+	for (const text of [
+		'const MAX_SIZE = 1\nuse(MAX_SIZE)',
+		"import { MAX_SIZE } from './a.js'\nuse(MAX_SIZE)",
+		'const { GRIPFORGE_API_KEY, NODE_ENV } = process.env',
+		'const { a } = process.env'
+	])
+		assert.deepEqual(rulesOf('packages/mcp/src/a.ts', text), [], text)
+})
+
+test('code comments mention no account, documentation tags are accepted', () => {
+	const at = (name) => `@${name}`
+	for (const text of [`// thanks to ${at('someone')}`, `/**\n * ${at('someone')} wrote it\n */`])
+		assert.deepEqual(rulesOf('packages/mcp/src/a.ts', text), ['personal-id'], text)
+	for (const text of ['/** @param {string} a */', '// @ts-expect-error why', "const a = '@x'"])
+		assert.deepEqual(rulesOf('packages/mcp/src/a.ts', text), [], text)
+})
+
+test('file names follow the same rules as their content', () => {
+	assert.deepEqual(rulesOf(join('docs/staging', '.gripforge.ai.md'), ''), ['host'])
+	assert.deepEqual(rulesOf(join('docs/bob', '@', 'corp.com.md'), ''), ['email'])
+	assert.deepEqual(rulesOf(join('docs/gripforge', 'ai/other.md'), ''), ['repository'])
+	assert.deepEqual(rulesOf(join('docs/10.', '1.2.3.md'), ''), ['ip'])
+	assert.deepEqual(rulesOf(join('docs/MAIN', '_DATABASE', '_URL.md'), ''), ['environment'])
+	assert.deepEqual(rulesOf('docs/gripforge.ai.md', ''), [])
+	assert.deepEqual(rulesOf('docs/README.fr.md', ''), [])
+})
+
 test('parent paths: allowed inside the repository in data and documents, never in code', () => {
 	const up = '../'.repeat(2)
 	assert.deepEqual(rulesOf('packages/mcp/tsconfig.json', `{"extends":"${up}a.json"}`), [])
 	assert.deepEqual(rulesOf('packages/mcp/a.ts', `import '${up}a.js'`), ['parent-path'])
+	assert.deepEqual(rulesOf('packages/mcp/a.ts', `new URL('${up.slice(0, -1)}', here)`), [
+		'parent-path'
+	])
+	assert.deepEqual(rulesOf('packages/mcp/a.ts', `join(root, ${"'..', ".repeat(2)}'x')`), [
+		'parent-path'
+	])
+	assert.deepEqual(rulesOf('packages/mcp/README.md', `[a](${up.slice(0, -1)})`), [])
 	assert.deepEqual(rulesOf('packages/tsconfig.json', `{"extends":"${up}a.json"}`), [
 		'parent-path'
 	])
@@ -112,6 +173,7 @@ test('parent paths: allowed inside the repository in data and documents, never i
 test('people declared in a JSON file are refused, the organisation is accepted', () => {
 	assert.deepEqual(rulesOf('package.json', '{"author":"GripForge"}'), [])
 	assert.deepEqual(rulesOf('package.json', '{"author":{"name":"Someone"}}'), ['personal-id'])
+	assert.deepEqual(rulesOf('package.json', '{"maintainer":"Someone"}'), ['personal-id'])
 	assert.deepEqual(rulesOf('glama.json', '{"maintainers":["a","b"]}'), [
 		'personal-id',
 		'personal-id'
@@ -119,7 +181,8 @@ test('people declared in a JSON file are refused, the organisation is accepted',
 })
 
 test('the contract has no administration tool', () => {
-	assert.deepEqual(rulesOf('contract/a.json', '{"name":"admin_list"}'), ['admin'])
+	for (const text of ['admin_list', 'isAdmin', 'adminOnly', 'administrator only'])
+		assert.deepEqual(rulesOf('contract/a.json', `{"name":"${text}"}`), ['admin'], text)
 	assert.deepEqual(rulesOf('docs/a.md', 'an admin'), [])
 })
 

@@ -57,7 +57,10 @@
     "NODE_ENV",
     "NODE_OPTIONS",
     "GITHUB_OUTPUT",
-    "GITHUB_REF_NAME"
+    "GITHUB_REF_NAME",
+    "GITHUB_SHA",
+    "PUBLISHER_VERSION",
+    "PUBLISHER_SHA256"
   ],
   "exceptions": [
     {
@@ -77,6 +80,12 @@
       "rule": "host",
       "count": 1,
       "reason": "Link to the documentation of that directory's format."
+    },
+    {
+      "file": "smithery.yaml",
+      "rule": "secret",
+      "count": 1,
+      "reason": "Not a value: an expression that reads the key given by the user."
     }
   ]
 }

@@ -9,21 +9,34 @@ import { readTree, rootFromArgs } from './lib/tree.mjs'
 /** @typedef {import('./lib/tree.mjs').RepoFile} RepoFile */
 
 const URL_PATTERN = /\b([a-z][a-z0-9+.-]*):\/\/([^\s"'`<>)\]]+)/gi
-const BARE_HOST =
-	/(?<![\w@.-])((?:[a-z0-9-]+\.)+(?:com|net|org|io|ai|cloud|internal|lan)|(?:[a-z0-9-]+\.){2,}(?:dev|app|local))(?![\w-]|\.\w)/gi
+const HOST =
+	'(?<![\\w@.-])((?:[a-z0-9-]+\\.)+(?:com|net|org|io|ai|cloud|internal|lan)|(?:[a-z0-9-]+\\.){2,}(?:dev|app|local))(?![\\w-])'
+const BARE_HOST = new RegExp(`${HOST}(?!\\.\\w)`, 'gi')
+/** In the name of a file, the dots that follow a host are extensions. */
+const HOST_IN_NAME = new RegExp(HOST, 'gi')
+/** Two labels only, such as `corp.dev`: a host in a document, usually a property in code. */
+const SHORT_HOST = /(?<![\w@.-])[a-z0-9-]+\.(?:dev|app)(?![\w-]|\.\w)/gi
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b/gi
 const IPV4 = /(?<![\w.-])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\w-]|\.\d)/g
+const IPV4_IN_NAME = /(?<![\w.-])(?:\d{1,3}\.){3}\d{1,3}(?![\w-])/g
 const PRIVATE_IPV6 = /(?<![\w:])(?:f[cd][0-9a-f]{2}|fe80):[0-9a-f:]+/gi
 const LOCAL_PATH =
 	/(?<![\w.}-])\/(?:home|Users|media|mnt|root|srv|opt|Volumes)\/[\w.-]+|(?<!\w)[A-Z]:\\{1,2}\w/g
 const ORGANISATION = /(?<![\w-])(@?)gripforgeai\/([\w.-]+)/gi
 const MENTION = /(?<![\w/.@])@[a-z\d][a-z\d-]*(?![\w/.-])/gi
-const PERSON_FIELD = /^(?:author|authors|contributors|maintainers)$/
-const ENV_READ = /(?:\benv\.|\bsecrets\.|\bvars\.|\benv\[['"])([A-Z][A-Z0-9_]*)/g
-const ENV_NAME =
-	/(?<![\w-])[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_(?:KEY|TOKEN|SECRET|PASSWORD|DSN|URL|URI|HOST|BUCKET)(?!\w)/g
-const PARENT_TWICE = /(?:\.\.[\\/]){2,}[^\s"'`)#]*/g
-const ADMIN = /(?<![a-z])admin(?![a-z])|development only/gi
+const PERSON_FIELD = /^(?:authors?|contributors?|maintainers?)$/
+const COMMENT = /\/\*[\s\S]*?\*\/|(?<![:'"`\\/])\/\/.*/g
+const DOC_TAG =
+	/^@(?:deprecated|default|example|generated|internal|link|param|returns?|see|template|throws|ts-[a-z-]+|type|typedef)$/
+const ENV_READ = /\b(?:env|secrets|vars)(?:\??\.|(?:\?\.)?\[['"`])([A-Z][A-Z0-9_]*)/g
+const ENV_DESTRUCTURED = /\{([^{}]*)\}\s*=\s*(?:\w+\.)*env\b/g
+const ENV_NAME = /(?<!\w)[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+(?!\w)/g
+const DECLARATION =
+	/\b(?:const|let|var|enum|class|function)\s+([A-Z][A-Z0-9_]*)|\b(?:import|export)\s+(?:type\s+)?\{([^}]*)\}/g
+const PARENT_TWICE = /(?<![\w.])\.\.(?:[\\/]\.\.)+(?:[\\/][^\s"'`)#]*)?(?![\w.])/g
+const PARENT_ARGUMENTS = /(['"`])\.\.\1\s*,\s*(['"`])\.\.\2/g
+const ADMIN = /admin|development only/gi
+const CODE_FILE = /\.[cm]?[jt]sx?$/
 
 const SECRETS = [
 	/(?<!\w)gf_[A-Za-z0-9]{20,}/g,
@@ -31,8 +44,11 @@ const SECRETS = [
 	/(?<!\w)(?:AKIA[0-9A-Z]{16}|AIza[\w-]{30,}|sk-[\w-]{20,}|xox[abprs]-[\w-]{10,})/g,
 	/(?<!\w)eyJ[\w-]{10,}\.eyJ[\w-]{10,}/g,
 	/-----BEGIN [A-Z ]*PRIVATE KEY-----/g,
-	/(?:api[_-]?key|token|secret|password)["']?\s*[:=]\s*["'][^"'\s$<{]{16,}["']/gi
+	/(?:api[_-]?key|token|secret|password)["']?\s*[:=]\s*["'][^"'\s$<{]{16,}["']/gi,
+	/\bBearer\s+[\w.~+/=-]{20,}/gi
 ]
+/** Without quotes, the value of an assignment looks like any expression in code: documents and data only. */
+const PLAIN_SECRET = /(?:api[_-]?key|token|secret|password)["']?\s*[:=]\s*([\w.~+/=-]{16,})/gi
 const SECRET_FILE =
 	/(?:^|\/)(?:\.env(?:\..+)?|id_(?:rsa|ed25519|ecdsa)|[^/]+\.(?:pem|p12|pfx|key))$/i
 
@@ -51,7 +67,9 @@ const startsWithPath = (value, prefix) =>
 	value === prefix || (value.startsWith(prefix) && /[/.?#,;:]/.test(value[prefix.length]))
 
 function urlIsAllowed(rest, allow) {
-	const authority = rest.split(/[/?#]/, 1)[0].toLowerCase()
+	const authority = rest.split(/[\\/?#]/, 1)[0].toLowerCase()
+	// What precedes @ is a user name: the real host comes after it.
+	if (authority.includes('@')) return false
 	const host = authority.replace(/:(?:\d+|\$\{?.*)?$/, '').replace(/[.,;]+$/, '')
 	if (allow.hosts.includes(host)) return true
 	if (/^\d+(?:\.\d+){3}$/.test(host)) return isHarmlessIp(host.split('.').map(Number))
@@ -62,9 +80,22 @@ function urlIsAllowed(rest, allow) {
 
 /** Two parent steps are fine in data and docs as long as they stay inside the repository. */
 function parentPathIsAllowed(path, target) {
-	if (!/\.(?:json|md)$/.test(path) || /^(?:\.\.[\\/]){3}/.test(target)) return false
+	if (!/\.(?:json|md)$/.test(path) || /^\.\.(?:[\\/]\.\.){2}/.test(target)) return false
 	return !posix.join(posix.dirname(path), target).startsWith('..')
 }
+
+/** Upper case constants that a source file declares or imports: they are not environment variables. */
+function declaredNames(text) {
+	const names = new Set()
+	for (const [, name, list] of text.matchAll(DECLARATION)) {
+		if (name) names.add(name)
+		for (const item of list?.match(/[A-Z][A-Z0-9_]*/g) ?? []) names.add(item)
+	}
+	return names
+}
+
+const isQuoted = (text, index, length) =>
+	/['"`]/.test(text[index - 1] ?? '') && text[index - 1] === text[index + length]
 
 function hasPerson(value) {
 	const people = Array.isArray(value) ? value : [value]
@@ -93,6 +124,17 @@ function checkPath({ path, text, link }, allow) {
 	if (link) add('symlink', 'symbolic links are not allowed')
 	if (text === null && !allow.binaries.includes(path))
 		add('binary', 'binary file not in the allow list')
+	for (const [rule, pattern, isAllowed] of [
+		['email', EMAIL],
+		['host', HOST_IN_NAME, ([name]) => allow.hosts.includes(name.toLowerCase())],
+		['ip', IPV4_IN_NAME],
+		['repository', ORGANISATION],
+		['environment', ENV_NAME, ([name]) => allow.environment.includes(name)]
+	]) {
+		const source = rule === 'host' ? blank(path, EMAIL) : path
+		if ([...source.matchAll(pattern)].some((match) => !isAllowed?.(match)))
+			add(rule, 'the name of the file is public too')
+	}
 	if (SECRET_FILE.test(path)) add('secret', 'this kind of file holds secrets')
 	if (/\.generated\.[^/]+$/.test(path))
 		add('generated', 'generated copies are not allowed: generated files live in generated/')
@@ -126,6 +168,7 @@ function checkLock({ path, text }) {
 function checkText({ path, text }, allow) {
 	/** @type {Finding[]} */
 	const findings = []
+	const isCode = CODE_FILE.test(path)
 	const scan = (source, pattern, rule, message, isAllowed = () => false) => {
 		for (const match of source.matchAll(pattern)) {
 			if (isAllowed(match)) continue
@@ -135,21 +178,26 @@ function checkText({ path, text }, allow) {
 	}
 
 	for (const pattern of SECRETS) scan(text, pattern, 'secret', 'looks like a secret')
+	if (!isCode)
+		scan(text, PLAIN_SECRET, 'secret', 'looks like a secret', ([, value]) =>
+			allow.environment.includes(value)
+		)
 	scan(text, URL_PATTERN, 'host', 'address not in the allow list', ([, , rest]) =>
 		urlIsAllowed(rest, allow)
 	)
 	const withoutUrls = blank(text, URL_PATTERN)
 	scan(withoutUrls, EMAIL, 'email', 'e-mail address')
-	scan(
-		blank(withoutUrls, EMAIL),
-		BARE_HOST,
-		'host',
-		'host name not in the allow list',
-		({ 1: name, index }) => {
-			const rest = withoutUrls.slice(index).split(/[\s"'`<>)\]]/, 1)[0]
-			return allow.hosts.includes(name.toLowerCase()) || urlIsAllowed(rest, allow)
-		}
-	)
+	for (const pattern of isCode ? [BARE_HOST] : [BARE_HOST, SHORT_HOST])
+		scan(
+			blank(withoutUrls, EMAIL),
+			pattern,
+			'host',
+			'host name not in the allow list',
+			({ 0: name, index }) => {
+				const rest = withoutUrls.slice(index).split(/[\s"'`<>)\]]/, 1)[0]
+				return allow.hosts.includes(name.toLowerCase()) || urlIsAllowed(rest, allow)
+			}
+		)
 	scan(text, IPV4, 'ip', 'IP address', ([, ...parts]) => {
 		const numbers = parts.map(Number)
 		return numbers.some((part) => part > 255) || isHarmlessIp(numbers)
@@ -169,18 +217,41 @@ function checkText({ path, text }, allow) {
 	scan(text, ENV_READ, 'environment', 'environment variable not in the allow list', ([, name]) =>
 		allow.environment.includes(name)
 	)
-	if (!/\.(?:[cm]?[jt]s)$/.test(path))
-		scan(
-			blank(text, ENV_READ),
-			ENV_NAME,
-			'environment',
-			'environment variable not in the allow list',
-			([name]) => allow.environment.includes(name)
-		)
+	const declared = isCode ? declaredNames(text) : new Set()
+	scan(
+		blank(text, ENV_READ),
+		ENV_NAME,
+		'environment',
+		'upper case name not in the allow list: is it an environment variable?',
+		({ 0: name, index }) =>
+			allow.environment.includes(name) ||
+			(declared.has(name) && !isQuoted(text, index, name.length))
+	)
+	scan(
+		text,
+		ENV_DESTRUCTURED,
+		'environment',
+		'environment variable not in the allow list',
+		([, list]) =>
+			list
+				.split(',')
+				.map((item) => item.trim().match(/^[A-Z][A-Z0-9]*(?!\w)/)?.[0])
+				.every((name) => !name || allow.environment.includes(name))
+	)
 	scan(text, PARENT_TWICE, 'parent-path', 'path that climbs several folders', ([target]) =>
 		parentPathIsAllowed(path, target)
 	)
+	scan(text, PARENT_ARGUMENTS, 'parent-path', 'path that climbs several folders')
 	if (/\.(?:md|ya?ml)$/.test(path)) scan(text, MENTION, 'personal-id', 'mention of an account')
+	if (isCode)
+		for (const { 0: comment, index } of text.matchAll(COMMENT))
+			scan(
+				text.slice(0, index).replace(/[^\n]/g, ' ') + comment,
+				MENTION,
+				'personal-id',
+				'mention of an account',
+				([mention]) => DOC_TAG.test(mention)
+			)
 	if (path.startsWith('contract/'))
 		scan(text, ADMIN, 'admin', 'the public contract has no administration tool')
 	if (path.endsWith('.json')) {
