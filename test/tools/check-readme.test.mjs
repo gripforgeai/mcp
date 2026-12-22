@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { checkReadme } from '#tools/check-readme.mjs'
+
+const base = {
+	'README.md': '# A\n[agents](AGENTS.md) [contributing](CONTRIBUTING.md)',
+	'README.fr.md': '# A\n[agents](AGENTS.md) [contribuer](CONTRIBUTING.md)',
+	'AGENTS.md': '# A',
+	'CLAUDE.md': '[agents](AGENTS.md)\n',
+	'CONTRIBUTING.md': '# A',
+	'CONTRIBUTING.fr.md': '# A',
+	'CHANGELOG.md': '# A'
+}
+const run = (changes = {}) =>
+	checkReadme(
+		Object.entries({ ...base, ...changes })
+			.filter(([, text]) => text !== undefined)
+			.map(([path, text]) => ({ path, text }))
+	).map(({ file, rule }) => `${file} ${rule}`)
+
+test('a complete repository passes', () => {
+	assert.deepEqual(run({ 'a/README.md': '# A', 'a/b.txt': '' }), [])
+})
+
+test('every folder needs a README.md with a title, parents included', () => {
+	assert.deepEqual(run({ 'a/b/c.txt': '' }), ['a/b/README.md readme', 'a/README.md readme'])
+	assert.deepEqual(run({ 'a/README.md': 'no title' }), ['a/README.md readme'])
+})
+
+test('.github itself needs none, its folders do', () => {
+	assert.deepEqual(run({ '.github/workflows/ci.yml': '' }), [
+		'.github/workflows/README.md readme'
+	])
+})
+
+test('a missing entry document is refused', () => {
+	assert.ok(run({ 'CHANGELOG.md': undefined }).includes('CHANGELOG.md entry-document'))
+	assert.ok(run({ 'CONTRIBUTING.md': undefined }).includes('CONTRIBUTING.md entry-document'))
+})
+
+test('README links to AGENTS and CONTRIBUTING, CLAUDE.md is one line', () => {
+	assert.deepEqual(run({ 'README.md': '# A\n[agents](AGENTS.md)' }), ['README.md link'])
+	assert.deepEqual(run({ 'CLAUDE.md': '[agents](AGENTS.md)\nmore' }), [
+		'CLAUDE.md entry-document'
+	])
+})
+
+test('broken links are refused, addresses, anchors and code are ignored', () => {
+	const good = '# A\n[x](#a) [y](https://gripforge.ai) [z](AGENTS.md#rules) `[q](none.md)`'
+	assert.deepEqual(run({ 'CHANGELOG.md': `${good}\n\`\`\`\n[q](none.md)\n\`\`\`` }), [])
+	assert.deepEqual(run({ 'CHANGELOG.md': '# A\n[x](none.md)' }), ['CHANGELOG.md link'])
+})

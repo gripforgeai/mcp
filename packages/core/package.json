@@ -1,0 +1,23 @@
+{
+  "name": "@gripforgeai/mcp-core",
+  "version": "1.0.0-dev.0",
+  "private": true,
+  "description": "Shared code of the GripForge MCP client. Not published on its own.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/**/*.js"
+  ],
+  "dependencies": {
+    "@gripforgeai/mcp-contract": "1.0.0-dev.0"
+  }
+}

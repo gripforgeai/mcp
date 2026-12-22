@@ -1,0 +1,91 @@
+{
+  "topLevel": [
+    ".editorconfig",
+    ".gitattributes",
+    ".github",
+    ".gitignore",
+    ".npmrc",
+    ".prettierignore",
+    ".prettierrc.json",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "CONTRIBUTING.fr.md",
+    "CONTRIBUTING.md",
+    "Dockerfile",
+    "LICENSE",
+    "README.fr.md",
+    "README.md",
+    "contract",
+    "docs",
+    "eslint.config.mjs",
+    "generated",
+    "glama.json",
+    "icon.png",
+    "package-lock.json",
+    "package.json",
+    "packages",
+    "server.json",
+    "smithery.yaml",
+    "test",
+    "tools",
+    "tsconfig.base.json",
+    "tsconfig.json"
+  ],
+  "binaries": ["icon.png"],
+  "hosts": [
+    "gripforge.ai",
+    "media.gripforge.ai",
+    "embed.gripforge.ai",
+    "registry.npmjs.org",
+    "registry.modelcontextprotocol.io",
+    "static.modelcontextprotocol.io",
+    "localhost",
+    "127.0.0.1"
+  ],
+  "urlPrefixes": [
+    "github.com/gripforgeai/mcp",
+    "github.com/gripforgeai/compiler",
+    "github.com/modelcontextprotocol/registry/releases/download",
+    "raw.githubusercontent.com/gripforgeai/mcp/main/icon.png"
+  ],
+  "repositories": ["mcp", "compiler"],
+  "packages": ["mcp", "mcp-contract", "mcp-core"],
+  "environment": [
+    "GRIPFORGE_API_KEY",
+    "GRIPFORGE_API_URL",
+    "NODE_ENV",
+    "NODE_OPTIONS",
+    "GITHUB_OUTPUT",
+    "GITHUB_REF_NAME",
+    "GITHUB_SHA",
+    "PUBLISHER_VERSION",
+    "PUBLISHER_SHA256"
+  ],
+  "exceptions": [
+    {
+      "file": "glama.json",
+      "rule": "personal-id",
+      "count": 1,
+      "reason": "Maintainer declared to a third-party directory by the previous client. Whether these directory files stay is still to be decided."
+    },
+    {
+      "file": "glama.json",
+      "rule": "host",
+      "count": 1,
+      "reason": "JSON schema of that directory."
+    },
+    {
+      "file": "smithery.yaml",
+      "rule": "host",
+      "count": 1,
+      "reason": "Link to the documentation of that directory's format."
+    },
+    {
+      "file": "smithery.yaml",
+      "rule": "secret",
+      "count": 1,
+      "reason": "Not a value: an expression that reads the key given by the user."
+    }
+  ]
+}

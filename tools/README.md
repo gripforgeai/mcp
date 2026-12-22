@@ -1,0 +1,57 @@
+# tools
+
+The checks of this repository. Each one is a script that prints what is wrong and exits with 1.
+
+| Script              | Command                | What it refuses                                                                                                                                                                                                                                                              |
+| ------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check-public.mjs`  | `npm run guard:public` | What is not in the allow list: hosts, repositories, environment variables, root files. Also secrets, e-mail and IP addresses, accounts of people, machine paths, paths that climb several folders, generated files in the wrong place, administration tools in the contract. |
+| `check-readme.mjs`  | `npm run guard:readme` | A folder without `README.md`, a missing entry document, a broken link.                                                                                                                                                                                                       |
+| `check-repo.mjs`    | `npm run guard:repo`   | A dependency or an action that is not pinned, a missing lock file, an install script, a secret or a wide permission in a workflow, another way to publish than a `v*` tag.                                                                                                   |
+| `check-pack.mjs`    | `npm run guard:pack`   | A package whose files differ from `pack-files.json`. Build first.                                                                                                                                                                                                            |
+| `check-release.mjs` | `publish.yml` only     | A tag that does not match the version of the package and of `server.json`, or a private package.                                                                                                                                                                             |
+
+`public-allow.json` is the allow list. An `exception` accepts an exact number of findings of one rule in one
+file, with a reason; it fails when the number changes, so it cannot go stale. Exceptions never repeat the
+value they accept, and the scripts never print what they found: both would publish it once more.
+
+The scripts read the files that Git tracks or would add. `--root <folder>` checks another repository.
+
+Any upper case name with an underscore counts as an environment variable, in documents as in code, unless
+the source file declares or imports it as a constant. Otherwise, add it to `environment` in the allow list.
+The names of the files follow the same rules as their content.
+
+**Limits.** `check-public.mjs` recognises shapes, not meaning: the name of a supplier or of a private
+project in a sentence goes through. It reads neither commit messages nor the author and committer of a commit,
+which are public too: see [AGENTS.md](../AGENTS.md#this-repository-is-public). It also misses:
+
+- a variable named with a single word (`QUEUE`), unless it is read directly from `env` or taken out of it
+  with braces; a name built at run time; a name the same file declares as a constant;
+- a host whose ending is not in its list, and in code a host of two labels ending in `.dev` or `.app`;
+- in code, a secret without quotes, unless it has a known prefix or follows `Bearer`;
+- in code, the mention of an account outside a comment;
+- the path of a machine outside the usual root folders, and a hidden file or folder under `~/`, accepted
+  because documentation needs it (`~/.config/…`).
+
+Read your diff.
+
+**Français.** Les contrôles du dépôt. Chacun est un script qui dit ce qui ne va pas et sort avec 1.
+`public-allow.json` est la liste d'autorisation : tout ce qui n'y est pas est refusé. Une `exception` accepte
+un nombre exact de constats d'une règle dans un fichier, avec sa raison ; elle échoue si ce nombre change.
+Ni les exceptions ni les scripts ne répètent la valeur trouvée : ce serait la publier une fois de plus.
+Tout nom en majuscules avec un tiret bas compte comme une variable d'environnement, sauf si le fichier de code
+le déclare ou l'importe comme constante. Le nom des fichiers suit les mêmes règles que leur contenu.
+
+**Limites.** `check-public.mjs` reconnaît des formes, pas le sens : le nom d'un fournisseur ou d'un projet
+privé dans une phrase passe. Il ne lit ni les messages de commit, ni l'auteur et le committer d'un commit,
+publics eux aussi : voir [AGENTS.md](../AGENTS.md#this-repository-is-public). Il ne voit pas non plus :
+
+- une variable d'un seul mot (`QUEUE`), sauf lue directement dans `env` ou extraite par accolades ; un nom
+  construit à l'exécution ; un nom que le même fichier déclare comme constante ;
+- un hôte dont la terminaison n'est pas dans sa liste et, dans le code, un hôte de deux mots en `.dev` ou
+  `.app` ;
+- dans le code, un secret sans guillemets, sauf préfixe connu ou `Bearer` ;
+- dans le code, la mention d'un compte hors d'un commentaire ;
+- un chemin de machine hors des dossiers racine habituels, et un fichier ou dossier caché sous `~/`, accepté
+  parce que la documentation en a besoin (`~/.config/…`).
+
+Relire son diff.

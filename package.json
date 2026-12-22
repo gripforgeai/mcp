@@ -1,51 +1,43 @@
 {
-  "name": "@gripforgeai/mcp",
-  "version": "0.1.168",
-  "description": "The tools your AI needs to make your games. Turn prompts into production-ready game assets \u2014 animated characters with their weapons attached, seamless textures, terrain, VFX, HUDs \u2014 and shared game creation for the GripForge player, Unity, Godot and Unreal.",
+  "name": "gripforge-mcp-workspace",
+  "private": true,
+  "description": "Workspace of the GripForge MCP client. The published package lives in packages/mcp.",
   "license": "MIT",
   "type": "module",
-  "bin": {
-    "gripforge-mcp": "dist/server.js"
-  },
   "engines": {
-    "node": ">=20.3.0"
+    "node": ">=22.13.0"
   },
-  "files": [
-    "dist",
-    "runtime/unreal-scene-import.py",
-    "runtime/unreal-scene-export.py",
-    "runtime/unreal-scene-upload.mjs",
-    "runtime/unreal_scene_math.py",
-    "runtime/unreal_spawn_review.py",
-    "README.md",
-    "runtime/game-import-normalize.py"
+  "workspaces": [
+    "packages/contract",
+    "packages/core",
+    "packages/mcp"
   ],
+  "imports": {
+    "#tools/*": "./tools/*",
+    "#support/*": "./test/support/*"
+  },
   "scripts": {
-    "build": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/server.js', 0o755)\"",
-    "prepare": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/server.js', 0o755)\"",
-    "prepublishOnly": "npm run build",
-    "test": "node --test test/*.test.mjs"
-  },
-  "keywords": [
-    "mcp",
-    "model-context-protocol",
-    "3d",
-    "gamedev",
-    "rigging",
-    "weapon",
-    "bone-attach"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/gripforgeai/mcp"
-  },
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.30.0",
-    "zod": "^3.25.76"
+    "build": "tsc --build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
+    "guard": "npm run guard:public && npm run guard:readme && npm run guard:repo && npm run guard:pack",
+    "guard:public": "node tools/check-public.mjs",
+    "guard:readme": "node tools/check-readme.mjs",
+    "guard:repo": "node tools/check-repo.mjs",
+    "guard:pack": "node tools/check-pack.mjs",
+    "pretest": "npm run build",
+    "test": "node --import ./test/support/no-network.mjs --test \"test/**/*.test.mjs\"",
+    "check": "npm run format:check && npm run lint && npm run build && npm run guard && npm test"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "typescript": "^5"
-  },
-  "mcpName": "io.github.gripforgeai/mcp"
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "yaml": "2.9.1"
+  }
 }

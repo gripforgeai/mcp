@@ -1,9 +1,12 @@
-node_modules
-dist
+node_modules/
+dist/
 *.log
+*.tgz
+*.tsbuildinfo
 .DS_Store
-.claude/settings.local.json
-# Outils internes de l'équipe : jamais dans ce dépôt public (voir AGENTS.md)
-.gf-bus/
-.claude/
-.codex/
+.env
+.env.*
+
+# Hidden folders hold local settings of editors and agents: only .github is part of the project.
+.*/
+!.github/

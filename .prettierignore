@@ -1,0 +1,8 @@
+dist/
+node_modules/
+package-lock.json
+
+# Third-party directory files, kept untouched for now.
+glama.json
+server.json
+smithery.yaml
