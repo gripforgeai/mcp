@@ -41,10 +41,13 @@ function checkLock(texts, add) {
 	const file = 'package-lock.json'
 	if (!texts.has(file)) return add(file, 'lock', 'missing')
 	const { lockfileVersion, packages = {} } = JSON.parse(texts.get(file))
+	const scriptsAreIgnored = /^ignore-scripts\s*=\s*true\s*$/m.test(texts.get('.npmrc') ?? '')
 	if (lockfileVersion !== 3) add(file, 'lock', 'lockfileVersion must be 3')
 	for (const [path, entry] of Object.entries(packages)) {
 		if (path.includes('node_modules/') && !entry.link && !entry.integrity)
 			add(file, 'lock', `${path} has no integrity`)
+		if (entry.hasInstallScript && !scriptsAreIgnored)
+			add(file, 'install-script', `${path} has one: set ignore-scripts=true in .npmrc`)
 	}
 }
 

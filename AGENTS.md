@@ -30,9 +30,8 @@ your own diff.
 
 The repository is being rebuilt. The format of the contract is there, with the hosted tools declared, all of
 them only planned. The local program is there too, and only passes calls on: GripForge does **not serve these
-tools yet**. Do not document,
-announce or imply a feature that is not in the code. A tool declared as planned appears in the
-reference, marked as such.
+tools yet**. Do not document, announce or imply a feature that is not in the code. A tool declared as planned
+appears in the reference, marked as such.
 
 ## Where things live
 
@@ -59,7 +58,8 @@ reference, marked as such.
 - **The key goes to one place.** Every request goes through the HTTP client of `packages/core`, and no message
   quotes an exception: see [its README](packages/core/README.md).
 - **Dependencies are pinned** to an exact version, the lock file is committed, and nothing runs at
-  install time.
+  install time: `.npmrc` turns install scripts off. npm then also ignores `pre…` and `post…` scripts, such as
+  `pretest`: write the whole command in one script.
 - **No path climbs several folders** in code. Import another package by its name, and a check from a
   test with `#tools/…`.
 - **You do not publish, tag, merge or force-push**, and you do not skip a hook or a check.

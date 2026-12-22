@@ -10,9 +10,10 @@ const workflow = (changes = {}, job = {}) => ({
 	jobs: { a: { 'runs-on': 'ubuntu-24.04', steps: [{ uses }], ...job } },
 	...changes
 })
-const run = ({ ci = workflow(), publish = {}, manifest = {}, lock = {} } = {}) => {
+const run = ({ ci = workflow(), publish = {}, manifest = {}, lock = {}, npmrc = '' } = {}) => {
 	const files = {
 		'package.json': JSON.stringify(manifest),
+		'.npmrc': npmrc,
 		'package-lock.json': lock && JSON.stringify({ lockfileVersion: 3, ...lock }),
 		'.github/workflows/ci.yml': stringify(ci),
 		'.github/workflows/publish.yml':
@@ -81,6 +82,10 @@ test('dependencies are exact versions', () => {
 
 test('nothing runs at install time', () => {
 	assert.deepEqual(run({ manifest: { scripts: { prepare: 'x' } } }), ['install-script'])
+	const lock = { packages: { 'node_modules/a': { integrity: 'x', hasInstallScript: true } } }
+	for (const npmrc of ['', '# ignore-scripts=true', 'ignore-scripts=false'])
+		assert.deepEqual(run({ lock, npmrc }), ['install-script'], npmrc)
+	assert.deepEqual(run({ lock, npmrc: 'save-exact=true\nignore-scripts=true\n' }), [])
 })
 
 test('the lock file is present and complete', () => {

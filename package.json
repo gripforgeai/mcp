@@ -33,8 +33,7 @@
     "guard:contract": "node tools/check-contract.mjs",
     "guard:gen": "node tools/gen.mjs --check",
     "guard:pack": "node tools/check-pack.mjs",
-    "pretest": "npm run build",
-    "test": "node --import ./test/support/no-network.mjs --test \"test/**/*.test.mjs\"",
+    "test": "npm run build && node --import ./test/support/no-network.mjs --test \"test/**/*.test.mjs\"",
     "check": "npm run format:check && npm run lint && npm run build && npm run guard && npm test"
   },
   "devDependencies": {
