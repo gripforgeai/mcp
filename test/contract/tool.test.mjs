@@ -39,12 +39,25 @@ const accepted = {
 	],
 	'a deprecated tool with a replacement': [
 		readTool(),
-		localTool({ deprecated: { since: '1.1.0', replaced_by: 'asset_get' } })
+		localTool({ deprecated: { since: '1.0.0', replaced_by: 'asset_get' } })
 	],
 	'a description of exactly 400 characters, accents counted once': [
 		readTool({ description: { en: 'e'.repeat(400), fr: 'é'.repeat(400) } })
 	],
 	'a parameter taken from a shared shape': [withInput({ cursor: shapeRef('page', 'cursor') })],
+	'a shared parameter described again in both languages': [
+		withInput({
+			cursor: { ...shapeRef('page', 'cursor'), description: 'Page.', 'x-fr': 'Page.' }
+		})
+	],
+	'an item of a list described in both languages, 160 characters each': [
+		withInput({
+			list: parameter({
+				type: 'array',
+				items: { type: 'string', description: 'e'.repeat(160), 'x-fr': 'é'.repeat(160) }
+			})
+		})
+	],
 	'a free object as a parameter': [withInput({ params: parameter({ type: 'object' }) })],
 	'a result with a field named description': [
 		withOutput({ description: { type: 'string' } }, { description: 'text' })
@@ -183,6 +196,54 @@ const refused = {
 		/description/,
 		[withInput({ name: parameter({ description: 'e'.repeat(161) }) })]
 	],
+	'an item of a list described in one language': [
+		'languages',
+		/x-fr/,
+		[
+			withInput({
+				list: parameter({
+					type: 'array',
+					items: { type: 'string', description: 'A name.' }
+				})
+			})
+		]
+	],
+	'an item of a list described in 161 characters': [
+		'languages',
+		/160/,
+		[
+			withInput({
+				list: parameter({
+					type: 'array',
+					items: { type: 'string', description: 'e'.repeat(161), 'x-fr': 'Un nom.' }
+				})
+			})
+		]
+	],
+	'an alternative of a parameter described in one language': [
+		'languages',
+		/x-fr/,
+		[withInput({ one: parameter({ anyOf: [{ type: 'string', description: 'A name.' }] }) })]
+	],
+	'an input described in 161 characters': [
+		'languages',
+		/160/,
+		[
+			readTool({
+				input: { ...readTool().input, description: 'e'.repeat(161), 'x-fr': 'Tout.' }
+			})
+		]
+	],
+	'a shared parameter described again in English only': [
+		'json-schema',
+		/both languages/,
+		[withInput({ cursor: { ...shapeRef('page', 'cursor'), description: 'Something else.' } })]
+	],
+	'a shared result described again in French only': [
+		'json-schema',
+		/both languages/,
+		[withOutput({ next: { ...shapeRef('page', 'nextCursor'), 'x-fr': 'Autre chose.' } })]
+	],
 	'a parameter named id': ['schema', /"id"/, [withInput({ id: parameter() })]],
 	'a parameter named action': ['schema', /"action"/, [withInput({ action: parameter() })]],
 	'a parameter with the old prefix': [
@@ -225,6 +286,39 @@ const refused = {
 					if: { required: ['kind'] },
 					then: { properties: { id: parameter() } }
 				})
+			})
+		]
+	],
+	'a parameter named id that depends on another': [
+		'schema',
+		/"id"/,
+		[
+			withInput({
+				one: parameter({
+					type: 'object',
+					dependentSchemas: { kind: { properties: { id: parameter() } } }
+				})
+			})
+		]
+	],
+	'a parameter named id in what a list contains': [
+		'schema',
+		/"id"/,
+		[
+			withInput({
+				list: parameter({
+					type: 'array',
+					contains: { type: 'object', properties: { id: parameter() } }
+				})
+			})
+		]
+	],
+	'a parameter named id in an alternative of the whole input': [
+		'schema',
+		/"id"/,
+		[
+			readTool({
+				input: { ...readTool().input, anyOf: [{ properties: { id: parameter() } }] }
 			})
 		]
 	],

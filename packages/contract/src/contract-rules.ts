@@ -1,5 +1,6 @@
 // Rules about the contract as a whole: size, names against each other, instructions, and what the
 // last published version promised.
+import { isObject, visitSchemas } from './json-schema.js'
 import { toolListEntry } from './listing.js'
 import type { Contract, Finding, Tool } from './types.js'
 
@@ -96,10 +97,12 @@ export function checkPairs(names: string[]): Finding[] {
 function checkInstructions(contract: Contract, awaited: readonly string[]): Finding[] {
 	const verbs = contract.verbs.map(({ id }) => id)
 	const objects = contract.categories.flatMap((category) => category.objects)
+	const fields = fieldsOf(contract)
 	const words = contract.instructions.match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? []
 	const cited = [...new Set(words)].filter((word) => {
 		const parts = word.split('_')
-		return verbs.includes(parts.at(-1)!) || objects.includes(parts[0]!)
+		// `asset_id` starts like a tool, but it is an argument. A name that ends with a verb is a tool.
+		return verbs.includes(parts.at(-1)!) || (objects.includes(parts[0]!) && !fields.has(word))
 	})
 	const stable = contract.tools
 		.filter(({ availability }) => availability === 'stable')
@@ -115,6 +118,20 @@ function checkInstructions(contract: Contract, awaited: readonly string[]): Find
 	]
 }
 
+/** Names of the arguments and of the fields of the results, at any depth. */
+function fieldsOf({ tools, shapes }: Contract): Set<string> {
+	const names = new Set<string>()
+	for (const schema of [
+		...tools.flatMap(({ input, output }) => [input, output]),
+		...Object.values(shapes)
+	]) {
+		visitSchemas(schema, ({ properties }) => {
+			if (isObject(properties)) for (const name of Object.keys(properties)) names.add(name)
+		})
+	}
+	return names
+}
+
 const minorOf = (version: string) => version.split('.').slice(0, 2).map(Number) as [number, number]
 const isLaterMinor = (version: string, than: string) => {
 	const [major, minor] = minorOf(version)
@@ -124,10 +141,15 @@ const isLaterMinor = (version: string, than: string) => {
 
 /**
  * A published stable tool stays stable, unless the last published version already announced it as
- * deprecated and the version being prepared is a later minor one.
+ * deprecated and the version being prepared is a later minor one. The date of a deprecation is
+ * therefore checked too: an older one would shorten that delay.
  */
 function checkReleased({ tools, released }: Contract, version: string): Finding[] {
-	const finding = (message: string) => ({ file: RELEASED, rule: 'compatibility', message })
+	const finding = (message: string, file = RELEASED) => ({
+		file,
+		rule: 'compatibility',
+		message
+	})
 	const stable = tools.filter(({ availability }) => availability === 'stable')
 	const findings = released.tools
 		.filter(({ name }) => !stable.some((tool) => tool.name === name))
@@ -135,6 +157,14 @@ function checkReleased({ tools, released }: Contract, version: string): Finding[
 		.map(({ name }) =>
 			finding(`"${name}" is published: deprecate it for one minor version before removing it`)
 		)
+	const prepared = version.split('-', 1)[0]!
+	for (const { name, deprecated, file } of stable) {
+		const announced = released.tools.find((tool) => tool.name === name)?.deprecated_since
+		if (deprecated && ![announced, prepared].includes(deprecated.since))
+			findings.push(
+				finding(`"${name}": deprecated.since must be ${announced ?? prepared}`, file)
+			)
+	}
 	// The version being released records itself: the next one is compared with it.
 	if (released.version === version) {
 		const text = (list: Contract['released']['tools']) =>

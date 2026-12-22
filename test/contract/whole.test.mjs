@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { checkPairs, LIMITS } from '@gripforgeai/mcp-contract'
-import { findingsOf, listWith, readTool, rulesOf } from '#support/contract.mjs'
+import { findingsOf, listWith, parameter, readTool, rulesOf } from '#support/contract.mjs'
 
 const letters = (index) => `x${String.fromCharCode(97 + Math.floor(index / 26), 97 + (index % 26))}`
 
@@ -85,6 +85,20 @@ test('instructions: a stable tool may be named, and words that are not tools are
 	assert.deepEqual(instructions('Call asset_get, then read max_cost and how_to_fix.'), [])
 })
 
+test('instructions: the name of an argument or of a field of a result is not a tool', () => {
+	const input = {
+		...readTool().input,
+		properties: { ...readTool().input.properties, job_kind: parameter() }
+	}
+	assert.deepEqual(
+		instructions('Pass asset_id and job_kind, then give studio_url.', { input }),
+		[]
+	)
+	assert.deepEqual(instructions('Pass job_colour.', { input }), [
+		'"job_colour" is not a stable tool'
+	])
+})
+
 test('instructions: a planned, preview, unknown or misspelt tool is refused', () => {
 	for (const availability of ['planned', 'preview'])
 		assert.deepEqual(instructions('Call asset_get.', { availability }), [
@@ -140,6 +154,29 @@ test('compatibility: a tool published as deprecated leaves one minor version lat
 	assert.deepEqual(compatibility(files, '1.2.1'), ['compatibility'])
 	for (const version of ['1.3.0-dev.0', '1.10.0', '2.0.0'])
 		assert.deepEqual(compatibility(files, version), [])
+})
+
+test('compatibility: a deprecation starts with the version being prepared, and keeps its date', () => {
+	const tools = (since) => [
+		readTool(),
+		readTool({
+			name: 'job_get',
+			category: 'jobs',
+			deprecated: { since, replaced_by: 'asset_get' }
+		})
+	]
+	const before = released('1.1.0', { name: 'asset_get' }, { name: 'job_get' })
+	assert.deepEqual(compatibility(before, '1.2.0-dev.0', tools('1.2.0')), [])
+	for (const since of ['0.0.1', '1.1.0', '1.3.0'])
+		assert.deepEqual(compatibility(before, '1.2.0-dev.0', tools(since)), ['compatibility'])
+
+	const after = released(
+		'1.2.0',
+		{ name: 'asset_get' },
+		{ name: 'job_get', deprecated_since: '1.2.0' }
+	)
+	assert.deepEqual(compatibility(after, '1.3.0-dev.0', tools('1.2.0')), [])
+	assert.deepEqual(compatibility(after, '1.3.0-dev.0', tools('1.0.0')), ['compatibility'])
 })
 
 test('compatibility: a version being released records exactly its stable tools', () => {

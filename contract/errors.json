@@ -107,8 +107,8 @@
     {
       "code": "credits.cannot_pay",
       "how_to_fix": {
-        "en": "Nothing was started. Give the user the link in \"url\" to top up, then call again with the same arguments.",
-        "fr": "Rien n'a été lancé. Donner à l'utilisateur le lien de « url » pour recharger, puis rappeler avec les mêmes arguments."
+        "en": "Nothing was started. Give the user the message and the link in \"url\" to unblock the account, then call again with the same arguments.",
+        "fr": "Rien n'a été lancé. Donner à l'utilisateur le message et le lien de « url » pour débloquer le compte, puis rappeler avec les mêmes arguments."
       }
     },
     {

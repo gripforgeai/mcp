@@ -18,7 +18,7 @@ An unknown key is refused everywhere. What `tool.schema.json` says:
 | `annotations`    | the four hints, all written                                                                                            |
 | `always_load`    | `true` for three tools at most                                                                                         |
 | `hides`, `relay` | local tools only: the hosted tools it replaces, the SDK command it relays                                              |
-| `deprecated`     | stable tools only: `since`, and `replaced_by`, a stable tool                                                           |
+| `deprecated`     | stable tools only: `since`, the version being prepared, and `replaced_by`, a stable tool                               |
 | `description`    | English and French, 400 characters at most each. Start with the words an agent would search                            |
 | `input`          | an object that refuses unknown arguments. Each one has `description` (English) and `x-fr`, 160 characters at most each |
 | names of `input` | lower case with underscores; never `id` alone (`asset_id`), never `action`                                             |
@@ -27,7 +27,10 @@ An unknown key is refused everywhere. What `tool.schema.json` says:
 | `examples`       | at least one, valid against `input` and `output`                                                                       |
 
 `input` and `output` are JSON Schema 2020-12. An unknown keyword is refused, `format` included: use
-`pattern`. A `$ref` leads to a shape, and may only add a description.
+`pattern`. A `$ref` leads to a shape, and may only add a description, in both languages.
+
+Inside `input` and `output`, a description that is not required (an item of a list, an alternative) follows
+the same limits when it is there: both languages, 160 characters at most each.
 
 In an example, `$fixture.name` stands for a value of the test data and `$any`, in an output only, for any value.
 
@@ -38,5 +41,8 @@ partout, 400 caractères au plus pour un outil et 160 pour un paramètre, au moi
 payant (`quoted`) demande la portée `spend` et `max_cost` ; un outil long (`job`) rend `jobResult`.
 
 `input` et `output` sont du JSON Schema 2020-12. Un mot-clé inconnu est refusé, `format` compris : utiliser
-`pattern`. Un `$ref` mène à une forme et ne peut ajouter qu'une description. Dans un exemple, `$fixture.nom`
-remplace une valeur des données de test et `$any`, en sortie seulement, n'importe quelle valeur.
+`pattern`. Un `$ref` mène à une forme et ne peut ajouter qu'une description, dans les deux langues. Dans
+`input` et `output`, une description facultative (élément de liste, alternative) suit les mêmes limites
+quand elle est là : deux langues, 160 caractères au plus chacune. `deprecated.since` est la version en
+préparation. Dans un exemple, `$fixture.nom` remplace une valeur des données de test et `$any`, en sortie
+seulement, n'importe quelle valeur.

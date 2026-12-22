@@ -18,7 +18,7 @@ const LISTS = {
 const REQUIRED = [TOOL_SCHEMA, LISTS_SCHEMA, INSTRUCTIONS, ...Object.keys(LISTS)]
 const SHAPE_FILE = /^shapes\/([a-z]+)\.schema\.json$/
 const TOOL_FILE = /^tools\/[^/]+\/[^/]+\.tool\.json$/
-/** Longest description of a field, as for a parameter in tool.schema.json. */
+/** Longest description inside an input or a result, as for a parameter in tool.schema.json. */
 const FIELD_DESCRIPTION = 160
 
 type Add = (file: string, rule: string, message: string) => void
@@ -70,7 +70,8 @@ export function parseContract(files: ContractFiles): {
 		if (!findings.some((finding) => finding.file === file)) contract.tools.push(tool)
 	}
 	for (const tool of contract.tools) {
-		checkFields(tool.output, (message) => add(tool.file, 'languages', message))
+		for (const part of [tool.input, tool.output])
+			checkFields(part, (message) => add(tool.file, 'languages', message))
 		checkTool(tool, contract, validator, (rule, message) => add(tool.file, rule, message))
 	}
 	return { contract: findings.length > 0 ? null : contract, findings }
@@ -173,7 +174,10 @@ function readShapes(
 	return shapes
 }
 
-/** A field of a result may go without a description, but not with one in a single language. */
+/**
+ * Only a parameter must have a description, which tool.schema.json says. Anywhere else (a field of a
+ * result, an item of a list, an alternative) it may be left out, but not written in one language.
+ */
 function checkFields(schema: JsonSchema, add: (message: string) => void) {
 	visitSchemas(schema, ({ description, 'x-fr': french }) => {
 		if (description === undefined && french === undefined) return

@@ -24,9 +24,10 @@ explained in the pull request.
   package alone emits.
 - **Instructions.** They may only name stable tools. While the tools are being built, the names that are
   still waited for are listed in [tools/contract-awaited.json](../tools/contract-awaited.json); no version
-  can be published until that list is empty.
+  can be published until that list is empty. They may also name an argument, or a field of a result.
 - **Releases.** The change that prepares a version writes its number and its stable tools in `released.json`.
-  A published stable tool may then only leave after one minor version as `deprecated`.
+  A published stable tool may then only leave after one minor version as `deprecated`, counted from the
+  version that announces it.
 
 **Français.** La source unique de ce que sont les outils MCP de GripForge : des données, aucun code. Le code
 qui les lit et les vérifie est dans [packages/contract](../packages/contract/README.md) ;
@@ -43,6 +44,7 @@ n'en promet pas un.
   seul le paquet local émet.
 - **Instructions.** Elles ne nomment que des outils stables. Pendant la construction, les noms encore attendus
   sont dans [tools/contract-awaited.json](../tools/contract-awaited.json) ; aucune version ne peut être
-  publiée tant que cette liste n'est pas vide.
+  publiée tant que cette liste n'est pas vide. Elles peuvent aussi nommer un argument ou un champ de résultat.
 - **Versions.** Le changement qui prépare une version écrit son numéro et ses outils stables dans
-  `released.json`. Un outil stable publié ne peut ensuite partir qu'après une version mineure en `deprecated`.
+  `released.json`. Un outil stable publié ne peut ensuite partir qu'après une version mineure en `deprecated`,
+  comptée depuis la version qui l'annonce.

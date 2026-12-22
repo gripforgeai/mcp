@@ -187,6 +187,7 @@
     },
     "input": {
       "type": "object",
+      "$ref": "#/$defs/subschemas",
       "required": ["type", "additionalProperties", "properties"],
       "properties": {
         "type": {
@@ -194,9 +195,6 @@
         },
         "additionalProperties": {
           "const": false
-        },
-        "properties": {
-          "$ref": "#/$defs/parameters"
         },
         "required": {
           "type": "array",
@@ -395,6 +393,7 @@
     },
     "parameter": {
       "type": "object",
+      "$ref": "#/$defs/subschemas",
       "anyOf": [
         {
           "required": ["$ref"]
@@ -413,7 +412,16 @@
           "type": "string",
           "pattern": "\\S",
           "maxLength": 160
-        },
+        }
+      }
+    },
+    "nested": {
+      "type": "object",
+      "$ref": "#/$defs/subschemas"
+    },
+    "subschemas": {
+      "$comment": "Every place where a schema holds another one: the rules about names apply at any depth.",
+      "properties": {
         "properties": {
           "$ref": "#/$defs/parameters"
         },
@@ -465,59 +473,11 @@
           "additionalProperties": {
             "$ref": "#/$defs/nested"
           }
-        }
-      }
-    },
-    "nested": {
-      "type": "object",
-      "properties": {
-        "properties": {
-          "$ref": "#/$defs/parameters"
         },
-        "items": {
+        "contains": {
           "$ref": "#/$defs/nested"
         },
-        "additionalProperties": {
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "$ref": "#/$defs/nested"
-            }
-          ]
-        },
-        "anyOf": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/nested"
-          }
-        },
-        "oneOf": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/nested"
-          }
-        },
-        "allOf": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/nested"
-          }
-        },
-        "prefixItems": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/nested"
-          }
-        },
-        "then": {
-          "$ref": "#/$defs/nested"
-        },
-        "else": {
-          "$ref": "#/$defs/nested"
-        },
-        "patternProperties": {
+        "dependentSchemas": {
           "type": "object",
           "additionalProperties": {
             "$ref": "#/$defs/nested"

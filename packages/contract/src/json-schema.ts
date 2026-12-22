@@ -47,7 +47,8 @@ export function withoutKeyword(schema: JsonSchema, keyword: string): JsonSchema 
 
 /**
  * Replaces every `$ref` by the shape it points to: clients of MCP do not all follow references.
- * A reference leads to a `$defs` entry of a file of `shapes/`, and may only add a description.
+ * A reference leads to a `$defs` entry of a file of `shapes/`, and may only add a description, in both
+ * languages: with one of them, the other would still say what the shape says.
  * @throws when a reference leads nowhere, elsewhere, or back to itself
  */
 export function resolveRefs(
@@ -62,6 +63,8 @@ export function resolveRefs(
 
 	const extra = Object.keys(siblings).filter((key) => key !== 'description' && key !== 'x-fr')
 	if (extra.length > 0) throw new Error(`$ref cannot be combined with ${extra.join(', ')}`)
+	if (Object.keys(siblings).length === 1)
+		throw new Error('$ref can only be described again in both languages: description and x-fr')
 	const [path = '', pointer = ''] = String($ref).split('#')
 	const target = path ? posix.join(posix.dirname(file), path) : file
 	const name = /^\/\$defs\/([\w-]+)$/.exec(pointer)?.[1]
