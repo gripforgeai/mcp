@@ -1,0 +1,14 @@
+# Test support
+
+`no-network.mjs` is loaded before every test, and inherited by the Node.js processes a test starts:
+
+- a connection, a name lookup or a datagram towards anything but the loopback fails;
+- reading a variable that looks like a key, a token or a password fails, except `GRIPFORGE_API_KEY`.
+  Such variables are not passed to child processes.
+
+It cannot lock a program that is not Node.js: tests do not start one, except Git and npm, offline.
+
+**Français.** `no-network.mjs` est chargé avant chaque test et transmis aux processus Node.js qu'un test
+lance. Toute connexion hors de la boucle locale échoue. Lire une variable qui ressemble à une clé, un jeton
+ou un mot de passe échoue, sauf `GRIPFORGE_API_KEY`. Il ne peut pas brider un programme qui n'est pas
+Node.js : les tests n'en lancent pas, sauf Git et npm, hors ligne.

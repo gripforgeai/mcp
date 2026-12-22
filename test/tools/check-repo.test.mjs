@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { stringify } from 'yaml'
+import { checkRepo } from '#tools/check-repo.mjs'
+
+const uses = `actions/checkout@${'a'.repeat(40)}`
+const workflow = (changes = {}, job = {}) => ({
+	on: { pull_request: null },
+	permissions: { contents: 'read' },
+	jobs: { a: { 'runs-on': 'ubuntu-24.04', steps: [{ uses }], ...job } },
+	...changes
+})
+const run = ({ ci = workflow(), publish = {}, manifest = {}, lock = {} } = {}) => {
+	const files = {
+		'package.json': JSON.stringify(manifest),
+		'package-lock.json': lock && JSON.stringify({ lockfileVersion: 3, ...lock }),
+		'.github/workflows/ci.yml': stringify(ci),
+		'.github/workflows/publish.yml':
+			publish && stringify(workflow({ on: { push: { tags: ['v*'] } }, ...publish }))
+	}
+	return checkRepo(
+		Object.entries(files)
+			.filter(([, text]) => text)
+			.map(([path, text]) => ({ path, text }))
+	).map(({ rule }) => rule)
+}
+
+test('a clean project passes', () => {
+	assert.deepEqual(run({ manifest: { dependencies: { a: '1.2.3', b: '1.0.0-dev.0' } } }), [])
+})
+
+test('publishing starts from a v* tag and nothing else', () => {
+	for (const on of [
+		{ push: { branches: ['main'] } },
+		{ push: { tags: ['v*'], branches: ['main'] } },
+		{ push: { tags: ['v*'] }, workflow_dispatch: null },
+		{ push: { tags: ['*'] } },
+		{ release: { types: ['published'] } },
+		['push']
+	]) {
+		assert.deepEqual(run({ publish: { on } }), ['publish'], JSON.stringify(on))
+	}
+	assert.deepEqual(run({ publish: null }), ['publish'])
+})
+
+test('no other workflow publishes or asks for an identity token', () => {
+	assert.deepEqual(run({ ci: workflow({}, { steps: [{ run: 'npm publish' }] }) }), ['publish'])
+	assert.deepEqual(run({ ci: workflow({}, { permissions: { 'id-token': 'write' } }) }), [
+		'publish'
+	])
+})
+
+test('dependencies are exact versions', () => {
+	for (const version of ['^1.2.3', '~1.2.3', '*', 'latest', 'github:a/b', '1.x']) {
+		assert.deepEqual(
+			run({ manifest: { devDependencies: { a: version } } }),
+			['pinned'],
+			version
+		)
+	}
+})
+
+test('nothing runs at install time', () => {
+	assert.deepEqual(run({ manifest: { scripts: { prepare: 'x' } } }), ['install-script'])
+})
+
+test('the lock file is present and complete', () => {
+	assert.deepEqual(run({ lock: null }), ['lock'])
+	assert.deepEqual(run({ lock: { packages: { 'node_modules/a': {} } } }), ['lock'])
+	assert.deepEqual(run({ lock: { packages: { 'node_modules/a': { link: true } } } }), [])
+})
+
+test('actions are pinned by commit and runners are hosted by GitHub', () => {
+	const steps = [{ uses: 'actions/checkout@v4' }]
+	assert.deepEqual(run({ ci: workflow({}, { steps }) }), ['pinned'])
+	assert.deepEqual(run({ ci: workflow({}, { 'runs-on': 'self-hosted' }) }), ['runner'])
+	assert.deepEqual(run({ ci: workflow({}, { 'runs-on': ['ubuntu-24.04', 'x'] }) }), ['runner'])
+})
+
+test('workflows use no secret, no wide permission, no pull_request_target', () => {
+	const steps = [{ run: 'x', env: { A: ['${{ secrets', 'A }}'].join('.') } }]
+	assert.deepEqual(run({ ci: workflow({}, { steps }) }), ['secret'])
+	assert.deepEqual(run({ ci: workflow({ permissions: 'write-all' }) }), ['permissions'])
+	assert.deepEqual(run({ ci: workflow({ on: { pull_request_target: null } }) }), ['trigger'])
+})

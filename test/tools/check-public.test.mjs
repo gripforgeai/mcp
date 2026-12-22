@@ -1,0 +1,163 @@
+import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join as joinPath } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import test from 'node:test'
+import { allowList, checkPublic } from '#tools/check-public.mjs'
+
+// Forbidden values are assembled here, so that this file passes the guard it tests.
+const join = (...parts) => parts.join('')
+const allow = { ...allowList, exceptions: [] }
+const rulesOf = (path, text, extra = {}) =>
+	checkPublic([{ path, text, ...extra }], allow).map(({ rule }) => rule)
+const SCRIPT = fileURLToPath(import.meta.resolve('#tools/check-public.mjs'))
+
+const refused = {
+	'a host outside the list': ['host', join('see https:/', '/example', '.org/page')],
+	'a sub-domain that is not listed': ['host', join('https:/', '/x.dev', '.gripforge.ai')],
+	'a listed host used as a prefix': [
+		'host',
+		join('https:/', '/gripforge.ai', '.example', '.org')
+	],
+	'a listed host used as a user name': [
+		'host',
+		join('https:/', '/gripforge.ai', '@', 'example', '.org')
+	],
+	'a host name in a path': ['host', join('a/staging', '.gripforge.ai')],
+	'a bare host name': ['host', join('open staging', '.gripforge.ai now')],
+	'another repository on an allowed site': [
+		'host',
+		join('https:/', '/github', '.com/someone/project')
+	],
+	'an allowed address that climbs elsewhere': [
+		'host',
+		join('https:/', '/github', '.com/gripforgeai/mcp/../other')
+	],
+	'a repository of the organisation that is not listed': [
+		'repository',
+		join('clone gripforge', 'ai/other')
+	],
+	'a package of the organisation that is not listed': [
+		'repository',
+		join('@gripforge', 'ai/other')
+	],
+	'an e-mail address': ['email', join('write to someone', '@', 'gripforge.ai')],
+	'a private IP address': ['ip', join('at 10.', '1.2.3')],
+	'a public IP address': ['ip', join('at 8.8.', '4.4:80')],
+	'a private IPv6 address': ['ip', join('at fd', '00:12::1')],
+	'a Linux home path': ['local-path', join('in /ho', 'me/someone/project')],
+	'a macOS home path': ['local-path', join('in /Us', 'ers/someone')],
+	'a Windows path': ['local-path', join('in C:', '\\Users')],
+	'a GripForge key': ['secret', join('gf', '_', 'a1B2'.repeat(6))],
+	'an access token': ['secret', join('gh', 'p_', 'a1B2'.repeat(9))],
+	'a private key': ['secret', join('-----BEGIN ', 'PRIVATE KEY-----')],
+	'a password in an assignment': ['secret', join('pass', 'word: "', 'x9'.repeat(10), '"')],
+	'a server variable read by code': ['environment', join('process.en', 'v.QUEUE_NAME')],
+	'a server variable in a document': ['environment', join('set MAIN_DATABASE', '_URL first')],
+	'the mention of an account': ['personal-id', join('thanks to ', '@', 'someone')],
+	'a path that leaves the repository': ['parent-path', join('../', '../', 'other/file')]
+}
+
+for (const [name, [rule, text]] of Object.entries(refused)) {
+	test(`refused: ${name}`, () => {
+		assert.deepEqual([...new Set(rulesOf('docs/page.md', text))], [rule])
+	})
+}
+
+const accepted = {
+	'the site and its media': 'https://gripforge.ai/account and https://media.gripforge.ai/a.png.',
+	'this repository': 'https://github.com/gripforgeai/mcp/issues, github.com/gripforgeai/mcp',
+	'the published package': '`@gripforgeai/mcp` and io.github.gripforgeai/mcp',
+	'the loopback and the documentation range': 'http://127.0.0.1:8080/x, 192.0.2.7',
+	'the variable of the client and a short key': 'GRIPFORGE_API_KEY=gf_...',
+	'a version, a scoped package, a decorator': '1.2.3, @types/node, name@1.2.3',
+	'file names that look like hosts': 'settings.local.json README.fr.md tool.title.fr'
+}
+
+for (const [name, text] of Object.entries(accepted)) {
+	test(`accepted: ${name}`, () => assert.deepEqual(rulesOf('docs/page.md', text), []))
+}
+
+test('a finding gives the line and never the value', () => {
+	const value = join('gf', '_', 'a1B2'.repeat(6))
+	const [finding] = checkPublic([{ path: 'docs/a.md', text: `one\ntwo ${value}` }], allow)
+	assert.equal(finding.line, 2)
+	assert.ok(!JSON.stringify(finding).includes(value))
+})
+
+test('files: secrets, copies, links, binaries and unknown root entries are refused', () => {
+	assert.deepEqual(rulesOf('packages/mcp/.env', ''), ['secret'])
+	assert.deepEqual(rulesOf('packages/mcp/server.pem', ''), ['secret'])
+	assert.deepEqual(rulesOf('packages/mcp/src/a.generated.ts', ''), ['generated'])
+	assert.deepEqual(rulesOf('packages/mcp/src/a.ts', '// @generated\n'), ['generated'])
+	assert.deepEqual(rulesOf('generated/a.ts', '// @generated\n'), [])
+	assert.deepEqual(rulesOf('docs/link', '', { link: true }), ['symlink'])
+	assert.deepEqual(rulesOf('docs/a.png', null), ['binary'])
+	assert.deepEqual(rulesOf('icon.png', null), [])
+	assert.deepEqual(rulesOf('.hidden/a.md', ''), ['top-level'])
+})
+
+test('parent paths: allowed inside the repository in data and documents, never in code', () => {
+	const up = '../'.repeat(2)
+	assert.deepEqual(rulesOf('packages/mcp/tsconfig.json', `{"extends":"${up}a.json"}`), [])
+	assert.deepEqual(rulesOf('packages/mcp/a.ts', `import '${up}a.js'`), ['parent-path'])
+	assert.deepEqual(rulesOf('packages/tsconfig.json', `{"extends":"${up}a.json"}`), [
+		'parent-path'
+	])
+	assert.deepEqual(rulesOf('a/b/c/d.md', `${up}../x`).includes('parent-path'), true)
+})
+
+test('people declared in a JSON file are refused, the organisation is accepted', () => {
+	assert.deepEqual(rulesOf('package.json', '{"author":"GripForge"}'), [])
+	assert.deepEqual(rulesOf('package.json', '{"author":{"name":"Someone"}}'), ['personal-id'])
+	assert.deepEqual(rulesOf('glama.json', '{"maintainers":["a","b"]}'), [
+		'personal-id',
+		'personal-id'
+	])
+})
+
+test('the contract has no administration tool', () => {
+	assert.deepEqual(rulesOf('contract/a.json', '{"name":"admin_list"}'), ['admin'])
+	assert.deepEqual(rulesOf('docs/a.md', 'an admin'), [])
+})
+
+test('the lock file only names the public registry', () => {
+	const lock = (resolved) => JSON.stringify({ packages: { 'node_modules/a': { resolved } } })
+	assert.deepEqual(
+		rulesOf('package-lock.json', lock('https://registry.npmjs.org/a/-/a-1.0.0.tgz')),
+		[]
+	)
+	assert.deepEqual(
+		rulesOf('package-lock.json', lock(join('https:/', '/npm.example', '.org/a.tgz'))),
+		['host']
+	)
+})
+
+test('an exception covers an exact count and needs a reason', () => {
+	const files = [{ path: 'glama.json', text: '{"maintainers":["a"]}' }]
+	const run = (exception) =>
+		checkPublic(files, {
+			...allow,
+			exceptions: [{ file: 'glama.json', rule: 'personal-id', reason: 'why', ...exception }]
+		}).map(({ rule }) => rule)
+	assert.deepEqual(run({ count: 1 }), [])
+	assert.deepEqual(run({ count: 2 }), ['personal-id', 'exception'])
+	assert.deepEqual(run({ count: 1, reason: '' }), ['personal-id', 'exception'])
+	assert.deepEqual(run({ count: 1, rule: 'host' }), ['personal-id', 'exception'])
+})
+
+test('the command fails on a new file that is not committed yet, without printing its value', (t) => {
+	const root = mkdtempSync(joinPath(tmpdir(), 'check-public-'))
+	t.after(() => rmSync(root, { recursive: true, force: true }))
+	const value = join('gf', '_', 'a1B2'.repeat(6))
+	execFileSync('git', ['init', '--quiet', root])
+	writeFileSync(joinPath(root, 'README.md'), `key: ${value}\n`)
+	const { status, stderr } = spawnSync(process.execPath, [SCRIPT, '--root', root], {
+		encoding: 'utf8'
+	})
+	assert.equal(status, 1)
+	assert.match(stderr, /README\.md:1 {2}\[secret\]/)
+	assert.ok(!stderr.includes(value))
+})

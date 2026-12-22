@@ -1,0 +1,231 @@
+// Guard of the public repository: everything here is an allow list. A host, a repository or a file
+// that is not listed in public-allow.json is refused, so the guard never has to name what it hides.
+import { readFileSync } from 'node:fs'
+import { posix } from 'node:path'
+import { isMain, report } from './lib/report.mjs'
+import { readTree, rootFromArgs } from './lib/tree.mjs'
+
+/** @typedef {import('./lib/report.mjs').Finding} Finding */
+/** @typedef {import('./lib/tree.mjs').RepoFile} RepoFile */
+
+const URL_PATTERN = /\b([a-z][a-z0-9+.-]*):\/\/([^\s"'`<>)\]]+)/gi
+const BARE_HOST =
+	/(?<![\w@.-])((?:[a-z0-9-]+\.)+(?:com|net|org|io|ai|cloud|internal|lan)|(?:[a-z0-9-]+\.){2,}(?:dev|app|local))(?![\w-]|\.\w)/gi
+const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b/gi
+const IPV4 = /(?<![\w.-])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\w-]|\.\d)/g
+const PRIVATE_IPV6 = /(?<![\w:])(?:f[cd][0-9a-f]{2}|fe80):[0-9a-f:]+/gi
+const LOCAL_PATH =
+	/(?<![\w.}-])\/(?:home|Users|media|mnt|root|srv|opt|Volumes)\/[\w.-]+|(?<!\w)[A-Z]:\\{1,2}\w/g
+const ORGANISATION = /(?<![\w-])(@?)gripforgeai\/([\w.-]+)/gi
+const MENTION = /(?<![\w/.@])@[a-z\d][a-z\d-]*(?![\w/.-])/gi
+const PERSON_FIELD = /^(?:author|authors|contributors|maintainers)$/
+const ENV_READ = /(?:\benv\.|\bsecrets\.|\bvars\.|\benv\[['"])([A-Z][A-Z0-9_]*)/g
+const ENV_NAME =
+	/(?<![\w-])[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_(?:KEY|TOKEN|SECRET|PASSWORD|DSN|URL|URI|HOST|BUCKET)(?!\w)/g
+const PARENT_TWICE = /(?:\.\.[\\/]){2,}[^\s"'`)#]*/g
+const ADMIN = /(?<![a-z])admin(?![a-z])|development only/gi
+
+const SECRETS = [
+	/(?<!\w)gf_[A-Za-z0-9]{20,}/g,
+	/(?<!\w)(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|npm_[A-Za-z0-9]{30,})/g,
+	/(?<!\w)(?:AKIA[0-9A-Z]{16}|AIza[\w-]{30,}|sk-[\w-]{20,}|xox[abprs]-[\w-]{10,})/g,
+	/(?<!\w)eyJ[\w-]{10,}\.eyJ[\w-]{10,}/g,
+	/-----BEGIN [A-Z ]*PRIVATE KEY-----/g,
+	/(?:api[_-]?key|token|secret|password)["']?\s*[:=]\s*["'][^"'\s$<{]{16,}["']/gi
+]
+const SECRET_FILE =
+	/(?:^|\/)(?:\.env(?:\..+)?|id_(?:rsa|ed25519|ecdsa)|[^/]+\.(?:pem|p12|pfx|key))$/i
+
+/** Addresses that lead nowhere outside: loopback, unspecified, ranges reserved for documentation. */
+const isHarmlessIp = ([a, b, c, d]) =>
+	a === 127 ||
+	[a, b, c, d].every((part) => part === 0) ||
+	(a === 192 && b === 0 && c === 2) ||
+	(a === 198 && b === 51 && c === 100) ||
+	(a === 203 && b === 0 && c === 113)
+
+/** Replaces what was already judged with spaces, so that positions do not move. */
+const blank = (text, pattern) => text.replace(pattern, (match) => ' '.repeat(match.length))
+
+const startsWithPath = (value, prefix) =>
+	value === prefix || (value.startsWith(prefix) && /[/.?#,;:]/.test(value[prefix.length]))
+
+function urlIsAllowed(rest, allow) {
+	const authority = rest.split(/[/?#]/, 1)[0].toLowerCase()
+	const host = authority.replace(/:(?:\d+|\$\{?.*)?$/, '').replace(/[.,;]+$/, '')
+	if (allow.hosts.includes(host)) return true
+	if (/^\d+(?:\.\d+){3}$/.test(host)) return isHarmlessIp(host.split('.').map(Number))
+	// A dot segment would let an allowed prefix lead somewhere else.
+	if (/(?:^|\/)\.\.(?:\/|$)/.test(rest)) return false
+	return allow.urlPrefixes.some((prefix) => startsWithPath(rest, prefix))
+}
+
+/** Two parent steps are fine in data and docs as long as they stay inside the repository. */
+function parentPathIsAllowed(path, target) {
+	if (!/\.(?:json|md)$/.test(path) || /^(?:\.\.[\\/]){3}/.test(target)) return false
+	return !posix.join(posix.dirname(path), target).startsWith('..')
+}
+
+function hasPerson(value) {
+	const people = Array.isArray(value) ? value : [value]
+	return people.filter((person) => {
+		const name = typeof person === 'string' ? person : person?.name
+		return name && name !== 'GripForge'
+	}).length
+}
+
+function countPeople(value) {
+	if (Array.isArray(value)) return value.reduce((sum, item) => sum + countPeople(item), 0)
+	if (!value || typeof value !== 'object') return 0
+	return Object.entries(value).reduce(
+		(sum, [key, item]) => sum + (PERSON_FIELD.test(key) ? hasPerson(item) : countPeople(item)),
+		0
+	)
+}
+
+/** @returns {Finding[]} */
+function checkPath({ path, text, link }, allow) {
+	const findings = []
+	const add = (rule, message) => findings.push({ file: path, rule, message })
+	const top = path.split('/', 1)[0]
+	if (!allow.topLevel.includes(top))
+		add('top-level', 'this root entry is not in the allow list of tools/public-allow.json')
+	if (link) add('symlink', 'symbolic links are not allowed')
+	if (text === null && !allow.binaries.includes(path))
+		add('binary', 'binary file not in the allow list')
+	if (SECRET_FILE.test(path)) add('secret', 'this kind of file holds secrets')
+	if (/\.generated\.[^/]+$/.test(path))
+		add('generated', 'generated copies are not allowed: generated files live in generated/')
+	if (
+		text &&
+		text.split('\n', 3).some((line) => /^\W*@generated\b/.test(line)) &&
+		!/^(?:generated|docs\/reference)\//.test(path)
+	)
+		add('generated', 'a generated file lives in generated/ or docs/reference/')
+	return findings
+}
+
+/** The lock file is data written by npm: only where packages come from matters. */
+function checkLock({ path, text }) {
+	const packages = Object.entries(JSON.parse(text).packages ?? {})
+	return packages
+		.filter(
+			([, entry]) =>
+				entry.resolved &&
+				!entry.link &&
+				!entry.resolved.startsWith('https://registry.npmjs.org/')
+		)
+		.map(() => ({
+			file: path,
+			rule: 'host',
+			message: 'a dependency does not come from the public npm registry'
+		}))
+}
+
+/** @returns {Finding[]} */
+function checkText({ path, text }, allow) {
+	/** @type {Finding[]} */
+	const findings = []
+	const scan = (source, pattern, rule, message, isAllowed = () => false) => {
+		for (const match of source.matchAll(pattern)) {
+			if (isAllowed(match)) continue
+			const line = source.slice(0, match.index).split('\n').length
+			findings.push({ file: path, line, rule, message })
+		}
+	}
+
+	for (const pattern of SECRETS) scan(text, pattern, 'secret', 'looks like a secret')
+	scan(text, URL_PATTERN, 'host', 'address not in the allow list', ([, , rest]) =>
+		urlIsAllowed(rest, allow)
+	)
+	const withoutUrls = blank(text, URL_PATTERN)
+	scan(withoutUrls, EMAIL, 'email', 'e-mail address')
+	scan(
+		blank(withoutUrls, EMAIL),
+		BARE_HOST,
+		'host',
+		'host name not in the allow list',
+		({ 1: name, index }) => {
+			const rest = withoutUrls.slice(index).split(/[\s"'`<>)\]]/, 1)[0]
+			return allow.hosts.includes(name.toLowerCase()) || urlIsAllowed(rest, allow)
+		}
+	)
+	scan(text, IPV4, 'ip', 'IP address', ([, ...parts]) => {
+		const numbers = parts.map(Number)
+		return numbers.some((part) => part > 255) || isHarmlessIp(numbers)
+	})
+	scan(text, PRIVATE_IPV6, 'ip', 'private IP address')
+	scan(withoutUrls, LOCAL_PATH, 'local-path', 'absolute path of a machine')
+	scan(
+		text,
+		ORGANISATION,
+		'repository',
+		'repository or package not in the allow list',
+		(match) => {
+			const name = match[2].replace(/\.+$/, '').replace(/\.git$/, '')
+			return (match[1] ? allow.packages : allow.repositories).includes(name)
+		}
+	)
+	scan(text, ENV_READ, 'environment', 'environment variable not in the allow list', ([, name]) =>
+		allow.environment.includes(name)
+	)
+	if (!/\.(?:[cm]?[jt]s)$/.test(path))
+		scan(
+			blank(text, ENV_READ),
+			ENV_NAME,
+			'environment',
+			'environment variable not in the allow list',
+			([name]) => allow.environment.includes(name)
+		)
+	scan(text, PARENT_TWICE, 'parent-path', 'path that climbs several folders', ([target]) =>
+		parentPathIsAllowed(path, target)
+	)
+	if (/\.(?:md|ya?ml)$/.test(path)) scan(text, MENTION, 'personal-id', 'mention of an account')
+	if (path.startsWith('contract/'))
+		scan(text, ADMIN, 'admin', 'the public contract has no administration tool')
+	if (path.endsWith('.json')) {
+		for (let i = countPeople(JSON.parse(text)); i > 0; i--)
+			findings.push({ file: path, rule: 'personal-id', message: 'personal identifier' })
+	}
+	return findings
+}
+
+/** An exception covers an exact number of findings: a new one fails, and so does a stale exception. */
+function applyExceptions(findings, exceptions) {
+	const remaining = [...findings]
+	for (const { file, rule, count, reason } of exceptions) {
+		const covered = remaining.filter((item) => item.file === file && item.rule === rule)
+		if (covered.length === count && reason) {
+			for (const item of covered) remaining.splice(remaining.indexOf(item), 1)
+		} else {
+			remaining.push({
+				file,
+				rule: 'exception',
+				message: `the exception for "${rule}" expects ${count} finding(s) and a reason, found ${covered.length}`
+			})
+		}
+	}
+	return remaining
+}
+
+/**
+ * @param {RepoFile[]} files
+ * @returns {Finding[]}
+ */
+export function checkPublic(files, allow) {
+	const findings = files.flatMap((file) => [
+		...checkPath(file, allow),
+		...(!file.text
+			? []
+			: file.path === 'package-lock.json'
+				? checkLock(file)
+				: checkText(file, allow))
+	])
+	return applyExceptions(findings, allow.exceptions)
+}
+
+export const allowList = JSON.parse(
+	readFileSync(new URL('public-allow.json', import.meta.url), 'utf8')
+)
+
+if (isMain(import.meta)) report('check-public', checkPublic(readTree(rootFromArgs()), allowList))
