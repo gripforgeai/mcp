@@ -106,6 +106,7 @@
     "generation.unknown_option",
     "generation.invalid_params",
     "generation.option_inactive",
+    "generation.category_unavailable",
     "cost.over_max",
     "credits.cannot_pay",
     "disk_usage.over",

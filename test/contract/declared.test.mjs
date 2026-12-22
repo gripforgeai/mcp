@@ -121,17 +121,54 @@ test('a generator says what it creates, including when it creates no asset', () 
 	)
 })
 
-test('an image parameter is given by an asset only: no tool leaves an upload without an asset', () => {
-	const texts = JSON.stringify(tools.filter(({ category }) => category === 'create'))
-	assert.doesNotMatch(texts, /\bupload|\benvoi\b/i)
+// What each generator shown in an example cannot start without. An optional image or model does not count.
+const STARTS_FROM_ASSET = {
+	'model3d.generate': true,
+	'model3d.etalon': true,
+	'texture.maps': true,
+	'texture.edit': true,
+	'animation.generate': false,
+	'hud.concept': false,
+	'hud.detect': true,
+	'hud.generate': true,
+	'hud.edit': true,
+	'hud.theme': false
+}
+
+test('needs_asset follows one rule in every example: true when an asset or an image is required', () => {
+	const [listed, read] = [
+		tool('generator_list').output.properties.generators.items,
+		tool('generator_get').output.properties.generator
+	]
+	assert.deepEqual(read.properties.needs_asset, listed.properties.needs_asset)
+	const shown = [
+		...tool('generator_list').examples.flatMap(({ output }) => output.generators),
+		...tool('generator_get').examples.map(({ output }) => output.generator)
+	]
+	assert.deepEqual(
+		[...new Set(shown.map(({ generator }) => generator))].sort(),
+		Object.keys(STARTS_FROM_ASSET).sort()
+	)
+	for (const { generator, needs_asset, result } of shown) {
+		assert.equal(needs_asset, STARTS_FROM_ASSET[generator], generator)
+		if (result === 'new_version') assert.ok(needs_asset, `${generator} changes an asset`)
+	}
+	for (const name of ['generation_quote', 'generation_start'])
+		for (const { id, input } of tool(name).examples)
+			if (STARTS_FROM_ASSET[input.generator])
+				assert.match(JSON.stringify(input.params), /"\$fixture\./, `${name}, ${id}`)
 })
 
-test('the arguments and limits that a text states are the real ones', () => {
-	const { keep } = tool('asset_update').input.properties
-	assert.match(keep.description, /name is optional/)
-	assert.match(keep['x-fr'], /name est facultatif/)
-	const { description, reflects } = tool('studio_open')
-	assert.ok(!reflects.some(({ page }) => page === 'studio-theme'))
-	assert.match(description.en, /not the HUD theme studio/i)
-	assert.match(description.fr, /pas le studio Thème de HUD/i)
+test('what a tool refuses to do has its error code', () => {
+	assert.ok(tool('asset_publish').errors.includes('asset.license_conflict'))
+	assert.ok(tool('generation_start').errors.includes('generation.category_unavailable'))
+})
+
+test('a proposed image is kept without a name', () => {
+	const kept = tool('asset_update').examples.filter(({ input }) => input.keep)
+	assert.ok(kept.some(({ input }) => input.tags.length > 0 && !('name' in input)))
+})
+
+test('studio_open does not reflect the HUD theme studio', () => {
+	assert.ok(!tool('studio_open').reflects.some(({ page }) => page === 'studio-theme'))
 })

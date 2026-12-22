@@ -140,6 +140,13 @@
       }
     },
     {
+      "code": "generation.category_unavailable",
+      "how_to_fix": {
+        "en": "Nothing was started: the category that would receive the result is not available for the moment. Tell the user, and try again later.",
+        "fr": "Rien n'a été lancé : la catégorie qui doit recevoir le résultat n'est pas disponible pour le moment. Le dire à l'utilisateur, et réessayer plus tard."
+      }
+    },
+    {
       "code": "asset.not_found",
       "how_to_fix": {
         "en": "There is no such asset in the space of this key. Read its asset_id with asset_search, then call again.",
@@ -186,6 +193,13 @@
       "how_to_fix": {
         "en": "The license of this asset keeps it private. Tell the user: only they can choose another license, in the page of the asset.",
         "fr": "La licence de cet asset le garde privé. Le dire à l'utilisateur : lui seul peut choisir une autre licence, dans la page de l'asset."
+      }
+    },
+    {
+      "code": "asset.license_conflict",
+      "how_to_fix": {
+        "en": "The licenses of this HUD and of the HUDs it uses cannot be combined: the message names both. Tell the user: only they can change a license, or replace the HUD used, on the site.",
+        "fr": "Les licences de ce HUD et des HUD qu'il utilise ne peuvent pas être cumulées : le message nomme les deux. Le dire à l'utilisateur : lui seul peut changer une licence, ou remplacer le HUD utilisé, sur le site."
       }
     },
     {

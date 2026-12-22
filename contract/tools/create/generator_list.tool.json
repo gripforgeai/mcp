@@ -112,8 +112,8 @@
             },
             "needs_asset": {
               "type": "boolean",
-              "description": "true: it starts from an asset of the user.",
-              "x-fr": "true : il part d'un asset de l'utilisateur."
+              "description": "true: it cannot start without an asset of the user, or an image. An optional one does not count.",
+              "x-fr": "true : il ne peut pas démarrer sans un asset de l'utilisateur, ou une image. Un asset facultatif ne compte pas."
             },
             "result": {
               "type": "string",
