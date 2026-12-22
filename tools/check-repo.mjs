@@ -48,10 +48,27 @@ function checkLock(texts, add) {
 	}
 }
 
+/** Allow list: reading the code, and the identity token in the publishing workflow. */
+function jobPermissionsAreAllowed(path, permissions) {
+	if (permissions === undefined) return true
+	if (!permissions || typeof permissions !== 'object') return false
+	return Object.entries(permissions).every(
+		([scope, access]) =>
+			(scope === 'contents' && access === 'read') ||
+			(scope === 'id-token' && access === 'write' && path === PUBLISH_WORKFLOW)
+	)
+}
+
 function checkJob(path, name, job, add) {
 	const runners = JSON.stringify(job['runs-on'] ?? null)
 	if (typeof job['runs-on'] !== 'string' || !HOSTED_RUNNER.test(job['runs-on']))
 		add(path, 'runner', `${name}: runs-on must be a GitHub-hosted runner, not ${runners}`)
+	if (!jobPermissionsAreAllowed(path, job.permissions))
+		add(
+			path,
+			'permissions',
+			`${name}: a job may only read the code; publish.yml may also ask for an identity token`
+		)
 	for (const uses of [job.uses, ...(job.steps ?? []).map((step) => step.uses)]) {
 		if (uses && !uses.startsWith('./') && !PINNED_ACTION.test(uses))
 			add(path, 'pinned', `${name}: an action must be pinned by its full commit`)
@@ -73,10 +90,8 @@ function checkWorkflows(texts, add) {
 		if (path === PUBLISH_WORKFLOW) {
 			if (!isDeepStrictEqual(workflow.on, PUBLISH_TRIGGER))
 				add(path, 'publish', 'publishing starts from a v* tag and nothing else')
-		} else if (
-			/\bpublish\b|id-token|contents["']?: ?["']?write/.test(JSON.stringify(workflow))
-		) {
-			add(path, 'publish', 'only publish.yml may publish or ask for an identity token')
+		} else if (/\bpublish\b/.test(JSON.stringify(workflow))) {
+			add(path, 'publish', 'only publish.yml may publish')
 		}
 	}
 	if (!texts.has(PUBLISH_WORKFLOW)) add(PUBLISH_WORKFLOW, 'publish', 'missing')

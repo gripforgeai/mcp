@@ -38,15 +38,19 @@ export function comparePack(actual, expected) {
 	]
 }
 
+/** @returns {Finding[]} */
+export function compareLicense(root, packaged) {
+	if (root === packaged) return []
+	const message = 'must be the same text as the root LICENSE'
+	return [{ file: `${PACKAGE}/LICENSE`, rule: 'license', message }]
+}
+
 if (isMain(import.meta)) {
 	const root = rootFromArgs()
 	const read = (path) => readFileSync(join(root, path), 'utf8')
-	const findings = comparePack(packedFiles(root), JSON.parse(read('tools/pack-files.json')))
-	if (read('LICENSE') !== read(`${PACKAGE}/LICENSE`))
-		findings.push({
-			file: `${PACKAGE}/LICENSE`,
-			rule: 'license',
-			message: 'must be the same text as the root LICENSE'
-		})
-	report('check-pack', findings)
+	const expected = JSON.parse(read('tools/pack-files.json'))
+	report('check-pack', [
+		...comparePack(packedFiles(root), expected),
+		...compareLicense(read('LICENSE'), read(`${PACKAGE}/LICENSE`))
+	])
 }

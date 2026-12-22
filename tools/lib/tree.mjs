@@ -1,7 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 /** @typedef {{ path: string, text: string | null, link?: boolean }} RepoFile text is null for a binary file */
@@ -9,7 +8,13 @@ import { parseArgs } from 'node:util'
 /** Repository root to check: `--root <folder>`, or this repository. */
 export function rootFromArgs(args = process.argv.slice(2)) {
 	const { values } = parseArgs({ args, options: { root: { type: 'string' } } })
-	return values.root ?? fileURLToPath(new URL('../..', import.meta.url))
+	return (
+		values.root ??
+		execFileSync('git', ['rev-parse', '--show-toplevel'], {
+			cwd: import.meta.dirname,
+			encoding: 'utf8'
+		}).trimEnd()
+	)
 }
 
 /** @returns {RepoFile} */

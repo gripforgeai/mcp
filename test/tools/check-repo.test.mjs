@@ -43,11 +43,30 @@ test('publishing starts from a v* tag and nothing else', () => {
 	assert.deepEqual(run({ publish: null }), ['publish'])
 })
 
-test('no other workflow publishes or asks for an identity token', () => {
+test('no other workflow publishes', () => {
 	assert.deepEqual(run({ ci: workflow({}, { steps: [{ run: 'npm publish' }] }) }), ['publish'])
-	assert.deepEqual(run({ ci: workflow({}, { permissions: { 'id-token': 'write' } }) }), [
-		'publish'
+})
+
+test('a job only reads the code, and only publish.yml asks for an identity token', () => {
+	const identity = { contents: 'read', 'id-token': 'write' }
+	for (const permissions of [
+		'write-all',
+		'read-all',
+		null,
+		{ packages: 'write', 'pull-requests': 'write' },
+		{ contents: 'write' },
+		identity
 	])
+		assert.deepEqual(
+			run({ ci: workflow({}, { permissions }) }),
+			['permissions'],
+			JSON.stringify(permissions)
+		)
+	assert.deepEqual(run({ ci: workflow({}, { permissions: { contents: 'read' } }) }), [])
+	const publish = (permissions) => run({ publish: { jobs: workflow({}, { permissions }).jobs } })
+	assert.deepEqual(publish(identity), [])
+	assert.deepEqual(publish({ ...identity, packages: 'write' }), ['permissions'])
+	assert.deepEqual(publish('write-all'), ['permissions'])
 })
 
 test('dependencies are exact versions', () => {
@@ -66,6 +85,7 @@ test('nothing runs at install time', () => {
 
 test('the lock file is present and complete', () => {
 	assert.deepEqual(run({ lock: null }), ['lock'])
+	assert.deepEqual(run({ lock: { lockfileVersion: 2 } }), ['lock'])
 	assert.deepEqual(run({ lock: { packages: { 'node_modules/a': {} } } }), ['lock'])
 	assert.deepEqual(run({ lock: { packages: { 'node_modules/a': { link: true } } } }), [])
 })
