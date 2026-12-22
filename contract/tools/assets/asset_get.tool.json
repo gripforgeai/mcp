@@ -1,0 +1,297 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "asset_get",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "asset",
+      "action": "asset page, versions and files"
+    },
+    {
+      "page": "community-asset",
+      "action": "public page"
+    },
+    {
+      "need": "lib"
+    },
+    {
+      "need": "hud"
+    }
+  ],
+  "access": {
+    "scope": "read"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Read an asset",
+    "fr": "Lire un asset"
+  },
+  "description": {
+    "en": "Asset details: description, tags, versions, files, and the link of its studio. Give asset_id for an asset of the user, or community_id for a published one. download_urls adds a temporary address to each file that may be downloaded.",
+    "fr": "Fiche d'un asset : description, étiquettes, versions, fichiers et lien de son studio. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. download_urls ajoute une adresse temporaire à chaque fichier téléchargeable."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "asset_id": {
+        "type": "string",
+        "description": "Asset of the space of this key. Give either asset_id or community_id.",
+        "x-fr": "Asset de l'espace de cette clé. Donner asset_id ou community_id, pas les deux."
+      },
+      "community_id": {
+        "type": "string",
+        "description": "Published version, from asset_search. Give either asset_id or community_id.",
+        "x-fr": "Version publiée, lue dans asset_search. Donner asset_id ou community_id, pas les deux."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version whose files are listed, with asset_id. Left out: the current one.",
+        "x-fr": "Version dont les fichiers sont listés, avec asset_id. Absent : la version courante."
+      },
+      "download_urls": {
+        "type": "boolean",
+        "default": false,
+        "description": "true: give an address to each file.",
+        "x-fr": "true : donner une adresse à chaque fichier."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset", "description", "kind", "tags", "versions", "files", "warnings"],
+    "properties": {
+      "asset": {
+        "$ref": "../../shapes/asset.schema.json#/$defs/asset"
+      },
+      "community_id": {
+        "type": ["string", "null"],
+        "description": "Published version that was read. Null for an asset of the user.",
+        "x-fr": "Version publiée lue. Null pour un asset de l'utilisateur."
+      },
+      "description": {
+        "type": ["string", "null"]
+      },
+      "kind": {
+        "type": ["string", "null"]
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "published_by": {
+        "type": ["string", "null"],
+        "description": "Space that published it.",
+        "x-fr": "Espace qui l'a publié."
+      },
+      "licenses": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "versions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["version", "status", "is_current", "is_published", "created_at"],
+          "properties": {
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "status": {
+              "type": "string",
+              "enum": ["processing", "ready", "failed"]
+            },
+            "is_current": {
+              "type": "boolean"
+            },
+            "is_published": {
+              "type": "boolean"
+            },
+            "notes": {
+              "type": ["string", "null"]
+            },
+            "created_at": {
+              "type": "string"
+            }
+          }
+        },
+        "maxItems": 20,
+        "description": "The 20 last ones, latest first. Only the one read, for a published asset.",
+        "x-fr": "Les 20 dernières, la plus récente en premier. Seulement celle lue, pour un asset publié."
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file_id", "name", "role", "content_type", "size_bytes", "sha256"],
+          "properties": {
+            "file_id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string",
+              "description": "main: the asset itself. Others: original, preview, thumbnail, texture, lod…",
+              "x-fr": "main : l'asset lui-même. Autres : original, preview, thumbnail, texture, lod…"
+            },
+            "content_type": {
+              "type": "string"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sha256": {
+              "type": ["string", "null"]
+            },
+            "url": {
+              "type": ["string", "null"],
+              "description": "Send no key to it. Null when this file cannot be downloaded.",
+              "x-fr": "Ne pas y envoyer la clé. Null quand ce fichier ne se télécharge pas."
+            },
+            "url_expires_at": {
+              "type": ["string", "null"],
+              "description": "ISO 8601.",
+              "x-fr": "ISO 8601."
+            }
+          }
+        },
+        "description": "Files of the version read.",
+        "x-fr": "Fichiers de la version lue."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "asset.not_found",
+    "asset.version_not_found",
+    "auth.scope",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "my-model",
+      "given": "minimal",
+      "title": {
+        "en": "A model and its files",
+        "fr": "Un modèle et ses fichiers"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "download_urls": true
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "$any",
+          "category": "3d",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "community_id": null,
+        "description": null,
+        "kind": "$any",
+        "tags": [],
+        "versions": [
+          {
+            "version": 1,
+            "status": "ready",
+            "is_current": true,
+            "is_published": false,
+            "notes": null,
+            "created_at": "$any"
+          }
+        ],
+        "files": [
+          {
+            "file_id": "$any",
+            "name": "$any",
+            "role": "main",
+            "content_type": "model/gltf-binary",
+            "size_bytes": "$any",
+            "sha256": "$any",
+            "url": "$any",
+            "url_expires_at": "$any"
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "published-texture",
+      "given": "minimal",
+      "title": {
+        "en": "A published texture",
+        "fr": "Une texture publiée"
+      },
+      "input": {
+        "community_id": "$fixture.communityTexture"
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$any",
+          "version": 1,
+          "name": "$any",
+          "category": "texture",
+          "studio_url": null
+        },
+        "community_id": "$fixture.communityTexture",
+        "description": null,
+        "kind": null,
+        "tags": [],
+        "published_by": "$any",
+        "licenses": ["cc0"],
+        "versions": [
+          {
+            "version": 1,
+            "status": "ready",
+            "is_current": true,
+            "is_published": true,
+            "notes": null,
+            "created_at": "$any"
+          }
+        ],
+        "files": [
+          {
+            "file_id": "$any",
+            "name": "$any",
+            "role": "main",
+            "content_type": "$any",
+            "size_bytes": "$any",
+            "sha256": "$any"
+          }
+        ],
+        "warnings": []
+      }
+    }
+  ]
+}

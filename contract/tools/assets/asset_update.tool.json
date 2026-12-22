@@ -1,0 +1,175 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "asset_update",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "asset-edit",
+      "action": "name, description and tags"
+    },
+    {
+      "page": "asset",
+      "action": "choose the current version"
+    },
+    {
+      "page": "create",
+      "action": "keep a proposed image"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Change or keep an asset",
+    "fr": "Modifier ou garder un asset"
+  },
+  "description": {
+    "en": "Change the name, description, tags or current version of an asset. With keep, saves an image proposed by a generation into the assets of the user. What is left out does not change. No file changes: a new file is a new version.",
+    "fr": "Modifie le nom, la description, les étiquettes ou la version courante d'un asset. Avec keep, enregistre une image proposée par une génération dans les assets de l'utilisateur. Ce qui est absent ne change pas. Aucun fichier ne change : un nouveau fichier est une nouvelle version."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset_id"],
+    "properties": {
+      "asset_id": {
+        "type": "string",
+        "description": "Asset of the space of this key, from asset_search.",
+        "x-fr": "Asset de l'espace de cette clé, lu dans asset_search."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "description": "New name.",
+        "x-fr": "Nouveau nom."
+      },
+      "description": {
+        "type": ["string", "null"],
+        "maxLength": 20000,
+        "description": "New description, in the language of the account. null removes it.",
+        "x-fr": "Nouvelle description, dans la langue du compte. null la retire."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "maxItems": 30,
+        "description": "Replaces the whole list. With keep: added to it, and at least one is needed.",
+        "x-fr": "Remplace toute la liste. Avec keep : ajoutées à la liste, et il en faut au moins une."
+      },
+      "current_version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version shown and used by default. It must be ready.",
+        "x-fr": "Version montrée et utilisée par défaut. Elle doit être prête."
+      },
+      "keep": {
+        "type": "boolean",
+        "const": true,
+        "description": "Saves a proposed image. Needs tags that say its use (example: 3d, humanoid); name is optional; no other argument.",
+        "x-fr": "Enregistre une image proposée. Demande des tags qui disent son usage (exemple : 3d, humanoid) ; name est facultatif ; aucun autre argument."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset", "description", "tags", "warnings"],
+    "properties": {
+      "asset": {
+        "$ref": "../../shapes/asset.schema.json#/$defs/asset"
+      },
+      "description": {
+        "type": ["string", "null"]
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "asset.not_found",
+    "asset.version_not_found",
+    "asset.version_not_ready",
+    "auth.scope",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "rename",
+      "given": "minimal",
+      "title": {
+        "en": "Rename and tag",
+        "fr": "Renommer et étiqueter"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "name": "Stone well",
+        "tags": ["village", "stone"]
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "Stone well",
+          "category": "3d",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "description": null,
+        "tags": ["village", "stone"],
+        "warnings": []
+      }
+    },
+    {
+      "id": "keep-image",
+      "given": "minimal",
+      "title": {
+        "en": "Keep a proposed image",
+        "fr": "Garder une image proposée"
+      },
+      "input": {
+        "asset_id": "$fixture.concept",
+        "keep": true,
+        "tags": ["3d"]
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.concept",
+          "version": 1,
+          "name": "$any",
+          "category": "image",
+          "studio_url": null,
+          "proposal": false
+        },
+        "description": null,
+        "tags": ["3d"],
+        "warnings": []
+      }
+    }
+  ]
+}

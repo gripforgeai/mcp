@@ -138,6 +138,139 @@
         "en": "This generator is not available for the moment. Choose another one with generator_list.",
         "fr": "Ce générateur n'est pas disponible pour le moment. En choisir un autre avec generator_list."
       }
+    },
+    {
+      "code": "generation.category_unavailable",
+      "how_to_fix": {
+        "en": "Nothing was started: the category that would receive the result is not available for the moment. Tell the user, and try again later.",
+        "fr": "Rien n'a été lancé : la catégorie qui doit recevoir le résultat n'est pas disponible pour le moment. Le dire à l'utilisateur, et réessayer plus tard."
+      }
+    },
+    {
+      "code": "asset.not_found",
+      "how_to_fix": {
+        "en": "There is no such asset in the space of this key. Read its asset_id with asset_search, then call again.",
+        "fr": "Cet asset n'existe pas dans l'espace de cette clé. Lire son asset_id avec asset_search, puis rappeler."
+      }
+    },
+    {
+      "code": "asset.version_not_found",
+      "how_to_fix": {
+        "en": "This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search.",
+        "fr": "Cette version n'existe pas, ou n'est plus publiée. Lire les versions avec asset_get, ou un community_id actuel avec asset_search."
+      }
+    },
+    {
+      "code": "asset.version_not_ready",
+      "how_to_fix": {
+        "en": "This version is still being prepared, or its preparation failed. Read its status with asset_get, then use a version that is ready.",
+        "fr": "Cette version est encore en préparation, ou sa préparation a échoué. Lire son état avec asset_get, puis utiliser une version prête."
+      }
+    },
+    {
+      "code": "asset.category_not_found",
+      "how_to_fix": {
+        "en": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound.",
+        "fr": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound."
+      }
+    },
+    {
+      "code": "asset.kind_category",
+      "how_to_fix": {
+        "en": "Use a main type of this category, or leave \"kind\" out.",
+        "fr": "Utiliser un type principal de cette catégorie, ou ne pas donner « kind »."
+      }
+    },
+    {
+      "code": "asset.format_to_convert",
+      "how_to_fix": {
+        "en": "This category does not take this format. Send a file in a format given in the message, or choose the category that fits the file.",
+        "fr": "Cette catégorie ne prend pas ce format. Envoyer un fichier dans un format donné par le message, ou choisir la catégorie qui convient au fichier."
+      }
+    },
+    {
+      "code": "asset.license_private",
+      "how_to_fix": {
+        "en": "The license of this asset keeps it private. Tell the user: only they can choose another license, in the page of the asset.",
+        "fr": "La licence de cet asset le garde privé. Le dire à l'utilisateur : lui seul peut choisir une autre licence, dans la page de l'asset."
+      }
+    },
+    {
+      "code": "asset.license_conflict",
+      "how_to_fix": {
+        "en": "The licenses of this HUD and of the HUDs it uses cannot be combined: the message names both. Tell the user: only they can change a license, or replace the HUD used, on the site.",
+        "fr": "Les licences de ce HUD et des HUD qu'il utilise ne peuvent pas être cumulées : le message nomme les deux. Le dire à l'utilisateur : lui seul peut changer une licence, ou remplacer le HUD utilisé, sur le site."
+      }
+    },
+    {
+      "code": "asset.hud_use_unpublished",
+      "how_to_fix": {
+        "en": "This HUD uses another one that is not published. With the agreement of the user, publish the one named in the message first, then call again.",
+        "fr": "Ce HUD en utilise un autre qui n'est pas publié. Avec l'accord de l'utilisateur, publier d'abord celui que nomme le message, puis rappeler."
+      }
+    },
+    {
+      "code": "asset.hud_use_unavailable",
+      "how_to_fix": {
+        "en": "This HUD uses another one that is no longer published. The user must replace it in the HUD studio, then publish the new version.",
+        "fr": "Ce HUD en utilise un autre qui n'est plus publié. L'utilisateur doit le remplacer dans le studio HUD, puis publier la nouvelle version."
+      }
+    },
+    {
+      "code": "upload.type_refused",
+      "how_to_fix": {
+        "en": "This type of file is not accepted. Convert the file to one of the types given in the message, then call upload_start again.",
+        "fr": "Ce type de fichier n'est pas accepté. Convertir le fichier dans un des types donnés par le message, puis rappeler upload_start."
+      }
+    },
+    {
+      "code": "upload.too_large",
+      "how_to_fix": {
+        "en": "The file is over the size given in the message. Make it lighter, then call upload_start again.",
+        "fr": "Le fichier dépasse la taille donnée par le message. L'alléger, puis rappeler upload_start."
+      }
+    },
+    {
+      "code": "upload.not_found",
+      "how_to_fix": {
+        "en": "This upload does not exist or was cleaned up. Start again with upload_start.",
+        "fr": "Cet envoi n'existe pas ou a été nettoyé. Recommencer avec upload_start."
+      }
+    },
+    {
+      "code": "upload.not_pending",
+      "how_to_fix": {
+        "en": "This upload is already finished or refused. Look for its import with job_list before sending the file again.",
+        "fr": "Cet envoi est déjà terminé ou refusé. Chercher son import avec job_list avant d'envoyer de nouveau le fichier."
+      }
+    },
+    {
+      "code": "upload.incomplete",
+      "how_to_fix": {
+        "en": "Some parts are missing. Send every part to its address, then call upload_finish again with the same upload_id.",
+        "fr": "Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler upload_finish avec le même upload_id."
+      }
+    },
+    {
+      "code": "upload.content_refused",
+      "how_to_fix": {
+        "en": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start.",
+        "fr": "Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start."
+      }
+    },
+    {
+      "code": "disk_usage.quota_exceeded",
+      "how_to_fix": {
+        "en": "There is not enough storage left for this file. Ask the user to free space or to get more, then call again.",
+        "fr": "Il ne reste pas assez de stockage pour ce fichier. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler."
+      }
+    },
+    {
+      "code": "doc.not_found",
+      "how_to_fix": {
+        "en": "This page or section does not exist. Find a page with doc_search; doc_get without section lists its sections.",
+        "fr": "Cette page ou cette section n'existe pas. Trouver une page avec doc_search ; doc_get sans section liste ses sections."
+      }
     }
   ]
 }

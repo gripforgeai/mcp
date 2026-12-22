@@ -1,0 +1,174 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "generation_start",
+  "category": "create",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "create",
+      "action": "start button"
+    },
+    {
+      "page": "create-texture",
+      "action": "start button"
+    },
+    {
+      "page": "create-animation",
+      "action": "start button"
+    },
+    {
+      "page": "create-hud",
+      "action": "start button"
+    },
+    {
+      "page": "studio-3d",
+      "action": "requests in words, game format, missing maps"
+    },
+    {
+      "page": "studio-texture",
+      "action": "requests in words"
+    },
+    {
+      "page": "studio-animation",
+      "action": "animation request"
+    },
+    {
+      "page": "studio-hud",
+      "action": "request tab"
+    },
+    {
+      "page": "studio-theme",
+      "action": "request tab"
+    },
+    {
+      "need": "gen"
+    }
+  ],
+  "access": {
+    "scope": "spend"
+  },
+  "cost": "quoted",
+  "long": "job",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Start a generation",
+    "fr": "Lancer une génération"
+  },
+  "description": {
+    "en": "Start a generation or an asset process (3D model, texture, sky, animation, HUD, rig, LOD). May cost credits: pass the max_cost given by generation_quote. Returns a job at once; read it with job_get.",
+    "fr": "Lance une génération ou un traitement d'asset (modèle 3D, texture, ciel, animation, HUD, rig, LOD). Peut coûter des crédits : passer le max_cost rendu par generation_quote. Rend un travail tout de suite ; le lire avec job_get."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["generator", "params", "max_cost", "idempotency_key"],
+    "properties": {
+      "generator": {
+        "type": "string",
+        "maxLength": 80,
+        "description": "Generator id from generator_list. Example: model3d.generate.",
+        "x-fr": "Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate."
+      },
+      "params": {
+        "type": "object",
+        "description": "Parameters of this generator. Their schema comes from generator_get.",
+        "x-fr": "Paramètres de ce générateur. Leur schéma vient de generator_get."
+      },
+      "max_cost": {
+        "type": "number",
+        "minimum": 0,
+        "description": "Highest cost accepted, in credits: copy max_cost from generation_quote. Nothing starts above it.",
+        "x-fr": "Coût maximal accepté, en crédits : recopier max_cost de generation_quote. Rien ne démarre au-dessus."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 64,
+        "description": "Any unique string. Same key = same job, never charged twice.",
+        "x-fr": "Une chaîne unique. Même clé = même travail, jamais débité deux fois."
+      }
+    }
+  },
+  "output": {
+    "$ref": "../../shapes/job.schema.json#/$defs/jobResult"
+  },
+  "errors": [
+    "validation.failed",
+    "generation.unknown_option",
+    "generation.invalid_params",
+    "generation.option_inactive",
+    "generation.category_unavailable",
+    "cost.over_max",
+    "credits.cannot_pay",
+    "disk_usage.over",
+    "auth.scope",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "game-format",
+      "given": "minimal",
+      "title": {
+        "en": "Put a model in game format (free)",
+        "fr": "Mettre un modèle au format jeu (gratuit)"
+      },
+      "input": {
+        "generator": "model3d.etalon",
+        "params": {
+          "assetId": "$fixture.asset3d"
+        },
+        "max_cost": 0,
+        "idempotency_key": "doc-etalon-1"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "generation",
+          "status": "queued",
+          "progress": 0,
+          "cost": 0
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "stone-well",
+      "given": "minimal",
+      "title": {
+        "en": "A 3D model from a concept image",
+        "fr": "Un modèle 3D depuis une image de concept"
+      },
+      "input": {
+        "generator": "model3d.generate",
+        "params": {
+          "image": "$fixture.concept",
+          "type": "object",
+          "profil": "standard"
+        },
+        "max_cost": 10,
+        "idempotency_key": "doc-well-1"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "generation",
+          "status": "queued",
+          "progress": 0,
+          "cost": 10,
+          "charged": 0
+        },
+        "warnings": "$any"
+      }
+    }
+  ]
+}

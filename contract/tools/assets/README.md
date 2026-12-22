@@ -1,0 +1,33 @@
+# assets
+
+Assets of the user and of the community. All planned: GripForge does not serve them yet.
+
+- [asset_search](asset_search.tool.json): finds assets, with the filters of the site. `proposals` lists the
+  images proposed by a generation and not kept yet.
+- [asset_get](asset_get.tool.json): details, versions, files, temporary addresses on request.
+- [asset_update](asset_update.tool.json): name, description, tags, current version. `keep` saves a proposed image.
+- [asset_publish](asset_publish.tool.json): publishes a version, or withdraws it.
+- [asset_add](asset_add.tool.json): copies a community asset into the assets of the user.
+- [upload_start](upload_start.tool.json), then [upload_finish](upload_finish.tool.json): sends a file, which
+  becomes a new asset or a new version. The bytes go straight to the addresses returned, never through a tool.
+
+`asset_id` is an asset of the space of the key. `community_id` is one published version, whoever owns it.
+Some arguments only work together or with one `scope`: their description says so, since many clients refuse a
+condition at the top of an input schema. A wrong mix answers `validation.failed`.
+
+**Français.** Les assets de l'utilisateur et de la communauté. Tous prévus : GripForge ne les sert pas encore.
+
+- [asset_search](asset_search.tool.json) : trouve des assets, avec les filtres du site. `proposals` liste les
+  images proposées par une génération et pas encore gardées.
+- [asset_get](asset_get.tool.json) : fiche, versions, fichiers, adresses temporaires à la demande.
+- [asset_update](asset_update.tool.json) : nom, description, étiquettes, version courante. `keep` enregistre une
+  image proposée.
+- [asset_publish](asset_publish.tool.json) : publie une version, ou la retire.
+- [asset_add](asset_add.tool.json) : copie un asset de la communauté dans ceux de l'utilisateur.
+- [upload_start](upload_start.tool.json), puis [upload_finish](upload_finish.tool.json) : envoie un fichier, qui
+  devient un nouvel asset ou une nouvelle version. Les octets vont droit aux adresses rendues, jamais par un outil.
+
+`asset_id` est un asset de l'espace de la clé. `community_id` est une version publiée, quel que soit son
+propriétaire. Certains arguments ne vont qu'ensemble ou avec un seul `scope` : leur description le dit, car
+beaucoup de clients refusent une condition en tête d'un schéma d'entrée. Un mauvais mélange rend
+`validation.failed`.

@@ -1,0 +1,136 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "doc_search",
+  "category": "docs",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "docs",
+      "action": "search"
+    }
+  ],
+  "access": {
+    "scope": "read"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Search the documentation",
+    "fr": "Chercher dans la documentation"
+  },
+  "description": {
+    "en": "Search the GripForge documentation and guides: tools, generations, credits, studios, errors. Returns one line per page; read one with doc_get.",
+    "fr": "Cherche dans la documentation et les guides de GripForge : outils, générations, crédits, studios, erreurs. Rend une ligne par page ; en lire une avec doc_get."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["query"],
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 200,
+        "description": "A few words. Example: cost of a generation.",
+        "x-fr": "Quelques mots. Exemple : coût d'une génération."
+      },
+      "language": {
+        "type": "string",
+        "enum": ["en", "fr"],
+        "default": "en",
+        "description": "Language of the texts.",
+        "x-fr": "Langue des textes."
+      },
+      "response_format": {
+        "type": "string",
+        "enum": ["concise", "detailed"],
+        "default": "concise",
+        "description": "detailed adds the passage found.",
+        "x-fr": "detailed ajoute le passage trouvé."
+      },
+      "cursor": {
+        "$ref": "../../shapes/page.schema.json#/$defs/cursor"
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["results", "next_cursor", "warnings"],
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["doc_id", "title", "summary"],
+          "properties": {
+            "doc_id": {
+              "type": "string",
+              "description": "Pass it to doc_get.",
+              "x-fr": "À passer à doc_get."
+            },
+            "title": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "section": {
+              "type": ["string", "null"],
+              "description": "Section where it was found.",
+              "x-fr": "Section où cela a été trouvé."
+            },
+            "passage": {
+              "type": "string"
+            }
+          }
+        },
+        "maxItems": 10
+      },
+      "next_cursor": {
+        "$ref": "../../shapes/page.schema.json#/$defs/nextCursor"
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": ["validation.failed", "auth.scope", "rate.limited", "tool.unavailable"],
+  "examples": [
+    {
+      "id": "cost",
+      "given": "minimal",
+      "title": {
+        "en": "How a generation is paid",
+        "fr": "Comment une génération est payée"
+      },
+      "input": {
+        "query": "generation cost"
+      },
+      "output": {
+        "results": [
+          {
+            "doc_id": "$any",
+            "title": "$any",
+            "summary": "$any",
+            "section": "$any"
+          }
+        ],
+        "next_cursor": "$any",
+        "warnings": []
+      }
+    }
+  ]
+}

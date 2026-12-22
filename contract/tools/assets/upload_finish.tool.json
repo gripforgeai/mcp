@@ -1,0 +1,164 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "upload_finish",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "asset-import",
+      "action": "import"
+    },
+    {
+      "page": "studio-3d",
+      "action": "save"
+    },
+    {
+      "page": "studio-texture",
+      "action": "save"
+    },
+    {
+      "page": "studio-hud",
+      "action": "save"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "job",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Finish an upload",
+    "fr": "Terminer un envoi"
+  },
+  "description": {
+    "en": "Finish an upload once every part is sent: creates a new asset (give category and name) or a new version of an asset (give asset_id). The file is checked, and converted if needed. Returns a job of kind import; read it with job_get.",
+    "fr": "Termine un envoi une fois toutes les parties envoyées : crée un nouvel asset (donner category et name) ou une nouvelle version d'un asset (donner asset_id). Le fichier est vérifié, et converti si besoin. Rend un travail de type import ; le lire avec job_get."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["upload_id"],
+    "properties": {
+      "upload_id": {
+        "type": "string",
+        "description": "From upload_start.",
+        "x-fr": "Rendu par upload_start."
+      },
+      "asset_id": {
+        "type": "string",
+        "description": "Asset that receives a new version. Left out: a new asset.",
+        "x-fr": "Asset qui reçoit une nouvelle version. Absent : un nouvel asset."
+      },
+      "category": {
+        "type": "string",
+        "description": "Needed for a new asset. Example: 3d, texture, sky, hud, animation, image, sound.",
+        "x-fr": "Nécessaire pour un nouvel asset. Exemple : 3d, texture, sky, hud, animation, image, sound."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "description": "Needed for a new asset.",
+        "x-fr": "Nécessaire pour un nouvel asset."
+      },
+      "kind": {
+        "type": "string",
+        "description": "New asset only: main type inside the category. Example: humanoid.",
+        "x-fr": "Nouvel asset seulement : type principal dans la catégorie. Exemple : humanoid."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "maxItems": 30,
+        "description": "New asset only.",
+        "x-fr": "Nouvel asset seulement."
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 2000,
+        "description": "What this version changes.",
+        "x-fr": "Ce que cette version change."
+      }
+    }
+  },
+  "output": {
+    "$ref": "../../shapes/job.schema.json#/$defs/jobResult"
+  },
+  "errors": [
+    "validation.failed",
+    "upload.not_found",
+    "upload.incomplete",
+    "upload.not_pending",
+    "upload.content_refused",
+    "asset.not_found",
+    "asset.category_not_found",
+    "asset.kind_category",
+    "asset.format_to_convert",
+    "disk_usage.over",
+    "disk_usage.quota_exceeded",
+    "auth.scope",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "new-asset",
+      "given": "minimal",
+      "title": {
+        "en": "Create an asset",
+        "fr": "Créer un asset"
+      },
+      "input": {
+        "upload_id": "$fixture.upload",
+        "category": "3d",
+        "name": "Stone well"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "$any",
+          "progress": "$any",
+          "cost": 0
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "new-version",
+      "given": "minimal",
+      "title": {
+        "en": "Add a version",
+        "fr": "Ajouter une version"
+      },
+      "input": {
+        "upload_id": "$fixture.upload",
+        "asset_id": "$fixture.asset3d",
+        "notes": "Lighter roof"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "$any",
+          "progress": "$any",
+          "cost": 0
+        },
+        "warnings": []
+      }
+    }
+  ]
+}

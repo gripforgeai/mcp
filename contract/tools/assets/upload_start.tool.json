@@ -1,0 +1,178 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "upload_start",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "asset-import",
+      "action": "choose a file"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Start an upload",
+    "fr": "Commencer un envoi"
+  },
+  "description": {
+    "en": "Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which makes it an asset or a new version. Models, textures, images, sounds, HUD archives.",
+    "fr": "Envoyer un fichier, première étape : rend les adresses où envoyer ses octets avec PUT, sans aucune clé. Envoyer toutes les parties, puis appeler upload_finish, qui en fait un asset ou une nouvelle version. Modèles, textures, images, sons, archives de HUD."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["file_name", "content_type", "size_bytes"],
+    "properties": {
+      "file_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255,
+        "description": "Name with its extension, without folder.",
+        "x-fr": "Nom avec son extension, sans dossier."
+      },
+      "content_type": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "description": "Real type of the file. Example: model/gltf-binary, image/png.",
+        "x-fr": "Vrai type du fichier. Exemple : model/gltf-binary, image/png."
+      },
+      "size_bytes": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Exact size of the file.",
+        "x-fr": "Taille exacte du fichier."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["upload_id", "parts", "part_size_bytes", "expires_at", "warnings"],
+    "properties": {
+      "upload_id": {
+        "type": "string",
+        "description": "Pass it to upload_finish.",
+        "x-fr": "À passer à upload_finish."
+      },
+      "parts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["number", "url"],
+          "properties": {
+            "number": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        },
+        "minItems": 1,
+        "description": "One part: PUT the whole file with the header Content-Type. Several: PUT each slice without header.",
+        "x-fr": "Une partie : PUT du fichier entier avec l'en-tête Content-Type. Plusieurs : PUT de chaque tranche sans en-tête."
+      },
+      "part_size_bytes": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Part n starts at (n - 1) x part_size_bytes. The last one may be shorter.",
+        "x-fr": "La partie n commence à (n - 1) x part_size_bytes. La dernière peut être plus courte."
+      },
+      "expires_at": {
+        "type": "string",
+        "description": "When the addresses stop working (ISO 8601).",
+        "x-fr": "Quand les adresses cessent de marcher (ISO 8601)."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "upload.type_refused",
+    "upload.too_large",
+    "disk_usage.over",
+    "disk_usage.quota_exceeded",
+    "auth.scope",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "small-model",
+      "given": "minimal",
+      "title": {
+        "en": "A small model, in one part",
+        "fr": "Un petit modèle, en une partie"
+      },
+      "input": {
+        "file_name": "well.glb",
+        "content_type": "model/gltf-binary",
+        "size_bytes": 1048576
+      },
+      "output": {
+        "upload_id": "$any",
+        "parts": [
+          {
+            "number": 1,
+            "url": "$any"
+          }
+        ],
+        "part_size_bytes": 1048576,
+        "expires_at": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "large-model",
+      "given": "minimal",
+      "title": {
+        "en": "Over 16 MiB, in several parts",
+        "fr": "Plus de 16 Mio, en plusieurs parties"
+      },
+      "input": {
+        "file_name": "castle.glb",
+        "content_type": "model/gltf-binary",
+        "size_bytes": 20971520
+      },
+      "output": {
+        "upload_id": "$any",
+        "parts": [
+          {
+            "number": 1,
+            "url": "$any"
+          },
+          {
+            "number": 2,
+            "url": "$any"
+          },
+          {
+            "number": 3,
+            "url": "$any"
+          }
+        ],
+        "part_size_bytes": 8388608,
+        "expires_at": "$any",
+        "warnings": []
+      }
+    }
+  ]
+}

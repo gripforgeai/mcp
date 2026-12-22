@@ -1,0 +1,105 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "asset_add",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "community-asset",
+      "action": "add to my assets"
+    },
+    {
+      "page": "community",
+      "action": "add to my assets"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Add a community asset",
+    "fr": "Ajouter un asset de la communauté"
+  },
+  "description": {
+    "en": "Add an asset of the community to the assets of the user: a free copy, with its files, that can then be changed. It takes storage. Each call makes a new copy. A pack comes with the assets it holds.",
+    "fr": "Ajoute un asset de la communauté aux assets de l'utilisateur : une copie gratuite, avec ses fichiers, qui peut ensuite être modifiée. Elle prend du stockage. Chaque appel fait une nouvelle copie. Un pack arrive avec les assets qu'il contient."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["community_id"],
+    "properties": {
+      "community_id": {
+        "type": "string",
+        "description": "Published version, from asset_search with scope community.",
+        "x-fr": "Version publiée, lue dans asset_search avec scope community."
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "Name of the copy. Left out: the same name.",
+        "x-fr": "Nom de la copie. Absent : le même nom."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset", "warnings"],
+    "properties": {
+      "asset": {
+        "$ref": "../../shapes/asset.schema.json#/$defs/asset",
+        "description": "The copy.",
+        "x-fr": "La copie."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "asset.version_not_found",
+    "disk_usage.over",
+    "disk_usage.quota_exceeded",
+    "auth.scope",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "add-texture",
+      "given": "minimal",
+      "title": {
+        "en": "Add a published texture",
+        "fr": "Ajouter une texture publiée"
+      },
+      "input": {
+        "community_id": "$fixture.communityTexture"
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$any",
+          "version": 1,
+          "name": "$any",
+          "category": "texture",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,283 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "generator_get",
+  "category": "create",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "create",
+      "action": "form of the page"
+    },
+    {
+      "page": "create-texture",
+      "action": "form of the page"
+    },
+    {
+      "page": "create-animation",
+      "action": "form of the page"
+    },
+    {
+      "page": "create-hud",
+      "action": "form of the page"
+    },
+    {
+      "need": "gen"
+    }
+  ],
+  "access": {
+    "scope": "read"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Read a generator",
+    "fr": "Lire un générateur"
+  },
+  "description": {
+    "en": "Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and the rules between them. Also what the site recommends for each type. Read it before generation_quote or generation_start: never guess a parameter.",
+    "fr": "Paramètres exacts d'un générateur, en JSON Schema : valeurs, défauts, limites et règles entre eux. Aussi ce que le site conseille pour chaque type. À lire avant generation_quote ou generation_start : ne jamais deviner un paramètre."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["generator"],
+    "properties": {
+      "generator": {
+        "type": "string",
+        "maxLength": 80,
+        "description": "Generator id from generator_list. Example: model3d.generate.",
+        "x-fr": "Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate."
+      },
+      "response_format": {
+        "type": "string",
+        "enum": ["concise", "detailed"],
+        "default": "concise",
+        "description": "detailed adds examples of the site.",
+        "x-fr": "detailed ajoute des exemples du site."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["generator", "params_schema", "rules", "recommended", "warnings"],
+    "properties": {
+      "generator": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "generator",
+          "title",
+          "studio",
+          "needs_asset",
+          "result",
+          "from_cost",
+          "duration_s"
+        ],
+        "properties": {
+          "generator": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "studio": {
+            "type": ["string", "null"],
+            "description": "Studio this generator belongs to. Example: 3d, texture, animation, hud.",
+            "x-fr": "Studio auquel ce générateur appartient. Exemple : 3d, texture, animation, hud."
+          },
+          "needs_asset": {
+            "type": "boolean",
+            "description": "true: it cannot start without an asset of the user, or an image. An optional one does not count.",
+            "x-fr": "true : il ne peut pas démarrer sans un asset de l'utilisateur, ou une image. Un asset facultatif ne compte pas."
+          },
+          "result": {
+            "type": "string",
+            "enum": ["new_asset", "new_version", "values"],
+            "description": "new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme.",
+            "x-fr": "new_version : une nouvelle version de l'asset donné. values : seulement des valeurs, aucun asset créé. Exemple : les couleurs d'un thème de HUD."
+          },
+          "from_cost": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "description": "Cost with the default parameters, in credits. Null when the account sees no cost.",
+            "x-fr": "Coût avec les paramètres par défaut, en crédits. Null quand le compte ne voit pas de coût."
+          },
+          "duration_s": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "description": "Estimated duration. Null when unknown.",
+            "x-fr": "Durée estimée. Null quand elle est inconnue."
+          }
+        }
+      },
+      "params_schema": {
+        "type": "object",
+        "description": "JSON Schema of params. An image is given by its asset_id.",
+        "x-fr": "JSON Schema de params. Une image se donne par son asset_id."
+      },
+      "rules": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "What the schema cannot say. Example: an option that exists for one type only.",
+        "x-fr": "Ce que le schéma ne peut pas dire. Exemple : une option qui n'existe que pour un type."
+      },
+      "recommended": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["when", "params"],
+          "properties": {
+            "when": {
+              "type": "object",
+              "description": "Values of params for which it holds. Empty: always.",
+              "x-fr": "Valeurs de params pour lesquelles il vaut. Vide : toujours."
+            },
+            "params": {
+              "type": "object"
+            }
+          }
+        },
+        "description": "Settings that the page of the site selects by itself.",
+        "x-fr": "Réglages que la page du site choisit seule."
+      },
+      "examples": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "params"],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "asset_id": {
+              "type": ["string", "null"],
+              "description": "Image of the example.",
+              "x-fr": "Image de l'exemple."
+            },
+            "thumbnail_url": {
+              "type": ["string", "null"]
+            },
+            "params": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "generation.unknown_option",
+    "generation.option_inactive",
+    "auth.scope",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "game-format",
+      "given": "minimal",
+      "title": {
+        "en": "Put a model in game format",
+        "fr": "Mettre un modèle au format jeu"
+      },
+      "input": {
+        "generator": "model3d.etalon"
+      },
+      "output": {
+        "generator": {
+          "generator": "model3d.etalon",
+          "title": "$any",
+          "studio": "3d",
+          "needs_asset": true,
+          "result": "new_version",
+          "from_cost": 0,
+          "duration_s": null
+        },
+        "params_schema": "$any",
+        "rules": "$any",
+        "recommended": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "model",
+      "given": "minimal",
+      "title": {
+        "en": "Create a 3D model, with examples",
+        "fr": "Créer un modèle 3D, avec des exemples"
+      },
+      "input": {
+        "generator": "model3d.generate",
+        "response_format": "detailed"
+      },
+      "output": {
+        "generator": {
+          "generator": "model3d.generate",
+          "title": "$any",
+          "studio": "3d",
+          "needs_asset": true,
+          "result": "new_asset",
+          "from_cost": 10,
+          "duration_s": 600
+        },
+        "params_schema": "$any",
+        "rules": "$any",
+        "recommended": [
+          {
+            "when": {
+              "type": "humanoid"
+            },
+            "params": "$any"
+          }
+        ],
+        "examples": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "hud-theme",
+      "given": "minimal",
+      "title": {
+        "en": "HUD theme from a sentence: values, no asset",
+        "fr": "Thème de HUD depuis une phrase : des valeurs, aucun asset"
+      },
+      "input": {
+        "generator": "hud.theme"
+      },
+      "output": {
+        "generator": {
+          "generator": "hud.theme",
+          "title": "$any",
+          "studio": "hud",
+          "needs_asset": false,
+          "result": "values",
+          "from_cost": 1,
+          "duration_s": 25
+        },
+        "params_schema": "$any",
+        "rules": "$any",
+        "recommended": [],
+        "warnings": []
+      }
+    }
+  ]
+}
