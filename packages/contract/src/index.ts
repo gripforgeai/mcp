@@ -1,5 +1,13 @@
-export { checkPairs, LIMITS, type ContractState } from './contract-rules.js'
+export {
+	checkPairs,
+	LIMITS,
+	measureContract,
+	type ContractState,
+	type Measure
+} from './contract-rules.js'
+export { isObject } from './json-schema.js'
 export { toolListEntry, type ToolListEntry } from './listing.js'
 export { checkContract, ContractError, loadContract, readContractFiles } from './load.js'
+export { createManifest, fingerprintOf, type Manifest, type ManifestTool } from './manifest.js'
 export type { ContractFiles } from './parse.js'
 export type * from './types.js'

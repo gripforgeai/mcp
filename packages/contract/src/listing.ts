@@ -1,5 +1,6 @@
 import { withoutKeyword } from './json-schema.js'
-import type { JsonSchema, Tool } from './types.js'
+import type { ManifestTool } from './manifest.js'
+import type { JsonSchema } from './types.js'
 
 /** A tool as an MCP client receives it in `tools/list`. */
 export interface ToolListEntry {
@@ -8,12 +9,15 @@ export interface ToolListEntry {
 	description: string
 	inputSchema: JsonSchema
 	outputSchema: JsonSchema
-	annotations: Tool['annotations']
+	annotations: ManifestTool['annotations']
 	_meta?: Record<string, unknown>
 }
 
-/** Agents read English; the French texts are for the documentation, and are not sent. */
-export function toolListEntry(tool: Tool): ToolListEntry {
+/**
+ * Takes a tool of the contract or of the manifest: both give the same entry.
+ * Agents read English; the French texts are for the documentation, and are not sent.
+ */
+export function toolListEntry(tool: ManifestTool): ToolListEntry {
 	return {
 		name: tool.name,
 		title: tool.title.en,

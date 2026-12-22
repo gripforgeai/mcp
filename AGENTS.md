@@ -30,18 +30,20 @@ your own diff.
 
 The repository is being rebuilt. The format of the contract is there, with a first tool that is only
 planned. There is **no server yet**, and no tool can be called. Do not document, announce or imply a
-feature that is not in the code.
+feature that is not in the code. A tool declared as planned appears in the reference, marked as such.
 
 ## Where things live
 
-| Path                                             | Role                                                              |
-| ------------------------------------------------ | ----------------------------------------------------------------- |
-| [contract](contract/README.md)                   | What the tools are. Data only: the single source.                 |
-| [packages/contract](packages/contract/README.md) | Reads and checks the contract.                                    |
-| [packages/core](packages/core/README.md)         | Code shared by the packages. Empty for now.                       |
-| [packages/mcp](packages/mcp/README.md)           | The only package meant for npm. Empty for now.                    |
-| [tools](tools/README.md)                         | Checks. One file per check. Only `check-contract` uses a package. |
-| [test](test/README.md)                           | Tests of the packages and of the checks.                          |
+| Path                                             | Role                                                                       |
+| ------------------------------------------------ | -------------------------------------------------------------------------- |
+| [contract](contract/README.md)                   | What the tools are. Data only: the single source.                          |
+| [generated](generated/README.md)                 | Written from the contract by `npm run gen`. Never edited.                  |
+| [docs](docs/README.md)                           | The reference of the tools, also written by `npm run gen`.                 |
+| [packages/contract](packages/contract/README.md) | Reads and checks the contract.                                             |
+| [packages/core](packages/core/README.md)         | Code shared by the packages. Empty for now.                                |
+| [packages/mcp](packages/mcp/README.md)           | The only package meant for npm. Empty for now.                             |
+| [tools](tools/README.md)                         | Checks. One file per check. Only `check-contract` and `gen` use a package. |
+| [test](test/README.md)                           | Tests of the packages and of the checks.                                   |
 
 ## Rules
 
@@ -49,6 +51,7 @@ feature that is not in the code.
 - **Look for what exists before you write.** No duplicate, no copy of another repository.
 - **One `README.md` per folder**, in English then French. `npm run guard:readme` checks it, and checks
   that links lead somewhere. `README` and `CONTRIBUTING` exist in both languages: change both.
+- **Never edit a generated file**: change the contract, then run `npm run gen`. Same thing for a merge conflict.
 - **Tests reach nothing.** No outgoing connection, no key, no paid call. See
   [test/support](test/support/README.md).
 - **Dependencies are pinned** to an exact version, the lock file is committed, and nothing runs at
@@ -63,7 +66,7 @@ feature that is not in the code.
    [needs.json](contract/needs.json). Otherwise, stop: no declaration, even as planned.
 2. Write `contract/tools/<category>/<name>.tool.json`, with at least one example, following
    [contract/schema](contract/schema/README.md). Its `availability` is `planned` until GripForge serves it.
-3. Build, then run `npm run guard:contract` until it is green, then `npm run check`.
+3. Run `npm run gen` until the contract is accepted, then `npm run check`. Commit what was generated.
 4. Add the tool to the `README.md` of its category, and open the pull request here.
 5. Once it is served, a second pull request sets it to `stable` and takes its name out of
    [tools/contract-awaited.json](tools/contract-awaited.json) if it is there.

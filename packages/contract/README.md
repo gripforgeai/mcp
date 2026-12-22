@@ -12,9 +12,13 @@ const list = contract.tools.map(toolListEntry)
 - `loadContract(folder)` returns the lists, the shapes and the tools, with every `$ref` replaced by its shape.
   It throws a `ContractError`, which lists every problem, when a rule about the content is broken.
 - `toolListEntry(tool)` gives a tool as `tools/list` sends it: in English only. It does not leave out the
-  planned tools: filter them on `availability`.
+  planned tools: filter them on `availability`. It also takes a tool of the manifest.
+- `createManifest(contract, version)` gives the whole contract as one object, in a stable order: it is
+  [generated/manifest.json](../../generated/README.md). `fingerprintOf(manifest)` computes its fingerprint
+  again.
 - `checkContract(files, { version, awaited })` returns every problem, the rules about the whole included:
   sizes, instructions, published tools. `npm run guard:contract` uses it.
+- `measureContract(contract)` returns every size that has a ceiling, with that ceiling.
 
 The only dependency is `ajv`, which validates JSON Schema.
 
@@ -22,5 +26,8 @@ The only dependency is `ajv`, which validates JSON Schema.
 `loadContract(dossier)` rend les listes, les formes et les outils, chaque `$ref` remplacé par sa forme ; il
 lève une `ContractError` qui liste tous les problèmes. `toolListEntry(outil)` donne un outil tel que
 `tools/list` l'envoie, en anglais seulement ; il n'écarte pas les outils prévus, à filtrer sur
-`availability`. `checkContract` rend tous les problèmes, règles d'ensemble comprises (tailles, instructions,
-outils publiés). Seule dépendance : `ajv`, qui valide le JSON Schema.
+`availability`. `createManifest(contrat, version)` donne le contrat entier en un objet, dans un ordre stable
+: c'est [generated/manifest.json](../../generated/README.md) ; `fingerprintOf` recalcule son empreinte.
+`measureContract` rend chaque taille plafonnée et son plafond. `checkContract` rend tous les problèmes,
+règles d'ensemble comprises (tailles, instructions, outils publiés). Seule dépendance : `ajv`, qui valide le
+JSON Schema.

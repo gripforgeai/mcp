@@ -37,8 +37,18 @@ export function checkWhole(contract: Contract, state: ContractState): Finding[] 
 	]
 }
 
-/** Planned tools count too: the ceiling must be known before they are served. */
-function checkBudget({ tools, instructions }: Contract): Finding[] {
+export interface Measure {
+	file: string
+	what: string
+	value: number
+	limit: number
+}
+
+/**
+ * What has a ceiling, and where it stands. Planned tools count too: the size must be known before they
+ * are served.
+ */
+export function measureContract({ tools, instructions }: Contract): Measure[] {
 	const entries = tools.map(toolListEntry)
 	const bytes = (value: string) => Buffer.byteLength(value)
 	const count = (condition: (tool: Tool) => boolean) => tools.filter(condition).length
@@ -72,9 +82,13 @@ function checkBudget({ tools, instructions }: Contract): Finding[] {
 			LIMITS.firstParagraph
 		]
 	]
-	return measures
-		.filter(([, , value, limit]) => value > limit)
-		.map(([file, what, value, limit]) => ({
+	return measures.map(([file, what, value, limit]) => ({ file, what, value, limit }))
+}
+
+function checkBudget(contract: Contract): Finding[] {
+	return measureContract(contract)
+		.filter(({ value, limit }) => value > limit)
+		.map(({ file, what, value, limit }) => ({
 			file,
 			rule: 'budget',
 			message: `${value} ${what}, ${limit} at most`

@@ -1,0 +1,166 @@
+// docs/reference/<language>/: an index, a page per category that has a tool, a page per tool.
+import { fieldsOf } from './fields.mjs'
+import { LANGUAGES, TEXTS } from './texts.mjs'
+
+/**
+ * @param {import('@gripforgeai/mcp-contract').Manifest} manifest
+ * @returns {[path: string, text: string][]}
+ */
+export function referencePages(manifest) {
+	return LANGUAGES.flatMap((language) =>
+		pagesIn(language, manifest).map(([name, blocks]) => [
+			`docs/reference/${language}/${name}.md`,
+			`${blocks.filter(Boolean).join('\n\n')}\n`
+		])
+	)
+}
+
+function pagesIn(language, manifest) {
+	const context = { language, t: TEXTS[language], manifest }
+	const categories = manifest.categories
+		.map((category) => ({
+			...category,
+			tools: manifest.tools.filter((tool) => tool.category === category.id)
+		}))
+		.filter(({ tools }) => tools.length > 0)
+	return [
+		['README', indexPage(categories, context)],
+		...categories.map((category) => [category.id, categoryPage(category, context)]),
+		...manifest.tools.map((tool) => [tool.name, toolPage(tool, context)])
+	]
+}
+
+function indexPage(categories, { language, t, manifest }) {
+	const other = LANGUAGES.find((item) => item !== language)
+	return [
+		`# ${t.reference}`,
+		`[${t.otherLanguage}](../${other}/README.md)`,
+		t.generated,
+		t.version(manifest.version),
+		...categories.flatMap(({ id, title, tools }) => [
+			`## [${plain(title[language])}](${id}.md)`,
+			toolTable(tools, { language, t })
+		])
+	]
+}
+
+function categoryPage({ title, tools }, { language, t }) {
+	return [
+		`# ${plain(title[language])}`,
+		`[${t.reference}](README.md)`,
+		toolTable(tools, { language, t })
+	]
+}
+
+const toolTable = (tools, { language, t }) =>
+	table(
+		[t.tool, t.use, t.state],
+		tools.map(({ name, title, availability }) => [
+			link(name),
+			plain(title[language]),
+			t.states[availability]
+		])
+	)
+
+function toolPage(tool, context) {
+	const { language, t, manifest } = context
+	const { name, title, description, availability, deprecated, input, output, errors } = tool
+	const category = manifest.categories.find(({ id }) => id === tool.category)
+	const howToFix = (code) => manifest.errors.find((error) => error.code === code).how_to_fix
+	return [
+		`# ${name}`,
+		`[${t.reference}](README.md) / [${plain(category.title[language])}](${category.id}.md)`,
+		`**${plain(title[language])}**`,
+		t.notice[availability] && `> ${t.notice[availability]}`,
+		deprecated &&
+			`> ${t.deprecated({ since: deprecated.since, link: link(deprecated.replaced_by) })}`,
+		plain(description[language]),
+		factTable(tool, context),
+		`## ${t.arguments}`,
+		fieldTable(fieldsOf(input, language), t) ?? t.noArgument,
+		`## ${t.result}`,
+		fieldTable(fieldsOf(output, language), t),
+		`## ${t.errors}`,
+		errors.length > 0
+			? table(
+					[t.code, t.howToFix],
+					errors.map((code) => [`\`${code}\``, plain(howToFix(code)[language])])
+				)
+			: t.noError,
+		`## ${t.examples}`,
+		...tool.examples.flatMap((example) => exampleBlocks(tool, example, context))
+	]
+}
+
+function factTable(tool, { language, t, manifest }) {
+	const { annotations, hides, relay } = tool
+	const effect = annotations.readOnlyHint
+		? 'read'
+		: annotations.destructiveHint
+			? 'destroy'
+			: 'write'
+	const titlesOf = (key, list) => [
+		...new Set(
+			tool.reflects
+				.filter((item) => item[key])
+				.map((item) => plain(list.find(({ id }) => id === item[key]).title[language]))
+		)
+	]
+	const pages = titlesOf('page', manifest.pages)
+	const needs = titlesOf('need', manifest.needs)
+	return table(
+		['', ''],
+		[
+			[t.runs, t.runsOn[tool.runs]],
+			[t.scope, `\`${tool.access.scope}\``],
+			[t.cost, t.costs[tool.cost]],
+			[t.answer, t.answers[tool.long]],
+			[t.effect, t.effects[effect]],
+			!annotations.readOnlyHint && [t.repeat, t.repeats[annotations.idempotentHint]],
+			[t.since, tool.since],
+			hides && [t.hides, hides.map(link).join(', ')],
+			relay && [t.relay, `\`${relay.replaceAll('|', '\\|')}\``],
+			pages.length > 0 && [t.mirrors, pages.join(', ')],
+			needs.length > 0 && [t.needs, needs.join(' ')]
+		].filter(Boolean)
+	)
+}
+
+function fieldTable(fields, t) {
+	if (fields.length === 0) return undefined
+	return table(
+		[t.name, t.type, t.required, t.description],
+		fields.map(({ name, type, required, description }) => [
+			`\`${name}\``,
+			`\`${type.replaceAll('|', '\\|')}\``,
+			required ? t.yes : t.no,
+			plain(description)
+		])
+	)
+}
+
+function exampleBlocks({ name }, { title, input, output }, { language, t }) {
+	const texts = JSON.stringify([input, output])
+	return [
+		`### ${plain(title[language])}`,
+		t.call,
+		fence({ name, arguments: input }),
+		t.returns,
+		fence(output),
+		[
+			texts.includes('"$fixture.') && t.placeholders.fixture,
+			texts.includes('"$any"') && t.placeholders.any
+		]
+			.filter(Boolean)
+			.join(' ')
+	]
+}
+
+const fence = (value) => `\`\`\`json\n${JSON.stringify(value, null, 2)}\n\`\`\``
+const link = (name) => `[${name}](${name}.md)`
+
+const table = (head, rows) =>
+	[head, head.map(() => '---'), ...rows].map((cells) => `| ${cells.join(' | ')} |`).join('\n')
+
+/** The texts of the contract are plain texts: nothing in them may be read as Markdown. */
+const plain = (text) => text.replace(/[\\`*[\]<>|]|(?<!\w)_|_(?!\w)/g, '\\$&').replace(/\s+/g, ' ')

@@ -2,9 +2,9 @@
 
 [English version](README.md)
 
-> **Ce dépôt est en reconstruction.** Le code présent ici ne fait encore rien : c'est le socle
-> (paquets, contrôles, règles de documentation, format des outils) de la prochaine version majeure. Il n'y a rien à
-> installer depuis cette branche.
+> **Ce dépôt est en reconstruction.** Le code présent ici ne fait encore rien : c'est le socle (paquets,
+> contrôles, règles de documentation, format des outils, fichiers générés) de la prochaine version majeure.
+> Il n'y a rien à installer depuis cette branche.
 
 C'est le dépôt public de `@gripforgeai/mcp`, le client qui relie un agent IA à
 [GripForge](https://gripforge.ai) par le protocole MCP (Model Context Protocol).
@@ -13,19 +13,23 @@ C'est le dépôt public de `@gripforgeai/mcp`, le client qui relie un agent IA �
 
 - **La version sur npm (0.1.x)** vient de l'ancien code. Ce code a été retiré de cette branche ; il
   reste lisible dans l'historique Git. Le paquet npm, lui, n'a pas changé.
-- **La prochaine version** sera une nouvelle version majeure. Ses outils ne sont pas décrits ici
-  avant d'exister : chacun sera documenté dans le changement qui l'ajoute.
-- `server.json`, `smithery.yaml`, `glama.json` et `Dockerfile` décrivent encore la version
-  précédente. Le `Dockerfile` ne se construit pas sur cette branche, car il copie l'ancien code.
+- **La prochaine version** sera une nouvelle version majeure. Ses outils sont décrits dans la
+  [référence](docs/reference/fr/README.md) à mesure de leur conception : un outil marqué _Prévu_ ne peut pas
+  encore être appelé.
+- `server.json` est généré pour la prochaine version, et n'est envoyé nulle part avant sa publication.
+- `smithery.yaml`, `glama.json` et `Dockerfile` décrivent encore la version précédente. Le `Dockerfile` ne
+  se construit pas sur cette branche, car il copie l'ancien code.
 
 ## Ce que contient le dépôt
 
-| Dossier                         | Contenu                                                       |
-| ------------------------------- | ------------------------------------------------------------- |
-| [contract/](contract/README.md) | Ce que sont les outils. Des données, la source unique.        |
-| [packages/](packages/README.md) | Les paquets npm. Seul `packages/mcp` est destiné à npm.       |
-| [tools/](tools/README.md)       | Les contrôles qui gardent ce dépôt public propre.             |
-| [test/](test/README.md)         | Les tests. Ils tournent sans réseau et sans aucune clé d'API. |
+| Dossier                           | Contenu                                                       |
+| --------------------------------- | ------------------------------------------------------------- |
+| [contract/](contract/README.md)   | Ce que sont les outils. Des données, la source unique.        |
+| [generated/](generated/README.md) | Ce que lisent les programmes : écrit depuis le contrat.       |
+| [docs/](docs/README.md)           | La référence des outils, écrite depuis le contrat.            |
+| [packages/](packages/README.md)   | Les paquets npm. Seul `packages/mcp` est destiné à npm.       |
+| [tools/](tools/README.md)         | Les contrôles qui gardent ce dépôt public propre.             |
+| [test/](test/README.md)           | Les tests. Ils tournent sans réseau et sans aucune clé d'API. |
 
 ## Y travailler
 

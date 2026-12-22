@@ -9,6 +9,7 @@ Source of the package, compiled to `dist/`. `index.ts` is the only entry point.
 | `tool-rules.ts`     | Rules about one tool that a schema cannot express: names, references, examples |
 | `contract-rules.ts` | Rules about the whole: sizes (`LIMITS`), names, instructions, published tools  |
 | `listing.ts`        | A tool as `tools/list` sends it                                                |
+| `manifest.ts`       | The whole contract as one object, its order and its fingerprint                |
 | `json-schema.ts`    | Walks through a JSON Schema, replaces references, accepts placeholders         |
 | `validator.ts`      | The JSON Schema validator and its messages                                     |
 | `types.ts`          | Types of the contract                                                          |
