@@ -16,7 +16,7 @@ const SCRIPT = fileURLToPath(import.meta.resolve('#tools/check-public.mjs'))
 
 const refused = {
 	'a host outside the list': ['host', join('see https:/', '/example', '.org/page')],
-	'a sub-domain that is not listed': ['host', join('https:/', '/x.dev', '.gripforge.ai')],
+	'a sub-domain that is not listed': ['host', join('https:/', '/unlisted', '.gripforge.ai')],
 	'a listed host used as a prefix': [
 		'host',
 		join('https:/', '/gripforge.ai', '.example', '.org')
@@ -55,8 +55,15 @@ const refused = {
 	'a Linux home path': ['local-path', join('in /ho', 'me/someone/project')],
 	'a macOS home path': ['local-path', join('in /Us', 'ers/someone')],
 	'a Windows path': ['local-path', join('in C:', '\\Users')],
+	'a path under the home shortcut': ['local-path', join('in ~', '/project/file')],
+	'a temporary path': ['local-path', join('in /tm', 'p/work')],
 	'a GripForge key': ['secret', join('gf', '_', 'a1B2'.repeat(6))],
 	'an access token': ['secret', join('gh', 'p_', 'a1B2'.repeat(9))],
+	'a key that starts with AKIA': ['secret', join('AK', 'IA', 'A1B2'.repeat(4))],
+	'a key that starts with AIza': ['secret', join('AI', 'za', 'a1B2'.repeat(9))],
+	'a key that starts with sk-': ['secret', join('s', 'k-', 'a1B2'.repeat(6))],
+	'a token that starts with xoxb-': ['secret', join('xo', 'xb-', 'a1B2'.repeat(4))],
+	'a JSON web token': ['secret', join('ey', 'J', 'a1B2'.repeat(4), '.ey', 'J', 'a1B2'.repeat(4))],
 	'a private key': ['secret', join('-----BEGIN ', 'PRIVATE KEY-----')],
 	'a password in an assignment': ['secret', join('pass', 'word: "', 'x9'.repeat(10), '"')],
 	'a secret without quotes': ['secret', join('sec', 'ret=', 'abcdefgh'.repeat(3))],
@@ -82,7 +89,9 @@ const accepted = {
 	'the loopback and the documentation range': 'http://127.0.0.1:8080/x, 192.0.2.7',
 	'the variable of the client and a short key': 'GRIPFORGE_API_KEY=gf_...',
 	'a version, a scoped package, a decorator': '1.2.3, @types/node, name@1.2.3',
-	'file names that look like hosts': 'settings.local.json README.fr.md tool.title.fr'
+	'file names that look like hosts': 'settings.local.json README.fr.md tool.title.fr',
+	'a settings file in the home folder, a tilde range, a folder named tmp':
+		'~/.config/client.json, ~1.2.3, build/tmp/a'
 }
 
 for (const [name, text] of Object.entries(accepted)) {

@@ -37,7 +37,8 @@ Pousser directement sur `main`, forcer un push ou sauter un hook n'est pas accep
 ## Ce dépôt est public
 
 Aucune information interne, aucune donnée personnelle, aucun secret, dans les fichiers comme dans les
-messages de commit et les PR. Les contrôles sont des listes d'autorisation : si l'un d'eux refuse une
+messages de commit et les PR. Un commit porte une adresse e-mail : régler d'abord `git config user.email`
+sur son adresse `noreply` de GitHub. Les contrôles sont des listes d'autorisation : si l'un d'eux refuse une
 adresse ou un fichier légitime, l'ajouter à [tools/public-allow.json](tools/public-allow.json) et
 expliquer pourquoi dans la PR.
 

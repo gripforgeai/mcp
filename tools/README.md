@@ -21,13 +21,16 @@ the source file declares or imports it as a constant. Otherwise, add it to `envi
 The names of the files follow the same rules as their content.
 
 **Limits.** `check-public.mjs` recognises shapes, not meaning: the name of a supplier or of a private
-project in a sentence goes through. It does not read commit messages. It also misses:
+project in a sentence goes through. It reads neither commit messages nor the author and committer of a commit,
+which are public too: see [AGENTS.md](../AGENTS.md#this-repository-is-public). It also misses:
 
 - a variable named with a single word (`QUEUE`), unless it is read directly from `env` or taken out of it
   with braces; a name built at run time; a name the same file declares as a constant;
 - a host whose ending is not in its list, and in code a host of two labels ending in `.dev` or `.app`;
 - in code, a secret without quotes, unless it has a known prefix or follows `Bearer`;
-- in code, the mention of an account outside a comment.
+- in code, the mention of an account outside a comment;
+- the path of a machine outside the usual root folders, and a hidden file or folder under `~/`, accepted
+  because documentation needs it (`~/.config/…`).
 
 Read your diff.
 
@@ -39,13 +42,16 @@ Tout nom en majuscules avec un tiret bas compte comme une variable d'environneme
 le déclare ou l'importe comme constante. Le nom des fichiers suit les mêmes règles que leur contenu.
 
 **Limites.** `check-public.mjs` reconnaît des formes, pas le sens : le nom d'un fournisseur ou d'un projet
-privé dans une phrase passe. Il ne lit pas les messages de commit. Il ne voit pas non plus :
+privé dans une phrase passe. Il ne lit ni les messages de commit, ni l'auteur et le committer d'un commit,
+publics eux aussi : voir [AGENTS.md](../AGENTS.md#this-repository-is-public). Il ne voit pas non plus :
 
 - une variable d'un seul mot (`QUEUE`), sauf lue directement dans `env` ou extraite par accolades ; un nom
   construit à l'exécution ; un nom que le même fichier déclare comme constante ;
 - un hôte dont la terminaison n'est pas dans sa liste et, dans le code, un hôte de deux mots en `.dev` ou
   `.app` ;
 - dans le code, un secret sans guillemets, sauf préfixe connu ou `Bearer` ;
-- dans le code, la mention d'un compte hors d'un commentaire.
+- dans le code, la mention d'un compte hors d'un commentaire ;
+- un chemin de machine hors des dossiers racine habituels, et un fichier ou dossier caché sous `~/`, accepté
+  parce que la documentation en a besoin (`~/.config/…`).
 
 Relire son diff.

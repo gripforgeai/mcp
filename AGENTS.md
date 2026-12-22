@@ -6,7 +6,8 @@ workflow.
 ## This repository is public
 
 Everything you commit is public **and permanent**: file contents, file names, commit messages, branch
-names, pull request text. A later commit does not erase it.
+names, pull request text, and the name and e-mail address of the author and of the committer. A later
+commit does not erase it.
 
 Never write here:
 
@@ -15,6 +16,9 @@ Never write here:
 - a name, an account or an e-mail address of a person;
 - a path of your machine, a key, a token, even an expired one;
 - a text copied from an internal document. Write public documentation from scratch.
+
+Before your first commit in a clone, set `git config user.email` to the `noreply` address of the GitHub
+account, then check with `git log --format='%ae %ce' origin/main..`: no check of this repository reads it.
 
 `npm run guard:public` refuses what it can recognise. It is an **allow list**
 ([tools/public-allow.json](tools/public-allow.json)): a new host, repository, environment variable or

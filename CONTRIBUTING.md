@@ -37,6 +37,7 @@ Pushing to `main` directly, force-pushing and skipping a hook are not accepted.
 ## This repository is public
 
 No internal information, no personal data, no secret, in files as in commit messages and pull requests.
+Commits carry your e-mail address: set `git config user.email` to your GitHub `noreply` address first.
 The checks use allow lists: when one refuses a legitimate address or file, add it to
 [tools/public-allow.json](tools/public-allow.json) and explain why in the pull request.
 

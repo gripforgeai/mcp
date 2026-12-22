@@ -20,8 +20,9 @@ const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b/gi
 const IPV4 = /(?<![\w.-])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\w-]|\.\d)/g
 const IPV4_IN_NAME = /(?<![\w.-])(?:\d{1,3}\.){3}\d{1,3}(?![\w-])/g
 const PRIVATE_IPV6 = /(?<![\w:])(?:f[cd][0-9a-f]{2}|fe80):[0-9a-f:]+/gi
+/** `~/.name` is accepted: a settings file in the home folder is the same path for everyone. */
 const LOCAL_PATH =
-	/(?<![\w.}-])\/(?:home|Users|media|mnt|root|srv|opt|Volumes)\/[\w.-]+|(?<!\w)[A-Z]:\\{1,2}\w/g
+	/(?<![\w.}-])\/(?:home|Users|media|mnt|root|srv|opt|Volumes|tmp)\/[\w.-]+|(?<![\w.}/~-])~\/[\w-]|(?<!\w)[A-Z]:\\{1,2}\w/g
 const ORGANISATION = /(?<![\w-])(@?)gripforgeai\/([\w.-]+)/gi
 const MENTION = /(?<![\w/.@])@[a-z\d][a-z\d-]*(?![\w/.-])/gi
 const PERSON_FIELD = /^(?:authors?|contributors?|maintainers?)$/
