@@ -1,0 +1,87 @@
+// The server that the agent talks to. It owns no tool: it publishes again what the hosted server lists,
+// and passes the calls on. docs/design/received-schemas.md says why it uses the low-level server.
+import { toolListEntry, type Manifest } from '@gripforgeai/mcp-contract'
+import { contractFailure, type Failure, type HttpClient } from '@gripforgeai/mcp-core'
+import {
+	ProtocolError,
+	ProtocolErrorCode,
+	Server,
+	type CallToolResult,
+	type Tool
+} from '@modelcontextprotocol/server'
+import { failureOf } from './failure.js'
+import type { Hosted } from './hosted.js'
+
+export interface RelayOptions {
+	manifest: Manifest
+	/** Error given to every call when there is no usable key. Nothing is sent then. */
+	refusal: Failure['code'] | null
+	hosted: Hosted
+	/** Applied to all that comes from the hosted server: whatever it quotes, the agent never reads the key. */
+	hideKey: HttpClient['hideKey']
+	log: (line: string) => void
+}
+
+/** Makes a server for each connection, as the SDK asks. */
+export function createRelay({
+	manifest,
+	refusal,
+	hosted,
+	hideKey,
+	log
+}: RelayOptions): () => Server {
+	const { version, instructions } = manifest
+	const embedded = manifest.tools
+		.filter(({ runs, availability }) => runs === 'hosted' && availability !== 'planned')
+		.map((tool) => toolListEntry(tool) as Tool)
+
+	const failed = (name: string, failure: Failure): CallToolResult =>
+		contractFailure(manifest, {
+			scope: manifest.tools.find((tool) => tool.name === name)?.access.scope,
+			...failure
+		})
+
+	async function listTools(signal: AbortSignal): Promise<Tool[]> {
+		if (refusal) return embedded
+		try {
+			return hideKey(await hosted.listTools(signal))
+		} catch (error) {
+			const { code, detail } = failureOf(error)
+			log(
+				`the list of the tools could not be read (${detail ?? code}); showing the one of this package`
+			)
+			return embedded
+		}
+	}
+
+	async function callTool(name: string, input: ToolInput, signal: AbortSignal) {
+		if (refusal) {
+			if (embedded.some((tool) => tool.name === name)) return failed(name, { code: refusal })
+			throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown tool: ${name}`)
+		}
+		try {
+			return hideKey(await hosted.callTool({ name, arguments: input }, signal))
+		} catch (error) {
+			// An error of the protocol, such as an unknown tool, stays one.
+			if (error instanceof ProtocolError)
+				throw new ProtocolError(error.code, hideKey(error.message), hideKey(error.data))
+			return hideKey(failed(name, failureOf(error)))
+		}
+	}
+
+	return () => {
+		const server = new Server(
+			{ name: 'gripforge', title: 'GripForge', version },
+			{ capabilities: { tools: {} }, instructions }
+		)
+		server.setRequestHandler('tools/list', async (_request, { mcpReq }) => ({
+			tools: await listTools(mcpReq.signal)
+		}))
+		server.setRequestHandler('tools/call', ({ params }, { mcpReq }) =>
+			callTool(params.name, params.arguments, mcpReq.signal)
+		)
+		return server
+	}
+}
+
+type ToolInput = Record<string, unknown> | undefined

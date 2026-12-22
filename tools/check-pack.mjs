@@ -1,4 +1,5 @@
-// Guard of the published package: `npm pack` must contain the files of pack-files.json, no more, no less.
+// Guard of the published package: `npm pack` must contain the files of pack-files.json, no more, no less,
+// and the copies it carries must be the same as their originals.
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -38,11 +39,19 @@ export function comparePack(actual, expected) {
 	]
 }
 
-/** @returns {Finding[]} */
-export function compareLicense(root, packaged) {
-	if (root === packaged) return []
-	const message = 'must be the same text as the root LICENSE'
-	return [{ file: `${PACKAGE}/LICENSE`, rule: 'license', message }]
+/** Files of the package that are copies: the original of each one, by its path in the package. */
+export const COPIES = { LICENSE: 'LICENSE', 'bin/manifest.json': 'generated/manifest.json' }
+
+/**
+ * @param {string} path in the package
+ * @param {string} original its content
+ * @param {string} packaged
+ * @returns {Finding[]}
+ */
+export function compareCopy(path, original, packaged) {
+	if (original === packaged) return []
+	const message = `must be the same as ${COPIES[path]}: run "npm run build", or copy it`
+	return [{ file: `${PACKAGE}/${path}`, rule: 'copy', message }]
 }
 
 if (isMain(import.meta)) {
@@ -51,6 +60,8 @@ if (isMain(import.meta)) {
 	const expected = JSON.parse(read('tools/pack-files.json'))
 	report('check-pack', [
 		...comparePack(packedFiles(root), expected),
-		...compareLicense(read('LICENSE'), read(`${PACKAGE}/LICENSE`))
+		...Object.entries(COPIES).flatMap(([path, original]) =>
+			compareCopy(path, read(original), read(`${PACKAGE}/${path}`))
+		)
 	])
 }

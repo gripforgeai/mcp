@@ -13,6 +13,9 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: tests with a real MCP client, and a note on publishing received tools again.
 - Added: the declaration of the 16 other hosted tools, planned: assets, uploads, generations, studios, jobs,
   documentation. None can be called yet. A finished job can carry values as well as assets.
+- Added: the local program, which lists the tools of the hosted server and passes the calls on. Without a key it
+  still lists the tools, and says how to get one. The tools themselves are not served yet.
+- Added: the key goes to the configured server only, never over plain `http://` nor after a redirect to another one.
 - Changed: a version is published by a `v*` tag only. A push to a branch no longer publishes.
 - Changed: Node.js 22.13 or later will be required.
 

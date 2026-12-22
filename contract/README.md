@@ -23,7 +23,7 @@ explained in the pull request.
 
 - **Errors.** `how_to_fix` may hold values in braces (`{scope}`), the same ones in both languages. The text of
   the error itself comes from GripForge. It is written here (`message`) only for the codes that the local
-  package alone emits.
+  package may give itself, without an answer from GripForge or when that answer has no text.
 - **Instructions.** They may only name stable tools. While the tools are being built, the names that are
   still waited for are listed in [tools/contract-awaited.json](../tools/contract-awaited.json); no version
   can be published until that list is empty. They may also name an argument, or a field of a result.
@@ -44,7 +44,7 @@ n'en promet pas un.
 
 - **Erreurs.** `how_to_fix` peut contenir des valeurs entre accolades (`{scope}`), les mêmes dans les deux
   langues. Le texte de l'erreur vient de GripForge ; il n'est écrit ici (`message`) que pour les codes que
-  seul le paquet local émet.
+  le paquet local peut donner lui-même, sans réponse de GripForge ou quand cette réponse n'a pas de texte.
 - **Instructions.** Elles ne nomment que des outils stables. Pendant la construction, les noms encore attendus
   sont dans [tools/contract-awaited.json](../tools/contract-awaited.json) ; aucune version ne peut être
   publiée tant que cette liste n'est pas vide. Elles peuvent aussi nommer un argument ou un champ de résultat.

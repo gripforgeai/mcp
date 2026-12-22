@@ -1,11 +1,31 @@
 // A real MCP client: the one of the official SDK.
+import {
+	cpSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync
+} from 'node:fs'
+import { findPackageJSON } from 'node:module'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 
 /** The two generations of the protocol: clients in use speak one or the other. */
 export const REVISIONS = {
 	'2025-11-25': 'legacy',
 	'2026-07-28': { pin: '2026-07-28' }
 }
+
+const newClient = (revision) =>
+	new Client(
+		{ name: 'test-client', version: '1.0.0' },
+		{ versionNegotiation: { mode: REVISIONS[revision] } }
+	)
 
 /**
  * Connects a client, closed at the end of the test.
@@ -15,10 +35,7 @@ export const REVISIONS = {
  * @param {keyof typeof REVISIONS} [revision]
  */
 export async function connectClient(t, server, revision = '2026-07-28') {
-	const client = new Client(
-		{ name: 'test-client', version: '1.0.0' },
-		{ versionNegotiation: { mode: REVISIONS[revision] } }
-	)
+	const client = newClient(revision)
 	const inMemory = typeof server !== 'string'
 	await client.connect(
 		new StreamableHTTPClientTransport(
@@ -28,4 +45,46 @@ export async function connectClient(t, server, revision = '2026-07-28') {
 	)
 	t.after(() => client.close())
 	return client
+}
+
+/**
+ * Starts the program of packages/mcp/bin as npm installs it, with its declared dependencies and nothing
+ * else, and connects a client to it. Both are stopped at the end of the test.
+ * @param {import('node:test').TestContext} t
+ * @param {object} options
+ * @param {Record<string, string>} [options.env] variables given to the program
+ * @param {object} [options.manifest] replaces the one of the package
+ * @param {keyof typeof REVISIONS} [options.revision]
+ * @returns {Promise<{ client: Client, journal: () => string }>} `journal`: its standard error so far
+ */
+export async function connectProgram(t, { env = {}, manifest, revision = '2026-07-28' }) {
+	const transport = new StdioClientTransport({
+		command: process.execPath,
+		args: [installProgram(t, manifest)],
+		env: { NODE_OPTIONS: process.env.NODE_OPTIONS, ...env },
+		stderr: 'pipe'
+	})
+	let journal = ''
+	transport.stderr.on('data', (chunk) => (journal += chunk))
+	const client = newClient(revision)
+	await client.connect(transport)
+	t.after(() => client.close())
+	return { client, journal: () => journal }
+}
+
+/** @returns {string} path of the program */
+export function installProgram(t, manifest) {
+	const folder = mkdtempSync(join(tmpdir(), 'gripforge-mcp-'))
+	t.after(() => rmSync(folder, { recursive: true, force: true }))
+	const packageFile = fileURLToPath(import.meta.resolve('@gripforgeai/mcp/package.json'))
+	cpSync(packageFile, join(folder, 'package.json'))
+	cpSync(join(dirname(packageFile), 'bin'), join(folder, 'bin'), { recursive: true })
+	const { dependencies } = JSON.parse(readFileSync(packageFile, 'utf8'))
+	for (const name of Object.keys(dependencies)) {
+		const target = join(folder, 'node_modules', name)
+		mkdirSync(dirname(target), { recursive: true })
+		symlinkSync(dirname(findPackageJSON(name, import.meta.url)), target, 'junction')
+	}
+	if (manifest) writeFileSync(join(folder, 'bin/manifest.json'), JSON.stringify(manifest))
+	return join(folder, 'bin/gripforge-mcp.js')
 }

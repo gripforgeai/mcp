@@ -1,5 +1,6 @@
 node_modules/
 dist/
+packages/mcp/bin/
 *.log
 *.tgz
 *.tsbuildinfo

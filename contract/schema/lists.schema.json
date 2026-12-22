@@ -166,7 +166,7 @@
               },
               "message": {
                 "$ref": "tool.schema.json#/$defs/texts",
-                "description": "Only for a code that the local package alone emits."
+                "description": "Only for a code that the local package may give itself."
               }
             }
           }

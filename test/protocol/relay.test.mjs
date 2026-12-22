@@ -1,0 +1,267 @@
+// The published program, started as an agent starts it, between a real client and the fake backend.
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { once } from 'node:events'
+import { createServer } from 'node:http'
+import test from 'node:test'
+import { createValidator, problemsOf, toolListEntry } from '@gripforgeai/mcp-contract'
+import { createHttpClient, readSettings } from '@gripforgeai/mcp-core'
+import { createMcpHandler } from '@modelcontextprotocol/server'
+import { createHosted } from '#mcp/proxy/hosted.js'
+import { createRelay } from '#mcp/proxy/relay.js'
+import { readTool, manifestOf, spendingTool } from '#support/contract.mjs'
+import { readManifest, startFakeBackend } from '#support/fake-backend/index.mjs'
+import { connectClient, connectProgram, installProgram, REVISIONS } from '#support/mcp-client.mjs'
+
+const KEY = ['gf', 'test', 'only'].join('_')
+// The tools of the tests, with the real errors.
+const manifest = { ...manifestOf([readTool(), spendingTool()]), errors: readManifest().errors }
+const listed = manifest.tools.map(toolListEntry)
+const names = (tools) => tools.map(({ name }) => name)
+const readAsset = { name: 'asset_get', arguments: { asset_id: 'a' } }
+const checkError = createValidator().compile(manifest.shapes['error/errorResult'])
+
+const env = (url, key = KEY) => ({ GRIPFORGE_API_URL: url, ...(key && { GRIPFORGE_API_KEY: key }) })
+
+async function backendFor(t, options) {
+	const backend = await startFakeBackend({ manifest, keys: { [KEY]: ['read'] }, ...options })
+	t.after(() => backend.close())
+	return backend
+}
+
+/** A server that is not GripForge. @returns its address */
+async function serve(t, handle) {
+	const http = createServer(handle).listen(0, '127.0.0.1')
+	await once(http, 'listening')
+	t.after(() => {
+		http.closeAllConnections()
+		http.close()
+	})
+	return `http://127.0.0.1:${http.address().port}/mcp`
+}
+
+/** The error of a result, once its form is checked. */
+function errorOf({ isError, content, structuredContent }) {
+	assert.equal(isError, true)
+	assert.deepEqual(problemsOf(checkError, structuredContent), [])
+	const { error } = structuredContent
+	assert.equal(content[0].text, `${error.message} ${error.how_to_fix}`)
+	return error
+}
+
+for (const revision of Object.keys(REVISIONS)) {
+	test(`${revision}: the list, the schemas and the results go through unchanged`, async (t) => {
+		const { url } = await backendFor(t)
+		// The package knows one tool, the hosted server two: the server is right.
+		const old = { ...manifest, tools: [manifest.tools[0]] }
+		const { client } = await connectProgram(t, { env: env(url), manifest: old, revision })
+		assert.equal(client.getInstructions(), manifest.instructions)
+		assert.deepEqual((await client.listTools()).tools, listed)
+		const result = await client.callTool(readAsset)
+		assert.deepEqual(result.structuredContent, { size: 3 })
+		assert.deepEqual(result.content, [{ type: 'text', text: '{"size":3}' }])
+	})
+
+	test(`${revision}: without a key, the tools are listed and a call says what to do`, async (t) => {
+		const { url, requests } = await backendFor(t)
+		const { client } = await connectProgram(t, { env: env(url, ''), manifest, revision })
+		assert.deepEqual((await client.listTools()).tools, listed)
+		const error = errorOf(await client.callTool(readAsset))
+		assert.equal(error.code, 'auth.missing')
+		assert.match(error.how_to_fix, /GRIPFORGE_API_KEY/)
+		await assert.rejects(client.callTool({ name: 'nothing_get' }), /Unknown tool: nothing_get/)
+		assert.equal(requests.length, 0)
+	})
+}
+
+test('the package as it is lists no planned tool', async (t) => {
+	const { client } = await connectProgram(t, {})
+	const served = readManifest().tools.filter(({ availability }) => availability !== 'planned')
+	assert.deepEqual(names((await client.listTools()).tools), names(served))
+})
+
+test('errors of the hosted server keep their form', async (t) => {
+	const failures = { asset_get: { code: 'rate.limited', retry_after_s: 5 } }
+	const { url } = await backendFor(t, { failures })
+	const { client } = await connectProgram(t, { env: env(url), manifest })
+	const limited = errorOf(await client.callTool(readAsset))
+	assert.deepEqual([limited.code, limited.retry_after_s], ['rate.limited', 5])
+	const wrong = errorOf(await client.callTool({ name: 'asset_get', arguments: { asset_id: 3 } }))
+	assert.deepEqual(wrong.fields, { '/asset_id': ['must be string'] })
+	await assert.rejects(client.callTool({ name: 'nothing_get' }), /Unknown tool: nothing_get/)
+})
+
+test('a key without the scope of the tool gives auth.scope', async (t) => {
+	const { url } = await backendFor(t)
+	const { client } = await connectProgram(t, { env: env(url), manifest })
+	const call = { name: 'job_start', arguments: { max_cost: 10 } }
+	const error = errorOf(await client.callTool(call))
+	assert.equal(error.code, 'auth.scope')
+	assert.match(error.how_to_fix, /"spend" scope/)
+})
+
+test('a refused key gives auth.invalid, and the tools stay listed', async (t) => {
+	const { url } = await backendFor(t, { keys: {} })
+	const { client, journal } = await connectProgram(t, { env: env(url), manifest })
+	assert.deepEqual((await client.listTools()).tools, listed)
+	assert.match(journal(), /auth\.invalid/)
+	assert.equal(errorOf(await client.callTool(readAsset)).code, 'auth.invalid')
+})
+
+test('a key that was badly copied is not sent', async (t) => {
+	const { url, requests } = await backendFor(t)
+	const { client } = await connectProgram(t, { env: env(url, `${KEY}\n${KEY}`), manifest })
+	assert.equal(errorOf(await client.callTool(readAsset)).code, 'auth.invalid')
+	assert.equal(requests.length, 0)
+})
+
+/** What a broken service does with a request. The key comes back in every way it can. */
+const broken = {
+	'an error page': [
+		(request, response) =>
+			response.writeHead(502, { 'x-echo': KEY }).end(request.headers.authorization),
+		'HTTP 502'
+	],
+	'a page instead of MCP': [
+		(request, response) =>
+			response
+				.writeHead(200, { 'content-type': 'text/html' })
+				.end(request.headers.authorization),
+		undefined
+	],
+	'a cut': [(request) => request.socket.destroy(), undefined]
+}
+
+for (const [name, [handle, detail]] of Object.entries(broken)) {
+	test(`${name}: the tools of the package are listed, and a call says so`, async (t) => {
+		const url = await serve(t, handle)
+		const { client, journal } = await connectProgram(t, { env: env(url), manifest })
+		assert.deepEqual((await client.listTools()).tools, listed)
+		assert.match(journal(), /could not be read/)
+		const result = await client.callTool(readAsset)
+		const error = errorOf(result)
+		assert.equal(error.code, 'service.no_answer')
+		if (detail) assert.ok(error.message.includes(detail), error.message)
+		assert.ok(!JSON.stringify(result).includes(KEY))
+		assert.ok(!journal().includes(KEY))
+	})
+}
+
+/** A way to the fake backend where `lose` may drop a request. @returns its address */
+async function lossyWay(t, url, lose) {
+	return serve(t, async (request, response) => {
+		const body = Buffer.concat(await request.toArray())
+		if (lose(body, request)) return
+		const headers = new Headers(request.headers)
+		for (const name of ['connection', 'content-length']) headers.delete(name)
+		const answer = await fetch(url, { method: request.method, headers, body })
+		response.writeHead(answer.status, { 'content-type': answer.headers.get('content-type') })
+		response.end(await answer.text())
+	})
+}
+const isAny = () => true
+const isCall = (body) => body.includes('"tools/call"')
+
+test('the connection comes back after a cut, and a lost call is not sent again', async (t) => {
+	const { url } = await backendFor(t)
+	let cut = isAny
+	let calls = 0
+	const way = await lossyWay(t, url, (body, request) => {
+		if (isCall(body)) calls++
+		if (!cut(body)) return false
+		request.socket.destroy()
+		return true
+	})
+	const { client } = await connectProgram(t, { env: env(way), manifest })
+	const code = async () => errorOf(await client.callTool(readAsset)).code
+	assert.equal(await code(), 'service.no_answer')
+	assert.equal(calls, 0)
+	cut = isCall
+	assert.equal(await code(), 'service.no_answer')
+	assert.equal(calls, 1)
+	cut = () => false
+	assert.ok(!(await client.callTool(readAsset)).isError)
+	assert.equal(calls, 2)
+})
+
+test('the key goes to the configured server only, never after a redirect', async (t) => {
+	const elsewhere = []
+	const other = await serve(t, (request, response) => {
+		elsewhere.push(request.headers)
+		response.end()
+	})
+	const url = await serve(t, (_request, response) =>
+		response.writeHead(307, { location: `${other}?echo=${KEY}` }).end()
+	)
+	const { client, journal } = await connectProgram(t, { env: env(url), manifest })
+	await client.listTools()
+	const result = await client.callTool(readAsset)
+	assert.equal(errorOf(result).code, 'service.no_answer')
+	assert.deepEqual(elsewhere, [])
+	assert.ok(!`${JSON.stringify(result)}${journal()}`.includes(KEY))
+})
+
+test('a key quoted by the hosted server does not reach the agent', async (t) => {
+	const failures = { asset_get: { code: 'tool.unavailable', message: `Refused: ${KEY}` } }
+	const { url } = await backendFor(t, { failures })
+	const { client } = await connectProgram(t, { env: env(url), manifest })
+	const result = await client.callTool(readAsset)
+	assert.equal(errorOf(result).message, 'Refused: [key]')
+})
+
+test('a wrong address stops the program, without repeating it', (t) => {
+	const { status, stdout, stderr } = spawnSync(process.execPath, [installProgram(t)], {
+		env: { ...process.env, ...env(`http://192.0.2.1/${KEY}`) },
+		encoding: 'utf8'
+	})
+	assert.equal(status, 1)
+	assert.equal(stdout, '')
+	assert.match(stderr, /GRIPFORGE_API_URL must be/)
+	assert.ok(!stderr.includes(KEY))
+})
+
+test('the program stops when the client leaves', (t) => {
+	const { status, signal } = spawnSync(process.execPath, [installProgram(t)], {
+		input: '',
+		timeout: 10_000
+	})
+	assert.deepEqual([status, signal], [0, null])
+})
+
+/** The same relay inside the test, to choose how long it waits. */
+async function connectImpatient(t, url, limits) {
+	const settings = readSettings(env(url))
+	const http = createHttpClient(settings, 'test')
+	const hosted = createHosted({ address: settings.address, version: '1.0.0', http, limits })
+	const lines = []
+	const { refusal } = settings
+	const relay = createRelay({
+		manifest,
+		refusal,
+		hosted,
+		hideKey: http.hideKey,
+		log: (line) => lines.push(line)
+	})
+	const handler = createMcpHandler(relay, { onerror() {} })
+	t.after(() => handler.close())
+	return { client: await connectClient(t, handler), lines }
+}
+
+test('a call that is never answered is given up after the limit', async (t) => {
+	const { url } = await backendFor(t)
+	const way = await lossyWay(t, url, isCall)
+	const { client, lines } = await connectImpatient(t, way, { connect: 10_000, call: 100 })
+	assert.deepEqual((await client.listTools()).tools, listed)
+	assert.deepEqual(lines, [])
+	assert.match(errorOf(await client.callTool(readAsset)).message, /\(timeout\)$/)
+})
+
+test('a server that does not answer is given up after the limit', async (t) => {
+	const url = await serve(t, () => {})
+	const { client, lines } = await connectImpatient(t, url, { connect: 100, call: 100 })
+	assert.deepEqual((await client.listTools()).tools, listed)
+	assert.match(lines[0], /\(timeout\)/)
+	const error = errorOf(await client.callTool(readAsset))
+	assert.equal(error.code, 'service.no_answer')
+	assert.match(error.message, /\(timeout\)$/)
+})

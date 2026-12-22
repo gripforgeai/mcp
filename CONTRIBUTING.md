@@ -18,7 +18,7 @@ npm run check
 | ---------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `npm run format` | Formats every file.                                                                                                  |
 | `npm run lint`   | Looks for mistakes in the code.                                                                                      |
-| `npm run build`  | Compiles the packages.                                                                                               |
+| `npm run build`  | Compiles the packages, and writes the program of `packages/mcp`.                                                     |
 | `npm run gen`    | Compiles, then writes what comes from the contract: [generated/](generated/README.md), the reference, `server.json`. |
 | `npm run guard`  | Runs the checks of this repository, see [tools/](tools/README.md).                                                   |
 | `npm test`       | Compiles, then runs the tests, see [test/](test/README.md).                                                          |

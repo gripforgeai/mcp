@@ -16,11 +16,12 @@
     "#contract/*": "./contract/*",
     "#docs/*": "./docs/*",
     "#generated/*": "./generated/*",
+    "#mcp/*": "./packages/mcp/dist/*",
     "#tools/*": "./tools/*",
     "#support/*": "./test/support/*"
   },
   "scripts": {
-    "build": "tsc --build",
+    "build": "tsc --build && node tools/bundle.mjs",
     "gen": "npm run build && node tools/gen.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -42,6 +43,7 @@
     "@modelcontextprotocol/node": "2.1.3",
     "@modelcontextprotocol/server": "2.6.0",
     "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "globals": "17.15.1",
     "prettier": "3.10.3",

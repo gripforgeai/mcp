@@ -1,6 +1,6 @@
 # tools
 
-The checks of this repository, and the command that writes what comes from the contract. Each check is a
+The checks of this repository, and the two commands that write files. Each check is a
 script that prints what is wrong and exits with 1.
 
 | Script               | Command                  | What it refuses                                                                                                                                                                                                                                                              |
@@ -8,10 +8,14 @@ script that prints what is wrong and exits with 1.
 | `check-public.mjs`   | `npm run guard:public`   | What is not in the allow list: hosts, repositories, environment variables, root files. Also secrets, e-mail and IP addresses, accounts of people, machine paths, paths that climb several folders, generated files in the wrong place, administration tools in the contract. |
 | `check-readme.mjs`   | `npm run guard:readme`   | A folder without `README.md`, a missing entry document, a broken link.                                                                                                                                                                                                       |
 | `check-repo.mjs`     | `npm run guard:repo`     | A dependency or an action that is not pinned, a missing lock file, an install script, a secret or a wide permission in a workflow, another way to publish than a `v*` tag.                                                                                                   |
-| `check-pack.mjs`     | `npm run guard:pack`     | A package whose files differ from `pack-files.json`. Build first.                                                                                                                                                                                                            |
+| `check-pack.mjs`     | `npm run guard:pack`     | A package whose files differ from `pack-files.json`, or whose copies (licence, manifest) differ from their originals. Build first.                                                                                                                                           |
 | `check-contract.mjs` | `npm run guard:contract` | A rule of the [contract](../contract/README.md) that is broken. The rules live in [packages/contract](../packages/contract/README.md). Build first.                                                                                                                          |
 | `gen.mjs`            | `npm run guard:gen`      | With `--check`: a generated file that is missing, out of date or no longer produced. Build first. Without it, `npm run gen` writes them: see [gen/](gen/README.md).                                                                                                          |
 | `check-release.mjs`  | `publish.yml` only       | A tag that does not match the version of the package and of `server.json`, a private package, a contract that does not record this version, or instructions that still wait for a tool.                                                                                      |
+
+`bundle.mjs`, the end of `npm run build`, writes `packages/mcp/bin/`: the program in one file, with the code of
+the packages that are not on npm, and a copy of `generated/manifest.json`. It stops when a public package is used
+without being in the dependencies of `packages/mcp`.
 
 `contract-awaited.json` lists the tools that the instructions of the contract name before they are stable. A
 name must leave the list as soon as the tool is stable, and a version is published only when the list is
@@ -41,9 +45,12 @@ which are public too: see [AGENTS.md](../AGENTS.md#this-repository-is-public). I
 
 Read your diff.
 
-**Français.** Les contrôles du dépôt, et la commande qui écrit ce qui vient du contrat. Chaque contrôle est un
+**Français.** Les contrôles du dépôt, et les deux commandes qui écrivent des fichiers. Chaque contrôle est un
 script qui dit ce qui ne va pas et sort avec 1. `gen.mjs` écrit les fichiers générés, voir
 [gen/](gen/README.md) ; avec `--check`, il refuse un fichier absent, périmé ou qui n'est plus produit.
+`bundle.mjs`, à la fin de `npm run build`, écrit `packages/mcp/bin/` : le programme en un fichier, avec le code
+des paquets absents de npm, et une copie de `generated/manifest.json` ; il s'arrête si un paquet public est utilisé
+sans être dans les dépendances de `packages/mcp`.
 `contract-awaited.json` liste les outils que les instructions du contrat nomment avant qu'ils soient stables :
 un nom sort de la liste dès que l'outil est stable, et une version ne se publie que liste vide.
 `public-allow.json` est la liste d'autorisation : tout ce qui n'y est pas est refusé. Une `exception` accepte

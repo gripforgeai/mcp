@@ -18,7 +18,7 @@ npm run check
 | ---------------- | ------------------------------------------------------------------------------------------------------------- |
 | `npm run format` | Met en forme tous les fichiers.                                                                               |
 | `npm run lint`   | Cherche les erreurs dans le code.                                                                             |
-| `npm run build`  | Compile les paquets.                                                                                          |
+| `npm run build`  | Compile les paquets, et écrit le programme de `packages/mcp`.                                                 |
 | `npm run gen`    | Compile, puis écrit ce qui vient du contrat : [generated/](generated/README.md), la référence, `server.json`. |
 | `npm run guard`  | Lance les contrôles du dépôt, voir [tools/](tools/README.md).                                                 |
 | `npm test`       | Compile, puis lance les tests, voir [test/](test/README.md).                                                  |

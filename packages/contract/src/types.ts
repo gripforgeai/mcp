@@ -39,7 +39,7 @@ export interface Need {
 	title: Texts
 }
 
-/** `message` is present only for a code that the local package alone emits. */
+/** `message` is present only for a code that the local package may give itself. */
 export interface ErrorCode {
 	code: string
 	how_to_fix: Texts

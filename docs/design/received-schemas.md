@@ -2,7 +2,7 @@
 
 [Version française](received-schemas.fr.md)
 
-The local package will not declare the tools that GripForge hosts: it will read their list and publish it
+The local package does not declare the tools that GripForge hosts: it reads their list and publishes it
 again. Their schemas are then JSON received at run time, while the guides of the official TypeScript SDK
 declare a tool with a Zod schema written in the code. Can the SDK do it?
 
@@ -58,9 +58,10 @@ function wrappingRelay(tools, upstream) {
 
 ## Choice
 
-**The local package will use the low-level server.** It owns no hosted tool, so it should not judge their
-arguments: the server that owns the tool does, once, and its answer says how to fix the call. A schema written
-for a newer validator must not take the other tools down either.
+**The local package uses the low-level server**, in [packages/mcp](../../packages/mcp/src/proxy/README.md). It
+owns no hosted tool, so it should not judge their arguments: the server that owns the tool does, once, and its
+answer says how to fix the call. A schema written for a newer validator must not take the other tools down
+either.
 
 The same reasoning applies to any server that must answer wrong arguments in the error form of the contract:
 `McpServer` validates before our code runs, and words the error itself.
@@ -75,4 +76,5 @@ The same reasoning applies to any server that must answer wrong arguments in the
 - A client of the SDK drops the keys of a tool that it does not know. A new key of the protocol only goes
   through once the SDK is updated.
 - That client also checks each `structuredContent` against the `outputSchema`, once it holds the list. A
-  hosted answer that breaks its own schema makes the relayed call fail.
+  hosted answer that breaks its own schema makes the relayed call fail. The local package reads the list with
+  `cacheMode: 'bypass'`, which leaves this check to the client of the agent.

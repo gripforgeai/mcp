@@ -36,10 +36,17 @@ test('the closed lists hold what the documentation says', () => {
 	])
 })
 
-test('a message is written here only for the codes that the local package alone emits', () => {
+test('a message is written here only for the codes that the local package gives itself', () => {
 	assert.deepEqual(
 		contract.errors.filter(({ message }) => message).map(({ code }) => code),
-		['tool.local_only', 'sdk.missing', 'client.outdated']
+		[
+			'auth.missing',
+			'auth.invalid',
+			'tool.local_only',
+			'sdk.missing',
+			'client.outdated',
+			'service.no_answer'
+		]
 	)
 })
 

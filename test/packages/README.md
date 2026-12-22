@@ -1,6 +1,7 @@
 # Tests of the packages
 
-`core` and `mcp` are empty: these tests only check that each one builds and can be imported by its name.
+`core.test.mjs`: the settings, where the key is sent, the form of an error. The program of `packages/mcp` is tested
+as a whole, in [protocol/](../protocol/README.md).
 
-**Français.** `core` et `mcp` sont vides : ces tests vérifient seulement que chacun se construit et s'importe
-par son nom.
+**Français.** `core.test.mjs` : les réglages, où part la clé, la forme d'une erreur. Le programme de `packages/mcp`
+est testé en entier, dans [protocol/](../protocol/README.md).

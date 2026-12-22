@@ -5,6 +5,7 @@
   "description": "Public contract of the GripForge MCP tools. Not published on its own.",
   "license": "MIT",
   "type": "module",
+  "sideEffects": false,
   "engines": {
     "node": ">=22.13.0"
   },

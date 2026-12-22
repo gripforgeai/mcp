@@ -1,5 +1,20 @@
 # @gripforgeai/mcp-core
 
-Will hold the code shared by the packages of this repository. Empty for now, not published.
+The code shared by the programs of this repository. Not published on its own.
 
-**Français.** Portera le code commun aux paquets de ce dépôt. Vide pour l'instant, non publié.
+- `readSettings(env)` reads the address and the key: the two variables of
+  [packages/mcp](../mcp/README.md#settings). It throws a `SettingsError` for an address that would expose the key.
+- `createHttpClient(settings, userAgent)` gives **the only HTTP client**. `fetch` adds the key for the configured
+  origin and for nothing else, and follows no redirect by itself. `hideKey(value)` replaces the key in a value.
+- `contractFailure(manifest, failure)` gives an error in the form of the contract, as the result of a tool. A code
+  it cannot explain becomes `service.no_answer`.
+
+Never call `fetch` directly in a package: the rule about the key would no longer be in one place.
+
+**Français.** Le code commun aux programmes de ce dépôt. Non publié seul. `readSettings(env)` lit l'adresse et la
+clé, les deux variables de [packages/mcp](../mcp/README.md#settings), et lève une `SettingsError` pour une adresse
+qui exposerait la clé. `createHttpClient(réglages, userAgent)` donne **le seul client HTTP** : `fetch` ajoute la
+clé pour l'origine configurée et pour rien d'autre, et ne suit aucune redirection de lui-même ; `hideKey(valeur)`
+remplace la clé dans une valeur. `contractFailure(manifeste, échec)` donne une erreur dans la forme du contrat,
+comme résultat d'outil ; un code qu'il ne sait pas expliquer devient `service.no_answer`. Ne jamais appeler
+`fetch` directement dans un paquet : la règle sur la clé ne serait plus à un seul endroit.

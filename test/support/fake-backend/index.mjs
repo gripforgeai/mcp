@@ -26,25 +26,44 @@ export const readManifest = () =>
  * @param {Manifest} [options.manifest] the one of the repository by default
  * @param {boolean} [options.planned] also serves the planned tools, which the real server does not
  * @param {Record<string, Failure>} [options.failures] by tool, an error to give instead of its example
- * @returns {Promise<{ url: string, close: () => Promise<void> }>}
+ * @param {Record<string, string[]>} [options.keys] scopes by key; without it, no key is asked for
+ * @returns {Promise<{ url: string, requests: import('node:http').IncomingHttpHeaders[], close: () => Promise<void> }>}
  */
 export async function startFakeBackend(options = {}) {
 	const mcp = createMcpHandler(fakeServer(options))
 	const handle = toNodeHandler(mcp)
+	const requests = []
 	const http = createServer((request, response) => {
-		if (request.url === '/mcp') return handle(request, response)
-		response.writeHead(404).end()
+		requests.push(request.headers)
+		if (request.url !== '/mcp') return response.writeHead(404).end()
+		if (options.keys) {
+			const key = keyOf(request.headers)
+			const scopes = options.keys[key]
+			if (!scopes) return refuse(response, key ? 'auth.invalid' : 'auth.missing')
+			request.auth = { token: key, clientId: 'test', scopes }
+		}
+		return handle(request, response)
 	})
 	http.listen(0, '127.0.0.1')
 	await once(http, 'listening')
 	return {
 		url: `http://127.0.0.1:${http.address().port}/mcp`,
+		requests,
 		async close() {
 			await mcp.close()
 			http.closeAllConnections()
 			http.close()
 		}
 	}
+}
+
+const keyOf = (headers) =>
+	headers['x-api-key'] ?? /^Bearer (.+)$/.exec(headers.authorization ?? '')?.[1]
+
+/** The key is checked before MCP: the answer is an HTTP error, not a result. */
+function refuse(response, code) {
+	response.writeHead(401, { 'content-type': 'application/json' })
+	response.end(JSON.stringify({ code, message: `Fake backend: ${code}.` }))
 }
 
 function fakeServer({ manifest = readManifest(), planned = false, failures = {} }) {
@@ -82,12 +101,14 @@ function fakeServer({ manifest = readManifest(), planned = false, failures = {} 
 		}
 	}
 
-	function call({ name, arguments: input = {} }) {
+	function call({ name, arguments: input = {} }, scopes) {
 		const tool = manifest.tools.find((candidate) => candidate.name === name)
 		if (tool?.runs === 'local') return failure(tool, { code: 'tool.local_only' })
 		if (!tool || !served.includes(tool))
 			throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown tool: ${name}`)
 
+		if (scopes && !scopes.includes(tool.access.scope))
+			return failure(tool, { code: 'auth.scope' })
 		const validate = validators.get(name)
 		const problems = problemsOf(validate.input, input)
 		if (problems.length > 0)
@@ -112,13 +133,13 @@ function fakeServer({ manifest = readManifest(), planned = false, failures = {} 
 		throw new Error(`Fake backend: no example of ${name} has these arguments`)
 	}
 
-	return () => {
+	return ({ authInfo }) => {
 		const server = new Server(
 			{ name: 'gripforge-fake-backend', version: manifest.version },
 			{ capabilities: { tools: {} }, instructions: manifest.instructions }
 		)
 		server.setRequestHandler('tools/list', () => ({ tools }))
-		server.setRequestHandler('tools/call', ({ params }) => call(params))
+		server.setRequestHandler('tools/call', ({ params }) => call(params, authInfo?.scopes))
 		return server
 	}
 }

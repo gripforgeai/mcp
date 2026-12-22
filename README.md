@@ -2,9 +2,9 @@
 
 [Version française](README.fr.md)
 
-> **This repository is being rebuilt.** The code here does not do anything yet: it is the foundation
-> (packages, checks, documentation rules, format of the tools, generated files) of the next major version.
-> There is nothing to install from this branch.
+> **This repository is being rebuilt.** The [local program](packages/mcp/README.md) of the next major version
+> is here and can be tried from the source, but GripForge does not serve its tools yet: there is nothing useful
+> to install from this branch.
 
 This is the public home of `@gripforgeai/mcp`, the client that connects an AI agent to
 [GripForge](https://gripforge.ai) over the Model Context Protocol (MCP).

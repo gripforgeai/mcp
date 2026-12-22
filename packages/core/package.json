@@ -5,6 +5,7 @@
   "description": "Shared code of the GripForge MCP client. Not published on its own.",
   "license": "MIT",
   "type": "module",
+  "sideEffects": false,
   "engines": {
     "node": ">=22.13.0"
   },

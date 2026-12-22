@@ -19,9 +19,14 @@ get the right one; any other value gets the first example that fits.
 | `planned`  | Also serves the planned tools. The real server does not: without it, they are absent. |
 | `failures` | Error to give instead of an example: `{ account_get: { code: 'rate.limited', … } }`.  |
 
+`keys` gives the scopes of each key: `{ keys: { [key]: ['read'] } }`. The key is then checked as the real server
+does: none or an unknown one gives HTTP 401 with `{ code, message }` (`auth.missing`, `auth.invalid`), before MCP; a
+scope that is missing gives the error `auth.scope` as a result. Without this option, no key is asked for.
+`backend.requests` holds the headers of each request received.
+
 - Arguments outside the schema give `validation.failed`. A tool of the computer gives `tool.local_only`.
 - Valid arguments that no example has are a protocol error: add an example, or fix the test.
-- It does not check the key, and keeps nothing between two calls. The text of its errors is its own.
+- It keeps nothing else between two calls. The text of its errors is its own.
 
 **Français.** Le serveur hébergé tel que le contrat le décrit, pour les tests d'un client. Il n'écoute que
 sur la boucle locale. Il répond à un appel par l'exemple du manifeste qui a la même entrée : `$any` devient
@@ -29,5 +34,7 @@ une valeur acceptée par le schéma, `$fixture.nom` prend la valeur reçue. Quan
 arguments donnés par `inputOf` obtiennent le bon ; toute autre valeur obtient le premier qui convient. Options : `manifest` (un autre
 manifeste), `planned` (sert aussi les outils prévus, ce que le vrai serveur ne fait pas), `failures` (erreur
 à rendre à la place d'un exemple). Des arguments hors schéma rendent `validation.failed`, un outil du poste
-`tool.local_only` ; des arguments valides sans exemple sont une erreur de protocole. Il ne vérifie pas la clé
-et ne retient rien entre deux appels. Le texte de ses erreurs est le sien.
+`tool.local_only` ; des arguments valides sans exemple sont une erreur de protocole. `keys` donne
+les portées de chaque clé : sans clé ou avec une clé inconnue, HTTP 401 avec `{ code, message }`, avant MCP ; portée
+absente, erreur `auth.scope` comme résultat. Sans cette option, aucune clé n'est demandée. `backend.requests` garde
+les en-têtes de chaque demande reçue ; rien d'autre n'est retenu entre deux appels. Le texte de ses erreurs est le sien.

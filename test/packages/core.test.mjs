@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { createServer } from 'node:http'
+import test from 'node:test'
+import {
+	contractFailure,
+	createHttpClient,
+	DEFAULT_ADDRESS,
+	readSettings,
+	SettingsError
+} from '@gripforgeai/mcp-core'
+import { readManifest } from '#support/fake-backend/index.mjs'
+
+const KEY = ['gf', 'test', 'only'].join('_')
+const addressOf = (value) => readSettings({ GRIPFORGE_API_URL: value }).address.href
+
+test('settings: the address has a default, and may leave the path out', () => {
+	assert.equal(readSettings({}).address.href, DEFAULT_ADDRESS)
+	assert.equal(addressOf(''), DEFAULT_ADDRESS)
+	assert.equal(addressOf('https://gripforge.ai'), DEFAULT_ADDRESS)
+	assert.equal(addressOf('http://localhost:3000/other'), 'http://localhost:3000/other')
+	const loopback = `http:${'//'}[::1]:3000`
+	assert.equal(addressOf(loopback), `${loopback}/mcp`)
+})
+
+test('settings: an address that would expose the key is refused, and not repeated', () => {
+	for (const value of [
+		'gripforge.ai',
+		'http://gripforge.ai/mcp',
+		'http://gripforge.ai/mcp'.replace('//', '//localhost.'),
+		`https://gripforge.ai/mcp?apiKey=${KEY}`,
+		`https://gripforge.ai/mcp#${KEY}`,
+		'https://gripforge.ai/mcp'.replace('//', `//${KEY}@`)
+	])
+		assert.throws(
+			() => addressOf(value),
+			(error) => error instanceof SettingsError && !error.message.includes(KEY),
+			value
+		)
+})
+
+test('settings: no key, a usable key, a key that cannot be one', () => {
+	const read = (value) => {
+		const { key, refusal } = readSettings({ GRIPFORGE_API_KEY: value })
+		return [key, refusal]
+	}
+	for (const value of [undefined, '', '  ']) assert.deepEqual(read(value), [null, 'auth.missing'])
+	assert.deepEqual(read(` ${KEY}\n`), [KEY, null])
+	for (const value of ['gf_…', `${KEY} ${KEY}`, 'short'])
+		assert.deepEqual(read(value), [null, 'auth.invalid'])
+})
+
+test('the key is sent to the configured origin, and to no other one', async (t) => {
+	const seen = []
+	const http = createServer((request, response) => {
+		seen.push(request.headers.authorization)
+		response.writeHead(302, { location: '/next' }).end()
+	}).listen(0, '127.0.0.1')
+	await once(http, 'listening')
+	t.after(() => http.close())
+	const { port } = http.address()
+	const address = new URL(`http://127.0.0.1:${port}/mcp`)
+	const client = createHttpClient({ address, key: KEY }, 'test')
+	assert.equal((await client.fetch(address)).status, 302)
+	// Another host name is another origin, even when it is the same machine.
+	await client.fetch(`http://localhost:${port}/mcp`)
+	await createHttpClient({ address, key: null }, 'test').fetch(address)
+	assert.deepEqual(seen, [`Bearer ${KEY}`, undefined, undefined])
+})
+
+test('an error that cannot be explained becomes service.no_answer', () => {
+	const errorOf = (failure) => contractFailure(readManifest(), failure).structuredContent.error
+	const unknown = errorOf({ code: 'new.code', message: 'Something new.' })
+	assert.equal(unknown.code, 'service.no_answer')
+	assert.match(unknown.message, /\(new\.code\)$/)
+	// "Wait {retry_after_s} seconds" cannot be said without the number.
+	assert.equal(errorOf({ code: 'rate.limited', message: 'Slow.' }).code, 'service.no_answer')
+	const limited = errorOf({ code: 'rate.limited', message: 'Slow.', retry_after_s: 3 })
+	assert.match(limited.how_to_fix, /^Wait 3 seconds/)
+})

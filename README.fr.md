@@ -2,9 +2,9 @@
 
 [English version](README.md)
 
-> **Ce dépôt est en reconstruction.** Le code présent ici ne fait encore rien : c'est le socle (paquets,
-> contrôles, règles de documentation, format des outils, fichiers générés) de la prochaine version majeure.
-> Il n'y a rien à installer depuis cette branche.
+> **Ce dépôt est en reconstruction.** Le [programme local](packages/mcp/README.md) de la prochaine version
+> majeure est là et s'essaie depuis les sources, mais GripForge ne sert pas encore ses outils : il n'y a rien
+> d'utile à installer depuis cette branche.
 
 C'est le dépôt public de `@gripforgeai/mcp`, le client qui relie un agent IA à
 [GripForge](https://gripforge.ai) par le protocole MCP (Model Context Protocol).

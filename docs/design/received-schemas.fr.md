@@ -2,7 +2,7 @@
 
 [English version](received-schemas.md)
 
-Le paquet local ne déclarera pas les outils que GripForge héberge : il lira leur liste et la republiera. Leurs
+Le paquet local ne déclare pas les outils que GripForge héberge : il lit leur liste et la republie. Leurs
 schémas sont alors du JSON reçu à l'exécution, alors que les guides du SDK TypeScript officiel déclarent un
 outil avec un schéma Zod écrit dans le code. Le SDK sait-il le faire ?
 
@@ -58,9 +58,9 @@ function wrappingRelay(tools, upstream) {
 
 ## Choix
 
-**Le paquet local utilisera le serveur bas niveau.** Aucun outil hébergé n'est à lui : il n'a pas à juger leurs
-arguments. Le serveur qui porte l'outil le fait, une seule fois, et sa réponse dit comment corriger l'appel. Un
-schéma écrit pour un validateur plus récent ne doit pas non plus faire tomber les autres outils.
+**Le paquet local utilise le serveur bas niveau**, dans [packages/mcp](../../packages/mcp/src/proxy/README.md).
+Aucun outil hébergé n'est à lui : il n'a pas à juger leurs arguments. Le serveur qui porte l'outil le fait, une
+seule fois, et sa réponse dit comment corriger l'appel. Un schéma écrit pour un validateur plus récent ne doit pas non plus faire tomber les autres outils.
 
 Le même raisonnement vaut pour tout serveur qui doit répondre à des arguments faux dans la forme d'erreur du
 contrat : `McpServer` valide avant notre code, et rédige l'erreur lui-même.
@@ -75,4 +75,5 @@ contrat : `McpServer` valide avant notre code, et rédige l'erreur lui-même.
 - Un client du SDK retire les clés d'un outil qu'il ne connaît pas. Une nouvelle clé du protocole ne passe
   qu'une fois le SDK mis à jour.
 - Ce client vérifie aussi chaque `structuredContent` contre l'`outputSchema`, dès qu'il a la liste. Une
-  réponse hébergée qui ne suit pas son propre schéma fait échouer l'appel relayé.
+  réponse hébergée qui ne suit pas son propre schéma fait échouer l'appel relayé. Le paquet local lit la liste
+  avec `cacheMode: 'bypass'`, ce qui laisse cette vérification au client de l'agent.

@@ -28,8 +28,9 @@ your own diff.
 
 ## State of the project
 
-The repository is being rebuilt. The format of the contract is there, with the hosted tools declared,
-all of them only planned. There is **no server yet**, and no tool can be called. Do not document,
+The repository is being rebuilt. The format of the contract is there, with the hosted tools declared, all of
+them only planned. The local program is there too, and only passes calls on: GripForge does **not serve these
+tools yet**. Do not document,
 announce or imply a feature that is not in the code. A tool declared as planned appears in the
 reference, marked as such.
 
@@ -41,9 +42,9 @@ reference, marked as such.
 | [generated](generated/README.md)                 | Written from the contract by `npm run gen`. Never edited.                    |
 | [docs](docs/README.md)                           | The reference of the tools, also written by `npm run gen`, and design notes. |
 | [packages/contract](packages/contract/README.md) | Reads and checks the contract.                                               |
-| [packages/core](packages/core/README.md)         | Code shared by the packages. Empty for now.                                  |
-| [packages/mcp](packages/mcp/README.md)           | The only package meant for npm. Empty for now.                               |
-| [tools](tools/README.md)                         | Checks. One file per check. Only `check-contract` and `gen` use a package.   |
+| [packages/core](packages/core/README.md)         | Code shared by the programs: settings, the only HTTP client, errors.         |
+| [packages/mcp](packages/mcp/README.md)           | The only package meant for npm: the program an agent starts.                 |
+| [tools](tools/README.md)                         | Checks. One file per check, `gen`, and `bundle`, which writes what npm gets. |
 | [test](test/README.md)                           | Tests of the packages and of the checks.                                     |
 
 ## Rules
@@ -55,6 +56,8 @@ reference, marked as such.
 - **Never edit a generated file**: change the contract, then run `npm run gen`. Same thing for a merge conflict.
 - **Tests reach nothing.** No outgoing connection, no key, no paid call. See
   [test/support](test/support/README.md).
+- **The key goes to one place.** Every request goes through the HTTP client of `packages/core`, and no message
+  quotes an exception: see [its README](packages/core/README.md).
 - **Dependencies are pinned** to an exact version, the lock file is committed, and nothing runs at
   install time.
 - **No path climbs several folders** in code. Import another package by its name, and a check from a

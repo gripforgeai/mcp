@@ -8,13 +8,14 @@
   "engines": {
     "node": ">=22.13.0"
   },
+  "bin": {
+    "gripforge-mcp": "bin/gripforge-mcp.js"
+  },
   "exports": {
-    ".": {
-      "default": "./dist/index.js"
-    }
+    "./package.json": "./package.json"
   },
   "files": [
-    "dist/**/*.js"
+    "bin/"
   ],
   "mcpName": "io.github.gripforgeai/mcp",
   "repository": {
@@ -23,6 +24,10 @@
     "directory": "packages/mcp"
   },
   "dependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/server": "2.6.0"
+  },
+  "devDependencies": {
     "@gripforgeai/mcp-contract": "1.0.0-dev.0",
     "@gripforgeai/mcp-core": "1.0.0-dev.0"
   }
