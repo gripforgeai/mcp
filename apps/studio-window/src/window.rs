@@ -13,9 +13,11 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const START: Duration = Duration::from_secs(30);
+/// For the graphics card to say its name, once the page is there. Some never do.
+const CARD: Duration = Duration::from_secs(5);
 
 /// What the browser is asked to do before anything is shown.
 fn lock_down(tools: &mut DevTools, downloads: Option<&Path>) -> Result<(), String> {
@@ -87,6 +89,7 @@ pub fn open(system: &System, request: &Request, reporter: &mut Reporter) -> Resu
 		closing: HashSet::new(),
 		arrived: false,
 		loaded: false,
+		tell_by: None,
 		asked: HashMap::new(),
 		seen: json!(null),
 		card: json!(null),
@@ -177,6 +180,8 @@ struct Window<'a, 'b> {
 	/// The page asked for replaced the start page.
 	arrived: bool,
 	loaded: bool,
+	/// When `loaded` is told, with or without the name of the card.
+	tell_by: Option<Instant>,
 	asked: HashMap<u64, Asked>,
 	seen: Value,
 	card: Value,
@@ -187,8 +192,20 @@ struct Window<'a, 'b> {
 impl Window<'_, '_> {
 	fn follow(&mut self) -> Result<End, Failure> {
 		loop {
-			let limit = self.page.is_none().then_some(START);
+			let left = |end: Instant| end.saturating_duration_since(Instant::now());
+			let limit = match self.tell_by {
+				Some(end) => Some(left(end)),
+				None => self.page.is_none().then_some(START),
+			};
+			// Looked at first: a page that never stops sending events would hide the end of the delay.
+			if limit.is_some_and(|limit| limit.is_zero()) {
+				self.tell_loaded();
+				continue;
+			}
 			let Some(message) = self.tools.next(limit) else {
+				if self.tell_by.is_some() {
+					continue;
+				}
 				return Err(Failure::new(
 					Code::BrowserStart,
 					"The browser showed no window.",
@@ -272,6 +289,7 @@ impl Window<'_, '_> {
 			"Page.frameNavigated" if is_page => self.navigated(&params["frame"])?,
 			"Page.loadEventFired" if is_page && self.arrived && !self.loaded => {
 				self.loaded = true;
+				self.tell_by = Some(Instant::now() + CARD);
 				let frame = self.page.as_ref().map(|page| page.target.clone());
 				let world = json!({ "frameId": frame, "worldName": "gripforge" });
 				self.ask(Asked::World, "Page.createIsolatedWorld", world);
@@ -416,6 +434,9 @@ impl Window<'_, '_> {
 	}
 
 	fn tell_loaded(&mut self) {
+		// Once: an answer that comes too late is dropped.
+		self.tell_by = None;
+		self.asked.clear();
 		let adapter = adapter(&self.seen, &self.card);
 		let card = [
 			&adapter["webgpu"]["description"],

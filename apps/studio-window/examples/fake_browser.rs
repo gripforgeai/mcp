@@ -111,6 +111,10 @@ impl Fake {
 
 	fn receive(&mut self, message: &Value) {
 		let method = message["method"].as_str().unwrap();
+		if self.incident == "silent-card" && method == "SystemInfo.getInfo" {
+			self.closes_later();
+			return;
+		}
 		let params = &message["params"];
 		let result = match method {
 			"Browser.getVersion" => json!({ "product": "Chrome/159.0.8100.0" }),
@@ -155,6 +159,18 @@ impl Fake {
 				self.user_closes();
 			}
 		}
+	}
+
+	/// Goes on reading meanwhile. Longer than what the program waits for the card.
+	fn closes_later(&self) {
+		let mut output = self.output.try_clone().unwrap();
+		std::thread::spawn(move || {
+			std::thread::sleep(std::time::Duration::from_secs(8));
+			let params = json!({ "targetId": PAGE });
+			let message = json!({ "method": "Target.targetDestroyed", "params": params });
+			let _ = output.write_all(format!("{message}\0").as_bytes());
+			std::process::exit(0);
+		});
 	}
 
 	fn user_closes(&mut self) {

@@ -48,6 +48,18 @@ fn opened_loaded_then_closed_by_the_user() {
 }
 
 #[test]
+fn a_card_that_does_not_answer_does_not_hide_the_page() {
+	let home = Home::new();
+	let outcome = run(home.open("silent-card", &[]), ADDRESS);
+	assert_eq!(
+		(outcome.code, outcome.types()),
+		(Some(0), vec!["opened", "loaded", "closed"])
+	);
+	assert_eq!(outcome.events[1]["http_status"], 200);
+	assert!(outcome.events[1]["adapter"]["browser"].is_null());
+}
+
+#[test]
 fn nothing_leads_outside() {
 	let home = Home::new();
 	let outcome = run(home.open("wanders", &[]), ADDRESS);
