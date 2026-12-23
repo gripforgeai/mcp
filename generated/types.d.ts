@@ -476,7 +476,7 @@ export interface Tools {
 			params?: Record<string, unknown>
 			/** Image to start from (model3d.generate, hud.detect), or asset to take the settings of (texture.generate, sky.generate). Others: validation.failed. */
 			asset_id?: string
-			/** Generation of this generator to show again, given alone: image.generate, hud.concept, hud.detect or hud.theme. Others: validation.failed. */
+			/** Generation of this generator to show again, given alone: model3d.generate, image.generate, hud.concept, hud.detect or hud.theme. Others: validation.failed. */
 			job_id?: string
 		}
 		output: {

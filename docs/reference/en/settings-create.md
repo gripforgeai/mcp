@@ -7,20 +7,26 @@ What `generation_open` can choose in this page. For each generator: what it can 
 ## `model3d.generate`
 
 - `asset_id`: the image to start from.
-- `job_id`: refused, with `validation.failed`.
+- `job_id`: a generation already started, shown again. Then give neither `params` nor `asset_id`.
 
 | Name | What it does |
 | --- | --- |
 | `type` | Kind of model. |
 | `profil` | Quality. |
+| `options` | Ticked options, in place of those ticked by default for this type. |
 | `peau` | Skin of a character. |
 | `matieres` | Materials added to the model. |
 | `triangles` | Number of triangles aimed at. |
-| `options` | Ticked options, in place of those ticked by default for this type. |
+| `style` | Style the image of `asset_id` was drawn in, sent with the 3D model; without `asset_id`, neither shown nor sent. |
 
 ## `image.generate`
 
 - `asset_id`: refused, with `validation.failed`.
 - `job_id`: a generation already started, shown again. Then give neither `params` nor `asset_id`.
 
-No parameter of `generator_get` is listed for this page yet: one that is given comes back in the warning `page.not_filled`.
+| Name | What it does |
+| --- | --- |
+| `type` | Kind of model. |
+| `profil` | Quality of the 3D model made afterwards from the chosen drawing; neither shown nor sent with the drawing. |
+| `options` | Options of the 3D model made afterwards from the chosen drawing, in place of those ticked by default; neither shown nor sent with the drawing. |
+| `style` | Drawing style. |

@@ -11,6 +11,7 @@ Ce que `generation_open` peut choisir dans cette page. Pour chaque générateur 
 
 | Nom | Ce que c'est |
 | --- | --- |
+| `design` | Dessiné avec le styleguide, ou en style libre. |
 | `variantes` | Nombre d’images proposées. |
 
 ## `hud.detect`
@@ -18,12 +19,6 @@ Ce que `generation_open` peut choisir dans cette page. Pour chaque générateur 
 - `asset_id` : l'image de départ.
 - `job_id` : une génération déjà lancée, montrée de nouveau. Ne donner alors ni `params` ni `asset_id`.
 
-Aucun paramètre de `generator_get` n'est encore listé pour cette page : celui qui est donné revient dans l'avertissement `page.not_filled`.
-
-## Aussi acceptés dans `params`
-
-Des choix de la page elle-même. `generator_get` ne les liste pas toujours.
-
-| Nom | Valeur | Demande | Ce que c'est |
-| --- | --- | --- | --- |
-| `design` | `styleguide`, `free` |  | Dessiné avec le styleguide, ou en style libre. Prépare un changement, que l'utilisateur peut enregistrer. |
+| Nom | Ce que c'est |
+| --- | --- |
+| `design` | Dessiné avec le styleguide, ou en style libre. |

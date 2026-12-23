@@ -22,7 +22,8 @@ const OWN_ARGUMENTS = [
 	'kind',
 	'concept',
 	'variant',
-	'generation'
+	'generation',
+	'g'
 ] as const
 
 /** Tabs of a studio: segments of its address, or values of its parameter `tab`. */
@@ -41,18 +42,16 @@ export const isReadFor = ({ requires = {} }: UrlParam, { with: opened }: PageGen
 	})
 
 /**
- * What `generation_open` can start from, for a generator of a creation page. The file of the site only says these
- * two limits in words: a starting image opens the page on the image, never on the text, and the page
- * that creates a model shows again a drawing, not a model.
+ * What `generation_open` can start from, for a generator of a creation page. A job shown again is `generation` in
+ * the address, or `g` for a 3D model: the page that creates models also shows drawings.
  */
 export function startsOf(page: UrlPage, generator: PageGenerator) {
-	const { source } = generator.with
 	const reads = (searched: string) =>
 		page.params.some((param) => param.name === searched && isReadFor(param, generator))
 	return {
-		image: reads('concept') && source !== 'text',
+		image: reads('concept'),
 		settingsOf: reads('variant'),
-		job: reads('generation') && (page.id !== 'create' || source === 'text')
+		job: reads('generation') || reads('g')
 	}
 }
 

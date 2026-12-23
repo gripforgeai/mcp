@@ -124,6 +124,7 @@ const lists = {
 					},
 					{
 						name: 'generation',
+						requires: { source: ['text'] },
 						type: 'name',
 						prepares: true,
 						effect: texts('Drawing already started.')

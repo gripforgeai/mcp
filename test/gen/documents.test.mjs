@@ -114,6 +114,17 @@ test('settings: a creation page says what each generator starts from, and nothin
 	assert.doesNotMatch(text, /`look`/)
 })
 
+test('settings: the starting image has the name of the argument of the tool', () => {
+	const named = listWith('studio-urls.json', ({ pages }) => {
+		const quality = pages[1].params.find(({ name }) => name === 'quality')
+		quality.effect.en = 'Quality of the model of `concept`.'
+	})
+	const text = new Map(referencePages(createManifest(contractOf({ files: named }), '1.0.0'))).get(
+		'docs/reference/en/settings-create.md'
+	)
+	assert.match(text, /Quality of the model of `asset_id`\./)
+})
+
 test('settings: the tabs that only open the latest version are named', () => {
 	const url = 'studio-urls.json'
 	const limited = listWith(url, ({ pages }) => (pages[0].params[0].tabs = ['mesh']))

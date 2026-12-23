@@ -27,7 +27,7 @@ Open the page of the site that creates a model, a texture, a sky, an animation, 
 | `generator` | `"model3d.generate" \| "image.generate" \| "texture.generate" \| "sky.generate" \| "hud.concept" \| "hud.detect" \| "hud.theme" \| "animation.generate"` | yes | Generator whose page is opened. |
 | `params` | `object` | no | Settings to choose, named as in generator_get, or as listed for its page: doc_search "create settings". Left out: those of the page. |
 | `asset_id` | `string` | no | Image to start from (model3d.generate, hud.detect), or asset to take the settings of (texture.generate, sky.generate). Others: validation.failed. |
-| `job_id` | `string` | no | Generation of this generator to show again, given alone: image.generate, hud.concept, hud.detect or hud.theme. Others: validation.failed. |
+| `job_id` | `string` | no | Generation of this generator to show again, given alone: model3d.generate, image.generate, hud.concept, hud.detect or hud.theme. Others: validation.failed. |
 
 ### Settings of each page
 

@@ -11,6 +11,7 @@ What `generation_open` can choose in this page. For each generator: what it can 
 
 | Name | What it does |
 | --- | --- |
+| `design` | Drawn with the style guide, or in a free style. |
 | `variantes` | Number of images proposed. |
 
 ## `hud.detect`
@@ -18,12 +19,6 @@ What `generation_open` can choose in this page. For each generator: what it can 
 - `asset_id`: the image to start from.
 - `job_id`: a generation already started, shown again. Then give neither `params` nor `asset_id`.
 
-No parameter of `generator_get` is listed for this page yet: one that is given comes back in the warning `page.not_filled`.
-
-## Also accepted in `params`
-
-Choices of the page itself. `generator_get` does not always list them.
-
-| Name | Value | Needs | What it does |
-| --- | --- | --- | --- |
-| `design` | `styleguide`, `free` |  | Drawn with the style guide, or in a free style. Prepares a change, which the user may save. |
+| Name | What it does |
+| --- | --- |
+| `design` | Drawn with the style guide, or in a free style. |

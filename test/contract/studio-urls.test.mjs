@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
 	isReadFor,
+	isSetting,
 	latestOnlyTabs,
 	loadContract,
 	openableNames,
@@ -93,7 +94,16 @@ test('the names that the server fills by itself are never settings', () => {
 	assert.deepEqual(tool('studio_open').input.properties.tab.enum, tabs)
 	assert.deepEqual(tool('studio_open').input.properties.settings.propertyNames.enum, settings)
 	assert.deepEqual(tool('generation_open').input.properties.generator.enum, generators)
-	for (const name of ['tab', 'version', 'source', 'concept', 'variant', 'generation', 'token'])
+	for (const name of [
+		'tab',
+		'version',
+		'source',
+		'concept',
+		'variant',
+		'generation',
+		'g',
+		'token'
+	])
 		assert.ok(!settings.includes(name), name)
 })
 
@@ -129,8 +139,33 @@ test('generation_open names the generators that take an asset, and those that ta
 		tagsWhere(({ image, settingsOf }) => image || settingsOf).sort()
 	)
 	assert.deepEqual(named(job_id).sort(), tagsWhere(({ job }) => job).sort())
-	// A model already made is not a drawing: the page that creates models cannot show it again.
-	assert.ok(!named(job_id).includes('model3d.generate'))
+})
+
+test('the page that creates models shows a drawing again, or a model, each for its own generator', () => {
+	const opened = (tag) => generators.find(({ generator }) => generator.tag === tag)
+	const only = (...names) => ({
+		...opened('model3d.generate').page,
+		params: contract.studioUrls.pages
+			.find(({ id }) => id === 'create')
+			.params.filter(({ name }) => names.includes(name))
+	})
+	const job = (tag, ...names) => startsOf(only(...names), opened(tag).generator).job
+	assert.deepEqual(
+		[job('model3d.generate', 'g'), job('model3d.generate', 'generation')],
+		[true, false]
+	)
+	assert.deepEqual(
+		[job('image.generate', 'g'), job('image.generate', 'generation')],
+		[false, true]
+	)
+})
+
+test('what the server fills by itself is never offered as a setting of a creation page', () => {
+	const offered = contract.studioUrls.pages
+		.filter((page) => page.generators)
+		.flatMap(({ params }) => params.filter(isSetting).map(({ name }) => name))
+	for (const name of ['source', 'kind', 'concept', 'variant', 'generation', 'g'])
+		assert.ok(!offered.includes(name), name)
 })
 
 test('an example of generation_open only gives what the page of its generator takes', () => {

@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:4c49e38d61ff667f2e6491dd769f6055a2ebaa97a7a439a2a704d4b8b7893400",
+  "fingerprint": "sha256:23e54321874b7abe0b497eb9b4e57cb6b7171732008f62e8463be19188894f20",
   "language": "en",
   "categories": [
     {
@@ -2843,7 +2843,7 @@
               "name": "job_id",
               "type": "string",
               "required": false,
-              "description": "Generation of this generator to show again, given alone: image.generate, hud.concept, hud.detect or hud.theme. Others: validation.failed."
+              "description": "Generation of this generator to show again, given alone: model3d.generate, image.generate, hud.concept, hud.detect or hud.theme. Others: validation.failed."
             }
           ],
           "result": [

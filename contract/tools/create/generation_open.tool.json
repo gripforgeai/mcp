@@ -83,8 +83,8 @@
       },
       "job_id": {
         "type": "string",
-        "description": "Generation of this generator to show again, given alone: image.generate, hud.concept, hud.detect or hud.theme. Others: validation.failed.",
-        "x-fr": "Génération de ce générateur à revoir, donnée seule : image.generate, hud.concept, hud.detect ou hud.theme. Autres : validation.failed."
+        "description": "Generation of this generator to show again, given alone: model3d.generate, image.generate, hud.concept, hud.detect or hud.theme. Others: validation.failed.",
+        "x-fr": "Génération de ce générateur à revoir, donnée seule : model3d.generate, image.generate, hud.concept, hud.detect ou hud.theme. Autres : validation.failed."
       }
     }
   },

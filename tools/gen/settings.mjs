@@ -99,7 +99,7 @@ function creationPage(page, context) {
 							[t.name, t.effect],
 							params.map(({ catalog, effect }) => [
 								code(catalog),
-								withCode(effect[language])
+								withCode(inTool(effect[language]))
 							])
 						)
 					: t.noParam
@@ -108,6 +108,9 @@ function creationPage(page, context) {
 		...(more.length > 0 ? [`## ${t.more}`, t.moreText, paramTable(more, page, context)] : [])
 	]
 }
+
+/** The site names a starting image `concept` in its addresses: the tool takes it as `asset_id`. */
+const inTool = (text) => text.replaceAll('`concept`', '`asset_id`')
 
 /** What `asset_id` and `job_id` are for this generator, or that they are refused. */
 const startsList = ({ image, settingsOf, job }, t) =>

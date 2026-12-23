@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:4c49e38d61ff667f2e6491dd769f6055a2ebaa97a7a439a2a704d4b8b7893400",
+  "fingerprint": "sha256:23e54321874b7abe0b497eb9b4e57cb6b7171732008f62e8463be19188894f20",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes game assets (3D models, textures, skies, animations, HUD) and games built from kits. Each tool mirrors a page of gripforge.ai.\nStart with account_get. Find assets with asset_search. See what can be generated with generator_list.\n\nRules:\n1. Paid work: call generation_quote, show the result, get the user's agreement, then call generation_start with the max_cost the quote gives.\n2. Long work returns a job. Read it with job_get after poll_after_s seconds, not sooner.\n3. Manual edits (scale, paint, rig) happen in a studio: studio_open gives a link. With a job, job_get tells when the user saved; without one, look with asset_get. generation_open does the same for a creation page: the user starts it there.\n4. Never guess parameters: generator_get gives the exact schema.\n5. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, they never block.\nMore: doc_search.",
   "categories": [
@@ -1863,6 +1863,12 @@
           },
           {
             "name": "material",
+            "requires": {
+              "view": [
+                "3d",
+                "both"
+              ]
+            },
             "only": "texture",
             "type": "number",
             "min": 0,
@@ -1899,6 +1905,12 @@
           },
           {
             "name": "model",
+            "requires": {
+              "view": [
+                "3d",
+                "both"
+              ]
+            },
             "only": "texture",
             "type": "name",
             "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
@@ -2738,7 +2750,8 @@
             "name": "type",
             "catalog": "type",
             "catalogOf": [
-              "model3d.generate"
+              "model3d.generate",
+              "image.generate"
             ],
             "type": "name",
             "pattern": "^[\\w.=-]{1,60}$",
@@ -2762,6 +2775,67 @@
             "effect": {
               "en": "Quality.",
               "fr": "Qualité."
+            }
+          },
+          {
+            "name": "quality",
+            "requires": {
+              "source": [
+                "text"
+              ]
+            },
+            "catalog": "profil",
+            "catalogOf": [
+              "image.generate"
+            ],
+            "type": "name",
+            "pattern": "^[\\w.=-]{1,60}$",
+            "flags": "",
+            "prepares": true,
+            "effect": {
+              "en": "Quality of the 3D model made afterwards from the chosen drawing; neither shown nor sent with the drawing.",
+              "fr": "Qualité du modèle 3D fait ensuite depuis le dessin choisi ; ni montrée ni envoyée avec le dessin."
+            }
+          },
+          {
+            "name": "options",
+            "none": true,
+            "catalog": "options",
+            "catalogOf": [
+              "model3d.generate"
+            ],
+            "type": "names",
+            "pattern": "^[\\w.=-]{1,60}$",
+            "flags": "",
+            "max": 30,
+            "repeat": false,
+            "prepares": true,
+            "effect": {
+              "en": "Ticked options, in place of those ticked by default for this type.",
+              "fr": "Options cochées, à la place de celles cochées d’office pour ce type."
+            }
+          },
+          {
+            "name": "options",
+            "requires": {
+              "source": [
+                "text"
+              ]
+            },
+            "none": true,
+            "catalog": "options",
+            "catalogOf": [
+              "image.generate"
+            ],
+            "type": "names",
+            "pattern": "^[\\w.=-]{1,60}$",
+            "flags": "",
+            "max": 30,
+            "repeat": false,
+            "prepares": true,
+            "effect": {
+              "en": "Options of the 3D model made afterwards from the chosen drawing, in place of those ticked by default; neither shown nor sent with the drawing.",
+              "fr": "Options du modèle 3D fait ensuite depuis le dessin choisi, à la place de celles cochées d’office ; ni montrées ni envoyées avec le dessin."
             }
           },
           {
@@ -2812,29 +2886,32 @@
             }
           },
           {
-            "name": "options",
-            "none": true,
-            "catalog": "options",
+            "name": "style",
+            "requires": {
+              "source": [
+                "text"
+              ]
+            },
+            "catalog": "style",
             "catalogOf": [
-              "model3d.generate"
+              "image.generate"
             ],
-            "type": "names",
+            "type": "name",
             "pattern": "^[\\w.=-]{1,60}$",
             "flags": "",
-            "max": 30,
-            "repeat": false,
             "prepares": true,
             "effect": {
-              "en": "Ticked options, in place of those ticked by default for this type.",
-              "fr": "Options cochées, à la place de celles cochées d’office pour ce type."
+              "en": "Drawing style.",
+              "fr": "Style du dessin."
             }
           },
           {
             "name": "style",
             "requires": {
               "source": [
-                "text"
-              ]
+                "image"
+              ],
+              "concept": []
             },
             "catalog": "style",
             "catalogOf": [
@@ -2845,12 +2922,17 @@
             "flags": "",
             "prepares": true,
             "effect": {
-              "en": "Drawing style; only when starting from a text, neither shown nor sent with an image.",
-              "fr": "Style du dessin ; seulement en partant d’un texte, ni montré ni envoyé avec une image."
+              "en": "Style the image of `concept` was drawn in, sent with the 3D model; without `concept`, neither shown nor sent.",
+              "fr": "Style dans lequel l’image de `concept` a été dessinée, envoyé avec le modèle 3D ; sans `concept`, ni montré ni envoyé."
             }
           },
           {
             "name": "concept",
+            "requires": {
+              "source": [
+                "image"
+              ]
+            },
             "type": "name",
             "pattern": "^[\\w.=-]{1,60}$",
             "flags": "",
@@ -2862,6 +2944,11 @@
           },
           {
             "name": "generation",
+            "requires": {
+              "source": [
+                "text"
+              ]
+            },
             "type": "name",
             "pattern": "^[\\w.=-]{1,60}$",
             "flags": "",
@@ -2869,6 +2956,22 @@
             "effect": {
               "en": "Drawing already launched: reopens its text and its images, nothing is launched again; leave `concept` out.",
               "fr": "Dessin déjà lancé : rouvre son texte et ses images, rien n’est relancé ; sans `concept`."
+            }
+          },
+          {
+            "name": "g",
+            "requires": {
+              "source": [
+                "image"
+              ]
+            },
+            "type": "name",
+            "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+            "flags": "i",
+            "prepares": false,
+            "effect": {
+              "en": "3D model generation already launched: the page shows its progress, then its result; nothing is launched again, and `concept` and `generation` are ignored.",
+              "fr": "Génération de modèle 3D déjà lancée : la page montre son avancement, puis son résultat ; rien n’est relancé, `concept` et `generation` sont ignorés."
             }
           }
         ]
@@ -3150,6 +3253,11 @@
           },
           {
             "name": "design",
+            "catalog": "design",
+            "catalogOf": [
+              "hud.concept",
+              "hud.detect"
+            ],
             "type": "choice",
             "values": [
               "styleguide",
@@ -3186,6 +3294,11 @@
           },
           {
             "name": "concept",
+            "requires": {
+              "source": [
+                "image"
+              ]
+            },
             "type": "name",
             "pattern": "^[\\w.=-]{1,60}$",
             "flags": "",
@@ -8430,8 +8543,8 @@
           },
           "job_id": {
             "type": "string",
-            "description": "Generation of this generator to show again, given alone: image.generate, hud.concept, hud.detect or hud.theme. Others: validation.failed.",
-            "x-fr": "Génération de ce générateur à revoir, donnée seule : image.generate, hud.concept, hud.detect ou hud.theme. Autres : validation.failed."
+            "description": "Generation of this generator to show again, given alone: model3d.generate, image.generate, hud.concept, hud.detect or hud.theme. Others: validation.failed.",
+            "x-fr": "Génération de ce générateur à revoir, donnée seule : model3d.generate, image.generate, hud.concept, hud.detect ou hud.theme. Autres : validation.failed."
           }
         }
       },

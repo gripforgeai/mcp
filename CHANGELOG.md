@@ -22,6 +22,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: a planned tool, `generation_open`: opens a creation page of the site with its settings already chosen.
 - Changed: `studio_open` reaches every studio, with closed lists of tabs and settings; `settings` replaces `state`. It says
   when no job can follow the page. The documentation lists what each page accepts.
+- Changed: `generation_open` also shows again the generation of a 3D model, and the documentation lists what the page of
+  `image.generate` accepts.
 - Changed: `asset_update` also changes the category and the main type of an asset.
 - Changed: the errors never tell an agent to repeat what may have been charged or made. Failed jobs, a missing right and an
   unknown outcome have their codes. `sdk.missing` and `client.outdated`, which nothing could give, are gone.
