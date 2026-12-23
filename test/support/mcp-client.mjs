@@ -50,19 +50,23 @@ export async function connectClient(t, server, revision = '2026-07-28') {
 }
 
 /**
- * Starts the program of packages/mcp/bin as npm installs it, with its declared dependencies and nothing
- * else, and connects a client to it. Both are stopped at the end of the test.
+ * Starts a program, by default the one of packages/mcp/bin as npm installs it, with its declared dependencies
+ * and nothing else, and connects a client to it. Both are stopped at the end of the test.
  * @param {import('node:test').TestContext} t
  * @param {object} options
  * @param {Record<string, string>} [options.env] variables given to the program
  * @param {object} [options.manifest] replaces the one of the package
+ * @param {string} [options.program] path of another program
  * @param {keyof typeof REVISIONS} [options.revision]
  * @returns {Promise<{ client: Client, journal: () => string }>} `journal`: its standard error so far
  */
-export async function connectProgram(t, { env = {}, manifest, revision = '2026-07-28' }) {
+export async function connectProgram(
+	t,
+	{ env = {}, manifest, program = installProgram(t, manifest), revision = '2026-07-28' }
+) {
 	const transport = new StdioClientTransport({
 		command: process.execPath,
-		args: [installProgram(t, manifest)],
+		args: [program],
 		env: { NODE_OPTIONS: process.env.NODE_OPTIONS, ...env },
 		stderr: 'pipe'
 	})

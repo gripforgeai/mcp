@@ -14,15 +14,16 @@ npm ci
 npm run check
 ```
 
-| Commande         | Ce qu'elle fait                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------------- |
-| `npm run format` | Met en forme tous les fichiers.                                                                               |
-| `npm run lint`   | Cherche les erreurs dans le code.                                                                             |
-| `npm run build`  | Compile les paquets, et écrit le programme de `packages/mcp`.                                                 |
-| `npm run gen`    | Compile, puis écrit ce qui vient du contrat : [generated/](generated/README.md), la référence, `server.json`. |
-| `npm run guard`  | Lance les contrôles du dépôt, voir [tools/](tools/README.md).                                                 |
-| `npm test`       | Compile, puis lance les tests, voir [test/](test/README.md).                                                  |
-| `npm run check`  | Les contrôles ci-dessus, comme la CI. N'écrit rien.                                                           |
+| Commande         | Ce qu'elle fait                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `npm run format` | Met en forme tous les fichiers.                                                                                    |
+| `npm run lint`   | Cherche les erreurs dans le code.                                                                                  |
+| `npm run build`  | Compile les paquets, et écrit le programme de `packages/mcp`.                                                      |
+| `npm run zip`    | Écrit le ZIP qui ne demande que Node.js, et son `latest.json`, dans `dist/zip/`. Commiter d'abord. Ne publie rien. |
+| `npm run gen`    | Compile, puis écrit ce qui vient du contrat : [generated/](generated/README.md), la référence, `server.json`.      |
+| `npm run guard`  | Lance les contrôles du dépôt, voir [tools/](tools/README.md).                                                      |
+| `npm test`       | Compile, puis lance les tests, voir [test/](test/README.md).                                                       |
+| `npm run check`  | Les contrôles ci-dessus, comme la CI. N'écrit rien.                                                                |
 
 ## Proposer un changement
 

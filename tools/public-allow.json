@@ -58,6 +58,7 @@
     "GRIPFORGE_API_URL",
     "NODE_ENV",
     "NODE_OPTIONS",
+    "TZ",
     "GITHUB_OUTPUT",
     "GITHUB_REF_NAME",
     "GITHUB_SHA",

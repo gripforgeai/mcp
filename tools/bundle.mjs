@@ -7,22 +7,33 @@ import { build } from 'esbuild'
 import { isMain } from './lib/report.mjs'
 import { rootFromArgs } from './lib/tree.mjs'
 
+/**
+ * Puts the program in one file: the same settings for npm and for the ZIP of zip.mjs.
+ * @param {string} root folder of the repository
+ * @param {import('esbuild').BuildOptions} options what differs: the output, the packages left outside
+ */
+export function buildProgram(root, options) {
+	return build({
+		absWorkingDir: root,
+		entryPoints: ['packages/mcp/dist/bin.js'],
+		bundle: true,
+		platform: 'node',
+		format: 'esm',
+		target: 'node22',
+		metafile: true,
+		logLevel: 'warning',
+		...options
+	})
+}
+
 /** @param {string} root folder of the repository */
 export async function bundle(root) {
 	const folder = join(root, 'packages/mcp')
 	const { dependencies } = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8'))
 	rmSync(join(folder, 'bin'), { recursive: true, force: true })
-	const { metafile } = await build({
-		absWorkingDir: root,
-		entryPoints: ['packages/mcp/dist/bin.js'],
+	const { metafile } = await buildProgram(root, {
 		outfile: 'packages/mcp/bin/gripforge-mcp.js',
-		bundle: true,
-		platform: 'node',
-		format: 'esm',
-		target: 'node22',
-		external: Object.keys(dependencies),
-		metafile: true,
-		logLevel: 'warning'
+		external: Object.keys(dependencies)
 	})
 	const [output] = Object.values(metafile.outputs)
 	const foreign = Object.keys(output.inputs).filter((path) => path.includes('node_modules/'))
