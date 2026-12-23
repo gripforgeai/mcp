@@ -106,7 +106,14 @@ its address once it has used it.
 
 ## What was tried
 
-See the pull request until the first version is distributed.
+- **Linux, Windows and macOS**, on hosted runners without a graphics card for the page: a real Chrome opens on a local
+  test page, refuses the navigations and frames that lead elsewhere, saves an admitted file, closes when asked, and
+  leaves no profile. This runs at each change. On Linux it is under a virtual X11 screen.
+- **Linux and macOS**, there too: a second window is refused.
+- **Linux**, by hand under a virtual screen: keyboard shortcuts open no window and no developer tools, `Ctrl+W` ends the
+  program, and the browser stops when this program is killed.
+- **Not tried**: a window drawn by an NVIDIA card, WebGPU on Linux, a Wayland session, the real download of the shared
+  browser, a real GripForge page. On Windows, a second window. On Windows and macOS, closing by hand.
 
 **Français.** Ouvre **une fenêtre** sur une page GripForge faite pour être intégrée (`embed.gripforge.ai`), comme un
 studio, et s'arrête quand on la ferme. Un programme le lance et lit ce qu'il écrit : un objet JSON par ligne, décrit
@@ -145,4 +152,10 @@ avec `cargo build --release`.
 - **Limites.** La page peut encore charger scripts, images et données d'autres origines : cela dépend de ses propres
   règles. Un lien vers une autre application (`mailto:`) ouvre cette application. La
   page devrait retirer le jeton de son adresse après s'en être servie.
-- **Essais.** voir plus haut.
+- **Essais.** Sous Linux, Windows et macOS, à chaque changement, sur des machines sans carte graphique pour la page : un
+  vrai Chrome s'ouvre sur une page d'essai locale, refuse ce qui mène ailleurs, enregistre un fichier admis, se ferme
+  à la demande et ne laisse aucun profil. Deuxième fenêtre refusée : essayé sous Linux et macOS. À la main, sous Linux
+  avec un écran virtuel : raccourcis clavier sans effet, `Ctrl+W` termine le programme, arrêt du navigateur quand ce
+  programme est tué. **Pas essayé** : une fenêtre dessinée par une carte NVIDIA, WebGPU sous Linux, une session
+  Wayland, le vrai téléchargement du navigateur partagé, une vraie page GripForge ; sous Windows, une deuxième
+  fenêtre ; sous Windows et macOS, la fermeture à la main.
