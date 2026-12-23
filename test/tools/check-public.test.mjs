@@ -207,6 +207,25 @@ test('the lock file only names the public registry', () => {
 	)
 })
 
+test('the lock file of Rust only names its public registry', () => {
+	const lock = (source) => `[[package]]\nname = "a"\nsource = "${source}"\n`
+	const registry = join('registry+https:/', '/github', '.com/rust-lang/crates.io-index')
+	assert.deepEqual(rulesOf('apps/a/Cargo.lock', lock(registry)), [])
+	for (const source of [`${registry}-other`, join('git+https:/', '/github', '.com/x/y')])
+		assert.deepEqual(rulesOf('apps/a/Cargo.lock', lock(source)), ['host'])
+})
+
+test('Rust: constants are not server variables, what is read from the computer is', () => {
+	const rust = (text) => rulesOf('apps/a/src/main.rs', text)
+	const name = join('QUEUE', '_NAME')
+	assert.deepEqual(rust(`static ${name}: u8 = 1;\nfn a() -> u8 { ${name} }`), [])
+	assert.deepEqual(rust(`use system::{\n\tOther,\n\t${name},\n};\nlet a = ${name};`), [])
+	assert.deepEqual(rust(`let a = ${name};`), ['environment'])
+	for (const read of ['var', 'var_os'])
+		assert.deepEqual(rust(`env::${read}("${join('QUE', 'UE')}")`), ['environment'])
+	assert.deepEqual(rust('format!("http://127.0.0.1:{port}/")'), [])
+})
+
 test('an exception covers an exact count and needs a reason', () => {
 	const files = [{ path: 'glama.json', text: '{"maintainers":["a"]}' }]
 	const run = (exception) =>

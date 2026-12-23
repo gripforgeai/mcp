@@ -1,0 +1,633 @@
+//! One window on one address: what it may show, what it tells, and when it stops.
+
+use crate::address::{Address, Origins, origin_name};
+use crate::args::OpenOptions;
+use crate::browser::Browser;
+use crate::devtools::{DevTools, Message};
+use crate::gpu::GpuPlan;
+use crate::launch::{Running, START_PAGE};
+use crate::report::{Code, Failure, Reporter};
+use crate::system::System;
+use serde_json::{Value, json};
+use std::collections::HashMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::mpsc::Sender;
+use std::time::Duration;
+
+const START: Duration = Duration::from_secs(30);
+
+/// What the browser is asked to do before anything is shown.
+fn lock_down(tools: &mut DevTools, downloads: Option<&Path>) -> Result<(), String> {
+	// The document of a page, of a frame or of a new window, and each of its redirects.
+	let documents = json!({ "patterns": [{ "urlPattern": "*", "resourceType": "Document" }] });
+	tools.call("Fetch.enable", documents, START)?;
+	let downloads = match downloads {
+		// Received apart under another name, then moved once its origin is checked.
+		Some(folder) => {
+			json!({ "behavior": "allowAndName", "downloadPath": folder, "eventsEnabled": true })
+		}
+		None => json!({ "behavior": "deny", "eventsEnabled": true }),
+	};
+	tools.call("Browser.setDownloadBehavior", downloads, START)?;
+	tools.call(
+		"Target.setDiscoverTargets",
+		json!({ "discover": true }),
+		START,
+	)?;
+	// A new window waits, and is closed before it loads anything.
+	let attach = json!({ "autoAttach": true, "waitForDebuggerOnStart": true, "flatten": true });
+	tools.call("Target.setAutoAttach", attach, START)?;
+	Ok(())
+}
+
+pub struct Request<'a> {
+	pub address: &'a Address,
+	pub origins: &'a Origins,
+	pub options: &'a OpenOptions,
+	pub browser: &'a Browser,
+	pub gpu: &'a GpuPlan,
+}
+
+pub fn open(system: &System, request: &Request, reporter: &mut Reporter) -> Result<(), Failure> {
+	let (mut running, mut tools) =
+		Running::start(system, request.browser, request.options.size, request.gpu)?;
+	watch(&tools.sender(), request.options.close_with_stdin);
+
+	let Ok(version) = tools.call("Browser.getVersion", json!({}), START) else {
+		return Err(running.explain());
+	};
+	let incoming = running.profile().join("incoming");
+	let receives = request.options.download_dir.is_some();
+	lock_down(&mut tools, receives.then_some(incoming.as_path())).map_err(|_| {
+		Failure::new(
+			Code::BrowserUnusable,
+			"This browser does not accept to be restricted.",
+		)
+	})?;
+	reporter.say(
+		json!({
+			"type": "opened",
+			"browser": {
+				"source": request.browser.source.name(),
+				"version": version["product"].as_str().and_then(|name| name.split('/').nth(1)),
+				"process": running.process(),
+			},
+			"gpu": request.gpu.to_json(),
+		}),
+		"Window opened.",
+	);
+
+	let mut window = Window {
+		request,
+		reporter,
+		tools,
+		incoming,
+		page: None,
+		arrived: false,
+		loaded: false,
+		asked: HashMap::new(),
+		seen: json!(null),
+		card: json!(null),
+		saving: HashMap::new(),
+	};
+	let end = window.follow();
+	let Window { mut tools, .. } = window;
+	tools.send(None, "Browser.close", json!({}));
+	let mut status = running.wait();
+	if status.is_none() {
+		tools.hang_up();
+		status = running.wait();
+	}
+	drop(running);
+
+	let by = match end? {
+		End::Caller => "caller",
+		End::User => "user",
+		End::Gone if status.is_some_and(|status| status.success()) => "user",
+		End::Gone => {
+			return Err(Failure::new(
+				Code::BrowserCrashed,
+				"The browser stopped suddenly.",
+			));
+		}
+	};
+	reporter.say(json!({ "type": "closed", "by": by }), "Window closed.");
+	Ok(())
+}
+
+/// The reasons to stop that come from outside the window.
+fn watch(sender: &Sender<Message>, with_stdin: bool) {
+	let signal = sender.clone();
+	// Can only be set once in a program. A second window in the same one would keep the first handler.
+	let _ = ctrlc::set_handler(move || {
+		let _ = signal.send(Message::Stop);
+	});
+	if with_stdin {
+		let sender = sender.clone();
+		std::thread::spawn(move || {
+			let _ = std::io::copy(&mut std::io::stdin().lock(), &mut std::io::sink());
+			let _ = sender.send(Message::Stop);
+		});
+	}
+	// The program that started this one is gone when its place is taken by another. Windows keeps the
+	// number of a program that ended: there, only the standard input tells.
+	#[cfg(unix)]
+	{
+		use std::os::unix::process::parent_id;
+		let (parent, sender) = (parent_id(), sender.clone());
+		std::thread::spawn(move || {
+			while parent_id() == parent {
+				std::thread::sleep(Duration::from_secs(1));
+			}
+			let _ = sender.send(Message::Stop);
+		});
+	}
+}
+
+enum End {
+	User,
+	Caller,
+	/// The browser stopped: its exit code tells why.
+	Gone,
+}
+
+/// The commands whose answer matters.
+enum Asked {
+	Navigation,
+	World,
+	Adapter,
+	Card,
+}
+
+struct Page {
+	target: String,
+	session: String,
+}
+
+struct Window<'a, 'b> {
+	request: &'a Request<'a>,
+	reporter: &'b mut Reporter,
+	tools: DevTools,
+	incoming: PathBuf,
+	page: Option<Page>,
+	/// The page asked for replaced the start page.
+	arrived: bool,
+	loaded: bool,
+	asked: HashMap<u64, Asked>,
+	seen: Value,
+	card: Value,
+	/// Files being received: their number, and the name they will have.
+	saving: HashMap<String, String>,
+}
+
+impl Window<'_, '_> {
+	fn follow(&mut self) -> Result<End, Failure> {
+		loop {
+			let limit = self.page.is_none().then_some(START);
+			let Some(message) = self.tools.next(limit) else {
+				return Err(Failure::new(
+					Code::BrowserStart,
+					"The browser showed no window.",
+				));
+			};
+			let end = match message {
+				Message::Stop => Some(End::Caller),
+				Message::Closed => Some(End::Gone),
+				Message::Answer { id, result } => {
+					self.answer(id, result)?;
+					None
+				}
+				Message::Event {
+					session,
+					method,
+					params,
+				} => self.event(session.as_deref(), &method, &params)?,
+			};
+			if let Some(end) = end {
+				return Ok(end);
+			}
+		}
+	}
+
+	/// Sends a command to the page.
+	fn page(&mut self, method: &str, params: Value) -> u64 {
+		let session = self.page.as_ref().map(|page| page.session.clone());
+		self.tools.send(session.as_deref(), method, params)
+	}
+
+	fn ask(&mut self, asked: Asked, method: &str, params: Value) {
+		let id = self.page(method, params);
+		self.asked.insert(id, asked);
+	}
+
+	fn event(
+		&mut self,
+		session: Option<&str>,
+		method: &str,
+		params: &Value,
+	) -> Result<Option<End>, Failure> {
+		let text = |name: &str| params[name].as_str().unwrap_or_default();
+		let is_page = self
+			.page
+			.as_ref()
+			.is_some_and(|page| session == Some(&page.session));
+		match method {
+			"Target.attachedToTarget" => self.attached(params),
+			"Target.targetCreated" => {
+				// The developer tools would show the address, and could change the page.
+				let info = &params["targetInfo"];
+				if info["url"]
+					.as_str()
+					.is_some_and(|url| url.starts_with("devtools:"))
+				{
+					self.close_target(&info["targetId"]);
+				}
+			}
+			"Target.targetDestroyed" => {
+				if self
+					.page
+					.as_ref()
+					.is_some_and(|page| page.target == text("targetId"))
+				{
+					return Ok(Some(End::User));
+				}
+			}
+			"Target.targetCrashed" => {
+				if self
+					.page
+					.as_ref()
+					.is_some_and(|page| page.target == text("targetId"))
+				{
+					return Err(Failure::new(
+						Code::PageCrashed,
+						"The page stopped suddenly.",
+					));
+				}
+			}
+			"Fetch.requestPaused" => self.document(session, params),
+			"Page.frameNavigated" if is_page => self.navigated(&params["frame"])?,
+			"Page.loadEventFired" if is_page && self.arrived && !self.loaded => {
+				self.loaded = true;
+				let frame = self.page.as_ref().map(|page| page.target.clone());
+				let world = json!({ "frameId": frame, "worldName": "gripforge" });
+				self.ask(Asked::World, "Page.createIsolatedWorld", world);
+			}
+			"Browser.downloadWillBegin" => self.saving(params),
+			"Browser.downloadProgress" => match text("state") {
+				"completed" => self.saved(text("guid")),
+				"canceled" => {
+					self.saving.remove(text("guid"));
+				}
+				_ => {}
+			},
+			_ => {}
+		}
+		Ok(None)
+	}
+
+	fn close_target(&mut self, target: &Value) {
+		self.tools
+			.send(None, "Target.closeTarget", json!({ "targetId": target }));
+	}
+
+	fn attached(&mut self, params: &Value) {
+		let info = &params["targetInfo"];
+		let session = params["sessionId"].as_str().unwrap_or_default().to_string();
+		let is_window = info["type"] == "page";
+		if is_window && self.page.is_some() {
+			self.close_target(&info["targetId"]);
+			self.refused("window", info["url"].as_str().unwrap_or_default());
+			return;
+		}
+		if is_window {
+			let target = info["targetId"].as_str().unwrap_or_default().to_string();
+			self.page = Some(Page {
+				target,
+				session: session.clone(),
+			});
+			self.page("Page.enable", json!({}));
+			let title = json!({ "source": include_str!("title.js"), "worldName": "gripforge" });
+			self.page("Page.addScriptToEvaluateOnNewDocument", title);
+		}
+		if params["waitingForDebugger"] == true {
+			self.tools
+				.send(Some(&session), "Runtime.runIfWaitingForDebugger", json!({}));
+		}
+		if is_window {
+			let address = json!({ "url": self.request.address.secret() });
+			self.ask(Asked::Navigation, "Page.navigate", address);
+		}
+	}
+
+	/// First guard: a document of another origin is stopped before any request leaves.
+	fn document(&mut self, session: Option<&str>, params: &Value) {
+		let url = params["request"]["url"].as_str().unwrap_or_default();
+		let id = &params["requestId"];
+		if self.request.origins.admit(url) || url == START_PAGE {
+			self.tools
+				.send(session, "Fetch.continueRequest", json!({ "requestId": id }));
+			return;
+		}
+		// "Aborted" leaves the current page in place, where another reason would show an error page.
+		let answer = json!({ "requestId": id, "errorReason": "Aborted" });
+		self.tools.send(session, "Fetch.failRequest", answer);
+		let is_page = self
+			.page
+			.as_ref()
+			.is_some_and(|page| params["frameId"] == *page.target);
+		self.refused(if is_page { "navigation" } else { "frame" }, url);
+	}
+
+	/// Second guard: whatever the way, the window never stays on another origin.
+	fn navigated(&mut self, frame: &Value) -> Result<(), Failure> {
+		if !frame["parentId"].is_null() {
+			return Ok(());
+		}
+		let url = frame["url"].as_str().unwrap_or_default();
+		if self.request.origins.admit(url) && frame["unreachableUrl"].is_null() {
+			self.arrived = true;
+			return Ok(());
+		}
+		if !self.arrived && url.starts_with("data:") {
+			return Ok(());
+		}
+		if !frame["unreachableUrl"].is_null() || url.starts_with("chrome-error:") {
+			return Err(unreachable_page());
+		}
+		Err(Failure::new(
+			Code::PageLeft,
+			format!(
+				"The page went to {}, which is not admitted.",
+				origin_name(url)
+			),
+		))
+	}
+
+	fn answer(&mut self, id: u64, result: Result<Value, String>) -> Result<(), Failure> {
+		let Some(asked) = self.asked.remove(&id) else {
+			return Ok(());
+		};
+		let result = result.unwrap_or_default();
+		match asked {
+			Asked::Navigation => {
+				if result["errorText"].is_string() && !self.arrived {
+					return Err(unreachable_page());
+				}
+			}
+			Asked::World => {
+				let script = json!({
+					"expression": include_str!("adapter.js"),
+					"contextId": result["executionContextId"],
+					"awaitPromise": true,
+					"returnByValue": true,
+				});
+				self.ask(Asked::Adapter, "Runtime.evaluate", script);
+			}
+			Asked::Adapter => {
+				self.seen = result["result"]["value"].clone();
+				let id = self.tools.send(None, "SystemInfo.getInfo", json!({}));
+				self.asked.insert(id, Asked::Card);
+			}
+			Asked::Card => {
+				self.card = result["gpu"]["auxAttributes"]["glRenderer"].clone();
+				self.tell_loaded();
+			}
+		}
+		Ok(())
+	}
+
+	fn tell_loaded(&mut self) {
+		let adapter = adapter(&self.seen, &self.card);
+		let card = [
+			&adapter["webgpu"]["description"],
+			&adapter["webgl"],
+			&adapter["browser"],
+		]
+		.into_iter()
+		.find_map(|name| name.as_str().filter(|name| !name.is_empty()))
+		.unwrap_or("unknown")
+		.to_string();
+		let event = json!({
+			"type": "loaded",
+			"origin": origin_name(self.request.address.secret()),
+			"http_status": self.seen["http_status"],
+			"adapter": adapter,
+		});
+		self.reporter
+			.say(event, &format!("Page loaded. Graphics card: {card}."));
+	}
+
+	fn refused(&mut self, what: &str, url: &str) {
+		let origin = origin_name(url);
+		self.reporter.say(
+			json!({ "type": "refused", "what": what, "origin": origin }),
+			&format!("Refused: {what} to {origin}."),
+		);
+	}
+
+	fn saving(&mut self, params: &Value) {
+		let url = params["url"].as_str().unwrap_or_default();
+		let guid = params["guid"].as_str().unwrap_or_default().to_string();
+		if self.request.options.download_dir.is_some() && self.request.origins.admit(url) {
+			let name = params["suggestedFilename"].as_str().unwrap_or_default();
+			self.saving.insert(guid, clean_name(name));
+		} else {
+			self.tools
+				.send(None, "Browser.cancelDownload", json!({ "guid": guid }));
+			self.refused("download", url);
+		}
+	}
+
+	fn saved(&mut self, guid: &str) {
+		// A file that was refused stays in the profile, and disappears with it.
+		let Some(name) = self.saving.remove(guid) else {
+			return;
+		};
+		let Some(folder) = &self.request.options.download_dir else {
+			return;
+		};
+		let received = self.incoming.join(clean_name(guid));
+		match put(&received, folder, &name) {
+			Ok(path) => self.reporter.say(
+				json!({ "type": "downloaded", "path": path }),
+				&format!("Saved: {}", path.display()),
+			),
+			Err(error) => {
+				let reason = error.kind().to_string();
+				self.reporter.say(
+					json!({ "type": "download_failed", "name": name, "reason": reason }),
+					&format!("Not saved: {name} ({reason})."),
+				);
+			}
+		}
+	}
+}
+
+fn unreachable_page() -> Failure {
+	Failure::new(Code::PageUnreachable, "The page could not be reached.")
+}
+
+/// What the page sees, and what the browser itself draws with.
+fn adapter(seen: &Value, card: &Value) -> Value {
+	let has_nvidia = |value: &Value| {
+		value
+			.as_str()
+			.is_some_and(|text| text.to_lowercase().contains("nvidia"))
+	};
+	json!({
+		"webgpu": seen["webgpu"],
+		"webgl": seen["webgl"],
+		"browser": card,
+		"nvidia": has_nvidia(&seen["webgpu"]["vendor"]) || has_nvidia(&seen["webgl"]),
+	})
+}
+
+/// A name suggested by a page: one file, visible, without the signs that a system refuses.
+fn clean_name(name: &str) -> String {
+	let name: String = name
+		.chars()
+		.map(|c| {
+			if c.is_control() || r#"/\:*?"<>|"#.contains(c) {
+				'_'
+			} else {
+				c
+			}
+		})
+		.collect();
+	let name = name.trim_matches(|c: char| c == '.' || c.is_whitespace());
+	let name: String = name.chars().take(120).collect();
+	if name.is_empty() { "file".into() } else { name }
+}
+
+/// Moves a file without ever replacing another one.
+fn put(received: &Path, folder: &Path, name: &str) -> std::io::Result<PathBuf> {
+	fs::create_dir_all(folder)?;
+	let (stem, extension) = match name.rsplit_once('.') {
+		Some((stem, extension)) => (stem, format!(".{extension}")),
+		None => (name, String::new()),
+	};
+	for number in 1..1000 {
+		let path = match number {
+			1 => folder.join(name),
+			_ => folder.join(format!("{stem} ({number}){extension}")),
+		};
+		let mut target = match fs::OpenOptions::new()
+			.write(true)
+			.create_new(true)
+			.open(&path)
+		{
+			Ok(target) => target,
+			Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+			Err(error) => return Err(error),
+		};
+		let copied =
+			fs::File::open(received).and_then(|mut source| std::io::copy(&mut source, &mut target));
+		if let Err(error) = copied {
+			drop(target);
+			let _ = fs::remove_file(&path);
+			return Err(error);
+		}
+		let _ = fs::remove_file(received);
+		return Ok(path);
+	}
+	Err(std::io::ErrorKind::AlreadyExists.into())
+}
+
+/// Opens an empty window for a moment, to read which card the browser really uses.
+pub fn probe(system: &System, browser: &Browser, gpu: &GpuPlan) -> Result<Value, Failure> {
+	// Never sent: the browser receives the page from this program. WebGPU wants a secure address.
+	const PAGE: &str = "https://localhost/";
+	let (mut running, mut tools) = Running::start(system, browser, (480, 320), gpu)?;
+	let documents = json!({ "patterns": [{ "urlPattern": "*" }] });
+	if tools.call("Fetch.enable", documents, START).is_err() {
+		return Err(running.explain());
+	}
+	let wrong = |_| Failure::new(Code::BrowserStart, "The browser does not answer.");
+	let attach = json!({ "autoAttach": true, "waitForDebuggerOnStart": false, "flatten": true });
+	tools
+		.call("Target.setAutoAttach", attach, START)
+		.map_err(wrong)?;
+	let mut page: Option<String> = None;
+	let mut evaluation = 0;
+	let seen = loop {
+		match tools.next(Some(START)) {
+			Some(Message::Event { method, params, .. }) if method == "Target.attachedToTarget" => {
+				if page.is_none() && params["targetInfo"]["type"] == "page" {
+					page = params["sessionId"].as_str().map(String::from);
+					tools.send(page.as_deref(), "Page.enable", json!({}));
+					tools.send(page.as_deref(), "Page.navigate", json!({ "url": PAGE }));
+				}
+			}
+			Some(Message::Event {
+				method,
+				params,
+				session,
+			}) if method == "Fetch.requestPaused" => {
+				let answer = json!({ "requestId": params["requestId"], "responseCode": 200 });
+				tools.send(session.as_deref(), "Fetch.fulfillRequest", answer);
+			}
+			Some(Message::Event { method, params, .. }) if method == "Page.frameNavigated" => {
+				if params["frame"]["url"] == PAGE {
+					let script = json!({
+						"expression": include_str!("adapter.js"),
+						"awaitPromise": true,
+						"returnByValue": true,
+					});
+					evaluation = tools.send(page.as_deref(), "Runtime.evaluate", script);
+				}
+			}
+			Some(Message::Answer { id, result }) if id == evaluation => {
+				break result.unwrap_or_default()["result"]["value"].clone();
+			}
+			Some(Message::Closed) | None => return Err(running.explain()),
+			Some(_) => {}
+		}
+	};
+	let info = tools
+		.call("SystemInfo.getInfo", json!({}), START)
+		.unwrap_or_default();
+	tools.send(None, "Browser.close", json!({}));
+	running.wait();
+	Ok(adapter(&seen, &info["gpu"]["auxAttributes"]["glRenderer"]))
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn a_suggested_name_is_one_visible_file() {
+		assert_eq!(clean_name("model.glb"), "model.glb");
+		assert_eq!(clean_name("../.ssh/config"), "_.ssh_config");
+		assert_eq!(clean_name("a\\b:c\nd"), "a_b_c_d");
+		for empty in ["", "..", " . "] {
+			assert_eq!(clean_name(empty), "file");
+		}
+	}
+
+	#[test]
+	fn a_saved_file_replaces_nothing() {
+		let folder = tempfile::tempdir().unwrap();
+		let target = folder.path().join("saved");
+		for expected in ["model.glb", "model (2).glb", "model (3).glb"] {
+			let received = folder.path().join("received");
+			fs::write(&received, expected).unwrap();
+			let path = put(&received, &target, "model.glb").unwrap();
+			assert_eq!(path, target.join(expected));
+			assert_eq!(fs::read_to_string(path).unwrap(), expected);
+			assert!(!received.exists());
+		}
+		assert!(put(&folder.path().join("absent"), &target, "other").is_err());
+		assert!(!target.join("other").exists());
+	}
+
+	#[test]
+	fn the_card_is_the_one_of_the_page() {
+		let seen = json!({ "webgpu": { "vendor": "nvidia" }, "webgl": "ANGLE (Intel)" });
+		assert_eq!(adapter(&seen, &json!(null))["nvidia"], true);
+		let seen = json!({ "webgpu": null, "webgl": "ANGLE (Intel)" });
+		assert_eq!(adapter(&seen, &json!("ANGLE (NVIDIA)"))["nvidia"], false);
+		assert_eq!(adapter(&json!(null), &json!(null))["webgpu"], json!(null));
+	}
+}

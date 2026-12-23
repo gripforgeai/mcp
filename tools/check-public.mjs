@@ -29,15 +29,19 @@ const PERSON_FIELD = /^(?:authors?|contributors?|maintainers?)$/
 const COMMENT = /\/\*[\s\S]*?\*\/|(?<![:'"`\\/])\/\/.*/g
 const DOC_TAG =
 	/^@(?:deprecated|default|example|generated|internal|link|param|returns?|see|template|throws|ts-[a-z-]+|type|typedef)$/
-const ENV_READ = /\b(?:env|secrets|vars)(?:\??\.|(?:\?\.)?\[['"`])([A-Z][A-Z0-9_]*)/g
+const ENV_READ =
+	/\b(?:env|secrets|vars)(?:\??\.|(?:\?\.)?\[['"`]|::var(?:_os)?\(\s*")([A-Z][A-Z0-9_]*)/g
 const ENV_DESTRUCTURED = /\{([^{}]*)\}\s*=\s*(?:\w+\.)*env\b/g
 const ENV_NAME = /(?<!\w)[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+(?!\w)/g
 const DECLARATION =
-	/\b(?:const|let|var|enum|class|function)\s+([A-Z][A-Z0-9_]*)|\b(?:import|export)\s+(?:type\s+)?\{([^}]*)\}/g
+	/\b(?:const|let|static|var|enum|class|function)\s+([A-Z][A-Z0-9_]*)|\b(?:import|export)\s+(?:type\s+)?\{([^}]*)\}|^\s*use\s([^;]+);/gm
 const PARENT_TWICE = /(?<![\w.])\.\.(?:[\\/]\.\.)+(?:[\\/][^\s"'`)#]*)?(?![\w.])/g
 const PARENT_ARGUMENTS = /(['"`])\.\.\1\s*,\s*(['"`])\.\.\2/g
 const ADMIN = /admin|development only/gi
-const CODE_FILE = /\.[cm]?[jt]sx?$/
+const CODE_FILE = /\.(?:[cm]?[jt]sx?|rs)$/
+
+/** What the lock file of Cargo writes for a package of the public registry. */
+const CRATES = 'registry+https://github.com/rust-lang/crates.io-index'
 
 const SECRETS = [
 	/(?<!\w)gf_[A-Za-z0-9]{20,}/g,
@@ -71,7 +75,7 @@ function urlIsAllowed(rest, allow) {
 	const authority = rest.split(/[\\/?#]/, 1)[0].toLowerCase()
 	// What precedes @ is a user name: the real host comes after it.
 	if (authority.includes('@')) return false
-	const host = authority.replace(/:(?:\d+|\$\{?.*)?$/, '').replace(/[.,;]+$/, '')
+	const host = authority.replace(/:(?:\d+|\$?\{.*|\$)?$/, '').replace(/[.,;]+$/, '')
 	if (allow.hosts.includes(host)) return true
 	if (/^\d+(?:\.\d+){3}$/.test(host)) return isHarmlessIp(host.split('.').map(Number))
 	// A dot segment would let an allowed prefix lead somewhere else.
@@ -88,9 +92,9 @@ function parentPathIsAllowed(path, target) {
 /** Upper case constants that a source file declares or imports: they are not environment variables. */
 function declaredNames(text) {
 	const names = new Set()
-	for (const [, name, list] of text.matchAll(DECLARATION)) {
+	for (const [, name, list, used] of text.matchAll(DECLARATION)) {
 		if (name) names.add(name)
-		for (const item of list?.match(/[A-Z][A-Z0-9_]*/g) ?? []) names.add(item)
+		for (const item of (list ?? used)?.match(/[A-Z][A-Z0-9_]*/g) ?? []) names.add(item)
 	}
 	return names
 }
@@ -162,6 +166,17 @@ function checkLock({ path, text }) {
 			file: path,
 			rule: 'host',
 			message: 'a dependency does not come from the public npm registry'
+		}))
+}
+
+/** Same thing for the lock file of Cargo. */
+function checkCargoLock({ path, text }) {
+	return [...text.matchAll(/^source = "(.*)"$/gm)]
+		.filter(([, source]) => source !== CRATES)
+		.map(() => ({
+			file: path,
+			rule: 'host',
+			message: 'a dependency does not come from the public registry of Rust'
 		}))
 }
 
@@ -291,7 +306,9 @@ export function checkPublic(files, allow) {
 			? []
 			: file.path === 'package-lock.json'
 				? checkLock(file)
-				: checkText(file, allow))
+				: posix.basename(file.path) === 'Cargo.lock'
+					? checkCargoLock(file)
+					: checkText(file, allow))
 	])
 	return applyExceptions(findings, allow.exceptions)
 }

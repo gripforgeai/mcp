@@ -7,7 +7,8 @@ aussi [AGENTS.md](AGENTS.md).
 
 ## Installer
 
-Node.js 22.13 ou plus récent, et npm. Rien d'autre.
+Node.js 22.13 ou plus récent, et npm. Rien d'autre, sauf pour [apps/studio-window](apps/studio-window/README.md), qui
+demande Rust : `rustup` installe seul la bonne version.
 
 ```sh
 npm ci
@@ -23,6 +24,9 @@ npm run check
 | `npm run guard`  | Lance les contrôles du dépôt, voir [tools/](tools/README.md).                                                 |
 | `npm test`       | Compile, puis lance les tests, voir [test/](test/README.md).                                                  |
 | `npm run check`  | Les contrôles ci-dessus, comme la CI. N'écrit rien.                                                           |
+
+`npm run check` ne construit pas la fenêtre de studio. Depuis son dossier : `cargo fmt --check`, `cargo clippy
+--locked --all-targets -- -D warnings`, `cargo test --locked`.
 
 ## Proposer un changement
 

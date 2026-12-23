@@ -64,3 +64,33 @@ jobs:
 
       - name: Test
         run: npm test
+
+  studio-window:
+    name: Studio window (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    defaults:
+      run:
+        working-directory: apps/studio-window
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # rustup reads the version in rust-toolchain.toml.
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --locked --no-fail-fast
+
+      # The Chrome of the runner, on a page of the runner.
+      - name: Test with a real browser
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} cargo test --locked --test real_browser -- --ignored --nocapture --test-threads=1

@@ -1,0 +1,205 @@
+//! Plays the part of Chromium in the tests: the same pipes, the few commands that the program sends, and
+//! one incident chosen by the variable `fake_browser`. It writes down all it receives.
+
+use serde_json::{Value, json};
+use std::fs::{File, OpenOptions};
+use std::io::{BufRead, BufReader, Write};
+use std::path::PathBuf;
+
+const PAGE: &str = "page-1";
+const ELSEWHERE: &str = "https://gripforge.ai/elsewhere?token=SECRET";
+
+struct Fake {
+	incident: String,
+	log: File,
+	output: File,
+	address: String,
+	downloads: Option<PathBuf>,
+	/// What the program must still do before the user closes the window.
+	expected: Vec<&'static str>,
+}
+
+fn main() {
+	let args: Vec<String> = std::env::args().collect();
+	let incident = std::env::var("fake_browser").unwrap_or_default();
+	let log = std::env::var_os("fake_browser_log").expect("a file");
+	let mut log = OpenOptions::new()
+		.create(true)
+		.append(true)
+		.open(log)
+		.unwrap();
+	let card = std::env::var("__NV_PRIME_RENDER_OFFLOAD").ok();
+	writeln!(log, "{}", json!({ "args": args, "offload": card })).unwrap();
+	if incident == "no-sandbox" {
+		eprintln!("[1:1:FATAL:zygote_host_impl_linux.cc(128)] No usable sandbox! token=SECRET");
+		std::process::exit(1);
+	}
+	let (input, output) = pipes(&args);
+	let mut fake = Fake {
+		incident,
+		log,
+		output,
+		address: String::new(),
+		downloads: None,
+		expected: vec![],
+	};
+	let mut input = BufReader::new(input);
+	loop {
+		let mut bytes = Vec::new();
+		if input.read_until(0, &mut bytes).unwrap_or(0) == 0 {
+			writeln!(fake.log, "{}", json!({ "method": "hung up" })).unwrap();
+			return;
+		}
+		bytes.pop();
+		let message: Value = serde_json::from_slice(&bytes).unwrap();
+		writeln!(fake.log, "{message}").unwrap();
+		fake.receive(&message);
+	}
+}
+
+#[cfg(unix)]
+fn pipes(args: &[String]) -> (File, File) {
+	use std::os::fd::FromRawFd;
+	assert!(args.iter().any(|arg| arg == "--remote-debugging-pipe"));
+	// SAFETY: the program that starts this one gives it these two pipes, and nothing else uses them.
+	unsafe { (File::from_raw_fd(3), File::from_raw_fd(4)) }
+}
+
+#[cfg(windows)]
+fn pipes(args: &[String]) -> (File, File) {
+	use std::os::windows::io::FromRawHandle;
+	let numbers = args
+		.iter()
+		.find_map(|arg| arg.strip_prefix("--remote-debugging-io-pipes="));
+	let (input, output) = numbers.unwrap().split_once(',').unwrap();
+	let file = |number: &str| {
+		// SAFETY: the program that starts this one gives it these two pipes, and nothing else uses them.
+		unsafe { File::from_raw_handle(number.parse::<usize>().unwrap() as _) }
+	};
+	(file(input), file(output))
+}
+
+impl Fake {
+	fn write(&mut self, message: Value) {
+		let mut bytes = message.to_string().into_bytes();
+		bytes.push(0);
+		// The program may already be gone.
+		let _ = self.output.write_all(&bytes);
+	}
+
+	fn event(&mut self, method: &str, params: Value) {
+		self.write(json!({ "method": method, "params": params }));
+	}
+
+	fn page_event(&mut self, method: &str, params: Value) {
+		self.write(json!({ "method": method, "params": params, "sessionId": "session-1" }));
+	}
+
+	fn paused(&mut self, id: &str, frame: &str, url: &str) {
+		let request = json!({
+			"requestId": id, "frameId": frame, "resourceType": "Document", "request": { "url": url },
+		});
+		self.event("Fetch.requestPaused", request);
+	}
+
+	fn attached(&mut self, target: &str, session: &str, url: &str) {
+		let info = json!({ "targetId": target, "type": "page", "url": url });
+		let attached =
+			json!({ "sessionId": session, "targetInfo": info, "waitingForDebugger": true });
+		self.event("Target.attachedToTarget", attached);
+	}
+
+	fn receive(&mut self, message: &Value) {
+		let method = message["method"].as_str().unwrap();
+		let params = &message["params"];
+		let result = match method {
+			"Browser.getVersion" => json!({ "product": "Chrome/159.0.8100.0" }),
+			"Page.navigate" if self.incident == "unreachable" => json!({ "errorText": "net::ERR" }),
+			"Page.createIsolatedWorld" => json!({ "executionContextId": 7 }),
+			"Runtime.evaluate" => json!({ "result": { "value": {
+				"webgpu": { "vendor": "nvidia", "architecture": "a", "description": "", "software": false },
+				"webgl": "ANGLE (NVIDIA)",
+				"http_status": 200,
+			} } }),
+			"SystemInfo.getInfo" => {
+				json!({ "gpu": { "auxAttributes": { "glRenderer": "ANGLE" } } })
+			}
+			_ => json!({}),
+		};
+		self.write(json!({ "id": message["id"], "result": result }));
+		match method {
+			"Browser.setDownloadBehavior" => {
+				self.downloads = params["downloadPath"].as_str().map(PathBuf::from);
+			}
+			"Target.setAutoAttach" => self.attached(PAGE, "session-1", "data:text/html,x"),
+			"Page.navigate" if self.incident != "unreachable" => {
+				self.address = params["url"].as_str().unwrap().to_string();
+				self.paused("first", PAGE, &self.address.clone());
+			}
+			"Fetch.continueRequest" if params["requestId"] == "first" => {
+				let frame = json!({ "id": PAGE, "url": self.address });
+				self.page_event("Page.frameNavigated", json!({ "frame": frame }));
+				self.page_event("Page.loadEventFired", json!({}));
+			}
+			"SystemInfo.getInfo" => self.act(),
+			"Browser.close" => std::process::exit(0),
+			_ => {}
+		}
+		if let Some(place) = self
+			.expected
+			.iter()
+			.position(|expected| *expected == method)
+		{
+			self.expected.remove(place);
+			if self.expected.is_empty() {
+				self.user_closes();
+			}
+		}
+	}
+
+	fn user_closes(&mut self) {
+		self.event("Target.targetDestroyed", json!({ "targetId": PAGE }));
+		std::process::exit(0);
+	}
+
+	/// The incident, once the page is loaded.
+	fn act(&mut self) {
+		match self.incident.as_str() {
+			"wanders" => {
+				self.expected = vec![
+					"Fetch.failRequest",
+					"Fetch.failRequest",
+					"Target.closeTarget",
+					"Browser.cancelDownload",
+				];
+				self.paused("second", PAGE, ELSEWHERE);
+				self.paused("third", "frame-1", ELSEWHERE);
+				self.attached("page-2", "session-2", ELSEWHERE);
+				let download = json!({ "guid": "g1", "url": ELSEWHERE, "suggestedFilename": "a" });
+				self.event("Browser.downloadWillBegin", download);
+			}
+			"escapes" => {
+				let frame = json!({ "id": PAGE, "url": ELSEWHERE });
+				self.page_event("Page.frameNavigated", json!({ "frame": frame }));
+			}
+			"crashes" => std::process::exit(3),
+			"saves" => {
+				let origin = self.address.split("/embed/").next().unwrap();
+				let url = format!("blob:{origin}/1");
+				let folder = self.downloads.clone().unwrap();
+				std::fs::create_dir_all(&folder).unwrap();
+				std::fs::write(folder.join("g2"), "content").unwrap();
+				let name = "../model.glb";
+				let begin = json!({ "guid": "g2", "url": url, "suggestedFilename": name });
+				self.event("Browser.downloadWillBegin", begin);
+				self.event(
+					"Browser.downloadProgress",
+					json!({ "guid": "g2", "state": "completed" }),
+				);
+				// Left running: the program is asked to close once the file is there.
+			}
+			"stays" => {}
+			_ => self.user_closes(),
+		}
+	}
+}

@@ -1,0 +1,536 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "gripforge.studio-window/1",
+  "description": "One line written by gripforge-studio-window with --json. A new field or a new type may appear in this version: ignore what you do not know. A field described here does not change its meaning.",
+  "type": "object",
+  "required": ["schema", "type"],
+  "properties": {
+    "schema": {
+      "const": "gripforge.studio-window/1"
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/help"
+    },
+    {
+      "$ref": "#/$defs/version"
+    },
+    {
+      "$ref": "#/$defs/doctor"
+    },
+    {
+      "$ref": "#/$defs/downloading"
+    },
+    {
+      "$ref": "#/$defs/unpacking"
+    },
+    {
+      "$ref": "#/$defs/installed"
+    },
+    {
+      "$ref": "#/$defs/browser"
+    },
+    {
+      "$ref": "#/$defs/removed"
+    },
+    {
+      "$ref": "#/$defs/opened"
+    },
+    {
+      "$ref": "#/$defs/loaded"
+    },
+    {
+      "$ref": "#/$defs/refused"
+    },
+    {
+      "$ref": "#/$defs/downloaded"
+    },
+    {
+      "$ref": "#/$defs/download_failed"
+    },
+    {
+      "$ref": "#/$defs/closed"
+    },
+    {
+      "$ref": "#/$defs/handed_over"
+    },
+    {
+      "$ref": "#/$defs/error"
+    }
+  ],
+  "$defs": {
+    "text": {
+      "type": ["string", "null"]
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "help": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "help"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": ["type", "text"]
+    },
+    "version": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "version"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": ["type", "version"]
+    },
+    "doctor": {
+      "description": "What would happen on this computer, and why.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "doctor"
+        },
+        "version": {
+          "type": "string"
+        },
+        "ready": {
+          "type": "boolean",
+          "description": "open has what it needs."
+        },
+        "display": {
+          "type": "object",
+          "required": ["available", "kind", "reason"],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": ["x11", "wayland", "windows", "macos", null]
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        },
+        "browser": {
+          "type": "object",
+          "required": ["selected", "reason", "seen"],
+          "properties": {
+            "selected": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/browserSeen"
+                }
+              ]
+            },
+            "reason": {
+              "type": "string"
+            },
+            "seen": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/browserSeen"
+              }
+            }
+          }
+        },
+        "install": {
+          "type": "object",
+          "description": "What browser install would download. Show it to the user before asking for an agreement.",
+          "required": ["available", "reason"],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "reason": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "gpu": {
+          "type": "object",
+          "required": ["cards", "nvidia_driver", "offload", "plan"],
+          "properties": {
+            "cards": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["address", "maker", "id", "driver", "boot"],
+                "properties": {
+                  "maker": {
+                    "enum": ["NVIDIA", "AMD", "Intel", "other"]
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "driver": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "boot": {
+                    "type": "boolean",
+                    "description": "The card of the screen when the computer starts."
+                  }
+                }
+              }
+            },
+            "nvidia_driver": {
+              "$ref": "#/$defs/text"
+            },
+            "offload": {
+              "type": "object",
+              "required": ["possible", "reason"],
+              "properties": {
+                "possible": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            },
+            "plan": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/gpuPlan"
+                },
+                {
+                  "$ref": "#/$defs/error"
+                }
+              ]
+            }
+          }
+        },
+        "probe": {
+          "description": "With --probe: what a real window saw.",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/adapter"
+            },
+            {
+              "$ref": "#/$defs/error"
+            }
+          ]
+        }
+      },
+      "required": ["type", "version", "ready", "display", "browser", "install", "gpu", "probe"]
+    },
+    "browserSeen": {
+      "type": "object",
+      "required": ["source", "path", "version", "problem"],
+      "properties": {
+        "source": {
+          "enum": ["given", "gripforge", "installed"]
+        },
+        "path": {
+          "type": "string"
+        },
+        "version": {
+          "$ref": "#/$defs/text"
+        },
+        "problem": {
+          "$ref": "#/$defs/text",
+          "description": "Why it cannot be used."
+        }
+      }
+    },
+    "gpuPlan": {
+      "type": "object",
+      "required": ["requested", "applied", "offload", "reason"],
+      "properties": {
+        "requested": {
+          "enum": ["auto", "nvidia", "integrated", "default"]
+        },
+        "applied": {
+          "enum": ["nvidia", "integrated", "default"]
+        },
+        "offload": {
+          "type": "boolean",
+          "description": "The picture is computed by another card than the one of the screen."
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "description": "What the page really got, as opposed to what was asked for.",
+      "required": ["webgpu", "webgl", "browser", "nvidia"],
+      "properties": {
+        "webgpu": {
+          "type": ["object", "null"],
+          "properties": {
+            "vendor": {
+              "type": "string"
+            },
+            "architecture": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "software": {
+              "type": ["boolean", "null"],
+              "description": "True when no graphics card is used."
+            }
+          }
+        },
+        "webgl": {
+          "$ref": "#/$defs/text"
+        },
+        "browser": {
+          "$ref": "#/$defs/text",
+          "description": "What the browser draws itself with."
+        },
+        "nvidia": {
+          "type": "boolean"
+        }
+      }
+    },
+    "downloading": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "downloading"
+        },
+        "received": {
+          "$ref": "#/$defs/count"
+        },
+        "total": {
+          "$ref": "#/$defs/count"
+        }
+      },
+      "required": ["type", "received", "total"]
+    },
+    "unpacking": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "unpacking"
+        }
+      },
+      "required": ["type"]
+    },
+    "installed": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "installed"
+        },
+        "version": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "already": {
+          "type": "boolean",
+          "description": "It was there: nothing was downloaded."
+        }
+      },
+      "required": ["type", "version", "path", "already"]
+    },
+    "browser": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "browser"
+        },
+        "version": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": ["type", "version", "path"]
+    },
+    "removed": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "removed"
+        },
+        "removed": {
+          "type": "boolean"
+        }
+      },
+      "required": ["type", "removed"]
+    },
+    "opened": {
+      "description": "The window is there, and the page is being asked for.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "opened"
+        },
+        "browser": {
+          "type": "object",
+          "required": ["source", "version", "process"],
+          "properties": {
+            "source": {
+              "enum": ["given", "gripforge", "installed"]
+            },
+            "version": {
+              "$ref": "#/$defs/text"
+            },
+            "process": {
+              "$ref": "#/$defs/count"
+            }
+          }
+        },
+        "gpu": {
+          "$ref": "#/$defs/gpuPlan"
+        }
+      },
+      "required": ["type", "browser", "gpu"]
+    },
+    "loaded": {
+      "description": "The page is there. Said once, even if it is loaded again.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "loaded"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "http_status": {
+          "type": ["integer", "null"],
+          "description": "A page that refuses the link also loads: 403, for example."
+        },
+        "adapter": {
+          "$ref": "#/$defs/adapter"
+        }
+      },
+      "required": ["type", "origin", "http_status", "adapter"]
+    },
+    "refused": {
+      "description": "Something that the window did not do. Only the origin is told, never the address.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "refused"
+        },
+        "what": {
+          "enum": ["navigation", "frame", "window", "download"]
+        },
+        "origin": {
+          "type": "string"
+        }
+      },
+      "required": ["type", "what", "origin"]
+    },
+    "downloaded": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "downloaded"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": ["type", "path"]
+    },
+    "download_failed": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "download_failed"
+        },
+        "name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": ["type", "name", "reason"]
+    },
+    "closed": {
+      "description": "The last line of a window that ended well.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "closed"
+        },
+        "by": {
+          "enum": ["user", "caller"]
+        }
+      },
+      "required": ["type", "by"]
+    },
+    "handed_over": {
+      "description": "Opened elsewhere: nothing more will be told.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "handed_over"
+        },
+        "to": {
+          "const": "default_browser"
+        }
+      },
+      "required": ["type", "to"]
+    },
+    "error": {
+      "description": "The program stops. The exit code goes with the code.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "error"
+        },
+        "code": {
+          "enum": [
+            "usage.invalid",
+            "address.invalid",
+            "address.origin_refused",
+            "address.file_unsafe",
+            "display.missing",
+            "browser.missing",
+            "browser.unusable",
+            "browser.start_failed",
+            "browser.crashed",
+            "download.consent_required",
+            "download.not_pinned",
+            "download.unsupported",
+            "download.failed",
+            "download.checksum",
+            "disk.full",
+            "store.busy",
+            "store.failed",
+            "gpu.unavailable",
+            "page.unreachable",
+            "page.left_origin",
+            "page.crashed"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "how_to_fix": {
+          "type": "string"
+        },
+        "details": {
+          "type": "object"
+        }
+      },
+      "required": ["type", "code", "message", "how_to_fix"]
+    }
+  }
+}

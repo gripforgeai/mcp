@@ -1,0 +1,148 @@
+# gripforge-studio-window
+
+Opens **one window** on a GripForge page made to be embedded (`embed.gripforge.ai`), such as a studio, and stops when
+it is closed. A program starts it and reads what it writes: one JSON object per line.
+
+Nothing in this repository starts it yet, and it is not distributed: build it with `cargo build --release`.
+
+## Commands
+
+```sh
+gripforge-studio-window doctor
+gripforge-studio-window browser install --accept-download
+gripforge-studio-window open --url-stdin --close-with-stdin --json
+```
+
+| Command           | What it does                                                                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `doctor`          | Says whether a window can open, which browser would be used and why, and which graphics card. `--probe` also opens a window for a moment to check it. |
+| `browser install` | Downloads the shared browser. Refused without `--accept-download`: the error gives the size, the origin and the terms to show to the user.            |
+| `browser path`    | Prints where it is.                                                                                                                                   |
+| `browser remove`  | Deletes it, unless a window uses it.                                                                                                                  |
+| `open`            | Opens the window. `--help` lists its options.                                                                                                         |
+
+Every command takes `--json`. The lines are described by [a schema](schema/README.md).
+
+## Open a window
+
+1. Write the address on the first line of the standard input (`--url-stdin`), or in a file that only you can read
+   (`--url-file`, not on Windows). **Never as an argument**: it holds a token, and the arguments of a program can be
+   read by the other users of the computer.
+2. Read the lines: `opened`, then `loaded`, then `closed`. In between, `refused` tells what the window did not do.
+   `error` is a last line too: it has a stable `code` and says `how_to_fix` it.
+3. To close the window, close the standard input (with `--close-with-stdin`) or ask the program to stop.
+
+| Exit code | Meaning                                                           |
+| --------- | ----------------------------------------------------------------- |
+| 0         | The window was closed, or the command succeeded                   |
+| 2         | Wrong command line, or address that is not admitted               |
+| 10        | **No graphical session**: nothing was tried                       |
+| 11        | No Chrome or Chromium                                             |
+| 12        | A browser is there and cannot be used, did not start, or stopped  |
+| 13        | The user has not agreed to the download                           |
+| 14, 15    | The download failed; the shared browser is in use or not writable |
+| 16        | The graphics card asked for is not available                      |
+| 17        | The page could not be reached, stopped, or left its origin        |
+
+With code 10, use the tools that need no window, or give the link to the user.
+
+## The browser
+
+Always a Chromium, on every system. The web view of the system is never used. In this order:
+
+1. the browser shared by the GripForge programs, if it was downloaded;
+2. Google Chrome, or Chromium, installed on the computer. A snap is not accepted;
+3. nothing: `open` stops with `browser.missing`. With `--fallback default-browser`, it hands the address over to the
+   default browser instead, says `handed_over`, and knows nothing of what follows.
+
+The shared browser is _Chrome for Testing_, received from its maker and never copied elsewhere.
+[browsers.json](browsers.json) gives its version, its sizes and its SHA-256: another file is refused and deleted. **The
+SHA-256 are not recorded yet**, since nobody has downloaded the archives to compute them, so `browser install` stops
+with `download.not_pinned`. A maintainer records them with `npm run pin:browser`, which downloads each archive once.
+This browser does not update itself: the version of the manifest must follow.
+
+It goes to `gripforge/browsers/chrome-for-testing/<version>/<system>/` in the data folder of the user
+(`XDG_DATA_HOME` on Linux, `LOCALAPPDATA` on Windows, `Library/Application Support` on macOS), or in `GRIPFORGE_BROWSERS_DIR`. Another
+program may use it: read `browser.json` there, which is written last, and hold a shared lock on `.in-use` while the
+browser runs.
+
+On Linux, the sandbox of the browser needs user namespaces. Some distributions, such as Ubuntu since 23.10, only
+grant them to the programs they know: Google Chrome installed with its package is one, the shared browser is not.
+`doctor` says so, and the installed Chrome is then used. The sandbox is never turned off.
+
+## Graphics card
+
+`--gpu auto` is the default. On a Linux computer with two cards whose NVIDIA driver runs, the window is computed by the
+NVIDIA card (PRIME render offload). This is set on the process of the browser only: nothing is written in the system.
+
+| `--gpu`      | Effect                                                                                   |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| `auto`       | The NVIDIA card when there are two and it does not already draw the screen, else nothing |
+| `nvidia`     | The NVIDIA card, or an error                                                             |
+| `integrated` | The other card                                                                           |
+| `default`    | Nothing is changed                                                                       |
+
+It goes through X11, also in a Wayland session that has an X11 server. It gives the page WebGPU, which Chromium does not
+turn on by itself there: for that, `--enable-unsafe-webgpu` lifts checks of the browser, on admitted pages only. The
+browser may show a bar about it. What was obtained is in `loaded`, under `adapter`: what the page itself sees.
+
+On Windows and macOS, the choice belongs to the settings of the system: `nvidia` and `integrated` are refused.
+
+## What the window refuses
+
+- A page or a frame of another origin than `https://embed.gripforge.ai`, redirects included, before any request
+  leaves. `--allow-local-origin http://localhost:3000` admits a server of this computer, to develop a page.
+- Any second window or tab, and the developer tools.
+- Any file, unless `--download-dir` says where to save. Only those of an admitted origin are then accepted, and none
+  replaces another.
+
+The address appears in no message, title or list of processes. The profile of the browser is new each time, private,
+and deleted with the window. The browser stops when this program ends, however it ends; and this program stops when the
+one that started it is gone. On Windows, that last part needs `--close-with-stdin`.
+
+**Limits.** The page may still load scripts, images and data from other origins: that is up to its own rules. A link
+to another application (`mailto:`) is handled by Chromium, which asks the user. The page should take its token out of
+its address once it has used it.
+
+## What was tried
+
+See the pull request until the first version is distributed.
+
+**Français.** Ouvre **une fenêtre** sur une page GripForge faite pour être intégrée (`embed.gripforge.ai`), comme un
+studio, et s'arrête quand on la ferme. Un programme le lance et lit ce qu'il écrit : un objet JSON par ligne, décrit
+par [un schéma](schema/README.md). Rien dans ce dépôt ne le lance encore, et il n'est pas distribué : le construire
+avec `cargo build --release`.
+
+- **Commandes.** `doctor` dit si une fenêtre peut s'ouvrir, avec quel navigateur et quelle carte graphique, et
+  pourquoi ; `--probe` ouvre en plus une fenêtre un instant pour le vérifier. `browser install` télécharge le
+  navigateur partagé, et refuse sans `--accept-download` : l'erreur donne la taille, l'origine et les conditions à
+  montrer à l'utilisateur. `browser path` dit où il est, `browser remove` l'efface. `open` ouvre la fenêtre.
+- **Adresse.** Sur la première ligne de l'entrée standard, ou dans un fichier que vous seul pouvez lire (pas sous
+  Windows). Jamais en argument : elle porte un jeton, et les autres utilisateurs du poste peuvent lire les arguments.
+- **Lignes.** `opened`, `loaded`, puis `closed` ; `refused` dit ce que la fenêtre n'a pas fait ; `error` porte un code
+  stable. Le tableau plus haut donne les codes de sortie. **Code 10 : pas de session graphique**, rien n'a été
+  essayé ; prendre les outils sans fenêtre, ou donner le lien à l'utilisateur.
+- **Navigateur.** Toujours un Chromium, jamais la vue web du système : d'abord celui que partagent les programmes
+  GripForge, sinon Google Chrome ou Chromium installé (pas un snap), sinon l'erreur `browser.missing`. Avec
+  `--fallback default-browser`, l'adresse passe au navigateur par défaut, sans suivi.
+- **Navigateur partagé.** _Chrome for Testing_, reçu de son éditeur, jamais recopié ailleurs. `browsers.json` donne
+  sa version, ses tailles et son SHA-256. **Les SHA-256 ne sont pas encore enregistrés** : `browser install` s'arrête
+  donc avec `download.not_pinned`, jusqu'à ce qu'un mainteneur lance `npm run pin:browser`, qui télécharge chaque
+  archive une fois. Il va dans le dossier de données de l'utilisateur, ou dans `GRIPFORGE_BROWSERS_DIR` ; un autre
+  programme peut s'en servir en lisant `browser.json` et en gardant un verrou partagé sur `.in-use`.
+- **Bac à sable.** Jamais coupé. Certaines distributions Linux, comme Ubuntu depuis la 23.10, ne le permettent qu'aux
+  programmes qu'elles connaissent : le Chrome installé par son paquet, pas le navigateur partagé. `doctor` le dit.
+- **Carte graphique.** Par défaut, sur un poste Linux à deux cartes dont le pilote NVIDIA tourne, la carte NVIDIA
+  calcule la fenêtre (déport PRIME), par X11. Seul le processus du navigateur est réglé, rien n'est écrit dans le
+  système. `--gpu` accepte `auto`, `nvidia`, `integrated` et `default`. Le mode NVIDIA lève des contrôles de Chromium
+  sur WebGPU, pour les seules pages admises, et le navigateur peut l'afficher dans une barre. `adapter`, dans
+  `loaded`, donne ce que la page voit vraiment. Sous Windows et macOS, ce choix se fait dans les réglages du système.
+- **Refus.** Toute page ou cadre d'une autre origine, redirections comprises ; toute deuxième fenêtre ; les outils de
+  développement ; tout fichier, sauf avec `--download-dir` et depuis une origine admise. `--allow-local-origin` admet
+  un serveur de ce poste, pour développer une page. Le profil est neuf à chaque fois, et effacé avec la fenêtre.
+- **Fin.** Le navigateur s'arrête avec ce programme, quelle que soit la façon ; ce programme s'arrête quand celui qui
+  l'a lancé disparaît (sous Windows, seulement avec `--close-with-stdin`).
+- **Limites.** La page peut encore charger scripts, images et données d'autres origines : cela dépend de ses propres
+  règles. Un lien vers une autre application (`mailto:`) est traité par Chromium, qui demande à l'utilisateur. La
+  page devrait retirer le jeton de son adresse après s'en être servie.
+- **Essais.** voir plus haut.
