@@ -10,6 +10,7 @@ Tests that speak MCP, with the real client of the official SDK, in the revisions
   files: parts, failures, files and folders that are refused, and where the key goes.
 - `studio-window.test.mjs`: `studio_open` with a [fake window](../support/README.md): opened, absent, without a browser,
   turned off, where the address goes, and the window that closes with the client.
+- `zip.test.mjs`: the program of the ZIP, unzipped in an empty folder, without `node_modules`.
 - `received-schema.test.mjs`: publishing a tool again from the JSON Schema that was received. The answer is in
   [docs/design](../../docs/design/README.md), whose code must stay the same as here.
 
@@ -22,5 +23,6 @@ au faux backend : liste, appels, refus, portées, coupures, délais, et la clé 
 parties, échecs, fichiers et dossiers refusés, et où va la clé.
 `studio-window.test.mjs` : `studio_open` avec une [fausse fenêtre](../support/README.md) : ouverte, absente, sans
 navigateur, coupée, où va l'adresse, et la fenêtre qui se ferme avec le client.
+`zip.test.mjs` : le programme du ZIP, dézippé dans un dossier vide, sans `node_modules`.
 `received-schema.test.mjs` : republier un outil depuis le JSON Schema reçu ; la réponse est dans
 [docs/design](../../docs/design/README.md), dont le code doit rester le même qu'ici.

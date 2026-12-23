@@ -35,17 +35,17 @@ appears in the reference, marked as such.
 
 ## Where things live
 
-| Path                                               | Role                                                                          |
-| -------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [contract](contract/README.md)                     | What the tools are. Data only: the single source.                             |
-| [generated](generated/README.md)                   | Written from the contract by `npm run gen`. Never edited.                     |
-| [docs](docs/README.md)                             | The reference of the tools, also written by `npm run gen`, and design notes.  |
-| [packages/contract](packages/contract/README.md)   | Reads and checks the contract.                                                |
-| [packages/core](packages/core/README.md)           | Code shared by the programs: settings, the only HTTP client, errors.          |
-| [packages/mcp](packages/mcp/README.md)             | The only package meant for npm: the program an agent starts.                  |
-| [apps/studio-window](apps/studio-window/README.md) | The program that opens a studio page in its own window. In Rust, built alone. |
-| [tools](tools/README.md)                           | Checks. One file per check, `gen`, and `bundle`, which writes what npm gets.  |
-| [test](test/README.md)                             | Tests of the packages and of the checks.                                      |
+| Path                                               | Role                                                                                                                       |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| [contract](contract/README.md)                     | What the tools are. Data only: the single source.                                                                          |
+| [generated](generated/README.md)                   | Written from the contract by `npm run gen`. Never edited.                                                                  |
+| [docs](docs/README.md)                             | The reference of the tools, also written by `npm run gen`, and design notes.                                               |
+| [packages/contract](packages/contract/README.md)   | Reads and checks the contract.                                                                                             |
+| [packages/core](packages/core/README.md)           | Code shared by the programs: settings, the only HTTP client, errors.                                                       |
+| [packages/mcp](packages/mcp/README.md)             | The only package meant for npm: the program an agent starts.                                                               |
+| [apps/studio-window](apps/studio-window/README.md) | The program that opens a studio page in its own window. In Rust, built alone.                                              |
+| [tools](tools/README.md)                           | Checks. One file per check, `gen`, `bundle`, which writes what npm gets, and `zip`, the program with all its dependencies. |
+| [test](test/README.md)                             | Tests of the packages and of the checks.                                                                                   |
 
 ## Rules
 

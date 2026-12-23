@@ -1,0 +1,54 @@
+# Client MCP de GripForge
+
+[English version](README.md)
+
+Le programme qui relie un agent IA à [GripForge](https://gripforge.ai) par le protocole MCP (Model Context
+Protocol). Tout ce qu'il lui faut est dans ce dossier : il suffit d'avoir Node.js 22.13 ou plus récent. Rien ne
+s'installe.
+
+> **Pas encore utile.** GripForge ne sert pas encore ses outils : le programme démarre, et sa propre liste d'outils
+> est vide. Ce qu'il liste avec une clé dépend du serveur.
+
+## S'en servir
+
+Dézipper l'archive à un endroit où elle peut rester : elle donne un dossier nommé `gripforge-mcp`. Donner ensuite à
+l'agent le chemin complet de `gripforge-mcp.mjs`. Avec Claude Code :
+
+```sh
+claude mcp add gripforge -e GRIPFORGE_API_KEY=<votre clé> -- node <dossier>/gripforge-mcp/gripforge-mcp.mjs
+```
+
+Avec un client qui lit un fichier JSON :
+
+```json
+{
+  "mcpServers": {
+    "gripforge": {
+      "command": "node",
+      "args": ["<dossier>/gripforge-mcp/gripforge-mcp.mjs"],
+      "env": { "GRIPFORGE_API_KEY": "<votre clé>" }
+    }
+  }
+}
+```
+
+Pour changer de version, supprimer le dossier et dézipper la nouvelle archive au même endroit. Le programme ne se met
+jamais à jour tout seul.
+
+## Réglages
+
+- `GRIPFORGE_API_KEY` : votre clé. Sans elle, les outils sont listés, et chaque appel dit quoi faire.
+- `GRIPFORGE_API_URL` : un autre serveur que `https://gripforge.ai/mcp`. Votre clé y est envoyée : n'y mettre qu'une
+  adresse de confiance.
+
+## Ce que contient le dossier
+
+| Fichier                     | Rôle                                                    |
+| --------------------------- | ------------------------------------------------------- |
+| `gripforge-mcp.mjs`         | Le programme, avec le code de ses dépendances.          |
+| `manifest.json`             | Les outils qu'il connaît. À garder à côté du programme. |
+| `README.md`, `README.fr.md` | Cette page, en anglais et en français.                  |
+| `LICENSE`                   | La licence du programme.                                |
+| `THIRD-PARTY-LICENSES.txt`  | Les licences des dépendances.                           |
+
+Le code source est public : [github.com/gripforgeai/mcp](https://github.com/gripforgeai/mcp).

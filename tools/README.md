@@ -21,6 +21,20 @@ or one system with `-- --only linux64`. Only a maintainer runs it.
 the packages that are not on npm, and a copy of `generated/manifest.json`. It stops when a public package is used
 without being in the dependencies of `packages/mcp`.
 
+`zip.mjs`, behind `npm run zip`, writes `dist/zip/`, and publishes nothing:
+
+- `gripforge-mcp-<version>.zip`: the same program with **all** its dependencies inside, so that it only needs
+  Node.js, the manifest, the pages of [packages/mcp/zip](../packages/mcp/zip/README.md), and the licences;
+- `latest.json`: the version, the commit, its date, and the size and SHA-256 of the ZIP.
+
+`npm run zip -- --tag v1.2.3` gives the version of the package, and stops if the tag is another one. Without a tag, the
+version is dated: `1.2.3-dev.<date and time of the commit, UTC>.<commit>`. The same commit gives the same bytes: the
+dates come from the commit or are fixed, and changes that are not committed are refused.
+
+The MCP SDK carries a copy of other packages, that no lock file mentions. `lib/licences.mjs` finds them by the marks
+left in its files, and stops when one is not installed here: `ajv-formats` and `content-type` are in the
+development dependencies for their licence only.
+
 `contract-awaited.json` lists the tools that the instructions of the contract name before they are stable. A
 name must leave the list as soon as the tool is stable, and a version is published only when the list is
 empty.
@@ -58,6 +72,15 @@ sans être dans les dépendances de `packages/mcp`.
 `pin-browser.mjs` (`npm run pin:browser`) écrit le manifeste du navigateur que la
 [fenêtre de studio](../apps/studio-window/README.md) peut télécharger ; c'est le seul script qui utilise le réseau
 (environ 1,2 Go), et seul un mainteneur le lance.
+`zip.mjs`, derrière `npm run zip`, écrit `dist/zip/` et ne publie rien : `gripforge-mcp-<version>.zip`, le même
+programme avec **toutes** ses dépendances, qui ne demande que Node.js, avec le manifeste, les pages de
+[packages/mcp/zip](../packages/mcp/zip/README.md) et les licences ; et `latest.json`, qui porte la version, le commit,
+sa date, la taille et le SHA-256 du ZIP. `npm run zip -- --tag v1.2.3` donne la version du paquet, et s'arrête si le tag
+en est une autre. Sans tag, la version est datée : `1.2.3-dev.<date et heure du commit, UTC>.<commit>`. Le même commit
+donne les mêmes octets : les dates viennent du commit ou sont fixes, et un changement non commité est refusé.
+Le SDK MCP contient une copie d'autres paquets, absents du fichier de verrouillage. `lib/licences.mjs` les trouve aux
+marques laissées dans ses fichiers, et s'arrête si l'un n'est pas installé ici : `ajv-formats` et `content-type` sont
+dans les dépendances de développement pour leur licence seulement.
 `contract-awaited.json` liste les outils que les instructions du contrat nomment avant qu'ils soient stables :
 un nom sort de la liste dès que l'outil est stable, et une version ne se publie que liste vide.
 `public-allow.json` est la liste d'autorisation : tout ce qui n'y est pas est refusé. Une `exception` accepte
