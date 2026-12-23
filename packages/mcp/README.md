@@ -82,10 +82,10 @@ is on your computer, the page opens in a window of its own. It is looked for in 
 
 That program is not distributed yet: build it from its folder. Like the other tools, `studio_open` is only planned.
 
-- **Without a graphical session**, such as on a server, the studio tools are not listed, and nothing is started: a studio is
+- **Without a graphical session**, such as on a server, the studio tools are not listed, and no window is opened: a studio is
   one more way to work, and the other tools do not change. The program looks once, when it starts, and says it on its
-  standard error. On Linux, an X11 or a Wayland server must answer. On Windows and macOS, only a remote shell counts as no
-  session.
+  standard error. On Linux, an X11 or a Wayland server must answer. On Windows and macOS, the program of the window
+  says it, in five seconds at most; when that program is not there, only a remote shell counts as no session.
 - **With one, but without a window**, `studio_open` is listed, and the agent gets the link to give you, with a warning that
   says why: the program or the browser is not there, the window is off, or it failed.
 - **Nothing is ever downloaded by a call.** Without Chrome or Chromium, the agent gets what to install, and is told to
@@ -99,7 +99,8 @@ That program is not distributed yet: build it from its folder. Like the other to
 - **Two graphics cards**: the window uses the default one. On Linux, `GRIPFORGE_STUDIO_GPU=nvidia` asks for the NVIDIA card
   (PRIME). It is an option for you to choose: it is never taken without being asked, `auto` included.
   `gripforge-studio-window doctor` says whether it is available on your computer. When it is not, or when the value is
-  not one of the four, the agent gets the link and a warning that names this setting.
+  not one of the four, the agent gets the link and a warning that names this setting. **Not tried on a real screen yet**: the
+  request reaches the browser, but nobody has seen a window drawn by that card.
 
 `opened` says where the page is. When a window shows it:
 
@@ -189,10 +190,11 @@ Les octets vont droit au stockage, aux adresses temporaires que donne GripForge.
 fenêtre. Il est cherché dans `GRIPFORGE_STUDIO_WINDOW`, puis à sa place habituelle, dans le tableau plus haut. Il n'est
 pas encore distribué : le construire depuis son dossier. Comme les autres outils, `studio_open` est seulement prévu.
 
-- **Sans session graphique**, comme sur un serveur, les outils de studio ne sont pas listés et rien n'est lancé : un studio
+- **Sans session graphique**, comme sur un serveur, les outils de studio ne sont pas listés et aucune fenêtre n'est ouverte : un studio
   est une voie de plus, et les autres outils ne changent pas. Le programme regarde une fois, à son démarrage, et le dit sur
-  sa sortie d'erreur. Sous Linux, un serveur X11 ou Wayland doit répondre. Sous Windows et macOS, seule une connexion à
-  distance en ligne de commande compte comme une absence de session.
+  sa sortie d'erreur. Sous Linux, un serveur X11 ou Wayland doit répondre. Sous Windows et macOS, le programme de la
+  fenêtre le dit, en cinq secondes au plus ; quand il est absent, seule une connexion à distance en ligne de commande compte
+  comme une absence de session.
 - **Avec une session, mais sans fenêtre**, `studio_open` est listé, et l'agent reçoit le lien à vous donner, avec un
   avertissement qui dit pourquoi : programme ou navigateur absent, fenêtre coupée, ou échec.
 - **Un appel ne télécharge jamais rien.** Sans Chrome ni Chromium, l'agent reçoit ce qu'il faut installer, avec la
@@ -207,7 +209,8 @@ pas encore distribué : le construire depuis son dossier. Comme les autres outil
 - **Deux cartes graphiques** : la fenêtre prend celle par défaut. Sous Linux, `GRIPFORGE_STUDIO_GPU=nvidia` demande la carte
   NVIDIA (PRIME). C'est une option à choisir : elle n'est jamais prise sans être demandée, `auto` compris.
   `gripforge-studio-window doctor` dit si elle est disponible sur votre ordinateur. Quand elle ne l'est pas, ou quand la
-  valeur n'est pas l'une des quatre, l'agent reçoit le lien et un avertissement qui nomme ce réglage.
+  valeur n'est pas l'une des quatre, l'agent reçoit le lien et un avertissement qui nomme ce réglage. **Pas encore
+  essayé sur un vrai écran** : la demande arrive au navigateur, mais personne n'a vu de fenêtre dessinée par cette carte.
 
 `opened` dit où est la page : `window` quand une fenêtre la montre, sinon `link`, avec un avertissement qui dit pourquoi.
 Les deux réponses sont montrées plus haut. Le reste, `job`, `url` et `expires_at`, est la réponse du serveur.

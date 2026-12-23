@@ -42,7 +42,8 @@ To change version, delete the folder and unzip the new archive in the same place
   [program of the window](https://github.com/gripforgeai/mcp/tree/main/apps/studio-window), which is not in this folder, is on
   your computer. `off`: only a link is given. Otherwise, the complete path of that program, when it is not in its usual place. On a computer
   without a graphical session, the studio tools are not listed.
-- `GRIPFORGE_STUDIO_GPU`: `nvidia` asks for the NVIDIA card for that window, on Linux. Never taken without being asked.
+- `GRIPFORGE_STUDIO_GPU`: `nvidia` asks for the NVIDIA card for that window, on Linux. Never taken without being asked. Not tried
+  on a real screen yet.
 
 ## What is in the folder
 

@@ -25,10 +25,10 @@ try {
 		? createStudioWindow({ program, gpu, env: process.env, allowLocal })
 		: null
 	// Once: the list of the tools does not change while the program runs.
-	const studios = await hasGraphicalSession(process.env)
+	const studios = await hasGraphicalSession(process.env, window)
 	if (!studios)
 		log(
-			'no graphical session here: the studio tools are not listed. If there is a screen, pass on DISPLAY, or WAYLAND_DISPLAY and XDG_RUNTIME_DIR'
+			'no graphical session here: the studio tools are not listed. If there is a screen, pass on DISPLAY, or WAYLAND_DISPLAY and XDG_RUNTIME_DIR (Linux)'
 		)
 	const relay = createRelay({
 		manifest,

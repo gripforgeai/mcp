@@ -11,6 +11,7 @@ import {
 	writeFileSync
 } from 'node:fs'
 import { findPackageJSON } from 'node:module'
+import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -49,6 +50,18 @@ export async function connectClient(t, server, revision = '2026-07-28') {
 	return client
 }
 
+let screen
+/** @returns {Promise<string>} the DISPLAY of a graphical session, as far as the program can tell: a server accepts */
+export function fakeScreen() {
+	screen ??= new Promise((resolve, reject) => {
+		const server = createServer((socket) => socket.destroy())
+			.on('error', reject)
+			.listen(0, '127.0.0.1', () => resolve(`127.0.0.1:${server.address().port - 6000}.0`))
+			.unref()
+	})
+	return screen
+}
+
 /**
  * Starts a program, by default the one of packages/mcp/bin as npm installs it, with its declared dependencies
  * and nothing else, and connects a client to it. Both are stopped at the end of the test.
@@ -67,8 +80,8 @@ export async function connectProgram(
 	const transport = new StdioClientTransport({
 		command: process.execPath,
 		args: [program],
-		// On a computer with a screen, wherever the tests run: a server elsewhere is not asked whether it answers.
-		env: { NODE_OPTIONS: process.env.NODE_OPTIONS, DISPLAY: 'localhost:99', ...env },
+		// On a computer with a screen, wherever the tests run.
+		env: { NODE_OPTIONS: process.env.NODE_OPTIONS, DISPLAY: await fakeScreen(), ...env },
 		stderr: 'pipe'
 	})
 	let journal = ''

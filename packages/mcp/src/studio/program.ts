@@ -1,8 +1,9 @@
 // The program of apps/studio-window, started to show one page. It says what happens on its standard output, one
 // JSON object per line, described by its schema/output.schema.json.
-import { spawn, type ChildProcess } from 'node:child_process'
+import { execFile, spawn, type ChildProcess } from 'node:child_process'
 import { isAbsolute } from 'node:path'
 import { createInterface } from 'node:readline'
+import { promisify } from 'node:util'
 import { isPlainLocal } from '@gripforgeai/mcp-core'
 
 export type Opening = { inWindow: true } | NotOpened
@@ -26,6 +27,8 @@ export const CARD = 'gpu.unavailable'
 const CARDS = ['auto', 'nvidia', 'integrated', 'default']
 
 export interface StudioWindow {
+	/** Whether the program finds a graphical session, or null when it cannot be asked. No window opens. */
+	findsSession(): Promise<boolean | null>
 	/** `limit`, in milliseconds, is how long to wait for the page. */
 	open(url: URL, limit: number, signal: AbortSignal): Promise<Opening>
 	/** Closes every window, for good. */
@@ -47,6 +50,9 @@ export interface WindowOptions {
  * apps/studio-window: twice GRACE (5 s) for the browser, then 2 s to delete the profile.
  */
 const GRACE = 15_000
+
+/** In milliseconds, for the program to look at the computer: the client is waiting for the list of the tools. */
+const LOOK = 5000
 
 export function createStudioWindow({
 	program,
@@ -90,6 +96,20 @@ export function createStudioWindow({
 	}
 
 	return {
+		async findsSession() {
+			if (!isAbsolute(program)) return null
+			try {
+				const { stdout } = await promisify(execFile)(program, ['doctor', '--json'], {
+					env: withoutKey,
+					timeout: LOOK,
+					windowsHide: true
+				})
+				const { available } = Object(parse(stdout).display)
+				return typeof available === 'boolean' ? available : null
+			} catch {
+				return null
+			}
+		},
 		async open(url, limit, signal) {
 			if (!isAbsolute(program))
 				return failed(MISSING, 'GRIPFORGE_STUDIO_WINDOW must be a complete path')

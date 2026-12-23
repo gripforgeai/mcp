@@ -1,6 +1,7 @@
 // studio_open through the published program: the page in a window of this computer, or the link and why. The
 // window is a fake program, started for real.
 import assert from 'node:assert/strict'
+import { once } from 'node:events'
 import { chmodSync, mkdtempSync, rmSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { join } from 'node:path'
@@ -10,14 +11,16 @@ import { setTimeout } from 'node:timers/promises'
 import { createOpenStudio, createStudioWindow, hasGraphicalSession } from '#mcp/studio/index.js'
 import { readManifest, startFakeBackend } from '#support/fake-backend/index.mjs'
 import {
+	examined,
 	failure,
 	fakeStudioWindow,
 	isRunning,
 	loaded,
 	OPENED
 } from '#support/fake-studio-window.mjs'
-import { connectProgram, leaveDuringCall } from '#support/mcp-client.mjs'
+import { connectProgram, fakeScreen, leaveDuringCall } from '#support/mcp-client.mjs'
 
+const SCREEN = await fakeScreen()
 const KEY = ['gf', 'test', 'only'].join('_')
 const real = readManifest()
 const manifest = {
@@ -47,8 +50,7 @@ async function backendFor(t, answer = ANSWER) {
 	return backend
 }
 const env = (url, program) => ({
-	// A graphical session: a server of another computer is not asked whether it is there.
-	DISPLAY: 'localhost:99',
+	DISPLAY: SCREEN,
 	GRIPFORGE_API_URL: url,
 	GRIPFORGE_API_KEY: KEY,
 	GRIPFORGE_STUDIO_WINDOW: program
@@ -369,11 +371,10 @@ test('every studio tool of the contract is recognised by its name', () => {
 test('a graphical session counts only when its server answers', async (t) => {
 	const folder = mkdtempSync(join(tmpdir(), 'display-'))
 	t.after(() => rmSync(folder, { recursive: true, force: true }))
-	const linux = (variables) => hasGraphicalSession(variables, 'linux')
+	const linux = (variables) => hasGraphicalSession(variables, null, 'linux')
 	const wayland = { XDG_RUNTIME_DIR: folder, WAYLAND_DISPLAY: 'here' }
 	assert.equal(await linux({}), false)
 	assert.equal(await linux({ DISPLAY: 'nonsense' }), false)
-	assert.equal(await linux({ DISPLAY: 'other:0.0' }), true)
 	assert.equal(await linux(wayland), false)
 	const servers = ['here', 'wayland-0'].map((name) =>
 		createServer((socket) => socket.destroy()).listen(join(folder, name))
@@ -383,9 +384,75 @@ test('a graphical session counts only when its server answers', async (t) => {
 	assert.equal(await linux({ WAYLAND_DISPLAY: join(folder, 'here') }), true)
 	assert.equal(await linux({ XDG_RUNTIME_DIR: folder }), true)
 	assert.equal(await linux({ WAYLAND_DISPLAY: 'here' }), false)
-	// Only the program of the window can look there. A remote shell has no screen.
-	for (const platform of ['win32', 'darwin']) {
-		assert.equal(await hasGraphicalSession({}, platform), true)
-		assert.equal(await hasGraphicalSession({ SSH_CONNECTION: 'a 1 b 22' }, platform), false)
+})
+
+/** Listens there until the end of the test, or until it is closed. */
+async function listening(t, ...where) {
+	const server = createServer((socket) => socket.destroy()).listen(...where)
+	await once(server, 'listening')
+	t.after(() => server.close())
+	return { server, close: () => new Promise((closed) => server.close(closed)) }
+}
+const seesX11 = (DISPLAY) => hasGraphicalSession({ DISPLAY }, null, 'linux')
+
+// Such a name leaves no file, and only exists on Linux.
+const linuxOnly = { skip: process.platform !== 'linux' }
+test('an X11 server of this computer counts as long as it answers', linuxOnly, async (t) => {
+	const number = 1_000_000 + process.pid
+	const names = [`:${number}`, `:${number}.0`, `unix:${number}`, `here/unix:${number}`]
+	const see = () => Promise.all(names.map(seesX11))
+	assert.deepEqual(await see(), [false, false, false, false])
+	const { close } = await listening(t, `\0/tmp/.X11-unix/X${number}`)
+	assert.deepEqual(await see(), [true, true, true, true])
+	await close()
+	assert.deepEqual(await see(), [false, false, false, false])
+})
+
+test('an X11 server of the network counts as long as it answers', async (t) => {
+	const { server, close } = await listening(t, 0, '127.0.0.1')
+	const number = server.address().port - 6000
+	const names = [`127.0.0.1:${number}.0`, `tcp/127.0.0.1:${number}`]
+	const see = () => Promise.all(names.map(seesX11))
+	assert.deepEqual(await see(), [true, true])
+	// The remote shell is closed, and its DISPLAY is still there.
+	await close()
+	assert.deepEqual(await see(), [false, false])
+	assert.equal(await seesX11('127.0.0.1:99999999'), false)
+})
+
+test('on Windows and macOS, the program of the window says whether there is a session', async (t) => {
+	for (const [scenario, expected] of [
+		[{ lines: [examined(false)] }, false],
+		[{ lines: [examined(true)] }, true],
+		// It cannot tell: the tools stay, and a call says why there is no window.
+		[{ lines: [] }, true],
+		[{ lines: [failure('usage.invalid')] }, true],
+		[{ lines: [], stays: true }, true]
+	]) {
+		const program = fakeStudioWindow(t, scenario)
+		const window = createStudioWindow({
+			program: program.path,
+			env: { ...process.env, GRIPFORGE_API_KEY: KEY },
+			allowLocal: false
+		})
+		assert.equal(await hasGraphicalSession({}, window, 'win32'), expected)
+		const [{ args, env: variables, pid }, ...others] = program.journal()
+		assert.deepEqual([args, others], [['doctor', '--json'], []])
+		assert.ok(!JSON.stringify(variables).includes(KEY), 'the program has the key')
+		assert.ok(!isRunning(pid), 'the program is left running')
 	}
+	const absent = createStudioWindow({
+		program: join(import.meta.dirname, 'absent'),
+		env: process.env,
+		allowLocal: false
+	})
+	const never = { findsSession: () => assert.fail('asked for nothing') }
+	for (const platform of ['win32', 'darwin']) {
+		assert.equal(await hasGraphicalSession({}, null, platform), true)
+		assert.equal(await hasGraphicalSession({}, absent, platform), true)
+		const remote = { SSH_CONNECTION: 'a 1 b 22' }
+		assert.equal(await hasGraphicalSession(remote, never, platform), false)
+	}
+	// Linux needs nobody.
+	assert.equal(await hasGraphicalSession({}, never, 'linux'), false)
 })

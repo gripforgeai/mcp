@@ -39,11 +39,34 @@ export const failure = (code, how_to_fix = 'Do this.') => ({
 	how_to_fix
 })
 
+/** What `doctor` says of a computer. */
+export const examined = (available) => ({
+	type: 'doctor',
+	version: '0.1.0',
+	ready: false,
+	display: { available, kind: available ? 'windows' : null, reason: 'Said by the program.' },
+	browser: { selected: null, reason: 'None', seen: [] },
+	install: { available: false, reason: null },
+	gpu: {
+		cards: [],
+		nvidia_driver: null,
+		offload: { possible: false, reason: 'None' },
+		nvidia_option: { available: false, option: '--gpu nvidia', reason: 'None' },
+		plan: { requested: 'auto', applied: 'default', offload: false, reason: 'None' }
+	},
+	probe: null
+})
+
 /** What it does, in a file of its own: it is started by its path alone, as the real one is. */
 const PROGRAM = `
 const { appendFileSync } = require('node:fs')
 const { lines, stays, deaf, cleaning } = SCENARIO
 const tell = (event) => appendFileSync(__filename + '.log', JSON.stringify(event) + '\\n')
+if (process.argv[2] === 'doctor') {
+	tell({ args: process.argv.slice(2), env: process.env, pid: process.pid })
+	for (const line of lines) process.stdout.write(line)
+	if (!stays) process.exit()
+}
 let input = ''
 process.stderr.write('A complaint that quotes token=SECRET\\n')
 if (deaf) setInterval(() => {}, 1000)
