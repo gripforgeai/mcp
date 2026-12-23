@@ -2,7 +2,7 @@
 
 The code shared by the programs of this repository. Not published on its own.
 
-- `readSettings(env)` reads the address, the key and the place of the studio window: the variables of
+- `readSettings(env)` reads the address, the key, the place of the studio window and its graphics card: the variables of
   [packages/mcp](../mcp/README.md#settings). It throws a `SettingsError` for an address that would expose the key.
 - `createHttpClient(settings, userAgent)` gives **the only HTTP client**. `fetch` adds the key for the configured
   origin and for nothing else, and follows no redirect by itself. `fetchSigned` is for the signed addresses that the hosted server gives: it never adds
@@ -15,7 +15,7 @@ The code shared by the programs of this repository. Not published on its own.
 Never call `fetch` directly in a package: the rule about the key would no longer be in one place.
 
 **Français.** Le code commun aux programmes de ce dépôt. Non publié seul. `readSettings(env)` lit l'adresse, la
-clé et la place de la fenêtre de studio, les variables de [packages/mcp](../mcp/README.md#settings), et lève une `SettingsError` pour une adresse
+clé, la place de la fenêtre de studio et sa carte graphique, les variables de [packages/mcp](../mcp/README.md#settings), et lève une `SettingsError` pour une adresse
 qui exposerait la clé. `createHttpClient(réglages, userAgent)` donne **le seul client HTTP** : `fetch` ajoute la
 clé pour l'origine configurée et pour rien d'autre, et ne suit aucune redirection de lui-même ; `fetchSigned` sert aux adresses signées rendues par
 le serveur hébergé : jamais de clé, même sur cette origine, et une `UnsafeAddressError` pour une adresse non chiffrée

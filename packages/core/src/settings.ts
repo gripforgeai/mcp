@@ -14,6 +14,8 @@ export interface Settings {
 	refusal: 'auth.missing' | 'auth.invalid' | null
 	/** Program that opens a studio in a window, there or not. Null when the user turned the window off. */
 	studioWindow: string | null
+	/** Graphics card asked for that window, as it was written. Null when nothing is asked. */
+	studioGpu: string | null
 }
 
 /** A setting that stops the program. Its message never repeats the value: a key may have been pasted there. */
@@ -25,11 +27,14 @@ const LOOPBACK = /^(?:localhost|127(?:\.\d{1,3}){3}|\[::1\])$/
 
 export function readSettings(env: Record<string, string | undefined>): Settings {
 	const address = readAddress(env.GRIPFORGE_API_URL?.trim() || DEFAULT_ADDRESS)
-	const studioWindow = readStudioWindow(env)
+	const studio = {
+		studioWindow: readStudioWindow(env),
+		studioGpu: env.GRIPFORGE_STUDIO_GPU?.trim().toLowerCase() || null
+	}
 	const key = env.GRIPFORGE_API_KEY?.trim()
-	if (!key) return { address, key: null, refusal: 'auth.missing', studioWindow }
-	if (!KEY.test(key)) return { address, key: null, refusal: 'auth.invalid', studioWindow }
-	return { address, key, refusal: null, studioWindow }
+	if (!key) return { address, key: null, refusal: 'auth.missing', ...studio }
+	if (!KEY.test(key)) return { address, key: null, refusal: 'auth.invalid', ...studio }
+	return { address, key, refusal: null, ...studio }
 }
 
 export const isEncrypted = (address: URL) => address.protocol === 'https:'

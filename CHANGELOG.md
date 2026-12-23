@@ -21,7 +21,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: the program that opens a studio page in its own window, on a graphical session, with Chrome or Chromium. It
   is not distributed yet.
 - Added: the local program opens the page of `studio_open` in that window when it is on the computer. Otherwise the agent
-  gets the link and the reason. `GRIPFORGE_STUDIO_WINDOW` gives its place, or turns it off.
+  gets the link and the reason. `GRIPFORGE_STUDIO_WINDOW` gives its place, or turns it off. `GRIPFORGE_STUDIO_GPU` asks for
+  a graphics card, such as `nvidia`. Without a graphical session, the studio tools are not listed.
 - Added: `npm run zip` builds an archive of the local program that only needs Node.js: nothing to install.
 - Changed: a version is published by a `v*` tag only. A push to a branch no longer publishes.
 - Changed: Node.js 22.13 or later will be required.

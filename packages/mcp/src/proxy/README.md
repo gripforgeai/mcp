@@ -2,7 +2,8 @@
 
 Between the agent and the hosted server. No hosted tool is declared or judged here:
 `docs/design/received-schemas.md` says why. The tools of [local/](../local/README.md) are added to the list, which then
-leaves out the hosted ones they replace (`hides` in the contract).
+leaves out the hosted ones they replace (`hides` in the contract). Without a graphical session, the studio tools are left out
+too, and a call to one is a call to an unknown tool: see [studio/](../studio/README.md).
 
 | File         | Role                                                                                                   |
 | ------------ | ------------------------------------------------------------------------------------------------------ |
@@ -20,7 +21,8 @@ of the server (HTTP 5xx) that it does not explain: the call may then have worked
 
 **Français.** Entre l'agent et le serveur hébergé. Aucun outil hébergé n'est déclaré ni jugé ici :
 `docs/design/received-schemas.fr.md` dit pourquoi. Les outils de [local/](../local/README.md) sont ajoutés à la liste, qui
-laisse alors de côté les outils hébergés qu'ils remplacent (`hides` dans le contrat). `relay.ts` est le serveur MCP auquel
+laisse alors de côté les outils hébergés qu'ils remplacent (`hides` dans le contrat). Sans session graphique, les outils de studio sont laissés de côté aussi, et en
+appeler un, c'est appeler un outil inconnu. `relay.ts` est le serveur MCP auquel
 l'agent parle ; sans clé utilisable, il n'envoie rien : liste du manifeste, erreur. `hosted.ts` est le client MCP
 du serveur hébergé : une connexion, ouverte par la première demande, et ses délais. `failure.ts` passe de ce qui
 a échoué en route à un code du contrat, sans jamais citer le texte d'une exception. Une réponse du serveur

@@ -53,7 +53,8 @@ impl Display {
 	}
 }
 
-/// The rule of Chromium: the server that can be reached, and the type of the session when both can.
+/// The rule of Chromium: the server that can be reached, and the type of the session when both can. The local
+/// program follows the same one before this program is there: see packages/mcp/src/studio/display.ts.
 #[cfg(all(unix, not(target_os = "macos")))]
 fn detect(system: &System) -> Display {
 	let x11 = system

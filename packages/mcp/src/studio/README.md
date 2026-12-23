@@ -5,7 +5,15 @@ What this package adds to `studio_open`, a tool of the hosted server: the page i
 | File         | Role                                                                                                 |
 | ------------ | ---------------------------------------------------------------------------------------------------- |
 | `index.ts`   | Completes the answer of the server: `opened`, and one more warning that says why there is no window. |
+| `display.ts` | Says whether there is a graphical session. Without one, the relay lists no studio tool.              |
 | `program.ts` | Starts the program of `apps/studio-window`, reads its lines, stops it.                               |
+
+**Without a graphical session**, the tools named `studio_…` are neither listed nor called, and nothing is started. The
+rule is the one of the program, written a second time in `display.ts` because that program may not be there: change both.
+On Windows and macOS only the program can tell, so `studio.display_missing` remains.
+
+**The card.** `GRIPFORGE_STUDIO_GPU` is passed on as `--gpu`, and nothing is when it is not set. A refusal of the program
+is `studio.window_failed`, with the name of the setting.
 
 **The answer.** `job`, `url`, `expires_at` and the warnings of the server are never changed. `opened` becomes `window`
 when the page is there, or when the window is and the page is slow. Otherwise it is `link`, with a warning whose code is in
@@ -33,6 +41,11 @@ address. Closing the window by hand changes nothing: `job_get` follows the work.
 `index.ts` complète la réponse du serveur, `program.ts` lance
 le programme d'`apps/studio-window`, lit ses lignes et l'arrête.
 
+- **Sans session graphique.** Les outils nommés `studio_…` ne sont ni listés ni appelés, et rien n'est lancé. La règle
+  est celle du programme, écrite une seconde fois dans `display.ts` parce que ce programme peut être absent : changer les
+  deux. Sous Windows et macOS, lui seul peut le savoir : `studio.display_missing` reste donc.
+- **Carte.** `GRIPFORGE_STUDIO_GPU` est transmis par `--gpu`, et rien ne l'est sans elle. Un refus du programme donne
+  `studio.window_failed`, avec le nom du réglage.
 - **Réponse.** `job`, `url`, `expires_at` et les avertissements du serveur ne changent jamais. `opened` devient `window`
   quand la page est là, ou quand la fenêtre est là et que la page tarde. Sinon il vaut `link`, avec un avertissement de
   plus qui dit pourquoi, d'un code du tableau ci-dessus : fenêtre coupée, programme absent, pas de session graphique, pas

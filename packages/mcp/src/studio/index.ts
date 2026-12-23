@@ -5,9 +5,13 @@ import type { ToolOutput } from '#generated/types.js'
 import type { Manifest } from '@gripforgeai/mcp-contract'
 import { contractWarning } from '@gripforgeai/mcp-core'
 import type { CallToolResult } from '@modelcontextprotocol/client'
-import { MISSING, type NotOpened, type StudioWindow } from './program.js'
+import { CARD, MISSING, type NotOpened, type StudioWindow } from './program.js'
 
+export { hasGraphicalSession } from './display.js'
 export { createStudioWindow, type StudioWindow } from './program.js'
+
+/** The tools of a studio, those that this version does not know included. */
+export const isStudioTool = (name: string) => name.startsWith('studio_')
 
 /** `ask` calls the hosted tool. */
 export type OpenStudio = (
@@ -49,7 +53,12 @@ export function createOpenStudio({
 		const code = WARNINGS[reason] ?? 'studio.window_failed'
 		return contractWarning(manifest, {
 			code,
-			detail: code === 'studio.window_failed' ? (detail ?? reason) : detail,
+			detail:
+				reason === CARD
+					? 'the graphics card of GRIPFORGE_STUDIO_GPU is not available'
+					: code === 'studio.window_failed'
+						? (detail ?? reason)
+						: detail,
 			values: { program, advice }
 		})
 	}

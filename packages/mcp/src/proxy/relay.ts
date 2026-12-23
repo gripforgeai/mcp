@@ -11,7 +11,7 @@ import {
 	type Tool
 } from '@modelcontextprotocol/server'
 import { LocalFailure, type LocalTools } from '../local/index.js'
-import type { OpenStudio } from '../studio/index.js'
+import { isStudioTool, type OpenStudio } from '../studio/index.js'
 import { failureOf } from './failure.js'
 import type { Hosted } from './hosted.js'
 
@@ -21,6 +21,8 @@ export interface RelayOptions {
 	refusal: Failure['code'] | null
 	hosted: Hosted
 	local?: LocalTools
+	/** False on a computer that cannot show a window: the studio tools are then neither listed nor called. */
+	studios?: boolean
 	/** Completes the answer of studio_open. Without it, that answer goes through like the others. */
 	openStudio?: OpenStudio
 	/** Applied to all that comes from the hosted server: whatever it quotes, the agent never reads the key. */
@@ -34,6 +36,7 @@ export function createRelay({
 	refusal,
 	hosted,
 	local = new Map(),
+	studios = true,
 	openStudio,
 	hideKey,
 	log
@@ -42,8 +45,9 @@ export function createRelay({
 	const own = manifest.tools.filter(({ name }) => local.has(name))
 	/** Listed by the hosted server, but replaced here by something simpler. They can still be called. */
 	const hidden = new Set(own.flatMap(({ name, hides = [] }) => [name, ...hides]))
+	const isAbsent = (name: string) => !studios && isStudioTool(name)
 	const withOwn = (hostedTools: Tool[]) => [
-		...hostedTools.filter(({ name }) => !hidden.has(name)),
+		...hostedTools.filter(({ name }) => !hidden.has(name) && !isAbsent(name)),
 		...own.map((tool) => toolListEntry(tool) as Tool)
 	]
 	const embedded = withOwn(
@@ -72,10 +76,10 @@ export function createRelay({
 	}
 
 	async function callTool(name: string, input: ToolInput, signal: AbortSignal) {
-		if (refusal) {
-			if (embedded.some((tool) => tool.name === name)) return failed(name, { code: refusal })
+		const isListed = () => embedded.some((tool) => tool.name === name)
+		if (isAbsent(name) || (refusal && !isListed()))
 			throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown tool: ${name}`)
-		}
+		if (refusal) return failed(name, { code: refusal })
 		try {
 			const run = local.get(name)
 			if (run) return hideKey(await run(input ?? {}, signal))

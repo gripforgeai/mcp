@@ -6,7 +6,7 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import { createLocalTools } from './local/index.js'
 import { createHosted } from './proxy/hosted.js'
 import { createRelay } from './proxy/relay.js'
-import { createOpenStudio, createStudioWindow } from './studio/index.js'
+import { createOpenStudio, createStudioWindow, hasGraphicalSession } from './studio/index.js'
 
 /** The protocol owns the standard output: a line for the user goes to the standard error. */
 const log = (line: string) => process.stderr.write(`gripforge-mcp: ${line}\n`)
@@ -19,14 +19,23 @@ try {
 	const settings = readSettings(process.env)
 	const http = createHttpClient(settings, `gripforge-mcp/${manifest.version}`)
 	const hosted = createHosted({ address: settings.address, version: manifest.version, http })
-	const { studioWindow: program } = settings
+	const { studioWindow: program, studioGpu: gpu } = settings
 	const allowLocal = isPlainLocal(settings.address)
-	const window = program ? createStudioWindow({ program, env: process.env, allowLocal }) : null
+	const window = program
+		? createStudioWindow({ program, gpu, env: process.env, allowLocal })
+		: null
+	// Once: the list of the tools does not change while the program runs.
+	const studios = await hasGraphicalSession(process.env)
+	if (!studios)
+		log(
+			'no graphical session here: the studio tools are not listed. If there is a screen, pass on DISPLAY, or WAYLAND_DISPLAY and XDG_RUNTIME_DIR'
+		)
 	const relay = createRelay({
 		manifest,
 		refusal: settings.refusal,
 		hosted,
 		local: createLocalTools({ manifest, hosted, http }),
+		studios,
 		openStudio: createOpenStudio({ manifest, program, window }),
 		hideKey: http.hideKey,
 		log

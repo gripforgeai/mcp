@@ -60,6 +60,9 @@ test('settings: the studio window has a default place, another one, or is turned
 	assert.equal(read({ GRIPFORGE_STUDIO_WINDOW: ' ', XDG_DATA_HOME: 'relative' }), usual)
 	assert.equal(read({ GRIPFORGE_STUDIO_WINDOW: ' /a/window ' }), '/a/window')
 	assert.equal(read({ GRIPFORGE_STUDIO_WINDOW: 'Off' }), null)
+	// Asked for by the user only.
+	assert.equal(readSettings({}).studioGpu, null)
+	assert.equal(readSettings({ GRIPFORGE_STUDIO_GPU: ' NVIDIA ' }).studioGpu, 'nvidia')
 })
 
 test('the key is sent to the configured origin, and to no other one', async (t) => {

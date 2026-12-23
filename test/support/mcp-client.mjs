@@ -67,7 +67,8 @@ export async function connectProgram(
 	const transport = new StdioClientTransport({
 		command: process.execPath,
 		args: [program],
-		env: { NODE_OPTIONS: process.env.NODE_OPTIONS, ...env },
+		// On a computer with a screen, wherever the tests run: a server elsewhere is not asked whether it answers.
+		env: { NODE_OPTIONS: process.env.NODE_OPTIONS, DISPLAY: 'localhost:99', ...env },
 		stderr: 'pipe'
 	})
 	let journal = ''

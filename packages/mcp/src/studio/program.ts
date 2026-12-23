@@ -19,6 +19,11 @@ export interface NotOpened {
 export const MISSING = 'program.missing'
 /** It did not run, was too slow, or ended without a word. */
 export const STOPPED = 'program.stopped'
+/** Said by the program: the card asked for cannot be used here. */
+export const CARD = 'gpu.unavailable'
+
+/** What the program accepts after `--gpu`. */
+const CARDS = ['auto', 'nvidia', 'integrated', 'default']
 
 export interface StudioWindow {
 	/** `limit`, in milliseconds, is how long to wait for the page. */
@@ -29,6 +34,8 @@ export interface StudioWindow {
 
 export interface WindowOptions {
 	program: string
+	/** Given to the program as `--gpu`, which it takes as a wish of the user. Null: nothing is said. */
+	gpu?: string | null
 	env: Record<string, string | undefined>
 	/** The configured server runs on this computer: its pages may too. */
 	allowLocal: boolean
@@ -41,7 +48,12 @@ export interface WindowOptions {
  */
 const GRACE = 15_000
 
-export function createStudioWindow({ program, env, allowLocal }: WindowOptions): StudioWindow {
+export function createStudioWindow({
+	program,
+	gpu = null,
+	env,
+	allowLocal
+}: WindowOptions): StudioWindow {
 	const running = new Set<ChildProcess>()
 	let closed = false
 	// The browser would inherit it.
@@ -65,6 +77,7 @@ export function createStudioWindow({ program, env, allowLocal }: WindowOptions):
 				'--url-stdin',
 				'--close-with-stdin',
 				'--json',
+				...(gpu ? ['--gpu', gpu] : []),
 				...(allowLocal && isPlainLocal(url) ? ['--allow-local-origin', url.origin] : [])
 			],
 			// What it writes elsewhere is not ours, and might quote anything.
@@ -80,6 +93,8 @@ export function createStudioWindow({ program, env, allowLocal }: WindowOptions):
 		async open(url, limit, signal) {
 			if (!isAbsolute(program))
 				return failed(MISSING, 'GRIPFORGE_STUDIO_WINDOW must be a complete path')
+			if (gpu && !CARDS.includes(gpu))
+				return failed(STOPPED, `GRIPFORGE_STUDIO_GPU must be ${CARDS.join(', ')}`)
 			if (closed || signal.aborted) return failed(STOPPED)
 			let child: ReturnType<typeof start>
 			try {

@@ -63,11 +63,14 @@
     "GRIPFORGE_API_URL",
     "GRIPFORGE_BROWSERS_DIR",
     "GRIPFORGE_STUDIO_WINDOW",
+    "GRIPFORGE_STUDIO_GPU",
+    "SSH_CONNECTION",
     "XDG_DATA_HOME",
     "LOCALAPPDATA",
     "XDG_RUNTIME_DIR",
     "XDG_SESSION_TYPE",
     "WAYLAND_DISPLAY",
+    "DISPLAY",
     "DRI_PRIME",
     "MESA_VK_DEVICE_SELECT",
     "NODE_ENV",
@@ -110,6 +113,12 @@
       "rule": "host",
       "count": 1,
       "reason": "JSON schema of that directory."
+    },
+    {
+      "file": "packages/mcp/src/studio/display.ts",
+      "rule": "local-path",
+      "count": 1,
+      "reason": "Not a path of one machine: the place of the X11 socket, the same on every Linux system."
     },
     {
       "file": "smithery.yaml",

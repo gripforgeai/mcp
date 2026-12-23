@@ -43,7 +43,8 @@ jamais à jour tout seul.
 - `GRIPFORGE_STUDIO_WINDOW` : un studio peut s'ouvrir dans sa propre fenêtre, si le
   [programme de la fenêtre](https://github.com/gripforgeai/mcp/tree/main/apps/studio-window), qui n'est pas dans ce dossier,
   est sur votre ordinateur. `off` : seul un lien est donné. Sinon, le chemin complet de ce programme, quand il n'est pas à
-  sa place habituelle.
+  sa place habituelle. Sur un ordinateur sans session graphique, les outils de studio ne sont pas listés.
+- `GRIPFORGE_STUDIO_GPU` : `nvidia` demande la carte NVIDIA pour cette fenêtre, sous Linux. Jamais prise sans être demandée.
 
 ## Ce que contient le dossier
 

@@ -1,11 +1,13 @@
 // studio_open through the published program: the page in a window of this computer, or the link and why. The
 // window is a fake program, started for real.
 import assert from 'node:assert/strict'
-import { chmodSync } from 'node:fs'
+import { chmodSync, mkdtempSync, rmSync } from 'node:fs'
+import { createServer } from 'node:net'
 import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 import test from 'node:test'
 import { setTimeout } from 'node:timers/promises'
-import { createOpenStudio, createStudioWindow } from '#mcp/studio/index.js'
+import { createOpenStudio, createStudioWindow, hasGraphicalSession } from '#mcp/studio/index.js'
 import { readManifest, startFakeBackend } from '#support/fake-backend/index.mjs'
 import {
 	failure,
@@ -45,17 +47,22 @@ async function backendFor(t, answer = ANSWER) {
 	return backend
 }
 const env = (url, program) => ({
+	// A graphical session: a server of another computer is not asked whether it is there.
+	DISPLAY: 'localhost:99',
 	GRIPFORGE_API_URL: url,
 	GRIPFORGE_API_KEY: KEY,
 	GRIPFORGE_STUDIO_WINDOW: program
 })
 
 /** Calls studio_open with this value of GRIPFORGE_STUDIO_WINDOW. */
-async function openWith(t, program, answer) {
+async function openWith(t, program, answer, more = {}) {
 	const { url } = await backendFor(t, answer)
-	const { client, journal } = await connectProgram(t, { env: env(url, program), manifest })
-	// With the list in hand, the client checks the result against the outputSchema.
-	await client.listTools()
+	const variables = { ...env(url, program), ...more }
+	const { client, journal } = await connectProgram(t, { env: variables, manifest })
+	// Listed, whatever is missing for the window. With the list in hand, the client checks the result against the
+	// outputSchema.
+	const { tools } = await client.listTools()
+	assert.ok(tools.some(({ name }) => name === 'studio_open'))
 	const { isError, content, structuredContent } = await client.callTool(CALL)
 	assert.ok(!journal().includes('SECRET'), 'the address is in the journal')
 	if (!isError)
@@ -285,5 +292,100 @@ test('a page of this computer is admitted only when the server is there too', as
 		await window.open(new URL(page), 5000, signal)
 		window.close()
 		assert.deepEqual(program.journal()[0].args.slice(4), expected)
+	}
+})
+
+test('the graphics card is the one that the user asked for, and nothing is said otherwise', async (t) => {
+	const window = fakeStudioWindow(t, { lines: [OPENED, loaded()], stays: true })
+	const cardWith = async (value) => {
+		const { output } = await openWith(t, window.path, ANSWER, { GRIPFORGE_STUDIO_GPU: value })
+		assert.equal(output.opened, 'window')
+		const { args } = window.journal().findLast((event) => event.args)
+		return args.slice(4)
+	}
+	assert.deepEqual(await cardWith(''), [])
+	assert.deepEqual(await cardWith(' NVIDIA '), ['--gpu', 'nvidia'])
+	assert.deepEqual(await cardWith('integrated'), ['--gpu', 'integrated'])
+})
+
+test('a card that cannot be used gives the link, and says which setting to change', async (t) => {
+	const window = fakeStudioWindow(t, { lines: [failure('gpu.unavailable')] })
+	for (const [value, starts] of [
+		['--url-file', 0],
+		['nvidia', 1]
+	]) {
+		const { output } = await openWith(t, window.path, ANSWER, { GRIPFORGE_STUDIO_GPU: value })
+		const warning = linkOf(output)
+		assert.equal(warning.code, 'studio.window_failed')
+		assert.match(warning.message, /GRIPFORGE_STUDIO_GPU/)
+		assert.equal(window.journal().filter(({ args }) => args).length, starts)
+	}
+})
+
+test('without a graphical session, no studio tool is there, nothing is started, and the rest works', async (t) => {
+	const window = fakeStudioWindow(t, { lines: [OPENED, loaded()], stays: true })
+	const backend = await backendFor(t)
+	const variables = { ...env(backend.url, window.path), DISPLAY: '' }
+	for (const more of [
+		{},
+		// A session that is announced and gone.
+		{ DISPLAY: ':54321', WAYLAND_DISPLAY: 'absent', XDG_RUNTIME_DIR: tmpdir() },
+		// The list of this package, given when there is no key.
+		{ GRIPFORGE_API_KEY: '' }
+	]) {
+		const { client, journal } = await connectProgram(t, {
+			env: { ...variables, ...more },
+			manifest
+		})
+		const names = (await client.listTools()).tools.map(({ name }) => name)
+		assert.deepEqual(
+			names.filter((name) => name.startsWith('studio_')),
+			[]
+		)
+		const hidden = new Set(manifest.tools.flatMap(({ hides = [] }) => hides))
+		const expected = manifest.tools.filter(
+			({ name, category }) => category !== 'studios' && !hidden.has(name)
+		)
+		assert.deepEqual(names.sort(), expected.map(({ name }) => name).sort())
+		await assert.rejects(client.callTool(CALL), /Unknown tool: studio_open/)
+		assert.match(journal(), /no graphical session/)
+		if (!('GRIPFORGE_API_KEY' in more)) {
+			const input = { job_id: 'stu_1' }
+			const { structuredContent } = await client.callTool({
+				name: 'job_get',
+				arguments: input
+			})
+			assert.deepEqual(structuredContent, SAVED)
+		}
+	}
+	assert.deepEqual(window.journal(), [])
+})
+
+test('every studio tool of the contract is recognised by its name', () => {
+	for (const { name, category } of real.tools)
+		assert.equal(name.startsWith('studio_'), category === 'studios', name)
+})
+
+test('a graphical session counts only when its server answers', async (t) => {
+	const folder = mkdtempSync(join(tmpdir(), 'display-'))
+	t.after(() => rmSync(folder, { recursive: true, force: true }))
+	const linux = (variables) => hasGraphicalSession(variables, 'linux')
+	const wayland = { XDG_RUNTIME_DIR: folder, WAYLAND_DISPLAY: 'here' }
+	assert.equal(await linux({}), false)
+	assert.equal(await linux({ DISPLAY: 'nonsense' }), false)
+	assert.equal(await linux({ DISPLAY: 'other:0.0' }), true)
+	assert.equal(await linux(wayland), false)
+	const servers = ['here', 'wayland-0'].map((name) =>
+		createServer((socket) => socket.destroy()).listen(join(folder, name))
+	)
+	t.after(() => servers.forEach((server) => server.close()))
+	assert.equal(await linux(wayland), true)
+	assert.equal(await linux({ WAYLAND_DISPLAY: join(folder, 'here') }), true)
+	assert.equal(await linux({ XDG_RUNTIME_DIR: folder }), true)
+	assert.equal(await linux({ WAYLAND_DISPLAY: 'here' }), false)
+	// Only the program of the window can look there. A remote shell has no screen.
+	for (const platform of ['win32', 'darwin']) {
+		assert.equal(await hasGraphicalSession({}, platform), true)
+		assert.equal(await hasGraphicalSession({ SSH_CONNECTION: 'a 1 b 22' }, platform), false)
 	}
 })
