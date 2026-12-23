@@ -3,7 +3,7 @@
 use crate::report::{Code, Failure};
 use crate::system::System;
 use serde_json::{Value, json};
-#[cfg(unix)]
+#[cfg(all(unix, not(target_os = "macos")))]
 use std::path::PathBuf;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -2,7 +2,7 @@
 
 mod support;
 
-use support::{Home, check, eventually, read, run, start};
+use support::{Home, eventually, read, run, start};
 
 const ADDRESS: &str = "https://embed.gripforge.ai/embed/studio/1/?token=SECRET\n";
 
@@ -211,7 +211,7 @@ fn the_window_closes_when_the_program_that_started_it_dies() {
 		.unwrap()
 		.lines()
 		.last()
-		.map(check)
+		.map(support::check)
 		.unwrap();
 	assert_eq!(
 		(&last["type"], &last["by"]),

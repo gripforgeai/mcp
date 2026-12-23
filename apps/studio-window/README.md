@@ -101,7 +101,7 @@ and deleted with the window. The browser stops when this program ends, however i
 one that started it is gone. On Windows, that last part needs `--close-with-stdin`.
 
 **Limits.** The page may still load scripts, images and data from other origins: that is up to its own rules. A link
-to another application (`mailto:`) is handled by Chromium, which asks the user. The page should take its token out of
+to another application (`mailto:`) opens that application. The page should take its token out of
 its address once it has used it.
 
 ## What was tried
@@ -143,6 +143,6 @@ avec `cargo build --release`.
 - **Fin.** Le navigateur s'arrête avec ce programme, quelle que soit la façon ; ce programme s'arrête quand celui qui
   l'a lancé disparaît (sous Windows, seulement avec `--close-with-stdin`).
 - **Limites.** La page peut encore charger scripts, images et données d'autres origines : cela dépend de ses propres
-  règles. Un lien vers une autre application (`mailto:`) est traité par Chromium, qui demande à l'utilisateur. La
+  règles. Un lien vers une autre application (`mailto:`) ouvre cette application. La
   page devrait retirer le jeton de son adresse après s'en être servie.
 - **Essais.** voir plus haut.

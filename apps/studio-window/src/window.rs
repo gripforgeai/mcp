@@ -9,7 +9,7 @@ use crate::launch::{Running, START_PAGE};
 use crate::report::{Code, Failure, Reporter};
 use crate::system::System;
 use serde_json::{Value, json};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
@@ -84,6 +84,7 @@ pub fn open(system: &System, request: &Request, reporter: &mut Reporter) -> Resu
 		tools,
 		incoming,
 		page: None,
+		closing: HashSet::new(),
 		arrived: false,
 		loaded: false,
 		asked: HashMap::new(),
@@ -171,6 +172,8 @@ struct Window<'a, 'b> {
 	tools: DevTools,
 	incoming: PathBuf,
 	page: Option<Page>,
+	/// Windows that were refused: they load nothing while they disappear.
+	closing: HashSet<String>,
 	/// The page asked for replaced the start page.
 	arrived: bool,
 	loaded: bool,
@@ -296,7 +299,12 @@ impl Window<'_, '_> {
 		let session = params["sessionId"].as_str().unwrap_or_default().to_string();
 		let is_window = info["type"] == "page";
 		if is_window && self.page.is_some() {
+			let target = info["targetId"].as_str().unwrap_or_default();
+			self.closing.insert(target.to_string());
 			self.close_target(&info["targetId"]);
+			// It shares the process of the page, which would stay frozen with it.
+			self.tools
+				.send(Some(&session), "Runtime.runIfWaitingForDebugger", json!({}));
 			self.refused("window", info["url"].as_str().unwrap_or_default());
 			return;
 		}
@@ -324,7 +332,10 @@ impl Window<'_, '_> {
 	fn document(&mut self, session: Option<&str>, params: &Value) {
 		let url = params["request"]["url"].as_str().unwrap_or_default();
 		let id = &params["requestId"];
-		if self.request.origins.admit(url) || url == START_PAGE {
+		let is_closing = params["frameId"]
+			.as_str()
+			.is_some_and(|frame| self.closing.contains(frame));
+		if (self.request.origins.admit(url) || url == START_PAGE) && !is_closing {
 			self.tools
 				.send(session, "Fetch.continueRequest", json!({ "requestId": id }));
 			return;
@@ -332,6 +343,9 @@ impl Window<'_, '_> {
 		// "Aborted" leaves the current page in place, where another reason would show an error page.
 		let answer = json!({ "requestId": id, "errorReason": "Aborted" });
 		self.tools.send(session, "Fetch.failRequest", answer);
+		if is_closing {
+			return;
+		}
 		let is_page = self
 			.page
 			.as_ref()
@@ -346,7 +360,11 @@ impl Window<'_, '_> {
 		}
 		let url = frame["url"].as_str().unwrap_or_default();
 		if self.request.origins.admit(url) && frame["unreachableUrl"].is_null() {
-			self.arrived = true;
+			if !self.arrived {
+				self.arrived = true;
+				// "Back" must not return to the start page.
+				self.page("Page.resetNavigationHistory", json!({}));
+			}
 			return Ok(());
 		}
 		if !self.arrived && url.starts_with("data:") {
