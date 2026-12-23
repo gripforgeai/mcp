@@ -94,3 +94,16 @@ jobs:
       # The Chrome of the runner, on a page of the runner.
       - name: Test with a real browser
         run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} cargo test --locked --test real_browser -- --ignored --nocapture --test-threads=1
+
+      # The local program, this window and the Chrome of the runner, together.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: runner.os == 'Linux'
+        with:
+          node-version: 22
+
+      - name: Test with the local program
+        if: runner.os == 'Linux'
+        working-directory: .
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          GRIPFORGE_STUDIO_WINDOW="$PWD/apps/studio-window/target/debug/gripforge-studio-window" xvfb-run -a npm run trial:window

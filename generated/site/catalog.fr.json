@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:4693c95f88700bfc56c4e9b640c5b6c367337113514f2a01b9696701c7669c3a",
+  "fingerprint": "sha256:fdb46f116a9ebb8481de32726243203845a2d83ed454604b5e4e6673423d9e4a",
   "language": "fr",
   "categories": [
     {
@@ -2007,7 +2007,7 @@
               "name": "opened",
               "type": "\"link\" | \"window\"",
               "required": false,
-              "description": "link : donner url à l'utilisateur."
+              "description": "window : la page est déjà à l'écran de l'utilisateur. link : lui donner url ; dans le paquet local, un avertissement dit pourquoi."
             },
             {
               "name": "expires_at",
@@ -2396,7 +2396,7 @@
               "name": "opened",
               "type": "\"link\" | \"window\"",
               "required": false,
-              "description": "link : donner url à l'utilisateur."
+              "description": "window : la page est déjà à l'écran de l'utilisateur. link : lui donner url ; dans le paquet local, un avertissement dit pourquoi."
             },
             {
               "name": "expires_at",
@@ -3137,7 +3137,7 @@
               "name": "opened",
               "type": "\"link\" | \"window\"",
               "required": false,
-              "description": "link : donner url à l'utilisateur."
+              "description": "window : la page est déjà à l'écran de l'utilisateur. link : lui donner url ; dans le paquet local, un avertissement dit pourquoi."
             },
             {
               "name": "expires_at",
@@ -3795,7 +3795,7 @@
         {
           "name": "studio_open",
           "title": "Ouvrir un studio",
-          "description": "Ouvre un asset existant dans son studio, pour un travail à la main : échelle, peinture, rig, visage, HUD ; pas le studio Thème de HUD. Rend un lien à donner à l'utilisateur, valable peu de temps, et un travail : job_get dit quand l'utilisateur a enregistré et quelle version a été créée. Ouvrir ne lance et ne change rien.",
+          "description": "Ouvre un asset existant dans son studio, pour un travail à la main : échelle, peinture, rig, visage, HUD ; pas le studio Thème de HUD. Rend un lien, valable peu de temps, et un travail : job_get dit quand l'utilisateur a enregistré et quelle version a été créée. Le champ opened dit s'il faut lui donner le lien, ou si une fenêtre le montre déjà. Ouvrir ne lance et ne change rien.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -4025,7 +4025,7 @@
               "name": "opened",
               "type": "\"link\" | \"window\"",
               "required": false,
-              "description": "link : donner url à l'utilisateur."
+              "description": "window : la page est déjà à l'écran de l'utilisateur. link : lui donner url ; dans le paquet local, un avertissement dit pourquoi."
             },
             {
               "name": "expires_at",
@@ -4103,6 +4103,52 @@
                 "opened": "link",
                 "expires_at": "$any",
                 "warnings": []
+              }
+            },
+            {
+              "id": "window-on-this-computer",
+              "title": "Paquet local : une fenêtre s'ouvre sur le poste",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "tab": "mesh"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "studio",
+                  "status": "waiting_user",
+                  "progress": null
+                },
+                "url": "$any",
+                "opened": "window",
+                "expires_at": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "no-window",
+              "title": "Paquet local : aucune fenêtre ne s'ouvre, le lien est donné",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "tab": "face"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "studio",
+                  "status": "waiting_user",
+                  "progress": null
+                },
+                "url": "$any",
+                "opened": "link",
+                "expires_at": "$any",
+                "warnings": [
+                  {
+                    "code": "studio.window_off",
+                    "message": "The studio window is turned off on this computer.",
+                    "how_to_fix": "Give \"url\" to the user."
+                  }
+                ]
               }
             }
           ]
@@ -4322,7 +4368,7 @@
               "name": "opened",
               "type": "\"link\" | \"window\"",
               "required": false,
-              "description": "link : donner url à l'utilisateur."
+              "description": "window : la page est déjà à l'écran de l'utilisateur. link : lui donner url ; dans le paquet local, un avertissement dit pourquoi."
             },
             {
               "name": "expires_at",

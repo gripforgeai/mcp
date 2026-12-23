@@ -45,8 +45,8 @@
     "fr": "Ouvrir un studio"
   },
   "description": {
-    "en": "Open an existing asset in its studio, for work by hand: scale, paint, rig, face, HUD; not the HUD theme studio. Returns a link to give to the user, valid for a short time, and a job: job_get says when the user has saved, and which version was created. Opening starts and changes nothing.",
-    "fr": "Ouvre un asset existant dans son studio, pour un travail à la main : échelle, peinture, rig, visage, HUD ; pas le studio Thème de HUD. Rend un lien à donner à l'utilisateur, valable peu de temps, et un travail : job_get dit quand l'utilisateur a enregistré et quelle version a été créée. Ouvrir ne lance et ne change rien."
+    "en": "Open an existing asset in its studio, for work by hand: scale, paint, rig, face, HUD; not the HUD theme studio. Returns a link, valid for a short time, and a job: job_get says when the user has saved, and which version was created. The field opened says whether to give the link to the user, or a window already shows it. Opening starts and changes nothing.",
+    "fr": "Ouvre un asset existant dans son studio, pour un travail à la main : échelle, peinture, rig, visage, HUD ; pas le studio Thème de HUD. Rend un lien, valable peu de temps, et un travail : job_get dit quand l'utilisateur a enregistré et quelle version a été créée. Le champ opened dit s'il faut lui donner le lien, ou si une fenêtre le montre déjà. Ouvrir ne lance et ne change rien."
   },
   "input": {
     "type": "object",
@@ -113,6 +113,60 @@
         "opened": "link",
         "expires_at": "$any",
         "warnings": []
+      }
+    },
+    {
+      "id": "window-on-this-computer",
+      "given": "minimal",
+      "title": {
+        "en": "Local package: a window opens on the computer",
+        "fr": "Paquet local : une fenêtre s'ouvre sur le poste"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "tab": "mesh"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "studio",
+          "status": "waiting_user",
+          "progress": null
+        },
+        "url": "$any",
+        "opened": "window",
+        "expires_at": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "no-window",
+      "given": "minimal",
+      "title": {
+        "en": "Local package: no window opens, the link is given",
+        "fr": "Paquet local : aucune fenêtre ne s'ouvre, le lien est donné"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "tab": "face"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "studio",
+          "status": "waiting_user",
+          "progress": null
+        },
+        "url": "$any",
+        "opened": "link",
+        "expires_at": "$any",
+        "warnings": [
+          {
+            "code": "studio.window_off",
+            "message": "The studio window is turned off on this computer.",
+            "how_to_fix": "Give \"url\" to the user."
+          }
+        ]
       }
     }
   ]

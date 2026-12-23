@@ -3,7 +3,7 @@
 The program that connects an AI agent to [GripForge](https://gripforge.ai) over the Model Context Protocol
 (MCP). The agent starts it on your computer and talks to it through its standard input and output; the program
 passes the calls on to the server of GripForge. It also sends a file or saves an asset when the agent asks for it:
-see [your files](#your-files).
+see [your files](#your-files). It can show a studio in a window: see [studio window](#studio-window).
 
 > **Not published, and not useful yet.** The version on npm (0.1.x) is the previous client: this page does not
 > describe it. The tools of the next version are only planned: this program works, but GripForge does not serve
@@ -42,12 +42,14 @@ Once this version is published, `npx -y @gripforgeai/mcp` will replace that comm
 
 ## Settings
 
-Two environment variables, and nothing else: no file is read, and there is no option on the command line.
+Three environment variables, and nothing else: no file is read, and there is no option on the command line.
 
 | Variable            | Role                                                                                                                                                                                                                                            |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GRIPFORGE_API_KEY` | Your key. Without it, the tools are listed, and each call answers `auth.missing` with what to do.                                                                                                                                               |
 | `GRIPFORGE_API_URL` | Another server than `https://gripforge.ai/mcp`. The address must start with `https://`, except on your own computer, and hold no user name, `?` or `#`. Without a path, `/mcp` is added. Your key is sent there: only set an address you trust. |
+
+| `GRIPFORGE_STUDIO_WINDOW` | `off`: a studio is only given as a link. Otherwise, the complete path of the [studio window](#studio-window), when it is not in its usual place. |
 
 ## Your key
 
@@ -66,6 +68,30 @@ Two tools work on your computer. Like the others, they are only planned, and not
   replaced only when the agent says so, and it is told to ask you first.
 
 The bytes go straight to the storage, at the temporary addresses that GripForge gives. Your key is not sent there.
+
+## Studio window
+
+`studio_open` gives the page of a studio, for work by hand. If the [program of the window](../../apps/studio-window/README.md)
+is on your computer, the page opens in a window of its own. It is looked for in `GRIPFORGE_STUDIO_WINDOW`, then here:
+
+| System  | Usual place                                                                                       |
+| ------- | ------------------------------------------------------------------------------------------------- |
+| Linux   | `gripforge/bin/gripforge-studio-window`, in `$XDG_DATA_HOME` or in `~/.local/share`               |
+| macOS   | `gripforge/bin/gripforge-studio-window`, in the `Library/Application Support` of your home folder |
+| Windows | `gripforge\bin\gripforge-studio-window.exe`, in `%LOCALAPPDATA%`                                  |
+
+That program is not distributed yet: build it from its folder. Like the other tools, `studio_open` is only planned.
+
+- **Without a window**, the agent gets the link to give you, and a warning that says why: the program or the browser is not
+  there, there is no graphical session, the window is off, or it failed.
+- **Nothing is ever downloaded by a call.** Without Chrome or Chromium, the agent gets the command that installs one, and
+  is told to ask you.
+- **The window is only a screen.** What you save goes to GripForge, and the agent reads it there. Closing the window
+  changes nothing; the window closes when the agent stops, so save first.
+- **The link** opens your asset for a short time. The program gives it to the window only, out of sight of the other users of
+  the computer. Your key is not given to the window.
+- **There is a screen, but the agent is told otherwise**: some clients pass on few variables. Add `DISPLAY`, or
+  `WAYLAND_DISPLAY` and `XDG_RUNTIME_DIR`, to `env` in the settings of the client.
 
 ## When something goes wrong
 
@@ -87,7 +113,8 @@ packages are not on npm, so their code is put in that file; the official MCP SDK
 
 Le programme qui relie un agent IA à [GripForge](https://gripforge.ai) par le protocole MCP. L'agent le lance
 sur votre ordinateur et lui parle par l'entrée et la sortie standard ; le programme transmet les appels au
-serveur de GripForge. Il envoie aussi un fichier ou enregistre un asset quand l'agent le demande : voir plus bas.
+serveur de GripForge. Il envoie aussi un fichier ou enregistre un asset quand l'agent le demande, et peut montrer un studio dans une
+fenêtre : voir plus bas.
 
 > **Ni publié, ni utile pour l'instant.** La version sur npm (0.1.x) est l'ancien client : cette page ne la
 > décrit pas. Les outils de la prochaine version sont seulement prévus : ce programme marche, mais GripForge ne
@@ -97,7 +124,7 @@ serveur de GripForge. Il envoie aussi un fichier ou enregistre un asset quand l'
 donner à l'agent la commande `node <dépôt>/packages/mcp/bin/gripforge-mcp.js` : voir les deux exemples plus haut.
 Une fois cette version publiée, `npx -y @gripforgeai/mcp` remplacera cette commande.
 
-**Réglages.** Deux variables d'environnement, et rien d'autre : aucun fichier lu, aucune option de ligne de
+**Réglages.** Trois variables d'environnement, et rien d'autre : aucun fichier lu, aucune option de ligne de
 commande.
 
 - `GRIPFORGE_API_KEY` : votre clé. Sans elle, les outils sont listés, et chaque appel répond `auth.missing` avec
@@ -105,6 +132,8 @@ commande.
 - `GRIPFORGE_API_URL` : un autre serveur que `https://gripforge.ai/mcp`. L'adresse commence par `https://`, sauf
   sur votre propre ordinateur, et ne contient ni nom d'utilisateur, ni `?`, ni `#`. Sans chemin, `/mcp` est
   ajouté. Votre clé y est envoyée : n'y mettre qu'une adresse de confiance.
+- `GRIPFORGE_STUDIO_WINDOW` : `off` pour ne recevoir qu'un lien ; sinon, le chemin complet de la fenêtre de studio, quand
+  elle n'est pas à sa place habituelle.
 
 **Votre clé.** Elle part dans l'en-tête `Authorization`, vers ce serveur et rien d'autre : une redirection vers
 un autre serveur n'est pas suivie. Elle n'est jamais écrite dans un message du programme, et elle est remplacée
@@ -120,6 +149,22 @@ encore listés.
   que si l'agent le demande, et il lui est dit d'obtenir d'abord votre accord.
 
 Les octets vont droit au stockage, aux adresses temporaires que donne GripForge. Votre clé n'y est pas envoyée.
+
+**Fenêtre de studio.** `studio_open` donne la page d'un studio, pour un travail à la main. Si le
+[programme de la fenêtre](../../apps/studio-window/README.md) est sur votre ordinateur, la page s'ouvre dans sa propre
+fenêtre. Il est cherché dans `GRIPFORGE_STUDIO_WINDOW`, puis à sa place habituelle, dans le tableau plus haut. Il n'est
+pas encore distribué : le construire depuis son dossier. Comme les autres outils, `studio_open` est seulement prévu.
+
+- **Sans fenêtre**, l'agent reçoit le lien à vous donner, et un avertissement qui dit pourquoi : programme ou navigateur
+  absent, pas de session graphique, fenêtre coupée, ou échec.
+- **Un appel ne télécharge jamais rien.** Sans Chrome ni Chromium, l'agent reçoit la commande qui en installe un, avec la
+  consigne de vous demander.
+- **La fenêtre n'est qu'un écran.** Ce que vous enregistrez va chez GripForge, où l'agent le lit. Fermer la fenêtre ne
+  change rien ; elle se ferme quand l'agent s'arrête : enregistrer avant.
+- **Le lien** ouvre votre asset pour peu de temps. Le programme ne le donne qu'à la fenêtre, hors de vue des autres
+  utilisateurs de l'ordinateur. Votre clé n'est pas donnée à la fenêtre.
+- **Il y a un écran, mais l'agent dit que non** : certains clients transmettent peu de variables. Ajouter `DISPLAY`, ou
+  `WAYLAND_DISPLAY` et `XDG_RUNTIME_DIR`, à `env` dans les réglages du client.
 
 **En cas de problème.** Une erreur a un `code` stable, un `message`, et `how_to_fix`, que l'agent peut suivre.
 

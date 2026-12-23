@@ -60,7 +60,7 @@ State of a long job: generation, import or studio session. Gives progress, then 
 | `job.next.tool` | `string` | yes |  |
 | `job.next.args` | `object` | yes |  |
 | `url` | `string` | no | Page to open, for a job of kind studio. |
-| `opened` | `"link" \| "window"` | no | link: give url to the user. |
+| `opened` | `"link" \| "window"` | no | window: the page is already on the screen of the user. link: give url to the user; in the local package, a warning says why. |
 | `expires_at` | `string` | no | When url stops working (ISO 8601). |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes | Stable code. |

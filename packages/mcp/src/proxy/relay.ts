@@ -11,6 +11,7 @@ import {
 	type Tool
 } from '@modelcontextprotocol/server'
 import { LocalFailure, type LocalTools } from '../local/index.js'
+import type { OpenStudio } from '../studio/index.js'
 import { failureOf } from './failure.js'
 import type { Hosted } from './hosted.js'
 
@@ -20,6 +21,8 @@ export interface RelayOptions {
 	refusal: Failure['code'] | null
 	hosted: Hosted
 	local?: LocalTools
+	/** Completes the answer of studio_open. Without it, that answer goes through like the others. */
+	openStudio?: OpenStudio
 	/** Applied to all that comes from the hosted server: whatever it quotes, the agent never reads the key. */
 	hideKey: HttpClient['hideKey']
 	log: (line: string) => void
@@ -31,6 +34,7 @@ export function createRelay({
 	refusal,
 	hosted,
 	local = new Map(),
+	openStudio,
 	hideKey,
 	log
 }: RelayOptions): () => Server {
@@ -74,10 +78,10 @@ export function createRelay({
 		}
 		try {
 			const run = local.get(name)
+			if (run) return hideKey(await run(input ?? {}, signal))
+			const ask = () => hosted.callTool({ name, arguments: input }, signal)
 			return hideKey(
-				run
-					? await run(input ?? {}, signal)
-					: await hosted.callTool({ name, arguments: input }, signal)
+				await (openStudio && name === 'studio_open' ? openStudio(ask, signal) : ask())
 			)
 		} catch (error) {
 			if (error instanceof LocalFailure) return hideKey(failed(name, error.failure))

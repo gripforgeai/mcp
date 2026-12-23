@@ -17,10 +17,15 @@ temporary folder as npm would. [fake-backend/](fake-backend/README.md) is the se
 `fake-storage.mjs` is what the signed addresses lead to. It keeps the parts it receives, gives files, and can be
 disturbed; its `answers` make the fake backend give these addresses.
 
+`fake-studio-window.mjs` writes a small program that plays the part of `apps/studio-window`: it says the lines it was
+given, checked against the schema of the real one, and writes down what it received. It needs a system that runs scripts.
+
 **Français.** `mcp-client.mjs` branche un vrai client MCP, à une adresse ou au programme de `packages/mcp`,
 installé dans un dossier temporaire comme le ferait npm ; [fake-backend/](fake-backend/README.md) est le serveur
 en face ; `fake-storage.mjs` est ce que visent les adresses signées : il garde les parties reçues, rend des fichiers, et
-peut être perturbé. `contract.mjs` construit un petit contrat pour les tests de [contract/](../contract/README.md)
+peut être perturbé. `fake-studio-window.mjs` écrit un petit programme qui joue le rôle
+d'`apps/studio-window` : il dit les lignes données, vérifiées par le schéma du vrai, et note ce qu'il a reçu.
+`contract.mjs` construit un petit contrat pour les tests de [contract/](../contract/README.md)
 et de [gen/](../gen/README.md).
 `no-network.mjs` est chargé avant chaque test et transmis aux processus Node.js qu'un test
 lance. Toute connexion hors de la boucle locale échoue. Lire une variable qui ressemble à une clé, un jeton

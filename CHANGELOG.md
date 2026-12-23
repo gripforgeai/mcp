@@ -19,7 +19,9 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: two planned tools of the local program. `asset_upload` sends a file of the computer, by parts, and goes on after a
   failure. `asset_download` saves the files of an asset in a folder, checked, without replacing anything unless asked.
 - Added: the program that opens a studio page in its own window, on a graphical session, with Chrome or Chromium. It
-  is not distributed, and nothing starts it yet.
+  is not distributed yet.
+- Added: the local program opens the page of `studio_open` in that window when it is on the computer. Otherwise the agent
+  gets the link and the reason. `GRIPFORGE_STUDIO_WINDOW` gives its place, or turns it off.
 - Changed: a version is published by a `v*` tag only. A push to a branch no longer publishes.
 - Changed: Node.js 22.13 or later will be required.
 

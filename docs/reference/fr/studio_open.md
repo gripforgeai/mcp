@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Ouvre un asset existant dans son studio, pour un travail à la main : échelle, peinture, rig, visage, HUD ; pas le studio Thème de HUD. Rend un lien à donner à l'utilisateur, valable peu de temps, et un travail : job_get dit quand l'utilisateur a enregistré et quelle version a été créée. Ouvrir ne lance et ne change rien.
+Ouvre un asset existant dans son studio, pour un travail à la main : échelle, peinture, rig, visage, HUD ; pas le studio Thème de HUD. Rend un lien, valable peu de temps, et un travail : job_get dit quand l'utilisateur a enregistré et quelle version a été créée. Le champ opened dit s'il faut lui donner le lien, ou si une fenêtre le montre déjà. Ouvrir ne lance et ne change rien.
 
 |  |  |
 | --- | --- |
@@ -64,7 +64,7 @@ Ouvre un asset existant dans son studio, pour un travail à la main : échelle, 
 | `job.next.tool` | `string` | oui |  |
 | `job.next.args` | `object` | oui |  |
 | `url` | `string` | non | Page à ouvrir, pour un travail de type studio. |
-| `opened` | `"link" \| "window"` | non | link : donner url à l'utilisateur. |
+| `opened` | `"link" \| "window"` | non | window : la page est déjà à l'écran de l'utilisateur. link : lui donner url ; dans le paquet local, un avertissement dit pourquoi. |
 | `expires_at` | `string` | non | Quand url cesse de marcher (ISO 8601). |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
 | `warnings[].code` | `string` | oui | Code stable. |
@@ -112,6 +112,78 @@ Résultat :
   "opened": "link",
   "expires_at": "$any",
   "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Paquet local : une fenêtre s'ouvre sur le poste
+
+Appel :
+
+```json
+{
+  "name": "studio_open",
+  "arguments": {
+    "asset_id": "$fixture.asset3d",
+    "tab": "mesh"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "studio",
+    "status": "waiting_user",
+    "progress": null
+  },
+  "url": "$any",
+  "opened": "window",
+  "expires_at": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Paquet local : aucune fenêtre ne s'ouvre, le lien est donné
+
+Appel :
+
+```json
+{
+  "name": "studio_open",
+  "arguments": {
+    "asset_id": "$fixture.asset3d",
+    "tab": "face"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "studio",
+    "status": "waiting_user",
+    "progress": null
+  },
+  "url": "$any",
+  "opened": "link",
+  "expires_at": "$any",
+  "warnings": [
+    {
+      "code": "studio.window_off",
+      "message": "The studio window is turned off on this computer.",
+      "how_to_fix": "Give \"url\" to the user."
+    }
+  ]
 }
 ```
 

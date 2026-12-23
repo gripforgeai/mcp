@@ -1,8 +1,8 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:4693c95f88700bfc56c4e9b640c5b6c367337113514f2a01b9696701c7669c3a",
+  "fingerprint": "sha256:fdb46f116a9ebb8481de32726243203845a2d83ed454604b5e4e6673423d9e4a",
   "version": "1.0.0-dev.0",
-  "instructions": "GripForge makes game assets (3D models, textures, skies, animations, HUD) and games built from kits. Each tool mirrors a page of gripforge.ai.\nStart with account_get. Find assets with asset_search. See what can be generated with generator_list.\n\nRules:\n1. Paid work: call generation_quote, show the result, get the user's agreement, then call generation_start with the max_cost the quote gives.\n2. Long work returns a job. Read it with job_get after poll_after_s seconds, not sooner.\n3. Manual edits (scale, paint, rig) happen in a studio: studio_open gives a link, job_get tells when the user saved.\n4. Never guess parameters: generator_get gives the exact schema.\n5. An error carries how_to_fix: do it before retrying. Warnings advise, they never block.\nMore: doc_search.",
+  "instructions": "GripForge makes game assets (3D models, textures, skies, animations, HUD) and games built from kits. Each tool mirrors a page of gripforge.ai.\nStart with account_get. Find assets with asset_search. See what can be generated with generator_list.\n\nRules:\n1. Paid work: call generation_quote, show the result, get the user's agreement, then call generation_start with the max_cost the quote gives.\n2. Long work returns a job. Read it with job_get after poll_after_s seconds, not sooner.\n3. Manual edits (scale, paint, rig) happen in a studio: studio_open opens a window or gives a link (see opened), job_get tells when the user saved.\n4. Never guess parameters: generator_get gives the exact schema.\n5. An error carries how_to_fix: do it before retrying. Warnings advise, they never block.\nMore: doc_search.",
   "categories": [
     {
       "id": "space",
@@ -722,6 +722,72 @@
       }
     },
     {
+      "code": "studio.window_off",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user.",
+        "fr": "Donner « url » à l'utilisateur."
+      },
+      "message": {
+        "en": "The studio window is turned off on this computer.",
+        "fr": "La fenêtre de studio est coupée sur ce poste."
+      }
+    },
+    {
+      "code": "studio.window_missing",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user: the window is optional. If the user has that program, GRIPFORGE_STUDIO_WINDOW must hold its complete path.",
+        "fr": "Donner « url » à l'utilisateur : la fenêtre est facultative. Si l'utilisateur a ce programme, GRIPFORGE_STUDIO_WINDOW doit contenir son chemin complet."
+      },
+      "message": {
+        "en": "The program that opens a studio in a window is not on this computer.",
+        "fr": "Le programme qui ouvre un studio dans une fenêtre n'est pas sur ce poste."
+      }
+    },
+    {
+      "code": "studio.display_missing",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user, or use the tools that need no window. If this computer has a screen, the client hides it: its settings must pass on DISPLAY, or WAYLAND_DISPLAY and XDG_RUNTIME_DIR.",
+        "fr": "Donner « url » à l'utilisateur, ou prendre les outils sans fenêtre. Si ce poste a un écran, le client le cache : ses réglages doivent transmettre DISPLAY, ou WAYLAND_DISPLAY et XDG_RUNTIME_DIR."
+      },
+      "message": {
+        "en": "No window can open here: there is no graphical session.",
+        "fr": "Aucune fenêtre ne peut s'ouvrir ici : il n'y a pas de session graphique."
+      }
+    },
+    {
+      "code": "studio.browser_missing",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user. For a window next time, show them this advice of the program \"{program}\", and install nothing without their agreement: {advice}",
+        "fr": "Donner « url » à l'utilisateur. Pour une fenêtre la prochaine fois, lui montrer ce conseil du programme « {program} », et ne rien installer sans son accord : {advice}"
+      },
+      "message": {
+        "en": "The studio window needs Google Chrome or Chromium, and found none.",
+        "fr": "La fenêtre de studio a besoin de Google Chrome ou de Chromium, et n'en a trouvé aucun."
+      }
+    },
+    {
+      "code": "studio.window_refused",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user, to open in a browser where they are signed in to GripForge.",
+        "fr": "Donner « url » à l'utilisateur, à ouvrir dans un navigateur où il est connecté à GripForge."
+      },
+      "message": {
+        "en": "This page does not open in the studio window, which only shows the embedded pages of GripForge.",
+        "fr": "Cette page ne s'ouvre pas dans la fenêtre de studio, qui ne montre que les pages intégrées de GripForge."
+      }
+    },
+    {
+      "code": "studio.window_failed",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user. If the page refuses it, the link was used up: call studio_open again. To find the cause, run \"{program}\" doctor, which installs nothing.",
+        "fr": "Donner « url » à l'utilisateur. Si la page le refuse, le lien a déjà servi : rappeler studio_open. Pour trouver la cause, lancer « {program} » doctor, qui n'installe rien."
+      },
+      "message": {
+        "en": "The studio window did not open.",
+        "fr": "La fenêtre de studio ne s'est pas ouverte."
+      }
+    },
+    {
       "code": "doc.not_found",
       "how_to_fix": {
         "en": "This page or section does not exist. Find a page with doc_search; doc_get without section lists its sections.",
@@ -1394,8 +1460,8 @@
             "link",
             "window"
           ],
-          "description": "link: give url to the user.",
-          "x-fr": "link : donner url à l'utilisateur."
+          "description": "window: the page is already on the screen of the user. link: give url to the user; in the local package, a warning says why.",
+          "x-fr": "window : la page est déjà à l'écran de l'utilisateur. link : lui donner url ; dans le paquet local, un avertissement dit pourquoi."
         },
         "expires_at": {
           "type": "string",
@@ -4173,8 +4239,8 @@
               "link",
               "window"
             ],
-            "description": "link: give url to the user.",
-            "x-fr": "link : donner url à l'utilisateur."
+            "description": "window: the page is already on the screen of the user. link: give url to the user; in the local package, a warning says why.",
+            "x-fr": "window : la page est déjà à l'écran de l'utilisateur. link : lui donner url ; dans le paquet local, un avertissement dit pourquoi."
           },
           "expires_at": {
             "type": "string",
@@ -4636,8 +4702,8 @@
               "link",
               "window"
             ],
-            "description": "link: give url to the user.",
-            "x-fr": "link : donner url à l'utilisateur."
+            "description": "window: the page is already on the screen of the user. link: give url to the user; in the local package, a warning says why.",
+            "x-fr": "window : la page est déjà à l'écran de l'utilisateur. link : lui donner url ; dans le paquet local, un avertissement dit pourquoi."
           },
           "expires_at": {
             "type": "string",
@@ -5581,8 +5647,8 @@
               "link",
               "window"
             ],
-            "description": "link: give url to the user.",
-            "x-fr": "link : donner url à l'utilisateur."
+            "description": "window: the page is already on the screen of the user. link: give url to the user; in the local package, a warning says why.",
+            "x-fr": "window : la page est déjà à l'écran de l'utilisateur. link : lui donner url ; dans le paquet local, un avertissement dit pourquoi."
           },
           "expires_at": {
             "type": "string",
@@ -6416,8 +6482,8 @@
         "fr": "Ouvrir un studio"
       },
       "description": {
-        "en": "Open an existing asset in its studio, for work by hand: scale, paint, rig, face, HUD; not the HUD theme studio. Returns a link to give to the user, valid for a short time, and a job: job_get says when the user has saved, and which version was created. Opening starts and changes nothing.",
-        "fr": "Ouvre un asset existant dans son studio, pour un travail à la main : échelle, peinture, rig, visage, HUD ; pas le studio Thème de HUD. Rend un lien à donner à l'utilisateur, valable peu de temps, et un travail : job_get dit quand l'utilisateur a enregistré et quelle version a été créée. Ouvrir ne lance et ne change rien."
+        "en": "Open an existing asset in its studio, for work by hand: scale, paint, rig, face, HUD; not the HUD theme studio. Returns a link, valid for a short time, and a job: job_get says when the user has saved, and which version was created. The field opened says whether to give the link to the user, or a window already shows it. Opening starts and changes nothing.",
+        "fr": "Ouvre un asset existant dans son studio, pour un travail à la main : échelle, peinture, rig, visage, HUD ; pas le studio Thème de HUD. Rend un lien, valable peu de temps, et un travail : job_get dit quand l'utilisateur a enregistré et quelle version a été créée. Le champ opened dit s'il faut lui donner le lien, ou si une fenêtre le montre déjà. Ouvrir ne lance et ne change rien."
       },
       "input": {
         "type": "object",
@@ -6716,8 +6782,8 @@
               "link",
               "window"
             ],
-            "description": "link: give url to the user.",
-            "x-fr": "link : donner url à l'utilisateur."
+            "description": "window: the page is already on the screen of the user. link: give url to the user; in the local package, a warning says why.",
+            "x-fr": "window : la page est déjà à l'écran de l'utilisateur. link : lui donner url ; dans le paquet local, un avertissement dit pourquoi."
           },
           "expires_at": {
             "type": "string",
@@ -6786,6 +6852,60 @@
             "opened": "link",
             "expires_at": "$any",
             "warnings": []
+          }
+        },
+        {
+          "id": "window-on-this-computer",
+          "given": "minimal",
+          "title": {
+            "en": "Local package: a window opens on the computer",
+            "fr": "Paquet local : une fenêtre s'ouvre sur le poste"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "tab": "mesh"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "studio",
+              "status": "waiting_user",
+              "progress": null
+            },
+            "url": "$any",
+            "opened": "window",
+            "expires_at": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "no-window",
+          "given": "minimal",
+          "title": {
+            "en": "Local package: no window opens, the link is given",
+            "fr": "Paquet local : aucune fenêtre ne s'ouvre, le lien est donné"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "tab": "face"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "studio",
+              "status": "waiting_user",
+              "progress": null
+            },
+            "url": "$any",
+            "opened": "link",
+            "expires_at": "$any",
+            "warnings": [
+              {
+                "code": "studio.window_off",
+                "message": "The studio window is turned off on this computer.",
+                "how_to_fix": "Give \"url\" to the user."
+              }
+            ]
           }
         }
       ]
@@ -7103,8 +7223,8 @@
               "link",
               "window"
             ],
-            "description": "link: give url to the user.",
-            "x-fr": "link : donner url à l'utilisateur."
+            "description": "window: the page is already on the screen of the user. link: give url to the user; in the local package, a warning says why.",
+            "x-fr": "window : la page est déjà à l'écran de l'utilisateur. link : lui donner url ; dans le paquet local, un avertissement dit pourquoi."
           },
           "expires_at": {
             "type": "string",

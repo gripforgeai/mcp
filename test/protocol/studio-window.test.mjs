@@ -1,0 +1,257 @@
+// studio_open through the published program: the page in a window of this computer, or the link and why. The
+// window is a fake program, started for real.
+import assert from 'node:assert/strict'
+import { chmodSync } from 'node:fs'
+import { join } from 'node:path'
+import test from 'node:test'
+import { setTimeout } from 'node:timers/promises'
+import { createStudioWindow } from '#mcp/studio/program.js'
+import { readManifest, startFakeBackend } from '#support/fake-backend/index.mjs'
+import {
+	failure,
+	fakeStudioWindow,
+	isRunning,
+	loaded,
+	OPENED
+} from '#support/fake-studio-window.mjs'
+import { connectProgram, leaveDuringCall } from '#support/mcp-client.mjs'
+
+const KEY = ['gf', 'test', 'only'].join('_')
+const real = readManifest()
+const manifest = {
+	...real,
+	tools: real.tools.map((tool) => ({ ...tool, availability: 'stable' }))
+}
+const URL_OF_PAGE = 'https://embed.gripforge.ai/embed/studio/a/?token=SECRET'
+/** What the hosted server answers. */
+const ANSWER = {
+	job: { id: 'stu_1', kind: 'studio', status: 'waiting_user', progress: null },
+	url: URL_OF_PAGE,
+	opened: 'link',
+	expires_at: '2026-12-23T10:00:00Z',
+	warnings: [{ code: 'studio.said_by_server', message: 'Before.', how_to_fix: 'Nothing.' }]
+}
+/** The same work, once the user has saved. */
+const SAVED = { job: { ...ANSWER.job, status: 'succeeded', progress: 100 }, warnings: [] }
+const CALL = { name: 'studio_open', arguments: { asset_id: 'a' } }
+
+async function backendFor(t, answer = ANSWER) {
+	const backend = await startFakeBackend({
+		manifest,
+		keys: { [KEY]: ['read', 'write'] },
+		answers: { studio_open: () => answer, job_get: () => SAVED }
+	})
+	t.after(() => backend.close())
+	return backend
+}
+const env = (url, program) => ({
+	GRIPFORGE_API_URL: url,
+	GRIPFORGE_API_KEY: KEY,
+	GRIPFORGE_STUDIO_WINDOW: program
+})
+
+/** Calls studio_open with this value of GRIPFORGE_STUDIO_WINDOW. */
+async function openWith(t, program, answer) {
+	const { url } = await backendFor(t, answer)
+	const { client, journal } = await connectProgram(t, { env: env(url, program), manifest })
+	// With the list in hand, the client checks the result against the outputSchema.
+	await client.listTools()
+	const { isError, content, structuredContent } = await client.callTool(CALL)
+	assert.ok(!journal().includes('SECRET'), 'the address is in the journal')
+	if (!isError)
+		assert.deepEqual(
+			content.map(({ text }) => JSON.parse(text)),
+			[structuredContent]
+		)
+	return { client, output: structuredContent }
+}
+
+/** The link, the answer of the server untouched, and one more warning. @returns that warning */
+function linkOf(output) {
+	const { warnings, ...rest } = output
+	const { warnings: before, ...expected } = ANSWER
+	assert.deepEqual(rest, expected)
+	assert.deepEqual(warnings.slice(0, -1), before)
+	assert.match(warnings.at(-1).how_to_fix, /^Give "url" to the user/)
+	return warnings.at(-1)
+}
+
+test('the page opens in a window, and the rest of the answer does not change', async (t) => {
+	const window = fakeStudioWindow(t, { lines: [OPENED, loaded()], stays: true })
+	const { client, output } = await openWith(t, window.path)
+	assert.deepEqual(output, { ...ANSWER, opened: 'window' })
+	const [{ args, env: variables, input, pid }] = window.journal()
+	assert.equal(input, `${URL_OF_PAGE}\n`)
+	assert.deepEqual(args.slice(0, 4), ['open', '--url-stdin', '--close-with-stdin', '--json'])
+	assert.ok(!JSON.stringify([args, variables]).includes('SECRET'))
+	assert.ok(!JSON.stringify(variables).includes(KEY), 'the window has the key')
+	assert.ok(isRunning(pid))
+
+	await client.close()
+	await window.until(({ ended }) => ended)
+	for (let i = 0; i < 100 && isRunning(pid); i++) await setTimeout(50)
+	assert.ok(!isRunning(pid), 'the window outlives the client')
+})
+
+test('closing the window changes nothing: the work is followed by the server', async (t) => {
+	const window = fakeStudioWindow(t, {
+		lines: [OPENED, loaded(), { type: 'closed', by: 'user' }]
+	})
+	const { client, output } = await openWith(t, window.path)
+	assert.equal(output.opened, 'window')
+	await window.until(({ pid }) => pid && !isRunning(pid))
+	const input = { job_id: output.job.id }
+	const { structuredContent } = await client.callTool({ name: 'job_get', arguments: input })
+	assert.deepEqual(structuredContent, SAVED)
+})
+
+test('without the program, the link is given with the reason', async (t) => {
+	const absent = join(import.meta.dirname, 'absent')
+	const missing = linkOf((await openWith(t, absent)).output)
+	assert.equal(missing.code, 'studio.window_missing')
+	assert.ok(missing.message.includes(absent))
+	assert.match(missing.how_to_fix, /GRIPFORGE_STUDIO_WINDOW/)
+	// A name alone would be looked for in every folder of the system.
+	const relative = linkOf((await openWith(t, 'node')).output)
+	assert.equal(relative.code, 'studio.window_missing')
+	assert.match(relative.message, /complete path/)
+})
+
+test('without a browser, the user gets the command, and nothing is downloaded', async (t) => {
+	const advice = 'With the agreement of the user, run "browser install --accept-download".'
+	const window = fakeStudioWindow(t, { lines: [failure('browser.missing', advice)] })
+	const warning = linkOf((await openWith(t, window.path)).output)
+	assert.equal(warning.code, 'studio.browser_missing')
+	assert.ok(warning.how_to_fix.includes(window.path))
+	assert.ok(warning.how_to_fix.endsWith(advice))
+	assert.match(warning.how_to_fix, /install nothing without their agreement/)
+	// Started once, to open: never to install.
+	const started = window.journal().filter(({ args }) => args)
+	assert.deepEqual(
+		started.map(({ args }) => args[0]),
+		['open']
+	)
+})
+
+test('the window can be turned off', async (t) => {
+	for (const value of ['off', ' OFF ']) {
+		const warning = linkOf((await openWith(t, value)).output)
+		assert.equal(warning.code, 'studio.window_off')
+	}
+})
+
+const reasons = {
+	'no graphical session': [[failure('display.missing')], 'studio.display_missing', /DISPLAY/],
+	'a page that is not embedded': [
+		[failure('address.origin_refused')],
+		'studio.window_refused',
+		/signed in/
+	],
+	'a browser that stops': [
+		[OPENED, failure('browser.crashed')],
+		'studio.window_failed',
+		/call studio_open again/
+	],
+	'a page that refuses the link': [
+		[OPENED, loaded(403)],
+		'studio.window_failed',
+		/call studio_open again/
+	],
+	'a program that says nothing': [[], 'studio.window_failed', /" doctor/]
+}
+for (const [name, [lines, code, fix]] of Object.entries(reasons)) {
+	test(`${name}: the link is given with the reason`, async (t) => {
+		const window = fakeStudioWindow(t, { lines })
+		const warning = linkOf((await openWith(t, window.path)).output)
+		assert.equal(warning.code, code)
+		assert.match(warning.how_to_fix, fix)
+		assert.ok(!JSON.stringify(warning).includes('SECRET'))
+	})
+}
+
+test('a file that cannot be started gives the link', async (t) => {
+	const window = fakeStudioWindow(t, { lines: [] })
+	chmodSync(window.path, 0o644)
+	const warning = linkOf((await openWith(t, window.path)).output)
+	assert.equal(warning.code, 'studio.window_failed')
+	assert.match(warning.message, /EACCES/)
+})
+
+test('an error of the server goes through, and opens nothing', async (t) => {
+	const window = fakeStudioWindow(t, { lines: [OPENED, loaded()], stays: true })
+	const { output } = await openWith(t, window.path, { error: { code: 'asset.not_found' } })
+	assert.equal(output.error.code, 'asset.not_found')
+	assert.deepEqual(window.journal(), [])
+})
+
+test('the client leaves while the window opens: even a deaf program is stopped', async (t) => {
+	const window = fakeStudioWindow(t, { lines: [], deaf: true })
+	const { url } = await backendFor(t)
+	const asked = window.until(({ pid }) => pid)
+	const variables = env(url, window.path)
+	assert.deepEqual(await leaveDuringCall(t, { env: variables, manifest, call: CALL, asked }), [
+		0,
+		null
+	])
+	assert.ok(!isRunning((await asked).pid))
+})
+
+test('an open window does not keep the program there once the client has left', async (t) => {
+	const window = fakeStudioWindow(t, { lines: [OPENED, loaded()], stays: true })
+	const { url } = await backendFor(t)
+	// Time for the answer: the call is over, and only the window is left.
+	const asked = window.until(({ pid }) => pid).then(() => setTimeout(1000))
+	const variables = env(url, window.path)
+	assert.deepEqual(await leaveDuringCall(t, { env: variables, manifest, call: CALL, asked }), [
+		0,
+		null
+	])
+	await window.until(({ ended }) => ended)
+})
+
+/** The same window inside the test, to choose how long it waits. */
+const windowOf = ({ path }) =>
+	createStudioWindow({ program: path, env: process.env, allowLocal: false })
+const PAGE = new URL(URL_OF_PAGE)
+
+test('a slow page is in a window all the same; a program that shows none is stopped', async (t) => {
+	const never = new AbortController().signal
+	const slow = fakeStudioWindow(t, { lines: [OPENED], stays: true })
+	const window = windowOf(slow)
+	assert.deepEqual(await window.open(PAGE, 2000, never), { inWindow: true })
+	window.close()
+	await slow.until(({ ended }) => ended)
+	assert.equal((await window.open(PAGE, 2000, never)).inWindow, false)
+
+	const silent = fakeStudioWindow(t, { lines: [], stays: true })
+	const { inWindow, detail } = await windowOf(silent).open(PAGE, 2000, never)
+	assert.deepEqual([inWindow, detail], [false, 'timeout'])
+	await silent.until(({ ended }) => ended)
+})
+
+test('a call that is cancelled closes the window that was opening', async (t) => {
+	const program = fakeStudioWindow(t, { lines: [OPENED], stays: true })
+	const call = new AbortController()
+	const opening = windowOf(program).open(PAGE, 10_000, call.signal)
+	await program.until(({ pid }) => pid)
+	call.abort()
+	assert.equal((await opening).inWindow, false)
+	await program.until(({ ended }) => ended)
+})
+
+test('a page of this computer is admitted only when the server is there too', async (t) => {
+	const { signal } = new AbortController()
+	const local = 'http://localhost:3000/embed?token=SECRET'
+	for (const [allowLocal, page, expected] of [
+		[true, local, ['--allow-local-origin', 'http://localhost:3000']],
+		[false, local, []],
+		// The real program refuses this option for another origin.
+		[true, URL_OF_PAGE, []]
+	]) {
+		const program = fakeStudioWindow(t, { lines: [OPENED, loaded()], stays: true })
+		const window = createStudioWindow({ program: program.path, env: process.env, allowLocal })
+		await window.open(new URL(page), 5000, signal)
+		window.close()
+		assert.deepEqual(program.journal()[0].args.slice(4), expected)
+	}
+})

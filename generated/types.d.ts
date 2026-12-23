@@ -64,7 +64,7 @@ export interface Shapes {
 		job: Shapes['job/job']
 		/** Page to open, for a job of kind studio. */
 		url?: string
-		/** link: give url to the user. */
+		/** window: the page is already on the screen of the user. link: give url to the user; in the local package, a warning says why. */
 		opened?: "link" | "window"
 		/** When url stops working (ISO 8601). */
 		expires_at?: string
@@ -527,7 +527,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Open an existing asset in its studio, for work by hand: scale, paint, rig, face, HUD; not the HUD theme studio. Returns a link to give to the user, valid for a short time, and a job: job_get says when the user has saved, and which version was created. Opening starts and changes nothing. */
+	/** Open an existing asset in its studio, for work by hand: scale, paint, rig, face, HUD; not the HUD theme studio. Returns a link, valid for a short time, and a job: job_get says when the user has saved, and which version was created. The field opened says whether to give the link to the user, or a window already shows it. Opening starts and changes nothing. */
 	studio_open: {
 		input: {
 			/** Asset of the space of this key, from asset_search. */

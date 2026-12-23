@@ -1,7 +1,7 @@
 # Workflows
 
 - `ci.yml`: runs on every pull request and on `main` and `merge/**`. Same steps as `npm run check`,
-  then the [studio window](../../apps/studio-window/README.md) on Linux, Windows and macOS, with the Chrome of the runner.
+  then the [studio window](../../apps/studio-window/README.md) on Linux, Windows and macOS, with the Chrome of the runner; on Linux, also started by the local program.
 - `publish.yml`: runs on a `v*` tag only. It checks the tag, publishes to npm, then to the MCP registry.
   npm trusts this file by its name: do not rename it.
 

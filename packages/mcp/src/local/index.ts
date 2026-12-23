@@ -5,6 +5,7 @@ import {
 	problemsOf,
 	type Manifest
 } from '@gripforgeai/mcp-contract'
+import { contractWarning } from '@gripforgeai/mcp-core'
 import type { CallToolResult } from '@modelcontextprotocol/client'
 import { createAssetDownload } from './asset-download.js'
 import { createAssetUpload } from './asset-upload.js'
@@ -29,11 +30,7 @@ export interface LocalOptions extends Omit<LocalContext, 'warningOf'> {
 export function createLocalTools({ manifest, ...context }: LocalOptions): LocalTools {
 	const shared: LocalContext = {
 		...context,
-		warningOf(code, detail) {
-			const known = manifest.errors.find((error) => error.code === code)
-			const message = `${known?.message?.en ?? code} (${detail})`
-			return { code, message, how_to_fix: known?.how_to_fix.en ?? '' }
-		}
+		warningOf: (code, detail) => contractWarning(manifest, { code, detail })
 	}
 	const run = {
 		asset_upload: createAssetUpload(shared),

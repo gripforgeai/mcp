@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Open an existing asset in its studio, for work by hand: scale, paint, rig, face, HUD; not the HUD theme studio. Returns a link to give to the user, valid for a short time, and a job: job_get says when the user has saved, and which version was created. Opening starts and changes nothing.
+Open an existing asset in its studio, for work by hand: scale, paint, rig, face, HUD; not the HUD theme studio. Returns a link, valid for a short time, and a job: job_get says when the user has saved, and which version was created. The field opened says whether to give the link to the user, or a window already shows it. Opening starts and changes nothing.
 
 |  |  |
 | --- | --- |
@@ -64,7 +64,7 @@ Open an existing asset in its studio, for work by hand: scale, paint, rig, face,
 | `job.next.tool` | `string` | yes |  |
 | `job.next.args` | `object` | yes |  |
 | `url` | `string` | no | Page to open, for a job of kind studio. |
-| `opened` | `"link" \| "window"` | no | link: give url to the user. |
+| `opened` | `"link" \| "window"` | no | window: the page is already on the screen of the user. link: give url to the user; in the local package, a warning says why. |
 | `expires_at` | `string` | no | When url stops working (ISO 8601). |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes | Stable code. |
@@ -112,6 +112,78 @@ Result:
   "opened": "link",
   "expires_at": "$any",
   "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Local package: a window opens on the computer
+
+Call:
+
+```json
+{
+  "name": "studio_open",
+  "arguments": {
+    "asset_id": "$fixture.asset3d",
+    "tab": "mesh"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "studio",
+    "status": "waiting_user",
+    "progress": null
+  },
+  "url": "$any",
+  "opened": "window",
+  "expires_at": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Local package: no window opens, the link is given
+
+Call:
+
+```json
+{
+  "name": "studio_open",
+  "arguments": {
+    "asset_id": "$fixture.asset3d",
+    "tab": "face"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "studio",
+    "status": "waiting_user",
+    "progress": null
+  },
+  "url": "$any",
+  "opened": "link",
+  "expires_at": "$any",
+  "warnings": [
+    {
+      "code": "studio.window_off",
+      "message": "The studio window is turned off on this computer.",
+      "how_to_fix": "Give \"url\" to the user."
+    }
+  ]
 }
 ```
 

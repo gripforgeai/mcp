@@ -1,0 +1,44 @@
+# studio
+
+What this package adds to `studio_open`, a tool of the hosted server: the page in a window of this computer.
+
+| File         | Role                                                                                                 |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| `index.ts`   | Completes the answer of the server: `opened`, and one more warning that says why there is no window. |
+| `program.ts` | Starts the program of `apps/studio-window`, reads its lines, stops it.                               |
+
+**The answer.** `job`, `url`, `expires_at` and the warnings of the server are never changed. `opened` becomes `window`
+when the page is there, or when the window is and the page is slow. Otherwise it is `link`, with a warning whose code is in
+`contract/errors.json`:
+
+| Code                     | When                                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| `studio.window_off`      | `GRIPFORGE_STUDIO_WINDOW` is `off`                                                     |
+| `studio.window_missing`  | The program is not there                                                               |
+| `studio.display_missing` | No graphical session                                                                   |
+| `studio.browser_missing` | No Chrome or Chromium. The advice of the program goes with it, for the user to decide  |
+| `studio.window_refused`  | A page that is not embedded, such as the ordinary page of a studio                     |
+| `studio.window_failed`   | Anything else, such as a browser that stops, or a page that is not there in 15 seconds |
+
+**The address holds a token.** It goes through the standard input of the program: never in an argument, a variable, a
+message or a log. The key is taken out of the variables that the program receives.
+
+**Nothing is installed here.** The program is only asked to `open`. A call of a tool must never start a download.
+
+**The end.** The window closes with the client, through the standard input of the program; one that has not stopped after
+three seconds is killed. Closing the window by hand changes nothing: `job_get` follows the work.
+
+**Français.** Ce que ce paquet ajoute à `studio_open`, un outil du serveur hébergé : la page dans une fenêtre de ce poste.
+`index.ts` complète la réponse du serveur, `program.ts` lance
+le programme d'`apps/studio-window`, lit ses lignes et l'arrête.
+
+- **Réponse.** `job`, `url`, `expires_at` et les avertissements du serveur ne changent jamais. `opened` devient `window`
+  quand la page est là, ou quand la fenêtre est là et que la page tarde. Sinon il vaut `link`, avec un avertissement de
+  plus qui dit pourquoi, d'un code du tableau ci-dessus : fenêtre coupée, programme absent, pas de session graphique, pas
+  de navigateur, page qui n'est pas intégrée, ou toute autre cause.
+- **Adresse.** Elle porte un jeton : elle passe par l'entrée standard du programme, jamais par un argument, une variable,
+  un message ou un journal. La clé est retirée des variables que reçoit le programme.
+- **Installation.** Rien n'est installé ici : il n'est demandé au programme que d'ouvrir. Un appel d'outil ne lance jamais un
+  téléchargement ; l'agent reçoit la consigne, l'utilisateur décide.
+- **Fin.** La fenêtre se ferme avec le client, par l'entrée standard du programme ; s'il n'est pas arrêté après trois
+  secondes, il est tué. Fermer la fenêtre à la main ne change rien : `job_get` suit le travail.

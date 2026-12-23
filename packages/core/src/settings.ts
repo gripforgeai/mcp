@@ -1,5 +1,7 @@
 // What the user sets, read from the environment and nowhere else: a key given on the command line would
 // show in the list of the processes of the computer.
+import { homedir } from 'node:os'
+import { isAbsolute, join } from 'node:path'
 
 export const DEFAULT_ADDRESS = 'https://gripforge.ai/mcp'
 
@@ -10,6 +12,8 @@ export interface Settings {
 	key: string | null
 	/** Error of the contract that every call gets while there is no usable key. */
 	refusal: 'auth.missing' | 'auth.invalid' | null
+	/** Program that opens a studio in a window, there or not. Null when the user turned the window off. */
+	studioWindow: string | null
 }
 
 /** A setting that stops the program. Its message never repeats the value: a key may have been pasted there. */
@@ -21,10 +25,11 @@ const LOOPBACK = /^(?:localhost|127(?:\.\d{1,3}){3}|\[::1\])$/
 
 export function readSettings(env: Record<string, string | undefined>): Settings {
 	const address = readAddress(env.GRIPFORGE_API_URL?.trim() || DEFAULT_ADDRESS)
+	const studioWindow = readStudioWindow(env)
 	const key = env.GRIPFORGE_API_KEY?.trim()
-	if (!key) return { address, key: null, refusal: 'auth.missing' }
-	if (!KEY.test(key)) return { address, key: null, refusal: 'auth.invalid' }
-	return { address, key, refusal: null }
+	if (!key) return { address, key: null, refusal: 'auth.missing', studioWindow }
+	if (!KEY.test(key)) return { address, key: null, refusal: 'auth.invalid', studioWindow }
+	return { address, key, refusal: null, studioWindow }
 }
 
 export const isEncrypted = (address: URL) => address.protocol === 'https:'
@@ -44,4 +49,24 @@ function readAddress(value: string): URL {
 	// The previous versions took the address of the site.
 	if (address.pathname === '/') address.pathname = '/mcp'
 	return address
+}
+
+function readStudioWindow(env: Record<string, string | undefined>): string | null {
+	const value = env.GRIPFORGE_STUDIO_WINDOW?.trim()
+	if (value?.toLowerCase() === 'off') return null
+	const name = `gripforge-studio-window${process.platform === 'win32' ? '.exe' : ''}`
+	return value || join(dataFolder(env), 'gripforge', 'bin', name)
+}
+
+/** Where this user keeps the data of programs: the studio window looks for its browser there too. */
+function dataFolder(env: Record<string, string | undefined>): string {
+	const folder = (path: string | undefined) => (path && isAbsolute(path) ? path : undefined)
+	switch (process.platform) {
+		case 'win32':
+			return folder(env.LOCALAPPDATA) ?? join(homedir(), 'AppData', 'Local')
+		case 'darwin':
+			return join(homedir(), 'Library', 'Application Support')
+		default:
+			return folder(env.XDG_DATA_HOME) ?? join(homedir(), '.local', 'share')
+	}
 }

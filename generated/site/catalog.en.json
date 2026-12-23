@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:4693c95f88700bfc56c4e9b640c5b6c367337113514f2a01b9696701c7669c3a",
+  "fingerprint": "sha256:fdb46f116a9ebb8481de32726243203845a2d83ed454604b5e4e6673423d9e4a",
   "language": "en",
   "categories": [
     {
@@ -2007,7 +2007,7 @@
               "name": "opened",
               "type": "\"link\" | \"window\"",
               "required": false,
-              "description": "link: give url to the user."
+              "description": "window: the page is already on the screen of the user. link: give url to the user; in the local package, a warning says why."
             },
             {
               "name": "expires_at",
@@ -2396,7 +2396,7 @@
               "name": "opened",
               "type": "\"link\" | \"window\"",
               "required": false,
-              "description": "link: give url to the user."
+              "description": "window: the page is already on the screen of the user. link: give url to the user; in the local package, a warning says why."
             },
             {
               "name": "expires_at",
@@ -3137,7 +3137,7 @@
               "name": "opened",
               "type": "\"link\" | \"window\"",
               "required": false,
-              "description": "link: give url to the user."
+              "description": "window: the page is already on the screen of the user. link: give url to the user; in the local package, a warning says why."
             },
             {
               "name": "expires_at",
@@ -3795,7 +3795,7 @@
         {
           "name": "studio_open",
           "title": "Open a studio",
-          "description": "Open an existing asset in its studio, for work by hand: scale, paint, rig, face, HUD; not the HUD theme studio. Returns a link to give to the user, valid for a short time, and a job: job_get says when the user has saved, and which version was created. Opening starts and changes nothing.",
+          "description": "Open an existing asset in its studio, for work by hand: scale, paint, rig, face, HUD; not the HUD theme studio. Returns a link, valid for a short time, and a job: job_get says when the user has saved, and which version was created. The field opened says whether to give the link to the user, or a window already shows it. Opening starts and changes nothing.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -4025,7 +4025,7 @@
               "name": "opened",
               "type": "\"link\" | \"window\"",
               "required": false,
-              "description": "link: give url to the user."
+              "description": "window: the page is already on the screen of the user. link: give url to the user; in the local package, a warning says why."
             },
             {
               "name": "expires_at",
@@ -4103,6 +4103,52 @@
                 "opened": "link",
                 "expires_at": "$any",
                 "warnings": []
+              }
+            },
+            {
+              "id": "window-on-this-computer",
+              "title": "Local package: a window opens on the computer",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "tab": "mesh"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "studio",
+                  "status": "waiting_user",
+                  "progress": null
+                },
+                "url": "$any",
+                "opened": "window",
+                "expires_at": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "no-window",
+              "title": "Local package: no window opens, the link is given",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "tab": "face"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "studio",
+                  "status": "waiting_user",
+                  "progress": null
+                },
+                "url": "$any",
+                "opened": "link",
+                "expires_at": "$any",
+                "warnings": [
+                  {
+                    "code": "studio.window_off",
+                    "message": "The studio window is turned off on this computer.",
+                    "how_to_fix": "Give \"url\" to the user."
+                  }
+                ]
               }
             }
           ]
@@ -4322,7 +4368,7 @@
               "name": "opened",
               "type": "\"link\" | \"window\"",
               "required": false,
-              "description": "link: give url to the user."
+              "description": "window: the page is already on the screen of the user. link: give url to the user; in the local package, a warning says why."
             },
             {
               "name": "expires_at",

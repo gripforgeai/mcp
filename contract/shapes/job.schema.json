@@ -127,8 +127,8 @@
         "opened": {
           "type": "string",
           "enum": ["link", "window"],
-          "description": "link: give url to the user.",
-          "x-fr": "link : donner url à l'utilisateur."
+          "description": "window: the page is already on the screen of the user. link: give url to the user; in the local package, a warning says why.",
+          "x-fr": "window : la page est déjà à l'écran de l'utilisateur. link : lui donner url ; dans le paquet local, un avertissement dit pourquoi."
         },
         "expires_at": {
           "type": "string",

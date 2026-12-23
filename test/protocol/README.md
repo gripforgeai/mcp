@@ -8,6 +8,8 @@ Tests that speak MCP, with the real client of the official SDK, in the revisions
   front of the fake backend: list, calls, refusals, scopes, cuts, delays, and the key that does not get out.
 - `local-tools.test.mjs`: the tools of the computer, with a [storage](../support/README.md) that really receives and gives the
   files: parts, failures, files and folders that are refused, and where the key goes.
+- `studio-window.test.mjs`: `studio_open` with a [fake window](../support/README.md): opened, absent, without a browser,
+  turned off, where the address goes, and the window that closes with the client.
 - `received-schema.test.mjs`: publishing a tool again from the JSON Schema that was received. The answer is in
   [docs/design](../../docs/design/README.md), whose code must stay the same as here.
 
@@ -18,5 +20,7 @@ manifeste, répond à `account_get` et à tous les autres exemples, et rend ses 
 au faux backend : liste, appels, refus, portées, coupures, délais, et la clé qui ne sort pas.
 `local-tools.test.mjs` : les outils du poste, avec un [stockage](../support/README.md) qui reçoit et rend vraiment les fichiers :
 parties, échecs, fichiers et dossiers refusés, et où va la clé.
+`studio-window.test.mjs` : `studio_open` avec une [fausse fenêtre](../support/README.md) : ouverte, absente, sans
+navigateur, coupée, où va l'adresse, et la fenêtre qui se ferme avec le client.
 `received-schema.test.mjs` : republier un outil depuis le JSON Schema reçu ; la réponse est dans
 [docs/design](../../docs/design/README.md), dont le code doit rester le même qu'ici.

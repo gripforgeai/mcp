@@ -67,7 +67,7 @@ Envoyer un fichier de ce poste : il devient un nouvel asset (donner category et 
 | `job.next.tool` | `string` | oui |  |
 | `job.next.args` | `object` | oui |  |
 | `url` | `string` | non | Page à ouvrir, pour un travail de type studio. |
-| `opened` | `"link" \| "window"` | non | link : donner url à l'utilisateur. |
+| `opened` | `"link" \| "window"` | non | window : la page est déjà à l'écran de l'utilisateur. link : lui donner url ; dans le paquet local, un avertissement dit pourquoi. |
 | `expires_at` | `string` | non | Quand url cesse de marcher (ISO 8601). |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
 | `warnings[].code` | `string` | oui | Code stable. |
