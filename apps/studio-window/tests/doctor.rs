@@ -25,10 +25,12 @@ impl Write for Output {
 fn doctor_does_not_open_a_browser_that_is_being_removed() {
 	let home = tempfile::tempdir().unwrap();
 	let folder = home.path().to_str().unwrap();
+	let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+	let screen = format!("127.0.0.1:{}", server.local_addr().unwrap().port() - 6000);
 	let vars = [
 		("GRIPFORGE_BROWSERS_DIR", folder),
 		("HOME", folder),
-		("DISPLAY", "localhost:99"),
+		("DISPLAY", &screen),
 	];
 	let system = System::simulated(home.path(), &vars);
 	let store = Store::locate(&system).unwrap();

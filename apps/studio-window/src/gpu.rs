@@ -162,16 +162,19 @@ impl Cards {
 			}
 			.into());
 		};
+		if display.kind.is_none() {
+			return Err(display.reason.clone());
+		}
+		if !display.x11 {
+			return Err(
+				"This Wayland session has no X11 server, which the choice of the card needs".into(),
+			);
+		}
 		if self.list.iter().all(|card| card.vendor == NVIDIA) {
 			return Err("The NVIDIA card is the only one".into());
 		}
 		if nvidia.boot {
 			return Err("The NVIDIA card already draws the screen".into());
-		}
-		if display.kind.is_some() && !display.x11 {
-			return Err(
-				"This Wayland session has no X11 server, which the choice of the card needs".into(),
-			);
 		}
 		Ok(nvidia)
 	}
@@ -385,6 +388,30 @@ mod tests {
 		let refused = cards.plan(GpuRequest::Nvidia, &wayland_only).unwrap_err();
 		assert_eq!(refused.code, Code::Gpu);
 		assert!(cards.nvidia_option(&wayland_only).is_err());
+	}
+
+	#[test]
+	fn without_a_session_the_nvidia_card_is_not_offered() {
+		let nothing = Display {
+			kind: None,
+			x11: false,
+			reason: "Nobody is there".into(),
+		};
+		for with_two in [true, false] {
+			let root = tempfile::tempdir().unwrap();
+			if with_two {
+				add(root.path(), INTEL, true);
+			}
+			add(root.path(), RTX, !with_two);
+			driver(root.path());
+			let cards = cards(root.path());
+			let seen = cards.to_json(&cards.plan(GpuRequest::Auto, &nothing), &nothing);
+			assert_eq!(seen["nvidia_option"]["available"], false);
+			assert_eq!(seen["nvidia_option"]["reason"], "Nobody is there");
+			assert_eq!(seen["offload"]["possible"], false);
+			assert_eq!(seen["plan"]["applied"], "default");
+			assert!(cards.plan(GpuRequest::Nvidia, &nothing).is_err());
+		}
 	}
 
 	#[test]

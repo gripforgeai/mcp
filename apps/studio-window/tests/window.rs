@@ -266,7 +266,7 @@ fn a_parent_that_dies_early_is_noticed_too() {
 #[test]
 fn the_card_is_chosen_by_the_variables_of_the_browser() {
 	use studio_window::browser::{Browser, Source};
-	use studio_window::display::Display;
+	use studio_window::display::{Display, Kind};
 	use studio_window::gpu::{Card, Cards, GpuRequest};
 	use studio_window::{launch::Running, system::System};
 	let card = |vendor, driver: &str, boot| Card {
@@ -279,7 +279,7 @@ fn the_card_is_chosen_by_the_variables_of_the_browser() {
 	let intel = || card(0x8086, "i915", true);
 	let nvidia = || card(0x10de, "nvidia", false);
 	let display = Display {
-		kind: None,
+		kind: Some(Kind::X11),
 		x11: true,
 		reason: String::new(),
 	};

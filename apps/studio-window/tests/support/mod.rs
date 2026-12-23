@@ -8,7 +8,7 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Output, Stdio};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 /// Beside the test, not where it was compiled: a compiled test can then be run on another computer.
@@ -24,6 +24,17 @@ pub fn program() -> PathBuf {
 
 pub fn fake_browser() -> PathBuf {
 	built("examples/fake_browser")
+}
+
+/// A graphical session reached by the network, as far as the program can tell: something accepts its connections.
+pub fn display() -> &'static str {
+	static NAME: OnceLock<String> = OnceLock::new();
+	NAME.get_or_init(|| {
+		let server = TcpListener::bind("127.0.0.1:0").unwrap();
+		let number = server.local_addr().unwrap().port() - 6000;
+		std::thread::spawn(move || server.incoming().for_each(drop));
+		format!("127.0.0.1:{number}")
+	})
 }
 
 /// A user with an empty home folder.
@@ -68,10 +79,9 @@ impl Home {
 		command
 			.env("FAKE_BROWSER", incident)
 			.env("FAKE_BROWSER_LOG", self.path().join("log"));
-		// A graphical session by the network: its server is not checked.
 		command
 			.env_remove("WAYLAND_DISPLAY")
-			.env("DISPLAY", "localhost:99");
+			.env("DISPLAY", display());
 		command
 	}
 
