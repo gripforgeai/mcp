@@ -53,10 +53,7 @@
     "required": ["generator"],
     "properties": {
       "generator": {
-        "type": "string",
-        "maxLength": 80,
-        "description": "Generator id from generator_list. Example: model3d.generate.",
-        "x-fr": "Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate."
+        "$ref": "../../shapes/generator.schema.json#/$defs/id"
       },
       "response_format": {
         "type": "string",
@@ -73,66 +70,20 @@
     "required": ["generator", "params_schema", "rules", "recommended", "warnings"],
     "properties": {
       "generator": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "generator",
-          "title",
-          "studio",
-          "needs_asset",
-          "result",
-          "from_cost",
-          "duration_s"
-        ],
-        "properties": {
-          "generator": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "studio": {
-            "type": ["string", "null"],
-            "description": "Studio this generator belongs to. Example: 3d, texture, animation, hud.",
-            "x-fr": "Studio auquel ce générateur appartient. Exemple : 3d, texture, animation, hud."
-          },
-          "needs_asset": {
-            "type": "boolean",
-            "description": "true: it cannot start without an asset of the user, or an image. An optional one does not count.",
-            "x-fr": "true : il ne peut pas démarrer sans un asset de l'utilisateur, ou une image. Un asset facultatif ne compte pas."
-          },
-          "result": {
-            "type": "string",
-            "enum": ["new_asset", "new_version", "values"],
-            "description": "new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme.",
-            "x-fr": "new_version : une nouvelle version de l'asset donné. values : seulement des valeurs, aucun asset créé. Exemple : les couleurs d'un thème de HUD."
-          },
-          "from_cost": {
-            "type": ["number", "null"],
-            "minimum": 0,
-            "description": "Cost with the default parameters, in credits. Null when the account sees no cost.",
-            "x-fr": "Coût avec les paramètres par défaut, en crédits. Null quand le compte ne voit pas de coût."
-          },
-          "duration_s": {
-            "type": ["number", "null"],
-            "minimum": 0,
-            "description": "Estimated duration. Null when unknown.",
-            "x-fr": "Durée estimée. Null quand elle est inconnue."
-          }
-        }
+        "$ref": "../../shapes/generator.schema.json#/$defs/generator"
       },
       "params_schema": {
         "type": "object",
-        "description": "JSON Schema of params. An image is given by its asset_id.",
-        "x-fr": "JSON Schema de params. Une image se donne par son asset_id."
+        "description": "JSON Schema of params: names, values, defaults, limits. Few have a description. An image is given by its asset_id.",
+        "x-fr": "JSON Schema de params : noms, valeurs, défauts, limites. Peu ont une description. Une image se donne par son asset_id."
       },
       "rules": {
         "type": "array",
         "items": {
           "type": "string"
         },
-        "description": "What the schema cannot say. Example: an option that exists for one type only.",
-        "x-fr": "Ce que le schéma ne peut pas dire. Exemple : une option qui n'existe que pour un type."
+        "description": "What the schema cannot say: one sentence per rule, which starts with the name of the parameter.",
+        "x-fr": "Ce que le schéma ne peut pas dire : une phrase par règle, qui commence par le nom du paramètre."
       },
       "recommended": {
         "type": "array",
@@ -143,8 +94,8 @@
           "properties": {
             "when": {
               "type": "object",
-              "description": "Values of params for which it holds. Empty: always.",
-              "x-fr": "Valeurs de params pour lesquelles il vaut. Vide : toujours."
+              "description": "Values of params for which it holds. A list: any of them. Empty: always.",
+              "x-fr": "Valeurs de params pour lesquelles il vaut. Une liste : l'une d'elles. Vide : toujours."
             },
             "params": {
               "type": "object"
@@ -188,6 +139,7 @@
     "generation.unknown_option",
     "generation.option_inactive",
     "auth.scope",
+    "http.forbidden",
     "rate.limited",
     "tool.unavailable"
   ],
@@ -241,14 +193,7 @@
         },
         "params_schema": "$any",
         "rules": "$any",
-        "recommended": [
-          {
-            "when": {
-              "type": "humanoid"
-            },
-            "params": "$any"
-          }
-        ],
+        "recommended": "$any",
         "examples": [],
         "warnings": []
       }

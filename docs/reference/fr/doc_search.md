@@ -39,18 +39,19 @@ Cherche dans la documentation et les guides de GripForge : outils, générations
 | `results[].passage` | `string` | non |  |
 | `next_cursor` | `string \| null` | oui | À passer dans cursor pour lire la suite. Null sur la dernière page. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
-| `warnings[].code` | `string` | oui | Code stable. |
+| `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |
-| `warnings[].how_to_fix` | `string` | oui | Ce qu'il faut faire. |
+| `warnings[].how_to_fix` | `string` | oui |  |
 
 ## Erreurs
 
 | Code | Que faire |
 | --- | --- |
 | `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
-| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai. |
+| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
+| `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
-| `tool.unavailable` | Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard. |
+| `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
 
 ## Exemples
 
@@ -71,14 +72,7 @@ Résultat :
 
 ```json
 {
-  "results": [
-    {
-      "doc_id": "$any",
-      "title": "$any",
-      "summary": "$any",
-      "section": "$any"
-    }
-  ],
+  "results": "$any",
   "next_cursor": "$any",
   "warnings": []
 }

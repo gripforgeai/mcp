@@ -9,7 +9,7 @@
   "reflects": [
     {
       "page": "asset-edit",
-      "action": "name, description and tags"
+      "action": "name, description, tags, category and main type"
     },
     {
       "page": "asset",
@@ -37,8 +37,8 @@
     "fr": "Modifier ou garder un asset"
   },
   "description": {
-    "en": "Change the name, description, tags or current version of an asset. With keep, saves an image proposed by a generation into the assets of the user. What is left out does not change. No file changes: a new file is a new version.",
-    "fr": "Modifie le nom, la description, les étiquettes ou la version courante d'un asset. Avec keep, enregistre une image proposée par une génération dans les assets de l'utilisateur. Ce qui est absent ne change pas. Aucun fichier ne change : un nouveau fichier est une nouvelle version."
+    "en": "Change the name, description, tags, category, main type or current version of an asset. With keep, saves an image proposed by a generation into the assets of the user. What is left out does not change. No file changes: a new file is a new version. Licenses, images and packs are changed by the user, on the site.",
+    "fr": "Modifie le nom, la description, les étiquettes, la catégorie, le type principal ou la version courante d'un asset. Avec keep, enregistre une image proposée par une génération. Ce qui est absent ne change pas. Aucun fichier ne change : un nouveau fichier est une nouvelle version. Licences, images et packs se changent sur le site, par l'utilisateur."
   },
   "input": {
     "type": "object",
@@ -72,6 +72,16 @@
         "maxItems": 30,
         "description": "Replaces the whole list. With keep: added to it, and at least one is needed.",
         "x-fr": "Remplace toute la liste. Avec keep : ajoutées à la liste, et il en faut au moins une."
+      },
+      "category": {
+        "type": "string",
+        "description": "Moves the asset to this category, except pack. The kind must suit it: give kind too, or null.",
+        "x-fr": "Range l'asset dans cette catégorie, sauf pack. Le type doit lui convenir : donner aussi kind, ou null."
+      },
+      "kind": {
+        "type": ["string", "null"],
+        "description": "New main type inside the category. Example: humanoid. null removes it.",
+        "x-fr": "Nouveau type principal dans la catégorie. Exemple : humanoid. null le retire."
       },
       "current_version": {
         "type": "integer",
@@ -114,10 +124,15 @@
     "asset.not_found",
     "asset.version_not_found",
     "asset.version_not_ready",
+    "asset.category_not_found",
+    "asset.kind_category",
+    "asset.license_invalid",
     "disk_usage.over",
     "auth.scope",
+    "http.forbidden",
     "rate.limited",
-    "tool.unavailable"
+    "tool.unavailable",
+    "tool.outcome_unknown"
   ],
   "examples": [
     {
@@ -143,6 +158,31 @@
         },
         "description": null,
         "tags": ["village", "stone"],
+        "warnings": []
+      }
+    },
+    {
+      "id": "correct-kind",
+      "given": "minimal",
+      "title": {
+        "en": "Correct the main type",
+        "fr": "Corriger le type principal"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "kind": "humanoid"
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "$any",
+          "category": "3d",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "description": null,
+        "tags": "$any",
         "warnings": []
       }
     },

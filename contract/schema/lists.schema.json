@@ -98,14 +98,61 @@
               },
               "title": {
                 "$ref": "tool.schema.json#/$defs/texts"
+              }
+            }
+          }
+        }
+      }
+    },
+    "studioUrls": {
+      "$comment": "Written by the site, which may add keys: only what is read here is checked.",
+      "type": "object",
+      "required": ["schema", "maxLength", "languages", "pages"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.studio-urls/1"
+        },
+        "pages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "route", "params"],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "route": {
+                "type": "string"
               },
               "tabs": {
                 "type": "array",
-                "minItems": 1,
-                "uniqueItems": true,
                 "items": {
-                  "type": "string",
-                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  "type": "object",
+                  "required": ["id", "segment"]
+                }
+              },
+              "embed": {
+                "type": "object",
+                "required": ["route", "tabs"]
+              },
+              "generators": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["tag"]
+                }
+              },
+              "params": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["name", "type", "prepares", "effect"],
+                  "properties": {
+                    "effect": {
+                      "$ref": "tool.schema.json#/$defs/texts"
+                    }
+                  }
                 }
               }
             }

@@ -107,7 +107,13 @@
       }
     }
   },
-  "errors": ["validation.failed", "auth.scope", "rate.limited", "tool.unavailable"],
+  "errors": [
+    "validation.failed",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable"
+  ],
   "examples": [
     {
       "id": "cost",
@@ -120,14 +126,7 @@
         "query": "generation cost"
       },
       "output": {
-        "results": [
-          {
-            "doc_id": "$any",
-            "title": "$any",
-            "summary": "$any",
-            "section": "$any"
-          }
-        ],
+        "results": "$any",
         "next_cursor": "$any",
         "warnings": []
       }

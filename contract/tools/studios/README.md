@@ -1,12 +1,31 @@
 # studios
 
-- [studio_open](studio_open.tool.json): gives a link that opens an asset in its studio, and a job that says when
-  the user has saved. Planned: GripForge does not serve it yet.
+- [studio_open](studio_open.tool.json): gives the address that opens an asset in its studio, on the tab and with the
+  settings asked for. Planned: GripForge does not serve it yet.
 
-One tool, not one per studio: the category of the asset says which one opens. The HUD theme studio is not opened by
-this tool yet. Free edits happen in the studio, by hand; no tool copies them.
+One tool, not one per studio: the category of the asset says which one opens. The server writes the address; the agent
+gives a tab and names of settings, from closed lists. Two ways, that the server chooses:
 
-**Français.** [studio_open](studio_open.tool.json) : donne un lien qui ouvre un asset dans son studio, et un
-travail qui dit quand l'utilisateur a enregistré. Prévu : GripForge ne le sert pas encore. Un seul outil, pas un
-par studio : la catégorie de l'asset dit lequel s'ouvre. Le studio Thème de HUD n'est pas encore ouvert par cet
-outil. Les retouches gratuites se font dans le studio, à la main ; aucun outil ne les recopie.
+- the mesh, texture, face and export tabs of a 3D model open alone in their page, by a short link that needs no
+  sign-in. A job says when the user has saved, and which version was created;
+- everything else opens in the normal page of the site, where the user is signed in, in the space of the key. No job
+  follows it: `job` is null, and the warning `page.login_required` says so. Read the asset again with `asset_get`.
+
+The values of the settings, studio by studio, are in the documentation (`docs/reference/en/settings-….md`). A
+value that this studio or this tab does not take gives `validation.failed`. A studio is one more way to work, for a user
+with a screen: without one, the other tools do the job. Free edits happen in the studio, by hand; no tool copies them.
+
+**Français.** [studio_open](studio_open.tool.json) : donne l'adresse qui ouvre un asset dans son studio, sur l'onglet et
+avec les réglages demandés. Prévu : GripForge ne le sert pas encore. Un seul outil, pas un par studio : la catégorie de
+l'asset dit lequel s'ouvre. Le serveur écrit l'adresse ; l'agent donne un onglet et des noms de réglages, pris dans des
+listes fermées. Deux voies, que le serveur choisit :
+
+- les onglets mesh, texture, face et export d'un modèle 3D s'ouvrent seuls dans leur page, par un lien court sans
+  connexion. Un travail dit quand l'utilisateur a enregistré, et quelle version a été créée ;
+- tout le reste s'ouvre dans la page normale du site, où l'utilisateur est connecté, dans l'espace de la clé. Aucun
+  travail ne la suit : `job` est null, et l'avertissement `page.login_required` le dit. Relire l'asset avec `asset_get`.
+
+Les valeurs des réglages, studio par studio, sont dans la documentation (`docs/reference/fr/settings-….md`). Une
+valeur que ce studio ou cet onglet ne prend pas rend `validation.failed`. Un studio est une voie de plus, pour un
+utilisateur qui a un écran : sans écran, les autres outils suffisent. Les retouches gratuites se font dans le studio, à
+la main ; aucun outil ne les recopie.

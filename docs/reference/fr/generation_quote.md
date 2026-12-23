@@ -34,7 +34,7 @@ Coût d'une génération avant de la lancer, et si le compte peut payer. Rien n'
 | `quote.mode` | `"credits" \| "subscriber"` | oui | Comment le compte paie. |
 | `quote.cost` | `number \| null` | oui | Coût en crédits. Null quand le compte ne voit pas de coût. |
 | `quote.lines` | `object[] \| null` | non | Détail du coût. |
-| `quote.lines[].key` | `string` | oui |  |
+| `quote.lines[].key` | `string` | oui | Identifiant de la ligne, pas un texte pour l'utilisateur. |
 | `quote.lines[].credits` | `number` | oui |  |
 | `quote.can_pay` | `boolean` | oui |  |
 | `quote.reason` | `string \| null` | non | Pourquoi le compte ne peut pas payer. |
@@ -42,9 +42,9 @@ Coût d'une génération avant de la lancer, et si le compte peut payer. Rien n'
 | `quote.usage_percent` | `number \| null` | non | Part de l'abonnement déjà utilisée. |
 | `quote.max_cost` | `number` | oui | Valeur à passer à l'outil qui dépense. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
-| `warnings[].code` | `string` | oui | Code stable. |
+| `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |
-| `warnings[].how_to_fix` | `string` | oui | Ce qu'il faut faire. |
+| `warnings[].how_to_fix` | `string` | oui |  |
 
 ## Erreurs
 
@@ -52,11 +52,12 @@ Coût d'une génération avant de la lancer, et si le compte peut payer. Rien n'
 | --- | --- |
 | `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
 | `generation.unknown_option` | Ce générateur n'existe pas. Lire les identifiants avec generator_list. |
-| `generation.invalid_params` | Corriger les paramètres listés dans « fields ». generator_get donne le schéma exact de ce générateur. |
+| `generation.invalid_params` | Corriger les paramètres listés dans « fields », chacun par son chemin (exemple : /params/type). generator_get donne le schéma exact de ce générateur. |
 | `generation.option_inactive` | Ce générateur n'est pas disponible pour le moment. En choisir un autre avec generator_list. |
-| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai. |
+| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
+| `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
-| `tool.unavailable` | Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard. |
+| `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
 
 ## Exemples
 

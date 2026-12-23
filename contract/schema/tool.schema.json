@@ -317,7 +317,10 @@
             "required": ["$ref"],
             "properties": {
               "$ref": {
-                "const": "../../shapes/job.schema.json#/$defs/jobResult"
+                "enum": [
+                  "../../shapes/job.schema.json#/$defs/jobResult",
+                  "../../shapes/open.schema.json#/$defs/openResult"
+                ]
               }
             }
           }

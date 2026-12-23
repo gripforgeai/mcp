@@ -26,6 +26,10 @@
     {
       "page": "studio-hud",
       "action": "open"
+    },
+    {
+      "page": "studio-theme",
+      "action": "open"
     }
   ],
   "access": {
@@ -45,8 +49,8 @@
     "fr": "Ouvrir un studio"
   },
   "description": {
-    "en": "Open an existing asset in its studio, for work by hand: scale, paint, rig, face, HUD; not the HUD theme studio. Returns a link to give to the user, valid for a short time, and a job: job_get says when the user has saved, and which version was created. Opening starts and changes nothing.",
-    "fr": "Ouvre un asset existant dans son studio, pour un travail à la main : échelle, peinture, rig, visage, HUD ; pas le studio Thème de HUD. Rend un lien à donner à l'utilisateur, valable peu de temps, et un travail : job_get dit quand l'utilisateur a enregistré et quelle version a été créée. Ouvrir ne lance et ne change rien."
+    "en": "Open an asset in its studio, on the tab and with the settings asked for: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user. Some 3D tabs open without signing in, with a job: job_get says when the user saved. Elsewhere job is null. Without a graphical session, use the other tools.",
+    "fr": "Ouvre un asset dans son studio, sur l'onglet et avec les réglages demandés : modèle 3D, texture, ciel, animation, HUD, thème de HUD. Rien n'est enregistré : l'utilisateur le fait. Rend url, pour lui. Certains onglets 3D s'ouvrent sans connexion, avec un travail : job_get dit quand il a enregistré. Ailleurs, job est null. Sans session graphique, prendre les autres outils."
   },
   "input": {
     "type": "object",
@@ -60,33 +64,123 @@
       },
       "tab": {
         "type": "string",
-        "description": "Tab to show first. In the 3D studio: mesh, texture, face or export.",
-        "x-fr": "Onglet à montrer en premier. Dans le studio 3D : mesh, texture, face ou export."
+        "enum": [
+          "mesh",
+          "texture",
+          "rig",
+          "face",
+          "dressing",
+          "animation",
+          "export",
+          "pinceau",
+          "cartes",
+          "phrase",
+          "edit",
+          "request",
+          "settings",
+          "code",
+          "colors",
+          "shapes",
+          "texts",
+          "icons"
+        ],
+        "description": "Tab to show first. It must be one of the studio of this asset: doc_search \"studio settings\" lists them.",
+        "x-fr": "Onglet à montrer en premier. Il doit être du studio de cet asset : doc_search « réglages du studio » les liste."
       },
       "version": {
         "type": "integer",
         "minimum": 1,
-        "description": "Version to open. Left out: the latest one.",
-        "x-fr": "Version à ouvrir. Absent : la plus récente."
+        "description": "Version to open. Left out: the latest one. The animation studio always opens the latest one.",
+        "x-fr": "Version à ouvrir. Absent : la plus récente. Le studio Animation ouvre toujours la plus récente."
       },
-      "state": {
+      "settings": {
         "type": "object",
-        "additionalProperties": {
-          "type": ["string", "number", "boolean"]
+        "propertyNames": {
+          "enum": [
+            "compare",
+            "curtain",
+            "display",
+            "light",
+            "floor",
+            "etalon",
+            "etalonSize",
+            "etalonX",
+            "etalonZ",
+            "unit",
+            "lock",
+            "scale",
+            "turn",
+            "ground",
+            "pivot",
+            "material",
+            "adjust",
+            "paint",
+            "view",
+            "mosaic",
+            "tool",
+            "target",
+            "size",
+            "hardness",
+            "strength",
+            "tolerance",
+            "color",
+            "level",
+            "relief",
+            "sub",
+            "bone",
+            "bones",
+            "handle",
+            "gizmo",
+            "zone",
+            "symmetry",
+            "show",
+            "point",
+            "expression",
+            "eyes",
+            "gaze",
+            "iris",
+            "eye",
+            "piece",
+            "bank",
+            "clip",
+            "speed",
+            "arms",
+            "extract",
+            "shape",
+            "model",
+            "map",
+            "seamless",
+            "tile",
+            "elements",
+            "file",
+            "language",
+            "settings",
+            "design",
+            "screen",
+            "direction",
+            "backdrop",
+            "sample",
+            "theme"
+          ]
         },
-        "description": "View and settings to show, named as in the address of the studio. Example: {\"light\": \"sunset\"}.",
-        "x-fr": "Vue et réglages à montrer, nommés comme dans l'adresse du studio. Exemple : {\"light\": \"sunset\"}."
+        "additionalProperties": {
+          "type": ["string", "number", "boolean", "array", "object"]
+        },
+        "description": "View and settings already in place. Their values, by studio and tab: doc_search \"studio settings\". Example: {\"light\": \"sunset\"}.",
+        "x-fr": "Vue et réglages déjà en place. Leurs valeurs, par studio et onglet : doc_search « réglages du studio ». Exemple : {\"light\": \"sunset\"}."
       }
     }
   },
   "output": {
-    "$ref": "../../shapes/job.schema.json#/$defs/jobResult"
+    "$ref": "../../shapes/open.schema.json#/$defs/openResult"
   },
   "errors": [
     "validation.failed",
     "asset.not_found",
     "asset.version_not_found",
+    "asset.version_not_ready",
     "auth.scope",
+    "http.forbidden",
     "rate.limited",
     "tool.unavailable"
   ],
@@ -100,7 +194,10 @@
       },
       "input": {
         "asset_id": "$fixture.asset3d",
-        "tab": "texture"
+        "tab": "texture",
+        "settings": {
+          "light": "sunset"
+        }
       },
       "output": {
         "job": {
@@ -113,6 +210,35 @@
         "opened": "link",
         "expires_at": "$any",
         "warnings": []
+      }
+    },
+    {
+      "id": "repeat-a-texture",
+      "given": "minimal",
+      "title": {
+        "en": "Show how a texture repeats",
+        "fr": "Montrer comment une texture se répète"
+      },
+      "input": {
+        "asset_id": "$fixture.texture",
+        "version": 1,
+        "settings": {
+          "seamless": true,
+          "tile": 2
+        }
+      },
+      "output": {
+        "job": null,
+        "url": "$any",
+        "opened": "link",
+        "expires_at": null,
+        "warnings": [
+          {
+            "code": "page.login_required",
+            "message": "$any",
+            "how_to_fix": "$any"
+          }
+        ]
       }
     }
   ]

@@ -1,0 +1,3003 @@
+{
+  "schema": "gripforge.studio-urls/1",
+  "maxLength": 2000,
+  "languages": {
+    "default": "en",
+    "prefixed": [
+      "fr",
+      "de",
+      "es",
+      "it",
+      "ja",
+      "ko",
+      "pt",
+      "ru",
+      "zh"
+    ]
+  },
+  "pages": [
+    {
+      "id": "studio-3d",
+      "route": "/studios/3d/[id]/[tab]/",
+      "tabs": [
+        {
+          "id": "mesh",
+          "segment": "mesh"
+        },
+        {
+          "id": "texture",
+          "segment": "texture"
+        },
+        {
+          "id": "rig",
+          "segment": "rig"
+        },
+        {
+          "id": "face",
+          "segment": "visage",
+          "only": "character"
+        },
+        {
+          "id": "dressing",
+          "segment": "habillage"
+        },
+        {
+          "id": "animation",
+          "segment": "animation"
+        },
+        {
+          "id": "export",
+          "segment": "export"
+        }
+      ],
+      "embed": {
+        "route": "/embed/studio/[id]/",
+        "tabs": [
+          "mesh",
+          "texture",
+          "face",
+          "export"
+        ],
+        "params": [
+          {
+            "name": "tab",
+            "aliases": [
+              "onglet"
+            ],
+            "type": "choice",
+            "values": [
+              "mesh",
+              "texture",
+              "face",
+              "export"
+            ],
+            "was": {
+              "visage": "face"
+            },
+            "prepares": false,
+            "effect": {
+              "en": "Tab opened; `face` only for a character, any other tab opens `mesh`.",
+              "fr": "Onglet ouvert ; `face` seulement pour un personnage, tout autre onglet ouvre `mesh`."
+            }
+          },
+          {
+            "name": "save",
+            "type": "flag",
+            "prepares": false,
+            "effect": {
+              "en": "Shows the Save button; it saves nothing by itself.",
+              "fr": "Montre le bouton « Enregistrer » ; n’enregistre rien tout seul."
+            }
+          },
+          {
+            "name": "close",
+            "type": "flag",
+            "prepares": false,
+            "effect": {
+              "en": "Shows the Close button.",
+              "fr": "Montre le bouton « Fermer »."
+            }
+          },
+          {
+            "name": "returnTo",
+            "type": "name",
+            "pattern": "^(?:\\/(?![/\\\\])|https?:\\/\\/)",
+            "flags": "",
+            "prepares": false,
+            "effect": {
+              "en": "Where Close goes back to: a path of the site or an address of an allowed origin; it also shows Close.",
+              "fr": "Où « Fermer » revient : un chemin du site ou une adresse d’une origine admise ; montre aussi « Fermer »."
+            }
+          },
+          {
+            "name": "origin",
+            "type": "name",
+            "pattern": "^https?:\\/\\/[^/]+$",
+            "flags": "",
+            "prepares": false,
+            "effect": {
+              "en": "Origin of the caller, for messages when the browser does not give it; it must be allowed.",
+              "fr": "Origine de l’appelant, pour les messages quand le navigateur ne la donne pas ; elle doit être admise."
+            }
+          }
+        ]
+      },
+      "params": [
+        {
+          "name": "version",
+          "tabs": [
+            "mesh",
+            "texture",
+            "rig",
+            "export"
+          ],
+          "type": "name",
+          "pattern": "^(?:\\d{1,6}|[0-9a-f-]{36})$",
+          "flags": "i",
+          "prepares": false,
+          "effect": {
+            "en": "Version opened, by number or id; the latest ready one when absent or unknown.",
+            "fr": "Version ouverte, par son numéro ou son identifiant ; la dernière prête si elle est absente ou inconnue."
+          }
+        },
+        {
+          "name": "compare",
+          "type": "number",
+          "min": 1,
+          "max": 999999,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Number of the version shown behind the before / after curtain; ignored when `paint` is present.",
+            "fr": "Numéro de la version montrée derrière le rideau avant / après ; ignoré si `paint` est présent."
+          }
+        },
+        {
+          "name": "curtain",
+          "type": "number",
+          "min": 0,
+          "max": 97,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Position of the before / after curtain, in %; 0 closes it.",
+            "fr": "Place du rideau avant / après, en % ; 0 le ferme."
+          }
+        },
+        {
+          "name": "display",
+          "tabs": [
+            "mesh",
+            "texture"
+          ],
+          "type": "choice",
+          "values": [
+            "texture",
+            "wire",
+            "wireOnly",
+            "clay",
+            "color",
+            "roughness",
+            "metalness",
+            "normals",
+            "uv"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "How the 3D view draws the model: textured, wireframe, clay or a single channel.",
+            "fr": "Façon dont la vue 3D dessine le modèle : texturé, fil de fer, argile ou un seul canal."
+          }
+        },
+        {
+          "name": "display",
+          "requires": {
+            "sub": [
+              "skeleton"
+            ]
+          },
+          "tabs": [
+            "rig"
+          ],
+          "type": "choice",
+          "values": [
+            "texture",
+            "clay"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Skin of the model in its own colours, or in grey clay.",
+            "fr": "Peau du modèle dans ses couleurs, ou en argile grise."
+          }
+        },
+        {
+          "name": "light",
+          "type": "choice",
+          "values": [
+            "neutral",
+            "studio",
+            "sky",
+            "sunset"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Lighting of the 3D view.",
+            "fr": "Éclairage de la vue 3D."
+          }
+        },
+        {
+          "name": "light",
+          "requires": {
+            "paint": [
+              "brush",
+              "phrase"
+            ]
+          },
+          "tabs": [
+            "texture"
+          ],
+          "type": "choice",
+          "values": [
+            "night"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Night lighting, offered with the brush open only.",
+            "fr": "Éclairage de nuit, offert seulement pinceau ouvert."
+          }
+        },
+        {
+          "name": "floor",
+          "tabs": [
+            "mesh",
+            "texture",
+            "face",
+            "dressing",
+            "animation",
+            "export"
+          ],
+          "type": "flag",
+          "prepares": false,
+          "effect": {
+            "en": "Shows the floor.",
+            "fr": "Montre le sol."
+          }
+        },
+        {
+          "name": "etalon",
+          "type": "choice",
+          "values": [
+            "off",
+            "mannequin",
+            "cube"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Scale reference standing next to the model; it does not run the paid game format.",
+            "fr": "Repère d’échelle à côté du modèle ; ne lance pas la mise au format jeu payante."
+          }
+        },
+        {
+          "name": "etalonSize",
+          "requires": {
+            "etalon": [
+              "cube"
+            ]
+          },
+          "type": "number",
+          "min": 0.01,
+          "max": 100,
+          "digits": 2,
+          "prepares": false,
+          "effect": {
+            "en": "Edge of the reference cube, in metres.",
+            "fr": "Arête de la caisse repère, en mètres."
+          }
+        },
+        {
+          "name": "etalonX",
+          "requires": {
+            "etalon": [
+              "cube"
+            ]
+          },
+          "type": "number",
+          "min": -100,
+          "max": 100,
+          "digits": 2,
+          "prepares": false,
+          "effect": {
+            "en": "Sideways offset of the reference cube, in metres.",
+            "fr": "Décalage de la caisse repère sur le côté, en mètres."
+          }
+        },
+        {
+          "name": "etalonZ",
+          "requires": {
+            "etalon": [
+              "cube"
+            ]
+          },
+          "type": "number",
+          "min": -100,
+          "max": 100,
+          "digits": 2,
+          "prepares": false,
+          "effect": {
+            "en": "Front / back offset of the reference cube, in metres.",
+            "fr": "Décalage de la caisse repère en profondeur, en mètres."
+          }
+        },
+        {
+          "name": "unit",
+          "tabs": [
+            "mesh"
+          ],
+          "type": "choice",
+          "values": [
+            "m",
+            "percent"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Unit of the size fields: metres or percent.",
+            "fr": "Unité des champs de taille : mètres ou pour cent."
+          }
+        },
+        {
+          "name": "lock",
+          "tabs": [
+            "mesh"
+          ],
+          "type": "flag",
+          "prepares": false,
+          "effect": {
+            "en": "Keeps the proportions while typing a size.",
+            "fr": "Garde les proportions pendant la saisie d’une taille."
+          }
+        },
+        {
+          "name": "scale",
+          "tabs": [
+            "mesh"
+          ],
+          "type": "numbers",
+          "counts": [
+            1,
+            3
+          ],
+          "min": 0.0001,
+          "max": 10000,
+          "digits": 4,
+          "prepares": true,
+          "effect": {
+            "en": "Scale factor, one for all or width, height, depth; shown as a preview.",
+            "fr": "Facteur d’échelle, un pour tout ou largeur, hauteur, profondeur ; montré en aperçu."
+          }
+        },
+        {
+          "name": "turn",
+          "tabs": [
+            "mesh"
+          ],
+          "type": "names",
+          "pattern": "^-?[xyz]$",
+          "flags": "",
+          "max": 24,
+          "repeat": true,
+          "prepares": true,
+          "effect": {
+            "en": "Quarter turns, in order, by axis; `-` turns the other way.",
+            "fr": "Quarts de tour, dans l’ordre, par axe ; `-` tourne dans l’autre sens."
+          }
+        },
+        {
+          "name": "ground",
+          "tabs": [
+            "mesh"
+          ],
+          "type": "flag",
+          "prepares": true,
+          "effect": {
+            "en": "Puts the model on the ground.",
+            "fr": "Pose le modèle au sol."
+          }
+        },
+        {
+          "name": "pivot",
+          "tabs": [
+            "mesh"
+          ],
+          "type": "choice",
+          "values": [
+            "bottom-center",
+            "center",
+            "origin"
+          ],
+          "prepares": true,
+          "effect": {
+            "en": "Where the origin of the model goes.",
+            "fr": "Où va l’origine du modèle."
+          }
+        },
+        {
+          "name": "material",
+          "tabs": [
+            "texture"
+          ],
+          "type": "number",
+          "min": 0,
+          "max": 999,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Material adjusted or painted, by its rank in the file from 0; the whole model when absent.",
+            "fr": "Matériau réglé ou peint, par son rang dans le fichier à partir de 0 ; tout le modèle si absent."
+          }
+        },
+        {
+          "name": "adjust",
+          "aliases": [
+            "plan"
+          ],
+          "tabs": [
+            "texture"
+          ],
+          "type": "sliders",
+          "sliders": {
+            "brightness": {
+              "min": -30,
+              "max": 30,
+              "digits": 2
+            },
+            "contrast": {
+              "min": 0.5,
+              "max": 2,
+              "digits": 2
+            },
+            "saturation": {
+              "min": 0,
+              "max": 2.5,
+              "digits": 2
+            },
+            "hue": {
+              "min": -180,
+              "max": 180,
+              "digits": 2
+            },
+            "warmth": {
+              "min": -30,
+              "max": 30,
+              "digits": 2
+            },
+            "roughness": {
+              "min": 0,
+              "max": 3,
+              "digits": 2
+            },
+            "metal": {
+              "min": 0,
+              "max": 3,
+              "digits": 2
+            },
+            "normal": {
+              "min": 0,
+              "max": 3,
+              "digits": 2
+            },
+            "cleanMetal": {
+              "min": 0,
+              "max": 1,
+              "digits": 2
+            },
+            "matte": {
+              "min": 0,
+              "max": 1,
+              "digits": 2
+            },
+            "matteMetal": {
+              "min": 0,
+              "max": 1,
+              "digits": 2
+            },
+            "grain": {
+              "min": 0,
+              "max": 0.2,
+              "digits": 2
+            },
+            "occlusion": {
+              "min": 0,
+              "max": 3,
+              "digits": 2
+            },
+            "glow": {
+              "min": 0,
+              "max": 4,
+              "digits": 2
+            },
+            "glowThreshold": {
+              "min": 0,
+              "max": 100,
+              "digits": 2
+            }
+          },
+          "prepares": true,
+          "effect": {
+            "en": "Colour and material adjustments shown live, neither baked nor saved; ignored when `paint` is present.",
+            "fr": "Réglages de couleur et de matière montrés en direct, ni cuits ni enregistrés ; ignorés si `paint` est présent."
+          }
+        },
+        {
+          "name": "paint",
+          "tabs": [
+            "texture"
+          ],
+          "type": "choice",
+          "values": [
+            "brush"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Opens the brush on the images of the saved file.",
+            "fr": "Ouvre le pinceau sur les images du fichier enregistré."
+          }
+        },
+        {
+          "name": "paint",
+          "tabs": [
+            "texture"
+          ],
+          "embed": false,
+          "type": "choice",
+          "values": [
+            "phrase"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Opens the edit in words; the request stays empty and nothing is launched.",
+            "fr": "Ouvre la retouche en mots ; la demande reste vide et rien n’est lancé."
+          }
+        },
+        {
+          "name": "view",
+          "tabs": [
+            "texture"
+          ],
+          "requires": {
+            "paint": [
+              "brush",
+              "phrase"
+            ]
+          },
+          "type": "choice",
+          "values": [
+            "flat",
+            "3d",
+            "both"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Flat image, 3D view, or both.",
+            "fr": "Image à plat, vue 3D, ou les deux."
+          }
+        },
+        {
+          "name": "mosaic",
+          "tabs": [
+            "texture"
+          ],
+          "requires": {
+            "paint": [
+              "brush",
+              "phrase"
+            ]
+          },
+          "type": "flag",
+          "prepares": false,
+          "effect": {
+            "en": "Repeats the image in the flat view.",
+            "fr": "Répète l’image dans la vue à plat."
+          }
+        },
+        {
+          "name": "tool",
+          "tabs": [
+            "texture"
+          ],
+          "requires": {
+            "paint": [
+              "brush"
+            ]
+          },
+          "type": "choice",
+          "values": [
+            "move",
+            "brush",
+            "eraser",
+            "blur",
+            "stamp",
+            "fill",
+            "pick"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Tool in hand; `move` turns and moves the view without painting.",
+            "fr": "Outil en main ; `move` tourne et déplace la vue sans peindre."
+          }
+        },
+        {
+          "name": "tool",
+          "tabs": [
+            "texture"
+          ],
+          "requires": {
+            "paint": [
+              "phrase"
+            ]
+          },
+          "embed": false,
+          "type": "choice",
+          "values": [
+            "move",
+            "brush",
+            "eraser",
+            "fill"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Tool that marks the area of the request in words.",
+            "fr": "Outil qui cerne la zone de la demande en mots."
+          }
+        },
+        {
+          "name": "target",
+          "tabs": [
+            "texture"
+          ],
+          "requires": {
+            "paint": [
+              "brush"
+            ]
+          },
+          "type": "choice",
+          "values": [
+            "color",
+            "roughness",
+            "metallic",
+            "height",
+            "opacity",
+            "emissive",
+            "zone"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Layer the brush paints.",
+            "fr": "Couche que peint le pinceau."
+          }
+        },
+        {
+          "name": "size",
+          "tabs": [
+            "texture"
+          ],
+          "requires": {
+            "paint": [
+              "brush"
+            ]
+          },
+          "type": "number",
+          "min": 1,
+          "max": 1024,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Brush size, in pixels of the image; capped to the image.",
+            "fr": "Taille du pinceau, en pixels de l’image ; plafonnée à l’image."
+          }
+        },
+        {
+          "name": "size",
+          "tabs": [
+            "texture"
+          ],
+          "requires": {
+            "paint": [
+              "phrase"
+            ]
+          },
+          "embed": false,
+          "type": "number",
+          "min": 1,
+          "max": 1024,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Size of the tool that marks the area, in pixels of the image; capped to the image.",
+            "fr": "Taille de l’outil qui cerne la zone, en pixels de l’image ; plafonnée à l’image."
+          }
+        },
+        {
+          "name": "hardness",
+          "tabs": [
+            "texture"
+          ],
+          "requires": {
+            "paint": [
+              "brush"
+            ]
+          },
+          "type": "number",
+          "min": 0,
+          "max": 100,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Brush hardness, in %.",
+            "fr": "Dureté du pinceau, en %."
+          }
+        },
+        {
+          "name": "strength",
+          "tabs": [
+            "texture"
+          ],
+          "requires": {
+            "paint": [
+              "brush"
+            ]
+          },
+          "type": "number",
+          "min": 0,
+          "max": 100,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Brush strength, in %.",
+            "fr": "Force du pinceau, en %."
+          }
+        },
+        {
+          "name": "tolerance",
+          "tabs": [
+            "texture"
+          ],
+          "requires": {
+            "paint": [
+              "brush"
+            ]
+          },
+          "type": "number",
+          "min": 0,
+          "max": 100,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Colour tolerance of the fill, in %.",
+            "fr": "Tolérance de couleur du remplissage, en %."
+          }
+        },
+        {
+          "name": "color",
+          "tabs": [
+            "texture"
+          ],
+          "requires": {
+            "paint": [
+              "brush"
+            ],
+            "target": [
+              "color",
+              "emissive"
+            ]
+          },
+          "type": "color",
+          "prepares": false,
+          "effect": {
+            "en": "Painted colour, or painted glow.",
+            "fr": "Couleur peinte, ou lueur peinte."
+          }
+        },
+        {
+          "name": "level",
+          "tabs": [
+            "texture"
+          ],
+          "requires": {
+            "paint": [
+              "brush"
+            ],
+            "target": [
+              "roughness",
+              "metallic",
+              "opacity"
+            ]
+          },
+          "type": "number",
+          "min": 0,
+          "max": 100,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Painted amount for this layer, in %.",
+            "fr": "Dose peinte pour cette couche, en %."
+          }
+        },
+        {
+          "name": "relief",
+          "tabs": [
+            "texture"
+          ],
+          "requires": {
+            "paint": [
+              "brush"
+            ],
+            "target": [
+              "height"
+            ]
+          },
+          "type": "choice",
+          "values": [
+            "raise",
+            "dig",
+            "smooth"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "What the brush does to the relief.",
+            "fr": "Ce que le pinceau fait au relief."
+          }
+        },
+        {
+          "name": "sub",
+          "tabs": [
+            "rig"
+          ],
+          "type": "choice",
+          "values": [
+            "skeleton",
+            "weights"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Page of the tab: the skeleton or the skin weights.",
+            "fr": "Page de l’onglet : le squelette ou les poids de la peau."
+          }
+        },
+        {
+          "name": "bone",
+          "tabs": [
+            "rig"
+          ],
+          "type": "name",
+          "pattern": "^\\P{Cc}{1,160}$",
+          "flags": "u",
+          "prepares": false,
+          "effect": {
+            "en": "Selected bone, by its name in the file; ignored when unknown.",
+            "fr": "Os choisi, par son nom dans le fichier ; ignoré s’il est inconnu."
+          }
+        },
+        {
+          "name": "bones",
+          "tabs": [
+            "rig"
+          ],
+          "type": "flag",
+          "prepares": false,
+          "effect": {
+            "en": "Shows the bones on the page opened.",
+            "fr": "Montre les os sur la page ouverte."
+          }
+        },
+        {
+          "name": "handle",
+          "tabs": [
+            "rig"
+          ],
+          "requires": {
+            "sub": [
+              "skeleton"
+            ]
+          },
+          "type": "choice",
+          "values": [
+            "rotate",
+            "move"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Handle on the bone: `rotate` poses it, `move` adjusts its place.",
+            "fr": "Poignée sur l’os : `rotate` le pose, `move` ajuste sa place."
+          }
+        },
+        {
+          "name": "gizmo",
+          "tabs": [
+            "rig"
+          ],
+          "requires": {
+            "sub": [
+              "skeleton"
+            ]
+          },
+          "type": "flag",
+          "prepares": false,
+          "effect": {
+            "en": "Shows the handle on the selected bone.",
+            "fr": "Montre la poignée sur l’os choisi."
+          }
+        },
+        {
+          "name": "target",
+          "tabs": [
+            "rig"
+          ],
+          "requires": {
+            "sub": [
+              "weights"
+            ]
+          },
+          "type": "choice",
+          "values": [
+            "weights",
+            "zones"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "What the brush paints: the weights of the bone or the skin zones.",
+            "fr": "Ce que peint le pinceau : les poids de l’os ou les zones de la peau."
+          }
+        },
+        {
+          "name": "zone",
+          "tabs": [
+            "rig"
+          ],
+          "requires": {
+            "sub": [
+              "weights"
+            ],
+            "target": [
+              "zones"
+            ]
+          },
+          "type": "choice",
+          "values": [
+            "soft",
+            "rigid",
+            "cloth",
+            "frozen"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Skin zone painted.",
+            "fr": "Zone de peau peinte."
+          }
+        },
+        {
+          "name": "tool",
+          "tabs": [
+            "rig"
+          ],
+          "requires": {
+            "sub": [
+              "weights"
+            ]
+          },
+          "type": "choice",
+          "values": [
+            "brush",
+            "eraser",
+            "blur",
+            "pick",
+            "fill",
+            "select"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Tool of the weight brush; `select` picks a bone by clicking the skin.",
+            "fr": "Outil du pinceau des poids ; `select` choisit un os d’un clic sur la peau."
+          }
+        },
+        {
+          "name": "size",
+          "tabs": [
+            "rig"
+          ],
+          "requires": {
+            "sub": [
+              "weights"
+            ]
+          },
+          "type": "number",
+          "min": 0.1,
+          "max": 100,
+          "digits": 1,
+          "prepares": false,
+          "effect": {
+            "en": "Brush size, in cm.",
+            "fr": "Taille du pinceau, en cm."
+          }
+        },
+        {
+          "name": "level",
+          "tabs": [
+            "rig"
+          ],
+          "requires": {
+            "sub": [
+              "weights"
+            ]
+          },
+          "type": "number",
+          "min": 0,
+          "max": 100,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Weight aimed at, in %.",
+            "fr": "Poids visé, en %."
+          }
+        },
+        {
+          "name": "strength",
+          "tabs": [
+            "rig"
+          ],
+          "requires": {
+            "sub": [
+              "weights"
+            ]
+          },
+          "type": "number",
+          "min": 0,
+          "max": 100,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Brush strength, in %.",
+            "fr": "Force du pinceau, en %."
+          }
+        },
+        {
+          "name": "hardness",
+          "tabs": [
+            "rig"
+          ],
+          "requires": {
+            "sub": [
+              "weights"
+            ]
+          },
+          "type": "number",
+          "min": 0,
+          "max": 100,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Brush hardness, in %.",
+            "fr": "Dureté du pinceau, en %."
+          }
+        },
+        {
+          "name": "symmetry",
+          "tabs": [
+            "rig"
+          ],
+          "requires": {
+            "sub": [
+              "weights"
+            ]
+          },
+          "type": "flag",
+          "prepares": false,
+          "effect": {
+            "en": "Paints both sides of the body.",
+            "fr": "Peint les deux côtés du corps."
+          }
+        },
+        {
+          "name": "show",
+          "tabs": [
+            "rig"
+          ],
+          "requires": {
+            "sub": [
+              "weights"
+            ]
+          },
+          "type": "choice",
+          "values": [
+            "none",
+            "weight",
+            "map",
+            "zones"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Colouring of the skin: none, one bone, all bones or the zones.",
+            "fr": "Coloration de la peau : aucune, un os, tous les os ou les zones."
+          }
+        },
+        {
+          "name": "sub",
+          "tabs": [
+            "face"
+          ],
+          "only": "character",
+          "type": "choice",
+          "values": [
+            "points",
+            "sliders"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Page of the tab: the points of the face or the sliders.",
+            "fr": "Page de l’onglet : les points du visage ou les curseurs."
+          }
+        },
+        {
+          "name": "point",
+          "tabs": [
+            "face"
+          ],
+          "only": "character",
+          "requires": {
+            "sub": [
+              "points"
+            ]
+          },
+          "type": "name",
+          "pattern": "^\\P{Cc}{1,160}$",
+          "flags": "u",
+          "prepares": false,
+          "effect": {
+            "en": "Selected point of the face; ignored when unknown.",
+            "fr": "Point du visage choisi ; ignoré s’il est inconnu."
+          }
+        },
+        {
+          "name": "symmetry",
+          "tabs": [
+            "face"
+          ],
+          "only": "character",
+          "requires": {
+            "sub": [
+              "points"
+            ]
+          },
+          "type": "flag",
+          "prepares": false,
+          "effect": {
+            "en": "Moves both sides of the face.",
+            "fr": "Déplace les deux côtés du visage."
+          }
+        },
+        {
+          "name": "size",
+          "tabs": [
+            "face"
+          ],
+          "only": "character",
+          "requires": {
+            "sub": [
+              "points"
+            ]
+          },
+          "type": "number",
+          "min": 30,
+          "max": 120,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Area moved by a point, in % of the face width.",
+            "fr": "Zone déplacée par un point, en % de la largeur du visage."
+          }
+        },
+        {
+          "name": "expression",
+          "tabs": [
+            "face"
+          ],
+          "only": "character",
+          "type": "record",
+          "pattern": "^[\\w.-]{1,80}$",
+          "flags": "",
+          "min": 0,
+          "max": 100,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Expression tried on the model, in % by shape of the file; never saved.",
+            "fr": "Expression essayée sur le modèle, en % par forme du fichier ; jamais enregistrée."
+          }
+        },
+        {
+          "name": "eyes",
+          "tabs": [
+            "face"
+          ],
+          "only": "character",
+          "type": "sliders",
+          "sliders": {
+            "leftHeight": {
+              "min": -3,
+              "max": 3,
+              "digits": 2
+            },
+            "leftCentre": {
+              "min": -3,
+              "max": 3,
+              "digits": 2
+            },
+            "rightHeight": {
+              "min": -3,
+              "max": 3,
+              "digits": 2
+            },
+            "rightCentre": {
+              "min": -3,
+              "max": 3,
+              "digits": 2
+            }
+          },
+          "prepares": false,
+          "effect": {
+            "en": "Eye centring tried on the model, in mm; never saved.",
+            "fr": "Centrage des yeux essayé sur le modèle, en mm ; jamais enregistré."
+          }
+        },
+        {
+          "name": "gaze",
+          "tabs": [
+            "face"
+          ],
+          "only": "character",
+          "type": "flag",
+          "prepares": false,
+          "effect": {
+            "en": "The eyes follow the camera.",
+            "fr": "Le regard suit la caméra."
+          }
+        },
+        {
+          "name": "iris",
+          "tabs": [
+            "face"
+          ],
+          "only": "character",
+          "type": "sliders",
+          "sliders": {
+            "hue": {
+              "min": -360,
+              "max": 360,
+              "digits": 2
+            },
+            "saturation": {
+              "min": 0,
+              "max": 10,
+              "digits": 2
+            },
+            "glow": {
+              "min": 0,
+              "max": 100,
+              "digits": 2
+            }
+          },
+          "prepares": true,
+          "effect": {
+            "en": "Iris colour and eye glow, when the file allows it; saved with the version.",
+            "fr": "Couleur de l’iris et lueur des yeux, si le fichier le permet ; enregistrées avec la version."
+          }
+        },
+        {
+          "name": "eye",
+          "tabs": [
+            "face"
+          ],
+          "only": "character",
+          "type": "choice",
+          "values": [
+            "left",
+            "right"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Selected eye, when the eyes are globes.",
+            "fr": "Œil choisi, quand les yeux sont des globes."
+          }
+        },
+        {
+          "name": "handle",
+          "tabs": [
+            "face"
+          ],
+          "only": "character",
+          "type": "choice",
+          "values": [
+            "rotate",
+            "move"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Handle on the selected eye, when the eyes are globes.",
+            "fr": "Poignée sur l’œil choisi, quand les yeux sont des globes."
+          }
+        },
+        {
+          "name": "sub",
+          "tabs": [
+            "dressing"
+          ],
+          "type": "choice",
+          "values": [
+            "pieces",
+            "capes"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Page of the tab: the pieces or the capes.",
+            "fr": "Page de l’onglet : les pièces ou les capes."
+          }
+        },
+        {
+          "name": "piece",
+          "tabs": [
+            "dressing"
+          ],
+          "type": "name",
+          "pattern": "^\\P{Cc}{1,160}$",
+          "flags": "u",
+          "prepares": false,
+          "effect": {
+            "en": "Selected piece, among those already worn; ignored when unknown.",
+            "fr": "Pièce choisie, parmi celles déjà posées ; ignorée si elle est inconnue."
+          }
+        },
+        {
+          "name": "handle",
+          "tabs": [
+            "dressing"
+          ],
+          "type": "choice",
+          "values": [
+            "rotate",
+            "move",
+            "scale"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Handle on the selected piece.",
+            "fr": "Poignée sur la pièce choisie."
+          }
+        },
+        {
+          "name": "bank",
+          "tabs": [
+            "dressing"
+          ],
+          "type": "flag",
+          "prepares": false,
+          "effect": {
+            "en": "Opens the bank of pieces.",
+            "fr": "Ouvre la banque de pièces."
+          }
+        },
+        {
+          "name": "clip",
+          "tabs": [
+            "animation"
+          ],
+          "type": "choice",
+          "values": [
+            "idle",
+            "walk",
+            "run",
+            "strike",
+            "guard",
+            "hit",
+            "roll",
+            "dance",
+            "death"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Base clip played on the model, once the clips are ready.",
+            "fr": "Clip de base joué sur le modèle, une fois les clips prêts."
+          }
+        },
+        {
+          "name": "speed",
+          "tabs": [
+            "animation"
+          ],
+          "type": "number",
+          "min": 0.5,
+          "max": 2,
+          "digits": 1,
+          "values": [
+            "0.5",
+            "1",
+            "2"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Playback speed; it does not change the clip.",
+            "fr": "Vitesse de lecture ; ne change pas le clip."
+          }
+        },
+        {
+          "name": "bones",
+          "tabs": [
+            "animation"
+          ],
+          "type": "flag",
+          "prepares": false,
+          "effect": {
+            "en": "Shows the bones.",
+            "fr": "Montre les os."
+          }
+        },
+        {
+          "name": "arms",
+          "tabs": [
+            "animation"
+          ],
+          "type": "sliders",
+          "sliders": {
+            "spread": {
+              "min": 0,
+              "max": 15,
+              "digits": 2
+            },
+            "shoulders": {
+              "min": -10,
+              "max": 10,
+              "digits": 2
+            },
+            "forward": {
+              "min": -10,
+              "max": 10,
+              "digits": 2
+            }
+          },
+          "prepares": true,
+          "effect": {
+            "en": "Arm correction shown on the clips, in degrees.",
+            "fr": "Correction des bras montrée sur les clips, en degrés."
+          }
+        },
+        {
+          "name": "extract",
+          "tabs": [
+            "animation"
+          ],
+          "type": "names",
+          "pattern": "^\\P{Cc}{1,160}$",
+          "flags": "u",
+          "max": 30,
+          "repeat": false,
+          "prepares": true,
+          "effect": {
+            "en": "Clips of the file ticked to become an asset; unknown ones are ignored.",
+            "fr": "Clips du fichier cochés pour en faire un asset ; les inconnus sont ignorés."
+          }
+        }
+      ]
+    },
+    {
+      "id": "studio-texture",
+      "route": "/studios/texture/[id]/[tab]/",
+      "tabs": [
+        {
+          "id": "texture",
+          "segment": "texture"
+        },
+        {
+          "id": "pinceau",
+          "segment": "pinceau"
+        },
+        {
+          "id": "cartes",
+          "segment": "cartes",
+          "only": "texture"
+        },
+        {
+          "id": "phrase",
+          "segment": "phrase"
+        }
+      ],
+      "params": [
+        {
+          "name": "version",
+          "type": "name",
+          "pattern": "^(?:\\d{1,6}|[0-9a-f-]{36})$",
+          "flags": "i",
+          "prepares": false,
+          "effect": {
+            "en": "Version opened, by number or id; the latest ready one when absent or unknown.",
+            "fr": "Version ouverte, par son numéro ou son identifiant ; la dernière prête si elle est absente ou inconnue."
+          }
+        },
+        {
+          "name": "compare",
+          "requires": {
+            "view": [
+              "3d",
+              "both"
+            ]
+          },
+          "type": "number",
+          "min": 1,
+          "max": 999999,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Number of the version shown behind the before / after curtain.",
+            "fr": "Numéro de la version montrée derrière le rideau avant / après."
+          }
+        },
+        {
+          "name": "curtain",
+          "requires": {
+            "view": [
+              "3d",
+              "both"
+            ]
+          },
+          "type": "number",
+          "min": 0,
+          "max": 97,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Position of the before / after curtain, in %; 0 closes it.",
+            "fr": "Place du rideau avant / après, en % ; 0 le ferme."
+          }
+        },
+        {
+          "name": "view",
+          "type": "choice",
+          "values": [
+            "flat",
+            "3d",
+            "both"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Flat image, 3D view, or both.",
+            "fr": "Image à plat, vue 3D, ou les deux."
+          }
+        },
+        {
+          "name": "mosaic",
+          "only": "texture",
+          "type": "flag",
+          "prepares": false,
+          "effect": {
+            "en": "Repeats the image in the flat view.",
+            "fr": "Répète l’image dans la vue à plat."
+          }
+        },
+        {
+          "name": "material",
+          "only": "texture",
+          "type": "number",
+          "min": 0,
+          "max": 999,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Material of the 3D model that wears the texture, by its rank in the file from 0.",
+            "fr": "Matériau du modèle 3D qui porte la texture, par son rang dans le fichier à partir de 0."
+          }
+        },
+        {
+          "name": "shape",
+          "requires": {
+            "view": [
+              "3d",
+              "both"
+            ]
+          },
+          "only": "texture",
+          "type": "choice",
+          "values": [
+            "plane",
+            "cube",
+            "sphere",
+            "cylinder",
+            "mesh"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Shape that wears the texture in 3D; `mesh` is a 3D model, any other shape ignores `model`.",
+            "fr": "Forme qui porte la texture en 3D ; `mesh` est un modèle 3D, toute autre forme ignore `model`."
+          }
+        },
+        {
+          "name": "model",
+          "only": "texture",
+          "type": "name",
+          "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "flags": "i",
+          "prepares": false,
+          "effect": {
+            "en": "Id of the 3D model that wears the texture; leave `shape` out, or `mesh`.",
+            "fr": "Identifiant du modèle 3D qui porte la texture ; `shape` absent, ou `mesh`."
+          }
+        },
+        {
+          "name": "map",
+          "only": "texture",
+          "tabs": [
+            "texture",
+            "cartes",
+            "phrase"
+          ],
+          "type": "choice",
+          "values": [
+            "color",
+            "normal",
+            "height",
+            "roughness",
+            "metallic",
+            "occlusion",
+            "opacity",
+            "emissive"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Map shown flat; ignored when the texture does not have it.",
+            "fr": "Carte montrée à plat ; ignorée si la texture ne l’a pas."
+          }
+        },
+        {
+          "name": "seamless",
+          "only": "texture",
+          "type": "flag",
+          "prepares": true,
+          "effect": {
+            "en": "Makes the edges of the texture join.",
+            "fr": "Raccorde les bords de la texture."
+          }
+        },
+        {
+          "name": "tile",
+          "only": "texture",
+          "requires": {
+            "seamless": [
+              "1"
+            ]
+          },
+          "type": "number",
+          "min": 0.01,
+          "max": 100,
+          "digits": 2,
+          "prepares": true,
+          "effect": {
+            "en": "Side of one tile, in metres.",
+            "fr": "Côté d’un carreau, en mètres."
+          }
+        },
+        {
+          "name": "adjust",
+          "aliases": [
+            "plan"
+          ],
+          "tabs": [
+            "texture",
+            "cartes"
+          ],
+          "type": "sliders",
+          "sliders": {
+            "brightness": {
+              "min": -30,
+              "max": 30,
+              "digits": 2
+            },
+            "contrast": {
+              "min": 0.5,
+              "max": 2,
+              "digits": 2
+            },
+            "saturation": {
+              "min": 0,
+              "max": 2.5,
+              "digits": 2
+            },
+            "hue": {
+              "min": -180,
+              "max": 180,
+              "digits": 2
+            },
+            "warmth": {
+              "min": -30,
+              "max": 30,
+              "digits": 2
+            },
+            "roughness": {
+              "min": 0,
+              "max": 3,
+              "digits": 2
+            },
+            "metal": {
+              "min": 0,
+              "max": 3,
+              "digits": 2
+            },
+            "normal": {
+              "min": 0,
+              "max": 3,
+              "digits": 2
+            },
+            "cleanMetal": {
+              "min": 0,
+              "max": 1,
+              "digits": 2
+            },
+            "matte": {
+              "min": 0,
+              "max": 1,
+              "digits": 2
+            },
+            "matteMetal": {
+              "min": 0,
+              "max": 1,
+              "digits": 2
+            },
+            "grain": {
+              "min": 0,
+              "max": 0.2,
+              "digits": 2
+            },
+            "occlusion": {
+              "min": 0,
+              "max": 3,
+              "digits": 2
+            },
+            "glow": {
+              "min": 0,
+              "max": 4,
+              "digits": 2
+            },
+            "glowThreshold": {
+              "min": 0,
+              "max": 100,
+              "digits": 2
+            }
+          },
+          "prepares": true,
+          "effect": {
+            "en": "Colour and material adjustments shown live, neither baked nor saved.",
+            "fr": "Réglages de couleur et de matière montrés en direct, ni cuits ni enregistrés."
+          }
+        },
+        {
+          "name": "tool",
+          "tabs": [
+            "pinceau"
+          ],
+          "type": "choice",
+          "values": [
+            "move",
+            "brush",
+            "eraser",
+            "blur",
+            "stamp",
+            "fill",
+            "pick"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Tool in hand; `move` turns and moves the view without painting.",
+            "fr": "Outil en main ; `move` tourne et déplace la vue sans peindre."
+          }
+        },
+        {
+          "name": "tool",
+          "tabs": [
+            "phrase"
+          ],
+          "type": "choice",
+          "values": [
+            "move",
+            "brush",
+            "eraser",
+            "fill"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Tool that marks the area of the request in words.",
+            "fr": "Outil qui cerne la zone de la demande en mots."
+          }
+        },
+        {
+          "name": "target",
+          "tabs": [
+            "pinceau"
+          ],
+          "only": "texture",
+          "type": "choice",
+          "values": [
+            "color",
+            "roughness",
+            "metallic",
+            "height",
+            "opacity",
+            "emissive",
+            "zone"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Layer the brush paints.",
+            "fr": "Couche que peint le pinceau."
+          }
+        },
+        {
+          "name": "target",
+          "tabs": [
+            "pinceau"
+          ],
+          "type": "choice",
+          "values": [
+            "color",
+            "zone"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "What the brush paints on a sky.",
+            "fr": "Ce que peint le pinceau sur un ciel."
+          }
+        },
+        {
+          "name": "size",
+          "tabs": [
+            "pinceau"
+          ],
+          "type": "number",
+          "min": 1,
+          "max": 1024,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Brush size, in pixels of the image; capped to the image.",
+            "fr": "Taille du pinceau, en pixels de l’image ; plafonnée à l’image."
+          }
+        },
+        {
+          "name": "size",
+          "tabs": [
+            "phrase"
+          ],
+          "type": "number",
+          "min": 1,
+          "max": 1024,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Size of the tool that marks the area, in pixels of the image; capped to the image.",
+            "fr": "Taille de l’outil qui cerne la zone, en pixels de l’image ; plafonnée à l’image."
+          }
+        },
+        {
+          "name": "hardness",
+          "tabs": [
+            "pinceau"
+          ],
+          "type": "number",
+          "min": 0,
+          "max": 100,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Brush hardness, in %.",
+            "fr": "Dureté du pinceau, en %."
+          }
+        },
+        {
+          "name": "strength",
+          "tabs": [
+            "pinceau"
+          ],
+          "type": "number",
+          "min": 0,
+          "max": 100,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Brush strength, in %.",
+            "fr": "Force du pinceau, en %."
+          }
+        },
+        {
+          "name": "tolerance",
+          "tabs": [
+            "pinceau"
+          ],
+          "type": "number",
+          "min": 0,
+          "max": 100,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Colour tolerance of the fill, in %.",
+            "fr": "Tolérance de couleur du remplissage, en %."
+          }
+        },
+        {
+          "name": "color",
+          "tabs": [
+            "pinceau"
+          ],
+          "requires": {
+            "target": [
+              "color",
+              "emissive"
+            ]
+          },
+          "type": "color",
+          "prepares": false,
+          "effect": {
+            "en": "Painted colour, or painted glow.",
+            "fr": "Couleur peinte, ou lueur peinte."
+          }
+        },
+        {
+          "name": "level",
+          "tabs": [
+            "pinceau"
+          ],
+          "requires": {
+            "target": [
+              "roughness",
+              "metallic",
+              "opacity"
+            ]
+          },
+          "type": "number",
+          "min": 0,
+          "max": 100,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Painted amount for this layer, in %.",
+            "fr": "Dose peinte pour cette couche, en %."
+          }
+        },
+        {
+          "name": "relief",
+          "tabs": [
+            "pinceau"
+          ],
+          "requires": {
+            "target": [
+              "height"
+            ]
+          },
+          "type": "choice",
+          "values": [
+            "raise",
+            "dig",
+            "smooth"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "What the brush does to the relief.",
+            "fr": "Ce que le pinceau fait au relief."
+          }
+        },
+        {
+          "name": "display",
+          "requires": {
+            "view": [
+              "3d",
+              "both"
+            ]
+          },
+          "only": "texture",
+          "type": "choice",
+          "values": [
+            "texture",
+            "wire",
+            "wireOnly",
+            "clay",
+            "color",
+            "roughness",
+            "metalness",
+            "normals",
+            "uv"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "How the 3D view draws the model: textured, wireframe, clay or a single channel.",
+            "fr": "Façon dont la vue 3D dessine le modèle : texturé, fil de fer, argile ou un seul canal."
+          }
+        },
+        {
+          "name": "light",
+          "requires": {
+            "view": [
+              "3d",
+              "both"
+            ]
+          },
+          "only": "texture",
+          "type": "choice",
+          "values": [
+            "neutral",
+            "studio",
+            "sky",
+            "sunset",
+            "night"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Lighting of the 3D view.",
+            "fr": "Éclairage de la vue 3D."
+          }
+        },
+        {
+          "name": "floor",
+          "requires": {
+            "view": [
+              "3d",
+              "both"
+            ]
+          },
+          "only": "texture",
+          "type": "flag",
+          "prepares": false,
+          "effect": {
+            "en": "Shows the floor.",
+            "fr": "Montre le sol."
+          }
+        },
+        {
+          "name": "etalon",
+          "requires": {
+            "view": [
+              "3d",
+              "both"
+            ]
+          },
+          "only": "texture",
+          "type": "choice",
+          "values": [
+            "off",
+            "mannequin",
+            "cube"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Scale reference standing next to the model; it does not run the paid game format.",
+            "fr": "Repère d’échelle à côté du modèle ; ne lance pas la mise au format jeu payante."
+          }
+        },
+        {
+          "name": "etalonSize",
+          "requires": {
+            "view": [
+              "3d",
+              "both"
+            ],
+            "etalon": [
+              "cube"
+            ]
+          },
+          "only": "texture",
+          "type": "number",
+          "min": 0.01,
+          "max": 100,
+          "digits": 2,
+          "prepares": false,
+          "effect": {
+            "en": "Edge of the reference cube, in metres.",
+            "fr": "Arête de la caisse repère, en mètres."
+          }
+        },
+        {
+          "name": "etalonX",
+          "requires": {
+            "view": [
+              "3d",
+              "both"
+            ],
+            "etalon": [
+              "cube"
+            ]
+          },
+          "only": "texture",
+          "type": "number",
+          "min": -100,
+          "max": 100,
+          "digits": 2,
+          "prepares": false,
+          "effect": {
+            "en": "Sideways offset of the reference cube, in metres.",
+            "fr": "Décalage de la caisse repère sur le côté, en mètres."
+          }
+        },
+        {
+          "name": "etalonZ",
+          "requires": {
+            "view": [
+              "3d",
+              "both"
+            ],
+            "etalon": [
+              "cube"
+            ]
+          },
+          "only": "texture",
+          "type": "number",
+          "min": -100,
+          "max": 100,
+          "digits": 2,
+          "prepares": false,
+          "effect": {
+            "en": "Front / back offset of the reference cube, in metres.",
+            "fr": "Décalage de la caisse repère en profondeur, en mètres."
+          }
+        }
+      ]
+    },
+    {
+      "id": "studio-animation",
+      "route": "/studios/animation/[id]/[tab]/",
+      "tabs": [
+        {
+          "id": "edit",
+          "segment": "edit"
+        }
+      ],
+      "params": []
+    },
+    {
+      "id": "studio-hud",
+      "route": "/studios/hud/[id]/[tab]/",
+      "tabs": [
+        {
+          "id": "request",
+          "segment": "request"
+        },
+        {
+          "id": "settings",
+          "segment": "settings"
+        },
+        {
+          "id": "code",
+          "segment": "code"
+        }
+      ],
+      "params": [
+        {
+          "name": "version",
+          "type": "name",
+          "pattern": "^(?:\\d{1,6}|[0-9a-f-]{36})$",
+          "flags": "i",
+          "prepares": false,
+          "effect": {
+            "en": "Version opened, by number or id; the latest ready one when absent or unknown.",
+            "fr": "Version ouverte, par son numéro ou son identifiant ; la dernière prête si elle est absente ou inconnue."
+          }
+        },
+        {
+          "name": "compare",
+          "type": "number",
+          "min": 1,
+          "max": 999999,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Number of the version shown behind the before / after curtain.",
+            "fr": "Numéro de la version montrée derrière le rideau avant / après."
+          }
+        },
+        {
+          "name": "curtain",
+          "requires": {
+            "compare": []
+          },
+          "type": "number",
+          "min": 0,
+          "max": 97,
+          "digits": 0,
+          "prepares": false,
+          "effect": {
+            "en": "Position of the before / after curtain, in %; 0 closes it.",
+            "fr": "Place du rideau avant / après, en % ; 0 le ferme."
+          }
+        },
+        {
+          "name": "tool",
+          "tabs": [
+            "request"
+          ],
+          "type": "choice",
+          "values": [
+            "select",
+            "brush",
+            "eraser",
+            "rect"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Tool that marks what the request is about: pick elements or draw an area.",
+            "fr": "Outil qui désigne ce que vise la demande : choisir des éléments ou dessiner une zone."
+          }
+        },
+        {
+          "name": "size",
+          "tabs": [
+            "request"
+          ],
+          "type": "number",
+          "min": 2.5,
+          "max": 100,
+          "digits": 1,
+          "prepares": false,
+          "effect": {
+            "en": "Size of the area brush, in % of the largest one.",
+            "fr": "Taille du pinceau de zone, en % de la plus grande."
+          }
+        },
+        {
+          "name": "elements",
+          "tabs": [
+            "request",
+            "code"
+          ],
+          "type": "names",
+          "pattern": "^\\P{Cc}{1,160}$",
+          "flags": "u",
+          "max": 30,
+          "repeat": false,
+          "prepares": false,
+          "effect": {
+            "en": "Elements the request is about, by their mark in the HUD (`data-gf-id`) or `tag.class`; unknown marks are ignored.",
+            "fr": "Éléments visés par la demande, par leur repère dans le HUD (`data-gf-id`) ou `balise.classe` ; un repère inconnu est ignoré."
+          }
+        },
+        {
+          "name": "file",
+          "tabs": [
+            "code"
+          ],
+          "type": "name",
+          "pattern": "^\\P{Cc}{1,160}$",
+          "flags": "u",
+          "prepares": false,
+          "effect": {
+            "en": "Code file shown, by its path; ignored when unknown.",
+            "fr": "Fichier de code montré, par son chemin ; ignoré s’il est inconnu."
+          }
+        },
+        {
+          "name": "language",
+          "type": "name",
+          "pattern": "^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$",
+          "flags": "i",
+          "prepares": false,
+          "effect": {
+            "en": "Language of the HUD texts, among those of the HUD.",
+            "fr": "Langue des textes du HUD, parmi celles du HUD."
+          }
+        },
+        {
+          "name": "settings",
+          "type": "pairs",
+          "max": 60,
+          "prepares": true,
+          "effect": {
+            "en": "Free settings declared by the HUD: `name:value`, `values.name:value` or `--variable:#rrggbb`; switches (1 or 0), numbers, choices and colours only.",
+            "fr": "Réglages gratuits déclarés par le HUD : `nom:valeur`, `values.nom:valeur` ou `--variable:#rrggbb` ; interrupteurs (1 ou 0), nombres, choix et couleurs seulement."
+          }
+        },
+        {
+          "name": "design",
+          "type": "choice",
+          "values": [
+            "styleguide",
+            "free"
+          ],
+          "prepares": true,
+          "effect": {
+            "en": "Drawn with the style guide, or in a free style.",
+            "fr": "Dessiné avec le styleguide, ou en style libre."
+          }
+        },
+        {
+          "name": "screen",
+          "type": "choice",
+          "values": [
+            "element",
+            "computer",
+            "phone"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Preview: the element alone, a computer screen or a phone.",
+            "fr": "Aperçu : l’élément seul, un écran d’ordinateur ou un téléphone."
+          }
+        },
+        {
+          "name": "direction",
+          "requires": {
+            "screen": [
+              "phone"
+            ]
+          },
+          "type": "choice",
+          "values": [
+            "landscape",
+            "portrait"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Which way the phone is held.",
+            "fr": "Sens du téléphone."
+          }
+        },
+        {
+          "name": "backdrop",
+          "type": "choice",
+          "values": [
+            "scene",
+            "light",
+            "dark"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Backdrop of the preview.",
+            "fr": "Fond de l’aperçu."
+          }
+        },
+        {
+          "name": "sample",
+          "type": "name",
+          "pattern": "^\\P{Cc}{1,160}$",
+          "flags": "u",
+          "prepares": false,
+          "effect": {
+            "en": "Sample scene of the HUD shown, by its name; ignored when unknown.",
+            "fr": "Scène d’exemple du HUD montrée, par son nom ; ignorée si elle est inconnue."
+          }
+        },
+        {
+          "name": "theme",
+          "type": "name",
+          "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$|^none$",
+          "flags": "i",
+          "prepares": false,
+          "effect": {
+            "en": "Theme worn by the preview only: id of a theme asset, or `none`.",
+            "fr": "Thème porté par l’aperçu seulement : identifiant d’un thème, ou `none`."
+          }
+        }
+      ]
+    },
+    {
+      "id": "studio-theme",
+      "route": "/studios/theme/[id]/",
+      "params": [
+        {
+          "name": "version",
+          "type": "name",
+          "pattern": "^(?:\\d{1,6}|[0-9a-f-]{36})$",
+          "flags": "i",
+          "prepares": false,
+          "effect": {
+            "en": "Version opened, by number or id; the latest ready one when absent or unknown.",
+            "fr": "Version ouverte, par son numéro ou son identifiant ; la dernière prête si elle est absente ou inconnue."
+          }
+        },
+        {
+          "name": "tab",
+          "type": "choice",
+          "values": [
+            "colors",
+            "shapes",
+            "texts",
+            "icons",
+            "request"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Tab of the studio.",
+            "fr": "Onglet du studio."
+          }
+        },
+        {
+          "name": "generation",
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Theme request already launched: its proposal is placed in the studio, nothing is launched again.",
+            "fr": "Demande de thème déjà lancée : sa proposition est posée dans le studio, rien n’est relancé."
+          }
+        }
+      ]
+    },
+    {
+      "id": "create",
+      "route": "/create/",
+      "generators": [
+        {
+          "tag": "model3d.generate",
+          "with": {
+            "source": "image"
+          }
+        },
+        {
+          "tag": "image.generate",
+          "with": {
+            "source": "text"
+          }
+        }
+      ],
+      "params": [
+        {
+          "name": "source",
+          "type": "choice",
+          "values": [
+            "text",
+            "image"
+          ],
+          "prepares": true,
+          "effect": {
+            "en": "Starts from a text or from an image; neither is ever in the address.",
+            "fr": "Part d’un texte ou d’une image ; ni l’un ni l’autre n’est jamais dans l’adresse."
+          }
+        },
+        {
+          "name": "type",
+          "catalog": "type",
+          "catalogOf": [
+            "model3d.generate"
+          ],
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Kind of model.",
+            "fr": "Type du modèle."
+          }
+        },
+        {
+          "name": "quality",
+          "catalog": "profil",
+          "catalogOf": [
+            "model3d.generate"
+          ],
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Quality.",
+            "fr": "Qualité."
+          }
+        },
+        {
+          "name": "skin",
+          "catalog": "peau",
+          "catalogOf": [
+            "model3d.generate"
+          ],
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Skin of a character.",
+            "fr": "Peau d’un personnage."
+          }
+        },
+        {
+          "name": "materials",
+          "catalog": "matieres",
+          "catalogOf": [
+            "model3d.generate"
+          ],
+          "type": "names",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "max": 30,
+          "repeat": false,
+          "prepares": true,
+          "effect": {
+            "en": "Materials added to the model.",
+            "fr": "Matières ajoutées au modèle."
+          }
+        },
+        {
+          "name": "triangles",
+          "catalog": "triangles",
+          "catalogOf": [
+            "model3d.generate"
+          ],
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Number of triangles aimed at.",
+            "fr": "Nombre de triangles visé."
+          }
+        },
+        {
+          "name": "options",
+          "none": true,
+          "catalog": "options",
+          "catalogOf": [
+            "model3d.generate"
+          ],
+          "type": "names",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "max": 30,
+          "repeat": false,
+          "prepares": true,
+          "effect": {
+            "en": "Ticked options, in place of those ticked by default for this type.",
+            "fr": "Options cochées, à la place de celles cochées d’office pour ce type."
+          }
+        },
+        {
+          "name": "style",
+          "requires": {
+            "source": [
+              "text"
+            ]
+          },
+          "catalog": "style",
+          "catalogOf": [
+            "model3d.generate"
+          ],
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Drawing style; only when starting from a text, neither shown nor sent with an image.",
+            "fr": "Style du dessin ; seulement en partant d’un texte, ni montré ni envoyé avec une image."
+          }
+        },
+        {
+          "name": "concept",
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Id of an image asset of the account, used as the starting image.",
+            "fr": "Identifiant d’un asset image du compte, pris comme image de départ."
+          }
+        },
+        {
+          "name": "generation",
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Drawing already launched: reopens its text and its images, nothing is launched again; leave `concept` out.",
+            "fr": "Dessin déjà lancé : rouvre son texte et ses images, rien n’est relancé ; sans `concept`."
+          }
+        }
+      ]
+    },
+    {
+      "id": "create-texture",
+      "route": "/create/texture/",
+      "generators": [
+        {
+          "tag": "texture.generate",
+          "with": {}
+        },
+        {
+          "tag": "sky.generate",
+          "with": {
+            "kind": "sky"
+          }
+        }
+      ],
+      "params": [
+        {
+          "name": "kind",
+          "type": "choice",
+          "values": [
+            "sky"
+          ],
+          "prepares": true,
+          "effect": {
+            "en": "Opens the page on a sky; a texture when absent.",
+            "fr": "Ouvre la page sur un ciel ; une texture si absent."
+          }
+        },
+        {
+          "name": "variant",
+          "only": "texture",
+          "type": "name",
+          "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "flags": "i",
+          "prepares": true,
+          "effect": {
+            "en": "Id of a texture whose settings and description are taken again.",
+            "fr": "Identifiant d’une texture dont les réglages et la description sont repris."
+          }
+        },
+        {
+          "name": "variant",
+          "requires": {
+            "kind": [
+              "sky"
+            ]
+          },
+          "type": "name",
+          "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "flags": "i",
+          "prepares": true,
+          "effect": {
+            "en": "Id of a sky whose settings and description are taken again.",
+            "fr": "Identifiant d’un ciel dont les réglages et la description sont repris."
+          }
+        },
+        {
+          "name": "surface",
+          "only": "texture",
+          "catalog": "matiere",
+          "catalogOf": [
+            "texture.generate"
+          ],
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Material of the texture.",
+            "fr": "Matière de la texture."
+          }
+        },
+        {
+          "name": "universe",
+          "only": "texture",
+          "catalog": "theme",
+          "catalogOf": [
+            "texture.generate"
+          ],
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Universe of the texture.",
+            "fr": "Univers de la texture."
+          }
+        },
+        {
+          "name": "layout",
+          "only": "texture",
+          "catalog": "pose",
+          "catalogOf": [
+            "texture.generate"
+          ],
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Repeated texture or single image.",
+            "fr": "Texture répétée ou image seule."
+          }
+        },
+        {
+          "name": "tile",
+          "only": "texture",
+          "catalog": "taille",
+          "catalogOf": [
+            "texture.generate"
+          ],
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Side of one tile, in metres.",
+            "fr": "Côté d’un carreau, en mètres."
+          }
+        },
+        {
+          "name": "format",
+          "only": "texture",
+          "catalog": "format",
+          "catalogOf": [
+            "texture.generate"
+          ],
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Shape of the image.",
+            "fr": "Format de l’image."
+          }
+        },
+        {
+          "name": "options",
+          "only": "texture",
+          "catalog": "options",
+          "catalogOf": [
+            "texture.generate"
+          ],
+          "type": "names",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "max": 30,
+          "repeat": false,
+          "prepares": true,
+          "effect": {
+            "en": "Ticked options.",
+            "fr": "Options cochées."
+          }
+        },
+        {
+          "name": "time",
+          "requires": {
+            "kind": [
+              "sky"
+            ]
+          },
+          "catalog": "moment",
+          "catalogOf": [
+            "sky.generate"
+          ],
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Time of day of the sky.",
+            "fr": "Moment du ciel."
+          }
+        },
+        {
+          "name": "weather",
+          "requires": {
+            "kind": [
+              "sky"
+            ]
+          },
+          "catalog": "meteo",
+          "catalogOf": [
+            "sky.generate"
+          ],
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Weather of the sky.",
+            "fr": "Météo du ciel."
+          }
+        },
+        {
+          "name": "style",
+          "catalog": "style",
+          "catalogOf": [
+            "texture.generate",
+            "sky.generate"
+          ],
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Drawing style.",
+            "fr": "Style du dessin."
+          }
+        },
+        {
+          "name": "resolution",
+          "catalog": "resolution",
+          "catalogOf": [
+            "texture.generate",
+            "sky.generate"
+          ],
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Resolution of the image.",
+            "fr": "Résolution de l’image."
+          }
+        },
+        {
+          "name": "images",
+          "catalog": "variantes",
+          "catalogOf": [
+            "texture.generate",
+            "sky.generate"
+          ],
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Number of images proposed.",
+            "fr": "Nombre d’images proposées."
+          }
+        }
+      ]
+    },
+    {
+      "id": "create-hud",
+      "route": "/create/hud/",
+      "generators": [
+        {
+          "tag": "hud.concept",
+          "with": {
+            "source": "text"
+          }
+        },
+        {
+          "tag": "hud.detect",
+          "with": {
+            "source": "image"
+          }
+        }
+      ],
+      "params": [
+        {
+          "name": "source",
+          "type": "choice",
+          "values": [
+            "text",
+            "image"
+          ],
+          "prepares": true,
+          "effect": {
+            "en": "Starts from a text or from an image; neither is ever in the address.",
+            "fr": "Part d’un texte ou d’une image ; ni l’un ni l’autre n’est jamais dans l’adresse."
+          }
+        },
+        {
+          "name": "design",
+          "type": "choice",
+          "values": [
+            "styleguide",
+            "free"
+          ],
+          "prepares": true,
+          "effect": {
+            "en": "Drawn with the style guide, or in a free style.",
+            "fr": "Dessiné avec le styleguide, ou en style libre."
+          }
+        },
+        {
+          "name": "images",
+          "requires": {
+            "source": [
+              "text"
+            ]
+          },
+          "catalog": "variantes",
+          "catalogOf": [
+            "hud.concept"
+          ],
+          "type": "choice",
+          "values": [
+            "1",
+            "2",
+            "3"
+          ],
+          "prepares": true,
+          "effect": {
+            "en": "Number of images proposed.",
+            "fr": "Nombre d’images proposées."
+          }
+        },
+        {
+          "name": "concept",
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Id of an image asset of the account, used as the starting image.",
+            "fr": "Identifiant d’un asset image du compte, pris comme image de départ."
+          }
+        },
+        {
+          "name": "generation",
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Work already launched (drawing, detection or making): reopened at its step, nothing is launched again.",
+            "fr": "Travail déjà lancé (dessin, détection ou fabrication) : rouvert à son étape, rien n’est relancé."
+          }
+        }
+      ]
+    },
+    {
+      "id": "create-theme",
+      "route": "/studios/theme/",
+      "generators": [
+        {
+          "tag": "hud.theme",
+          "with": {
+            "tab": "request"
+          }
+        }
+      ],
+      "params": [
+        {
+          "name": "tab",
+          "type": "choice",
+          "values": [
+            "colors",
+            "shapes",
+            "texts",
+            "icons",
+            "request"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Tab of the studio.",
+            "fr": "Onglet du studio."
+          }
+        },
+        {
+          "name": "start",
+          "type": "choice",
+          "values": [
+            "gripforge",
+            "blue",
+            "cartoon-bright",
+            "cyberpunk-neon",
+            "fantasy-medieval",
+            "horror-dark",
+            "military",
+            "minimal-clean",
+            "retro-pixel",
+            "scifi-lowpoly"
+          ],
+          "prepares": true,
+          "effect": {
+            "en": "Theme the new one starts from.",
+            "fr": "Thème dont part le nouveau."
+          }
+        },
+        {
+          "name": "generation",
+          "type": "name",
+          "pattern": "^[\\w.=-]{1,60}$",
+          "flags": "",
+          "prepares": true,
+          "effect": {
+            "en": "Theme request already launched: its proposal is placed in the studio, nothing is launched again.",
+            "fr": "Demande de thème déjà lancée : sa proposition est posée dans le studio, rien n’est relancé."
+          }
+        }
+      ]
+    },
+    {
+      "id": "create-animation",
+      "route": "/create/animation/",
+      "generators": [
+        {
+          "tag": "animation.generate",
+          "with": {}
+        }
+      ],
+      "params": []
+    }
+  ]
+}

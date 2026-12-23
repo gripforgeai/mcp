@@ -34,10 +34,10 @@ Fiche d'un asset : description, étiquettes, versions, fichiers et lien de son s
 | --- | --- | --- | --- |
 | `asset` | `object` | oui |  |
 | `asset.asset_id` | `string` | oui |  |
-| `asset.version` | `integer \| null` | non | Numéro de version. |
+| `asset.version` | `integer \| null` | non |  |
 | `asset.name` | `string` | oui |  |
 | `asset.category` | `string` | oui | 3d, texture, sky, hud, animation… |
-| `asset.studio_url` | `string \| null` | non | Page du studio de cet asset. |
+| `asset.studio_url` | `string \| null` | non |  |
 | `asset.proposal` | `boolean` | non | Vrai pour une image générée qui n'est pas encore gardée. |
 | `community_id` | `string \| null` | non | Version publiée lue. Null pour un asset de l'utilisateur. |
 | `description` | `string \| null` | oui |  |
@@ -59,12 +59,12 @@ Fiche d'un asset : description, étiquettes, versions, fichiers et lien de son s
 | `files[].content_type` | `string` | oui |  |
 | `files[].size_bytes` | `integer` | oui |  |
 | `files[].sha256` | `string \| null` | oui |  |
-| `files[].url` | `string \| null` | non | Ne pas y envoyer la clé. Null quand ce fichier ne se télécharge pas. |
+| `files[].url` | `string \| null` | non | Ne pas y envoyer la clé. Null quand ce fichier ne se télécharge pas, ou tant que sa version est en préparation. |
 | `files[].url_expires_at` | `string \| null` | non | ISO 8601. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
-| `warnings[].code` | `string` | oui | Code stable. |
+| `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |
-| `warnings[].how_to_fix` | `string` | oui | Ce qu'il faut faire. |
+| `warnings[].how_to_fix` | `string` | oui |  |
 
 ## Erreurs
 
@@ -74,9 +74,10 @@ Fiche d'un asset : description, étiquettes, versions, fichiers et lien de son s
 | `asset.not_found` | Cet asset n'existe pas dans l'espace de cette clé. Lire son asset_id avec asset_search, puis rappeler. |
 | `asset.version_not_found` | Cette version n'existe pas, ou n'est plus publiée. Lire les versions avec asset_get, ou un community_id actuel avec asset_search. |
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
-| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai. |
+| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
+| `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
-| `tool.unavailable` | Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard. |
+| `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
 
 ## Exemples
 

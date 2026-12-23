@@ -139,6 +139,7 @@
     "transfer.failed",
     "disk_usage.over",
     "auth.scope",
+    "http.forbidden",
     "rate.limited",
     "tool.unavailable"
   ],

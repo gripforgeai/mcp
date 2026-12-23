@@ -34,10 +34,10 @@ Asset details: description, tags, versions, files, and the link of its studio. G
 | --- | --- | --- | --- |
 | `asset` | `object` | yes |  |
 | `asset.asset_id` | `string` | yes |  |
-| `asset.version` | `integer \| null` | no | Version number. |
+| `asset.version` | `integer \| null` | no |  |
 | `asset.name` | `string` | yes |  |
 | `asset.category` | `string` | yes | 3d, texture, sky, hud, animation… |
-| `asset.studio_url` | `string \| null` | no | Studio page of this asset. |
+| `asset.studio_url` | `string \| null` | no |  |
 | `asset.proposal` | `boolean` | no | True for a generated image that is not kept yet. |
 | `community_id` | `string \| null` | no | Published version that was read. Null for an asset of the user. |
 | `description` | `string \| null` | yes |  |
@@ -59,12 +59,12 @@ Asset details: description, tags, versions, files, and the link of its studio. G
 | `files[].content_type` | `string` | yes |  |
 | `files[].size_bytes` | `integer` | yes |  |
 | `files[].sha256` | `string \| null` | yes |  |
-| `files[].url` | `string \| null` | no | Send no key to it. Null when this file cannot be downloaded. |
+| `files[].url` | `string \| null` | no | Send no key to it. Null when this file cannot be downloaded, or while its version is being prepared. |
 | `files[].url_expires_at` | `string \| null` | no | ISO 8601. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
-| `warnings[].code` | `string` | yes | Stable code. |
+| `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
-| `warnings[].how_to_fix` | `string` | yes | What to do about it. |
+| `warnings[].how_to_fix` | `string` | yes |  |
 
 ## Errors
 
@@ -74,9 +74,10 @@ Asset details: description, tags, versions, files, and the link of its studio. G
 | `asset.not_found` | There is no such asset in the space of this key. Read its asset_id with asset_search, then call again. |
 | `asset.version_not_found` | This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in the account page of https://gripforge.ai. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
-| `tool.unavailable` | This service is not available right now and nothing was charged. Tell the user and try again later. |
+| `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
 
 ## Examples
 

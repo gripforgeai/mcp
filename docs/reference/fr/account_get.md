@@ -42,28 +42,29 @@ Aucun.
 | `credits.balance` | `number \| null` | oui | Crédits achetés restants. Null quand le compte ne les montre pas. |
 | `credits.usage_percent` | `number \| null` | oui | Part de l'abonnement déjà utilisée. Null sans abonnement. |
 | `credits.blocked_reason` | `"disk_quota_exceeded" \| "payment_overdue" \| "email_unverified" \| null` | oui | Pourquoi le compte ne peut que lire, le cas échéant. |
-| `credits.buy_url` | `string` | oui | Page d'achat de crédits, pour l'utilisateur. |
+| `credits.buy_url` | `string` | oui | Page Consommation du compte, pour l'utilisateur : elle mène aux offres et aux crédits. |
 | `disk` | `object` | oui |  |
 | `disk.used_bytes` | `integer` | oui |  |
 | `disk.quota_bytes` | `integer` | oui |  |
 | `disk.percent` | `number` | oui |  |
 | `disk.state` | `"ok" \| "warning" \| "full" \| "over"` | oui | over : envoyer et ajouter des fichiers est refusé. |
-| `client` | `object \| null` | oui | Paquet local utilisé. Null sans lui. |
+| `client` | `object \| null` | oui | Paquet local utilisé, d'après la version qu'il annonce. Null sans lui. |
 | `client.version` | `string` | oui |  |
 | `client.latest` | `string` | oui |  |
 | `client.outdated` | `boolean` | oui |  |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
-| `warnings[].code` | `string` | oui | Code stable. |
+| `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |
-| `warnings[].how_to_fix` | `string` | oui | Ce qu'il faut faire. |
+| `warnings[].how_to_fix` | `string` | oui |  |
 
 ## Erreurs
 
 | Code | Que faire |
 | --- | --- |
-| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai. |
+| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
+| `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
-| `tool.unavailable` | Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard. |
+| `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
 
 ## Exemples
 

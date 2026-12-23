@@ -4,11 +4,11 @@ Written by `npm run gen` from the [contract](../contract/README.md). **Never edi
 contract, then run the command. They are committed, so that a reader has nothing to build and each pull
 request shows what changes for the public. `npm run guard:gen` fails when one is out of date.
 
-| File                    | Content                                                                                                                     |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `manifest.json`         | The whole contract in one file, `gripforge.mcp-manifest/1`: instructions, categories, pages, needs, errors, shapes, tools.  |
-| `types.d.ts`            | `ToolInput<'account_get'>` and `ToolOutput<'account_get'>`. A type may accept more than the schema: it does not replace it. |
-| [site/](site/README.md) | The list of the tools for a page of the site, one file per language.                                                        |
+| File                    | Content                                                                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `manifest.json`         | The whole contract in one file, `gripforge.mcp-manifest/1`: instructions, categories, pages, addresses of the site, needs, errors, shapes, tools. |
+| `types.d.ts`            | `ToolInput<'account_get'>` and `ToolOutput<'account_get'>`. A type may accept more than the schema: it does not replace it.                       |
+| [site/](site/README.md) | The list of the tools for a page of the site, one file per language.                                                                              |
 
 About the manifest:
 

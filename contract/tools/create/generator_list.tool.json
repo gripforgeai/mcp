@@ -87,59 +87,7 @@
       "generators": {
         "type": "array",
         "items": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "generator",
-            "title",
-            "studio",
-            "needs_asset",
-            "result",
-            "from_cost",
-            "duration_s"
-          ],
-          "properties": {
-            "generator": {
-              "type": "string"
-            },
-            "title": {
-              "type": "string"
-            },
-            "studio": {
-              "type": ["string", "null"],
-              "description": "Studio this generator belongs to. Example: 3d, texture, animation, hud.",
-              "x-fr": "Studio auquel ce générateur appartient. Exemple : 3d, texture, animation, hud."
-            },
-            "needs_asset": {
-              "type": "boolean",
-              "description": "true: it cannot start without an asset of the user, or an image. An optional one does not count.",
-              "x-fr": "true : il ne peut pas démarrer sans un asset de l'utilisateur, ou une image. Un asset facultatif ne compte pas."
-            },
-            "result": {
-              "type": "string",
-              "enum": ["new_asset", "new_version", "values"],
-              "description": "new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme.",
-              "x-fr": "new_version : une nouvelle version de l'asset donné. values : seulement des valeurs, aucun asset créé. Exemple : les couleurs d'un thème de HUD."
-            },
-            "from_cost": {
-              "type": ["number", "null"],
-              "minimum": 0,
-              "description": "Cost with the default parameters, in credits. Null when the account sees no cost.",
-              "x-fr": "Coût avec les paramètres par défaut, en crédits. Null quand le compte ne voit pas de coût."
-            },
-            "duration_s": {
-              "type": ["number", "null"],
-              "minimum": 0,
-              "description": "Estimated duration. Null when unknown.",
-              "x-fr": "Durée estimée. Null quand elle est inconnue."
-            },
-            "param_names": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
+          "$ref": "../../shapes/generator.schema.json#/$defs/generator"
         },
         "maxItems": 10
       },
@@ -155,6 +103,7 @@
     "validation.failed",
     "asset.not_found",
     "auth.scope",
+    "http.forbidden",
     "rate.limited",
     "tool.unavailable"
   ],

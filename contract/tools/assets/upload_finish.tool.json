@@ -14,14 +14,6 @@
     {
       "page": "studio-3d",
       "action": "save"
-    },
-    {
-      "page": "studio-texture",
-      "action": "save"
-    },
-    {
-      "page": "studio-hud",
-      "action": "save"
     }
   ],
   "access": {
@@ -41,8 +33,8 @@
     "fr": "Terminer un envoi"
   },
   "description": {
-    "en": "Finish an upload once every part is sent: creates a new asset (give category and name) or a new version of an asset (give asset_id). The file is checked, and converted if needed. Returns a job of kind import; read it with job_get.",
-    "fr": "Termine un envoi une fois toutes les parties envoyées : crée un nouvel asset (donner category et name) ou une nouvelle version d'un asset (donner asset_id). Le fichier est vérifié, et converti si besoin. Rend un travail de type import ; le lire avec job_get."
+    "en": "Finish an upload once every part is sent: makes a new asset (give category and name) or a new version (give asset_id). One file per call: for the separate maps of a texture or the six faces of a sky, send the user to the Import page. A new version of a HUD keeps the HUDs it uses. Returns a job of kind import; read it with job_get.",
+    "fr": "Termine un envoi une fois toutes les parties envoyées : crée un asset (donner category et name) ou une nouvelle version (donner asset_id). Un fichier par appel : pour les cartes séparées d'une texture ou les six faces d'un ciel, envoyer l'utilisateur à la page Importer. Une nouvelle version d'un HUD garde les HUD qu'il utilise. Rend un travail de type import ; le lire avec job_get."
   },
   "input": {
     "type": "object",
@@ -55,42 +47,22 @@
         "x-fr": "Rendu par upload_start."
       },
       "asset_id": {
-        "type": "string",
-        "description": "Asset that receives a new version. Left out: a new asset.",
-        "x-fr": "Asset qui reçoit une nouvelle version. Absent : un nouvel asset."
+        "$ref": "../../shapes/upload.schema.json#/$defs/assetId"
       },
       "category": {
-        "type": "string",
-        "description": "Needed for a new asset. Example: 3d, texture, sky, hud, animation, image, sound.",
-        "x-fr": "Nécessaire pour un nouvel asset. Exemple : 3d, texture, sky, hud, animation, image, sound."
+        "$ref": "../../shapes/upload.schema.json#/$defs/category"
       },
       "name": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 120,
-        "description": "Needed for a new asset.",
-        "x-fr": "Nécessaire pour un nouvel asset."
+        "$ref": "../../shapes/upload.schema.json#/$defs/name"
       },
       "kind": {
-        "type": "string",
-        "description": "New asset only: main type inside the category. Example: humanoid.",
-        "x-fr": "Nouvel asset seulement : type principal dans la catégorie. Exemple : humanoid."
+        "$ref": "../../shapes/upload.schema.json#/$defs/kind"
       },
       "tags": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "maxLength": 40
-        },
-        "maxItems": 30,
-        "description": "New asset only.",
-        "x-fr": "Nouvel asset seulement."
+        "$ref": "../../shapes/upload.schema.json#/$defs/tags"
       },
       "notes": {
-        "type": "string",
-        "maxLength": 2000,
-        "description": "What this version changes.",
-        "x-fr": "Ce que cette version change."
+        "$ref": "../../shapes/upload.schema.json#/$defs/notes"
       }
     }
   },
@@ -107,11 +79,16 @@
     "asset.category_not_found",
     "asset.kind_category",
     "asset.format_to_convert",
+    "asset.pack_route",
+    "asset.conversion_unavailable",
+    "asset.conversion_failed",
     "disk_usage.over",
     "disk_usage.quota_exceeded",
     "auth.scope",
+    "http.forbidden",
     "rate.limited",
-    "tool.unavailable"
+    "tool.unavailable",
+    "tool.outcome_unknown"
   ],
   "examples": [
     {

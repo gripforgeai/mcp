@@ -24,12 +24,12 @@
         "progress": {
           "type": ["number", "null"],
           "minimum": 0,
-          "maximum": 100,
-          "description": "Percentage.",
-          "x-fr": "Pourcentage."
+          "maximum": 100
         },
         "title": {
-          "type": ["string", "null"]
+          "type": ["string", "null"],
+          "description": "Name for the user, in the language of the account.",
+          "x-fr": "Nom pour l'utilisateur, dans la langue du compte."
         },
         "cost": {
           "type": ["number", "null"],
@@ -64,8 +64,8 @@
                 },
                 "values": {
                   "type": "object",
-                  "description": "What was made when no asset is created: assets is then empty. Example: a HUD theme.",
-                  "x-fr": "Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD."
+                  "description": "What was made instead of an asset. Example: a HUD theme.",
+                  "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
                 }
               }
             },
@@ -118,22 +118,6 @@
       "properties": {
         "job": {
           "$ref": "#/$defs/job"
-        },
-        "url": {
-          "type": "string",
-          "description": "Page to open, for a job of kind studio.",
-          "x-fr": "Page à ouvrir, pour un travail de type studio."
-        },
-        "opened": {
-          "type": "string",
-          "enum": ["link", "window"],
-          "description": "link: give url to the user.",
-          "x-fr": "link : donner url à l'utilisateur."
-        },
-        "expires_at": {
-          "type": "string",
-          "description": "When url stops working (ISO 8601).",
-          "x-fr": "Quand url cesse de marcher (ISO 8601)."
         },
         "warnings": {
           "$ref": "warning.schema.json#/$defs/warnings"

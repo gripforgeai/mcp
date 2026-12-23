@@ -37,39 +37,36 @@ Start a generation or an asset process (3D model, texture, sky, animation, HUD, 
 | `job.id` | `string` | yes | Pass it as job_id. |
 | `job.kind` | `"generation" \| "import" \| "studio"` | yes |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | yes |  |
-| `job.progress` | `number \| null` | yes | Percentage. |
-| `job.title` | `string \| null` | no |  |
+| `job.progress` | `number \| null` | yes |  |
+| `job.title` | `string \| null` | no | Name for the user, in the language of the account. |
 | `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
 | `job.charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
 | `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
 | `job.result` | `object \| null` | no |  |
 | `job.result.assets` | `object[]` | yes |  |
 | `job.result.assets[].asset_id` | `string` | yes |  |
-| `job.result.assets[].version` | `integer \| null` | no | Version number. |
+| `job.result.assets[].version` | `integer \| null` | no |  |
 | `job.result.assets[].name` | `string` | yes |  |
 | `job.result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
-| `job.result.assets[].studio_url` | `string \| null` | no | Studio page of this asset. |
+| `job.result.assets[].studio_url` | `string \| null` | no |  |
 | `job.result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `job.result.values` | `object` | no | What was made when no asset is created: assets is then empty. Example: a HUD theme. |
+| `job.result.values` | `object` | no | What was made instead of an asset. Example: a HUD theme. |
 | `job.error` | `object \| null` | no |  |
-| `job.error.code` | `string` | yes | Stable code. |
+| `job.error.code` | `string` | yes |  |
 | `job.error.message` | `string` | yes |  |
-| `job.error.how_to_fix` | `string` | yes | What to do before calling again. |
+| `job.error.how_to_fix` | `string` | yes |  |
 | `job.error.url` | `string \| null` | no | Page to give to the user. |
-| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. |
+| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example of a path: /params/type. |
 | `job.error.fields.*` | `string[]` | no |  |
 | `job.error.retry_after_s` | `number \| null` | no | Seconds to wait before calling again. |
 | `job.studio_url` | `string \| null` | no |  |
 | `job.next` | `object \| null` | no | The next call, ready to send. |
 | `job.next.tool` | `string` | yes |  |
 | `job.next.args` | `object` | yes |  |
-| `url` | `string` | no | Page to open, for a job of kind studio. |
-| `opened` | `"link" \| "window"` | no | link: give url to the user. |
-| `expires_at` | `string` | no | When url stops working (ISO 8601). |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
-| `warnings[].code` | `string` | yes | Stable code. |
+| `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
-| `warnings[].how_to_fix` | `string` | yes | What to do about it. |
+| `warnings[].how_to_fix` | `string` | yes |  |
 
 ## Errors
 
@@ -77,15 +74,17 @@ Start a generation or an asset process (3D model, texture, sky, animation, HUD, 
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
 | `generation.unknown_option` | This generator does not exist. Read the identifiers with generator_list. |
-| `generation.invalid_params` | Correct the parameters listed in "fields". generator_get gives the exact schema of this generator. |
+| `generation.invalid_params` | Correct the parameters listed in "fields", each by its path (example: /params/type). generator_get gives the exact schema of this generator. |
 | `generation.option_inactive` | This generator is not available for the moment. Choose another one with generator_list. |
 | `generation.category_unavailable` | Nothing was started: the category that would receive the result is not available for the moment. Tell the user, and try again later. |
 | `cost.over_max` | Nothing was started. Show the user the cost given in the message and get their agreement, then call again with max_cost: {max_cost}. |
 | `credits.cannot_pay` | Nothing was started. Give the user the message and the link in "url" to unblock the account, then call again with the same arguments. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in the account page of https://gripforge.ai. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
-| `tool.unavailable` | This service is not available right now and nothing was charged. Tell the user and try again later. |
+| `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
+| `tool.outcome_unknown` | The action may have taken place, been charged, or made an asset. Do not call again before you know: look with job_list, asset_search and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
 
 ## Examples
 

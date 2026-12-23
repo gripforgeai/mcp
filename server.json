@@ -25,7 +25,7 @@
       "headers": [
         {
           "name": "x-api-key",
-          "description": "GripForge API key (gf_...) — create one at https://gripforge.ai/account",
+          "description": "GripForge API key (gf_...) — create one at https://gripforge.ai/account/api-keys/",
           "isRequired": true,
           "isSecret": true
         }
@@ -44,7 +44,7 @@
       "environmentVariables": [
         {
           "name": "GRIPFORGE_API_KEY",
-          "description": "GripForge API key (gf_...) — create one at https://gripforge.ai/account",
+          "description": "GripForge API key (gf_...) — create one at https://gripforge.ai/account/api-keys/",
           "isRequired": true,
           "isSecret": true
         }

@@ -53,15 +53,10 @@
     "required": ["generator", "params"],
     "properties": {
       "generator": {
-        "type": "string",
-        "maxLength": 80,
-        "description": "Generator id from generator_list. Example: model3d.generate.",
-        "x-fr": "Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate."
+        "$ref": "../../shapes/generator.schema.json#/$defs/id"
       },
       "params": {
-        "type": "object",
-        "description": "Parameters of this generator. Their schema comes from generator_get.",
-        "x-fr": "Paramètres de ce générateur. Leur schéma vient de generator_get."
+        "$ref": "../../shapes/generator.schema.json#/$defs/params"
       }
     }
   },
@@ -74,6 +69,7 @@
     "generation.invalid_params",
     "generation.option_inactive",
     "auth.scope",
+    "http.forbidden",
     "rate.limited",
     "tool.unavailable"
   ],

@@ -42,28 +42,29 @@ None.
 | `credits.balance` | `number \| null` | yes | Purchased credits left. Null when the account does not show them. |
 | `credits.usage_percent` | `number \| null` | yes | Part of the subscription already used. Null without a subscription. |
 | `credits.blocked_reason` | `"disk_quota_exceeded" \| "payment_overdue" \| "email_unverified" \| null` | yes | Why the account can only read, if it does. |
-| `credits.buy_url` | `string` | yes | Page to buy credits, for the user. |
+| `credits.buy_url` | `string` | yes | Usage page of the account, for the user: it leads to the offers and to credits. |
 | `disk` | `object` | yes |  |
 | `disk.used_bytes` | `integer` | yes |  |
 | `disk.quota_bytes` | `integer` | yes |  |
 | `disk.percent` | `number` | yes |  |
 | `disk.state` | `"ok" \| "warning" \| "full" \| "over"` | yes | over: sending and adding files is refused. |
-| `client` | `object \| null` | yes | Local package in use. Null without it. |
+| `client` | `object \| null` | yes | Local package in use, from the version it announces. Null without it. |
 | `client.version` | `string` | yes |  |
 | `client.latest` | `string` | yes |  |
 | `client.outdated` | `boolean` | yes |  |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
-| `warnings[].code` | `string` | yes | Stable code. |
+| `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
-| `warnings[].how_to_fix` | `string` | yes | What to do about it. |
+| `warnings[].how_to_fix` | `string` | yes |  |
 
 ## Errors
 
 | Code | What to do |
 | --- | --- |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in the account page of https://gripforge.ai. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
-| `tool.unavailable` | This service is not available right now and nothing was charged. Tell the user and try again later. |
+| `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
 
 ## Examples
 

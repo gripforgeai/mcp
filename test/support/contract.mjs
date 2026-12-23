@@ -33,16 +33,90 @@ const lists = {
 		schema: 'gripforge.mcp-categories/1',
 		categories: [
 			{ id: 'assets', objects: ['asset'], title: texts('Assets') },
-			{ id: 'jobs', objects: ['job'], title: texts('Jobs') }
+			{ id: 'jobs', objects: ['job'], title: texts('Jobs') },
+			{ id: 'create', objects: ['generation'], title: texts('Create') },
+			{ id: 'studios', objects: ['studio'], title: texts('Studios') }
 		]
 	},
 	'verbs.json': {
 		schema: 'gripforge.mcp-verbs/1',
-		verbs: [verb('get', true), verb('start', false), verb('delete', false, true)]
+		verbs: [
+			verb('get', true),
+			verb('start', false),
+			verb('open', false),
+			verb('delete', false, true)
+		]
 	},
 	'studios.json': {
 		schema: 'gripforge.mcp-pages/1',
-		pages: [{ id: 'assets', path: '/assets/', title: texts('Assets') }]
+		pages: [
+			{ id: 'assets', path: '/assets/', title: texts('Assets') },
+			{ id: 'studio-3d', path: '/studios/3d/[id]/[tab]/', title: texts('3D studio') },
+			{ id: 'studio-embed', path: '/embed/[id]/', title: texts('Studio on its own') },
+			{ id: 'create', path: '/create/', title: texts('Create a model') }
+		]
+	},
+	'studio-urls.json': {
+		schema: 'gripforge.studio-urls/1',
+		maxLength: 2000,
+		languages: { default: 'en', prefixed: ['fr'] },
+		pages: [
+			{
+				id: 'studio-3d',
+				route: '/studios/3d/[id]/[tab]/',
+				tabs: [
+					{ id: 'mesh', segment: 'mesh' },
+					{ id: 'face', segment: 'visage', only: 'character' }
+				],
+				embed: { route: '/embed/[id]/', tabs: ['mesh'], params: [] },
+				params: [
+					{
+						name: 'version',
+						type: 'number',
+						min: 1,
+						prepares: false,
+						effect: texts('Version.')
+					},
+					{
+						name: 'light',
+						tabs: ['mesh'],
+						type: 'choice',
+						values: ['sky', 'studio'],
+						prepares: false,
+						effect: texts('Light of the `scene`.')
+					}
+				]
+			},
+			{
+				id: 'create',
+				route: '/create/',
+				generators: [{ tag: 'model.make', with: { source: 'image' } }],
+				params: [
+					{
+						name: 'source',
+						type: 'choice',
+						values: ['image'],
+						prepares: true,
+						effect: texts('Source.')
+					},
+					{
+						name: 'quality',
+						catalog: 'profile',
+						catalogOf: ['model.make'],
+						type: 'name',
+						prepares: true,
+						effect: texts('Quality of the model.')
+					},
+					{
+						name: 'design',
+						type: 'choice',
+						values: ['free'],
+						prepares: true,
+						effect: texts('Style of the drawing.')
+					}
+				]
+			}
+		]
 	},
 	'needs.json': {
 		schema: 'gripforge.mcp-needs/1',

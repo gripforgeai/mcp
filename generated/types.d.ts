@@ -7,25 +7,21 @@
 export interface Shapes {
 	'asset/asset': {
 		asset_id: string
-		/** Version number. */
 		version?: number | null
 		name: string
 		/** 3d, texture, sky, hud, animation… */
 		category: string
-		/** Studio page of this asset. */
 		studio_url?: string | null
 		/** True for a generated image that is not kept yet. */
 		proposal?: boolean
 	}
 	'error/error': {
-		/** Stable code. */
 		code: string
 		message: string
-		/** What to do before calling again. */
 		how_to_fix: string
 		/** Page to give to the user. */
 		url?: string | null
-		/** Messages by path of the faulty argument. */
+		/** Messages by path of the faulty argument. Example of a path: /params/type. */
 		fields?: Record<string, string[]> | null
 		/** Seconds to wait before calling again. */
 		retry_after_s?: number | null
@@ -33,13 +29,34 @@ export interface Shapes {
 	'error/errorResult': {
 		error: Shapes['error/error']
 	}
+	'generator/generator': {
+		generator: string
+		/** Name for the user, in the language of the account. */
+		title: string
+		/** Studio this generator belongs to. Example: 3d, texture, animation, hud. */
+		studio: string | null
+		/** true: it cannot start without an asset of the user, or an image. An optional one does not count. */
+		needs_asset: boolean
+		/** new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme. */
+		result: "new_asset" | "new_version" | "values"
+		/** Cost with the default parameters, in credits. Null when the account sees no cost. */
+		from_cost: number | null
+		/** Estimated duration. Null when unknown. */
+		duration_s: number | null
+		/** Only in generator_list, with detailed. */
+		param_names?: string[]
+	}
+	/** Generator id from generator_list. Example: model3d.generate. */
+	'generator/id': string
+	/** Parameters of this generator. Their schema comes from generator_get. */
+	'generator/params': Record<string, unknown>
 	'job/job': {
 		/** Pass it as job_id. */
 		id: string
 		kind: "generation" | "import" | "studio"
 		status: "queued" | "running" | "waiting_user" | "succeeded" | "failed" | "cancelled"
-		/** Percentage. */
 		progress: number | null
+		/** Name for the user, in the language of the account. */
 		title?: string | null
 		/** Cost in credits. Null when the account sees no cost. */
 		cost?: number | null
@@ -49,7 +66,7 @@ export interface Shapes {
 		poll_after_s?: number | null
 		result?: {
 			assets: Shapes['asset/asset'][]
-			/** What was made when no asset is created: assets is then empty. Example: a HUD theme. */
+			/** What was made instead of an asset. Example: a HUD theme. */
 			values?: Record<string, unknown>
 		} | null
 		error?: Shapes['error/error'] | null
@@ -62,15 +79,25 @@ export interface Shapes {
 	}
 	'job/jobResult': {
 		job: Shapes['job/job']
-		/** Page to open, for a job of kind studio. */
-		url?: string
-		/** link: give url to the user. */
-		opened?: "link" | "window"
-		/** When url stops working (ISO 8601). */
-		expires_at?: string
 		/** Advice. Never blocks. */
 		warnings: Shapes['warning/warnings']
 	}
+	'open/openResult': {
+		/** Follows what the user does. Null when GripForge cannot follow this page. */
+		job: Shapes['job/job'] | null
+		/** Page to open, for the user. GripForge writes it: never build or change one. */
+		url: string
+		/** link: give url to the user. */
+		opened: "link" | "window"
+		/** When url stops working (ISO 8601). Null for a normal page of the site. */
+		expires_at: string | null
+		/** Advice. Never blocks. */
+		warnings: Shapes['warning/warnings']
+	}
+	/** link: give url to the user. */
+	'open/opened': "link" | "window"
+	/** Page to open, for the user. GripForge writes it: never build or change one. */
+	'open/url': string
 	/** next_cursor of the previous page. Leave out for the first one. */
 	'page/cursor': string
 	/** Pass it as cursor to read on. Null on the last page. */
@@ -82,6 +109,7 @@ export interface Shapes {
 		cost: number | null
 		/** Detail of the cost. */
 		lines?: {
+			/** Identifier of the line, not a text for the user. */
 			key: string
 			credits: number
 		}[] | null
@@ -100,11 +128,21 @@ export interface Shapes {
 		/** Advice. Never blocks. */
 		warnings: Shapes['warning/warnings']
 	}
+	/** Asset that receives a new version. Left out: a new asset. */
+	'upload/assetId': string
+	/** Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound. */
+	'upload/category': string
+	/** New asset only: main type inside the category. Example: humanoid. */
+	'upload/kind': string
+	/** Needed for a new asset. */
+	'upload/name': string
+	/** What this version changes. */
+	'upload/notes': string
+	/** New asset only. */
+	'upload/tags': string[]
 	'warning/warning': {
-		/** Stable code. */
 		code: string
 		message: string
-		/** What to do about it. */
 		how_to_fix: string
 	}
 	/** Advice. Never blocks. */
@@ -143,7 +181,7 @@ export interface Tools {
 				usage_percent: number | null
 				/** Why the account can only read, if it does. */
 				blocked_reason: "disk_quota_exceeded" | "payment_overdue" | "email_unverified" | null
-				/** Page to buy credits, for the user. */
+				/** Usage page of the account, for the user: it leads to the offers and to credits. */
 				buy_url: string
 			}
 			disk: {
@@ -153,7 +191,7 @@ export interface Tools {
 				/** over: sending and adding files is refused. */
 				state: "ok" | "warning" | "full" | "over"
 			}
-			/** Local package in use. Null without it. */
+			/** Local package in use, from the version it announces. Null without it. */
 			client: {
 				version: string
 				latest: string
@@ -252,7 +290,7 @@ export interface Tools {
 				content_type: string
 				size_bytes: number
 				sha256: string | null
-				/** Send no key to it. Null when this file cannot be downloaded. */
+				/** Send no key to it. Null when this file cannot be downloaded, or while its version is being prepared. */
 				url?: string | null
 				/** ISO 8601. */
 				url_expires_at?: string | null
@@ -335,7 +373,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Change the name, description, tags or current version of an asset. With keep, saves an image proposed by a generation into the assets of the user. What is left out does not change. No file changes: a new file is a new version. */
+	/** Change the name, description, tags, category, main type or current version of an asset. With keep, saves an image proposed by a generation into the assets of the user. What is left out does not change. No file changes: a new file is a new version. Licenses, images and packs are changed by the user, on the site. */
 	asset_update: {
 		input: {
 			/** Asset of the space of this key, from asset_search. */
@@ -345,7 +383,11 @@ export interface Tools {
 			/** New description, in the language of the account. null removes it. */
 			description?: string | null
 			/** Replaces the whole list. With keep: added to it, and at least one is needed. */
-			tags?: string[]
+			tags?: Shapes['upload/tags']
+			/** Moves the asset to this category, except pack. The kind must suit it: give kind too, or null. */
+			category?: string
+			/** New main type inside the category. Example: humanoid. null removes it. */
+			kind?: string | null
 			/** Version shown and used by default. It must be ready. */
 			current_version?: number
 			/** Saves a proposed image. Needs tags that say its use (example: 3d, humanoid); name is optional; no other argument. */
@@ -359,41 +401,41 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Upload a file of this computer: it becomes a new asset (give category and name) or a new version of an asset (give asset_id). Models, textures, images, sounds, HUD archives. Returns a job of kind import; read it with job_get. After a failure, call again with the same file: what was already sent is kept. */
+	/** Upload a file of this computer: it becomes a new asset (give category and name) or a new version (give asset_id). One file per call: for the separate maps of a texture or the six faces of a sky, send the user to the Import page. Returns a job of kind import; read it with job_get. After a failed transfer, call again with the same file: what was already sent is kept. */
 	asset_upload: {
 		input: {
 			/** Absolute path of the file. Its extension gives its type. A link is refused. */
 			file_path: string
 			/** Asset that receives a new version. Left out: a new asset. */
 			asset_id?: string
-			/** Needed for a new asset. Example: 3d, texture, sky, hud, animation, image, sound. */
+			/** Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound. */
 			category?: string
 			/** Needed for a new asset. */
 			name?: string
 			/** New asset only: main type inside the category. Example: humanoid. */
 			kind?: string
 			/** New asset only. */
-			tags?: string[]
+			tags?: Shapes['upload/tags']
 			/** What this version changes. */
 			notes?: string
 		}
 		output: Shapes['job/jobResult']
 	}
-	/** Finish an upload once every part is sent: creates a new asset (give category and name) or a new version of an asset (give asset_id). The file is checked, and converted if needed. Returns a job of kind import; read it with job_get. */
+	/** Finish an upload once every part is sent: makes a new asset (give category and name) or a new version (give asset_id). One file per call: for the separate maps of a texture or the six faces of a sky, send the user to the Import page. A new version of a HUD keeps the HUDs it uses. Returns a job of kind import; read it with job_get. */
 	upload_finish: {
 		input: {
 			/** From upload_start. */
 			upload_id: string
 			/** Asset that receives a new version. Left out: a new asset. */
 			asset_id?: string
-			/** Needed for a new asset. Example: 3d, texture, sky, hud, animation, image, sound. */
+			/** Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound. */
 			category?: string
 			/** Needed for a new asset. */
 			name?: string
 			/** New asset only: main type inside the category. Example: humanoid. */
 			kind?: string
 			/** New asset only. */
-			tags?: string[]
+			tags?: Shapes['upload/tags']
 			/** What this version changes. */
 			notes?: string
 		}
@@ -421,6 +463,27 @@ export interface Tools {
 			part_size_bytes: number
 			/** When the addresses stop working (ISO 8601). */
 			expires_at: string
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Open the page of the site that creates a model, a texture, a sky, an animation, a HUD or a HUD theme, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_quote. */
+	generation_open: {
+		input: {
+			/** Generator whose page is opened. */
+			generator: "model3d.generate" | "image.generate" | "texture.generate" | "sky.generate" | "hud.concept" | "hud.detect" | "hud.theme" | "animation.generate"
+			/** Settings to choose, named as in generator_get. Left out: those of the page. */
+			params?: Record<string, unknown>
+			/** Image to start from; for a texture or a sky, the one to take the settings of. */
+			asset_id?: string
+			/** Generation already started, to show again in its page. Then give neither params nor asset_id. */
+			job_id?: string
+		}
+		output: {
+			/** Page to open, for the user. GripForge writes it: never build or change one. */
+			url: string
+			/** link: give url to the user. */
+			opened: "link" | "window"
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
 		}
@@ -458,27 +521,14 @@ export interface Tools {
 			response_format?: "concise" | "detailed"
 		}
 		output: {
-			generator: {
-				generator: string
-				title: string
-				/** Studio this generator belongs to. Example: 3d, texture, animation, hud. */
-				studio: string | null
-				/** true: it cannot start without an asset of the user, or an image. An optional one does not count. */
-				needs_asset: boolean
-				/** new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme. */
-				result: "new_asset" | "new_version" | "values"
-				/** Cost with the default parameters, in credits. Null when the account sees no cost. */
-				from_cost: number | null
-				/** Estimated duration. Null when unknown. */
-				duration_s: number | null
-			}
-			/** JSON Schema of params. An image is given by its asset_id. */
+			generator: Shapes['generator/generator']
+			/** JSON Schema of params: names, values, defaults, limits. Few have a description. An image is given by its asset_id. */
 			params_schema: Record<string, unknown>
-			/** What the schema cannot say. Example: an option that exists for one type only. */
+			/** What the schema cannot say: one sentence per rule, which starts with the name of the parameter. */
 			rules: string[]
 			/** Settings that the page of the site selects by itself. */
 			recommended: {
-				/** Values of params for which it holds. Empty: always. */
+				/** Values of params for which it holds. A list: any of them. Empty: always. */
 				when: Record<string, unknown>
 				params: Record<string, unknown>
 			}[]
@@ -506,42 +556,28 @@ export interface Tools {
 			cursor?: string
 		}
 		output: {
-			generators: ({
-				generator: string
-				title: string
-				/** Studio this generator belongs to. Example: 3d, texture, animation, hud. */
-				studio: string | null
-				/** true: it cannot start without an asset of the user, or an image. An optional one does not count. */
-				needs_asset: boolean
-				/** new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme. */
-				result: "new_asset" | "new_version" | "values"
-				/** Cost with the default parameters, in credits. Null when the account sees no cost. */
-				from_cost: number | null
-				/** Estimated duration. Null when unknown. */
-				duration_s: number | null
-				param_names?: string[]
-			})[]
+			generators: Shapes['generator/generator'][]
 			/** Pass it as cursor to read on. Null on the last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Open an existing asset in its studio, for work by hand: scale, paint, rig, face, HUD; not the HUD theme studio. Returns a link to give to the user, valid for a short time, and a job: job_get says when the user has saved, and which version was created. Opening starts and changes nothing. */
+	/** Open an asset in its studio, on the tab and with the settings asked for: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user. Some 3D tabs open without signing in, with a job: job_get says when the user saved. Elsewhere job is null. Without a graphical session, use the other tools. */
 	studio_open: {
 		input: {
 			/** Asset of the space of this key, from asset_search. */
 			asset_id: string
-			/** Tab to show first. In the 3D studio: mesh, texture, face or export. */
-			tab?: string
-			/** Version to open. Left out: the latest one. */
+			/** Tab to show first. It must be one of the studio of this asset: doc_search "studio settings" lists them. */
+			tab?: "mesh" | "texture" | "rig" | "face" | "dressing" | "animation" | "export" | "pinceau" | "cartes" | "phrase" | "edit" | "request" | "settings" | "code" | "colors" | "shapes" | "texts" | "icons"
+			/** Version to open. Left out: the latest one. The animation studio always opens the latest one. */
 			version?: number
-			/** View and settings to show, named as in the address of the studio. Example: {"light": "sunset"}. */
-			state?: Record<string, string | number | boolean>
+			/** View and settings already in place. Their values, by studio and tab: doc_search "studio settings". Example: {"light": "sunset"}. */
+			settings?: Record<string, string | number | boolean | unknown[] | Record<string, unknown>>
 		}
-		output: Shapes['job/jobResult']
+		output: Shapes['open/openResult']
 	}
-	/** State of a long job: generation, import or studio session. Gives progress, then the assets created or the values made, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still working in a studio. */
+	/** State of a long job: generation, import or studio session. Gives progress, then the assets created or the values made, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still working in a studio. A studio session that is cancelled ended without saving. After a failure, never start again by yourself: read error. */
 	job_get: {
 		input: {
 			/** id of the job, as returned by the tool that started it or by job_list. */
@@ -549,7 +585,7 @@ export interface Tools {
 		}
 		output: Shapes['job/jobResult']
 	}
-	/** Jobs of the space, latest first: generations, imports and studio sessions, in progress or finished. Use it to find a job_id again, or to see what is still running. */
+	/** Jobs of the space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only while its file is converted and for 15 minutes after: later, or when nothing had to be converted, find its asset with asset_search. Studio sessions are kept about 90 days. */
 	job_list: {
 		input: {
 			/** active: queued, running or waiting for the user. Left out: all. */

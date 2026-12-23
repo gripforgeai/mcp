@@ -8,17 +8,13 @@
       "required": ["code", "message", "how_to_fix"],
       "properties": {
         "code": {
-          "type": "string",
-          "description": "Stable code.",
-          "x-fr": "Code stable."
+          "type": "string"
         },
         "message": {
           "type": "string"
         },
         "how_to_fix": {
-          "type": "string",
-          "description": "What to do before calling again.",
-          "x-fr": "Ce qu'il faut faire avant de rappeler."
+          "type": "string"
         },
         "url": {
           "type": ["string", "null"],
@@ -33,8 +29,11 @@
               "type": "string"
             }
           },
-          "description": "Messages by path of the faulty argument.",
-          "x-fr": "Messages par chemin de l'argument fautif."
+          "description": "Messages by path of the faulty argument. Example of a path: /params/type.",
+          "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
+          "propertyNames": {
+            "pattern": "^/"
+          }
         },
         "retry_after_s": {
           "type": ["number", "null"],

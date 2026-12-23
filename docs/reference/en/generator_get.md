@@ -32,16 +32,17 @@ Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and
 | --- | --- | --- | --- |
 | `generator` | `object` | yes |  |
 | `generator.generator` | `string` | yes |  |
-| `generator.title` | `string` | yes |  |
+| `generator.title` | `string` | yes | Name for the user, in the language of the account. |
 | `generator.studio` | `string \| null` | yes | Studio this generator belongs to. Example: 3d, texture, animation, hud. |
 | `generator.needs_asset` | `boolean` | yes | true: it cannot start without an asset of the user, or an image. An optional one does not count. |
 | `generator.result` | `"new_asset" \| "new_version" \| "values"` | yes | new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme. |
 | `generator.from_cost` | `number \| null` | yes | Cost with the default parameters, in credits. Null when the account sees no cost. |
 | `generator.duration_s` | `number \| null` | yes | Estimated duration. Null when unknown. |
-| `params_schema` | `object` | yes | JSON Schema of params. An image is given by its asset_id. |
-| `rules` | `string[]` | yes | What the schema cannot say. Example: an option that exists for one type only. |
+| `generator.param_names` | `string[]` | no | Only in generator_list, with detailed. |
+| `params_schema` | `object` | yes | JSON Schema of params: names, values, defaults, limits. Few have a description. An image is given by its asset_id. |
+| `rules` | `string[]` | yes | What the schema cannot say: one sentence per rule, which starts with the name of the parameter. |
 | `recommended` | `object[]` | yes | Settings that the page of the site selects by itself. |
-| `recommended[].when` | `object` | yes | Values of params for which it holds. Empty: always. |
+| `recommended[].when` | `object` | yes | Values of params for which it holds. A list: any of them. Empty: always. |
 | `recommended[].params` | `object` | yes |  |
 | `examples` | `object[]` | no |  |
 | `examples[].name` | `string` | yes |  |
@@ -49,9 +50,9 @@ Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and
 | `examples[].thumbnail_url` | `string \| null` | no |  |
 | `examples[].params` | `object` | yes |  |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
-| `warnings[].code` | `string` | yes | Stable code. |
+| `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
-| `warnings[].how_to_fix` | `string` | yes | What to do about it. |
+| `warnings[].how_to_fix` | `string` | yes |  |
 
 ## Errors
 
@@ -60,9 +61,10 @@ Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
 | `generation.unknown_option` | This generator does not exist. Read the identifiers with generator_list. |
 | `generation.option_inactive` | This generator is not available for the moment. Choose another one with generator_list. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in the account page of https://gripforge.ai. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
-| `tool.unavailable` | This service is not available right now and nothing was charged. Tell the user and try again later. |
+| `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
 
 ## Examples
 
@@ -130,14 +132,7 @@ Result:
   },
   "params_schema": "$any",
   "rules": "$any",
-  "recommended": [
-    {
-      "when": {
-        "type": "humanoid"
-      },
-      "params": "$any"
-    }
-  ],
+  "recommended": "$any",
   "examples": [],
   "warnings": []
 }

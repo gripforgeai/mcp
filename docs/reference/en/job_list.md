@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Jobs of the space, latest first: generations, imports and studio sessions, in progress or finished. Use it to find a job_id again, or to see what is still running.
+Jobs of the space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only while its file is converted and for 15 minutes after: later, or when nothing had to be converted, find its asset with asset_search. Studio sessions are kept about 90 days.
 
 |  |  |
 | --- | --- |
@@ -35,26 +35,26 @@ Jobs of the space, latest first: generations, imports and studio sessions, in pr
 | `jobs[].id` | `string` | yes | Pass it as job_id. |
 | `jobs[].kind` | `"generation" \| "import" \| "studio"` | yes |  |
 | `jobs[].status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | yes |  |
-| `jobs[].progress` | `number \| null` | yes | Percentage. |
-| `jobs[].title` | `string \| null` | no |  |
+| `jobs[].progress` | `number \| null` | yes |  |
+| `jobs[].title` | `string \| null` | no | Name for the user, in the language of the account. |
 | `jobs[].cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
 | `jobs[].charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
 | `jobs[].poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
 | `jobs[].result` | `object \| null` | no |  |
 | `jobs[].result.assets` | `object[]` | yes |  |
 | `jobs[].result.assets[].asset_id` | `string` | yes |  |
-| `jobs[].result.assets[].version` | `integer \| null` | no | Version number. |
+| `jobs[].result.assets[].version` | `integer \| null` | no |  |
 | `jobs[].result.assets[].name` | `string` | yes |  |
 | `jobs[].result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
-| `jobs[].result.assets[].studio_url` | `string \| null` | no | Studio page of this asset. |
+| `jobs[].result.assets[].studio_url` | `string \| null` | no |  |
 | `jobs[].result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `jobs[].result.values` | `object` | no | What was made when no asset is created: assets is then empty. Example: a HUD theme. |
+| `jobs[].result.values` | `object` | no | What was made instead of an asset. Example: a HUD theme. |
 | `jobs[].error` | `object \| null` | no |  |
-| `jobs[].error.code` | `string` | yes | Stable code. |
+| `jobs[].error.code` | `string` | yes |  |
 | `jobs[].error.message` | `string` | yes |  |
-| `jobs[].error.how_to_fix` | `string` | yes | What to do before calling again. |
+| `jobs[].error.how_to_fix` | `string` | yes |  |
 | `jobs[].error.url` | `string \| null` | no | Page to give to the user. |
-| `jobs[].error.fields` | `object \| null` | no | Messages by path of the faulty argument. |
+| `jobs[].error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example of a path: /params/type. |
 | `jobs[].error.fields.*` | `string[]` | no |  |
 | `jobs[].error.retry_after_s` | `number \| null` | no | Seconds to wait before calling again. |
 | `jobs[].studio_url` | `string \| null` | no |  |
@@ -63,18 +63,19 @@ Jobs of the space, latest first: generations, imports and studio sessions, in pr
 | `jobs[].next.args` | `object` | yes |  |
 | `next_cursor` | `string \| null` | yes | Pass it as cursor to read on. Null on the last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
-| `warnings[].code` | `string` | yes | Stable code. |
+| `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
-| `warnings[].how_to_fix` | `string` | yes | What to do about it. |
+| `warnings[].how_to_fix` | `string` | yes |  |
 
 ## Errors
 
 | Code | What to do |
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in the account page of https://gripforge.ai. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
-| `tool.unavailable` | This service is not available right now and nothing was charged. Tell the user and try again later. |
+| `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
 
 ## Examples
 

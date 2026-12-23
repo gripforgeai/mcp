@@ -34,6 +34,14 @@
       }
     },
     {
+      "id": "api-keys",
+      "path": "/account/api-keys/",
+      "title": {
+        "en": "API access",
+        "fr": "Accès API"
+      }
+    },
+    {
       "id": "assets",
       "path": "/assets/",
       "title": {
@@ -127,8 +135,7 @@
       "title": {
         "en": "3D model studio",
         "fr": "Studio Modèle 3D"
-      },
-      "tabs": ["mesh", "texture", "rig", "visage", "habillage", "animation", "export"]
+      }
     },
     {
       "id": "studio-texture",
@@ -136,8 +143,7 @@
       "title": {
         "en": "Texture and sky studio",
         "fr": "Studio Texture et ciel"
-      },
-      "tabs": ["texture", "pinceau", "cartes", "phrase"]
+      }
     },
     {
       "id": "studio-animation",
@@ -145,8 +151,7 @@
       "title": {
         "en": "Animation studio",
         "fr": "Studio Animation"
-      },
-      "tabs": ["edit"]
+      }
     },
     {
       "id": "studio-hud",
@@ -154,8 +159,7 @@
       "title": {
         "en": "HUD studio",
         "fr": "Studio HUD"
-      },
-      "tabs": ["request", "settings", "code"]
+      }
     },
     {
       "id": "studio-theme",
@@ -163,8 +167,7 @@
       "title": {
         "en": "HUD theme studio",
         "fr": "Studio Thème de HUD"
-      },
-      "tabs": ["colors", "shapes", "texts", "icons", "request"]
+      }
     },
     {
       "id": "studio-embed",

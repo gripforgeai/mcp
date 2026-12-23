@@ -112,8 +112,10 @@
     "disk_usage.over",
     "disk_usage.quota_exceeded",
     "auth.scope",
+    "http.forbidden",
     "rate.limited",
-    "tool.unavailable"
+    "tool.unavailable",
+    "tool.outcome_unknown"
   ],
   "examples": [
     {

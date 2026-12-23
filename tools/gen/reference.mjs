@@ -1,5 +1,8 @@
-// docs/reference/<language>/: an index, a page per category that has a tool, a page per tool.
+// docs/reference/<language>/: an index, a page per category that has a tool, a page per tool,
+// and a page per studio or creation page of the site, written by settings.mjs.
 import { fieldsOf } from './fields.mjs'
+import { link, plain, table } from './markdown.mjs'
+import { settingsList, settingsPages } from './settings.mjs'
 import { LANGUAGES, TEXTS } from './texts.mjs'
 
 /**
@@ -26,11 +29,13 @@ function pagesIn(language, manifest) {
 	return [
 		['README', indexPage(categories, context)],
 		...categories.map((category) => [category.id, categoryPage(category, context)]),
-		...manifest.tools.map((tool) => [tool.name, toolPage(tool, context)])
+		...manifest.tools.map((tool) => [tool.name, toolPage(tool, context)]),
+		...settingsPages(context)
 	]
 }
 
-function indexPage(categories, { language, t, manifest }) {
+function indexPage(categories, context) {
+	const { language, t, manifest } = context
 	const other = LANGUAGES.find((item) => item !== language)
 	return [
 		`# ${t.reference}`,
@@ -40,7 +45,9 @@ function indexPage(categories, { language, t, manifest }) {
 		...categories.flatMap(({ id, title, tools }) => [
 			`## [${plain(title[language])}](${id}.md)`,
 			toolTable(tools, { language, t })
-		])
+		]),
+		`## ${t.settings.pages}`,
+		settingsList(context)
 	]
 }
 
@@ -78,6 +85,7 @@ function toolPage(tool, context) {
 		factTable(tool, context),
 		`## ${t.arguments}`,
 		fieldTable(fieldsOf(input, language), t) ?? t.noArgument,
+		...settingsOf(name, context),
 		`## ${t.result}`,
 		fieldTable(fieldsOf(output, language), t),
 		`## ${t.errors}`,
@@ -90,6 +98,14 @@ function toolPage(tool, context) {
 		`## ${t.examples}`,
 		...tool.examples.flatMap((example) => exampleBlocks(tool, example, context))
 	]
+}
+
+/** The pages that say which settings a tool can put in place. */
+function settingsOf(name, context) {
+	const list = settingsList(context, name)
+	return ['studio_open', 'generation_open'].includes(name) && list
+		? [`### ${context.t.settings.pages}`, list]
+		: []
 }
 
 function factTable(tool, { language, t, manifest }) {
@@ -157,10 +173,3 @@ function exampleBlocks({ name }, { title, input, output }, { language, t }) {
 }
 
 const fence = (value) => `\`\`\`json\n${JSON.stringify(value, null, 2)}\n\`\`\``
-const link = (name) => `[${name}](${name}.md)`
-
-const table = (head, rows) =>
-	[head, head.map(() => '---'), ...rows].map((cells) => `| ${cells.join(' | ')} |`).join('\n')
-
-/** The texts of the contract are plain texts: nothing in them may be read as Markdown. */
-const plain = (text) => text.replace(/[\\`*[\]<>|]|(?<!\w)_|_(?!\w)/g, '\\$&').replace(/\s+/g, ' ')

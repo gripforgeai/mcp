@@ -7,5 +7,7 @@
   "job_get",
   "studio_open",
   "generator_get",
-  "doc_search"
+  "doc_search",
+  "asset_get",
+  "generation_open"
 ]

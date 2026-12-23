@@ -30,6 +30,7 @@ The tools of version 1.0.0-dev.0 of the contract, by category.
 
 | Tool | Use | State |
 | --- | --- | --- |
+| [generation_open](generation_open.md) | Open a creation page | Planned |
 | [generation_quote](generation_quote.md) | Quote a generation | Planned |
 | [generation_start](generation_start.md) | Start a generation | Planned |
 | [generator_get](generator_get.md) | Read a generator | Planned |
@@ -54,3 +55,16 @@ The tools of version 1.0.0-dev.0 of the contract, by category.
 | --- | --- | --- |
 | [doc_get](doc_get.md) | Read the documentation | Planned |
 | [doc_search](doc_search.md) | Search the documentation | Planned |
+
+## Settings of each page
+
+- [3D model studio: settings](settings-studio-3d.md)
+- [Texture and sky studio: settings](settings-studio-texture.md)
+- [Animation studio: settings](settings-studio-animation.md)
+- [HUD studio: settings](settings-studio-hud.md)
+- [HUD theme studio: settings](settings-studio-theme.md)
+- [Create a 3D model: settings](settings-create.md)
+- [Create a texture or a sky: settings](settings-create-texture.md)
+- [Create a HUD: settings](settings-create-hud.md)
+- [Create a HUD theme: settings](settings-create-theme.md)
+- [Create an animation: settings](settings-create-animation.md)

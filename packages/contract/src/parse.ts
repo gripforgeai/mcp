@@ -11,6 +11,7 @@ const LISTS = {
 	'categories.json': 'categories',
 	'verbs.json': 'verbs',
 	'studios.json': 'studios',
+	'studio-urls.json': 'studioUrls',
 	'needs.json': 'needs',
 	'errors.json': 'errors',
 	'released.json': 'released'
@@ -123,6 +124,7 @@ function readLists(json: Map<string, unknown>, add: Add) {
 		),
 		verbs: read<'verbs', Contract['verbs'][number]>('verbs.json', 'verbs'),
 		pages: read<'pages', Contract['pages'][number]>('studios.json', 'pages'),
+		studioUrls: json.get('studio-urls.json') as Contract['studioUrls'],
 		needs: read<'needs', Contract['needs'][number]>('needs.json', 'needs'),
 		errors: read<'errors', Contract['errors'][number]>('errors.json', 'errors'),
 		released: json.get('released.json') as Contract['released']

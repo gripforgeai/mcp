@@ -5,11 +5,16 @@ Assets of the user and of the community. All planned: GripForge does not serve t
 - [asset_search](asset_search.tool.json): finds assets, with the filters of the site. `proposals` lists the
   images proposed by a generation and not kept yet.
 - [asset_get](asset_get.tool.json): details, versions, files, temporary addresses on request.
-- [asset_update](asset_update.tool.json): name, description, tags, current version. `keep` saves a proposed image.
+- [asset_update](asset_update.tool.json): name, description, tags, category, main type, current version. `keep` saves
+  a proposed image. Licenses, images and the content of a pack are changed by the user, on the site.
 - [asset_publish](asset_publish.tool.json): publishes a version, or withdraws it.
 - [asset_add](asset_add.tool.json): copies a community asset into the assets of the user.
 - [upload_start](upload_start.tool.json), then [upload_finish](upload_finish.tool.json): sends a file, which
   becomes a new asset or a new version. The bytes go straight to the addresses returned, never through a tool.
+
+One upload is one file. Not by a tool yet, but in the Import page of the site: the separate maps of a texture, an
+archive of maps, the six faces of a sky. The HUDs that a HUD uses are chosen in the HUD studio; a new version keeps those of
+the version before.
 
 Two tools run in the local package, since the hosted server cannot reach the files of a computer:
 
@@ -29,12 +34,16 @@ condition at the top of an input schema. A wrong mix answers `validation.failed`
 - [asset_search](asset_search.tool.json) : trouve des assets, avec les filtres du site. `proposals` liste les
   images proposées par une génération et pas encore gardées.
 - [asset_get](asset_get.tool.json) : fiche, versions, fichiers, adresses temporaires à la demande.
-- [asset_update](asset_update.tool.json) : nom, description, étiquettes, version courante. `keep` enregistre une
-  image proposée.
+- [asset_update](asset_update.tool.json) : nom, description, étiquettes, catégorie, type principal, version courante.
+  `keep` enregistre une image proposée. Licences, images et contenu d'un pack se changent sur le site, par l'utilisateur.
 - [asset_publish](asset_publish.tool.json) : publie une version, ou la retire.
 - [asset_add](asset_add.tool.json) : copie un asset de la communauté dans ceux de l'utilisateur.
 - [upload_start](upload_start.tool.json), puis [upload_finish](upload_finish.tool.json) : envoie un fichier, qui
   devient un nouvel asset ou une nouvelle version. Les octets vont droit aux adresses rendues, jamais par un outil.
+
+Un envoi est un fichier. Pas encore par un outil, mais dans la page Importer du site : les cartes séparées d'une texture,
+une archive de cartes, les six faces d'un ciel. Les HUD qu'un HUD utilise se choisissent dans le studio HUD ; une nouvelle
+version garde ceux de la précédente.
 
 Deux outils tournent dans le paquet local, car le serveur hébergé n'atteint pas les fichiers d'un poste :
 

@@ -1,0 +1,179 @@
+// docs/reference/<language>/settings-<page>.md: what studio_open and generation_open can put in place
+// on each page of the site. Everything comes from the file of the addresses, which the site writes.
+import { isSetting, tabsOf } from '@gripforgeai/mcp-contract'
+import { code, link, plain, table, withCode } from './markdown.mjs'
+
+/** @typedef {import('@gripforgeai/mcp-contract').UrlPage} UrlPage */
+/** @typedef {import('@gripforgeai/mcp-contract').UrlParam} UrlParam */
+/** @typedef {{ language: 'en' | 'fr', t: any, manifest: any }} Context */
+
+const nameOf = ({ id }) => `settings-${id}`
+const isStudio = ({ generators }) => !generators
+
+/** @returns {[name: string, blocks: (string | undefined)[]][]} */
+export function settingsPages(context) {
+	return context.manifest.studioUrls.pages.map((page) => [
+		nameOf(page),
+		isStudio(page) ? studioPage(page, context) : creationPage(page, context)
+	])
+}
+
+/** The list of these pages: for the index, or only those of one tool. */
+export function settingsList({ language, t, manifest }, tool) {
+	const pages = manifest.studioUrls.pages.filter(
+		(page) => !tool || (isStudio(page) ? 'studio_open' : 'generation_open') === tool
+	)
+	if (pages.length === 0) return undefined
+	const line = (page) =>
+		`- [${plain(titleOf(page, { language, t, manifest }))}](${nameOf(page)}.md)`
+	return pages.map(line).join('\n')
+}
+
+const siteTitle = ({ id }, { language, manifest }) =>
+	manifest.pages.find((page) => page.id === id).title[language]
+const titleOf = (page, context) => context.t.settings.title(siteTitle(page, context))
+
+const head = (page, context, tool) => [
+	`# ${plain(titleOf(page, context))}`,
+	`[${context.t.reference}](README.md) / ${link(tool)}`
+]
+
+/** @param {UrlPage} page @param {Context} context */
+function studioPage(page, context) {
+	const t = context.t.settings
+	const tabs = tabsOf(page)
+	const only = (id) => page.tabs?.find((tab) => tab.id === id)?.only
+	const settings = page.params.filter(isSetting)
+	const section = (title, params) =>
+		params.length > 0 && [`## ${title}`, paramTable(params, page, context)]
+	return [
+		...head(page, context, 'studio_open'),
+		t.studio,
+		`## ${t.tabs}`,
+		table(
+			[t.tab, t.opens],
+			tabs.map((tab) => [
+				[code(tab), only(tab) && t.only(t.onlyFor[only(tab)] ?? only(tab))]
+					.filter(Boolean)
+					.join(', '),
+				page.embed?.tabs.includes(tab) ? t.embedded : t.normal
+			])
+		),
+		versionNote(page, t),
+		...[
+			section(
+				t.everyTab,
+				settings.filter((param) => !param.tabs)
+			),
+			...tabs.map((tab) =>
+				section(
+					`${t.tab} ${code(tab)}`,
+					settings.filter((param) => param.tabs?.includes(tab))
+				)
+			)
+		]
+			.filter(Boolean)
+			.flat(),
+		settings.length === 0 && t.noSetting
+	]
+}
+
+/** @param {UrlPage} page @param {Context} context */
+function creationPage(page, context) {
+	const t = context.t.settings
+	const { language } = context
+	const more = page.params.filter((param) => isSetting(param) && !param.catalog)
+	return [
+		...head(page, context, 'generation_open'),
+		t.creation,
+		...page.generators.flatMap(({ tag }) => {
+			const params = page.params.filter(({ catalogOf }) => catalogOf?.includes(tag))
+			return [
+				`## ${code(tag)}`,
+				params.length > 0
+					? table(
+							[t.name, t.effect],
+							params.map(({ catalog, effect }) => [
+								code(catalog),
+								withCode(effect[language])
+							])
+						)
+					: t.noParam
+			]
+		}),
+		...(more.length > 0 ? [`## ${t.more}`, t.moreText, paramTable(more, page, context)] : [])
+	]
+}
+
+/** Where the argument `version` is read. */
+function versionNote({ params }, t) {
+	const version = params.find(({ name }) => name === 'version')
+	if (!version) return t.noVersion
+	return version.tabs && t.versionTabs(version.tabs.map(code).join(', '))
+}
+
+/** @param {UrlParam[]} params @param {UrlPage} page */
+function paramTable(params, page, { language, t: { settings: t } }) {
+	return table(
+		[t.name, t.value, t.needs, t.effect],
+		params.map((param) => [
+			code(param.name),
+			valueOf(param, t),
+			needsOf(param, page, t),
+			[
+				withCode(param.effect[language]),
+				param.prepares && t.prepares,
+				param.embed === false && t.notEmbedded
+			]
+				.filter(Boolean)
+				.join(' ')
+		])
+	)
+}
+
+function needsOf({ requires = {}, only }, page, t) {
+	// In an address a yes or no is 1 or 0: the tool takes a boolean.
+	const isFlag = (name) =>
+		page.params.some((other) => other.name === name && other.type === 'flag')
+	const given = (name, value) => (isFlag(name) ? value === '1' : value)
+	const needs = Object.entries(requires).map(([name, values]) =>
+		[code(name), values.map((value) => code(given(name, value))).join(` ${t.or} `)]
+			.filter(Boolean)
+			.join(' = ')
+	)
+	return [only && t.only(t.onlyFor[only] ?? only), ...needs].filter(Boolean).join(', ')
+}
+
+const range = ({ min, max }, t) => (min === undefined ? '' : ` ${t.from(min, max)}`)
+
+/** How the value is given to the tool. The server turns it into what the address holds. */
+function valueOf(param, t) {
+	const { type, values, counts, max, sliders } = param
+	switch (type) {
+		case 'choice':
+			return values.map(code).join(', ')
+		case 'number':
+			return `${t.number}${range(param, t)}`
+		case 'numbers':
+			return `${t.numbers(counts.join(` ${t.or} `))}${range(param, t)}`
+		case 'flag':
+			return `${code('true')}, ${code('false')}`
+		case 'color':
+			return code('#rrggbb')
+		case 'names':
+			return t.names(max)
+		case 'record':
+			return `${t.record}${range(param, t)}`
+		case 'sliders':
+			return `${t.object}${Object.entries(sliders)
+				.map(([name, slider]) => `${code(name)}${range(slider, t)}`)
+				.join(', ')}`
+		case 'pairs':
+			return t.pairs
+		case 'name':
+			return t.text
+		default:
+			// The site may add a type: better no page than a page that says nothing about it.
+			throw new Error(`studio-urls.json: unknown type "${type}" of "${param.name}"`)
+	}
+}

@@ -5,6 +5,7 @@
 - `whole.test.mjs`: sizes, names against each other, instructions, published tools.
 - `manifest.test.mjs`: the manifest, its order and its fingerprint.
 - `declared.test.mjs`: the tools this repository declares: names, scopes, tools always loaded, ways shown by examples.
+- `studio-urls.test.mjs`: the addresses of the site, and the tools that open a page with them.
 - `loading.test.mjs`: the real contract of this repository, and how it loads.
 
 Every rule has a case that must be refused, and the lawful cases next to it. They run on a small contract
@@ -14,4 +15,5 @@ built by [support/contract.mjs](../support/README.md), with the real schemas and
 construit par [support/contract.mjs](../support/README.md), avec les vrais schémas et les vraies formes.
 `manifest.test.mjs` vérifie le manifeste, son ordre et son empreinte.
 `declared.test.mjs` vérifie les outils que le dépôt déclare.
+`studio-urls.test.mjs` vérifie les adresses du site et les outils qui ouvrent une page avec elles.
 `loading.test.mjs` vérifie le vrai contrat du dépôt et son chargement.

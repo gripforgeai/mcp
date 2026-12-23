@@ -38,9 +38,9 @@ Envoyer un fichier, première étape : rend les adresses où envoyer ses octets 
 | `part_size_bytes` | `integer` | oui | La partie n commence à (n - 1) x part_size_bytes. La dernière peut être plus courte. |
 | `expires_at` | `string` | oui | Quand les adresses cessent de marcher (ISO 8601). |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
-| `warnings[].code` | `string` | oui | Code stable. |
+| `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |
-| `warnings[].how_to_fix` | `string` | oui | Ce qu'il faut faire. |
+| `warnings[].how_to_fix` | `string` | oui |  |
 
 ## Erreurs
 
@@ -51,9 +51,11 @@ Envoyer un fichier, première étape : rend les adresses où envoyer ses octets 
 | `upload.too_large` | Le fichier dépasse la taille donnée par le message. L'alléger, puis le renvoyer avec upload_start, ou asset_upload dans le paquet local. |
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
 | `disk_usage.quota_exceeded` | Il ne reste pas assez de stockage pour ce fichier. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
-| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai. |
+| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
+| `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
-| `tool.unavailable` | Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard. |
+| `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
+| `tool.outcome_unknown` | L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
 
 ## Exemples
 

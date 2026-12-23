@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Termine un envoi une fois toutes les parties envoyées : crée un nouvel asset (donner category et name) ou une nouvelle version d'un asset (donner asset_id). Le fichier est vérifié, et converti si besoin. Rend un travail de type import ; le lire avec job_get.
+Termine un envoi une fois toutes les parties envoyées : crée un asset (donner category et name) ou une nouvelle version (donner asset_id). Un fichier par appel : pour les cartes séparées d'une texture ou les six faces d'un ciel, envoyer l'utilisateur à la page Importer. Une nouvelle version d'un HUD garde les HUD qu'il utilise. Rend un travail de type import ; le lire avec job_get.
 
 |  |  |
 | --- | --- |
@@ -17,7 +17,7 @@ Termine un envoi une fois toutes les parties envoyées : crée un nouvel asset (
 | Effet | Écrit |
 | Appelé deux fois avec les mêmes arguments | Agit deux fois |
 | Depuis la version | 1.0.0 |
-| Page du site | Importer, Studio Modèle 3D, Studio Texture et ciel, Studio HUD |
+| Page du site | Importer, Studio Modèle 3D |
 
 ## Arguments
 
@@ -25,7 +25,7 @@ Termine un envoi une fois toutes les parties envoyées : crée un nouvel asset (
 | --- | --- | --- | --- |
 | `upload_id` | `string` | oui | Rendu par upload_start. |
 | `asset_id` | `string` | non | Asset qui reçoit une nouvelle version. Absent : un nouvel asset. |
-| `category` | `string` | non | Nécessaire pour un nouvel asset. Exemple : 3d, texture, sky, hud, animation, image, sound. |
+| `category` | `string` | non | Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, image, sound. |
 | `name` | `string` | non | Nécessaire pour un nouvel asset. |
 | `kind` | `string` | non | Nouvel asset seulement : type principal dans la catégorie. Exemple : humanoid. |
 | `tags` | `string[]` | non | Nouvel asset seulement. |
@@ -39,39 +39,36 @@ Termine un envoi une fois toutes les parties envoyées : crée un nouvel asset (
 | `job.id` | `string` | oui | À passer dans job_id. |
 | `job.kind` | `"generation" \| "import" \| "studio"` | oui |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | oui |  |
-| `job.progress` | `number \| null` | oui | Pourcentage. |
-| `job.title` | `string \| null` | non |  |
+| `job.progress` | `number \| null` | oui |  |
+| `job.title` | `string \| null` | non | Nom pour l'utilisateur, dans la langue du compte. |
 | `job.cost` | `number \| null` | non | Coût en crédits. Null quand le compte ne voit pas de coût. |
 | `job.charged` | `number \| null` | non | Crédits réellement débités. Un échec ne débite rien. |
 | `job.poll_after_s` | `number \| null` | non | Secondes à attendre avant job_get. Null quand le travail est fini. |
 | `job.result` | `object \| null` | non |  |
 | `job.result.assets` | `object[]` | oui |  |
 | `job.result.assets[].asset_id` | `string` | oui |  |
-| `job.result.assets[].version` | `integer \| null` | non | Numéro de version. |
+| `job.result.assets[].version` | `integer \| null` | non |  |
 | `job.result.assets[].name` | `string` | oui |  |
 | `job.result.assets[].category` | `string` | oui | 3d, texture, sky, hud, animation… |
-| `job.result.assets[].studio_url` | `string \| null` | non | Page du studio de cet asset. |
+| `job.result.assets[].studio_url` | `string \| null` | non |  |
 | `job.result.assets[].proposal` | `boolean` | non | Vrai pour une image générée qui n'est pas encore gardée. |
-| `job.result.values` | `object` | non | Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD. |
+| `job.result.values` | `object` | non | Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD. |
 | `job.error` | `object \| null` | non |  |
-| `job.error.code` | `string` | oui | Code stable. |
+| `job.error.code` | `string` | oui |  |
 | `job.error.message` | `string` | oui |  |
-| `job.error.how_to_fix` | `string` | oui | Ce qu'il faut faire avant de rappeler. |
+| `job.error.how_to_fix` | `string` | oui |  |
 | `job.error.url` | `string \| null` | non | Page à donner à l'utilisateur. |
-| `job.error.fields` | `object \| null` | non | Messages par chemin de l'argument fautif. |
+| `job.error.fields` | `object \| null` | non | Messages par chemin de l'argument fautif. Exemple de chemin : /params/type. |
 | `job.error.fields.*` | `string[]` | non |  |
 | `job.error.retry_after_s` | `number \| null` | non | Secondes à attendre avant de rappeler. |
 | `job.studio_url` | `string \| null` | non |  |
 | `job.next` | `object \| null` | non | L'appel suivant, prêt à envoyer. |
 | `job.next.tool` | `string` | oui |  |
 | `job.next.args` | `object` | oui |  |
-| `url` | `string` | non | Page à ouvrir, pour un travail de type studio. |
-| `opened` | `"link" \| "window"` | non | link : donner url à l'utilisateur. |
-| `expires_at` | `string` | non | Quand url cesse de marcher (ISO 8601). |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
-| `warnings[].code` | `string` | oui | Code stable. |
+| `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |
-| `warnings[].how_to_fix` | `string` | oui | Ce qu'il faut faire. |
+| `warnings[].how_to_fix` | `string` | oui |  |
 
 ## Erreurs
 
@@ -86,11 +83,16 @@ Termine un envoi une fois toutes les parties envoyées : crée un nouvel asset (
 | `asset.category_not_found` | Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound. |
 | `asset.kind_category` | Utiliser un type principal de cette catégorie, ou ne pas donner « kind ». |
 | `asset.format_to_convert` | Cette catégorie ne prend pas ce format. Envoyer un fichier dans un format donné par le message, ou choisir la catégorie qui convient au fichier. |
+| `asset.pack_route` | Un pack se fait sur le site à partir d'assets, pas d'un fichier. Utiliser la catégorie qui convient au fichier. |
+| `asset.conversion_unavailable` | Ne pas renvoyer le fichier tout de suite : la conversion est indisponible pour le moment. Regarder d'abord avec job_list et asset_search si l'asset a été créé, le dire à l'utilisateur, et réessayer plus tard. |
+| `asset.conversion_failed` | Ne pas renvoyer le fichier de soi-même. L'asset est peut-être là, avec une version en échec : regarder avec asset_search. Dire à l'utilisateur ce que dit le message. Pour réessayer plus tard, ou avec un fichier corrigé, donner l'asset_id de cet asset : il reçoit une nouvelle version, pas un double. |
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
 | `disk_usage.quota_exceeded` | Il ne reste pas assez de stockage pour ce fichier. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
-| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai. |
+| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
+| `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
-| `tool.unavailable` | Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard. |
+| `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
+| `tool.outcome_unknown` | L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
 
 ## Exemples
 

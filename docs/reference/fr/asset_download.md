@@ -37,10 +37,10 @@ Enregistrer les fichiers d'un asset dans un dossier de ce poste. Donner asset_id
 | --- | --- | --- | --- |
 | `asset` | `object` | oui |  |
 | `asset.asset_id` | `string` | oui |  |
-| `asset.version` | `integer \| null` | non | Numéro de version. |
+| `asset.version` | `integer \| null` | non |  |
 | `asset.name` | `string` | oui |  |
 | `asset.category` | `string` | oui | 3d, texture, sky, hud, animation… |
-| `asset.studio_url` | `string \| null` | non | Page du studio de cet asset. |
+| `asset.studio_url` | `string \| null` | non |  |
 | `asset.proposal` | `boolean` | non | Vrai pour une image générée qui n'est pas encore gardée. |
 | `files` | `object[]` | oui | Fichiers enregistrés. |
 | `files[].file_id` | `string` | oui |  |
@@ -50,9 +50,9 @@ Enregistrer les fichiers d'un asset dans un dossier de ce poste. Donner asset_id
 | `files[].sha256` | `string` | oui | Empreinte de ce qui a été enregistré. |
 | `files[].verified` | `boolean` | oui | Faux quand GripForge n'a pas donné d'empreinte : seule la taille est alors vérifiée. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
-| `warnings[].code` | `string` | oui | Code stable. |
+| `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |
-| `warnings[].how_to_fix` | `string` | oui | Ce qu'il faut faire. |
+| `warnings[].how_to_fix` | `string` | oui |  |
 
 ## Erreurs
 
@@ -61,14 +61,15 @@ Enregistrer les fichiers d'un asset dans un dossier de ce poste. Donner asset_id
 | `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
 | `asset.not_found` | Cet asset n'existe pas dans l'espace de cette clé. Lire son asset_id avec asset_search, puis rappeler. |
 | `asset.version_not_found` | Cette version n'existe pas, ou n'est plus publiée. Lire les versions avec asset_get, ou un community_id actuel avec asset_search. |
-| `asset.file_not_downloadable` | Rappeler ne changerait rien. Dire à l'utilisateur quel fichier est concerné : la page de l'asset sur https://gripforge.ai le montre. Avec roles, les autres fichiers peuvent être enregistrés. |
-| `file.exists` | Rien n'a été écrit. Choisir un autre dossier, ou obtenir l'accord de l'utilisateur pour remplacer ces fichiers, puis rappeler avec overwrite : true. |
+| `asset.file_not_downloadable` | Lire l'état de la version avec asset_get. Si elle est en préparation, attendre ; sinon rappeler ne changerait rien : dire à l'utilisateur quel fichier est concerné, la page de l'asset sur https://gripforge.ai le montre. Avec roles, les autres fichiers peuvent être enregistrés. |
+| `file.exists` | Aucun de ces fichiers n'a été remplacé, mais d'autres de cet asset ont pu être enregistrés. Choisir un autre dossier, ou obtenir l'accord de l'utilisateur pour remplacer ces fichiers, puis rappeler avec overwrite : true. |
 | `file.write_failed` | Vérifier qu'il reste de la place sur le disque et que ce dossier est accessible en écriture, ou choisir un autre dossier, puis rappeler. |
 | `transfer.failed` | Le fichier n'a pas servi : aucun asset n'a été créé, et rien n'a été écrit sur le poste. Vérifier la connexion à internet, puis rappeler avec les mêmes arguments. |
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
-| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai. |
+| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
+| `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
-| `tool.unavailable` | Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard. |
+| `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
 
 ## Exemples
 

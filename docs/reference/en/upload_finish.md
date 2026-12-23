@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Finish an upload once every part is sent: creates a new asset (give category and name) or a new version of an asset (give asset_id). The file is checked, and converted if needed. Returns a job of kind import; read it with job_get.
+Finish an upload once every part is sent: makes a new asset (give category and name) or a new version (give asset_id). One file per call: for the separate maps of a texture or the six faces of a sky, send the user to the Import page. A new version of a HUD keeps the HUDs it uses. Returns a job of kind import; read it with job_get.
 
 |  |  |
 | --- | --- |
@@ -17,7 +17,7 @@ Finish an upload once every part is sent: creates a new asset (give category and
 | Effect | Writes |
 | Called twice with the same arguments | Acts twice |
 | Since version | 1.0.0 |
-| Page of the site | Import, 3D model studio, Texture and sky studio, HUD studio |
+| Page of the site | Import, 3D model studio |
 
 ## Arguments
 
@@ -25,7 +25,7 @@ Finish an upload once every part is sent: creates a new asset (give category and
 | --- | --- | --- | --- |
 | `upload_id` | `string` | yes | From upload_start. |
 | `asset_id` | `string` | no | Asset that receives a new version. Left out: a new asset. |
-| `category` | `string` | no | Needed for a new asset. Example: 3d, texture, sky, hud, animation, image, sound. |
+| `category` | `string` | no | Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound. |
 | `name` | `string` | no | Needed for a new asset. |
 | `kind` | `string` | no | New asset only: main type inside the category. Example: humanoid. |
 | `tags` | `string[]` | no | New asset only. |
@@ -39,39 +39,36 @@ Finish an upload once every part is sent: creates a new asset (give category and
 | `job.id` | `string` | yes | Pass it as job_id. |
 | `job.kind` | `"generation" \| "import" \| "studio"` | yes |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | yes |  |
-| `job.progress` | `number \| null` | yes | Percentage. |
-| `job.title` | `string \| null` | no |  |
+| `job.progress` | `number \| null` | yes |  |
+| `job.title` | `string \| null` | no | Name for the user, in the language of the account. |
 | `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
 | `job.charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
 | `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
 | `job.result` | `object \| null` | no |  |
 | `job.result.assets` | `object[]` | yes |  |
 | `job.result.assets[].asset_id` | `string` | yes |  |
-| `job.result.assets[].version` | `integer \| null` | no | Version number. |
+| `job.result.assets[].version` | `integer \| null` | no |  |
 | `job.result.assets[].name` | `string` | yes |  |
 | `job.result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
-| `job.result.assets[].studio_url` | `string \| null` | no | Studio page of this asset. |
+| `job.result.assets[].studio_url` | `string \| null` | no |  |
 | `job.result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `job.result.values` | `object` | no | What was made when no asset is created: assets is then empty. Example: a HUD theme. |
+| `job.result.values` | `object` | no | What was made instead of an asset. Example: a HUD theme. |
 | `job.error` | `object \| null` | no |  |
-| `job.error.code` | `string` | yes | Stable code. |
+| `job.error.code` | `string` | yes |  |
 | `job.error.message` | `string` | yes |  |
-| `job.error.how_to_fix` | `string` | yes | What to do before calling again. |
+| `job.error.how_to_fix` | `string` | yes |  |
 | `job.error.url` | `string \| null` | no | Page to give to the user. |
-| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. |
+| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example of a path: /params/type. |
 | `job.error.fields.*` | `string[]` | no |  |
 | `job.error.retry_after_s` | `number \| null` | no | Seconds to wait before calling again. |
 | `job.studio_url` | `string \| null` | no |  |
 | `job.next` | `object \| null` | no | The next call, ready to send. |
 | `job.next.tool` | `string` | yes |  |
 | `job.next.args` | `object` | yes |  |
-| `url` | `string` | no | Page to open, for a job of kind studio. |
-| `opened` | `"link" \| "window"` | no | link: give url to the user. |
-| `expires_at` | `string` | no | When url stops working (ISO 8601). |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
-| `warnings[].code` | `string` | yes | Stable code. |
+| `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
-| `warnings[].how_to_fix` | `string` | yes | What to do about it. |
+| `warnings[].how_to_fix` | `string` | yes |  |
 
 ## Errors
 
@@ -86,11 +83,16 @@ Finish an upload once every part is sent: creates a new asset (give category and
 | `asset.category_not_found` | Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound. |
 | `asset.kind_category` | Use a main type of this category, or leave "kind" out. |
 | `asset.format_to_convert` | This category does not take this format. Send a file in a format given in the message, or choose the category that fits the file. |
+| `asset.pack_route` | A pack is made on the site from assets, not from a file. Use the category that fits the file. |
+| `asset.conversion_unavailable` | Do not send the file again at once: files cannot be converted for the moment. Look first with job_list and asset_search whether the asset was made, tell the user, and try later. |
+| `asset.conversion_failed` | Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `disk_usage.quota_exceeded` | There is not enough storage left for this file. Ask the user to free space or to get more, then call again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in the account page of https://gripforge.ai. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
-| `tool.unavailable` | This service is not available right now and nothing was charged. Tell the user and try again later. |
+| `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
+| `tool.outcome_unknown` | The action may have taken place, been charged, or made an asset. Do not call again before you know: look with job_list, asset_search and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
 
 ## Examples
 

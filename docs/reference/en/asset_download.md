@@ -37,10 +37,10 @@ Save the files of an asset in a folder of this computer. Give asset_id for an as
 | --- | --- | --- | --- |
 | `asset` | `object` | yes |  |
 | `asset.asset_id` | `string` | yes |  |
-| `asset.version` | `integer \| null` | no | Version number. |
+| `asset.version` | `integer \| null` | no |  |
 | `asset.name` | `string` | yes |  |
 | `asset.category` | `string` | yes | 3d, texture, sky, hud, animation… |
-| `asset.studio_url` | `string \| null` | no | Studio page of this asset. |
+| `asset.studio_url` | `string \| null` | no |  |
 | `asset.proposal` | `boolean` | no | True for a generated image that is not kept yet. |
 | `files` | `object[]` | yes | Files saved. |
 | `files[].file_id` | `string` | yes |  |
@@ -50,9 +50,9 @@ Save the files of an asset in a folder of this computer. Give asset_id for an as
 | `files[].sha256` | `string` | yes | Fingerprint of what was saved. |
 | `files[].verified` | `boolean` | yes | False when GripForge gave no fingerprint: only the size was then checked. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
-| `warnings[].code` | `string` | yes | Stable code. |
+| `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
-| `warnings[].how_to_fix` | `string` | yes | What to do about it. |
+| `warnings[].how_to_fix` | `string` | yes |  |
 
 ## Errors
 
@@ -61,14 +61,15 @@ Save the files of an asset in a folder of this computer. Give asset_id for an as
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
 | `asset.not_found` | There is no such asset in the space of this key. Read its asset_id with asset_search, then call again. |
 | `asset.version_not_found` | This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search. |
-| `asset.file_not_downloadable` | Calling again would change nothing. Tell the user which file is concerned: the page of the asset on https://gripforge.ai shows it. With roles, the other files can still be saved. |
-| `file.exists` | Nothing was written. Choose another folder, or get the agreement of the user to replace these files, then call again with overwrite: true. |
+| `asset.file_not_downloadable` | Read the status of the version with asset_get. While it is being prepared, wait; otherwise calling again would change nothing: tell the user which file is concerned, the page of the asset on https://gripforge.ai shows it. With roles, the other files can still be saved. |
+| `file.exists` | None of these files was replaced, but others of this asset may already be saved. Choose another folder, or get the agreement of the user to replace these files, then call again with overwrite: true. |
 | `file.write_failed` | Check that the disk has room left and that this folder can be written, or choose another folder, then call again. |
 | `transfer.failed` | The file was not used: no asset was made, and nothing was written on the computer. Check the internet connection, then call again with the same arguments. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in the account page of https://gripforge.ai. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
-| `tool.unavailable` | This service is not available right now and nothing was charged. Tell the user and try again later. |
+| `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
 
 ## Examples
 

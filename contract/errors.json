@@ -4,8 +4,8 @@
     {
       "code": "auth.missing",
       "how_to_fix": {
-        "en": "Create a key in the account page of https://gripforge.ai, then send it in the header \"Authorization: Bearer <key>\", or set GRIPFORGE_API_KEY for the local package.",
-        "fr": "Créer une clé dans la page Compte de https://gripforge.ai, puis l'envoyer dans l'en-tête « Authorization: Bearer <clé> », ou régler GRIPFORGE_API_KEY pour le paquet local."
+        "en": "Create a key in https://gripforge.ai/account/api-keys/, then send it in the header \"Authorization: Bearer <key>\", or set GRIPFORGE_API_KEY for the local package.",
+        "fr": "Créer une clé dans https://gripforge.ai/fr/account/api-keys/, puis l'envoyer dans l'en-tête « Authorization: Bearer <clé> », ou régler GRIPFORGE_API_KEY pour le paquet local."
       },
       "message": {
         "en": "This call needs a GripForge API key, and none was given.",
@@ -15,8 +15,8 @@
     {
       "code": "auth.invalid",
       "how_to_fix": {
-        "en": "This key is unknown, expired or revoked. Create another one in the account page of https://gripforge.ai and replace it in the settings of the client.",
-        "fr": "Cette clé est inconnue, expirée ou révoquée. En créer une autre dans la page Compte de https://gripforge.ai et la remplacer dans les réglages du client."
+        "en": "This key is unknown, expired or revoked. Create another one in https://gripforge.ai/account/api-keys/ and replace it in the settings of the client.",
+        "fr": "Cette clé est inconnue, expirée ou révoquée. En créer une autre dans https://gripforge.ai/fr/account/api-keys/ et la remplacer dans les réglages du client."
       },
       "message": {
         "en": "The GripForge API key was not accepted.",
@@ -33,8 +33,15 @@
     {
       "code": "auth.scope",
       "how_to_fix": {
-        "en": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in the account page of https://gripforge.ai.",
-        "fr": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+        "en": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/.",
+        "fr": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+      }
+    },
+    {
+      "code": "http.forbidden",
+      "how_to_fix": {
+        "en": "The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space.",
+        "fr": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
       }
     },
     {
@@ -70,14 +77,42 @@
       }
     },
     {
+      "code": "job.failed",
+      "how_to_fix": {
+        "en": "Do not start it again by yourself. Read \"message\" and \"charged\" in the job, tell the user, and change what the message names. Another attempt is a new generation: quote it and get their agreement.",
+        "fr": "Ne pas relancer de soi-même. Lire « message » et « charged » dans le travail, le dire à l'utilisateur, et changer ce que nomme le message. Un autre essai est une nouvelle génération : la chiffrer et obtenir son accord."
+      }
+    },
+    {
+      "code": "job.lost",
+      "how_to_fix": {
+        "en": "Do not start it again by yourself. This job stopped being followed: look with asset_search whether its asset is there, read \"charged\", and tell the user. Another attempt is a new generation: quote it and get their agreement.",
+        "fr": "Ne pas relancer de soi-même. Ce travail n'est plus suivi : regarder avec asset_search si son asset est là, lire « charged », et le dire à l'utilisateur. Un autre essai est une nouvelle génération : la chiffrer et obtenir son accord."
+      }
+    },
+    {
+      "code": "job.invalid_output",
+      "how_to_fix": {
+        "en": "Do not start it again by yourself. The work ended, but its result cannot be read. Look with asset_search, read \"charged\", and tell the user: they may report it to GripForge with the id of the job.",
+        "fr": "Ne pas relancer de soi-même. Le travail s'est terminé, mais son résultat est illisible. Regarder avec asset_search, lire « charged », et le dire à l'utilisateur : il peut le signaler à GripForge avec l'id du travail."
+      }
+    },
+    {
       "code": "tool.unavailable",
       "how_to_fix": {
-        "en": "This service is not available right now and nothing was charged. Tell the user and try again later.",
-        "fr": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+        "en": "Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key.",
+        "fr": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
       },
       "message": {
         "en": "This service is not available for the moment.",
         "fr": "Ce service n'est pas disponible pour le moment."
+      }
+    },
+    {
+      "code": "tool.outcome_unknown",
+      "how_to_fix": {
+        "en": "The action may have taken place, been charged, or made an asset. Do not call again before you know: look with job_list, asset_search and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice.",
+        "fr": "L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
       }
     },
     {
@@ -89,28 +124,6 @@
       "message": {
         "en": "This tool works on files of the computer: it needs the local package.",
         "fr": "Cet outil travaille sur les fichiers du poste : il a besoin du paquet local."
-      }
-    },
-    {
-      "code": "sdk.missing",
-      "how_to_fix": {
-        "en": "Install the SDK with \"gripforge sdk download\", then call again.",
-        "fr": "Installer le SDK avec « gripforge sdk download », puis rappeler."
-      },
-      "message": {
-        "en": "The GripForge SDK is not installed on this computer.",
-        "fr": "Le SDK GripForge n'est pas installé sur ce poste."
-      }
-    },
-    {
-      "code": "client.outdated",
-      "how_to_fix": {
-        "en": "Update the local package: npx -y @gripforgeai/mcp@latest",
-        "fr": "Mettre à jour le paquet local : npx -y @gripforgeai/mcp@latest"
-      },
-      "message": {
-        "en": "This version of the client is too old.",
-        "fr": "Cette version du client est trop ancienne."
       }
     },
     {
@@ -155,8 +168,8 @@
     {
       "code": "generation.invalid_params",
       "how_to_fix": {
-        "en": "Correct the parameters listed in \"fields\". generator_get gives the exact schema of this generator.",
-        "fr": "Corriger les paramètres listés dans « fields ». generator_get donne le schéma exact de ce générateur."
+        "en": "Correct the parameters listed in \"fields\", each by its path (example: /params/type). generator_get gives the exact schema of this generator.",
+        "fr": "Corriger les paramètres listés dans « fields », chacun par son chemin (exemple : /params/type). generator_get donne le schéma exact de ce générateur."
       }
     },
     {
@@ -197,8 +210,8 @@
     {
       "code": "asset.file_not_downloadable",
       "how_to_fix": {
-        "en": "Calling again would change nothing. Tell the user which file is concerned: the page of the asset on https://gripforge.ai shows it. With roles, the other files can still be saved.",
-        "fr": "Rappeler ne changerait rien. Dire à l'utilisateur quel fichier est concerné : la page de l'asset sur https://gripforge.ai le montre. Avec roles, les autres fichiers peuvent être enregistrés."
+        "en": "Read the status of the version with asset_get. While it is being prepared, wait; otherwise calling again would change nothing: tell the user which file is concerned, the page of the asset on https://gripforge.ai shows it. With roles, the other files can still be saved.",
+        "fr": "Lire l'état de la version avec asset_get. Si elle est en préparation, attendre ; sinon rappeler ne changerait rien : dire à l'utilisateur quel fichier est concerné, la page de l'asset sur https://gripforge.ai le montre. Avec roles, les autres fichiers peuvent être enregistrés."
       },
       "message": {
         "en": "A file of this asset cannot be downloaded.",
@@ -227,10 +240,52 @@
       }
     },
     {
+      "code": "asset.pack_route",
+      "how_to_fix": {
+        "en": "A pack is made on the site from assets, not from a file. Use the category that fits the file.",
+        "fr": "Un pack se fait sur le site à partir d'assets, pas d'un fichier. Utiliser la catégorie qui convient au fichier."
+      }
+    },
+    {
+      "code": "asset.conversion_failed",
+      "how_to_fix": {
+        "en": "Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double.",
+        "fr": "Ne pas renvoyer le fichier de soi-même. L'asset est peut-être là, avec une version en échec : regarder avec asset_search. Dire à l'utilisateur ce que dit le message. Pour réessayer plus tard, ou avec un fichier corrigé, donner l'asset_id de cet asset : il reçoit une nouvelle version, pas un double."
+      }
+    },
+    {
+      "code": "asset.analysis_failed",
+      "how_to_fix": {
+        "en": "Do not send the file again: the version is there and can be used. Only its automatic analysis failed. Tell the user, and read the asset with asset_get.",
+        "fr": "Ne pas renvoyer le fichier : la version est là et utilisable. Seule son analyse automatique a échoué. Le dire à l'utilisateur, et lire l'asset avec asset_get."
+      }
+    },
+    {
+      "code": "asset.conversion_no_author",
+      "how_to_fix": {
+        "en": "Do not send the file again by yourself. The account that sent it can no longer be found, so the file was not converted. Tell the user, who must send it from an account of the space.",
+        "fr": "Ne pas renvoyer le fichier de soi-même. Le compte qui l'a envoyé est introuvable, le fichier n'a donc pas été converti. Le dire à l'utilisateur, qui doit l'envoyer depuis un compte de l'espace."
+      }
+    },
+    {
+      "code": "asset.conversion_unavailable",
+      "how_to_fix": {
+        "en": "Do not send the file again at once: files cannot be converted for the moment. Look first with job_list and asset_search whether the asset was made, tell the user, and try later.",
+        "fr": "Ne pas renvoyer le fichier tout de suite : la conversion est indisponible pour le moment. Regarder d'abord avec job_list et asset_search si l'asset a été créé, le dire à l'utilisateur, et réessayer plus tard."
+      }
+    },
+    {
       "code": "asset.license_private",
       "how_to_fix": {
         "en": "The license of this asset keeps it private. Tell the user: only they can choose another license, in the page of the asset.",
         "fr": "La licence de cet asset le garde privé. Le dire à l'utilisateur : lui seul peut choisir une autre licence, dans la page de l'asset."
+      }
+    },
+    {
+      "code": "asset.license_invalid",
+      "how_to_fix": {
+        "en": "A license of this asset does not exist in the category asked for. Tell the user: only they can choose another license, in the page of the asset.",
+        "fr": "Une licence de cet asset n'existe pas dans la catégorie demandée. Le dire à l'utilisateur : lui seul peut choisir une autre licence, dans la page de l'asset."
       }
     },
     {
@@ -314,8 +369,8 @@
     {
       "code": "file.exists",
       "how_to_fix": {
-        "en": "Nothing was written. Choose another folder, or get the agreement of the user to replace these files, then call again with overwrite: true.",
-        "fr": "Rien n'a été écrit. Choisir un autre dossier, ou obtenir l'accord de l'utilisateur pour remplacer ces fichiers, puis rappeler avec overwrite : true."
+        "en": "None of these files was replaced, but others of this asset may already be saved. Choose another folder, or get the agreement of the user to replace these files, then call again with overwrite: true.",
+        "fr": "Aucun de ces fichiers n'a été remplacé, mais d'autres de cet asset ont pu être enregistrés. Choisir un autre dossier, ou obtenir l'accord de l'utilisateur pour remplacer ces fichiers, puis rappeler avec overwrite : true."
       },
       "message": {
         "en": "Files of the same name are already in this folder.",
@@ -338,6 +393,20 @@
       "how_to_fix": {
         "en": "There is not enough storage left for this file. Ask the user to free space or to get more, then call again.",
         "fr": "Il ne reste pas assez de stockage pour ce fichier. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler."
+      }
+    },
+    {
+      "code": "page.login_required",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user, to open in a browser where they are signed in to GripForge, in the space of this key. No job follows this page: look afterwards with asset_get or job_list.",
+        "fr": "Donner « url » à l'utilisateur, à ouvrir dans un navigateur où il est connecté à GripForge, dans l'espace de cette clé. Aucun travail ne suit cette page : regarder ensuite avec asset_get ou job_list."
+      }
+    },
+    {
+      "code": "page.not_filled",
+      "how_to_fix": {
+        "en": "The page does not take these from its address: {names}. Give them to the user, who enters them in the page.",
+        "fr": "La page ne prend pas ceci dans son adresse : {names}. Le donner à l'utilisateur, qui le saisit dans la page."
       }
     },
     {

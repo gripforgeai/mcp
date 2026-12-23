@@ -8,17 +8,13 @@
       "required": ["code", "message", "how_to_fix"],
       "properties": {
         "code": {
-          "type": "string",
-          "description": "Stable code.",
-          "x-fr": "Code stable."
+          "type": "string"
         },
         "message": {
           "type": "string"
         },
         "how_to_fix": {
-          "type": "string",
-          "description": "What to do about it.",
-          "x-fr": "Ce qu'il faut faire."
+          "type": "string"
         }
       }
     },

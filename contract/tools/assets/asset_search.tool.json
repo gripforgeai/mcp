@@ -206,6 +206,7 @@
     "validation.failed",
     "asset.category_not_found",
     "auth.scope",
+    "http.forbidden",
     "rate.limited",
     "tool.unavailable"
   ],

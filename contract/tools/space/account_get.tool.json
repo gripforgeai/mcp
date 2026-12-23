@@ -156,8 +156,8 @@
           },
           "buy_url": {
             "type": "string",
-            "description": "Page to buy credits, for the user.",
-            "x-fr": "Page d'achat de crédits, pour l'utilisateur."
+            "description": "Usage page of the account, for the user: it leads to the offers and to credits.",
+            "x-fr": "Page Consommation du compte, pour l'utilisateur : elle mène aux offres et aux crédits."
           }
         }
       },
@@ -201,15 +201,15 @@
             "type": "boolean"
           }
         },
-        "description": "Local package in use. Null without it.",
-        "x-fr": "Paquet local utilisé. Null sans lui."
+        "description": "Local package in use, from the version it announces. Null without it.",
+        "x-fr": "Paquet local utilisé, d'après la version qu'il annonce. Null sans lui."
       },
       "warnings": {
         "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
       }
     }
   },
-  "errors": ["auth.scope", "rate.limited", "tool.unavailable"],
+  "errors": ["auth.scope", "http.forbidden", "rate.limited", "tool.unavailable"],
   "examples": [
     {
       "id": "first-call",

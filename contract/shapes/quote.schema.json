@@ -27,7 +27,9 @@
             "required": ["key", "credits"],
             "properties": {
               "key": {
-                "type": "string"
+                "type": "string",
+                "description": "Identifier of the line, not a text for the user.",
+                "x-fr": "Identifiant de la ligne, pas un texte pour l'utilisateur."
               },
               "credits": {
                 "type": "number"

@@ -12,9 +12,7 @@
         },
         "version": {
           "type": ["integer", "null"],
-          "minimum": 1,
-          "description": "Version number.",
-          "x-fr": "Numéro de version."
+          "minimum": 1
         },
         "name": {
           "type": "string"
@@ -25,9 +23,7 @@
           "x-fr": "3d, texture, sky, hud, animation…"
         },
         "studio_url": {
-          "type": ["string", "null"],
-          "description": "Studio page of this asset.",
-          "x-fr": "Page du studio de cet asset."
+          "type": ["string", "null"]
         },
         "proposal": {
           "type": "boolean",

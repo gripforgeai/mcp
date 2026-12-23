@@ -20,11 +20,13 @@ test('the sentences of the documentation exist in every language, in the same fo
 		assert.deepEqual(shape(TEXTS[language]), shape(TEXTS.en), language)
 })
 
-test('reference: an index, a page per category that has a tool, a page per tool', () => {
+test('reference: an index, a page per category that has a tool, a page per tool, a page of settings', () => {
 	assert.deepEqual(
 		[...pagesOf(readTool()).keys()],
 		['en', 'fr'].flatMap((language) =>
-			['README', 'assets', 'asset_get'].map((name) => `docs/reference/${language}/${name}.md`)
+			['README', 'assets', 'asset_get', 'settings-studio-3d', 'settings-create'].map(
+				(name) => `docs/reference/${language}/${name}.md`
+			)
 		)
 	)
 })
@@ -75,6 +77,27 @@ test('reference: a placeholder is explained where it is used', () => {
 	assert.match(page('en/asset_get', readTool()), /`\$fixture\.…` stands/)
 	assert.doesNotMatch(page('en/asset_get', readTool()), /`\$any` stands/)
 	assert.match(page('en/job_start', spendingTool()), /`\$any` stands/)
+})
+
+test('settings: what each page takes, tab by tab, in the words of the tool', () => {
+	const english = page('en/settings-studio-3d', readTool())
+	assert.match(english, /^# 3D studio: settings/)
+	assert.match(english, /\| `mesh` \| Alone in its page/)
+	assert.match(english, /\| `face`, only for a character \| In the normal page/)
+	assert.match(
+		english,
+		/## Tab `mesh`[^]*\| `light` \| `sky`, `studio` \| {2}\| Light of the `scene`\. \|/
+	)
+	assert.doesNotMatch(english, /\| `version` \|/)
+	const french = page('fr/settings-studio-3d', readTool())
+	assert.match(french, /## Onglet `mesh`[^]*Light of the `scene`\. \(fr\)/)
+})
+
+test('settings: a creation page uses the names of the generator, not those of the address', () => {
+	const text = page('en/settings-create', readTool())
+	assert.match(text, /## `model\.make`[^]*\| `profile` \| Quality of the model\. \|/)
+	assert.doesNotMatch(text, /`quality`|`source`/)
+	assert.match(text, /\| `design` \| `free` \|/)
 })
 
 test('catalogue of the site: one file per language, in the order of the menu', () => {

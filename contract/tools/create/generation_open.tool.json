@@ -1,0 +1,203 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "generation_open",
+  "category": "create",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "create",
+      "action": "open with its settings"
+    },
+    {
+      "page": "create-texture",
+      "action": "open with its settings"
+    },
+    {
+      "page": "create-animation",
+      "action": "open"
+    },
+    {
+      "page": "create-hud",
+      "action": "open with its settings"
+    },
+    {
+      "page": "create-theme",
+      "action": "open with its settings"
+    },
+    {
+      "need": "page"
+    }
+  ],
+  "access": {
+    "scope": "read"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Open a creation page",
+    "fr": "Ouvrir une page Créer"
+  },
+  "description": {
+    "en": "Open the page of the site that creates a model, a texture, a sky, an animation, a HUD or a HUD theme, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_quote.",
+    "fr": "Ouvre la page du site qui crée un modèle, une texture, un ciel, une animation, un HUD ou un thème de HUD, ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance lui-même. Un texte n'est jamais mis dans l'adresse : un avertissement nomme ce qui reste à saisir. Pour lancer soi-même, prendre generation_quote."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["generator"],
+    "properties": {
+      "generator": {
+        "type": "string",
+        "enum": [
+          "model3d.generate",
+          "image.generate",
+          "texture.generate",
+          "sky.generate",
+          "hud.concept",
+          "hud.detect",
+          "hud.theme",
+          "animation.generate"
+        ],
+        "description": "Generator whose page is opened.",
+        "x-fr": "Générateur dont la page est ouverte."
+      },
+      "params": {
+        "type": "object",
+        "description": "Settings to choose, named as in generator_get. Left out: those of the page.",
+        "x-fr": "Réglages à choisir, nommés comme dans generator_get. Absent : ceux de la page."
+      },
+      "asset_id": {
+        "type": "string",
+        "description": "Image to start from; for a texture or a sky, the one to take the settings of.",
+        "x-fr": "Image de départ ; pour une texture ou un ciel, l'asset dont reprendre les réglages."
+      },
+      "job_id": {
+        "type": "string",
+        "description": "Generation already started, to show again in its page. Then give neither params nor asset_id.",
+        "x-fr": "Génération déjà lancée, à revoir dans sa page. Ne donner alors ni params ni asset_id."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["url", "opened", "warnings"],
+    "properties": {
+      "url": {
+        "$ref": "../../shapes/open.schema.json#/$defs/url"
+      },
+      "opened": {
+        "$ref": "../../shapes/open.schema.json#/$defs/opened"
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "generation.unknown_option",
+    "generation.invalid_params",
+    "generation.option_inactive",
+    "asset.not_found",
+    "job.not_found",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "model-from-image",
+      "given": "minimal",
+      "title": {
+        "en": "A 3D model, ready to start from an image",
+        "fr": "Un modèle 3D, prêt à lancer depuis une image"
+      },
+      "input": {
+        "generator": "model3d.generate",
+        "params": {
+          "type": "object",
+          "profil": "standard"
+        },
+        "asset_id": "$fixture.concept"
+      },
+      "output": {
+        "url": "$any",
+        "opened": "link",
+        "warnings": [
+          {
+            "code": "page.login_required",
+            "message": "$any",
+            "how_to_fix": "$any"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hud-from-text",
+      "given": "minimal",
+      "title": {
+        "en": "A HUD: the text is left to the user",
+        "fr": "Un HUD : le texte reste à l'utilisateur"
+      },
+      "input": {
+        "generator": "hud.concept",
+        "params": {
+          "prompt": "A wooden health bar",
+          "variantes": "3",
+          "design": "free"
+        }
+      },
+      "output": {
+        "url": "$any",
+        "opened": "link",
+        "warnings": [
+          {
+            "code": "page.login_required",
+            "message": "$any",
+            "how_to_fix": "$any"
+          },
+          {
+            "code": "page.not_filled",
+            "message": "$any",
+            "how_to_fix": "$any"
+          }
+        ]
+      }
+    },
+    {
+      "id": "see-again",
+      "given": "minimal",
+      "title": {
+        "en": "A generation, seen again in its page",
+        "fr": "Une génération, revue dans sa page"
+      },
+      "input": {
+        "generator": "model3d.generate",
+        "job_id": "$fixture.generation"
+      },
+      "output": {
+        "url": "$any",
+        "opened": "link",
+        "warnings": [
+          {
+            "code": "page.login_required",
+            "message": "$any",
+            "how_to_fix": "$any"
+          }
+        ]
+      }
+    }
+  ]
+}

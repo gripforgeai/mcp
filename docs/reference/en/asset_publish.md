@@ -34,18 +34,18 @@ Publish one version of an asset to the community, where anyone may see it and ad
 | --- | --- | --- | --- |
 | `asset` | `object` | yes | The asset, with the version published or withdrawn. |
 | `asset.asset_id` | `string` | yes |  |
-| `asset.version` | `integer \| null` | no | Version number. |
+| `asset.version` | `integer \| null` | no |  |
 | `asset.name` | `string` | yes |  |
 | `asset.category` | `string` | yes | 3d, texture, sky, hud, animation… |
-| `asset.studio_url` | `string \| null` | no | Studio page of this asset. |
+| `asset.studio_url` | `string \| null` | no |  |
 | `asset.proposal` | `boolean` | no | True for a generated image that is not kept yet. |
 | `published` | `boolean` | yes |  |
 | `community_id` | `string \| null` | yes | Null once withdrawn. |
 | `url` | `string \| null` | yes | Public page. Null once withdrawn. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
-| `warnings[].code` | `string` | yes | Stable code. |
+| `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
-| `warnings[].how_to_fix` | `string` | yes | What to do about it. |
+| `warnings[].how_to_fix` | `string` | yes |  |
 
 ## Errors
 
@@ -59,9 +59,11 @@ Publish one version of an asset to the community, where anyone may see it and ad
 | `asset.license_conflict` | The licenses of this HUD and of the HUDs it uses cannot be combined: the message names both. Tell the user: only they can change a license, or replace the HUD used, on the site. |
 | `asset.hud_use_unpublished` | This HUD uses another one that is not published. With the agreement of the user, publish the one named in the message first, then call again. |
 | `asset.hud_use_unavailable` | This HUD uses another one that is no longer published. The user must replace it in the HUD studio, then publish the new version. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in the account page of https://gripforge.ai. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
-| `tool.unavailable` | This service is not available right now and nothing was charged. Tell the user and try again later. |
+| `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
+| `tool.outcome_unknown` | The action may have taken place, been charged, or made an asset. Do not call again before you know: look with job_list, asset_search and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
 
 ## Examples
 

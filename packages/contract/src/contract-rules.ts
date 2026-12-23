@@ -2,6 +2,7 @@
 // last published version promised.
 import { isObject, visitSchemas } from './json-schema.js'
 import { toolListEntry } from './listing.js'
+import { checkStudioUrls } from './studio-urls.js'
 import type { Contract, Finding, Tool } from './types.js'
 
 /** Everything an agent receives has a ceiling. Sizes in bytes are for the English texts sent. */
@@ -14,7 +15,10 @@ export const LIMITS = {
 	/** Some clients only show the beginning: the first paragraph must stand alone. */
 	firstParagraph: 500,
 	descriptionsBytes: 8 * 1024,
-	/** Provisional: to be lowered once every tool is declared. */
+	/**
+	 * About 15,000 tokens for a client that loads every tool at once. Every tool of the first version is
+	 * counted. A new one takes about 3 KB: shorten what is there before raising this.
+	 */
 	toolListBytes: 60 * 1024
 }
 
@@ -31,6 +35,7 @@ const RELEASED = 'released.json'
 export function checkWhole(contract: Contract, state: ContractState): Finding[] {
 	return [
 		...checkBudget(contract),
+		...checkStudioUrls(contract),
 		...checkPairs(contract.tools.map(({ name }) => name)),
 		...checkInstructions(contract, state.awaited),
 		...checkReleased(contract, state.version)

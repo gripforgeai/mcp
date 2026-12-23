@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What an uploaded file becomes.",
+  "$defs": {
+    "assetId": {
+      "type": "string",
+      "description": "Asset that receives a new version. Left out: a new asset.",
+      "x-fr": "Asset qui reçoit une nouvelle version. Absent : un nouvel asset."
+    },
+    "category": {
+      "type": "string",
+      "description": "Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound.",
+      "x-fr": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, image, sound."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Needed for a new asset.",
+      "x-fr": "Nécessaire pour un nouvel asset."
+    },
+    "kind": {
+      "type": "string",
+      "description": "New asset only: main type inside the category. Example: humanoid.",
+      "x-fr": "Nouvel asset seulement : type principal dans la catégorie. Exemple : humanoid."
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 40
+      },
+      "maxItems": 30,
+      "description": "New asset only.",
+      "x-fr": "Nouvel asset seulement."
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "What this version changes.",
+      "x-fr": "Ce que cette version change."
+    }
+  }
+}

@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Travaux de l'espace, les plus récents en premier : générations, imports et sessions de studio, en cours ou terminés. Sert à retrouver un job_id, ou à voir ce qui tourne encore.
+Travaux de l'espace, les plus récents en premier : générations, imports et sessions de studio. Retrouve un job_id. Les générations restent listées. Un import n'est listé à coup sûr que pendant la conversion et 15 minutes après : ensuite, ou si rien n'était à convertir, trouver son asset avec asset_search. Les sessions de studio sont gardées environ 90 jours.
 
 |  |  |
 | --- | --- |
@@ -35,26 +35,26 @@ Travaux de l'espace, les plus récents en premier : générations, imports et se
 | `jobs[].id` | `string` | oui | À passer dans job_id. |
 | `jobs[].kind` | `"generation" \| "import" \| "studio"` | oui |  |
 | `jobs[].status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | oui |  |
-| `jobs[].progress` | `number \| null` | oui | Pourcentage. |
-| `jobs[].title` | `string \| null` | non |  |
+| `jobs[].progress` | `number \| null` | oui |  |
+| `jobs[].title` | `string \| null` | non | Nom pour l'utilisateur, dans la langue du compte. |
 | `jobs[].cost` | `number \| null` | non | Coût en crédits. Null quand le compte ne voit pas de coût. |
 | `jobs[].charged` | `number \| null` | non | Crédits réellement débités. Un échec ne débite rien. |
 | `jobs[].poll_after_s` | `number \| null` | non | Secondes à attendre avant job_get. Null quand le travail est fini. |
 | `jobs[].result` | `object \| null` | non |  |
 | `jobs[].result.assets` | `object[]` | oui |  |
 | `jobs[].result.assets[].asset_id` | `string` | oui |  |
-| `jobs[].result.assets[].version` | `integer \| null` | non | Numéro de version. |
+| `jobs[].result.assets[].version` | `integer \| null` | non |  |
 | `jobs[].result.assets[].name` | `string` | oui |  |
 | `jobs[].result.assets[].category` | `string` | oui | 3d, texture, sky, hud, animation… |
-| `jobs[].result.assets[].studio_url` | `string \| null` | non | Page du studio de cet asset. |
+| `jobs[].result.assets[].studio_url` | `string \| null` | non |  |
 | `jobs[].result.assets[].proposal` | `boolean` | non | Vrai pour une image générée qui n'est pas encore gardée. |
-| `jobs[].result.values` | `object` | non | Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD. |
+| `jobs[].result.values` | `object` | non | Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD. |
 | `jobs[].error` | `object \| null` | non |  |
-| `jobs[].error.code` | `string` | oui | Code stable. |
+| `jobs[].error.code` | `string` | oui |  |
 | `jobs[].error.message` | `string` | oui |  |
-| `jobs[].error.how_to_fix` | `string` | oui | Ce qu'il faut faire avant de rappeler. |
+| `jobs[].error.how_to_fix` | `string` | oui |  |
 | `jobs[].error.url` | `string \| null` | non | Page à donner à l'utilisateur. |
-| `jobs[].error.fields` | `object \| null` | non | Messages par chemin de l'argument fautif. |
+| `jobs[].error.fields` | `object \| null` | non | Messages par chemin de l'argument fautif. Exemple de chemin : /params/type. |
 | `jobs[].error.fields.*` | `string[]` | non |  |
 | `jobs[].error.retry_after_s` | `number \| null` | non | Secondes à attendre avant de rappeler. |
 | `jobs[].studio_url` | `string \| null` | non |  |
@@ -63,18 +63,19 @@ Travaux de l'espace, les plus récents en premier : générations, imports et se
 | `jobs[].next.args` | `object` | oui |  |
 | `next_cursor` | `string \| null` | oui | À passer dans cursor pour lire la suite. Null sur la dernière page. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
-| `warnings[].code` | `string` | oui | Code stable. |
+| `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |
-| `warnings[].how_to_fix` | `string` | oui | Ce qu'il faut faire. |
+| `warnings[].how_to_fix` | `string` | oui |  |
 
 ## Erreurs
 
 | Code | Que faire |
 | --- | --- |
 | `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
-| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai. |
+| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
+| `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
-| `tool.unavailable` | Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard. |
+| `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
 
 ## Exemples
 

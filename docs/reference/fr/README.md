@@ -30,6 +30,7 @@ Les outils de la version 1.0.0-dev.0 du contrat, par catégorie.
 
 | Outil | Usage | État |
 | --- | --- | --- |
+| [generation_open](generation_open.md) | Ouvrir une page Créer | Prévu |
 | [generation_quote](generation_quote.md) | Chiffrer une génération | Prévu |
 | [generation_start](generation_start.md) | Lancer une génération | Prévu |
 | [generator_get](generator_get.md) | Lire un générateur | Prévu |
@@ -54,3 +55,16 @@ Les outils de la version 1.0.0-dev.0 du contrat, par catégorie.
 | --- | --- | --- |
 | [doc_get](doc_get.md) | Lire la documentation | Prévu |
 | [doc_search](doc_search.md) | Chercher dans la documentation | Prévu |
+
+## Réglages de chaque page
+
+- [Studio Modèle 3D : réglages](settings-studio-3d.md)
+- [Studio Texture et ciel : réglages](settings-studio-texture.md)
+- [Studio Animation : réglages](settings-studio-animation.md)
+- [Studio HUD : réglages](settings-studio-hud.md)
+- [Studio Thème de HUD : réglages](settings-studio-theme.md)
+- [Créer un modèle 3D : réglages](settings-create.md)
+- [Créer une texture ou un ciel : réglages](settings-create-texture.md)
+- [Créer un HUD : réglages](settings-create-hud.md)
+- [Créer un thème de HUD : réglages](settings-create-theme.md)
+- [Créer une animation : réglages](settings-create-animation.md)

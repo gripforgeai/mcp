@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:4693c95f88700bfc56c4e9b640c5b6c367337113514f2a01b9696701c7669c3a",
+  "fingerprint": "sha256:876b182a5d422f74b4a7f38b1a6abf79451aeaf3d747f043a94af7d7211686a2",
   "language": "fr",
   "categories": [
     {
@@ -114,7 +114,7 @@
               "name": "credits.buy_url",
               "type": "string",
               "required": true,
-              "description": "Page d'achat de crédits, pour l'utilisateur."
+              "description": "Page Consommation du compte, pour l'utilisateur : elle mène aux offres et aux crédits."
             },
             {
               "name": "disk",
@@ -150,7 +150,7 @@
               "name": "client",
               "type": "object | null",
               "required": true,
-              "description": "Paquet local utilisé. Null sans lui."
+              "description": "Paquet local utilisé, d'après la version qu'il annonce. Null sans lui."
             },
             {
               "name": "client.version",
@@ -180,7 +180,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -192,13 +192,17 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -206,7 +210,7 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
             }
           ],
           "examples": [
@@ -294,7 +298,7 @@
               "name": "asset.version",
               "type": "integer | null",
               "required": false,
-              "description": "Numéro de version."
+              "description": ""
             },
             {
               "name": "asset.name",
@@ -312,7 +316,7 @@
               "name": "asset.studio_url",
               "type": "string | null",
               "required": false,
-              "description": "Page du studio de cet asset."
+              "description": ""
             },
             {
               "name": "asset.proposal",
@@ -330,7 +334,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -342,7 +346,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -364,7 +368,11 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -372,7 +380,11 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -461,7 +473,7 @@
               "name": "asset.version",
               "type": "integer | null",
               "required": false,
-              "description": "Numéro de version."
+              "description": ""
             },
             {
               "name": "asset.name",
@@ -479,7 +491,7 @@
               "name": "asset.studio_url",
               "type": "string | null",
               "required": false,
-              "description": "Page du studio de cet asset."
+              "description": ""
             },
             {
               "name": "asset.proposal",
@@ -539,7 +551,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -551,7 +563,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -569,11 +581,11 @@
             },
             {
               "code": "asset.file_not_downloadable",
-              "how_to_fix": "Rappeler ne changerait rien. Dire à l'utilisateur quel fichier est concerné : la page de l'asset sur https://gripforge.ai le montre. Avec roles, les autres fichiers peuvent être enregistrés."
+              "how_to_fix": "Lire l'état de la version avec asset_get. Si elle est en préparation, attendre ; sinon rappeler ne changerait rien : dire à l'utilisateur quel fichier est concerné, la page de l'asset sur https://gripforge.ai le montre. Avec roles, les autres fichiers peuvent être enregistrés."
             },
             {
               "code": "file.exists",
-              "how_to_fix": "Rien n'a été écrit. Choisir un autre dossier, ou obtenir l'accord de l'utilisateur pour remplacer ces fichiers, puis rappeler avec overwrite : true."
+              "how_to_fix": "Aucun de ces fichiers n'a été remplacé, mais d'autres de cet asset ont pu être enregistrés. Choisir un autre dossier, ou obtenir l'accord de l'utilisateur pour remplacer ces fichiers, puis rappeler avec overwrite : true."
             },
             {
               "code": "file.write_failed",
@@ -589,7 +601,11 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -597,7 +613,7 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
             }
           ],
           "examples": [
@@ -716,7 +732,7 @@
               "name": "asset.version",
               "type": "integer | null",
               "required": false,
-              "description": "Numéro de version."
+              "description": ""
             },
             {
               "name": "asset.name",
@@ -734,7 +750,7 @@
               "name": "asset.studio_url",
               "type": "string | null",
               "required": false,
-              "description": "Page du studio de cet asset."
+              "description": ""
             },
             {
               "name": "asset.proposal",
@@ -866,7 +882,7 @@
               "name": "files[].url",
               "type": "string | null",
               "required": false,
-              "description": "Ne pas y envoyer la clé. Null quand ce fichier ne se télécharge pas."
+              "description": "Ne pas y envoyer la clé. Null quand ce fichier ne se télécharge pas, ou tant que sa version est en préparation."
             },
             {
               "name": "files[].url_expires_at",
@@ -884,7 +900,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -896,7 +912,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -918,7 +934,11 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -926,7 +946,7 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
             }
           ],
           "examples": [
@@ -1069,7 +1089,7 @@
               "name": "asset.version",
               "type": "integer | null",
               "required": false,
-              "description": "Numéro de version."
+              "description": ""
             },
             {
               "name": "asset.name",
@@ -1087,7 +1107,7 @@
               "name": "asset.studio_url",
               "type": "string | null",
               "required": false,
-              "description": "Page du studio de cet asset."
+              "description": ""
             },
             {
               "name": "asset.proposal",
@@ -1123,7 +1143,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -1135,7 +1155,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -1173,7 +1193,11 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -1181,7 +1205,11 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -1422,7 +1450,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -1434,7 +1462,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -1448,7 +1476,11 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -1456,7 +1488,7 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
             }
           ],
           "examples": [
@@ -1546,7 +1578,7 @@
         {
           "name": "asset_update",
           "title": "Modifier ou garder un asset",
-          "description": "Modifie le nom, la description, les étiquettes ou la version courante d'un asset. Avec keep, enregistre une image proposée par une génération dans les assets de l'utilisateur. Ce qui est absent ne change pas. Aucun fichier ne change : un nouveau fichier est une nouvelle version.",
+          "description": "Modifie le nom, la description, les étiquettes, la catégorie, le type principal ou la version courante d'un asset. Avec keep, enregistre une image proposée par une génération. Ce qui est absent ne change pas. Aucun fichier ne change : un nouveau fichier est une nouvelle version. Licences, images et packs se changent sur le site, par l'utilisateur.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1579,6 +1611,18 @@
               "description": "Remplace toute la liste. Avec keep : ajoutées à la liste, et il en faut au moins une."
             },
             {
+              "name": "category",
+              "type": "string",
+              "required": false,
+              "description": "Range l'asset dans cette catégorie, sauf pack. Le type doit lui convenir : donner aussi kind, ou null."
+            },
+            {
+              "name": "kind",
+              "type": "string | null",
+              "required": false,
+              "description": "Nouveau type principal dans la catégorie. Exemple : humanoid. null le retire."
+            },
+            {
               "name": "current_version",
               "type": "integer",
               "required": false,
@@ -1608,7 +1652,7 @@
               "name": "asset.version",
               "type": "integer | null",
               "required": false,
-              "description": "Numéro de version."
+              "description": ""
             },
             {
               "name": "asset.name",
@@ -1626,7 +1670,7 @@
               "name": "asset.studio_url",
               "type": "string | null",
               "required": false,
-              "description": "Page du studio de cet asset."
+              "description": ""
             },
             {
               "name": "asset.proposal",
@@ -1656,7 +1700,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -1668,7 +1712,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -1689,12 +1733,28 @@
               "how_to_fix": "Cette version est encore en préparation, ou sa préparation a échoué. Lire son état avec asset_get, puis utiliser une version prête."
             },
             {
+              "code": "asset.category_not_found",
+              "how_to_fix": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound."
+            },
+            {
+              "code": "asset.kind_category",
+              "how_to_fix": "Utiliser un type principal de cette catégorie, ou ne pas donner « kind »."
+            },
+            {
+              "code": "asset.license_invalid",
+              "how_to_fix": "Une licence de cet asset n'existe pas dans la catégorie demandée. Le dire à l'utilisateur : lui seul peut choisir une autre licence, dans la page de l'asset."
+            },
+            {
               "code": "disk_usage.over",
               "how_to_fix": "Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler."
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -1702,7 +1762,11 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -1731,6 +1795,27 @@
                   "village",
                   "stone"
                 ],
+                "warnings": []
+              }
+            },
+            {
+              "id": "correct-kind",
+              "title": "Corriger le type principal",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "kind": "humanoid"
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.asset3d",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "3d",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "description": null,
+                "tags": "$any",
                 "warnings": []
               }
             },
@@ -1765,7 +1850,7 @@
         {
           "name": "asset_upload",
           "title": "Envoyer un fichier",
-          "description": "Envoyer un fichier de ce poste : il devient un nouvel asset (donner category et name) ou une nouvelle version d'un asset (donner asset_id). Modèles, textures, images, sons, archives de HUD. Rend un travail de type import ; le lire avec job_get. Après un échec, rappeler avec le même fichier : ce qui est déjà envoyé est gardé.",
+          "description": "Envoyer un fichier de ce poste : il devient un asset (donner category et name) ou une nouvelle version (donner asset_id). Un fichier par appel : pour les cartes séparées d'une texture ou les six faces d'un ciel, envoyer l'utilisateur à la page Importer. Rend un travail de type import ; le lire avec job_get. Après un transfert raté, rappeler avec le même fichier : ce qui est envoyé est gardé.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "local",
@@ -1789,7 +1874,7 @@
               "name": "category",
               "type": "string",
               "required": false,
-              "description": "Nécessaire pour un nouvel asset. Exemple : 3d, texture, sky, hud, animation, image, sound."
+              "description": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, image, sound."
             },
             {
               "name": "name",
@@ -1845,13 +1930,13 @@
               "name": "job.progress",
               "type": "number | null",
               "required": true,
-              "description": "Pourcentage."
+              "description": ""
             },
             {
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": ""
+              "description": "Nom pour l'utilisateur, dans la langue du compte."
             },
             {
               "name": "job.cost",
@@ -1893,7 +1978,7 @@
               "name": "job.result.assets[].version",
               "type": "integer | null",
               "required": false,
-              "description": "Numéro de version."
+              "description": ""
             },
             {
               "name": "job.result.assets[].name",
@@ -1911,7 +1996,7 @@
               "name": "job.result.assets[].studio_url",
               "type": "string | null",
               "required": false,
-              "description": "Page du studio de cet asset."
+              "description": ""
             },
             {
               "name": "job.result.assets[].proposal",
@@ -1923,7 +2008,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD."
+              "description": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
             },
             {
               "name": "job.error",
@@ -1935,7 +2020,7 @@
               "name": "job.error.code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "job.error.message",
@@ -1947,7 +2032,7 @@
               "name": "job.error.how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire avant de rappeler."
+              "description": ""
             },
             {
               "name": "job.error.url",
@@ -1959,7 +2044,7 @@
               "name": "job.error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages par chemin de l'argument fautif."
+              "description": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type."
             },
             {
               "name": "job.error.fields.*",
@@ -1998,24 +2083,6 @@
               "description": ""
             },
             {
-              "name": "url",
-              "type": "string",
-              "required": false,
-              "description": "Page à ouvrir, pour un travail de type studio."
-            },
-            {
-              "name": "opened",
-              "type": "\"link\" | \"window\"",
-              "required": false,
-              "description": "link : donner url à l'utilisateur."
-            },
-            {
-              "name": "expires_at",
-              "type": "string",
-              "required": false,
-              "description": "Quand url cesse de marcher (ISO 8601)."
-            },
-            {
               "name": "warnings",
               "type": "object[]",
               "required": true,
@@ -2025,7 +2092,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -2037,7 +2104,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -2090,6 +2157,18 @@
               "how_to_fix": "Cette catégorie ne prend pas ce format. Envoyer un fichier dans un format donné par le message, ou choisir la catégorie qui convient au fichier."
             },
             {
+              "code": "asset.pack_route",
+              "how_to_fix": "Un pack se fait sur le site à partir d'assets, pas d'un fichier. Utiliser la catégorie qui convient au fichier."
+            },
+            {
+              "code": "asset.conversion_unavailable",
+              "how_to_fix": "Ne pas renvoyer le fichier tout de suite : la conversion est indisponible pour le moment. Regarder d'abord avec job_list et asset_search si l'asset a été créé, le dire à l'utilisateur, et réessayer plus tard."
+            },
+            {
+              "code": "asset.conversion_failed",
+              "how_to_fix": "Ne pas renvoyer le fichier de soi-même. L'asset est peut-être là, avec une version en échec : regarder avec asset_search. Dire à l'utilisateur ce que dit le message. Pour réessayer plus tard, ou avec un fichier corrigé, donner l'asset_id de cet asset : il reçoit une nouvelle version, pas un double."
+            },
+            {
               "code": "disk_usage.over",
               "how_to_fix": "Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler."
             },
@@ -2099,7 +2178,11 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -2107,7 +2190,11 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -2154,7 +2241,7 @@
         {
           "name": "upload_finish",
           "title": "Terminer un envoi",
-          "description": "Termine un envoi une fois toutes les parties envoyées : crée un nouvel asset (donner category et name) ou une nouvelle version d'un asset (donner asset_id). Le fichier est vérifié, et converti si besoin. Rend un travail de type import ; le lire avec job_get.",
+          "description": "Termine un envoi une fois toutes les parties envoyées : crée un asset (donner category et name) ou une nouvelle version (donner asset_id). Un fichier par appel : pour les cartes séparées d'une texture ou les six faces d'un ciel, envoyer l'utilisateur à la page Importer. Une nouvelle version d'un HUD garde les HUD qu'il utilise. Rend un travail de type import ; le lire avec job_get.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -2178,7 +2265,7 @@
               "name": "category",
               "type": "string",
               "required": false,
-              "description": "Nécessaire pour un nouvel asset. Exemple : 3d, texture, sky, hud, animation, image, sound."
+              "description": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, image, sound."
             },
             {
               "name": "name",
@@ -2234,13 +2321,13 @@
               "name": "job.progress",
               "type": "number | null",
               "required": true,
-              "description": "Pourcentage."
+              "description": ""
             },
             {
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": ""
+              "description": "Nom pour l'utilisateur, dans la langue du compte."
             },
             {
               "name": "job.cost",
@@ -2282,7 +2369,7 @@
               "name": "job.result.assets[].version",
               "type": "integer | null",
               "required": false,
-              "description": "Numéro de version."
+              "description": ""
             },
             {
               "name": "job.result.assets[].name",
@@ -2300,7 +2387,7 @@
               "name": "job.result.assets[].studio_url",
               "type": "string | null",
               "required": false,
-              "description": "Page du studio de cet asset."
+              "description": ""
             },
             {
               "name": "job.result.assets[].proposal",
@@ -2312,7 +2399,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD."
+              "description": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
             },
             {
               "name": "job.error",
@@ -2324,7 +2411,7 @@
               "name": "job.error.code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "job.error.message",
@@ -2336,7 +2423,7 @@
               "name": "job.error.how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire avant de rappeler."
+              "description": ""
             },
             {
               "name": "job.error.url",
@@ -2348,7 +2435,7 @@
               "name": "job.error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages par chemin de l'argument fautif."
+              "description": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type."
             },
             {
               "name": "job.error.fields.*",
@@ -2387,24 +2474,6 @@
               "description": ""
             },
             {
-              "name": "url",
-              "type": "string",
-              "required": false,
-              "description": "Page à ouvrir, pour un travail de type studio."
-            },
-            {
-              "name": "opened",
-              "type": "\"link\" | \"window\"",
-              "required": false,
-              "description": "link : donner url à l'utilisateur."
-            },
-            {
-              "name": "expires_at",
-              "type": "string",
-              "required": false,
-              "description": "Quand url cesse de marcher (ISO 8601)."
-            },
-            {
               "name": "warnings",
               "type": "object[]",
               "required": true,
@@ -2414,7 +2483,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -2426,7 +2495,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -2467,6 +2536,18 @@
               "how_to_fix": "Cette catégorie ne prend pas ce format. Envoyer un fichier dans un format donné par le message, ou choisir la catégorie qui convient au fichier."
             },
             {
+              "code": "asset.pack_route",
+              "how_to_fix": "Un pack se fait sur le site à partir d'assets, pas d'un fichier. Utiliser la catégorie qui convient au fichier."
+            },
+            {
+              "code": "asset.conversion_unavailable",
+              "how_to_fix": "Ne pas renvoyer le fichier tout de suite : la conversion est indisponible pour le moment. Regarder d'abord avec job_list et asset_search si l'asset a été créé, le dire à l'utilisateur, et réessayer plus tard."
+            },
+            {
+              "code": "asset.conversion_failed",
+              "how_to_fix": "Ne pas renvoyer le fichier de soi-même. L'asset est peut-être là, avec une version en échec : regarder avec asset_search. Dire à l'utilisateur ce que dit le message. Pour réessayer plus tard, ou avec un fichier corrigé, donner l'asset_id de cet asset : il reçoit une nouvelle version, pas un double."
+            },
+            {
               "code": "disk_usage.over",
               "how_to_fix": "Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler."
             },
@@ -2476,7 +2557,11 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -2484,7 +2569,11 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -2605,7 +2694,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -2617,7 +2706,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -2643,7 +2732,11 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -2651,7 +2744,11 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -2714,6 +2811,195 @@
       "title": "Créer",
       "tools": [
         {
+          "name": "generation_open",
+          "title": "Ouvrir une page Créer",
+          "description": "Ouvre la page du site qui crée un modèle, une texture, un ciel, une animation, un HUD ou un thème de HUD, ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance lui-même. Un texte n'est jamais mis dans l'adresse : un avertissement nomme ce qui reste à saisir. Pour lancer soi-même, prendre generation_quote.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "read",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "generator",
+              "type": "\"model3d.generate\" | \"image.generate\" | \"texture.generate\" | \"sky.generate\" | \"hud.concept\" | \"hud.detect\" | \"hud.theme\" | \"animation.generate\"",
+              "required": true,
+              "description": "Générateur dont la page est ouverte."
+            },
+            {
+              "name": "params",
+              "type": "object",
+              "required": false,
+              "description": "Réglages à choisir, nommés comme dans generator_get. Absent : ceux de la page."
+            },
+            {
+              "name": "asset_id",
+              "type": "string",
+              "required": false,
+              "description": "Image de départ ; pour une texture ou un ciel, l'asset dont reprendre les réglages."
+            },
+            {
+              "name": "job_id",
+              "type": "string",
+              "required": false,
+              "description": "Génération déjà lancée, à revoir dans sa page. Ne donner alors ni params ni asset_id."
+            }
+          ],
+          "result": [
+            {
+              "name": "url",
+              "type": "string",
+              "required": true,
+              "description": "Page à ouvrir, pour l'utilisateur. GripForge l'écrit : ne jamais en fabriquer ni en changer une."
+            },
+            {
+              "name": "opened",
+              "type": "\"link\" | \"window\"",
+              "required": true,
+              "description": "link : donner url à l'utilisateur."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Conseils. Ne bloquent jamais."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+            },
+            {
+              "code": "generation.unknown_option",
+              "how_to_fix": "Ce générateur n'existe pas. Lire les identifiants avec generator_list."
+            },
+            {
+              "code": "generation.invalid_params",
+              "how_to_fix": "Corriger les paramètres listés dans « fields », chacun par son chemin (exemple : /params/type). generator_get donne le schéma exact de ce générateur."
+            },
+            {
+              "code": "generation.option_inactive",
+              "how_to_fix": "Ce générateur n'est pas disponible pour le moment. En choisir un autre avec generator_list."
+            },
+            {
+              "code": "asset.not_found",
+              "how_to_fix": "Cet asset n'existe pas dans l'espace de cette clé. Lire son asset_id avec asset_search, puis rappeler."
+            },
+            {
+              "code": "job.not_found",
+              "how_to_fix": "Lire les identifiants actuels avec job_list, puis rappeler."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            }
+          ],
+          "examples": [
+            {
+              "id": "model-from-image",
+              "title": "Un modèle 3D, prêt à lancer depuis une image",
+              "input": {
+                "generator": "model3d.generate",
+                "params": {
+                  "type": "object",
+                  "profil": "standard"
+                },
+                "asset_id": "$fixture.concept"
+              },
+              "output": {
+                "url": "$any",
+                "opened": "link",
+                "warnings": [
+                  {
+                    "code": "page.login_required",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "hud-from-text",
+              "title": "Un HUD : le texte reste à l'utilisateur",
+              "input": {
+                "generator": "hud.concept",
+                "params": {
+                  "prompt": "A wooden health bar",
+                  "variantes": "3",
+                  "design": "free"
+                }
+              },
+              "output": {
+                "url": "$any",
+                "opened": "link",
+                "warnings": [
+                  {
+                    "code": "page.login_required",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  },
+                  {
+                    "code": "page.not_filled",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "see-again",
+              "title": "Une génération, revue dans sa page",
+              "input": {
+                "generator": "model3d.generate",
+                "job_id": "$fixture.generation"
+              },
+              "output": {
+                "url": "$any",
+                "opened": "link",
+                "warnings": [
+                  {
+                    "code": "page.login_required",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "generation_quote",
           "title": "Chiffrer une génération",
           "description": "Coût d'une génération avant de la lancer, et si le compte peut payer. Rien n'est lancé ni débité. Montrer le résultat à l'utilisateur, obtenir son accord, puis appeler generation_start avec les mêmes params et le max_cost donné ici.",
@@ -2766,7 +3052,7 @@
               "name": "quote.lines[].key",
               "type": "string",
               "required": true,
-              "description": ""
+              "description": "Identifiant de la ligne, pas un texte pour l'utilisateur."
             },
             {
               "name": "quote.lines[].credits",
@@ -2814,7 +3100,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -2826,7 +3112,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -2840,7 +3126,7 @@
             },
             {
               "code": "generation.invalid_params",
-              "how_to_fix": "Corriger les paramètres listés dans « fields ». generator_get donne le schéma exact de ce générateur."
+              "how_to_fix": "Corriger les paramètres listés dans « fields », chacun par son chemin (exemple : /params/type). generator_get donne le schéma exact de ce générateur."
             },
             {
               "code": "generation.option_inactive",
@@ -2848,7 +3134,11 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -2856,7 +3146,7 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
             }
           ],
           "examples": [
@@ -2975,13 +3265,13 @@
               "name": "job.progress",
               "type": "number | null",
               "required": true,
-              "description": "Pourcentage."
+              "description": ""
             },
             {
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": ""
+              "description": "Nom pour l'utilisateur, dans la langue du compte."
             },
             {
               "name": "job.cost",
@@ -3023,7 +3313,7 @@
               "name": "job.result.assets[].version",
               "type": "integer | null",
               "required": false,
-              "description": "Numéro de version."
+              "description": ""
             },
             {
               "name": "job.result.assets[].name",
@@ -3041,7 +3331,7 @@
               "name": "job.result.assets[].studio_url",
               "type": "string | null",
               "required": false,
-              "description": "Page du studio de cet asset."
+              "description": ""
             },
             {
               "name": "job.result.assets[].proposal",
@@ -3053,7 +3343,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD."
+              "description": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
             },
             {
               "name": "job.error",
@@ -3065,7 +3355,7 @@
               "name": "job.error.code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "job.error.message",
@@ -3077,7 +3367,7 @@
               "name": "job.error.how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire avant de rappeler."
+              "description": ""
             },
             {
               "name": "job.error.url",
@@ -3089,7 +3379,7 @@
               "name": "job.error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages par chemin de l'argument fautif."
+              "description": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type."
             },
             {
               "name": "job.error.fields.*",
@@ -3128,24 +3418,6 @@
               "description": ""
             },
             {
-              "name": "url",
-              "type": "string",
-              "required": false,
-              "description": "Page à ouvrir, pour un travail de type studio."
-            },
-            {
-              "name": "opened",
-              "type": "\"link\" | \"window\"",
-              "required": false,
-              "description": "link : donner url à l'utilisateur."
-            },
-            {
-              "name": "expires_at",
-              "type": "string",
-              "required": false,
-              "description": "Quand url cesse de marcher (ISO 8601)."
-            },
-            {
               "name": "warnings",
               "type": "object[]",
               "required": true,
@@ -3155,7 +3427,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -3167,7 +3439,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -3181,7 +3453,7 @@
             },
             {
               "code": "generation.invalid_params",
-              "how_to_fix": "Corriger les paramètres listés dans « fields ». generator_get donne le schéma exact de ce générateur."
+              "how_to_fix": "Corriger les paramètres listés dans « fields », chacun par son chemin (exemple : /params/type). generator_get donne le schéma exact de ce générateur."
             },
             {
               "code": "generation.option_inactive",
@@ -3205,7 +3477,11 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -3213,7 +3489,11 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -3307,7 +3587,7 @@
               "name": "generator.title",
               "type": "string",
               "required": true,
-              "description": ""
+              "description": "Nom pour l'utilisateur, dans la langue du compte."
             },
             {
               "name": "generator.studio",
@@ -3340,16 +3620,22 @@
               "description": "Durée estimée. Null quand elle est inconnue."
             },
             {
+              "name": "generator.param_names",
+              "type": "string[]",
+              "required": false,
+              "description": "Seulement dans generator_list, avec detailed."
+            },
+            {
               "name": "params_schema",
               "type": "object",
               "required": true,
-              "description": "JSON Schema de params. Une image se donne par son asset_id."
+              "description": "JSON Schema de params : noms, valeurs, défauts, limites. Peu ont une description. Une image se donne par son asset_id."
             },
             {
               "name": "rules",
               "type": "string[]",
               "required": true,
-              "description": "Ce que le schéma ne peut pas dire. Exemple : une option qui n'existe que pour un type."
+              "description": "Ce que le schéma ne peut pas dire : une phrase par règle, qui commence par le nom du paramètre."
             },
             {
               "name": "recommended",
@@ -3361,7 +3647,7 @@
               "name": "recommended[].when",
               "type": "object",
               "required": true,
-              "description": "Valeurs de params pour lesquelles il vaut. Vide : toujours."
+              "description": "Valeurs de params pour lesquelles il vaut. Une liste : l'une d'elles. Vide : toujours."
             },
             {
               "name": "recommended[].params",
@@ -3409,7 +3695,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -3421,7 +3707,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -3439,7 +3725,11 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -3447,7 +3737,7 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
             }
           ],
           "examples": [
@@ -3492,14 +3782,7 @@
                 },
                 "params_schema": "$any",
                 "rules": "$any",
-                "recommended": [
-                  {
-                    "when": {
-                      "type": "humanoid"
-                    },
-                    "params": "$any"
-                  }
-                ],
+                "recommended": "$any",
                 "examples": [],
                 "warnings": []
               }
@@ -3581,7 +3864,7 @@
               "name": "generators[].title",
               "type": "string",
               "required": true,
-              "description": ""
+              "description": "Nom pour l'utilisateur, dans la langue du compte."
             },
             {
               "name": "generators[].studio",
@@ -3617,7 +3900,7 @@
               "name": "generators[].param_names",
               "type": "string[]",
               "required": false,
-              "description": ""
+              "description": "Seulement dans generator_list, avec detailed."
             },
             {
               "name": "next_cursor",
@@ -3635,7 +3918,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -3647,7 +3930,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -3661,7 +3944,11 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -3669,7 +3956,7 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
             }
           ],
           "examples": [
@@ -3795,7 +4082,7 @@
         {
           "name": "studio_open",
           "title": "Ouvrir un studio",
-          "description": "Ouvre un asset existant dans son studio, pour un travail à la main : échelle, peinture, rig, visage, HUD ; pas le studio Thème de HUD. Rend un lien à donner à l'utilisateur, valable peu de temps, et un travail : job_get dit quand l'utilisateur a enregistré et quelle version a été créée. Ouvrir ne lance et ne change rien.",
+          "description": "Ouvre un asset dans son studio, sur l'onglet et avec les réglages demandés : modèle 3D, texture, ciel, animation, HUD, thème de HUD. Rien n'est enregistré : l'utilisateur le fait. Rend url, pour lui. Certains onglets 3D s'ouvrent sans connexion, avec un travail : job_get dit quand il a enregistré. Ailleurs, job est null. Sans session graphique, prendre les autres outils.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -3811,25 +4098,25 @@
             },
             {
               "name": "tab",
-              "type": "string",
+              "type": "\"mesh\" | \"texture\" | \"rig\" | \"face\" | \"dressing\" | \"animation\" | \"export\" | \"pinceau\" | \"cartes\" | \"phrase\" | \"edit\" | \"request\" | \"settings\" | \"code\" | \"colors\" | \"shapes\" | \"texts\" | \"icons\"",
               "required": false,
-              "description": "Onglet à montrer en premier. Dans le studio 3D : mesh, texture, face ou export."
+              "description": "Onglet à montrer en premier. Il doit être du studio de cet asset : doc_search « réglages du studio » les liste."
             },
             {
               "name": "version",
               "type": "integer",
               "required": false,
-              "description": "Version à ouvrir. Absent : la plus récente."
+              "description": "Version à ouvrir. Absent : la plus récente. Le studio Animation ouvre toujours la plus récente."
             },
             {
-              "name": "state",
+              "name": "settings",
               "type": "object",
               "required": false,
-              "description": "Vue et réglages à montrer, nommés comme dans l'adresse du studio. Exemple : {\"light\": \"sunset\"}."
+              "description": "Vue et réglages déjà en place. Leurs valeurs, par studio et onglet : doc_search « réglages du studio ». Exemple : {\"light\": \"sunset\"}."
             },
             {
-              "name": "state.*",
-              "type": "string | number | boolean",
+              "name": "settings.*",
+              "type": "string | number | boolean | any[] | object",
               "required": false,
               "description": ""
             }
@@ -3837,9 +4124,9 @@
           "result": [
             {
               "name": "job",
-              "type": "object",
+              "type": "object | null",
               "required": true,
-              "description": ""
+              "description": "Suit ce que fait l'utilisateur. Null quand GripForge ne peut pas suivre cette page."
             },
             {
               "name": "job.id",
@@ -3863,13 +4150,13 @@
               "name": "job.progress",
               "type": "number | null",
               "required": true,
-              "description": "Pourcentage."
+              "description": ""
             },
             {
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": ""
+              "description": "Nom pour l'utilisateur, dans la langue du compte."
             },
             {
               "name": "job.cost",
@@ -3911,7 +4198,7 @@
               "name": "job.result.assets[].version",
               "type": "integer | null",
               "required": false,
-              "description": "Numéro de version."
+              "description": ""
             },
             {
               "name": "job.result.assets[].name",
@@ -3929,7 +4216,7 @@
               "name": "job.result.assets[].studio_url",
               "type": "string | null",
               "required": false,
-              "description": "Page du studio de cet asset."
+              "description": ""
             },
             {
               "name": "job.result.assets[].proposal",
@@ -3941,7 +4228,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD."
+              "description": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
             },
             {
               "name": "job.error",
@@ -3953,7 +4240,7 @@
               "name": "job.error.code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "job.error.message",
@@ -3965,7 +4252,7 @@
               "name": "job.error.how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire avant de rappeler."
+              "description": ""
             },
             {
               "name": "job.error.url",
@@ -3977,7 +4264,7 @@
               "name": "job.error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages par chemin de l'argument fautif."
+              "description": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type."
             },
             {
               "name": "job.error.fields.*",
@@ -4018,20 +4305,20 @@
             {
               "name": "url",
               "type": "string",
-              "required": false,
-              "description": "Page à ouvrir, pour un travail de type studio."
+              "required": true,
+              "description": "Page à ouvrir, pour l'utilisateur. GripForge l'écrit : ne jamais en fabriquer ni en changer une."
             },
             {
               "name": "opened",
               "type": "\"link\" | \"window\"",
-              "required": false,
+              "required": true,
               "description": "link : donner url à l'utilisateur."
             },
             {
               "name": "expires_at",
-              "type": "string",
-              "required": false,
-              "description": "Quand url cesse de marcher (ISO 8601)."
+              "type": "string | null",
+              "required": true,
+              "description": "Quand url cesse de marcher (ISO 8601). Null pour une page normale du site."
             },
             {
               "name": "warnings",
@@ -4043,7 +4330,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -4055,7 +4342,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -4072,8 +4359,16 @@
               "how_to_fix": "Cette version n'existe pas, ou n'est plus publiée. Lire les versions avec asset_get, ou un community_id actuel avec asset_search."
             },
             {
+              "code": "asset.version_not_ready",
+              "how_to_fix": "Cette version est encore en préparation, ou sa préparation a échoué. Lire son état avec asset_get, puis utiliser une version prête."
+            },
+            {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -4081,7 +4376,7 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
             }
           ],
           "examples": [
@@ -4090,7 +4385,10 @@
               "title": "Laisser l'utilisateur peindre un modèle",
               "input": {
                 "asset_id": "$fixture.asset3d",
-                "tab": "texture"
+                "tab": "texture",
+                "settings": {
+                  "light": "sunset"
+                }
               },
               "output": {
                 "job": {
@@ -4104,6 +4402,31 @@
                 "expires_at": "$any",
                 "warnings": []
               }
+            },
+            {
+              "id": "repeat-a-texture",
+              "title": "Montrer comment une texture se répète",
+              "input": {
+                "asset_id": "$fixture.texture",
+                "version": 1,
+                "settings": {
+                  "seamless": true,
+                  "tile": 2
+                }
+              },
+              "output": {
+                "job": null,
+                "url": "$any",
+                "opened": "link",
+                "expires_at": null,
+                "warnings": [
+                  {
+                    "code": "page.login_required",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  }
+                ]
+              }
             }
           ]
         }
@@ -4116,7 +4439,7 @@
         {
           "name": "job_get",
           "title": "Lire un travail",
-          "description": "État d'un travail long : génération, import ou session de studio. Donne l'avancement, puis les assets créés ou les valeurs obtenues, ou l'erreur. Tant qu'il tourne, attendre poll_after_s secondes avant de le relire. waiting_user : l'utilisateur travaille encore dans un studio.",
+          "description": "État d'un travail long : génération, import ou session de studio. Donne l'avancement, puis les assets créés ou les valeurs obtenues, ou l'erreur. Tant qu'il tourne, attendre poll_after_s secondes avant de le relire. waiting_user : l'utilisateur travaille encore dans un studio ; cancelled : fermé sans enregistrer. Après un échec, ne jamais relancer de soi-même : lire error.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -4160,13 +4483,13 @@
               "name": "job.progress",
               "type": "number | null",
               "required": true,
-              "description": "Pourcentage."
+              "description": ""
             },
             {
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": ""
+              "description": "Nom pour l'utilisateur, dans la langue du compte."
             },
             {
               "name": "job.cost",
@@ -4208,7 +4531,7 @@
               "name": "job.result.assets[].version",
               "type": "integer | null",
               "required": false,
-              "description": "Numéro de version."
+              "description": ""
             },
             {
               "name": "job.result.assets[].name",
@@ -4226,7 +4549,7 @@
               "name": "job.result.assets[].studio_url",
               "type": "string | null",
               "required": false,
-              "description": "Page du studio de cet asset."
+              "description": ""
             },
             {
               "name": "job.result.assets[].proposal",
@@ -4238,7 +4561,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD."
+              "description": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
             },
             {
               "name": "job.error",
@@ -4250,7 +4573,7 @@
               "name": "job.error.code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "job.error.message",
@@ -4262,7 +4585,7 @@
               "name": "job.error.how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire avant de rappeler."
+              "description": ""
             },
             {
               "name": "job.error.url",
@@ -4274,7 +4597,7 @@
               "name": "job.error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages par chemin de l'argument fautif."
+              "description": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type."
             },
             {
               "name": "job.error.fields.*",
@@ -4313,24 +4636,6 @@
               "description": ""
             },
             {
-              "name": "url",
-              "type": "string",
-              "required": false,
-              "description": "Page à ouvrir, pour un travail de type studio."
-            },
-            {
-              "name": "opened",
-              "type": "\"link\" | \"window\"",
-              "required": false,
-              "description": "link : donner url à l'utilisateur."
-            },
-            {
-              "name": "expires_at",
-              "type": "string",
-              "required": false,
-              "description": "Quand url cesse de marcher (ISO 8601)."
-            },
-            {
               "name": "warnings",
               "type": "object[]",
               "required": true,
@@ -4340,7 +4645,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -4352,7 +4657,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -4366,7 +4671,11 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -4374,7 +4683,7 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
             }
           ],
           "examples": [
@@ -4486,13 +4795,69 @@
                 },
                 "warnings": []
               }
+            },
+            {
+              "id": "failed-generation",
+              "title": "Une génération en échec : rien de débité",
+              "input": {
+                "job_id": "$fixture.failedGeneration"
+              },
+              "output": {
+                "job": {
+                  "id": "$fixture.failedGeneration",
+                  "kind": "generation",
+                  "status": "failed",
+                  "progress": "$any",
+                  "title": "$any",
+                  "cost": "$any",
+                  "charged": 0,
+                  "poll_after_s": null,
+                  "result": null,
+                  "error": {
+                    "code": "job.failed",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  },
+                  "studio_url": null,
+                  "next": null
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "failed-import",
+              "title": "Un fichier qui n'a pas pu être converti",
+              "input": {
+                "job_id": "$fixture.failedImport"
+              },
+              "output": {
+                "job": {
+                  "id": "$fixture.failedImport",
+                  "kind": "import",
+                  "status": "failed",
+                  "progress": "$any",
+                  "title": "$any",
+                  "cost": "$any",
+                  "charged": 0,
+                  "poll_after_s": null,
+                  "result": "$any",
+                  "error": {
+                    "code": "asset.conversion_failed",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  },
+                  "studio_url": null,
+                  "next": null
+                },
+                "warnings": []
+              }
             }
           ]
         },
         {
           "name": "job_list",
           "title": "Lister les travaux",
-          "description": "Travaux de l'espace, les plus récents en premier : générations, imports et sessions de studio, en cours ou terminés. Sert à retrouver un job_id, ou à voir ce qui tourne encore.",
+          "description": "Travaux de l'espace, les plus récents en premier : générations, imports et sessions de studio. Retrouve un job_id. Les générations restent listées. Un import n'est listé à coup sûr que pendant la conversion et 15 minutes après : ensuite, ou si rien n'était à convertir, trouver son asset avec asset_search. Les sessions de studio sont gardées environ 90 jours.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -4548,13 +4913,13 @@
               "name": "jobs[].progress",
               "type": "number | null",
               "required": true,
-              "description": "Pourcentage."
+              "description": ""
             },
             {
               "name": "jobs[].title",
               "type": "string | null",
               "required": false,
-              "description": ""
+              "description": "Nom pour l'utilisateur, dans la langue du compte."
             },
             {
               "name": "jobs[].cost",
@@ -4596,7 +4961,7 @@
               "name": "jobs[].result.assets[].version",
               "type": "integer | null",
               "required": false,
-              "description": "Numéro de version."
+              "description": ""
             },
             {
               "name": "jobs[].result.assets[].name",
@@ -4614,7 +4979,7 @@
               "name": "jobs[].result.assets[].studio_url",
               "type": "string | null",
               "required": false,
-              "description": "Page du studio de cet asset."
+              "description": ""
             },
             {
               "name": "jobs[].result.assets[].proposal",
@@ -4626,7 +4991,7 @@
               "name": "jobs[].result.values",
               "type": "object",
               "required": false,
-              "description": "Ce qui a été fait quand aucun asset n'est créé : assets est alors vide. Exemple : un thème de HUD."
+              "description": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
             },
             {
               "name": "jobs[].error",
@@ -4638,7 +5003,7 @@
               "name": "jobs[].error.code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "jobs[].error.message",
@@ -4650,7 +5015,7 @@
               "name": "jobs[].error.how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire avant de rappeler."
+              "description": ""
             },
             {
               "name": "jobs[].error.url",
@@ -4662,7 +5027,7 @@
               "name": "jobs[].error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages par chemin de l'argument fautif."
+              "description": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type."
             },
             {
               "name": "jobs[].error.fields.*",
@@ -4716,7 +5081,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -4728,7 +5093,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -4738,7 +5103,11 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -4746,7 +5115,7 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
             }
           ],
           "examples": [
@@ -4891,7 +5260,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -4903,7 +5272,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -4917,7 +5286,11 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -4925,7 +5298,7 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
             }
           ],
           "examples": [
@@ -5052,7 +5425,7 @@
               "name": "warnings[].code",
               "type": "string",
               "required": true,
-              "description": "Code stable."
+              "description": ""
             },
             {
               "name": "warnings[].message",
@@ -5064,7 +5437,7 @@
               "name": "warnings[].how_to_fix",
               "type": "string",
               "required": true,
-              "description": "Ce qu'il faut faire."
+              "description": ""
             }
           ],
           "errors": [
@@ -5074,7 +5447,11 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans la page Compte de https://gripforge.ai."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
             },
             {
               "code": "rate.limited",
@@ -5082,7 +5459,7 @@
             },
             {
               "code": "tool.unavailable",
-              "how_to_fix": "Ce service n'est pas disponible pour le moment et rien n'a été débité. Le dire à l'utilisateur et réessayer plus tard."
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
             }
           ],
           "examples": [
@@ -5093,14 +5470,7 @@
                 "query": "generation cost"
               },
               "output": {
-                "results": [
-                  {
-                    "doc_id": "$any",
-                    "title": "$any",
-                    "summary": "$any",
-                    "section": "$any"
-                  }
-                ],
+                "results": "$any",
                 "next_cursor": "$any",
                 "warnings": []
               }

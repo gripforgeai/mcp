@@ -31,7 +31,48 @@ export interface Page {
 	id: string
 	path: string
 	title: Texts
+}
+
+/** One value that the address of a page accepts. The site may add keys that are not read here. */
+export interface UrlParam {
+	name: string
+	type: string
+	/** Name of the same value among the parameters of the generators `catalogOf`. */
+	catalog?: string
+	catalogOf?: string[]
+	/** Without it, the parameter is read in every tab. */
 	tabs?: string[]
+	/** Other parameters it needs, with the values that suit it. Empty: any value. */
+	requires?: Record<string, string[]>
+	only?: string
+	/** `false`: read by the normal page, not by the embedded one. */
+	embed?: boolean
+	values?: string[]
+	counts?: number[]
+	min?: number
+	max?: number
+	sliders?: Record<string, { min: number; max: number }>
+	/** It prepares a change that the user may save. Otherwise it only changes what is shown. */
+	prepares: boolean
+	effect: Texts
+}
+
+export interface UrlPage {
+	id: string
+	route: string
+	tabs?: { id: string; segment: string; only?: string }[]
+	embed?: { route: string; tabs: string[] }
+	/** A creation page: the generators it starts. A studio has none. */
+	generators?: { tag: string }[]
+	params: UrlParam[]
+}
+
+/** What the addresses of the studios and of the creation pages accept, as the site wrote it. */
+export interface StudioUrls {
+	schema: string
+	maxLength: number
+	languages: { default: string; prefixed: string[] }
+	pages: UrlPage[]
 }
 
 export interface Need {
@@ -99,6 +140,7 @@ export interface Contract {
 	categories: Category[]
 	verbs: Verb[]
 	pages: Page[]
+	studioUrls: StudioUrls
 	needs: Need[]
 	errors: ErrorCode[]
 	released: Released

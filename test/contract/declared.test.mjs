@@ -25,7 +25,13 @@ const HOSTED = {
 		'upload_finish',
 		'upload_start'
 	],
-	create: ['generation_quote', 'generation_start', 'generator_get', 'generator_list'],
+	create: [
+		'generation_open',
+		'generation_quote',
+		'generation_start',
+		'generator_get',
+		'generator_list'
+	],
 	studios: ['studio_open'],
 	jobs: ['job_get', 'job_list'],
 	game: [],
@@ -68,10 +74,11 @@ test('a key needs more than reading only for what writes, publishes or spends', 
 		'upload_finish',
 		'upload_start'
 	])
-	// asset_download only reads the account, but it writes on the computer.
+	// Both only read the account: one writes on the computer, the other gives an address.
+	const readers = ['asset_download', 'generation_open']
 	assert.deepEqual(
 		withScope('read'),
-		namesWhere(({ name, annotations }) => annotations.readOnlyHint || name === 'asset_download')
+		namesWhere(({ name, annotations }) => annotations.readOnlyHint || readers.includes(name))
 	)
 })
 
@@ -98,11 +105,13 @@ test('every way to call a tool that is described with conditions has an example'
 	for (const [name, ...ways] of [
 		['asset_search', 'scope', 'proposals'],
 		['asset_get', 'asset_id', 'community_id'],
-		['asset_update', 'name', 'keep'],
+		['asset_update', 'name', 'keep', 'kind'],
 		['upload_finish', 'asset_id', 'category'],
 		['asset_upload', 'asset_id', 'category'],
 		['asset_download', 'asset_id', 'community_id', 'roles'],
 		['generator_list', 'asset_id'],
+		['generation_open', 'params', 'asset_id', 'job_id'],
+		['studio_open', 'tab', 'settings', 'version'],
 		['doc_get', 'section']
 	])
 		for (const argument of ways) assert.ok(shows(name, argument), `${name}, ${argument}`)
@@ -208,8 +217,74 @@ test('a proposed image is kept without a name', () => {
 	assert.ok(kept.some(({ input }) => input.tags.length > 0 && !('name' in input)))
 })
 
-test('studio_open does not reflect the HUD theme studio', () => {
-	assert.ok(!tool('studio_open').reflects.some(({ page }) => page === 'studio-theme'))
+test('studio_open reflects every studio of the site', () => {
+	const studios = contract.studioUrls.pages.filter(({ generators }) => !generators)
+	const reflected = tool('studio_open').reflects.map(({ page }) => page)
+	for (const { id } of studios) assert.ok(reflected.includes(id), id)
+})
+
+test('a page is opened with a job only when GripForge can follow it', () => {
+	const studios = tool('studio_open').examples.map(({ output }) => output)
+	assert.ok(studios.some(({ job }) => job) && studios.some(({ job }) => !job))
+	for (const { job, expires_at, warnings } of studios) {
+		assert.equal(job === null, expires_at === null)
+		assert.equal(
+			job === null,
+			warnings.some(({ code }) => code === 'page.login_required')
+		)
+	}
+	assert.ok(!('job' in tool('generation_open').output.properties))
+	for (const { output } of tool('generation_open').examples)
+		assert.equal(output.warnings[0].code, 'page.login_required')
+})
+
+const fix = (code) => {
+	const known = contract.errors.find((error) => error.code === code)
+	assert.ok(known, code)
+	return known.how_to_fix
+}
+
+test('nothing tells the agent to do again what may have been charged or made', () => {
+	// What the server says once the action may have taken place.
+	for (const code of ['tool.outcome_unknown', 'service.no_answer', 'tool.unavailable'])
+		assert.match(fix(code).en, /job_list.*idempotency_key/s, code)
+	for (const code of [
+		'job.failed',
+		'job.lost',
+		'job.invalid_output',
+		'asset.conversion_failed',
+		'asset.analysis_failed',
+		'asset.conversion_no_author',
+		'asset.conversion_unavailable'
+	]) {
+		assert.match(fix(code).en, /^Do not /, code)
+		assert.match(fix(code).fr, /^Ne pas /, code)
+	}
+	for (const { code, how_to_fix } of contract.errors)
+		if (/nothing was charged/i.test(how_to_fix.en)) assert.fail(code)
+})
+
+test('a failed job is shown with its code and what to do', () => {
+	const failed = tool('job_get').examples.filter(({ output }) => output.job.status === 'failed')
+	assert.deepEqual(
+		failed.map(({ output }) => output.job.kind),
+		['generation', 'import']
+	)
+	for (const { output } of failed) {
+		fix(output.job.error.code)
+		assert.equal(output.job.next, null)
+	}
+})
+
+test('a tool that writes, spends or publishes says when its result is not known', () => {
+	for (const { name, access, runs, errors } of tools) {
+		assert.ok(errors.includes('http.forbidden'), name)
+		assert.equal(
+			errors.includes('tool.outcome_unknown'),
+			access.scope !== 'read' && name !== 'studio_open',
+			`${name}, ${runs}`
+		)
+	}
 })
 
 test('asset_upload takes what upload_finish takes, and gives the same job', () => {

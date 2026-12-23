@@ -34,7 +34,7 @@ Cost of a generation before starting it, and whether the account can pay. Nothin
 | `quote.mode` | `"credits" \| "subscriber"` | yes | How the account pays. |
 | `quote.cost` | `number \| null` | yes | Cost in credits. Null when the account sees no cost. |
 | `quote.lines` | `object[] \| null` | no | Detail of the cost. |
-| `quote.lines[].key` | `string` | yes |  |
+| `quote.lines[].key` | `string` | yes | Identifier of the line, not a text for the user. |
 | `quote.lines[].credits` | `number` | yes |  |
 | `quote.can_pay` | `boolean` | yes |  |
 | `quote.reason` | `string \| null` | no | Why the account cannot pay. |
@@ -42,9 +42,9 @@ Cost of a generation before starting it, and whether the account can pay. Nothin
 | `quote.usage_percent` | `number \| null` | no | Part of the subscription already used. |
 | `quote.max_cost` | `number` | yes | Value to pass to the tool that spends. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
-| `warnings[].code` | `string` | yes | Stable code. |
+| `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
-| `warnings[].how_to_fix` | `string` | yes | What to do about it. |
+| `warnings[].how_to_fix` | `string` | yes |  |
 
 ## Errors
 
@@ -52,11 +52,12 @@ Cost of a generation before starting it, and whether the account can pay. Nothin
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
 | `generation.unknown_option` | This generator does not exist. Read the identifiers with generator_list. |
-| `generation.invalid_params` | Correct the parameters listed in "fields". generator_get gives the exact schema of this generator. |
+| `generation.invalid_params` | Correct the parameters listed in "fields", each by its path (example: /params/type). generator_get gives the exact schema of this generator. |
 | `generation.option_inactive` | This generator is not available for the moment. Choose another one with generator_list. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in the account page of https://gripforge.ai. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
-| `tool.unavailable` | This service is not available right now and nothing was charged. Tell the user and try again later. |
+| `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
 
 ## Examples
 

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A page of the site to open for the user.",
+  "$defs": {
+    "url": {
+      "type": "string",
+      "description": "Page to open, for the user. GripForge writes it: never build or change one.",
+      "x-fr": "Page à ouvrir, pour l'utilisateur. GripForge l'écrit : ne jamais en fabriquer ni en changer une."
+    },
+    "opened": {
+      "type": "string",
+      "enum": ["link", "window"],
+      "description": "link: give url to the user.",
+      "x-fr": "link : donner url à l'utilisateur."
+    },
+    "openResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["job", "url", "opened", "expires_at", "warnings"],
+      "properties": {
+        "job": {
+          "anyOf": [
+            {
+              "$ref": "job.schema.json#/$defs/job"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Follows what the user does. Null when GripForge cannot follow this page.",
+          "x-fr": "Suit ce que fait l'utilisateur. Null quand GripForge ne peut pas suivre cette page."
+        },
+        "url": {
+          "$ref": "#/$defs/url"
+        },
+        "opened": {
+          "$ref": "#/$defs/opened"
+        },
+        "expires_at": {
+          "type": ["string", "null"],
+          "description": "When url stops working (ISO 8601). Null for a normal page of the site.",
+          "x-fr": "Quand url cesse de marcher (ISO 8601). Null pour une page normale du site."
+        },
+        "warnings": {
+          "$ref": "warning.schema.json#/$defs/warnings"
+        }
+      }
+    }
+  }
+}

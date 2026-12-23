@@ -19,6 +19,12 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: two planned tools of the local program. `asset_upload` sends a file of the computer, by parts, and goes on after a
   failure. `asset_download` saves the files of an asset in a folder, checked, without replacing anything unless asked.
 - Added: `npm run zip` builds an archive of the local program that only needs Node.js: nothing to install.
+- Added: a planned tool, `generation_open`: opens a creation page of the site with its settings already chosen.
+- Changed: `studio_open` reaches every studio, with closed lists of tabs and settings; `settings` replaces `state`. It says
+  when no job can follow the page. The documentation lists what each page accepts.
+- Changed: `asset_update` also changes the category and the main type of an asset.
+- Changed: the errors never tell an agent to repeat what may have been charged or made. Failed jobs, a missing right and an
+  unknown outcome have their codes. `sdk.missing` and `client.outdated`, which nothing could give, are gone.
 - Changed: a version is published by a `v*` tag only. A push to a branch no longer publishes.
 - Changed: Node.js 22.13 or later will be required.
 

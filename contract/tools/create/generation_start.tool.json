@@ -73,15 +73,10 @@
     "required": ["generator", "params", "max_cost", "idempotency_key"],
     "properties": {
       "generator": {
-        "type": "string",
-        "maxLength": 80,
-        "description": "Generator id from generator_list. Example: model3d.generate.",
-        "x-fr": "Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate."
+        "$ref": "../../shapes/generator.schema.json#/$defs/id"
       },
       "params": {
-        "type": "object",
-        "description": "Parameters of this generator. Their schema comes from generator_get.",
-        "x-fr": "Paramètres de ce générateur. Leur schéma vient de generator_get."
+        "$ref": "../../shapes/generator.schema.json#/$defs/params"
       },
       "max_cost": {
         "type": "number",
@@ -111,8 +106,10 @@
     "credits.cannot_pay",
     "disk_usage.over",
     "auth.scope",
+    "http.forbidden",
     "rate.limited",
-    "tool.unavailable"
+    "tool.unavailable",
+    "tool.outcome_unknown"
   ],
   "examples": [
     {

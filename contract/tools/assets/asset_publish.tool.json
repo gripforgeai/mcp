@@ -96,8 +96,10 @@
     "asset.hud_use_unpublished",
     "asset.hud_use_unavailable",
     "auth.scope",
+    "http.forbidden",
     "rate.limited",
-    "tool.unavailable"
+    "tool.unavailable",
+    "tool.outcome_unknown"
   ],
   "examples": [
     {

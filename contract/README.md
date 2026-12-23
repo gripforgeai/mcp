@@ -13,8 +13,9 @@ After any change here, `npm run gen` writes the files that come from it: see
 | [categories.json](categories.json)       | The 7 categories and the objects each one may name, in the order of the menu of the site.                     |
 | [verbs.json](verbs.json)                 | The 14 verbs, and the annotations each one imposes.                                                           |
 | [studios.json](studios.json)             | The pages of the site that a tool may mirror. It never says whether a page is shown.                          |
+| [studio-urls.json](studio-urls.json)     | What the addresses of the studios and of the creation pages accept. Written by the site: never edited here.   |
 | [needs.json](needs.json)                 | The needs of an agent that helps to build a game. A need is what may justify a tool, not a promise of a tool. |
-| [errors.json](errors.json)               | The stable error codes and what to do about each one.                                                         |
+| [errors.json](errors.json)               | The stable codes of errors, warnings and failed jobs, and what to do about each one.                          |
 | [instructions.en.md](instructions.en.md) | The text an agent receives when it connects, sent as it is.                                                   |
 | [released.json](released.json)           | The stable tools of the last published version, to compare with. Empty before the first one.                  |
 
@@ -24,6 +25,13 @@ explained in the pull request.
 - **Errors.** `how_to_fix` may hold values in braces (`{scope}`), the same ones in both languages. The text of
   the error itself comes from GripForge. It is written here (`message`) only for the codes that the local
   package may give itself, without an answer from GripForge or when that answer has no text.
+- **After the action.** What fails before it starts says so (`Nothing was started`). Once an action may have taken
+  place, the code is `tool.outcome_unknown`, and a job that ends badly carries its own code (`job.…`, `asset.…`), or
+  `job.failed` when it has none here. None of them tells the agent to start again: it could pay twice.
+- **Addresses.** The server alone writes the address of a page, from the arguments of `studio_open` and
+  `generation_open`. Their closed lists (tabs, settings, generators) are checked against `studio-urls.json`, and
+  `npm run gen` writes a page of the documentation for each one. When the site changes that file, copy it again as it
+  is: the check then says which list to correct. Do it before one of these tools becomes stable.
 - **Instructions.** They may only name stable tools. While the tools are being built, the names that are
   still waited for are listed in [tools/contract-awaited.json](../tools/contract-awaited.json); no version
   can be published until that list is empty. They may also name an argument, or a field of a result.
@@ -45,6 +53,15 @@ n'en promet pas un.
 - **Erreurs.** `how_to_fix` peut contenir des valeurs entre accolades (`{scope}`), les mêmes dans les deux
   langues. Le texte de l'erreur vient de GripForge ; il n'est écrit ici (`message`) que pour les codes que
   le paquet local peut donner lui-même, sans réponse de GripForge ou quand cette réponse n'a pas de texte.
+- **Après l'action.** Ce qui échoue avant de commencer le dit (« Rien n'a été lancé »). Dès qu'une action a pu avoir
+  lieu, le code est `tool.outcome_unknown`, et un travail qui finit mal porte le sien (`job.…`, `asset.…`), ou
+  `job.failed` quand il n'en a pas ici. Aucun ne dit à l'agent de relancer : il pourrait payer deux fois.
+  `errors.json` contient donc les codes des erreurs, des avertissements et des travaux en échec.
+- **Adresses.** Seul le serveur écrit l'adresse d'une page, depuis les arguments de `studio_open` et de
+  `generation_open`. Leurs listes fermées (onglets, réglages, générateurs) sont vérifiées contre
+  [studio-urls.json](studio-urls.json), écrit par le site et jamais modifié ici ; `npm run gen` en tire une page de
+  documentation par studio et par page Créer. Quand le site change ce fichier, le recopier tel quel : le contrôle dit
+  alors quelle liste corriger. À faire avant que l'un de ces outils devienne stable.
 - **Instructions.** Elles ne nomment que des outils stables. Pendant la construction, les noms encore attendus
   sont dans [tools/contract-awaited.json](../tools/contract-awaited.json) ; aucune version ne peut être
   publiée tant que cette liste n'est pas vide. Elles peuvent aussi nommer un argument ou un champ de résultat.

@@ -10,6 +10,9 @@ smithery.yaml
 # Sent to the agent as it is: no blank line or indent may be added.
 contract/instructions.en.md
 
+# Written by the site, copied here as it is.
+contract/studio-urls.json
+
 # Written by "npm run gen", which decides of their form.
 generated/**/*.json
 generated/types.d.ts

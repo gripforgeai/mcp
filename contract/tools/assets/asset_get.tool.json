@@ -170,8 +170,8 @@
             },
             "url": {
               "type": ["string", "null"],
-              "description": "Send no key to it. Null when this file cannot be downloaded.",
-              "x-fr": "Ne pas y envoyer la clé. Null quand ce fichier ne se télécharge pas."
+              "description": "Send no key to it. Null when this file cannot be downloaded, or while its version is being prepared.",
+              "x-fr": "Ne pas y envoyer la clé. Null quand ce fichier ne se télécharge pas, ou tant que sa version est en préparation."
             },
             "url_expires_at": {
               "type": ["string", "null"],
@@ -194,6 +194,7 @@
     "asset.version_not_found",
     "disk_usage.over",
     "auth.scope",
+    "http.forbidden",
     "rate.limited",
     "tool.unavailable"
   ],

@@ -4,7 +4,7 @@ import { jsonText } from './json.mjs'
 
 const SITE = 'https://gripforge.ai'
 const KEY = {
-	description: `GripForge API key (gf_...) — create one at ${SITE}/account`,
+	description: `GripForge API key (gf_...) — create one at ${SITE}/account/api-keys/`,
 	isRequired: true,
 	isSecret: true
 }
