@@ -86,7 +86,9 @@ fn a_real_browser_stays_where_it_is_told() {
 	if let Some(path) = &eager {
 		args.extend(["--browser-path", path]);
 	}
-	let command = home.command(&args);
+	let mut command = home.command(&args);
+	let trace = home.path().join("trace");
+	command.env("studio_window_trace", &trace);
 	let mut child = start(command, &format!("{origin}/embed?token=SECRET\n"));
 
 	let stop = child.stdin.take();
@@ -132,6 +134,10 @@ fn a_real_browser_stays_where_it_is_told() {
 			.filter(|event| event["type"] == name)
 			.collect::<Vec<_>>()
 	};
+	if of("loaded").is_empty() {
+		println!("page asked for: {:?}", server.paths());
+		println!("{}", std::fs::read_to_string(&trace).unwrap());
+	}
 	assert!(status.success());
 	assert_eq!(leaks, Vec::<String>::new());
 	assert_eq!(of("opened").len(), 1);

@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use std::collections::VecDeque;
 use std::io::{BufRead, BufReader, PipeReader, PipeWriter, Write};
 use std::sync::mpsc::{Receiver, Sender, channel};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 #[derive(Debug)]
 pub enum Message {
@@ -45,7 +45,11 @@ impl DevTools {
 					return;
 				}
 				bytes.pop();
-				if let Some(message) = serde_json::from_slice(&bytes).ok().and_then(understand)
+				let message = serde_json::from_slice(&bytes).ok();
+				if let Some(message) = &message {
+					trace('<', message);
+				}
+				if let Some(message) = message.and_then(understand)
 					&& events.send(message).is_err()
 				{
 					return;
@@ -73,6 +77,7 @@ impl DevTools {
 		if let Some(session) = session {
 			message["sessionId"] = json!(session);
 		}
+		trace('>', &message);
 		let mut bytes = message.to_string().into_bytes();
 		bytes.push(0);
 		if let Some(writer) = &mut self.writer {
@@ -116,6 +121,34 @@ impl DevTools {
 	pub fn hang_up(&mut self) {
 		self.writer = None;
 	}
+}
+
+/// For the tests, and absent from the program that is distributed: the names of the messages, never what
+/// they hold, in the file that the variable `studio_window_trace` gives.
+fn trace(way: char, message: &Value) {
+	if !cfg!(debug_assertions) {
+		return;
+	}
+	let Some(path) = std::env::var_os("studio_window_trace") else {
+		return;
+	};
+	let now = SystemTime::now().duration_since(UNIX_EPOCH);
+	let line = format!(
+		"{} {way} {} {} {}\n",
+		now.unwrap_or_default().as_millis() % 1_000_000,
+		message["id"],
+		message["sessionId"]
+			.as_str()
+			.unwrap_or("-")
+			.get(..4)
+			.unwrap_or("-"),
+		message["method"].as_str().unwrap_or("answer"),
+	);
+	let file = std::fs::OpenOptions::new()
+		.create(true)
+		.append(true)
+		.open(path);
+	let _ = file.and_then(|mut file| file.write_all(line.as_bytes()));
 }
 
 fn understand(mut value: Value) -> Option<Message> {

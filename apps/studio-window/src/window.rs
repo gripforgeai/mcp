@@ -87,6 +87,7 @@ pub fn open(system: &System, request: &Request, reporter: &mut Reporter) -> Resu
 		incoming,
 		page: None,
 		closing: HashSet::new(),
+		asked_for: false,
 		arrived: false,
 		loaded: false,
 		tell_by: None,
@@ -158,6 +159,8 @@ enum End {
 
 /// The commands whose answer matters.
 enum Asked {
+	/// The page tells its events, and will have the script of its title.
+	Ready,
 	Navigation,
 	World,
 	Adapter,
@@ -177,6 +180,8 @@ struct Window<'a, 'b> {
 	page: Option<Page>,
 	/// Windows that were refused: they load nothing while they disappear.
 	closing: HashSet<String>,
+	/// The address was given to the page.
+	asked_for: bool,
 	/// The page asked for replaced the start page.
 	arrived: bool,
 	loaded: bool,
@@ -195,7 +200,7 @@ impl Window<'_, '_> {
 			let left = |end: Instant| end.saturating_duration_since(Instant::now());
 			let limit = match self.tell_by {
 				Some(end) => Some(left(end)),
-				None => self.page.is_none().then_some(START),
+				None => (!self.asked_for).then_some(START),
 			};
 			// Looked at first: a page that never stops sending events would hide the end of the delay.
 			if limit.is_some_and(|limit| limit.is_zero()) {
@@ -334,15 +339,12 @@ impl Window<'_, '_> {
 			});
 			self.page("Page.enable", json!({}));
 			let title = json!({ "source": include_str!("title.js"), "worldName": "gripforge" });
-			self.page("Page.addScriptToEvaluateOnNewDocument", title);
+			// The address waits for this answer. Before it, a page would come without telling anything.
+			self.ask(Asked::Ready, "Page.addScriptToEvaluateOnNewDocument", title);
 		}
 		if params["waitingForDebugger"] == true {
 			self.tools
 				.send(Some(&session), "Runtime.runIfWaitingForDebugger", json!({}));
-		}
-		if is_window {
-			let address = json!({ "url": self.request.address.secret() });
-			self.ask(Asked::Navigation, "Page.navigate", address);
 		}
 	}
 
@@ -404,8 +406,19 @@ impl Window<'_, '_> {
 		let Some(asked) = self.asked.remove(&id) else {
 			return Ok(());
 		};
+		if matches!(asked, Asked::Ready) && result.is_err() {
+			return Err(Failure::new(
+				Code::BrowserUnusable,
+				"This browser does not accept to be restricted.",
+			));
+		}
 		let result = result.unwrap_or_default();
 		match asked {
+			Asked::Ready => {
+				self.asked_for = true;
+				let address = json!({ "url": self.request.address.secret() });
+				self.ask(Asked::Navigation, "Page.navigate", address);
+			}
 			Asked::Navigation => {
 				if result["errorText"].is_string() && !self.arrived {
 					return Err(unreachable_page());
@@ -588,14 +601,13 @@ pub fn probe(system: &System, browser: &Browser, gpu: &GpuPlan) -> Result<Value,
 		.call("Target.setAutoAttach", attach, START)
 		.map_err(wrong)?;
 	let mut page: Option<String> = None;
-	let mut evaluation = 0;
+	let (mut enabled, mut evaluation) = (0, 0);
 	let seen = loop {
 		match tools.next(Some(START)) {
 			Some(Message::Event { method, params, .. }) if method == "Target.attachedToTarget" => {
 				if page.is_none() && params["targetInfo"]["type"] == "page" {
 					page = params["sessionId"].as_str().map(String::from);
-					tools.send(page.as_deref(), "Page.enable", json!({}));
-					tools.send(page.as_deref(), "Page.navigate", json!({ "url": PAGE }));
+					enabled = tools.send(page.as_deref(), "Page.enable", json!({}));
 				}
 			}
 			Some(Message::Event {
@@ -615,6 +627,10 @@ pub fn probe(system: &System, browser: &Browser, gpu: &GpuPlan) -> Result<Value,
 					});
 					evaluation = tools.send(page.as_deref(), "Runtime.evaluate", script);
 				}
+			}
+			// Not before: the page would come without telling it.
+			Some(Message::Answer { id, .. }) if id == enabled => {
+				tools.send(page.as_deref(), "Page.navigate", json!({ "url": PAGE }));
 			}
 			Some(Message::Answer { id, result }) if id == evaluation => {
 				break result.unwrap_or_default()["result"]["value"].clone();

@@ -60,6 +60,16 @@ fn a_card_that_does_not_answer_does_not_hide_the_page() {
 }
 
 #[test]
+fn the_address_waits_for_a_page_that_is_slow_to_start() {
+	let home = Home::new();
+	let outcome = run(home.open("slow-page", &[]), ADDRESS);
+	assert_eq!(
+		(outcome.code, outcome.types()),
+		(Some(0), vec!["opened", "loaded", "closed"])
+	);
+}
+
+#[test]
 fn nothing_leads_outside() {
 	let home = Home::new();
 	let outcome = run(home.open("wanders", &[]), ADDRESS);

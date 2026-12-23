@@ -5,6 +5,8 @@ use serde_json::{Value, json};
 use std::fs::{File, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 const PAGE: &str = "page-1";
 const ELSEWHERE: &str = "https://gripforge.ai/elsewhere?token=SECRET";
@@ -15,6 +17,8 @@ struct Fake {
 	output: File,
 	address: String,
 	downloads: Option<PathBuf>,
+	/// The page tells its events: a real one only does once it has answered.
+	listens: Arc<AtomicBool>,
 	/// What the program must still do before the user closes the window.
 	expected: Vec<&'static str>,
 }
@@ -41,6 +45,7 @@ fn main() {
 		output,
 		address: String::new(),
 		downloads: None,
+		listens: Arc::default(),
 		expected: vec![],
 	};
 	let mut input = BufReader::new(input);
@@ -111,6 +116,13 @@ impl Fake {
 
 	fn receive(&mut self, message: &Value) {
 		let method = message["method"].as_str().unwrap();
+		if method == "Page.addScriptToEvaluateOnNewDocument" {
+			if self.incident == "slow-page" {
+				self.answers_later(&message["id"]);
+				return;
+			}
+			self.listens.store(true, Ordering::SeqCst);
+		}
 		if self.incident == "silent-card" && method == "SystemInfo.getInfo" {
 			self.closes_later();
 			return;
@@ -141,6 +153,10 @@ impl Fake {
 				self.paused("first", PAGE, &self.address.clone());
 			}
 			"Fetch.continueRequest" if params["requestId"] == "first" => {
+				if !self.listens.load(Ordering::SeqCst) {
+					self.closes_later();
+					return;
+				}
 				let frame = json!({ "id": PAGE, "url": self.address });
 				self.page_event("Page.frameNavigated", json!({ "frame": frame }));
 				self.page_event("Page.loadEventFired", json!({}));
@@ -159,6 +175,16 @@ impl Fake {
 				self.user_closes();
 			}
 		}
+	}
+
+	fn answers_later(&self, id: &Value) {
+		let (mut output, listens) = (self.output.try_clone().unwrap(), self.listens.clone());
+		let message = json!({ "id": id, "result": {} });
+		std::thread::spawn(move || {
+			std::thread::sleep(std::time::Duration::from_millis(500));
+			listens.store(true, Ordering::SeqCst);
+			let _ = output.write_all(format!("{message}\0").as_bytes());
+		});
 	}
 
 	/// Goes on reading meanwhile. Longer than what the program waits for the card.
