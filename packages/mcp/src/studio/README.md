@@ -10,9 +10,10 @@ What this package adds to `studio_open`, a tool of the hosted server: the page i
 
 **Without a graphical session**, the tools named `studio_…` are neither listed nor called, and no window is opened. The
 rule is the one of the program, written a second time in `display.ts` because that program may not be there: change both.
-On Windows and macOS only that program can tell: it is asked once, at the start, with `doctor`, which opens nothing. When it
-is not there, or says nothing in five seconds, only a remote shell counts as no session, and `studio.display_missing`
-remains.
+On Windows and macOS that program is asked once, at the start, with `doctor`, which opens nothing. When it is turned off, is
+not there or says nothing in five seconds, the system is asked: `launchctl managername` is `Aqua` in a graphical session,
+and `tasklist` gives the number of the session, 0 for services and remote shells. When nobody can tell, the tools stay, and
+`studio.display_missing` remains. `test/trials/graphical-session.mjs` compares both answers on real systems, in the CI.
 
 **The card.** `GRIPFORGE_STUDIO_GPU` is passed on as `--gpu`, and nothing is when it is not set. A refusal of the program
 is `studio.window_failed`, with the name of the setting.
@@ -45,9 +46,11 @@ le programme d'`apps/studio-window`, lit ses lignes et l'arrête.
 
 - **Sans session graphique.** Les outils nommés `studio_…` ne sont ni listés ni appelés, et aucune fenêtre n'est ouverte. La règle
   est celle du programme, écrite une seconde fois dans `display.ts` parce que ce programme peut être absent : changer les
-  deux. Sous Windows et macOS, lui seul peut le savoir : `doctor`, qui n'ouvre rien, lui est demandé une fois, au
-  démarrage. Quand il est absent, ou ne dit rien en cinq secondes, seule une connexion à distance en ligne de commande compte
-  comme une absence de session, et `studio.display_missing` reste.
+  deux. Sous Windows et macOS, `doctor`, qui n'ouvre rien, lui est demandé une fois, au démarrage. Quand il est coupé,
+  absent, ou ne dit rien en cinq secondes, le système répond : `launchctl managername` vaut `Aqua` dans une session graphique,
+  et `tasklist` donne le numéro de la session, 0 pour les services et les connexions à distance. Quand personne ne peut le
+  dire, les outils restent, et `studio.display_missing` aussi. `test/trials/graphical-session.mjs` compare les deux réponses
+  sur de vrais systèmes, dans la CI.
 - **Carte.** `GRIPFORGE_STUDIO_GPU` est transmis par `--gpu`, et rien ne l'est sans elle. Un refus du programme donne
   `studio.window_failed`, avec le nom du réglage.
 - **Réponse.** `job`, `url`, `expires_at` et les avertissements du serveur ne changent jamais. `opened` devient `window`

@@ -85,7 +85,9 @@ That program is not distributed yet: build it from its folder. Like the other to
 - **Without a graphical session**, such as on a server, the studio tools are not listed, and no window is opened: a studio is
   one more way to work, and the other tools do not change. The program looks once, when it starts, and says it on its
   standard error. On Linux, an X11 or a Wayland server must answer. On Windows and macOS, the program of the window
-  says it, in five seconds at most; when that program is not there, only a remote shell counts as no session.
+  says it; when that program is not there, or when `GRIPFORGE_STUDIO_WINDOW` is `off`, a command of the system does
+  (`tasklist` or `launchctl`). Each has five seconds at most. A remote shell never counts as a session. When nobody can tell,
+  the tools stay listed, and give the link.
 - **With one, but without a window**, `studio_open` is listed, and the agent gets the link to give you, with a warning that
   says why: the program or the browser is not there, the window is off, or it failed.
 - **Nothing is ever downloaded by a call.** Without Chrome or Chromium, the agent gets what to install, and is told to
@@ -193,8 +195,9 @@ pas encore distribué : le construire depuis son dossier. Comme les autres outil
 - **Sans session graphique**, comme sur un serveur, les outils de studio ne sont pas listés et aucune fenêtre n'est ouverte : un studio
   est une voie de plus, et les autres outils ne changent pas. Le programme regarde une fois, à son démarrage, et le dit sur
   sa sortie d'erreur. Sous Linux, un serveur X11 ou Wayland doit répondre. Sous Windows et macOS, le programme de la
-  fenêtre le dit, en cinq secondes au plus ; quand il est absent, seule une connexion à distance en ligne de commande compte
-  comme une absence de session.
+  fenêtre le dit ; quand il est absent, ou quand `GRIPFORGE_STUDIO_WINDOW` vaut `off`, une commande du système le dit
+  (`tasklist` ou `launchctl`). Chacun a cinq secondes au plus. Une connexion à distance en ligne de commande ne compte jamais
+  comme une session. Quand personne ne peut le dire, les outils restent listés, et rendent le lien.
 - **Avec une session, mais sans fenêtre**, `studio_open` est listé, et l'agent reçoit le lien à vous donner, avec un
   avertissement qui dit pourquoi : programme ou navigateur absent, fenêtre coupée, ou échec.
 - **Un appel ne télécharge jamais rien.** Sans Chrome ni Chromium, l'agent reçoit ce qu'il faut installer, avec la

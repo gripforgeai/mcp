@@ -435,24 +435,65 @@ test('on Windows and macOS, the program of the window says whether there is a se
 			env: { ...process.env, GRIPFORGE_API_KEY: KEY },
 			allowLocal: false
 		})
-		assert.equal(await hasGraphicalSession({}, window, 'win32'), expected)
+		const see = () => hasGraphicalSession({}, window, 'win32', async () => 'nonsense')
+		assert.equal(await see(), expected)
 		const [{ args, env: variables, pid }, ...others] = program.journal()
 		assert.deepEqual([args, others], [['doctor', '--json'], []])
 		assert.ok(!JSON.stringify(variables).includes(KEY), 'the program has the key')
 		assert.ok(!isRunning(pid), 'the program is left running')
 	}
+	const nobody = () => assert.fail('the system is asked for nothing')
+	const told = { findsSession: async () => false }
+	assert.equal(await hasGraphicalSession({}, told, 'win32', nobody), false)
+	const never = { findsSession: () => assert.fail('asked for nothing') }
+	for (const platform of ['win32', 'darwin']) {
+		const remote = { SSH_CONNECTION: 'a 1 b 22' }
+		assert.equal(await hasGraphicalSession(remote, never, platform, nobody), false)
+	}
+	// Linux needs nobody.
+	assert.equal(await hasGraphicalSession({}, never, 'linux'), false)
+})
+
+test('on Windows and macOS, the system tells it when the window is off, or its program is not there', async () => {
 	const absent = createStudioWindow({
 		program: join(import.meta.dirname, 'absent'),
 		env: process.env,
 		allowLocal: false
 	})
-	const never = { findsSession: () => assert.fail('asked for nothing') }
-	for (const platform of ['win32', 'darwin']) {
-		assert.equal(await hasGraphicalSession({}, null, platform), true)
-		assert.equal(await hasGraphicalSession({}, absent, platform), true)
-		const remote = { SSH_CONNECTION: 'a 1 b 22' }
-		assert.equal(await hasGraphicalSession(remote, never, platform), false)
-	}
-	// Linux needs nobody.
-	assert.equal(await hasGraphicalSession({}, never, 'linux'), false)
+	const process4 = (session, number) =>
+		`\r\n"node.exe","4","${session}","${number}","50 000 K"\r\n`
+	for (const [platform, answer, expected] of [
+		['darwin', 'Aqua\n', true],
+		['darwin', 'Background\n', false],
+		['darwin', 'System\n', false],
+		['win32', process4('Console', 1), true],
+		['win32', process4('RDP-Tcp#3', 2), true],
+		['win32', process4('Services', 0), false],
+		// Nobody can tell: the tools stay.
+		['darwin', '', true],
+		['win32', 'INFO: No tasks are running.', true],
+		['darwin', null, true],
+		['win32', null, true]
+	])
+		for (const window of [null, absent]) {
+			const asked = []
+			const ask = async (command, args) => {
+				asked.push([command, ...args])
+				if (answer === null) throw new Error('refused')
+				return answer
+			}
+			const env = { SYSTEMROOT: 'root' }
+			assert.equal(await hasGraphicalSession(env, window, platform, ask), expected, answer)
+			const command =
+				platform === 'darwin'
+					? ['/bin/launchctl', 'managername']
+					: [
+							'root\\System32\\tasklist.exe',
+							...['/FI', `PID eq ${process.pid}`, '/FO', 'CSV', '/NH']
+						]
+			assert.deepEqual(asked, [command])
+		}
+	// A command is only looked for in the folder of the system.
+	const nobody = () => assert.fail('asked without a folder')
+	assert.equal(await hasGraphicalSession({}, null, 'win32', nobody), true)
 })

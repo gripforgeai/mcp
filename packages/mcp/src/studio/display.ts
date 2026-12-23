@@ -1,6 +1,8 @@
 // Whether this computer can show a window at all. No window is opened to know it.
+import { execFile } from 'node:child_process'
 import { connect, type NetConnectOpts } from 'node:net'
-import { isAbsolute, join } from 'node:path'
+import { isAbsolute, join, win32 } from 'node:path'
+import { promisify } from 'node:util'
 import type { StudioWindow } from './program.js'
 
 type Env = Record<string, string | undefined>
@@ -8,20 +10,58 @@ type Env = Record<string, string | undefined>
 /** In milliseconds, for a display server to accept a connection. */
 const LIMIT = 1000
 
+/** In milliseconds, for a command of the system: the client is waiting for the list of the tools. */
+const LOOK = 5000
+
+/** Runs a command, and gives what it writes. */
+type Run = (command: string, args: string[]) => Promise<string>
+const run: Run = async (command, args) =>
+	(await promisify(execFile)(command, args, { timeout: LOOK, windowsHide: true })).stdout
+
 /**
  * On Linux, the rule of display.rs in apps/studio-window: an X11 or a Wayland server answers, and nothing is started.
- * Windows and macOS only tell a native program: the one of the window is asked. When it is not there, or does not
- * answer, only a remote shell counts as no session.
+ * On Windows and macOS the program of the window is asked, then the system when that program is turned off, is not there
+ * or does not answer. When nobody can tell, the tools stay: a call says why there is no window.
  */
 export async function hasGraphicalSession(
 	env: Env,
 	window: Pick<StudioWindow, 'findsSession'> | null,
-	platform: NodeJS.Platform = process.platform
+	platform: NodeJS.Platform = process.platform,
+	ask: Run = run
 ): Promise<boolean> {
 	if (platform === 'win32' || platform === 'darwin')
-		return !env.SSH_CONNECTION && (await window?.findsSession()) !== false
+		return (
+			!env.SSH_CONNECTION &&
+			((await window?.findsSession()) ?? (await systemFindsSession(env, platform, ask))) !==
+				false
+		)
 	const answers = await Promise.all([xServerAnswers(env.DISPLAY), waylandAnswers(env)])
 	return answers.includes(true)
+}
+
+/** Whether the system says that this process is in the session of a user with a screen, or null when it does not say. */
+export async function systemFindsSession(
+	env: Env,
+	platform: NodeJS.Platform,
+	ask: Run = run
+): Promise<boolean | null> {
+	try {
+		if (platform === 'darwin') {
+			// Aqua is the graphical session. A service is in System, a remote shell in Background.
+			const name = (await ask('/bin/launchctl', ['managername'])).trim()
+			return name ? name === 'Aqua' : null
+		}
+		if (!env.SYSTEMROOT) return null
+		// "node.exe","4242","Console","1","50,000 K". Services and remote shells are in the session 0, without a desktop.
+		const line = await ask(win32.join(env.SYSTEMROOT, 'System32', 'tasklist.exe'), [
+			...['/FI', `PID eq ${process.pid}`],
+			...['/FO', 'CSV', '/NH']
+		])
+		const session = /^"[^"]*","\d+","[^"]*","(\d+)"/m.exec(line)?.[1]
+		return session === undefined ? null : session !== '0'
+	} catch {
+		return null
+	}
 }
 
 /**

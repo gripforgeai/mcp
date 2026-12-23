@@ -7,7 +7,7 @@ import { contractWarning } from '@gripforgeai/mcp-core'
 import type { CallToolResult } from '@modelcontextprotocol/client'
 import { CARD, MISSING, type NotOpened, type StudioWindow } from './program.js'
 
-export { hasGraphicalSession } from './display.js'
+export { hasGraphicalSession, systemFindsSession } from './display.js'
 export { createStudioWindow, type StudioWindow } from './program.js'
 
 /** The tools of a studio, those that this version does not know included. */

@@ -97,13 +97,49 @@ jobs:
 
       # The local program, this window and the Chrome of the runner, together.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: runner.os == 'Linux'
         with:
           node-version: 22
+
+      - name: Install the local program
+        working-directory: .
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Test with the local program
         if: runner.os == 'Linux'
         working-directory: .
         run: |
-          npm ci --ignore-scripts --no-audit --no-fund
           GRIPFORGE_STUDIO_WINDOW="$PWD/apps/studio-window/target/debug/gripforge-studio-window" xvfb-run -a npm run trial:window
+
+      # The same question, asked from the session of the runner, then from a service that has no desktop.
+      - name: Tell a session from a service (macOS)
+        if: runner.os == 'macOS'
+        working-directory: .
+        run: |
+          trial="$PWD/test/trials/graphical-session.mjs"
+          program="$PWD/apps/studio-window/target/debug/gripforge-studio-window"
+          npm run build
+          node "$trial" session "$program"
+          sudo launchctl submit -l session.trial -o "$PWD/service.log" -e "$PWD/service.log" -- "$(command -v node)" "$trial" service "$program"
+          for _ in $(seq 60); do grep -q '^trial:' service.log && break; sleep 1; done
+          sudo launchctl remove session.trial
+          cat service.log
+          grep -q '^trial: as expected' service.log
+
+      - name: Tell a session from a service (Windows)
+        if: runner.os == 'Windows'
+        working-directory: .
+        shell: pwsh
+        run: |
+          $trial = "$PWD\test\trials\graphical-session.mjs"
+          $program = "$PWD\apps\studio-window\target\debug\gripforge-studio-window.exe"
+          npm run build
+          node $trial session $program
+          if ($LASTEXITCODE) { exit 1 }
+          $node = (Get-Command node).Source
+          Set-Content service.cmd "`"$node`" `"$trial`" service `"$program`" > `"$PWD\service.log`" 2>&1"
+          $action = New-ScheduledTaskAction -Execute "$PWD\service.cmd"
+          Register-ScheduledTask -TaskName session-trial -Action $action -User SYSTEM | Start-ScheduledTask
+          for ($i = 0; $i -lt 60 -and -not (Select-String '^trial:' service.log -Quiet -ErrorAction Ignore); $i++) { Start-Sleep 1 }
+          Unregister-ScheduledTask -TaskName session-trial -Confirm:$false
+          Get-Content service.log
+          if (-not (Select-String '^trial: as expected' service.log -Quiet)) { exit 1 }
