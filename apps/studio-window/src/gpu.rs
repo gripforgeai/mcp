@@ -189,7 +189,7 @@ impl Cards {
 		};
 		match requested {
 			GpuRequest::Default => Ok(default("Nothing is changed, as asked".into())),
-			// Nobody has seen a window drawn by an NVIDIA card yet: until then, it is only used when asked.
+			// The NVIDIA card is an offer, never a default: it is only used when asked.
 			GpuRequest::Auto => Ok(default(match self.offload(display) {
 				Ok(_) => "The NVIDIA card is only used with --gpu nvidia".into(),
 				Err(reason) => reason,
@@ -218,14 +218,29 @@ impl Cards {
 		}
 	}
 
+	/// What `--gpu nvidia` would do here, for the user to choose: why it would work, or why not.
+	pub fn nvidia_option(&self, display: &Display) -> Result<String, String> {
+		match self.plan(GpuRequest::Nvidia, display) {
+			Ok(plan) if plan.offload => Ok("Two cards, and the NVIDIA driver runs".into()),
+			Ok(plan) => Ok(plan.reason),
+			Err(failure) => Err(failure.message.trim_end_matches('.').into()),
+		}
+	}
+
 	pub fn to_json(&self, plan: &Result<GpuPlan, Failure>, display: &Display) -> Value {
 		let offload = self.offload(display);
+		let nvidia = self.nvidia_option(display);
 		json!({
 			"cards": self.list.iter().map(Card::to_json).collect::<Vec<_>>(),
 			"nvidia_driver": self.nvidia_driver,
 			"offload": {
 				"possible": offload.is_ok(),
 				"reason": offload.err().unwrap_or_else(|| "Two cards, and the NVIDIA driver runs".into()),
+			},
+			"nvidia_option": {
+				"available": nvidia.is_ok(),
+				"option": "--gpu nvidia",
+				"reason": nvidia.unwrap_or_else(|reason| reason),
 			},
 			"plan": match plan {
 				Ok(plan) => plan.to_json(),
@@ -336,6 +351,9 @@ mod tests {
 		let plan = cards.plan(GpuRequest::Auto, &on(Kind::X11, true)).unwrap();
 		assert_eq!((plan.applied, plan.offload), ("default", false));
 		assert!(plan.reason.contains("--gpu nvidia") && plan.vars.is_empty());
+		let seen = cards.to_json(&Ok(plan), &on(Kind::X11, true));
+		assert_eq!(seen["nvidia_option"]["available"], true);
+		assert_eq!(seen["nvidia_option"]["option"], "--gpu nvidia");
 		let plan = cards
 			.plan(GpuRequest::Nvidia, &on(Kind::X11, true))
 			.unwrap();
@@ -366,6 +384,7 @@ mod tests {
 		);
 		let refused = cards.plan(GpuRequest::Nvidia, &wayland_only).unwrap_err();
 		assert_eq!(refused.code, Code::Gpu);
+		assert!(cards.nvidia_option(&wayland_only).is_err());
 	}
 
 	#[test]
@@ -395,6 +414,11 @@ mod tests {
 			let plan = cards.plan(GpuRequest::Auto, &x11).unwrap();
 			assert_eq!(plan.applied, "default");
 			assert!(plan.vars.is_empty());
+			// The option is offered only when it would work.
+			assert_eq!(
+				cards.nvidia_option(&x11).is_ok(),
+				plan.reason.contains("already")
+			);
 			plan.reason
 		};
 		assert_eq!(reason(&|_| ()), "No NVIDIA card");
@@ -430,6 +454,7 @@ mod tests {
 		let plan = cards.plan(GpuRequest::Nvidia, &x11).unwrap();
 		assert_eq!((plan.applied, plan.offload), ("nvidia", false));
 		assert!(plan.vars.is_empty() && !plan.args.is_empty());
+		assert!(cards.nvidia_option(&x11).is_ok());
 		assert_eq!(
 			cards.plan(GpuRequest::Integrated, &x11).unwrap_err().code,
 			Code::Gpu

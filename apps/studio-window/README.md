@@ -80,15 +80,16 @@ AppArmor profile that names the future file lifts this. The sandbox is never tur
 ## Graphics card
 
 On a Linux computer with two cards whose NVIDIA driver runs, `--gpu nvidia` has the window computed by the NVIDIA card
-(PRIME render offload). This is set on the process of the browser only: nothing is written in the system. **It is not
-the default**: no window drawn that way has been seen yet. `doctor` says whether it is possible.
+(PRIME render offload). This is set on the process of the browser only: nothing is written in the system. **It is an
+option that is offered, never a default**: `auto` does not use it, even where it would work. `doctor` says whether the
+option is available on this computer, under `nvidia_option`: show it to the user, who decides.
 
-| `--gpu`      | Effect                                                                                 |
-| ------------ | -------------------------------------------------------------------------------------- |
-| `auto`       | The default. Nothing is changed for now, and the reason says when `nvidia` is possible |
-| `nvidia`     | The NVIDIA card, or an error                                                           |
-| `integrated` | The other card                                                                         |
-| `default`    | Nothing is changed                                                                     |
+| `--gpu`      | Effect                                                                         |
+| ------------ | ------------------------------------------------------------------------------ |
+| `auto`       | The default. Nothing is changed, and the reason says when `nvidia` is possible |
+| `nvidia`     | The NVIDIA card, or an error                                                   |
+| `integrated` | The other card                                                                 |
+| `default`    | Nothing is changed                                                             |
 
 The NVIDIA card goes through X11, also in a Wayland session that has an X11 server. It gives the page WebGPU, which
 Chromium does not turn on by itself there: for that, `--enable-unsafe-webgpu` lifts checks of the browser, on admitted
@@ -159,9 +160,9 @@ quand il est sur le poste. Il n'est pas distribué : le construire avec `cargo b
   Dans ce cas, `browser install` ne télécharge rien et s'arrête avec `download.unusable`, avant de demander un accord,
   et `browser.missing` conseille d'installer Chrome. Un profil AppArmor qui nomme le futur fichier lève ce refus.
 - **Carte graphique.** Sur un poste Linux à deux cartes dont le pilote NVIDIA tourne, `--gpu nvidia` fait calculer la
-  fenêtre par la carte NVIDIA (déport PRIME), par X11. **Ce n'est pas le réglage par défaut** : aucune fenêtre
-  dessinée ainsi n'a encore été vue. `auto` ne change donc rien, et `doctor` dit si c'est possible. Seul le processus
-  du navigateur est réglé, rien n'est écrit dans le système. `--gpu` accepte `auto`, `nvidia`, `integrated` et
+  fenêtre par la carte NVIDIA (déport PRIME), par X11. **C'est une option proposée, jamais un réglage par défaut** :
+  `auto` ne la prend pas, même là où elle marcherait. `doctor` dit, sous `nvidia_option`, si elle est disponible sur ce
+  poste : le montrer à l'utilisateur, qui décide. Seul le processus du navigateur est réglé, rien n'est écrit dans le système. `--gpu` accepte `auto`, `nvidia`, `integrated` et
   `default`. Le mode NVIDIA lève des contrôles de Chromium sur WebGPU, pour les seules pages admises, et le navigateur
   peut l'afficher dans une barre. `adapter`, dans `loaded`, donne ce que la page voit vraiment. Sous Windows et macOS,
   ce choix se fait dans les réglages du système.
