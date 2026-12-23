@@ -37,7 +37,9 @@ pub fn examine(system: &System, options: &BrowserOptions, probe: bool, reporter:
 	};
 	let probe = match (probe, display.kind, choice.selected(), &plan) {
 		(true, Some(_), Some(browser), Ok(plan)) => {
-			window::probe(system, browser, plan).unwrap_or_else(|failure| failure.to_json())
+			let seen = Store::hold_for(&store, browser)
+				.and_then(|_in_use| window::probe(system, browser, plan));
+			seen.unwrap_or_else(|failure| failure.to_json())
 		}
 		_ => Value::Null,
 	};

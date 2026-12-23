@@ -3,7 +3,7 @@
 //! `<folder>/chrome-for-testing/<version>/<platform>/` holds the unpacked archive and `browser.json`,
 //! written last. The folder only appears once complete, by a rename.
 
-use crate::browser::sandbox_problem;
+use crate::browser::{Browser, Source, sandbox_problem};
 use crate::manifest::{Archive, Manifest, platform};
 use crate::report::{Code, Failure};
 use crate::system::System;
@@ -110,6 +110,17 @@ impl Store {
 				Code::StoreBusy,
 				"The shared browser is being removed.",
 			)),
+		}
+	}
+
+	/// The same, only when this browser is the shared one. To be kept as long as it runs.
+	pub fn hold_for(
+		store: &Result<Self, Failure>,
+		browser: &Browser,
+	) -> Result<Option<InUse>, Failure> {
+		match (store, browser.source) {
+			(Ok(store), Source::Gripforge) => store.hold().map(Some),
+			_ => Ok(None),
 		}
 	}
 
@@ -495,12 +506,13 @@ fn fingerprint(path: &Path) -> io::Result<String> {
 		.collect())
 }
 
-/// Nothing is written outside `target`, neither by a path nor through a link.
+/// Nothing is written outside `target`, neither by a path nor through a link: links come last.
 fn unpack(archive: &Path, target: &Path) -> io::Result<()> {
 	let refused = |what: &str| io::Error::new(io::ErrorKind::InvalidData, what.to_string());
 	let mut zip =
 		zip::ZipArchive::new(File::open(archive)?).map_err(|_| refused("not an archive"))?;
 	fs::create_dir_all(target)?;
+	let mut links = Vec::new();
 	for index in 0..zip.len() {
 		let mut entry = zip
 			.by_index(index)
@@ -522,12 +534,7 @@ fn unpack(archive: &Path, target: &Path) -> io::Result<()> {
 		if entry.is_symlink() {
 			let mut link = String::new();
 			entry.read_to_string(&mut link)?;
-			// The bundles of macOS hold links between their own folders.
-			if !link_stays(relative, Path::new(&link)) {
-				return Err(refused("a link leaves the archive"));
-			}
-			#[cfg(unix)]
-			std::os::unix::fs::symlink(&link, &path)?;
+			links.push((relative.to_path_buf(), link));
 			continue;
 		}
 		let mut file = OpenOptions::new()
@@ -541,23 +548,34 @@ fn unpack(archive: &Path, target: &Path) -> io::Result<()> {
 			fs::set_permissions(&path, fs::Permissions::from_mode(mode & 0o755))?;
 		}
 	}
+	make_links(target, &links)
+}
+
+/// The bundles of macOS hold links between their own folders. Each one must lead inside, once all are there.
+#[cfg(unix)]
+fn make_links(target: &Path, links: &[(PathBuf, String)]) -> io::Result<()> {
+	let refused = |what: &str| Err(io::Error::new(io::ErrorKind::InvalidData, what));
+	let root = target.canonicalize()?;
+	for (place, link) in links {
+		// Its folder is there already, and a link never takes the place of one: none is made through another.
+		std::os::unix::fs::symlink(link, root.join(place))?;
+	}
+	for (place, _) in links {
+		// One that leads nowhere is refused too.
+		if !root.join(place).canonicalize()?.starts_with(&root) {
+			return refused("a link leaves the archive");
+		}
+	}
 	Ok(())
 }
 
-fn link_stays(from: &Path, link: &Path) -> bool {
-	let mut depth = from.components().count() - 1;
-	link.components().all(|part| match part {
-		Component::Normal(_) => {
-			depth += 1;
-			true
-		}
-		Component::ParentDir if depth > 0 => {
-			depth -= 1;
-			true
-		}
-		Component::CurDir => true,
-		_ => false,
-	})
+/// The archives of Windows hold none.
+#[cfg(not(unix))]
+fn make_links(_: &Path, links: &[(PathBuf, String)]) -> io::Result<()> {
+	if links.is_empty() {
+		return Ok(());
+	}
+	Err(io::Error::new(io::ErrorKind::InvalidData, "a link"))
 }
 
 /// Windows: the sandbox needs rights on the folder, which this program of the archive gives. Its exit
@@ -579,21 +597,10 @@ mod tests {
 	use super::*;
 
 	#[test]
-	fn a_path_or_a_link_never_leaves_the_folder() {
+	fn a_path_never_leaves_the_folder() {
 		assert!(inside("chrome/a").is_some());
 		for outside in ["../a", "a/../b", "/a"] {
 			assert!(inside(outside).is_none(), "{outside}");
-		}
-		assert!(link_stays(Path::new("a/b/link"), Path::new("../c")));
-		assert!(link_stays(
-			Path::new("link"),
-			Path::new("Versions/Current/x")
-		));
-		for (from, link) in [("link", "../x"), ("a/link", "/etc")] {
-			assert!(
-				!link_stays(Path::new(from), Path::new(link)),
-				"{from} -> {link}"
-			);
 		}
 	}
 

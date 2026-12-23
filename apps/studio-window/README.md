@@ -105,7 +105,8 @@ On Windows and macOS, the choice belongs to the settings of the system: `nvidia`
 - Any file, unless `--download-dir` says where to save. Only those of an admitted origin are then accepted, and none
   replaces another.
 
-The address appears in no message, title or list of processes. The profile of the browser is new each time, private,
+The address appears in no message and no list of processes. The title is the one of the page, or `GripForge`; while a
+slow page has sent nothing to show, the title is its address without the part after `?`. The profile of the browser is new each time, private,
 and deleted with the window. After a power cut or a forced stop, it stays on the disk, and its history may hold the
 address: the next `open`, `doctor` or `browser remove` deletes it. The browser stops when this program ends, however
 it ends; and this program stops when the one that started it is gone. On Windows, that last part needs
@@ -117,7 +118,8 @@ should take its token out of its address once it has used it.
 ## What was tried
 
 - **Linux, Windows and macOS**, on hosted runners without a graphics card for the page: a real Chrome opens on a local
-  test page, refuses the navigations, frames and `mailto:` links that lead elsewhere, saves an admitted file, closes
+  test page, refuses the navigations, frames and `mailto:` links that lead elsewhere, also from an admitted frame of another
+  site, never shows the token in its title, saves an admitted file, closes
   when asked, and leaves no profile. This runs at each change. On Linux it is under a virtual X11 screen.
 - **Linux and macOS**, there too: a second window is refused. **macOS**: the default browser receives the address.
 - **Linux**, by hand under a virtual screen: keyboard shortcuts open no window and no developer tools, `Ctrl+W` ends the
@@ -163,7 +165,8 @@ avec `cargo build --release`.
   ce choix se fait dans les réglages du système.
 - **Refus.** Toute page ou cadre d'une autre origine, redirections comprises ; toute deuxième fenêtre ; tout lien vers
   une autre application, comme `mailto:` ; les outils de développement ; tout fichier, sauf avec `--download-dir` et
-  depuis une origine admise. `--allow-local-origin` admet un serveur de ce poste, pour développer une page. Le profil
+  depuis une origine admise. Le titre est celui de la page, ou `GripForge` ; tant qu'une page lente n'a rien envoyé à
+  montrer, c'est son adresse sans ce qui suit le `?`. `--allow-local-origin` admet un serveur de ce poste, pour développer une page. Le profil
   est neuf à chaque fois, et effacé avec la fenêtre. Après une coupure ou un arrêt forcé, il reste sur le disque, et
   son historique peut contenir l'adresse : le prochain `open`, `doctor` ou `browser remove` l'efface.
 - **Fin.** Le navigateur s'arrête avec ce programme, quelle que soit la façon ; ce programme s'arrête quand celui qui
@@ -171,7 +174,8 @@ avec `cargo build --release`.
 - **Limites.** La page peut encore charger scripts, images et données d'autres origines : cela dépend de ses propres
   règles. La page devrait retirer le jeton de son adresse après s'en être servie.
 - **Essais.** Sous Linux, Windows et macOS, à chaque changement, sur des machines sans carte graphique pour la page :
-  un vrai Chrome s'ouvre sur une page d'essai locale, refuse ce qui mène ailleurs, liens `mailto:` compris, enregistre
+  un vrai Chrome s'ouvre sur une page d'essai locale, refuse ce qui mène ailleurs, liens `mailto:` compris, même depuis un cadre admis d'un autre
+  site, ne montre jamais le jeton dans son titre, enregistre
   un fichier admis, se ferme à la demande et ne laisse aucun profil. Deuxième fenêtre refusée : essayé sous Linux et
   macOS. Adresse passée au navigateur par défaut : essayé sous macOS. À la main, sous Linux avec un écran virtuel :
   raccourcis clavier sans effet, `Ctrl+W` termine le programme, arrêt du navigateur quand ce programme est tué. **Pas

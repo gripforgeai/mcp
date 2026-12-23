@@ -75,6 +75,7 @@ impl Profile {
 			)
 		})?;
 		fs::create_dir_all(&parent).map_err(failed)?;
+		let _turn = turn(&parent).map_err(failed)?;
 		clean(&parent);
 		let folder = tempfile::Builder::new()
 			.prefix("profile-")
@@ -118,9 +119,23 @@ fn profiles(system: &System) -> Option<PathBuf> {
 /// Deletes the profiles of windows that ended without doing it: a power cut, a forced stop. The history
 /// of such a profile may still hold an address, with its token.
 pub fn clean_forgotten(system: &System) {
-	if let Some(parent) = profiles(system) {
+	if let Some(parent) = profiles(system)
+		&& parent.is_dir()
+		&& let Ok(_turn) = turn(&parent)
+	{
 		clean(&parent);
 	}
+}
+
+/// One program at a time creates or cleans: a profile is there a moment before its lock is held.
+fn turn(parent: &Path) -> io::Result<File> {
+	let file = OpenOptions::new()
+		.create(true)
+		.truncate(false)
+		.write(true)
+		.open(parent.with_extension("lock"))?;
+	file.lock()?;
+	Ok(file)
 }
 
 fn clean(parent: &Path) {
@@ -470,5 +485,26 @@ mod tests {
 		let parent = first.folder.parent().unwrap().to_path_buf();
 		drop((first, second));
 		assert_eq!(fs::read_dir(parent).unwrap().count(), 0);
+	}
+
+	/// Each one cleans before it creates: none may take a profile that has just appeared for a forgotten one.
+	#[test]
+	fn windows_opened_together_keep_their_profiles() {
+		let home = tempfile::tempdir().unwrap();
+		let path = home.path().to_str().unwrap();
+		let vars = [("HOME", path), ("LOCALAPPDATA", path)];
+		std::thread::scope(|scope| {
+			for _ in 0..8 {
+				scope.spawn(|| {
+					let system = System::simulated(home.path(), &vars);
+					for _ in 0..40 {
+						let profile = Profile::create(&system).unwrap();
+						clean_forgotten(&system);
+						assert!(profile.folder.exists());
+						assert!(profile.folder.with_extension("lock").exists());
+					}
+				});
+			}
+		});
 	}
 }

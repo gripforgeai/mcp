@@ -107,12 +107,8 @@ pub fn start(mut command: Command, input: &str) -> Child {
 		.stderr(Stdio::piped())
 		.spawn()
 		.expect("the program starts");
-	child
-		.stdin
-		.as_mut()
-		.unwrap()
-		.write_all(input.as_bytes())
-		.unwrap();
+	// Some commands end without reading it.
+	let _ = child.stdin.as_mut().unwrap().write_all(input.as_bytes());
 	child
 }
 

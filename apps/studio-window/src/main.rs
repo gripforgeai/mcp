@@ -2,7 +2,7 @@ use serde_json::json;
 use std::process::ExitCode;
 use studio_window::address::{self, Origins};
 use studio_window::args::{self, AddressSource, Command, OpenOptions};
-use studio_window::browser::{self, Source};
+use studio_window::browser;
 use studio_window::display::Display;
 use studio_window::gpu::Cards;
 use studio_window::manifest::Manifest;
@@ -137,10 +137,7 @@ fn open(
 			});
 		}
 	};
-	let _in_use = match (&store, browser.source) {
-		(Ok(store), Source::Gripforge) => Some(store.hold()?),
-		_ => None,
-	};
+	let _in_use = Store::hold_for(&store, browser)?;
 	let gpu = Cards::detect(system).plan(options.browser.gpu, &display)?;
 	let request = window::Request {
 		address: &address,

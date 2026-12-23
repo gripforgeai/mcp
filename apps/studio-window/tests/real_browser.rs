@@ -8,9 +8,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use support::{Home, Server, check, respond, start};
 
-/// Each attempt leaves the page in place, and the last one asks for a file that is allowed.
-const PAGE: &str = r#"<!doctype html><title>Test page</title><h1>GripForge</h1>
+/// Each attempt leaves the page in place. It has no title at first, and then gives itself one.
+const PAGE: &str = r#"<!doctype html><h1>GripForge</h1>
 <iframe src="OTHER/frame"></iframe>
+<iframe src="FRIEND/frame"></iframe>
 <script>
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const click = (values) => {
@@ -20,6 +21,10 @@ const click = (values) => {
 }
 onload = async () => {
 	while (!(await (await fetch('/ready')).text()).startsWith('yes')) await wait(100)
+	await fetch('/title?' + encodeURIComponent(document.title))
+	document.head.append(Object.assign(document.createElement('title'), { textContent: 'Mine' }))
+	await wait(500)
+	await fetch('/title?' + encodeURIComponent(document.title))
 	location.href = 'OTHER/navigation?token=SECRET'
 	await wait(500)
 	location.href = '/redirect'
@@ -44,11 +49,21 @@ onload = async () => {
 }
 </script>"#;
 
+/// An admitted frame of another site, which the browser runs in another process.
+const FRAME: &str =
+	"<!doctype html><script>onload = () => { location.href = 'tel:SECRET' }</script>";
+
 #[test]
 #[ignore = "opens a real window"]
 fn a_real_browser_stays_where_it_is_told() {
 	let other = Server::start(|_, stream| respond(stream, "200 OK", b"other"));
-	let (page, elsewhere) = (PAGE.replace("OTHER", &other.origin), other.origin.clone());
+	let html = "200 OK\r\nContent-Type: text/html";
+	let friend = Server::start(move |_, stream| respond(stream, html, FRAME.as_bytes()));
+	let friend_origin = friend.origin.replace("127.0.0.1", "localhost");
+	let page = PAGE
+		.replace("OTHER", &other.origin)
+		.replace("FRIEND", &friend_origin);
+	let elsewhere = other.origin.clone();
 	let ready = Arc::new(AtomicBool::new(false));
 	let is_ready = ready.clone();
 	let server = Server::start(move |request, stream| {
@@ -66,7 +81,7 @@ fn a_real_browser_stays_where_it_is_told() {
 			};
 			respond(stream, "200 OK", answer);
 		} else {
-			respond(stream, "200 OK\r\nContent-Type: text/html", page.as_bytes());
+			respond(stream, html, page.as_bytes());
 		}
 	});
 	let home = Home::new();
@@ -78,6 +93,8 @@ fn a_real_browser_stays_where_it_is_told() {
 		"--close-with-stdin",
 		"--allow-local-origin",
 		origin,
+		"--allow-local-origin",
+		&friend_origin,
 	];
 	args.extend([
 		"--download-dir",
@@ -169,7 +186,19 @@ fn a_real_browser_stays_where_it_is_told() {
 			"{what}"
 		);
 	}
+	for link in ["mailto:", "tel:"] {
+		assert!(
+			of("refused").iter().any(|event| event["origin"] == link),
+			"{link}"
+		);
+	}
 	assert!(!called.exists(), "an application was opened");
+	let titles: Vec<_> = server
+		.paths()
+		.into_iter()
+		.filter(|path| path.starts_with("/title"))
+		.collect();
+	assert_eq!(titles, ["/title?GripForge", "/title?Mine"]);
 	assert_eq!(
 		std::fs::read_to_string(folder.join("model.glb")).unwrap(),
 		"content"
@@ -179,6 +208,84 @@ fn a_real_browser_stays_where_it_is_told() {
 	assert_eq!(
 		command_lines_with(home.path().to_str().unwrap()),
 		Vec::<String>::new()
+	);
+}
+
+/// A page that takes long to come has no title of its own yet, and the window would show its address.
+#[test]
+#[ignore = "opens a real window"]
+fn the_title_never_shows_the_token() {
+	use serde_json::json;
+	use std::io::Write;
+	use std::time::Duration;
+	use studio_window::browser::{Browser, Source};
+	use studio_window::devtools::Message;
+	use studio_window::{display::Display, gpu::Cards, gpu::GpuRequest};
+	use studio_window::{launch::Running, system::System};
+	const START: Duration = Duration::from_secs(30);
+	let server = Server::start(|request, stream| {
+		if !request.path.starts_with("/embed") {
+			return respond(stream, "200 OK", b"");
+		}
+		let head = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nConnection: close\r\n\r\n";
+		let _ = stream.write_all(format!("{head}<!--{}-->", " ".repeat(4096)).as_bytes());
+		let _ = stream.flush();
+		std::thread::sleep(Duration::from_secs(3));
+		let page =
+			"<!doctype html><script>fetch('/seen?' + encodeURIComponent(location.search))</script>";
+		let _ = stream.write_all(page.as_bytes());
+	});
+
+	let home = Home::new();
+	let path = home.path().to_str().unwrap();
+	let system = System::simulated(home.path(), &[("HOME", path), ("LOCALAPPDATA", path)]);
+	let browser = Browser {
+		source: Source::Given,
+		path: installed_browser(&home).into(),
+		version: None,
+		problem: None,
+	};
+	let gpu = Cards::detect(&system)
+		.plan(GpuRequest::Default, &Display::detect(&system))
+		.unwrap();
+	let (running, mut tools) = Running::start(&system, &browser, (640, 480), &gpu).unwrap();
+	let attach = json!({ "autoAttach": true, "waitForDebuggerOnStart": false, "flatten": true });
+	tools.call("Target.setAutoAttach", attach, START).unwrap();
+	let page = loop {
+		if let Message::Event { method, params, .. } = tools.next(Some(START)).expect("a page")
+			&& method == "Target.attachedToTarget"
+			&& params["targetInfo"]["type"] == "page"
+		{
+			break params;
+		}
+	};
+	let session = page["sessionId"].as_str();
+	tools.send(session, "Page.enable", json!({}));
+	let script = json!({ "source": include_str!("../src/title.js"), "worldName": "gripforge" });
+	tools.send(session, "Page.addScriptToEvaluateOnNewDocument", script);
+	let address = format!("{}/embed?token=SECRET", server.origin);
+	tools.send(session, "Page.navigate", json!({ "url": address }));
+
+	let mut titles = Vec::new();
+	support::eventually("the page runs", || {
+		let target = json!({ "targetId": page["targetInfo"]["targetId"] });
+		let info = tools.call("Target.getTargetInfo", target, START).unwrap();
+		titles.push(info["targetInfo"]["title"].as_str().unwrap().to_string());
+		server.paths().iter().any(|path| path.starts_with("/seen"))
+	});
+	drop(running);
+	titles.dedup();
+	println!("titles: {titles:?}");
+	// While it waits, and not only before or after.
+	let short = address.replace("http://", "").replace("?token=SECRET", "");
+	assert!(titles.contains(&short));
+	assert!(!titles.iter().any(|title| title.contains("SECRET")));
+	assert_eq!(titles.last().unwrap(), "GripForge");
+	// The page itself has its whole address.
+	assert!(
+		server
+			.paths()
+			.contains(&"/seen?%3Ftoken%3DSECRET".to_string())
 	);
 }
 
@@ -224,12 +331,15 @@ fn the_default_browser_visits_the_page() {
 	});
 }
 
+fn installed_browser(home: &Home) -> String {
+	let outcome = support::run(home.command(&["doctor"]), "");
+	let path = outcome.events[0]["browser"]["selected"]["path"].as_str();
+	path.expect("a browser").to_string()
+}
+
 /// The browser of this computer, started with one more option.
 fn eager_browser(home: &Home) -> String {
-	let outcome = support::run(home.command(&["doctor"]), "");
-	let browser = outcome.events[0]["browser"]["selected"]["path"]
-		.as_str()
-		.expect("a browser");
+	let browser = installed_browser(home);
 	let script = home.path().join("browser");
 	let text = format!("#!/bin/sh\nexec '{browser}' --disable-popup-blocking \"$@\"\n");
 	std::fs::write(&script, text).unwrap();

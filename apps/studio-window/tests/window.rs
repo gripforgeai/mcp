@@ -102,6 +102,23 @@ fn nothing_leads_outside() {
 	let stopped = home.received("Fetch.failRequest");
 	assert_eq!(stopped[0]["params"]["requestId"], "second");
 	assert_eq!(stopped[1]["params"]["requestId"], "third");
+	assert_eq!(stopped[2]["params"]["requestId"], "fourth");
+	// A frame with its own process is guarded as the page is, before it starts.
+	for session in ["session-1", "session-3"] {
+		let asked: Vec<_> = home
+			.log()
+			.into_iter()
+			.filter(|line| line["sessionId"] == session)
+			.collect();
+		let place = |method: &str| asked.iter().position(|line| line["method"] == method);
+		let start = place("Runtime.runIfWaitingForDebugger").unwrap();
+		for method in ["Target.setAutoAttach", "Runtime.addBinding"] {
+			assert!(
+				place(method).is_some_and(|place| place < start),
+				"{session}: {method}"
+			);
+		}
+	}
 }
 
 #[test]

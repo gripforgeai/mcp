@@ -116,8 +116,8 @@ impl Fake {
 		self.event("Fetch.requestPaused", request);
 	}
 
-	fn attached(&mut self, target: &str, session: &str, url: &str) {
-		let info = json!({ "targetId": target, "type": "page", "url": url });
+	fn attached(&mut self, kind: &str, target: &str, session: &str, url: &str) {
+		let info = json!({ "targetId": target, "type": kind, "url": url });
 		let attached =
 			json!({ "sessionId": session, "targetInfo": info, "waitingForDebugger": true });
 		self.event("Target.attachedToTarget", attached);
@@ -156,7 +156,10 @@ impl Fake {
 			"Browser.setDownloadBehavior" => {
 				self.downloads = params["downloadPath"].as_str().map(PathBuf::from);
 			}
-			"Target.setAutoAttach" => self.attached(PAGE, "session-1", "data:text/html,x"),
+			// The pages also ask, each for its frames.
+			"Target.setAutoAttach" if message["sessionId"].is_null() => {
+				self.attached("page", PAGE, "session-1", "data:text/html,x");
+			}
 			"Page.navigate" if self.incident != "unreachable" => {
 				self.address = params["url"].as_str().unwrap().to_string();
 				self.paused("first", PAGE, &self.address.clone());
@@ -217,7 +220,10 @@ impl Fake {
 	fn act(&mut self) {
 		match self.incident.as_str() {
 			"wanders" => {
+				// The end, if the program does not do all that is expected.
+				self.closes_later();
 				self.expected = vec![
+					"Fetch.failRequest",
 					"Fetch.failRequest",
 					"Fetch.failRequest",
 					"Runtime.releaseObjectGroup",
@@ -226,7 +232,11 @@ impl Fake {
 				];
 				self.paused("second", PAGE, ELSEWHERE);
 				self.paused("third", "frame-1", ELSEWHERE);
-				self.attached("page-2", "session-2", ELSEWHERE);
+				self.attached("page", "page-2", "session-2", ELSEWHERE);
+				// The refused window asks for an admitted page before it disappears.
+				self.paused("fourth", "page-2", &self.address.clone());
+				let frame = self.address.clone();
+				self.attached("iframe", "frame-2", "session-3", &frame);
 				let download = json!({ "guid": "g1", "url": ELSEWHERE, "suggestedFilename": "a" });
 				self.page_event("Runtime.consoleAPICalled", json!({ "type": "log" }));
 				let link = json!({ "name": "gripforgeRefused", "payload": "mailto:" });

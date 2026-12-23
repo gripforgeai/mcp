@@ -34,10 +34,15 @@ fn browser() -> Vec<u8> {
 	let filling: String = (0..60_000_u32)
 		.map(|n| char::from(b'a' + (n * n % 26) as u8))
 		.collect();
-	archive(&[
+	let mut entries = vec![
 		("chrome/chrome", "program"),
-		("chrome/data/filling", &filling),
-	])
+		("chrome/data/filling", filling.as_str()),
+	];
+	if cfg!(unix) {
+		// As on macOS: a link may come before what it leads to.
+		entries.extend([("first", "-> chrome/second"), ("chrome/second", "-> data")]);
+	}
+	archive(&entries)
 }
 
 fn manifest(version: &str, content: &[u8]) -> Manifest {
@@ -159,6 +164,8 @@ fn installed_once_found_then_removed() {
 			.permissions()
 			.mode();
 		assert_eq!(mode & 0o777, 0o755);
+		let root = installed.executable.parent().unwrap().parent().unwrap();
+		assert!(root.join("first/filling").is_file());
 	}
 	assert!(!place.store.folder().join("incoming").exists());
 
@@ -343,6 +350,20 @@ fn an_archive_writes_nothing_elsewhere() {
 			("link", "-> .."),
 			("link/outside", "x"),
 		]);
+		// Each link looks harmless alone.
+		for last in [
+			("esc/outside", "x"),
+			("esc/outside", "-> chrome"),
+			("z", "x"),
+		] {
+			attacks.push(vec![
+				("chrome/chrome", "x"),
+				("a/file", "x"),
+				("a/up", "-> .."),
+				("esc", "-> a/up/.."),
+				last,
+			]);
+		}
 	}
 	for entries in attacks {
 		let (place, content) = (Place::new(), archive(&entries));
@@ -356,7 +377,9 @@ fn an_archive_writes_nothing_elsewhere() {
 		);
 		assert!(place.store.installed(VERSION).is_none());
 		for folder in ["incoming", ""] {
-			assert!(!place.store.folder().join(folder).join("outside").exists());
+			// Not "exists", which is false for a link that leads nowhere.
+			let outside = place.store.folder().join(folder).join("outside");
+			assert!(outside.symlink_metadata().is_err());
 		}
 		assert!(!place.folder.path().join("outside").exists());
 	}

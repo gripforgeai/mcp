@@ -359,13 +359,13 @@ impl Window<'_, '_> {
 				target,
 				session: session.clone(),
 			});
-			self.guard_links(&session);
+			self.guard_frame(&session);
 			let title = json!({ "source": include_str!("title.js"), "worldName": "gripforge" });
 			// The address waits for this answer. Before it, a page would come without telling anything.
 			self.ask(Asked::Ready, "Page.addScriptToEvaluateOnNewDocument", title);
 		} else if info["type"] == "iframe" {
-			// A frame of another admitted origin has its own process, so its own session.
-			self.guard_links(&session);
+			// A frame of another admitted site has its own process, so its own session.
+			self.guard_frame(&session);
 		}
 		if params["waitingForDebugger"] == true {
 			self.tools
@@ -374,8 +374,14 @@ impl Window<'_, '_> {
 	}
 
 	/// A link to another application never becomes a request: only the page itself can stop it.
-	fn guard_links(&mut self, session: &str) {
+	fn guard_frame(&mut self, session: &str) {
 		let mut send = |method: &str, params: Value| self.tools.send(Some(session), method, params);
+		// The browser only tells its windows: each page and frame tells the frames that it holds.
+		let frames = json!({
+			"autoAttach": true, "waitForDebuggerOnStart": true, "flatten": true,
+			"filter": [{ "type": "iframe" }],
+		});
+		send("Target.setAutoAttach", frames);
 		send("Page.enable", json!({}));
 		let tell = json!({ "name": LINKS, "executionContextName": "gripforge" });
 		// Without it, the name below is never there.
