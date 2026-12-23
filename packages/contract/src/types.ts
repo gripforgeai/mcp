@@ -57,13 +57,19 @@ export interface UrlParam {
 	effect: Texts
 }
 
+/** `with`: the parameters that open the page on this generator. */
+export interface PageGenerator {
+	tag: string
+	with: Record<string, string>
+}
+
 export interface UrlPage {
 	id: string
 	route: string
 	tabs?: { id: string; segment: string; only?: string }[]
 	embed?: { route: string; tabs: string[] }
-	/** A creation page: the generators it starts. A studio has none. */
-	generators?: { tag: string }[]
+	/** A creation page: the generators it starts, and how its address opens on each. A studio has none. */
+	generators?: PageGenerator[]
 	params: UrlParam[]
 }
 

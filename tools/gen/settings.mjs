@@ -1,6 +1,6 @@
 // docs/reference/<language>/settings-<page>.md: what studio_open and generation_open can put in place
 // on each page of the site. Everything comes from the file of the addresses, which the site writes.
-import { isSetting, tabsOf } from '@gripforgeai/mcp-contract'
+import { isReadFor, isSetting, latestOnlyTabs, startsOf, tabsOf } from '@gripforgeai/mcp-contract'
 import { code, link, plain, table, withCode } from './markdown.mjs'
 
 /** @typedef {import('@gripforgeai/mcp-contract').UrlPage} UrlPage */
@@ -86,10 +86,14 @@ function creationPage(page, context) {
 	return [
 		...head(page, context, 'generation_open'),
 		t.creation,
-		...page.generators.flatMap(({ tag }) => {
-			const params = page.params.filter(({ catalogOf }) => catalogOf?.includes(tag))
+		...page.generators.flatMap((generator) => {
+			const { tag } = generator
+			const params = page.params.filter(
+				(param) => param.catalogOf?.includes(tag) && isReadFor(param, generator)
+			)
 			return [
 				`## ${code(tag)}`,
+				startsList(startsOf(page, generator), t),
 				params.length > 0
 					? table(
 							[t.name, t.effect],
@@ -105,11 +109,17 @@ function creationPage(page, context) {
 	]
 }
 
-/** Where the argument `version` is read. */
-function versionNote({ params }, t) {
-	const version = params.find(({ name }) => name === 'version')
-	if (!version) return t.noVersion
-	return version.tabs && t.versionTabs(version.tabs.map(code).join(', '))
+/** What `asset_id` and `job_id` are for this generator, or that they are refused. */
+const startsList = ({ image, settingsOf, job }, t) =>
+	[
+		`- ${t.argument(code('asset_id'), image ? t.image : settingsOf ? t.settingsOf : t.refused)}`,
+		`- ${t.argument(code('job_id'), job ? t.job : t.refused)}`
+	].join('\n')
+
+/** The tabs where the argument `version` is not read. */
+function versionNote(page, t) {
+	const tabs = latestOnlyTabs(page)
+	return tabs.length > 0 && t.latestOnly(tabs.map(code).join(', '))
 }
 
 /** @param {UrlParam[]} params @param {UrlPage} page */

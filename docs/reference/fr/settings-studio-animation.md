@@ -10,6 +10,6 @@ Ce que `studio_open` peut mettre en place : un onglet dans `tab`, le reste par s
 | --- | --- |
 | `edit` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
 
-`version` n'est pas lu par ce studio : il ouvre la plus récente.
+Ces onglets n'ouvrent que la version la plus récente : `edit`. Une autre `version` rend `validation.failed`.
 
 Ce studio ne prend aucun réglage.

@@ -79,3 +79,53 @@ Résultat :
 ```
 
 `$any` remplace n'importe quelle valeur.
+
+### Ce qu'un studio accepte
+
+Appel :
+
+```json
+{
+  "name": "doc_search",
+  "arguments": {
+    "query": "studio settings"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "results": "$any",
+  "next_cursor": "$any",
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.
+
+### Ce qu'une page Créer accepte
+
+Appel :
+
+```json
+{
+  "name": "doc_search",
+  "arguments": {
+    "query": "create settings"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "results": "$any",
+  "next_cursor": "$any",
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.

@@ -25,7 +25,7 @@ Ouvre un asset dans son studio, sur l'onglet et avec les réglages demandés : m
 | --- | --- | --- | --- |
 | `asset_id` | `string` | oui | Asset de l'espace de cette clé, lu dans asset_search. |
 | `tab` | `"mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons"` | non | Onglet à montrer en premier. Il doit être du studio de cet asset : doc_search « réglages du studio » les liste. |
-| `version` | `integer` | non | Version à ouvrir. Absent : la plus récente. Le studio Animation ouvre toujours la plus récente. |
+| `version` | `integer` | non | Version à ouvrir. Absent : la plus récente, la seule que face, dressing, animation et edit ouvrent : une autre rend validation.failed. |
 | `settings` | `object` | non | Vue et réglages déjà en place. Leurs valeurs, par studio et onglet : doc_search « réglages du studio ». Exemple : {"light": "sunset"}. |
 | `settings.*` | `string \| number \| boolean \| any[] \| object` | non |  |
 

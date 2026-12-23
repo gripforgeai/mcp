@@ -25,9 +25,9 @@ Ouvre la page du site qui crée un modèle, une texture, un ciel, une animation,
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `generator` | `"model3d.generate" \| "image.generate" \| "texture.generate" \| "sky.generate" \| "hud.concept" \| "hud.detect" \| "hud.theme" \| "animation.generate"` | oui | Générateur dont la page est ouverte. |
-| `params` | `object` | non | Réglages à choisir, nommés comme dans generator_get. Absent : ceux de la page. |
-| `asset_id` | `string` | non | Image de départ ; pour une texture ou un ciel, l'asset dont reprendre les réglages. |
-| `job_id` | `string` | non | Génération déjà lancée, à revoir dans sa page. Ne donner alors ni params ni asset_id. |
+| `params` | `object` | non | Réglages à choisir, nommés comme dans generator_get, ou listés pour sa page : doc_search « réglages créer ». Absent : ceux de la page. |
+| `asset_id` | `string` | non | Image de départ (model3d.generate, hud.detect), ou asset dont reprendre les réglages (texture.generate, sky.generate). Autres : validation.failed. |
+| `job_id` | `string` | non | Génération de ce générateur à revoir, donnée seule : image.generate, hud.concept, hud.detect ou hud.theme. Autres : validation.failed. |
 
 ### Réglages de chaque page
 
@@ -142,7 +142,7 @@ Résultat :
 
 `$any` remplace n'importe quelle valeur.
 
-### Une génération, revue dans sa page
+### Les éléments trouvés dans une image de HUD, revus dans leur page
 
 Appel :
 
@@ -150,8 +150,8 @@ Appel :
 {
   "name": "generation_open",
   "arguments": {
-    "generator": "model3d.generate",
-    "job_id": "$fixture.generation"
+    "generator": "hud.detect",
+    "job_id": "$fixture.detectGeneration"
   }
 }
 ```

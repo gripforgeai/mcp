@@ -25,7 +25,7 @@ Open an asset in its studio, on the tab and with the settings asked for: 3D mode
 | --- | --- | --- | --- |
 | `asset_id` | `string` | yes | Asset of the space of this key, from asset_search. |
 | `tab` | `"mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons"` | no | Tab to show first. It must be one of the studio of this asset: doc_search "studio settings" lists them. |
-| `version` | `integer` | no | Version to open. Left out: the latest one. The animation studio always opens the latest one. |
+| `version` | `integer` | no | Version to open. Left out: the latest one, the only one that face, dressing, animation and edit open: another gives validation.failed. |
 | `settings` | `object` | no | View and settings already in place. Their values, by studio and tab: doc_search "studio settings". Example: {"light": "sunset"}. |
 | `settings.*` | `string \| number \| boolean \| any[] \| object` | no |  |
 

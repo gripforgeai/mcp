@@ -90,8 +90,8 @@
       "version": {
         "type": "integer",
         "minimum": 1,
-        "description": "Version to open. Left out: the latest one. The animation studio always opens the latest one.",
-        "x-fr": "Version à ouvrir. Absent : la plus récente. Le studio Animation ouvre toujours la plus récente."
+        "description": "Version to open. Left out: the latest one, the only one that face, dressing, animation and edit open: another gives validation.failed.",
+        "x-fr": "Version à ouvrir. Absent : la plus récente, la seule que face, dressing, animation et edit ouvrent : une autre rend validation.failed."
       },
       "settings": {
         "type": "object",

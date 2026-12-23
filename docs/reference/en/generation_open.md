@@ -25,9 +25,9 @@ Open the page of the site that creates a model, a texture, a sky, an animation, 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `generator` | `"model3d.generate" \| "image.generate" \| "texture.generate" \| "sky.generate" \| "hud.concept" \| "hud.detect" \| "hud.theme" \| "animation.generate"` | yes | Generator whose page is opened. |
-| `params` | `object` | no | Settings to choose, named as in generator_get. Left out: those of the page. |
-| `asset_id` | `string` | no | Image to start from; for a texture or a sky, the one to take the settings of. |
-| `job_id` | `string` | no | Generation already started, to show again in its page. Then give neither params nor asset_id. |
+| `params` | `object` | no | Settings to choose, named as in generator_get, or as listed for its page: doc_search "create settings". Left out: those of the page. |
+| `asset_id` | `string` | no | Image to start from (model3d.generate, hud.detect), or asset to take the settings of (texture.generate, sky.generate). Others: validation.failed. |
+| `job_id` | `string` | no | Generation of this generator to show again, given alone: image.generate, hud.concept, hud.detect or hud.theme. Others: validation.failed. |
 
 ### Settings of each page
 
@@ -142,7 +142,7 @@ Result:
 
 `$any` stands for any value.
 
-### A generation, seen again in its page
+### The elements found in a HUD image, seen again in their page
 
 Call:
 
@@ -150,8 +150,8 @@ Call:
 {
   "name": "generation_open",
   "arguments": {
-    "generator": "model3d.generate",
-    "job_id": "$fixture.generation"
+    "generator": "hud.detect",
+    "job_id": "$fixture.detectGeneration"
   }
 }
 ```

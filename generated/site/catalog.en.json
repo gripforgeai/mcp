@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:876b182a5d422f74b4a7f38b1a6abf79451aeaf3d747f043a94af7d7211686a2",
+  "fingerprint": "sha256:4c49e38d61ff667f2e6491dd769f6055a2ebaa97a7a439a2a704d4b8b7893400",
   "language": "en",
   "categories": [
     {
@@ -2831,19 +2831,19 @@
               "name": "params",
               "type": "object",
               "required": false,
-              "description": "Settings to choose, named as in generator_get. Left out: those of the page."
+              "description": "Settings to choose, named as in generator_get, or as listed for its page: doc_search \"create settings\". Left out: those of the page."
             },
             {
               "name": "asset_id",
               "type": "string",
               "required": false,
-              "description": "Image to start from; for a texture or a sky, the one to take the settings of."
+              "description": "Image to start from (model3d.generate, hud.detect), or asset to take the settings of (texture.generate, sky.generate). Others: validation.failed."
             },
             {
               "name": "job_id",
               "type": "string",
               "required": false,
-              "description": "Generation already started, to show again in its page. Then give neither params nor asset_id."
+              "description": "Generation of this generator to show again, given alone: image.generate, hud.concept, hud.detect or hud.theme. Others: validation.failed."
             }
           ],
           "result": [
@@ -2980,10 +2980,10 @@
             },
             {
               "id": "see-again",
-              "title": "A generation, seen again in its page",
+              "title": "The elements found in a HUD image, seen again in their page",
               "input": {
-                "generator": "model3d.generate",
-                "job_id": "$fixture.generation"
+                "generator": "hud.detect",
+                "job_id": "$fixture.detectGeneration"
               },
               "output": {
                 "url": "$any",
@@ -4106,7 +4106,7 @@
               "name": "version",
               "type": "integer",
               "required": false,
-              "description": "Version to open. Left out: the latest one. The animation studio always opens the latest one."
+              "description": "Version to open. Left out: the latest one, the only one that face, dressing, animation and edit open: another gives validation.failed."
             },
             {
               "name": "settings",
@@ -5333,6 +5333,21 @@
                 "sections": "$any",
                 "warnings": []
               }
+            },
+            {
+              "id": "settings",
+              "title": "Read the settings of a studio",
+              "input": {
+                "doc_id": "$fixture.studioSettings"
+              },
+              "output": {
+                "doc_id": "$fixture.studioSettings",
+                "title": "$any",
+                "text": "$any",
+                "complete": "$any",
+                "sections": "$any",
+                "warnings": []
+              }
             }
           ]
         },
@@ -5468,6 +5483,30 @@
               "title": "How a generation is paid",
               "input": {
                 "query": "generation cost"
+              },
+              "output": {
+                "results": "$any",
+                "next_cursor": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "studio-settings",
+              "title": "What a studio accepts",
+              "input": {
+                "query": "studio settings"
+              },
+              "output": {
+                "results": "$any",
+                "next_cursor": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "create-settings",
+              "title": "What a creation page accepts",
+              "input": {
+                "query": "create settings"
               },
               "output": {
                 "results": "$any",

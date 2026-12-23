@@ -112,3 +112,31 @@ Result:
 ```
 
 `$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Read the settings of a studio
+
+Call:
+
+```json
+{
+  "name": "doc_get",
+  "arguments": {
+    "doc_id": "$fixture.studioSettings"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "doc_id": "$fixture.studioSettings",
+  "title": "$any",
+  "text": "$any",
+  "complete": "$any",
+  "sections": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.

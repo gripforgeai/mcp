@@ -130,6 +130,38 @@
         "next_cursor": "$any",
         "warnings": []
       }
+    },
+    {
+      "id": "studio-settings",
+      "given": "minimal",
+      "title": {
+        "en": "What a studio accepts",
+        "fr": "Ce qu'un studio accepte"
+      },
+      "input": {
+        "query": "studio settings"
+      },
+      "output": {
+        "results": "$any",
+        "next_cursor": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "create-settings",
+      "given": "minimal",
+      "title": {
+        "en": "What a creation page accepts",
+        "fr": "Ce qu'une page Créer accepte"
+      },
+      "input": {
+        "query": "create settings"
+      },
+      "output": {
+        "results": "$any",
+        "next_cursor": "$any",
+        "warnings": []
+      }
     }
   ]
 }

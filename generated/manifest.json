@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:876b182a5d422f74b4a7f38b1a6abf79451aeaf3d747f043a94af7d7211686a2",
+  "fingerprint": "sha256:4c49e38d61ff667f2e6491dd769f6055a2ebaa97a7a439a2a704d4b8b7893400",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes game assets (3D models, textures, skies, animations, HUD) and games built from kits. Each tool mirrors a page of gripforge.ai.\nStart with account_get. Find assets with asset_search. See what can be generated with generator_list.\n\nRules:\n1. Paid work: call generation_quote, show the result, get the user's agreement, then call generation_start with the max_cost the quote gives.\n2. Long work returns a job. Read it with job_get after poll_after_s seconds, not sooner.\n3. Manual edits (scale, paint, rig) happen in a studio: studio_open gives a link. With a job, job_get tells when the user saved; without one, look with asset_get. generation_open does the same for a creation page: the user starts it there.\n4. Never guess parameters: generator_get gives the exact schema.\n5. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, they never block.\nMore: doc_search.",
   "categories": [
@@ -8420,18 +8420,18 @@
           },
           "params": {
             "type": "object",
-            "description": "Settings to choose, named as in generator_get. Left out: those of the page.",
-            "x-fr": "Réglages à choisir, nommés comme dans generator_get. Absent : ceux de la page."
+            "description": "Settings to choose, named as in generator_get, or as listed for its page: doc_search \"create settings\". Left out: those of the page.",
+            "x-fr": "Réglages à choisir, nommés comme dans generator_get, ou listés pour sa page : doc_search « réglages créer ». Absent : ceux de la page."
           },
           "asset_id": {
             "type": "string",
-            "description": "Image to start from; for a texture or a sky, the one to take the settings of.",
-            "x-fr": "Image de départ ; pour une texture ou un ciel, l'asset dont reprendre les réglages."
+            "description": "Image to start from (model3d.generate, hud.detect), or asset to take the settings of (texture.generate, sky.generate). Others: validation.failed.",
+            "x-fr": "Image de départ (model3d.generate, hud.detect), ou asset dont reprendre les réglages (texture.generate, sky.generate). Autres : validation.failed."
           },
           "job_id": {
             "type": "string",
-            "description": "Generation already started, to show again in its page. Then give neither params nor asset_id.",
-            "x-fr": "Génération déjà lancée, à revoir dans sa page. Ne donner alors ni params ni asset_id."
+            "description": "Generation of this generator to show again, given alone: image.generate, hud.concept, hud.detect or hud.theme. Others: validation.failed.",
+            "x-fr": "Génération de ce générateur à revoir, donnée seule : image.generate, hud.concept, hud.detect ou hud.theme. Autres : validation.failed."
           }
         }
       },
@@ -8561,12 +8561,12 @@
           "id": "see-again",
           "given": "minimal",
           "title": {
-            "en": "A generation, seen again in its page",
-            "fr": "Une génération, revue dans sa page"
+            "en": "The elements found in a HUD image, seen again in their page",
+            "fr": "Les éléments trouvés dans une image de HUD, revus dans leur page"
           },
           "input": {
-            "generator": "model3d.generate",
-            "job_id": "$fixture.generation"
+            "generator": "hud.detect",
+            "job_id": "$fixture.detectGeneration"
           },
           "output": {
             "url": "$any",
@@ -10064,8 +10064,8 @@
           "version": {
             "type": "integer",
             "minimum": 1,
-            "description": "Version to open. Left out: the latest one. The animation studio always opens the latest one.",
-            "x-fr": "Version à ouvrir. Absent : la plus récente. Le studio Animation ouvre toujours la plus récente."
+            "description": "Version to open. Left out: the latest one, the only one that face, dressing, animation and edit open: another gives validation.failed.",
+            "x-fr": "Version à ouvrir. Absent : la plus récente, la seule que face, dressing, animation et edit ouvrent : une autre rend validation.failed."
           },
           "settings": {
             "type": "object",
@@ -11650,6 +11650,25 @@
             "sections": "$any",
             "warnings": []
           }
+        },
+        {
+          "id": "settings",
+          "given": "minimal",
+          "title": {
+            "en": "Read the settings of a studio",
+            "fr": "Lire les réglages d'un studio"
+          },
+          "input": {
+            "doc_id": "$fixture.studioSettings"
+          },
+          "output": {
+            "doc_id": "$fixture.studioSettings",
+            "title": "$any",
+            "text": "$any",
+            "complete": "$any",
+            "sections": "$any",
+            "warnings": []
+          }
         }
       ]
     },
@@ -11825,6 +11844,38 @@
           },
           "input": {
             "query": "generation cost"
+          },
+          "output": {
+            "results": "$any",
+            "next_cursor": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "studio-settings",
+          "given": "minimal",
+          "title": {
+            "en": "What a studio accepts",
+            "fr": "Ce qu'un studio accepte"
+          },
+          "input": {
+            "query": "studio settings"
+          },
+          "output": {
+            "results": "$any",
+            "next_cursor": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "create-settings",
+          "given": "minimal",
+          "title": {
+            "en": "What a creation page accepts",
+            "fr": "Ce qu'une page Créer accepte"
+          },
+          "input": {
+            "query": "create settings"
           },
           "output": {
             "results": "$any",

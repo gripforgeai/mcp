@@ -2,9 +2,12 @@
 
 [Référence des outils](README.md) / [generation_open](generation_open.md)
 
-Ce que `generation_open` peut choisir dans cette page : noms et valeurs pour `params`, les mêmes que dans `generator_get`. GripForge écrit l'adresse. Rien n'est lancé. Un texte à écrire et un fichier d'image ne sont jamais dans l'adresse : l'utilisateur les saisit ; une image qui est déjà un asset va dans `asset_id`.
+Ce que `generation_open` peut choisir dans cette page. Pour chaque générateur : d'où il peut partir, puis les paramètres de `generator_get` que `params` peut porter. GripForge écrit l'adresse. Rien n'est lancé. Un texte à écrire et un fichier d'image ne sont jamais dans l'adresse : l'utilisateur les saisit.
 
 ## `model3d.generate`
+
+- `asset_id` : l'image de départ.
+- `job_id` : refusé, avec `validation.failed`.
 
 | Nom | Ce que c'est |
 | --- | --- |
@@ -14,8 +17,10 @@ Ce que `generation_open` peut choisir dans cette page : noms et valeurs pour `pa
 | `matieres` | Matières ajoutées au modèle. |
 | `triangles` | Nombre de triangles visé. |
 | `options` | Options cochées, à la place de celles cochées d’office pour ce type. |
-| `style` | Style du dessin ; seulement en partant d’un texte, ni montré ni envoyé avec une image. |
 
 ## `image.generate`
 
-La page ne prend dans son adresse aucun paramètre de ce générateur.
+- `asset_id` : refusé, avec `validation.failed`.
+- `job_id` : une génération déjà lancée, montrée de nouveau. Ne donner alors ni `params` ni `asset_id`.
+
+Aucun paramètre de `generator_get` n'est encore listé pour cette page : celui qui est donné revient dans l'avertissement `page.not_filled`.

@@ -472,11 +472,11 @@ export interface Tools {
 		input: {
 			/** Generator whose page is opened. */
 			generator: "model3d.generate" | "image.generate" | "texture.generate" | "sky.generate" | "hud.concept" | "hud.detect" | "hud.theme" | "animation.generate"
-			/** Settings to choose, named as in generator_get. Left out: those of the page. */
+			/** Settings to choose, named as in generator_get, or as listed for its page: doc_search "create settings". Left out: those of the page. */
 			params?: Record<string, unknown>
-			/** Image to start from; for a texture or a sky, the one to take the settings of. */
+			/** Image to start from (model3d.generate, hud.detect), or asset to take the settings of (texture.generate, sky.generate). Others: validation.failed. */
 			asset_id?: string
-			/** Generation already started, to show again in its page. Then give neither params nor asset_id. */
+			/** Generation of this generator to show again, given alone: image.generate, hud.concept, hud.detect or hud.theme. Others: validation.failed. */
 			job_id?: string
 		}
 		output: {
@@ -570,7 +570,7 @@ export interface Tools {
 			asset_id: string
 			/** Tab to show first. It must be one of the studio of this asset: doc_search "studio settings" lists them. */
 			tab?: "mesh" | "texture" | "rig" | "face" | "dressing" | "animation" | "export" | "pinceau" | "cartes" | "phrase" | "edit" | "request" | "settings" | "code" | "colors" | "shapes" | "texts" | "icons"
-			/** Version to open. Left out: the latest one. The animation studio always opens the latest one. */
+			/** Version to open. Left out: the latest one, the only one that face, dressing, animation and edit open: another gives validation.failed. */
 			version?: number
 			/** View and settings already in place. Their values, by studio and tab: doc_search "studio settings". Example: {"light": "sunset"}. */
 			settings?: Record<string, string | number | boolean | unknown[] | Record<string, unknown>>

@@ -16,7 +16,7 @@ What `studio_open` can put in place: a tab in `tab`, the rest by name in `settin
 | `animation` | In the normal page of the site: the user is signed in, and no job follows it |
 | `export` | Alone in its page, without signing in, with a job to follow. In the normal page of the site when a setting is only read there. |
 
-`version` is read in these tabs only: `mesh`, `texture`, `rig`, `export`.
+These tabs only open the latest version: `face`, `dressing`, `animation`. Another `version` gives `validation.failed`.
 
 ## In every tab
 

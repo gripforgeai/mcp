@@ -12,8 +12,9 @@ gives a tab and names of settings, from closed lists. Two ways, that the server 
   follows it: `job` is null, and the warning `page.login_required` says so. Read the asset again with `asset_get`.
 
 The values of the settings, studio by studio, are in the documentation (`docs/reference/en/settings-….md`). A
-value that this studio or this tab does not take gives `validation.failed`. A studio is one more way to work, for a user
-with a screen: without one, the other tools do the job. Free edits happen in the studio, by hand; no tool copies them.
+value that this studio or this tab does not take gives `validation.failed`; so does an older `version`, in a tab that only
+opens the latest one. A studio is one more way to work, for a user with a screen: without one, the other tools do the job.
+Free edits happen in the studio, by hand; no tool copies them.
 
 **Français.** [studio_open](studio_open.tool.json) : donne l'adresse qui ouvre un asset dans son studio, sur l'onglet et
 avec les réglages demandés. Prévu : GripForge ne le sert pas encore. Un seul outil, pas un par studio : la catégorie de
@@ -26,6 +27,6 @@ listes fermées. Deux voies, que le serveur choisit :
   travail ne la suit : `job` est null, et l'avertissement `page.login_required` le dit. Relire l'asset avec `asset_get`.
 
 Les valeurs des réglages, studio par studio, sont dans la documentation (`docs/reference/fr/settings-….md`). Une
-valeur que ce studio ou cet onglet ne prend pas rend `validation.failed`. Un studio est une voie de plus, pour un
-utilisateur qui a un écran : sans écran, les autres outils suffisent. Les retouches gratuites se font dans le studio, à
-la main ; aucun outil ne les recopie.
+valeur que ce studio ou cet onglet ne prend pas rend `validation.failed` ; une `version` plus ancienne aussi, dans un onglet
+qui n'ouvre que la plus récente. Un studio est une voie de plus, pour un utilisateur qui a un écran : sans écran, les
+autres outils suffisent. Les retouches gratuites se font dans le studio, à la main ; aucun outil ne les recopie.

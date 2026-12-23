@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { loadContract, openableNames } from '@gripforgeai/mcp-contract'
+import {
+	isReadFor,
+	latestOnlyTabs,
+	loadContract,
+	openableNames,
+	startsOf
+} from '@gripforgeai/mcp-contract'
 import {
 	CONTRACT,
 	findingsOf,
@@ -89,4 +95,66 @@ test('the names that the server fills by itself are never settings', () => {
 	assert.deepEqual(tool('generation_open').input.properties.generator.enum, generators)
 	for (const name of ['tab', 'version', 'source', 'concept', 'variant', 'generation', 'token'])
 		assert.ok(!settings.includes(name), name)
+})
+
+/** Every generator that a page of the site opens on, with what it can start from. */
+const generators = contract.studioUrls.pages.flatMap((page) =>
+	(page.generators ?? []).map((generator) => ({
+		page,
+		generator,
+		starts: startsOf(page, generator)
+	}))
+)
+const tagsWhere = (condition) =>
+	generators.filter(({ starts }) => condition(starts)).map(({ generator }) => generator.tag)
+
+test('a parameter is not read when the generator opens its page on the other way', () => {
+	const image = { tag: 'model.make', with: { source: 'image' } }
+	assert.ok(isReadFor({ requires: { source: ['image', 'text'] } }, image))
+	assert.ok(isReadFor({ requires: { source: [] } }, image))
+	assert.ok(isReadFor({ requires: { kind: ['sky'] } }, image))
+	assert.ok(isReadFor({}, image))
+	assert.ok(!isReadFor({ requires: { source: ['text'] } }, image))
+})
+
+test('generation_open names the generators that take an asset, and those that take a job', () => {
+	const { asset_id, job_id } = tool('generation_open').input.properties
+	const named = ({ description }) => description.match(/\b[a-z0-9]+\.[a-z]+\b/g).slice(0, -1)
+	for (const { description, 'x-fr': french } of [asset_id, job_id]) {
+		assert.match(description, /validation\.failed\.$/)
+		assert.deepEqual(named({ description: french }), named({ description }))
+	}
+	assert.deepEqual(
+		named(asset_id).sort(),
+		tagsWhere(({ image, settingsOf }) => image || settingsOf).sort()
+	)
+	assert.deepEqual(named(job_id).sort(), tagsWhere(({ job }) => job).sort())
+	// A model already made is not a drawing: the page that creates models cannot show it again.
+	assert.ok(!named(job_id).includes('model3d.generate'))
+})
+
+test('an example of generation_open only gives what the page of its generator takes', () => {
+	const jobs = tool('job_get').examples
+	for (const { id, input } of tool('generation_open').examples) {
+		const { starts } = generators.find(({ generator }) => generator.tag === input.generator)
+		if (input.asset_id) assert.ok(starts.image || starts.settingsOf, id)
+		if (!input.job_id) continue
+		assert.ok(starts.job, id)
+		assert.deepEqual(Object.keys(input).sort(), ['generator', 'job_id'], id)
+		// The examples of job_get are named after the generator of their job.
+		const job = jobs.find((example) => example.input.job_id === input.job_id)
+		assert.equal(job?.id, input.generator.replace('.', '-'), id)
+	}
+})
+
+test('studio_open names the tabs that only open the latest version', () => {
+	const { version, tab } = tool('studio_open').input.properties
+	const latestOnly = contract.studioUrls.pages
+		.filter((page) => !page.generators)
+		.flatMap(latestOnlyTabs)
+	for (const text of [version.description, version['x-fr']])
+		assert.deepEqual(
+			tab.enum.filter((name) => new RegExp(`\\b${name}\\b`).test(text)),
+			latestOnly
+		)
 })

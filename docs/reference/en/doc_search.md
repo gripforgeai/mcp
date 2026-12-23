@@ -79,3 +79,53 @@ Result:
 ```
 
 `$any` stands for any value.
+
+### What a studio accepts
+
+Call:
+
+```json
+{
+  "name": "doc_search",
+  "arguments": {
+    "query": "studio settings"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "results": "$any",
+  "next_cursor": "$any",
+  "warnings": []
+}
+```
+
+`$any` stands for any value.
+
+### What a creation page accepts
+
+Call:
+
+```json
+{
+  "name": "doc_search",
+  "arguments": {
+    "query": "create settings"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "results": "$any",
+  "next_cursor": "$any",
+  "warnings": []
+}
+```
+
+`$any` stands for any value.

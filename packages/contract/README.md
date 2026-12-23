@@ -22,6 +22,8 @@ const list = contract.tools.map(toolListEntry)
   readable line per problem. `problemsByPath(problems)` sorts them by faulty value, as `fields` of an error does.
 - `openableNames(contract.studioUrls)` gives the tabs, settings and generators that `studio_open` and `generation_open` must
   list. `tabsOf(page)` gives the tabs of one page, and `isSetting(param)` tells a setting from what the server fills by itself.
+  `latestOnlyTabs(page)` gives the tabs that ignore a version. For a generator of a creation page, `isReadFor` tells whether a
+  parameter is read, and `startsOf` whether the page can start from an asset or show a job again.
 - `measureContract(contract)` returns every size that has a ceiling, with that ceiling.
 
 The only dependency is `ajv`, which validates JSON Schema.

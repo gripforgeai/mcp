@@ -10,6 +10,8 @@ Generations and asset processes. All planned: GripForge does not serve them yet.
 [generation_open](generation_open.tool.json) is the other way: it opens the page of the site with its settings already
 chosen, and the user starts it there. The server writes the address. A text to write never goes into it: the warning
 `page.not_filled` names what the user must enter. No job follows the page; look with `job_list`.
+`asset_id` and `job_id` are for the generators that their descriptions name. With another one, or a `job_id` of another
+generator, the answer is `validation.failed`: a finished 3D model, for example, is opened with `studio_open`.
 
 One call starts one generator. To chain several (a model, then its game format), start the next one once `job_get` says
 that the first succeeded, with its own quote: the cost of each step stays agreed.
@@ -33,6 +35,8 @@ depends on the generator: the examples of [job_get](../jobs/job_get.tool.json) s
 [generation_open](generation_open.tool.json) est l'autre voie : il ouvre la page du site avec ses réglages déjà choisis, et
 l'utilisateur lance lui-même. Le serveur écrit l'adresse. Un texte à écrire n'y va jamais : l'avertissement
 `page.not_filled` nomme ce que l'utilisateur doit saisir. Aucun travail ne suit la page ; regarder avec `job_list`.
+`asset_id` et `job_id` valent pour les générateurs que leurs descriptions nomment. Avec un autre, ou un `job_id` d'un autre
+générateur, la réponse est `validation.failed` : un modèle 3D fini, par exemple, s'ouvre avec `studio_open`.
 
 Un appel lance un seul générateur. Pour en enchaîner plusieurs (un modèle, puis son format jeu), lancer le suivant quand
 `job_get` dit que le premier a réussi, avec son propre devis : le coût de chaque étape reste accepté.

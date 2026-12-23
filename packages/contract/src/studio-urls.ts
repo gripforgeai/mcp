@@ -1,7 +1,15 @@
 // What the addresses of the site accept (studio-urls.json), and the tools that open a page with them.
 // The file is written by the site: here it is read, never changed.
 import { isObject } from './json-schema.js'
-import type { Contract, Finding, StudioUrls, Tool, UrlPage } from './types.js'
+import type {
+	Contract,
+	Finding,
+	PageGenerator,
+	StudioUrls,
+	Tool,
+	UrlPage,
+	UrlParam
+} from './types.js'
 
 const FILE = 'studio-urls.json'
 /** The page that shows a studio alone, for a user who is not signed in. */
@@ -24,6 +32,36 @@ export const tabsOf = ({ tabs, params }: UrlPage): string[] =>
 
 export const isSetting = ({ name }: { name: string }): boolean =>
 	!(OWN_ARGUMENTS as readonly string[]).includes(name)
+
+/** A page opened for this generator reads this parameter: nothing it needs is contradicted. */
+export const isReadFor = ({ requires = {} }: UrlParam, { with: opened }: PageGenerator): boolean =>
+	Object.entries(requires).every(([name, values]) => {
+		const value = opened[name]
+		return value === undefined || values.length === 0 || values.includes(value)
+	})
+
+/**
+ * What `generation_open` can start from, for a generator of a creation page. The file of the site only says these
+ * two limits in words: a starting image opens the page on the image, never on the text, and the page
+ * that creates a model shows again a drawing, not a model.
+ */
+export function startsOf(page: UrlPage, generator: PageGenerator) {
+	const { source } = generator.with
+	const reads = (searched: string) =>
+		page.params.some((param) => param.name === searched && isReadFor(param, generator))
+	return {
+		image: reads('concept') && source !== 'text',
+		settingsOf: reads('variant'),
+		job: reads('generation') && (page.id !== 'create' || source === 'text')
+	}
+}
+
+/** Tabs of a studio that always open the latest version. */
+export function latestOnlyTabs(page: UrlPage): string[] {
+	const version = page.params.find(({ name }) => name === 'version')
+	if (version && !version.tabs) return []
+	return tabsOf(page).filter((tab) => !version?.tabs?.includes(tab))
+}
 
 /** The closed lists that the arguments of `studio_open` and `generation_open` take from the site. */
 export function openableNames({ pages }: StudioUrls) {

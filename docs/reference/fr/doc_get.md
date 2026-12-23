@@ -112,3 +112,31 @@ Résultat :
 ```
 
 `$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Lire les réglages d'un studio
+
+Appel :
+
+```json
+{
+  "name": "doc_get",
+  "arguments": {
+    "doc_id": "$fixture.studioSettings"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "doc_id": "$fixture.studioSettings",
+  "title": "$any",
+  "text": "$any",
+  "complete": "$any",
+  "sections": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.

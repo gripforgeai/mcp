@@ -16,7 +16,7 @@ Ce que `studio_open` peut mettre en place : un onglet dans `tab`, le reste par s
 | `animation` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
 | `export` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
 
-`version` n'est lu que dans ces onglets : `mesh`, `texture`, `rig`, `export`.
+Ces onglets n'ouvrent que la version la plus récente : `face`, `dressing`, `animation`. Une autre `version` rend `validation.failed`.
 
 ## Dans tous les onglets
 

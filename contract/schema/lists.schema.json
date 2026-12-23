@@ -140,7 +140,7 @@
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["tag"]
+                  "required": ["tag", "with"]
                 }
               },
               "params": {

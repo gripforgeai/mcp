@@ -10,6 +10,13 @@ export { toolListEntry, type ToolListEntry } from './listing.js'
 export { checkContract, ContractError, loadContract, readContractFiles } from './load.js'
 export { createManifest, fingerprintOf, type Manifest, type ManifestTool } from './manifest.js'
 export type { ContractFiles } from './parse.js'
-export { isSetting, openableNames, tabsOf } from './studio-urls.js'
+export {
+	isReadFor,
+	isSetting,
+	latestOnlyTabs,
+	openableNames,
+	startsOf,
+	tabsOf
+} from './studio-urls.js'
 export type * from './types.js'
 export { createValidator, problemsByPath, problemsOf, type Validator } from './validator.js'

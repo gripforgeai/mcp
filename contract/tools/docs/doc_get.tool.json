@@ -146,6 +146,25 @@
         "sections": "$any",
         "warnings": []
       }
+    },
+    {
+      "id": "settings",
+      "given": "minimal",
+      "title": {
+        "en": "Read the settings of a studio",
+        "fr": "Lire les réglages d'un studio"
+      },
+      "input": {
+        "doc_id": "$fixture.studioSettings"
+      },
+      "output": {
+        "doc_id": "$fixture.studioSettings",
+        "title": "$any",
+        "text": "$any",
+        "complete": "$any",
+        "sections": "$any",
+        "warnings": []
+      }
     }
   ]
 }

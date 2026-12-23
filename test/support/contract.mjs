@@ -108,6 +108,27 @@ const lists = {
 						effect: texts('Quality of the model.')
 					},
 					{
+						name: 'look',
+						catalog: 'look',
+						catalogOf: ['model.make'],
+						requires: { source: ['text'] },
+						type: 'name',
+						prepares: true,
+						effect: texts('Look of the drawing.')
+					},
+					{
+						name: 'concept',
+						type: 'name',
+						prepares: true,
+						effect: texts('Image to start from.')
+					},
+					{
+						name: 'generation',
+						type: 'name',
+						prepares: true,
+						effect: texts('Drawing already started.')
+					},
+					{
 						name: 'design',
 						type: 'choice',
 						values: ['free'],

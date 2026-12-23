@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createManifest } from '@gripforgeai/mcp-contract'
-import { contractOf, parameter, readTool, spendingTool } from '#support/contract.mjs'
+import { createManifest, loadContract } from '@gripforgeai/mcp-contract'
+import {
+	CONTRACT,
+	contractOf,
+	listWith,
+	parameter,
+	readTool,
+	spendingTool
+} from '#support/contract.mjs'
 import { referencePages } from '#tools/gen/reference.mjs'
 import { serverEntry } from '#tools/gen/server.mjs'
 import { siteCatalogs } from '#tools/gen/site.mjs'
@@ -98,6 +105,54 @@ test('settings: a creation page uses the names of the generator, not those of th
 	assert.match(text, /## `model\.make`[^]*\| `profile` \| Quality of the model\. \|/)
 	assert.doesNotMatch(text, /`quality`|`source`/)
 	assert.match(text, /\| `design` \| `free` \|/)
+})
+
+test('settings: a creation page says what each generator starts from, and nothing it does not read', () => {
+	const text = page('en/settings-create', readTool())
+	assert.match(text, /- `asset_id`: the image to start from\./)
+	assert.match(text, /- `job_id`: refused, with `validation\.failed`\./)
+	assert.doesNotMatch(text, /`look`/)
+})
+
+test('settings: the tabs that only open the latest version are named', () => {
+	const url = 'studio-urls.json'
+	const limited = listWith(url, ({ pages }) => (pages[0].params[0].tabs = ['mesh']))
+	const [text, whole] = [limited, {}].map((files) =>
+		new Map(referencePages(createManifest(contractOf({ files }), '1.0.0'))).get(
+			'docs/reference/en/settings-studio-3d.md'
+		)
+	)
+	assert.match(text, /only open the latest version: `face`\./)
+	assert.doesNotMatch(whole, /latest version/)
+})
+
+test('settings: the words that a tool tells to search are in the title of each of its pages', () => {
+	const contract = loadContract(CONTRACT)
+	const pages = new Map(referencePages(createManifest(contract, '1.0.0')))
+	const search = contract.tools.find(({ name }) => name === 'doc_search')
+	const queries = search.examples.map(({ input }) => input.query)
+	for (const [name, argument, isPage] of [
+		['studio_open', 'tab', ({ generators }) => !generators],
+		['studio_open', 'settings', ({ generators }) => !generators],
+		['generation_open', 'params', ({ generators }) => generators]
+	]) {
+		const schema = contract.tools.find((tool) => tool.name === name).input.properties[argument]
+		for (const [language, text] of [
+			['en', schema.description],
+			['fr', schema['x-fr']]
+		]) {
+			const query = text.match(/doc_search (?:"|« )(.+?)(?:"| »)/)[1]
+			if (language === 'en') assert.ok(queries.includes(query), query)
+			for (const { id } of contract.studioUrls.pages.filter(isPage)) {
+				const [title] = pages
+					.get(`docs/reference/${language}/settings-${id}.md`)
+					.toLowerCase()
+					.split('\n', 1)
+				for (const word of query.split(' ').filter((item) => item !== 'du'))
+					assert.ok(title.includes(word), `${name}, ${language}, ${id}: ${word}`)
+			}
+		}
+	}
 })
 
 test('catalogue of the site: one file per language, in the order of the menu', () => {
