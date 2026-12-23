@@ -85,7 +85,8 @@ On a Linux computer with two cards whose NVIDIA driver runs, `--gpu nvidia` has 
 (PRIME render offload). This is set on the process of the browser only: nothing is written in the system. **It is an
 option that is offered, never a default**: `auto` does not use it, even where it would work. `doctor` says whether the
 option is available on this computer, under `nvidia_option`: show it to the user, who decides. It never is without
-a graphical session. **Not tried on a real screen yet**: available means that the card, its driver and the X11 server are
+a graphical session, nor for a screen reached by the network, such as the one of `ssh -X`: the card only computes for a
+screen of this computer. **Not tried on a real screen yet**: available means that the card, its driver and the X11 server are
 there, not that a window drawn by the card was seen.
 
 | `--gpu`      | Effect                                                                         |
@@ -167,7 +168,8 @@ quand il est sur le poste. Il n'est pas distribué : le construire avec `cargo b
 - **Carte graphique.** Sur un poste Linux à deux cartes dont le pilote NVIDIA tourne, `--gpu nvidia` fait calculer la
   fenêtre par la carte NVIDIA (déport PRIME), par X11. **C'est une option proposée, jamais un réglage par défaut** :
   `auto` ne la prend pas, même là où elle marcherait. `doctor` dit, sous `nvidia_option`, si elle est disponible sur ce
-  poste : le montrer à l'utilisateur, qui décide. Elle ne l'est pas sans session graphique. **Pas encore essayé sur un
+  poste : le montrer à l'utilisateur, qui décide. Elle ne l'est ni sans session graphique, ni pour un écran joint par le réseau, comme avec `ssh -X` : la carte ne
+  calcule que pour un écran de ce poste. **Pas encore essayé sur un
   vrai écran** : disponible veut dire que la carte, son pilote et le serveur X11 sont là, pas qu'une fenêtre dessinée
   par la carte a été vue. Seul le processus du navigateur est réglé, rien n'est écrit dans le système. `--gpu` accepte `auto`, `nvidia`, `integrated` et
   `default`. Le mode NVIDIA est fait pour donner WebGPU à la page : il lève pour cela des contrôles de Chromium, pour les seules pages admises, et le navigateur

@@ -1,7 +1,7 @@
 //! The graphics cards, and what to give the browser so that it uses the one asked for.
 //! Everything is set on the process of the browser: nothing is written in the system.
 
-use crate::display::Display;
+use crate::display::{Display, XServer};
 use crate::report::{Code, Failure};
 use crate::system::System;
 use serde_json::{Value, json};
@@ -165,10 +165,20 @@ impl Cards {
 		if display.kind.is_none() {
 			return Err(display.reason.clone());
 		}
-		if !display.x11 {
-			return Err(
-				"This Wayland session has no X11 server, which the choice of the card needs".into(),
-			);
+		match display.x11 {
+			XServer::Local => (),
+			XServer::Network => {
+				return Err(
+					"The X11 server is reached by the network, and the card only computes for a screen of this computer"
+						.into(),
+				);
+			}
+			XServer::Absent => {
+				return Err(
+					"This Wayland session has no X11 server, which the choice of the card needs"
+						.into(),
+				);
+			}
 		}
 		if self.list.iter().all(|card| card.vendor == NVIDIA) {
 			return Err("The NVIDIA card is the only one".into());
@@ -200,7 +210,7 @@ impl Cards {
 			GpuRequest::Nvidia => match (self.offload(display), self.nvidia()) {
 				(Ok(card), _) => Ok(on_nvidia(requested, card, true, "As asked")),
 				// It already draws the screen: only the settings of the browser are needed.
-				(Err(reason), Some(card)) if display.x11 => {
+				(Err(reason), Some(card)) if display.x11 == XServer::Local => {
 					Ok(on_nvidia(requested, card, false, &reason))
 				}
 				(Err(reason), _) => Err(Failure::new(Code::Gpu, format!("{reason}."))),
@@ -323,7 +333,7 @@ mod tests {
 		Cards::detect(&System::simulated(root, &[]))
 	}
 
-	fn on(kind: Kind, x11: bool) -> Display {
+	fn on(kind: Kind, x11: XServer) -> Display {
 		Display {
 			kind: Some(kind),
 			x11,
@@ -351,14 +361,16 @@ mod tests {
 
 		let cards = cards(root.path());
 		assert_eq!(cards.list.len(), 2);
-		let plan = cards.plan(GpuRequest::Auto, &on(Kind::X11, true)).unwrap();
+		let plan = cards
+			.plan(GpuRequest::Auto, &on(Kind::X11, XServer::Local))
+			.unwrap();
 		assert_eq!((plan.applied, plan.offload), ("default", false));
 		assert!(plan.reason.contains("--gpu nvidia") && plan.vars.is_empty());
-		let seen = cards.to_json(&Ok(plan), &on(Kind::X11, true));
+		let seen = cards.to_json(&Ok(plan), &on(Kind::X11, XServer::Local));
 		assert_eq!(seen["nvidia_option"]["available"], true);
 		assert_eq!(seen["nvidia_option"]["option"], "--gpu nvidia");
 		let plan = cards
-			.plan(GpuRequest::Nvidia, &on(Kind::X11, true))
+			.plan(GpuRequest::Nvidia, &on(Kind::X11, XServer::Local))
 			.unwrap();
 		assert_eq!((plan.applied, plan.offload), ("nvidia", true));
 		assert_eq!(
@@ -375,12 +387,12 @@ mod tests {
 		// Through the X11 server of a Wayland session, but not without one.
 		assert_eq!(
 			cards
-				.plan(GpuRequest::Nvidia, &on(Kind::Wayland, true))
+				.plan(GpuRequest::Nvidia, &on(Kind::Wayland, XServer::Local))
 				.unwrap()
 				.applied,
 			"nvidia"
 		);
-		let wayland_only = on(Kind::Wayland, false);
+		let wayland_only = on(Kind::Wayland, XServer::Absent);
 		assert_eq!(
 			cards.plan(GpuRequest::Auto, &wayland_only).unwrap().applied,
 			"default"
@@ -394,7 +406,7 @@ mod tests {
 	fn without_a_session_the_nvidia_card_is_not_offered() {
 		let nothing = Display {
 			kind: None,
-			x11: false,
+			x11: XServer::Absent,
 			reason: "Nobody is there".into(),
 		};
 		for with_two in [true, false] {
@@ -414,13 +426,39 @@ mod tests {
 		}
 	}
 
+	/// A screen shown on another computer, through a remote shell.
+	#[test]
+	fn for_a_screen_of_the_network_the_nvidia_card_is_not_offered() {
+		for with_two in [true, false] {
+			let root = tempfile::tempdir().unwrap();
+			if with_two {
+				add(root.path(), INTEL, true);
+			}
+			add(root.path(), RTX, !with_two);
+			driver(root.path());
+			let cards = cards(root.path());
+			for kind in [Kind::X11, Kind::Wayland] {
+				let remote = on(kind, XServer::Network);
+				let auto = cards.plan(GpuRequest::Auto, &remote);
+				let seen = cards.to_json(&auto, &remote);
+				assert_eq!(seen["plan"]["applied"], "default");
+				assert_eq!(seen["offload"]["possible"], false);
+				assert_eq!(seen["nvidia_option"]["available"], false);
+				let reason = seen["nvidia_option"]["reason"].as_str().unwrap();
+				assert!(reason.contains("reached by the network"), "{reason}");
+				let refused = cards.plan(GpuRequest::Nvidia, &remote).unwrap_err();
+				assert_eq!(refused.code, Code::Gpu);
+			}
+		}
+	}
+
 	#[test]
 	fn the_other_choices() {
 		let root = tempfile::tempdir().unwrap();
 		add(root.path(), INTEL, true);
 		add(root.path(), RTX, false);
 		driver(root.path());
-		let (cards, x11) = (cards(root.path()), on(Kind::X11, true));
+		let (cards, x11) = (cards(root.path()), on(Kind::X11, XServer::Local));
 		let plan = cards.plan(GpuRequest::Default, &x11).unwrap();
 		assert!(plan.vars.is_empty() && plan.unset.is_empty() && plan.args.is_empty());
 		let plan = cards.plan(GpuRequest::Integrated, &x11).unwrap();
@@ -433,7 +471,7 @@ mod tests {
 
 	#[test]
 	fn nothing_is_changed_when_it_would_not_help() {
-		let x11 = on(Kind::X11, true);
+		let x11 = on(Kind::X11, XServer::Local);
 		let reason = |build: &dyn Fn(&Path)| {
 			let root = tempfile::tempdir().unwrap();
 			build(root.path());
@@ -473,7 +511,7 @@ mod tests {
 		let root = tempfile::tempdir().unwrap();
 		add(root.path(), RTX, true);
 		driver(root.path());
-		let (cards, x11) = (cards(root.path()), on(Kind::X11, true));
+		let (cards, x11) = (cards(root.path()), on(Kind::X11, XServer::Local));
 		assert_eq!(
 			cards.plan(GpuRequest::Auto, &x11).unwrap().applied,
 			"default"
