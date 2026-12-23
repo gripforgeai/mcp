@@ -59,7 +59,6 @@
     "NODE_ENV",
     "NODE_OPTIONS",
     "TZ",
-    "GITHUB_OUTPUT",
     "GITHUB_REF_NAME",
     "GITHUB_SHA",
     "PUBLISHER_VERSION",

@@ -11,6 +11,7 @@ const base = {
 	'CONTRIBUTING.fr.md': '# A',
 	'CHANGELOG.md': '# A'
 }
+const FOLDER = '# A\n\n**Français.** A.'
 const run = (changes = {}) =>
 	checkReadme(
 		Object.entries({ ...base, ...changes })
@@ -19,12 +20,24 @@ const run = (changes = {}) =>
 	).map(({ file, rule }) => `${file} ${rule}`)
 
 test('a complete repository passes', () => {
-	assert.deepEqual(run({ 'a/README.md': '# A', 'a/b.txt': '' }), [])
+	assert.deepEqual(run({ 'a/README.md': FOLDER, 'a/b.txt': '' }), [])
 })
 
 test('every folder needs a README.md with a title, parents included', () => {
 	assert.deepEqual(run({ 'a/b/c.txt': '' }), ['a/b/README.md readme', 'a/README.md readme'])
 	assert.deepEqual(run({ 'a/README.md': 'no title' }), ['a/README.md readme'])
+})
+
+test('the README.md of a folder has its French part, or a French file next to it', () => {
+	assert.deepEqual(run({ 'a/README.md': '# A' }), ['a/README.md french'])
+	assert.deepEqual(run({ 'a/README.md': '# A', 'a/README.fr.md': '# A' }), [])
+	assert.deepEqual(run({ 'a/README.md': '# A\n\n## Français\n\nA.' }), [])
+	assert.deepEqual(run({ 'docs/README.md': FOLDER, 'docs/reference/README.md': FOLDER }), [])
+	const generated = { 'docs/reference/en/README.md': '# A', 'docs/reference/fr/README.md': '# A' }
+	assert.deepEqual(
+		run({ 'docs/README.md': FOLDER, 'docs/reference/README.md': FOLDER, ...generated }),
+		[]
+	)
 })
 
 test('.github itself needs none, its folders do', () => {

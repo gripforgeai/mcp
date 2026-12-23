@@ -6,7 +6,7 @@ script that prints what is wrong and exits with 1.
 | Script               | Command                  | What it refuses                                                                                                                                                                                                                                                              |
 | -------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `check-public.mjs`   | `npm run guard:public`   | What is not in the allow list: hosts, repositories, environment variables, root files. Also secrets, e-mail and IP addresses, accounts of people, machine paths, paths that climb several folders, generated files in the wrong place, administration tools in the contract. |
-| `check-readme.mjs`   | `npm run guard:readme`   | A folder without `README.md`, a missing entry document, a broken link.                                                                                                                                                                                                       |
+| `check-readme.mjs`   | `npm run guard:readme`   | A folder without `README.md`, a README without its French part, a missing entry document, a broken link.                                                                                                                                                                     |
 | `check-repo.mjs`     | `npm run guard:repo`     | A dependency or an action that is not pinned, a missing lock file, an install script (one of a dependency too, unless `.npmrc` turns them off), a secret or a wide permission in a workflow, another way to publish than a `v*` tag.                                         |
 | `check-pack.mjs`     | `npm run guard:pack`     | A package whose files differ from `pack-files.json`, or whose copies (licence, manifest) differ from their originals. Build first.                                                                                                                                           |
 | `check-contract.mjs` | `npm run guard:contract` | A rule of the [contract](../contract/README.md) that is broken. The rules live in [packages/contract](../packages/contract/README.md). Build first.                                                                                                                          |
@@ -81,6 +81,24 @@ un nombre exact de constats d'une règle dans un fichier, avec sa raison ; elle 
 Ni les exceptions ni les scripts ne répètent la valeur trouvée : ce serait la publier une fois de plus.
 Tout nom en majuscules avec un tiret bas compte comme une variable d'environnement, sauf si le fichier de code
 le déclare ou l'importe comme constante. Le nom des fichiers suit les mêmes règles que leur contenu.
+
+Ce que chaque contrôle refuse :
+
+- `check-public.mjs` (`npm run guard:public`) : ce qui n'est pas dans la liste d'autorisation (hôtes, dépôts, variables
+  d'environnement, fichiers à la racine) ; un secret, une adresse électronique ou IP, le compte d'une personne, un chemin de
+  machine, un chemin qui remonte plusieurs dossiers, un fichier généré mal placé, un outil d'administration au contrat ;
+- `check-readme.mjs` (`npm run guard:readme`) : un dossier sans `README.md`, un README sans sa partie française, un document
+  d'entrée absent, un lien cassé ;
+- `check-repo.mjs` (`npm run guard:repo`) : une dépendance ou une action sans version exacte, un fichier de verrouillage
+  absent, un script d'installation, un secret ou une permission large dans un workflow, une publication sans tag `v*` ;
+- `check-pack.mjs` (`npm run guard:pack`) : un paquet dont les fichiers diffèrent de `pack-files.json`, ou dont les copies
+  (licence, manifeste) diffèrent de leurs originaux ;
+- `check-contract.mjs` (`npm run guard:contract`) : une règle du [contrat](../contract/README.md) qui n'est pas suivie ;
+- `check-release.mjs` (`publish.yml` seulement) : un tag qui ne correspond pas à la version du paquet et de `server.json`, un
+  paquet privé, un contrat qui n'enregistre pas cette version, ou des instructions qui attendent encore un outil.
+
+Les contrôles du contrat, des fichiers générés et du paquet demandent une compilation d'abord. Les scripts lisent les
+fichiers que Git suit ou ajouterait ; `--root <dossier>` vérifie un autre dépôt.
 
 **Limites.** `check-public.mjs` reconnaît des formes, pas le sens : le nom d'un fournisseur ou d'un projet
 privé dans une phrase passe. Il ne lit ni les messages de commit, ni l'auteur et le committer d'un commit,

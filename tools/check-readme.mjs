@@ -1,4 +1,4 @@
-// Guard of the documentation: one README.md per folder, the entry documents exist, links lead somewhere.
+// Guard of the documentation: one README.md per folder, in both languages, the entry documents exist, links lead somewhere.
 import { posix } from 'node:path'
 import { isMain, report } from './lib/report.mjs'
 import { readTree, rootFromArgs } from './lib/tree.mjs'
@@ -15,6 +15,9 @@ const ENTRY_DOCUMENTS = [
 	'CONTRIBUTING.fr.md',
 	'CHANGELOG.md'
 ]
+// Written by "npm run gen", one folder per language.
+const ONE_LANGUAGE = /^docs\/reference\/(?:en|fr)$/
+const FRENCH_PART = /^(?:\*\*Français\.\*\*|## Français$)/m
 const LINKED_FROM_README = ['AGENTS.md', 'CONTRIBUTING.md']
 
 function foldersOf(paths) {
@@ -50,6 +53,17 @@ export function checkReadme(files) {
 				file: readme,
 				rule: 'readme',
 				message: 'missing, or does not start with a title'
+			})
+		else if (
+			!ONE_LANGUAGE.test(folder) &&
+			!FRENCH_PART.test(texts.get(readme)) &&
+			!texts.has(`${folder}/README.fr.md`)
+		)
+			findings.push({
+				file: readme,
+				rule: 'french',
+				message:
+					'needs a part "**Français.** …" or "## Français", or a README.fr.md next to it'
 			})
 	}
 	for (const path of ENTRY_DOCUMENTS) {

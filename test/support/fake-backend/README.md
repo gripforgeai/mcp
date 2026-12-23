@@ -27,7 +27,8 @@ scope that is missing gives the error `auth.scope` as a result. Without this opt
 
 - Arguments outside the schema give `validation.failed`. A tool of the computer gives `tool.local_only`.
 - Valid arguments that no example has are a protocol error: add an example, or fix the test.
-- It keeps nothing else between two calls. The text of its errors is its own.
+- It keeps nothing else between two calls. The text of its errors is its own, and it builds its answers without the code
+  of `packages/`: it stands for another program, and a mistake of the client must not appear on both sides.
 
 **Français.** Le serveur hébergé tel que le contrat le décrit, pour les tests d'un client. Il n'écoute que
 sur la boucle locale. Il répond à un appel par l'exemple du manifeste qui a la même entrée : `$any` devient
@@ -39,4 +40,6 @@ un exemple). Des arguments hors schéma rendent `validation.failed`, un outil du
 `tool.local_only` ; des arguments valides sans exemple sont une erreur de protocole. `keys` donne
 les portées de chaque clé : sans clé ou avec une clé inconnue, HTTP 401 avec `{ code, message }`, avant MCP ; portée
 absente, erreur `auth.scope` comme résultat. Sans cette option, aucune clé n'est demandée. `backend.requests` garde
-les en-têtes de chaque demande reçue ; rien d'autre n'est retenu entre deux appels. Le texte de ses erreurs est le sien.
+les en-têtes de chaque demande reçue ; rien d'autre n'est retenu entre deux appels. Le texte de ses erreurs est le sien, et il
+fait ses réponses sans le code de `packages/` : il tient lieu d'un autre programme, et une faute du client ne doit pas se
+trouver des deux côtés.
