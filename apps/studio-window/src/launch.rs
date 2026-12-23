@@ -35,8 +35,10 @@ pub fn arguments(profile: &Path, size: (u32, u32), gpu: &GpuPlan) -> Vec<OsStrin
 			"--disable-component-update",
 			// A page kept in memory would come back without being checked again.
 			"--disable-back-forward-cache",
-			// Nothing is saved in a profile that is deleted: do not ask for the keyring of the user.
+			// Nothing is saved in a profile that is deleted: do not ask for the keyring of the user,
+			// which on macOS would stop every request until an answer.
 			"--password-store=basic",
+			"--use-mock-keychain",
 			// The second one makes Chromium cancel ordinary requests while navigations are checked.
 			"--disable-features=Translate,AvoidCorsURLLoaderRestartOnRedirect",
 		]
@@ -263,7 +265,7 @@ impl Running {
 		} else {
 			(
 				Code::BrowserStart,
-				"The browser stopped before showing a window.",
+				"The browser stopped, or showed nothing.",
 			)
 		};
 		Failure::new(code, message)

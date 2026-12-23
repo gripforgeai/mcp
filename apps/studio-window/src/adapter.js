@@ -2,7 +2,7 @@
 ;(async () => {
 	const seen = { webgpu: null, webgl: null, http_status: null }
 	try {
-		const late = new Promise((resolve) => setTimeout(resolve, 5000))
+		const late = new Promise((resolve) => setTimeout(resolve, 3000))
 		const adapter = await Promise.race([navigator.gpu?.requestAdapter(), late])
 		if (adapter) {
 			const { vendor, architecture, description, isFallbackAdapter } = adapter.info

@@ -4,6 +4,8 @@
 mod support;
 
 use std::io::{BufRead, BufReader};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use support::{Home, Server, check, respond, start};
 
 /// Each attempt leaves the page in place, and the last one asks for a file that is allowed.
@@ -17,7 +19,7 @@ const click = (values) => {
 	link.click()
 }
 onload = async () => {
-	await wait(3000)
+	while (!(await (await fetch('/ready')).text()).startsWith('yes')) await wait(100)
 	location.href = 'OTHER/navigation?token=SECRET'
 	await wait(500)
 	location.href = '/redirect'
@@ -41,6 +43,8 @@ onload = async () => {
 fn a_real_browser_stays_where_it_is_told() {
 	let other = Server::start(|_, stream| respond(stream, "200 OK", b"other"));
 	let (page, elsewhere) = (PAGE.replace("OTHER", &other.origin), other.origin.clone());
+	let ready = Arc::new(AtomicBool::new(false));
+	let is_ready = ready.clone();
 	let server = Server::start(move |request, stream| {
 		if request.path == "/redirect" {
 			respond(
@@ -48,6 +52,9 @@ fn a_real_browser_stays_where_it_is_told() {
 				&format!("302 Found\r\nLocation: {elsewhere}/redirected"),
 				b"",
 			);
+		} else if request.path == "/ready" {
+			let answer: &[u8] = if is_ready.load(Ordering::SeqCst) { b"yes" } else { b"no" };
+			respond(stream, "200 OK", answer);
 		} else {
 			respond(stream, "200 OK\r\nContent-Type: text/html", page.as_bytes());
 		}
@@ -106,6 +113,7 @@ fn a_real_browser_stays_where_it_is_told() {
 		assert!(!line.contains("SECRET"));
 		if event["type"] == "loaded" {
 			leaks = command_lines_with("SECRET");
+			ready.store(true, Ordering::SeqCst);
 		}
 		events.push(event);
 	}
