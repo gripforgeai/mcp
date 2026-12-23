@@ -20,6 +20,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   failure. `asset_download` saves the files of an asset in a folder, checked, without replacing anything unless asked.
 - Added: the program that opens a studio page in its own window, on a graphical session, with Chrome or Chromium. It
   is not distributed, and nothing starts it yet.
+- Added: `npm run zip` builds an archive of the local program that only needs Node.js: nothing to install.
 - Changed: a version is published by a `v*` tag only. A push to a branch no longer publishes.
 - Changed: Node.js 22.13 or later will be required.
 

@@ -81,6 +81,7 @@ An error has a stable `code`, a `message`, and `how_to_fix`, which the agent can
 `npm run build` writes `bin/`, the only folder npm would receive: the program in one file, and the
 [manifest](../../generated/README.md). The [core](../core/README.md) and [contract](../contract/README.md)
 packages are not on npm, so their code is put in that file; the official MCP SDK stays an ordinary dependency.
+`npm run zip` writes another output, in `dist/zip/`: a [ZIP](zip/README.md) with every dependency inside.
 `tools/pack-files.json` lists what may be published. The package is marked `private`, so that it cannot be.
 
 ## Français
@@ -134,5 +135,6 @@ Les octets vont droit au stockage, aux adresses temporaires que donne GripForge.
 **Pour contribuer.** `npm run build` écrit `bin/`, le seul dossier que npm recevrait : le programme en un fichier,
 et le [manifeste](../../generated/README.md). Les paquets [core](../core/README.md) et
 [contract](../contract/README.md) ne sont pas sur npm : leur code est mis dans ce fichier. Le SDK MCP officiel
-reste une dépendance ordinaire. `tools/pack-files.json` liste ce qui peut être publié. Le paquet est marqué
+reste une dépendance ordinaire. `npm run zip` écrit une autre sortie, dans `dist/zip/` : un
+[ZIP](zip/README.fr.md) avec toutes les dépendances. `tools/pack-files.json` liste ce qui peut être publié. Le paquet est marqué
 `private` pour ne pas pouvoir l'être.
