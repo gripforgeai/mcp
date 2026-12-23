@@ -53,7 +53,11 @@ fn a_real_browser_stays_where_it_is_told() {
 				b"",
 			);
 		} else if request.path == "/ready" {
-			let answer: &[u8] = if is_ready.load(Ordering::SeqCst) { b"yes" } else { b"no" };
+			let answer: &[u8] = if is_ready.load(Ordering::SeqCst) {
+				b"yes"
+			} else {
+				b"no"
+			};
 			respond(stream, "200 OK", answer);
 		} else {
 			respond(stream, "200 OK\r\nContent-Type: text/html", page.as_bytes());
