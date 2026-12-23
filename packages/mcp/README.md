@@ -44,12 +44,11 @@ Once this version is published, `npx -y @gripforgeai/mcp` will replace that comm
 
 Three environment variables, and nothing else: no file is read, and there is no option on the command line.
 
-| Variable            | Role                                                                                                                                                                                                                                            |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GRIPFORGE_API_KEY` | Your key. Without it, the tools are listed, and each call answers `auth.missing` with what to do.                                                                                                                                               |
-| `GRIPFORGE_API_URL` | Another server than `https://gripforge.ai/mcp`. The address must start with `https://`, except on your own computer, and hold no user name, `?` or `#`. Without a path, `/mcp` is added. Your key is sent there: only set an address you trust. |
-
-| `GRIPFORGE_STUDIO_WINDOW` | `off`: a studio is only given as a link. Otherwise, the complete path of the [studio window](#studio-window), when it is not in its usual place. |
+| Variable                  | Role                                                                                                                                                                                                                                            |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GRIPFORGE_API_KEY`       | Your key. Without it, the tools are listed, and each call answers `auth.missing` with what to do.                                                                                                                                               |
+| `GRIPFORGE_API_URL`       | Another server than `https://gripforge.ai/mcp`. The address must start with `https://`, except on your own computer, and hold no user name, `?` or `#`. Without a path, `/mcp` is added. Your key is sent there: only set an address you trust. |
+| `GRIPFORGE_STUDIO_WINDOW` | `off`: a studio is only given as a link. Otherwise, the complete path of the [studio window](#studio-window), when it is not in its usual place.                                                                                                |
 
 ## Your key
 
@@ -84,14 +83,39 @@ That program is not distributed yet: build it from its folder. Like the other to
 
 - **Without a window**, the agent gets the link to give you, and a warning that says why: the program or the browser is not
   there, there is no graphical session, the window is off, or it failed.
-- **Nothing is ever downloaded by a call.** Without Chrome or Chromium, the agent gets the command that installs one, and
-  is told to ask you.
+- **Nothing is ever downloaded by a call.** Without Chrome or Chromium, the agent gets what to install, and is told to
+  ask you.
 - **The window is only a screen.** What you save goes to GripForge, and the agent reads it there. Closing the window
   changes nothing; the window closes when the agent stops, so save first.
 - **The link** opens your asset for a short time. The program gives it to the window only, out of sight of the other users of
   the computer. Your key is not given to the window.
 - **There is a screen, but the agent is told otherwise**: some clients pass on few variables. Add `DISPLAY`, or
-  `WAYLAND_DISPLAY` and `XDG_RUNTIME_DIR`, to `env` in the settings of the client.
+  `WAYLAND_DISPLAY` and `XDG_RUNTIME_DIR`, to `env` in the settings of the client; also `XAUTHORITY`, if your session sets it.
+- **Two graphics cards**: the window uses the default one. The program of the window can be asked for the NVIDIA card
+  with `--gpu nvidia`, but this package has no setting for it yet.
+
+`opened` says where the page is. When a window shows it:
+
+```json
+{ "opened": "window", "warnings": [] }
+```
+
+When there is none, here because it is turned off:
+
+```json
+{
+  "opened": "link",
+  "warnings": [
+    {
+      "code": "studio.window_off",
+      "message": "The studio window is turned off on this computer.",
+      "how_to_fix": "Give \"url\" to the user."
+    }
+  ]
+}
+```
+
+The rest of the answer, `job`, `url` and `expires_at`, is the one of the server.
 
 ## When something goes wrong
 
@@ -158,14 +182,20 @@ pas encore distribué : le construire depuis son dossier. Comme les autres outil
 
 - **Sans fenêtre**, l'agent reçoit le lien à vous donner, et un avertissement qui dit pourquoi : programme ou navigateur
   absent, pas de session graphique, fenêtre coupée, ou échec.
-- **Un appel ne télécharge jamais rien.** Sans Chrome ni Chromium, l'agent reçoit la commande qui en installe un, avec la
+- **Un appel ne télécharge jamais rien.** Sans Chrome ni Chromium, l'agent reçoit ce qu'il faut installer, avec la
   consigne de vous demander.
 - **La fenêtre n'est qu'un écran.** Ce que vous enregistrez va chez GripForge, où l'agent le lit. Fermer la fenêtre ne
   change rien ; elle se ferme quand l'agent s'arrête : enregistrer avant.
 - **Le lien** ouvre votre asset pour peu de temps. Le programme ne le donne qu'à la fenêtre, hors de vue des autres
   utilisateurs de l'ordinateur. Votre clé n'est pas donnée à la fenêtre.
 - **Il y a un écran, mais l'agent dit que non** : certains clients transmettent peu de variables. Ajouter `DISPLAY`, ou
-  `WAYLAND_DISPLAY` et `XDG_RUNTIME_DIR`, à `env` dans les réglages du client.
+  `WAYLAND_DISPLAY` et `XDG_RUNTIME_DIR`, à `env` dans les réglages du client ; et aussi `XAUTHORITY`, si votre session la
+  définit.
+- **Deux cartes graphiques** : la fenêtre prend celle par défaut. Le programme de la fenêtre sait prendre la carte NVIDIA
+  avec `--gpu nvidia`, mais ce paquet n'a pas encore de réglage pour le demander.
+
+`opened` dit où est la page : `window` quand une fenêtre la montre, sinon `link`, avec un avertissement qui dit pourquoi.
+Les deux réponses sont montrées plus haut. Le reste, `job`, `url` et `expires_at`, est la réponse du serveur.
 
 **En cas de problème.** Une erreur a un `code` stable, un `message`, et `how_to_fix`, que l'agent peut suivre.
 

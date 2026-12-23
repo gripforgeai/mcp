@@ -16,6 +16,7 @@ use std::time::{Duration, Instant};
 /// Shown until the page is there. Not `about:blank`, for which Chromium opens an ordinary window. The
 /// address is given later, through the pipes: it is never in the list of the processes.
 pub const START_PAGE: &str = "data:text/html,<title>GripForge</title>";
+/// Waited for twice at most. The local program kills this one after 15 s: see packages/mcp/src/studio/program.ts.
 const GRACE: Duration = Duration::from_secs(5);
 
 /// The options of the browser. No address, and nothing that weakens the sandbox.

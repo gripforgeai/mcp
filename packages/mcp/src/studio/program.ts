@@ -34,8 +34,12 @@ export interface WindowOptions {
 	allowLocal: boolean
 }
 
-/** For the window to close by itself, in milliseconds. Then it is stopped. */
-const GRACE = 3000
+/**
+ * For the program to end by itself, in milliseconds. Then it is killed, and its profile stays on the disk, with the
+ * address and its token in the history. So this is longer than all that it may need, in launch.rs of
+ * apps/studio-window: twice GRACE (5 s) for the browser, then 2 s to delete the profile.
+ */
+const GRACE = 15_000
 
 export function createStudioWindow({ program, env, allowLocal }: WindowOptions): StudioWindow {
 	const running = new Set<ChildProcess>()

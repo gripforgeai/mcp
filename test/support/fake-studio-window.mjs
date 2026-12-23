@@ -42,7 +42,7 @@ export const failure = (code, how_to_fix = 'Do this.') => ({
 /** What it does, in a file of its own: it is started by its path alone, as the real one is. */
 const PROGRAM = `
 const { appendFileSync } = require('node:fs')
-const { lines, stays, deaf } = SCENARIO
+const { lines, stays, deaf, cleaning } = SCENARIO
 const tell = (event) => appendFileSync(__filename + '.log', JSON.stringify(event) + '\\n')
 let input = ''
 process.stderr.write('A complaint that quotes token=SECRET\\n')
@@ -55,7 +55,10 @@ process.stdin.setEncoding('utf8').on('data', (chunk) => {
 	for (const line of lines) process.stdout.write(line)
 	if (!stays && !deaf) process.exitCode = 1, process.stdin.destroy()
 })
-process.stdin.on('end', () => tell({ ended: true }))
+process.stdin.on('end', () => {
+	tell({ ended: true })
+	if (cleaning) setTimeout(() => tell({ cleaned: true }), cleaning)
+})
 `
 
 /**
@@ -64,12 +67,13 @@ process.stdin.on('end', () => tell({ ended: true }))
  * @param {object[]} scenario.lines what it says once it has the address
  * @param {boolean} [scenario.stays] it goes on until its input is closed, like a window
  * @param {boolean} [scenario.deaf] it goes on even then
+ * @param {number} [scenario.cleaning] milliseconds it then needs to end, as the real one does to delete its profile
  * @returns {{ path: string, journal: () => any[], until: (is: (event: any) => boolean) => Promise<any> }}
  */
-export function fakeStudioWindow(t, { lines, stays = false, deaf = false }) {
+export function fakeStudioWindow(t, { lines, stays = false, deaf = false, cleaning = 0 }) {
 	const folder = mkdtempSync(join(tmpdir(), 'studio-window-'))
 	const path = join(folder, 'gripforge-studio-window')
-	const scenario = JSON.stringify({ lines: lines.map(line), stays, deaf })
+	const scenario = JSON.stringify({ lines: lines.map(line), stays, deaf, cleaning })
 	writeFileSync(path, `#!${process.execPath}${PROGRAM.replace('SCENARIO', () => scenario)}`)
 	chmodSync(path, 0o755)
 	writeFileSync(`${path}.log`, '')

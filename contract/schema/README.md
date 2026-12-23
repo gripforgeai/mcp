@@ -33,6 +33,8 @@ Inside `input` and `output`, a description that is not required (an item of a li
 the same limits when it is there: both languages, 160 characters at most each.
 
 In an example, `$fixture.name` stands for a value of the test data and `$any`, in an output only, for any value.
+The hosted server replays the examples of its tools: a hosted tool shows only what that server answers, never what the
+local package adds.
 
 **Français.** `tool.schema.json` donne la forme d'un fichier d'outil et `lists.schema.json` celle des listes
 fermées. Toute clé inconnue est refusée. Les règles sont dans le tableau ci-dessus ; en bref : un nom
@@ -45,4 +47,5 @@ payant (`quoted`) demande la portée `spend` et `max_cost` ; un outil long (`job
 `input` et `output`, une description facultative (élément de liste, alternative) suit les mêmes limites
 quand elle est là : deux langues, 160 caractères au plus chacune. `deprecated.since` est la version en
 préparation. Dans un exemple, `$fixture.nom` remplace une valeur des données de test et `$any`, en sortie
-seulement, n'importe quelle valeur.
+seulement, n'importe quelle valeur. Le serveur hébergé rejoue les exemples de
+ses outils : un outil hébergé ne montre que ce que ce serveur répond, jamais ce que le paquet local ajoute.

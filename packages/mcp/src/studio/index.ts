@@ -37,11 +37,13 @@ const WARNINGS: Record<string, string> = {
 export function createOpenStudio({
 	manifest,
 	program,
-	window
+	window,
+	limits = LIMITS
 }: {
 	manifest: Manifest
 	program: string | null
 	window: StudioWindow | null
+	limits?: typeof LIMITS
 }): OpenStudio {
 	function warningOf({ reason, detail, advice = '' }: NotOpened): Output['warnings'][number] {
 		const code = WARNINGS[reason] ?? 'studio.window_failed'
@@ -65,8 +67,8 @@ export function createOpenStudio({
 			withOutput(result, { ...output, opened: 'link', warnings: [...warnings, warning] })
 
 		if (!window) return asLink(contractWarning(manifest, { code: 'studio.window_off' }))
-		const left = LIMITS.call - (performance.now() - start)
-		const opening = await window.open(new URL(url), Math.min(LIMITS.open, left), signal)
+		const left = limits.call - (performance.now() - start)
+		const opening = await window.open(new URL(url), Math.min(limits.open, left), signal)
 		return opening.inWindow
 			? withOutput(result, { ...output, opened: 'window' })
 			: asLink(warningOf(opening))

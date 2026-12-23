@@ -365,8 +365,8 @@
     {
       "code": "studio.display_missing",
       "how_to_fix": {
-        "en": "Give \"url\" to the user, or use the tools that need no window. If this computer has a screen, the client hides it: its settings must pass on DISPLAY, or WAYLAND_DISPLAY and XDG_RUNTIME_DIR.",
-        "fr": "Donner « url » à l'utilisateur, ou prendre les outils sans fenêtre. Si ce poste a un écran, le client le cache : ses réglages doivent transmettre DISPLAY, ou WAYLAND_DISPLAY et XDG_RUNTIME_DIR."
+        "en": "Give \"url\" to the user, or use the tools that need no window. If this computer has a screen, the client hides it: its settings must pass on DISPLAY, or WAYLAND_DISPLAY and XDG_RUNTIME_DIR, and XAUTHORITY if the session sets it.",
+        "fr": "Donner « url » à l'utilisateur, ou prendre les outils sans fenêtre. Si ce poste a un écran, le client le cache : ses réglages doivent transmettre DISPLAY, ou WAYLAND_DISPLAY et XDG_RUNTIME_DIR, et XAUTHORITY si la session la définit."
       },
       "message": {
         "en": "No window can open here: there is no graphical session.",

@@ -212,6 +212,13 @@ test('studio_open does not reflect the HUD theme studio', () => {
 	assert.ok(!tool('studio_open').reflects.some(({ page }) => page === 'studio-theme'))
 })
 
+test('the examples of studio_open are what the hosted server answers, not the local package', () => {
+	for (const { id, output } of tool('studio_open').examples) {
+		assert.equal(output.opened, 'link', id)
+		assert.deepEqual(output.warnings, [], id)
+	}
+})
+
 test('asset_upload takes what upload_finish takes, and gives the same job', () => {
 	const [upload, finish] = [tool('asset_upload'), tool('upload_finish')]
 	assert.deepEqual(upload.hides, ['upload_start', 'upload_finish'])

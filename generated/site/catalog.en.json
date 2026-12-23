@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:fdb46f116a9ebb8481de32726243203845a2d83ed454604b5e4e6673423d9e4a",
+  "fingerprint": "sha256:9f964ce15b5e8dc944c022947487ef4c8fa2bfbea8338631ab22958c1cdc462e",
   "language": "en",
   "categories": [
     {
@@ -4103,52 +4103,6 @@
                 "opened": "link",
                 "expires_at": "$any",
                 "warnings": []
-              }
-            },
-            {
-              "id": "window-on-this-computer",
-              "title": "Local package: a window opens on the computer",
-              "input": {
-                "asset_id": "$fixture.asset3d",
-                "tab": "mesh"
-              },
-              "output": {
-                "job": {
-                  "id": "$any",
-                  "kind": "studio",
-                  "status": "waiting_user",
-                  "progress": null
-                },
-                "url": "$any",
-                "opened": "window",
-                "expires_at": "$any",
-                "warnings": []
-              }
-            },
-            {
-              "id": "no-window",
-              "title": "Local package: no window opens, the link is given",
-              "input": {
-                "asset_id": "$fixture.asset3d",
-                "tab": "face"
-              },
-              "output": {
-                "job": {
-                  "id": "$any",
-                  "kind": "studio",
-                  "status": "waiting_user",
-                  "progress": null
-                },
-                "url": "$any",
-                "opened": "link",
-                "expires_at": "$any",
-                "warnings": [
-                  {
-                    "code": "studio.window_off",
-                    "message": "The studio window is turned off on this computer.",
-                    "how_to_fix": "Give \"url\" to the user."
-                  }
-                ]
               }
             }
           ]

@@ -5,7 +5,7 @@ import { chmodSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { setTimeout } from 'node:timers/promises'
-import { createStudioWindow } from '#mcp/studio/program.js'
+import { createOpenStudio, createStudioWindow } from '#mcp/studio/index.js'
 import { readManifest, startFakeBackend } from '#support/fake-backend/index.mjs'
 import {
 	failure,
@@ -117,7 +117,7 @@ test('without the program, the link is given with the reason', async (t) => {
 	assert.match(relative.message, /complete path/)
 })
 
-test('without a browser, the user gets the command, and nothing is downloaded', async (t) => {
+test('without a browser, the user gets the advice of the program, and nothing is downloaded', async (t) => {
 	const advice = 'With the agreement of the user, run "browser install --accept-download".'
 	const window = fakeStudioWindow(t, { lines: [failure('browser.missing', advice)] })
 	const warning = linkOf((await openWith(t, window.path)).output)
@@ -184,16 +184,19 @@ test('an error of the server goes through, and opens nothing', async (t) => {
 	assert.deepEqual(window.journal(), [])
 })
 
-test('the client leaves while the window opens: even a deaf program is stopped', async (t) => {
+test('the client leaves while the window opens: even a deaf program is stopped, but not too early', async (t) => {
 	const window = fakeStudioWindow(t, { lines: [], deaf: true })
 	const { url } = await backendFor(t)
 	const asked = window.until(({ pid }) => pid)
 	const variables = env(url, window.path)
-	assert.deepEqual(await leaveDuringCall(t, { env: variables, manifest, call: CALL, asked }), [
-		0,
-		null
-	])
-	assert.ok(!isRunning((await asked).pid))
+	const leaving = { env: variables, manifest, call: CALL, asked, limit: 30_000 }
+	const ended = leaveDuringCall(t, leaving)
+	const { pid } = await asked
+	const start = performance.now()
+	assert.deepEqual(await ended, [0, null])
+	assert.ok(!isRunning(pid))
+	// The real one may need 12 seconds to close its browser and delete the profile.
+	assert.ok(performance.now() - start > 12_000, 'killed while it may still be cleaning')
 })
 
 test('an open window does not keep the program there once the client has left', async (t) => {
@@ -237,6 +240,35 @@ test('a call that is cancelled closes the window that was opening', async (t) =>
 	call.abort()
 	assert.equal((await opening).inWindow, false)
 	await program.until(({ ended }) => ended)
+})
+
+test('a program that takes its time to delete the profile is not killed', async (t) => {
+	const program = fakeStudioWindow(t, {
+		lines: [OPENED, loaded(403)],
+		stays: true,
+		cleaning: 4000
+	})
+	const { signal } = new AbortController()
+	assert.equal((await windowOf(program).open(PAGE, 5000, signal)).detail, 'HTTP 403')
+	await program.until(({ cleaned }) => cleaned)
+})
+
+test('a slow server and a silent window: the link is given before the client gives up', async (t) => {
+	const silent = fakeStudioWindow(t, { lines: [], stays: true })
+	const openStudio = createOpenStudio({
+		manifest,
+		program: silent.path,
+		window: windowOf(silent),
+		limits: { open: 30_000, call: 2000 }
+	})
+	const start = performance.now()
+	const { structuredContent } = await openStudio(async () => {
+		await setTimeout(1000)
+		return { content: [], structuredContent: ANSWER }
+	}, new AbortController().signal)
+	assert.ok(performance.now() - start < 10_000, 'the call is too long')
+	assert.equal(linkOf(structuredContent).code, 'studio.window_failed')
+	await silent.until(({ ended }) => ended)
 })
 
 test('a page of this computer is admitted only when the server is there too', async (t) => {

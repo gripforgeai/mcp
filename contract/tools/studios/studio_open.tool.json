@@ -114,60 +114,6 @@
         "expires_at": "$any",
         "warnings": []
       }
-    },
-    {
-      "id": "window-on-this-computer",
-      "given": "minimal",
-      "title": {
-        "en": "Local package: a window opens on the computer",
-        "fr": "Paquet local : une fenêtre s'ouvre sur le poste"
-      },
-      "input": {
-        "asset_id": "$fixture.asset3d",
-        "tab": "mesh"
-      },
-      "output": {
-        "job": {
-          "id": "$any",
-          "kind": "studio",
-          "status": "waiting_user",
-          "progress": null
-        },
-        "url": "$any",
-        "opened": "window",
-        "expires_at": "$any",
-        "warnings": []
-      }
-    },
-    {
-      "id": "no-window",
-      "given": "minimal",
-      "title": {
-        "en": "Local package: no window opens, the link is given",
-        "fr": "Paquet local : aucune fenêtre ne s'ouvre, le lien est donné"
-      },
-      "input": {
-        "asset_id": "$fixture.asset3d",
-        "tab": "face"
-      },
-      "output": {
-        "job": {
-          "id": "$any",
-          "kind": "studio",
-          "status": "waiting_user",
-          "progress": null
-        },
-        "url": "$any",
-        "opened": "link",
-        "expires_at": "$any",
-        "warnings": [
-          {
-            "code": "studio.window_off",
-            "message": "The studio window is turned off on this computer.",
-            "how_to_fix": "Give \"url\" to the user."
-          }
-        ]
-      }
     }
   ]
 }

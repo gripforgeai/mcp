@@ -26,7 +26,8 @@ message or a log. The key is taken out of the variables that the program receive
 **Nothing is installed here.** The program is only asked to `open`. A call of a tool must never start a download.
 
 **The end.** The window closes with the client, through the standard input of the program; one that has not stopped after
-three seconds is killed. Closing the window by hand changes nothing: `job_get` follows the work.
+fifteen seconds is killed. It needs up to twelve to close its browser and delete the profile, whose history holds the
+address. Closing the window by hand changes nothing: `job_get` follows the work.
 
 **Français.** Ce que ce paquet ajoute à `studio_open`, un outil du serveur hébergé : la page dans une fenêtre de ce poste.
 `index.ts` complète la réponse du serveur, `program.ts` lance
@@ -40,5 +41,6 @@ le programme d'`apps/studio-window`, lit ses lignes et l'arrête.
   un message ou un journal. La clé est retirée des variables que reçoit le programme.
 - **Installation.** Rien n'est installé ici : il n'est demandé au programme que d'ouvrir. Un appel d'outil ne lance jamais un
   téléchargement ; l'agent reçoit la consigne, l'utilisateur décide.
-- **Fin.** La fenêtre se ferme avec le client, par l'entrée standard du programme ; s'il n'est pas arrêté après trois
-  secondes, il est tué. Fermer la fenêtre à la main ne change rien : `job_get` suit le travail.
+- **Fin.** La fenêtre se ferme avec le client, par l'entrée standard du programme ; s'il n'est pas arrêté après quinze
+  secondes, il est tué. Il lui en faut jusqu'à douze pour fermer son navigateur et effacer le profil, dont l'historique
+  contient l'adresse. Fermer la fenêtre à la main ne change rien : `job_get` suit le travail.

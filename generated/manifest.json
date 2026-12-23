@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:fdb46f116a9ebb8481de32726243203845a2d83ed454604b5e4e6673423d9e4a",
+  "fingerprint": "sha256:9f964ce15b5e8dc944c022947487ef4c8fa2bfbea8338631ab22958c1cdc462e",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes game assets (3D models, textures, skies, animations, HUD) and games built from kits. Each tool mirrors a page of gripforge.ai.\nStart with account_get. Find assets with asset_search. See what can be generated with generator_list.\n\nRules:\n1. Paid work: call generation_quote, show the result, get the user's agreement, then call generation_start with the max_cost the quote gives.\n2. Long work returns a job. Read it with job_get after poll_after_s seconds, not sooner.\n3. Manual edits (scale, paint, rig) happen in a studio: studio_open opens a window or gives a link (see opened), job_get tells when the user saved.\n4. Never guess parameters: generator_get gives the exact schema.\n5. An error carries how_to_fix: do it before retrying. Warnings advise, they never block.\nMore: doc_search.",
   "categories": [
@@ -746,8 +746,8 @@
     {
       "code": "studio.display_missing",
       "how_to_fix": {
-        "en": "Give \"url\" to the user, or use the tools that need no window. If this computer has a screen, the client hides it: its settings must pass on DISPLAY, or WAYLAND_DISPLAY and XDG_RUNTIME_DIR.",
-        "fr": "Donner « url » à l'utilisateur, ou prendre les outils sans fenêtre. Si ce poste a un écran, le client le cache : ses réglages doivent transmettre DISPLAY, ou WAYLAND_DISPLAY et XDG_RUNTIME_DIR."
+        "en": "Give \"url\" to the user, or use the tools that need no window. If this computer has a screen, the client hides it: its settings must pass on DISPLAY, or WAYLAND_DISPLAY and XDG_RUNTIME_DIR, and XAUTHORITY if the session sets it.",
+        "fr": "Donner « url » à l'utilisateur, ou prendre les outils sans fenêtre. Si ce poste a un écran, le client le cache : ses réglages doivent transmettre DISPLAY, ou WAYLAND_DISPLAY et XDG_RUNTIME_DIR, et XAUTHORITY si la session la définit."
       },
       "message": {
         "en": "No window can open here: there is no graphical session.",
@@ -6852,60 +6852,6 @@
             "opened": "link",
             "expires_at": "$any",
             "warnings": []
-          }
-        },
-        {
-          "id": "window-on-this-computer",
-          "given": "minimal",
-          "title": {
-            "en": "Local package: a window opens on the computer",
-            "fr": "Paquet local : une fenêtre s'ouvre sur le poste"
-          },
-          "input": {
-            "asset_id": "$fixture.asset3d",
-            "tab": "mesh"
-          },
-          "output": {
-            "job": {
-              "id": "$any",
-              "kind": "studio",
-              "status": "waiting_user",
-              "progress": null
-            },
-            "url": "$any",
-            "opened": "window",
-            "expires_at": "$any",
-            "warnings": []
-          }
-        },
-        {
-          "id": "no-window",
-          "given": "minimal",
-          "title": {
-            "en": "Local package: no window opens, the link is given",
-            "fr": "Paquet local : aucune fenêtre ne s'ouvre, le lien est donné"
-          },
-          "input": {
-            "asset_id": "$fixture.asset3d",
-            "tab": "face"
-          },
-          "output": {
-            "job": {
-              "id": "$any",
-              "kind": "studio",
-              "status": "waiting_user",
-              "progress": null
-            },
-            "url": "$any",
-            "opened": "link",
-            "expires_at": "$any",
-            "warnings": [
-              {
-                "code": "studio.window_off",
-                "message": "The studio window is turned off on this computer.",
-                "how_to_fix": "Give \"url\" to the user."
-              }
-            ]
           }
         }
       ]

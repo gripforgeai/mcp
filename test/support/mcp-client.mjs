@@ -80,9 +80,10 @@ export async function connectProgram(
 
 /**
  * Starts the program, sends it a call, and closes its input once `asked` is settled.
+ * `limit`, in milliseconds, is how long it may take to end.
  * @returns {Promise<[number | null, string | null]>} how it ended: its exit code and its signal
  */
-export async function leaveDuringCall(t, { env, manifest, call, asked }) {
+export async function leaveDuringCall(t, { env, manifest, call, asked, limit = 5000 }) {
 	const program = spawn(process.execPath, [installProgram(t, manifest)], {
 		env: { ...process.env, ...env },
 		stdio: ['pipe', 'ignore', 'inherit']
@@ -101,8 +102,8 @@ export async function leaveDuringCall(t, { env, manifest, call, asked }) {
 		program.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`)
 	await asked
 	program.stdin.end()
-	// Well under the limits of the program, which would end it too.
-	return once(program, 'exit', { signal: AbortSignal.timeout(5000) })
+	// To be kept under the limit of a call, 45 seconds, which would end the program too.
+	return once(program, 'exit', { signal: AbortSignal.timeout(limit) })
 }
 
 /** @returns {string} path of the program */
