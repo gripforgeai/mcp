@@ -119,10 +119,17 @@ jobs:
           program="$PWD/apps/studio-window/target/debug/gripforge-studio-window"
           npm run build
           node "$trial" session "$program"
-          sudo launchctl submit -l session.trial -o "$PWD/service.log" -e "$PWD/service.log" -- "$(command -v node)" "$trial" service "$program"
+          # In the domain of the system: "launchctl submit" would stay in the session of the runner.
+          plutil -create xml1 session.plist
+          plutil -insert Label -string session.trial session.plist
+          plutil -insert RunAtLoad -bool true session.plist
+          plutil -insert StandardOutPath -string "$PWD/service.log" session.plist
+          plutil -insert StandardErrorPath -string "$PWD/service.log" session.plist
+          plutil -insert ProgramArguments -json "[\"$(command -v node)\",\"$trial\",\"service\",\"$program\"]" session.plist
+          sudo chown root:wheel session.plist
+          sudo launchctl bootstrap system "$PWD/session.plist"
           for _ in $(seq 60); do grep -qs '^trial:' service.log && break; sleep 1; done
-          # It may be gone already.
-          sudo launchctl remove session.trial || true
+          sudo launchctl bootout system/session.trial
           cat service.log
           grep -q '^trial: as expected' service.log
 
