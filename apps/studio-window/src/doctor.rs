@@ -75,6 +75,10 @@ pub fn examine(system: &System, options: &BrowserOptions, probe: bool, reporter:
 		Ok(plan) => format!("Card used: {} ({})", plan.applied, plan.reason),
 		Err(Failure { message, .. }) => format!("Card used: {message}"),
 	});
+	text.push(match cards.nvidia_option(&display) {
+		Ok(_) => "NVIDIA card: available, only when asked with --gpu nvidia".into(),
+		Err(reason) => format!("NVIDIA card: not available ({reason})"),
+	});
 	if !probe.is_null() {
 		text.push(format!("Seen in a window: {probe}"));
 	}

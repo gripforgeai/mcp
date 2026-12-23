@@ -160,7 +160,7 @@
         },
         "gpu": {
           "type": "object",
-          "required": ["cards", "nvidia_driver", "offload", "plan"],
+          "required": ["cards", "nvidia_driver", "offload", "nvidia_option", "plan"],
           "properties": {
             "cards": {
               "type": "array",
@@ -193,6 +193,22 @@
               "properties": {
                 "possible": {
                   "type": "boolean"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            },
+            "nvidia_option": {
+              "type": "object",
+              "description": "Whether open can be asked to use the NVIDIA card. It is never used without being asked.",
+              "required": ["available", "option", "reason"],
+              "properties": {
+                "available": {
+                  "type": "boolean"
+                },
+                "option": {
+                  "const": "--gpu nvidia"
                 },
                 "reason": {
                   "type": "string"
