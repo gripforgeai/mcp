@@ -95,7 +95,7 @@ fn wayland_socket(system: &System) -> Option<PathBuf> {
 }
 
 /// `:0` and `unix:0` are local. Any other name is a server reached by the network, such as the one of
-/// a remote shell: the browser will tell.
+/// a remote shell, which may be long gone. The part before a `/` is a protocol, or the name of this computer.
 #[cfg(all(unix, not(target_os = "macos")))]
 fn x_server_answers(system: &System, name: &str) -> bool {
 	use std::os::unix::net::UnixStream;
@@ -105,8 +105,9 @@ fn x_server_answers(system: &System, name: &str) -> bool {
 	let Ok(number) = screen.split('.').next().unwrap_or_default().parse::<u32>() else {
 		return false;
 	};
+	let host = host.rsplit('/').next().unwrap_or_default();
 	if !matches!(host, "" | "unix") {
-		return true;
+		return tcp_answers(host.trim_matches(['[', ']']), number);
 	}
 	let socket = system.file(&format!("tmp/.X11-unix/X{number}"));
 	if UnixStream::connect(&socket).is_ok() {
@@ -121,6 +122,21 @@ fn x_server_answers(system: &System, name: &str) -> bool {
 	}
 	#[cfg(not(target_os = "linux"))]
 	false
+}
+
+#[cfg(all(unix, not(target_os = "macos")))]
+fn tcp_answers(host: &str, number: u32) -> bool {
+	use std::net::{TcpStream, ToSocketAddrs};
+	let Some(port) = number
+		.checked_add(6000)
+		.and_then(|port| u16::try_from(port).ok())
+	else {
+		return false;
+	};
+	let limit = std::time::Duration::from_secs(1);
+	(host, port).to_socket_addrs().is_ok_and(|mut addresses| {
+		addresses.any(|address| TcpStream::connect_timeout(&address, limit).is_ok())
+	})
 }
 
 /// A service or a remote shell runs on a window station that nobody sees.
@@ -212,11 +228,23 @@ mod tests {
 			"announced, but nobody answers"
 		);
 		assert_eq!(kind(&[("DISPLAY", "nonsense")]), None);
-		assert_eq!(
-			kind(&[("DISPLAY", "localhost:10.0")]),
-			Some(Kind::X11),
-			"remote shell"
-		);
+		// The server of a remote shell, then the same once the shell is closed.
+		let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+		let number = server.local_addr().unwrap().port() - 6000;
+		let names = ["127.0.0.1", "tcp/127.0.0.1"].map(|host| format!("{host}:{number}.0"));
+		for name in &names {
+			assert_eq!(kind(&[("DISPLAY", name)]), Some(Kind::X11), "{name}");
+		}
+		drop(server);
+		for name in &names {
+			// A program that another test is starting may hold the port for an instant.
+			let gone = (0..100).any(|_| {
+				std::thread::sleep(std::time::Duration::from_millis(20));
+				kind(&[("DISPLAY", name)]).is_none()
+			});
+			assert!(gone, "{name}");
+		}
+		assert_eq!(kind(&[("DISPLAY", "127.0.0.1:4294967295")]), None);
 		assert_eq!(kind(&[("XDG_RUNTIME_DIR", runtime)]), None);
 
 		let _x = UnixListener::bind(root.path().join("tmp/.X11-unix/X7")).unwrap();

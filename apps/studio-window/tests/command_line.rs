@@ -59,6 +59,10 @@ fn without_a_graphical_session_nothing_is_tried() {
 	assert_eq!(outcome.code, Some(0));
 	assert_eq!(outcome.events[0]["ready"], false);
 	assert_eq!(outcome.events[0]["display"]["available"], false);
+	assert_eq!(
+		outcome.events[0]["gpu"]["nvidia_option"]["available"],
+		false
+	);
 }
 
 #[test]
@@ -145,7 +149,9 @@ fn the_default_browser_gets_a_single_use_address() {
 		"--browser-path",
 		"absent",
 	]);
-	command.env("PATH", &folder).env("DISPLAY", "localhost:99");
+	command
+		.env("PATH", &folder)
+		.env("DISPLAY", support::display());
 	let child = support::start(command, "https://embed.gripforge.ai/a?token=SECRET\n");
 	let opened = home.path().join("opened");
 	support::eventually("the opener is called", || opened.exists());

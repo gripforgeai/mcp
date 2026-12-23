@@ -44,7 +44,9 @@ Every command takes `--json`. The lines are described by [a schema](schema/READM
 | 16        | The graphics card asked for is not available                      |
 | 17        | The page could not be reached, stopped, or left its origin        |
 
-With code 10, use the tools that need no window, or give the link to the user.
+A graphical session counts only when its server answers: an X11 or a Wayland one on Linux, also when `DISPLAY` names a
+server reached by the network, such as the one of a remote shell. With code 10, use the tools that need no window, or
+give the link to the user.
 
 ## The browser
 
@@ -81,7 +83,9 @@ AppArmor profile that names the future file lifts this. The sandbox is never tur
 On a Linux computer with two cards whose NVIDIA driver runs, `--gpu nvidia` has the window computed by the NVIDIA card
 (PRIME render offload). This is set on the process of the browser only: nothing is written in the system. **It is an
 option that is offered, never a default**: `auto` does not use it, even where it would work. `doctor` says whether the
-option is available on this computer, under `nvidia_option`: show it to the user, who decides.
+option is available on this computer, under `nvidia_option`: show it to the user, who decides. It never is without
+a graphical session. **Not tried on a real screen yet**: available means that the card, its driver and the X11 server are
+there, not that a window drawn by the card was seen.
 
 | `--gpu`      | Effect                                                                         |
 | ------------ | ------------------------------------------------------------------------------ |
@@ -90,9 +94,9 @@ option is available on this computer, under `nvidia_option`: show it to the user
 | `integrated` | The other card                                                                 |
 | `default`    | Nothing is changed                                                             |
 
-The NVIDIA card goes through X11, also in a Wayland session that has an X11 server. It gives the page WebGPU, which
-Chromium does not turn on by itself there: for that, `--enable-unsafe-webgpu` lifts checks of the browser, on admitted
-pages only. The browser may show a bar about it. What was obtained is in `loaded`, under `adapter`: what the page
+The NVIDIA card goes through X11, also in a Wayland session that has an X11 server. It is meant to give the page
+WebGPU, which Chromium does not turn on by itself there: for that, `--enable-unsafe-webgpu` lifts checks of the
+browser, on admitted pages only. The browser may show a bar about it. What was obtained is in `loaded`, under `adapter`: what the page
 itself sees.
 
 On Windows and macOS, the choice belongs to the settings of the system: `nvidia` and `integrated` are refused.
@@ -142,7 +146,8 @@ avec `cargo build --release`.
   Windows). Jamais en argument : elle porte un jeton, et les autres utilisateurs du poste peuvent lire les arguments.
 - **Lignes.** `opened`, `loaded`, puis `closed` ; `refused` dit ce que la fenêtre n'a pas fait ; `error` porte un code
   stable. Le tableau plus haut donne les codes de sortie. **Code 10 : pas de session graphique**, rien n'a été
-  essayé ; prendre les outils sans fenêtre, ou donner le lien à l'utilisateur.
+  essayé ; prendre les outils sans fenêtre, ou donner le lien à l'utilisateur. Sous Linux, une session ne compte que si
+  son serveur X11 ou Wayland répond, même quand `DISPLAY` nomme un serveur joint par le réseau.
 - **Navigateur.** Toujours un Chromium, jamais la vue web du système : d'abord celui que partagent les programmes
   GripForge, sinon Google Chrome ou Chromium installé (pas un snap), sinon l'erreur `browser.missing`. Avec
   `--fallback default-browser`, l'adresse passe au navigateur par défaut, sans suivi : il reçoit une adresse de ce
@@ -161,8 +166,10 @@ avec `cargo build --release`.
 - **Carte graphique.** Sur un poste Linux à deux cartes dont le pilote NVIDIA tourne, `--gpu nvidia` fait calculer la
   fenêtre par la carte NVIDIA (déport PRIME), par X11. **C'est une option proposée, jamais un réglage par défaut** :
   `auto` ne la prend pas, même là où elle marcherait. `doctor` dit, sous `nvidia_option`, si elle est disponible sur ce
-  poste : le montrer à l'utilisateur, qui décide. Seul le processus du navigateur est réglé, rien n'est écrit dans le système. `--gpu` accepte `auto`, `nvidia`, `integrated` et
-  `default`. Le mode NVIDIA lève des contrôles de Chromium sur WebGPU, pour les seules pages admises, et le navigateur
+  poste : le montrer à l'utilisateur, qui décide. Elle ne l'est pas sans session graphique. **Pas encore essayé sur un
+  vrai écran** : disponible veut dire que la carte, son pilote et le serveur X11 sont là, pas qu'une fenêtre dessinée
+  par la carte a été vue. Seul le processus du navigateur est réglé, rien n'est écrit dans le système. `--gpu` accepte `auto`, `nvidia`, `integrated` et
+  `default`. Le mode NVIDIA est fait pour donner WebGPU à la page : il lève pour cela des contrôles de Chromium, pour les seules pages admises, et le navigateur
   peut l'afficher dans une barre. `adapter`, dans `loaded`, donne ce que la page voit vraiment. Sous Windows et macOS,
   ce choix se fait dans les réglages du système.
 - **Refus.** Toute page ou cadre d'une autre origine, redirections comprises ; toute deuxième fenêtre ; tout lien vers
