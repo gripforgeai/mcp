@@ -410,7 +410,7 @@ mod windows {
 #[cfg(test)]
 mod tests {
 	use super::*;
-	use crate::display::Display;
+	use crate::display::{Display, XServer};
 	use crate::gpu::{Card, Cards, GpuRequest};
 
 	#[test]
@@ -429,7 +429,7 @@ mod tests {
 		};
 		let display = Display {
 			kind: None,
-			x11: true,
+			x11: XServer::Local,
 			reason: String::new(),
 		};
 		for (request, applied, exception) in [
