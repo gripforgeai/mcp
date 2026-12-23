@@ -17,6 +17,7 @@
 | `handover.rs`             | Hands the address over to the default browser, when asked.                         |
 | `doctor.rs`, `report.rs`  | The state of the computer; every line that is printed, and the errors.             |
 | `adapter.js`, `title.js`  | Run in the page, apart from its scripts: the card it really gets, a neutral title. |
+| `links.js`                | There too: refuses the links that would open another application.                  |
 
 To add an error: a `Code` in `report.rs`, then its name in [the schema](../schema/README.md). A test compares them.
 

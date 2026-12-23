@@ -3,6 +3,7 @@
 //! `<folder>/chrome-for-testing/<version>/<platform>/` holds the unpacked archive and `browser.json`,
 //! written last. The folder only appears once complete, by a rename.
 
+use crate::browser::sandbox_problem;
 use crate::manifest::{Archive, Manifest, platform};
 use crate::report::{Code, Failure};
 use crate::system::System;
@@ -185,16 +186,24 @@ pub enum Step {
 pub struct Installer<'a> {
 	pub store: &'a Store,
 	pub manifest: &'a Manifest,
-	/// The only origin that may be contacted. Tests use a server of this computer.
+	/// The only place that may be contacted. Tests use a server of this computer.
 	pub origin: &'a str,
 	pub free_space: fn(&Path) -> io::Result<u64>,
+	/// Why this system would refuse the browser once installed.
+	pub refusal: Option<String>,
 }
 
-pub const ORIGIN: &str = "https://storage.googleapis.com";
+/// The folder where the maker puts its archives: nothing is received from anywhere else.
+pub const ORIGIN: &str = "https://storage.googleapis.com/chrome-for-testing-public";
 
 impl<'a> Installer<'a> {
-	pub fn new(store: &'a Store, manifest: &'a Manifest) -> Self {
+	pub fn new(system: &System, store: &'a Store, manifest: &'a Manifest) -> Self {
+		let future = manifest.archive().ok().map(|(platform, archive)| {
+			let folder = store.folder.join(&manifest.version).join(platform);
+			folder.join(&archive.executable)
+		});
 		Self {
+			refusal: future.and_then(|path| sandbox_problem(system, &path)),
 			store,
 			manifest,
 			origin: ORIGIN,
@@ -219,6 +228,10 @@ impl<'a> Installer<'a> {
 	/// The archive and its fingerprint, or why it cannot be downloaded.
 	pub fn ready(&self) -> Result<(&'a str, &'a Archive, &'a str), Failure> {
 		let (platform, archive) = self.manifest.archive()?;
+		if let Some(refusal) = &self.refusal {
+			let message = format!("The shared browser could not run here: {refusal}.");
+			return Err(Failure::new(Code::DownloadUnusable, message));
+		}
 		let sha256 = archive.sha256.as_deref().ok_or_else(|| {
 			Failure::new(
 				Code::NotPinned,

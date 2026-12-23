@@ -142,7 +142,7 @@ pub fn read_file(_: &Path) -> Result<String, Failure> {
 mod tests {
 	use super::*;
 
-	const LOOPBACK: &str = concat!("http:", "//[::1]:80");
+	const LOOPBACK: &str = "http://[::1]:80";
 
 	fn code(result: Result<Address, Failure>) -> Code {
 		result.expect_err("should be refused").code
@@ -177,7 +177,7 @@ mod tests {
 				"{invalid}"
 			);
 		}
-		let with_user = concat!("https:", "//user", "@", "embed.gripforge.ai/");
+		let with_user = "https://user@embed.gripforge.ai/";
 		assert_eq!(code(origins.address(with_user)), Code::AddressInvalid);
 	}
 

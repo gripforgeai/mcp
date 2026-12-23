@@ -124,12 +124,12 @@ impl DevTools {
 }
 
 /// For the tests, and absent from the program that is distributed: the names of the messages, never what
-/// they hold, in the file that the variable `studio_window_trace` gives.
+/// they hold, in the file that the variable `STUDIO_WINDOW_TRACE` gives.
 fn trace(way: char, message: &Value) {
 	if !cfg!(debug_assertions) {
 		return;
 	}
-	let Some(path) = std::env::var_os("studio_window_trace") else {
+	let Some(path) = std::env::var_os("STUDIO_WINDOW_TRACE") else {
 		return;
 	};
 	let now = SystemTime::now().duration_since(UNIX_EPOCH);

@@ -21,6 +21,7 @@ pub enum Code {
 	Consent,
 	NotPinned,
 	Unsupported,
+	DownloadUnusable,
 	Download,
 	Checksum,
 	DiskFull,
@@ -92,6 +93,11 @@ impl Code {
 				14,
 				"There is no download for this system. Install Google Chrome or Chromium.",
 			),
+			Self::DownloadUnusable => (
+				"download.unusable",
+				14,
+				"Install Google Chrome with the package of its maker: this system lets it use its sandbox.",
+			),
 			Self::Download => (
 				"download.failed",
 				14,
@@ -142,6 +148,8 @@ pub struct Failure {
 	pub code: Code,
 	pub message: String,
 	pub details: Option<Value>,
+	/// Replaces the usual advice of the code.
+	pub fix: Option<&'static str>,
 }
 
 impl Failure {
@@ -150,6 +158,7 @@ impl Failure {
 			code,
 			message: message.into(),
 			details: None,
+			fix: None,
 		}
 	}
 
@@ -158,14 +167,27 @@ impl Failure {
 		self
 	}
 
+	/// The usual advice does not work here: gives the one of `other`.
+	pub fn solved_like(mut self, other: &Self) -> Self {
+		self.fix = Some(other.how_to_fix());
+		self
+	}
+
+	pub fn how_to_fix(&self) -> &'static str {
+		self.fix.unwrap_or(self.code.describe().2)
+	}
+
 	pub fn exit_code(&self) -> u8 {
 		self.code.describe().1
 	}
 
 	pub fn to_json(&self) -> Value {
-		let (code, _, fix) = self.code.describe();
-		let mut value =
-			json!({ "type": "error", "code": code, "message": self.message, "how_to_fix": fix });
+		let mut value = json!({
+			"type": "error",
+			"code": self.code.describe().0,
+			"message": self.message,
+			"how_to_fix": self.how_to_fix(),
+		});
 		if let Some(details) = &self.details {
 			value["details"] = details.clone();
 		}
@@ -196,7 +218,7 @@ impl Reporter {
 	}
 
 	pub fn fail(&mut self, failure: &Failure) {
-		let (code, _, fix) = failure.code.describe();
+		let (code, fix) = (failure.code.describe().0, failure.how_to_fix());
 		self.say(
 			failure.to_json(),
 			&format!("Error ({code}): {}\n{fix}", failure.message),

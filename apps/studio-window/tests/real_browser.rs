@@ -34,6 +34,12 @@ onload = async () => {
 	await wait(500)
 	click({ href: URL.createObjectURL(new Blob(['content'])), download: 'model.glb' })
 	await wait(1000)
+	click({ href: 'mailto:SECRET' })
+	await wait(500)
+	click({ href: 'mailto:SECRET', target: '_blank' })
+	await wait(500)
+	location.href = 'mailto:SECRET'
+	await wait(500)
 	fetch('/still-here')
 }
 </script>"#;
@@ -79,7 +85,7 @@ fn a_real_browser_stays_where_it_is_told() {
 		"--size",
 		"640x480",
 	]);
-	let gpu = std::env::var("studio_window_gpu").unwrap_or("auto".into());
+	let gpu = gpu();
 	args.extend(["--gpu", &gpu]);
 	// A page only opens a window after a click. Without that rule of the browser, ours is what is tested.
 	let eager = cfg!(unix).then(|| eager_browser(&home));
@@ -88,7 +94,8 @@ fn a_real_browser_stays_where_it_is_told() {
 	}
 	let mut command = home.command(&args);
 	let trace = home.path().join("trace");
-	command.env("studio_window_trace", &trace);
+	command.env("STUDIO_WINDOW_TRACE", &trace);
+	let called = watch_openers(&home, &mut command);
 	let mut child = start(command, &format!("{origin}/embed?token=SECRET\n"));
 
 	let stop = child.stdin.take();
@@ -153,7 +160,7 @@ fn a_real_browser_stays_where_it_is_told() {
 		"nothing reached the other origin"
 	);
 	assert!(!server.paths().contains(&"/same-origin-window".to_string()));
-	for what in ["navigation", "frame", "window"] {
+	for what in ["navigation", "frame", "window", "application"] {
 		if what == "window" && eager.is_none() {
 			continue;
 		}
@@ -162,6 +169,7 @@ fn a_real_browser_stays_where_it_is_told() {
 			"{what}"
 		);
 	}
+	assert!(!called.exists(), "an application was opened");
 	assert_eq!(
 		std::fs::read_to_string(folder.join("model.glb")).unwrap(),
 		"content"
@@ -172,6 +180,48 @@ fn a_real_browser_stays_where_it_is_told() {
 		command_lines_with(home.path().to_str().unwrap()),
 		Vec::<String>::new()
 	);
+}
+
+fn gpu() -> String {
+	std::env::var("STUDIO_WINDOW_GPU").unwrap_or("auto".into())
+}
+
+/// Takes the place of the programs that open a link on Linux. Elsewhere, only the events tell.
+fn watch_openers(home: &Home, command: &mut std::process::Command) -> std::path::PathBuf {
+	let called = home.path().join("called");
+	#[cfg(target_os = "linux")]
+	{
+		use std::os::unix::fs::PermissionsExt;
+		let folder = home.path().join("openers");
+		std::fs::create_dir(&folder).unwrap();
+		for name in ["xdg-open", "xdg-email"] {
+			let script = folder.join(name);
+			std::fs::write(&script, format!("#!/bin/sh\n: > '{}'\n", called.display())).unwrap();
+			std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o700)).unwrap();
+		}
+		let path = std::env::var("PATH").unwrap();
+		command.env("PATH", format!("{}:{path}", folder.display()));
+	}
+	let _ = command;
+	called
+}
+
+/// The default browser of this computer receives the address without any argument that shows it.
+#[cfg(target_os = "macos")]
+#[test]
+#[ignore = "opens a real window"]
+fn the_default_browser_visits_the_page() {
+	let server = Server::start(|_, stream| respond(stream, "200 OK", b"page"));
+	let origin = server.origin.as_str();
+	let mut args = vec!["open", "--url-stdin", "--allow-local-origin", origin];
+	args.extend(["--browser-path", "absent", "--fallback", "default-browser"]);
+	let input = format!("{origin}/embed?token=SECRET\n");
+	let outcome = support::run(Home::new().command(&args), &input);
+	println!("{}", outcome.text);
+	assert_eq!(outcome.types(), ["handed_over"]);
+	support::eventually("the page is asked for", || {
+		server.paths().iter().any(|path| path.starts_with("/embed"))
+	});
 }
 
 /// The browser of this computer, started with one more option.
@@ -206,7 +256,10 @@ fn command_lines_with(text: &str) -> Vec<String> {
 #[test]
 #[ignore = "opens a real window"]
 fn doctor_reads_the_real_card() {
-	let outcome = support::run(Home::new().command(&["doctor", "--probe"]), "");
+	let outcome = support::run(
+		Home::new().command(&["doctor", "--probe", "--gpu", &gpu()]),
+		"",
+	);
 	println!("{}", outcome.text);
 	assert_eq!(outcome.events[0]["ready"], true);
 	assert!(outcome.events[0]["probe"].is_object());

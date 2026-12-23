@@ -29,6 +29,11 @@ const refused = {
 		'host',
 		join('https:/', '/gripforge.ai:$', '@', 'example', '.org/x')
 	],
+	'another folder of an allowed storage service': [
+		'host',
+		join('https:/', '/storage', '.googleapis.com/someone/file')
+	],
+	'an IPv6 address that is not the loopback': ['host', join('http:/', '/[2001', ':db8::1]:80/x')],
 	'a short development host': ['host', join('open corp', '.dev now')],
 	'a host name in a path': ['host', join('a/staging', '.gripforge.ai')],
 	'a bare host name': ['host', join('open staging', '.gripforge.ai now')],
@@ -87,6 +92,7 @@ const accepted = {
 	'this repository': 'https://github.com/gripforgeai/mcp/issues, github.com/gripforgeai/mcp',
 	'the published package': '`@gripforgeai/mcp` and io.github.gripforgeai/mcp',
 	'the loopback and the documentation range': 'http://127.0.0.1:8080/x, 192.0.2.7',
+	'the IPv6 loopback': 'http://[::1]:80/x and [a link](http://[::1]/)',
 	'the variable of the client and a short key': 'GRIPFORGE_API_KEY=gf_...',
 	'a version, a scoped package, a decorator': '1.2.3, @types/node, name@1.2.3',
 	'file names that look like hosts': 'settings.local.json README.fr.md tool.title.fr',

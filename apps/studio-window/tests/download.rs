@@ -63,6 +63,7 @@ fn manifest(version: &str, content: &[u8]) -> Manifest {
 
 struct Place {
 	folder: tempfile::TempDir,
+	system: System,
 	store: Store,
 }
 
@@ -70,12 +71,17 @@ impl Place {
 	fn new() -> Self {
 		let folder = tempfile::tempdir().unwrap();
 		let vars = [("GRIPFORGE_BROWSERS_DIR", folder.path().to_str().unwrap())];
-		let store = Store::locate(&System::simulated(folder.path(), &vars)).unwrap();
-		Self { folder, store }
+		let system = System::simulated(folder.path(), &vars);
+		let store = Store::locate(&system).unwrap();
+		Self {
+			folder,
+			system,
+			store,
+		}
 	}
 
 	fn install(&self, manifest: &Manifest, server: &Server) -> Result<(Installed, bool), Failure> {
-		let mut installer = Installer::new(&self.store, manifest);
+		let mut installer = Installer::new(&self.system, &self.store, manifest);
 		installer.origin = &server.origin;
 		installer.install(true, |_| {})
 	}
@@ -127,7 +133,7 @@ fn installed_once_found_then_removed() {
 		Server::start(serve(content.clone())),
 		manifest(VERSION, &content),
 	);
-	let mut installer = Installer::new(&place.store, &manifest);
+	let mut installer = Installer::new(&place.system, &place.store, &manifest);
 	installer.origin = &server.origin;
 	let mut last = 0;
 	let (installed, already) = installer
@@ -176,7 +182,7 @@ fn nothing_is_asked_without_an_agreement() {
 		Server::start(serve(content.clone())),
 		manifest(VERSION, &content),
 	);
-	let mut installer = Installer::new(&place.store, &manifest);
+	let mut installer = Installer::new(&place.system, &place.store, &manifest);
 	installer.origin = &server.origin;
 	let failure = installer.install(false, |_| {}).unwrap_err();
 	assert_eq!(failure.code, Code::Consent);
@@ -317,7 +323,7 @@ fn a_full_disk_is_told_before_the_download() {
 		Server::start(serve(content.clone())),
 		manifest(VERSION, &content),
 	);
-	let mut installer = Installer::new(&place.store, &manifest);
+	let mut installer = Installer::new(&place.system, &place.store, &manifest);
 	installer.origin = &server.origin;
 	installer.free_space = |_: &Path| Ok(1024);
 	let failure = installer.install(true, |_| {}).unwrap_err();
@@ -383,5 +389,47 @@ fn a_new_version_replaces_the_old_one_unless_it_runs() {
 	assert_eq!(
 		place.store.installed("158.0.900.1").unwrap().version,
 		VERSION
+	);
+}
+
+/// Ubuntu, for example: the system only lets the programs it knows build the sandbox of Chromium.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_browser_that_could_not_run_here_is_not_downloaded() {
+	let (place, content) = (Place::new(), browser());
+	let (server, manifest) = (
+		Server::start(serve(content.clone())),
+		manifest(VERSION, &content),
+	);
+	let file = |path: &str, text: &str| {
+		let path = place.folder.path().join(path);
+		std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+		std::fs::write(path, text).unwrap();
+	};
+	file(
+		"proc/sys/kernel/apparmor_restrict_unprivileged_userns",
+		"1\n",
+	);
+	for accepted in [false, true] {
+		let mut installer = Installer::new(&place.system, &place.store, &manifest);
+		installer.origin = &server.origin;
+		// Told before the user is asked to agree.
+		let failure = installer.install(accepted, |_| {}).unwrap_err();
+		assert_eq!(failure.code, Code::DownloadUnusable);
+		assert!(failure.message.contains("AppArmor"), "{}", failure.message);
+	}
+	assert!(server.paths().is_empty());
+
+	// The place is known before the browser is there, so a profile can come first.
+	let future = place.store.folder().join(VERSION).join(platform().unwrap());
+	let program = future.join("chrome/chrome");
+	let profile = format!(
+		"profile x {} flags=(unconfined) {{\n userns,\n}}",
+		program.display()
+	);
+	file("etc/apparmor.d/gripforge", &profile);
+	assert_eq!(
+		place.install(&manifest, &server).unwrap().0.executable,
+		program
 	);
 }

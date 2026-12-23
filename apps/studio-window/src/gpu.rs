@@ -189,15 +189,11 @@ impl Cards {
 		};
 		match requested {
 			GpuRequest::Default => Ok(default("Nothing is changed, as asked".into())),
-			GpuRequest::Auto => match self.offload(display) {
-				Ok(card) => Ok(on_nvidia(
-					requested,
-					card,
-					true,
-					"Two graphics cards: the NVIDIA one is used",
-				)),
-				Err(reason) => Ok(default(reason)),
-			},
+			// Nobody has seen a window drawn by an NVIDIA card yet: until then, it is only used when asked.
+			GpuRequest::Auto => Ok(default(match self.offload(display) {
+				Ok(_) => "The NVIDIA card is only used with --gpu nvidia".into(),
+				Err(reason) => reason,
+			})),
 			GpuRequest::Nvidia => match (self.offload(display), self.nvidia()) {
 				(Ok(card), _) => Ok(on_nvidia(requested, card, true, "As asked")),
 				// It already draws the screen: only the settings of the browser are needed.
@@ -318,7 +314,7 @@ mod tests {
 	}
 
 	#[test]
-	fn a_laptop_with_two_cards_uses_the_nvidia_one() {
+	fn a_laptop_with_two_cards_uses_the_nvidia_one_when_asked() {
 		let root = tempfile::tempdir().unwrap();
 		add(root.path(), INTEL, true);
 		add(root.path(), RTX, false);
@@ -338,6 +334,11 @@ mod tests {
 		let cards = cards(root.path());
 		assert_eq!(cards.list.len(), 2);
 		let plan = cards.plan(GpuRequest::Auto, &on(Kind::X11, true)).unwrap();
+		assert_eq!((plan.applied, plan.offload), ("default", false));
+		assert!(plan.reason.contains("--gpu nvidia") && plan.vars.is_empty());
+		let plan = cards
+			.plan(GpuRequest::Nvidia, &on(Kind::X11, true))
+			.unwrap();
 		assert_eq!((plan.applied, plan.offload), ("nvidia", true));
 		assert_eq!(
 			plan.vars,
@@ -353,7 +354,7 @@ mod tests {
 		// Through the X11 server of a Wayland session, but not without one.
 		assert_eq!(
 			cards
-				.plan(GpuRequest::Auto, &on(Kind::Wayland, true))
+				.plan(GpuRequest::Nvidia, &on(Kind::Wayland, true))
 				.unwrap()
 				.applied,
 			"nvidia"

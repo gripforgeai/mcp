@@ -66,8 +66,8 @@ impl Home {
 		args.extend(more);
 		let mut command = self.command(&args);
 		command
-			.env("fake_browser", incident)
-			.env("fake_browser_log", self.path().join("log"));
+			.env("FAKE_BROWSER", incident)
+			.env("FAKE_BROWSER_LOG", self.path().join("log"));
 		// A graphical session by the network: its server is not checked.
 		command
 			.env_remove("WAYLAND_DISPLAY")

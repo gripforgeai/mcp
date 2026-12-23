@@ -19,6 +19,9 @@ const START: Duration = Duration::from_secs(30);
 /// For the graphics card to say its name, once the page is there. Some never do.
 const CARD: Duration = Duration::from_secs(5);
 
+/// What `links.js` calls, out of reach of the scripts of the page.
+const LINKS: &str = "gripforgeRefused";
+
 /// What the browser is asked to do before anything is shown.
 fn lock_down(tools: &mut DevTools, downloads: Option<&Path>) -> Result<(), String> {
 	// The document of a page, of a frame or of a new window, and each of its redirects.
@@ -47,6 +50,8 @@ pub struct Request<'a> {
 	pub address: &'a Address,
 	pub origins: &'a Origins,
 	pub options: &'a OpenOptions,
+	/// The number of the program that started this one, read by `caller` before anything else.
+	pub caller: u32,
 	pub browser: &'a Browser,
 	pub gpu: &'a GpuPlan,
 }
@@ -54,7 +59,11 @@ pub struct Request<'a> {
 pub fn open(system: &System, request: &Request, reporter: &mut Reporter) -> Result<(), Failure> {
 	let (mut running, mut tools) =
 		Running::start(system, request.browser, request.options.size, request.gpu)?;
-	watch(&tools.sender(), request.options.close_with_stdin);
+	watch(
+		&tools.sender(),
+		request.options.close_with_stdin,
+		request.caller,
+	);
 
 	let Ok(version) = tools.call("Browser.getVersion", json!({}), START) else {
 		return Err(running.explain());
@@ -121,8 +130,17 @@ pub fn open(system: &System, request: &Request, reporter: &mut Reporter) -> Resu
 	Ok(())
 }
 
+/// The program that started this one. 0 on Windows, which keeps the number of a program that ended: there,
+/// only the standard input tells.
+pub fn caller() -> u32 {
+	#[cfg(unix)]
+	return std::os::unix::process::parent_id();
+	#[cfg(not(unix))]
+	0
+}
+
 /// The reasons to stop that come from outside the window.
-fn watch(sender: &Sender<Message>, with_stdin: bool) {
+fn watch(sender: &Sender<Message>, with_stdin: bool, started_by: u32) {
 	let signal = sender.clone();
 	// Can only be set once in a program. A second window in the same one would keep the first handler.
 	let _ = ctrlc::set_handler(move || {
@@ -135,19 +153,14 @@ fn watch(sender: &Sender<Message>, with_stdin: bool) {
 			let _ = sender.send(Message::Stop);
 		});
 	}
-	// The program that started this one is gone when its place is taken by another. Windows keeps the
-	// number of a program that ended: there, only the standard input tells.
-	#[cfg(unix)]
-	{
-		use std::os::unix::process::parent_id;
-		let (parent, sender) = (parent_id(), sender.clone());
-		std::thread::spawn(move || {
-			while parent_id() == parent {
-				std::thread::sleep(Duration::from_secs(1));
-			}
-			let _ = sender.send(Message::Stop);
-		});
-	}
+	// The program that started this one is gone when its place is taken by another.
+	let sender = sender.clone();
+	std::thread::spawn(move || {
+		while caller() == started_by {
+			std::thread::sleep(Duration::from_secs(1));
+		}
+		let _ = sender.send(Message::Stop);
+	});
 }
 
 enum End {
@@ -299,6 +312,15 @@ impl Window<'_, '_> {
 				let world = json!({ "frameId": frame, "worldName": "gripforge" });
 				self.ask(Asked::World, "Page.createIsolatedWorld", world);
 			}
+			"Runtime.bindingCalled" if text("name") == LINKS => {
+				self.refused("application", text("payload"));
+			}
+			// What the page writes in its console is ignored, and must not be kept in memory for us.
+			"Runtime.consoleAPICalled" | "Runtime.exceptionThrown" => {
+				let group = json!({ "objectGroup": "console" });
+				self.tools
+					.send(session, "Runtime.releaseObjectGroup", group);
+			}
 			"Browser.downloadWillBegin" => self.saving(params),
 			"Browser.downloadProgress" => match text("state") {
 				"completed" => self.saved(text("guid")),
@@ -337,15 +359,30 @@ impl Window<'_, '_> {
 				target,
 				session: session.clone(),
 			});
-			self.page("Page.enable", json!({}));
+			self.guard_links(&session);
 			let title = json!({ "source": include_str!("title.js"), "worldName": "gripforge" });
 			// The address waits for this answer. Before it, a page would come without telling anything.
 			self.ask(Asked::Ready, "Page.addScriptToEvaluateOnNewDocument", title);
+		} else if info["type"] == "iframe" {
+			// A frame of another admitted origin has its own process, so its own session.
+			self.guard_links(&session);
 		}
 		if params["waitingForDebugger"] == true {
 			self.tools
 				.send(Some(&session), "Runtime.runIfWaitingForDebugger", json!({}));
 		}
+	}
+
+	/// A link to another application never becomes a request: only the page itself can stop it.
+	fn guard_links(&mut self, session: &str) {
+		let mut send = |method: &str, params: Value| self.tools.send(Some(session), method, params);
+		send("Page.enable", json!({}));
+		let tell = json!({ "name": LINKS, "executionContextName": "gripforge" });
+		// Without it, the name below is never there.
+		send("Runtime.enable", json!({}));
+		send("Runtime.addBinding", tell);
+		let links = json!({ "source": include_str!("links.js"), "worldName": "gripforge" });
+		send("Page.addScriptToEvaluateOnNewDocument", links);
 	}
 
 	/// First guard: a document of another origin is stopped before any request leaves.

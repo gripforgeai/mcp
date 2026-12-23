@@ -4,6 +4,7 @@ use crate::args::BrowserOptions;
 use crate::browser;
 use crate::display::Display;
 use crate::gpu::Cards;
+use crate::launch;
 use crate::manifest::Manifest;
 use crate::report::{Failure, Reporter};
 use crate::store::{Installer, Store};
@@ -12,6 +13,7 @@ use crate::window;
 use serde_json::{Value, json};
 
 pub fn examine(system: &System, options: &BrowserOptions, probe: bool, reporter: &mut Reporter) {
+	launch::clean_forgotten(system);
 	let manifest = Manifest::embedded();
 	let store = Store::locate(system);
 	let display = Display::detect(system);
@@ -25,7 +27,7 @@ pub fn examine(system: &System, options: &BrowserOptions, probe: bool, reporter:
 	);
 	let install = match &store {
 		Ok(store) => {
-			let installer = Installer::new(store, &manifest);
+			let installer = Installer::new(system, store, &manifest);
 			let mut value = installer.terms();
 			value["available"] = json!(installer.ready().is_ok());
 			value["reason"] = json!(installer.ready().err().map(|failure| failure.message));

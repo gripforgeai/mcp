@@ -26,7 +26,7 @@ Commands
     --fallback default-browser  Without a usable browser, hand over to the default one
 
 Options of doctor and open
-  --gpu auto|nvidia|integrated|default   Graphics card to use (auto)
+  --gpu auto|nvidia|integrated|default   Graphics card to use (auto: nothing is changed)
   --browser-path FILE  Use this Chrome or Chromium
 
 Options of every command

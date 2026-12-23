@@ -83,12 +83,17 @@ fn nothing_leads_outside() {
 		.iter()
 		.map(|event| event["what"].as_str().unwrap())
 		.collect();
-	assert_eq!(what, ["navigation", "frame", "window", "download"]);
-	assert!(
-		refused
-			.iter()
-			.all(|event| event["origin"] == "https://gripforge.ai")
+	assert_eq!(
+		what,
+		["navigation", "frame", "window", "application", "download"]
 	);
+	for event in &refused {
+		let origin = match event["what"].as_str() {
+			Some("application") => "mailto:",
+			_ => "https://gripforge.ai",
+		};
+		assert_eq!(event["origin"], origin);
+	}
 	assert!(!outcome.text.contains("SECRET"));
 	assert_eq!(
 		home.received("Target.closeTarget")[0]["params"]["targetId"],
@@ -201,9 +206,116 @@ fn a_program_that_is_killed_leaves_no_browser() {
 	});
 	assert!(home.profiles() > 0);
 
-	// The next window clears what the first one left.
-	run(home.open("user-closes", &[]), ADDRESS);
+	// Whatever is asked next clears what the window left, which may hold the address.
+	run(home.command(&["doctor"]), "");
 	assert_eq!(home.profiles(), 0);
+	for next in [
+		home.command(&["browser", "remove"]),
+		home.open("user-closes", &[]),
+	] {
+		let mut child = start(home.open("stays", &[]), ADDRESS);
+		eventually("there is a profile", || home.profiles() > 1);
+		child.kill().unwrap();
+		child.wait().unwrap();
+		run(next, ADDRESS);
+		assert_eq!(home.profiles(), 0);
+	}
+}
+
+/// The parent stops before the address is even there: nobody would close the window.
+#[cfg(unix)]
+#[test]
+fn a_parent_that_dies_early_is_noticed_too() {
+	let home = Home::new();
+	let window = home.open("stays", &["--close-with-stdin"]);
+	let mut shell = std::process::Command::new("sh");
+	shell.args(["-c", "exec 3<&0; \"$0\" \"$@\" <&3 3<&- & wait"]);
+	shell.arg(window.get_program()).args(window.get_args());
+	copy_variables(&window, &mut shell);
+	let mut shell = start(shell, "");
+	// Long enough for the program to start: it then waits for the address.
+	std::thread::sleep(std::time::Duration::from_secs(2));
+	let mut address = shell.stdin.take().unwrap();
+	shell.kill().unwrap();
+	shell.wait().unwrap();
+	std::io::Write::write_all(&mut address, ADDRESS.as_bytes()).unwrap();
+	eventually("the window closes", || {
+		!home.received("Browser.close").is_empty()
+	});
+	drop(address);
+}
+
+/// What `--gpu` decides reaches the process of the browser, and nothing is there when it changes nothing.
+#[test]
+fn the_card_is_chosen_by_the_variables_of_the_browser() {
+	use studio_window::browser::{Browser, Source};
+	use studio_window::display::Display;
+	use studio_window::gpu::{Card, Cards, GpuRequest};
+	use studio_window::{launch::Running, system::System};
+	let card = |vendor, driver: &str, boot| Card {
+		address: String::new(),
+		vendor,
+		device: 0x1f15,
+		driver: Some(driver.into()),
+		boot,
+	};
+	let intel = || card(0x8086, "i915", true);
+	let nvidia = || card(0x10de, "nvidia", false);
+	let display = Display {
+		kind: None,
+		x11: true,
+		reason: String::new(),
+	};
+	let browser = Browser {
+		source: Source::Given,
+		path: support::fake_browser(),
+		version: None,
+		problem: None,
+	};
+	for (request, list, expected) in [
+		(
+			GpuRequest::Nvidia,
+			vec![intel(), nvidia()],
+			serde_json::json!({
+				"__NV_PRIME_RENDER_OFFLOAD": "1",
+				"__GLX_VENDOR_LIBRARY_NAME": "nvidia",
+				"__VK_LAYER_NV_optimus": "NVIDIA_only",
+				"MESA_VK_DEVICE_SELECT": "10de:1f15",
+			}),
+		),
+		(
+			GpuRequest::Auto,
+			vec![intel(), nvidia()],
+			serde_json::json!({}),
+		),
+		(GpuRequest::Auto, vec![intel()], serde_json::json!({})),
+	] {
+		let home = Home::new();
+		let path = home.path().to_str().unwrap();
+		let system = System::simulated(home.path(), &[("HOME", path), ("LOCALAPPDATA", path)]);
+		let cards = Cards {
+			supported: true,
+			list,
+			nvidia_driver: Some("595.1".into()),
+		};
+		let mut plan = cards.plan(request, &display).unwrap();
+		let log = home.path().join("log").to_str().unwrap().to_string();
+		plan.vars.push(("FAKE_BROWSER_LOG", log));
+		let running = Running::start(&system, &browser, (800, 600), &plan).unwrap();
+		eventually("the browser starts", || !home.log().is_empty());
+		assert_eq!(home.log()[0]["offload"], expected);
+		drop(running);
+	}
+}
+
+#[cfg(unix)]
+fn copy_variables(from: &std::process::Command, to: &mut std::process::Command) {
+	for (name, value) in from.get_envs() {
+		match value {
+			Some(value) => to.env(name, value),
+			None => to.env_remove(name),
+		};
+	}
 }
 
 #[cfg(unix)]
@@ -217,12 +329,7 @@ fn the_window_closes_when_the_program_that_started_it_dies() {
 		"read address; echo \"$address\" | \"$0\" \"$@\"; true",
 	]);
 	shell.arg(window.get_program()).args(window.get_args());
-	for (name, value) in window.get_envs() {
-		match value {
-			Some(value) => shell.env(name, value),
-			None => shell.env_remove(name),
-		};
-	}
+	copy_variables(&window, &mut shell);
 	let mut shell = start(shell, ADDRESS);
 	eventually("the page is loaded", || {
 		!home.received("SystemInfo.getInfo").is_empty()

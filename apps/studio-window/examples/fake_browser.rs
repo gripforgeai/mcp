@@ -1,7 +1,7 @@
 //! Plays the part of Chromium in the tests: the same pipes, the few commands that the program sends, and
-//! one incident chosen by the variable `fake_browser`. It writes down all it receives.
+//! one incident chosen by the variable `FAKE_BROWSER`. It writes down all it receives.
 
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use std::fs::{File, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
@@ -25,15 +25,24 @@ struct Fake {
 
 fn main() {
 	let args: Vec<String> = std::env::args().collect();
-	let incident = std::env::var("fake_browser").unwrap_or_default();
-	let log = std::env::var_os("fake_browser_log").expect("a file");
+	let incident = std::env::var("FAKE_BROWSER").unwrap_or_default();
+	let log = std::env::var_os("FAKE_BROWSER_LOG").expect("a file");
 	let mut log = OpenOptions::new()
 		.create(true)
 		.append(true)
 		.open(log)
 		.unwrap();
-	let card = std::env::var("__NV_PRIME_RENDER_OFFLOAD").ok();
-	writeln!(log, "{}", json!({ "args": args, "offload": card })).unwrap();
+	let offload: Map<String, Value> = [
+		"__NV_PRIME_RENDER_OFFLOAD",
+		"__GLX_VENDOR_LIBRARY_NAME",
+		"__VK_LAYER_NV_optimus",
+		"MESA_VK_DEVICE_SELECT",
+		"DRI_PRIME",
+	]
+	.into_iter()
+	.filter_map(|name| Some((name.to_string(), std::env::var(name).ok()?.into())))
+	.collect();
+	writeln!(log, "{}", json!({ "args": args, "offload": offload })).unwrap();
 	if incident == "no-sandbox" {
 		eprintln!("[1:1:FATAL:zygote_host_impl_linux.cc(128)] No usable sandbox! token=SECRET");
 		std::process::exit(1);
@@ -211,6 +220,7 @@ impl Fake {
 				self.expected = vec![
 					"Fetch.failRequest",
 					"Fetch.failRequest",
+					"Runtime.releaseObjectGroup",
 					"Target.closeTarget",
 					"Browser.cancelDownload",
 				];
@@ -218,6 +228,9 @@ impl Fake {
 				self.paused("third", "frame-1", ELSEWHERE);
 				self.attached("page-2", "session-2", ELSEWHERE);
 				let download = json!({ "guid": "g1", "url": ELSEWHERE, "suggestedFilename": "a" });
+				self.page_event("Runtime.consoleAPICalled", json!({ "type": "log" }));
+				let link = json!({ "name": "gripforgeRefused", "payload": "mailto:" });
+				self.page_event("Runtime.bindingCalled", link);
 				self.event("Browser.downloadWillBegin", download);
 			}
 			"escapes" => {

@@ -51,7 +51,7 @@
     "ts.sdk.modelcontextprotocol.io/v2/advanced/low-level-server.html",
     "github.com/modelcontextprotocol/registry/releases/download",
     "raw.githubusercontent.com/gripforgeai/mcp/main/icon.png",
-    "storage.googleapis.com",
+    "storage.googleapis.com/chrome-for-testing-public",
     "www.google.com/chrome/terms",
     "github.com/rust-lang/crates.io-index",
     "googlechromelabs.github.io/chrome-for-testing"
@@ -70,6 +70,11 @@
     "MESA_VK_DEVICE_SELECT",
     "NODE_ENV",
     "NODE_OPTIONS",
+    "PATH",
+    "STUDIO_WINDOW_TRACE",
+    "STUDIO_WINDOW_GPU",
+    "FAKE_BROWSER",
+    "FAKE_BROWSER_LOG",
     "CARGO_PKG_VERSION",
     "CARGO_MANIFEST_DIR",
     "GITHUB_OUTPUT",
@@ -79,6 +84,12 @@
     "PUBLISHER_SHA256"
   ],
   "exceptions": [
+    {
+      "file": "apps/studio-window/src/address.rs",
+      "rule": "host",
+      "count": 1,
+      "reason": "A test: an address that holds a user name is refused."
+    },
     {
       "file": "apps/studio-window/browsers.json",
       "rule": "host",

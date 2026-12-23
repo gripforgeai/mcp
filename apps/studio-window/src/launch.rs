@@ -68,16 +68,12 @@ impl Profile {
 				),
 			)
 		};
-		let parent = system
-			.data_folder()
-			.ok_or_else(|| {
-				Failure::new(
-					Code::BrowserStart,
-					"The data folder of this user is unknown.",
-				)
-			})?
-			.join("gripforge")
-			.join("studio-window");
+		let parent = profiles(system).ok_or_else(|| {
+			Failure::new(
+				Code::BrowserStart,
+				"The data folder of this user is unknown.",
+			)
+		})?;
 		fs::create_dir_all(&parent).map_err(failed)?;
 		clean(&parent);
 		let folder = tempfile::Builder::new()
@@ -110,7 +106,23 @@ impl Drop for Profile {
 	}
 }
 
-/// Deletes the profiles of windows that ended without doing it: a power cut, a forced stop.
+fn profiles(system: &System) -> Option<PathBuf> {
+	Some(
+		system
+			.data_folder()?
+			.join("gripforge")
+			.join("studio-window"),
+	)
+}
+
+/// Deletes the profiles of windows that ended without doing it: a power cut, a forced stop. The history
+/// of such a profile may still hold an address, with its token.
+pub fn clean_forgotten(system: &System) {
+	if let Some(parent) = profiles(system) {
+		clean(&parent);
+	}
+}
+
 fn clean(parent: &Path) {
 	for entry in fs::read_dir(parent).into_iter().flatten().flatten() {
 		let lock = entry.path();
@@ -384,38 +396,61 @@ mod windows {
 mod tests {
 	use super::*;
 	use crate::display::Display;
-	use crate::gpu::{Cards, GpuRequest};
+	use crate::gpu::{Card, Cards, GpuRequest};
 
 	#[test]
 	fn the_browser_keeps_its_protections() {
+		let card = |vendor, driver: &str, boot| Card {
+			address: String::new(),
+			vendor,
+			device: 1,
+			driver: Some(driver.into()),
+			boot,
+		};
 		let cards = Cards {
 			supported: true,
-			list: vec![],
-			nvidia_driver: None,
+			list: vec![card(0x8086, "i915", true), card(0x10de, "nvidia", false)],
+			nvidia_driver: Some("595.1".into()),
 		};
 		let display = Display {
 			kind: None,
-			x11: false,
+			x11: true,
 			reason: String::new(),
 		};
-		let gpu = cards.plan(GpuRequest::Default, &display).unwrap();
-		let args = arguments(Path::new("profile"), (800, 600), &gpu);
-		let args: Vec<_> = args.iter().map(|arg| arg.to_str().unwrap()).collect();
-		assert!(
-			args.contains(&"--user-data-dir=profile") && args.contains(&"--window-size=800,600")
-		);
-		for forbidden in [
-			"sandbox",
-			"remote-debugging-port",
-			"https:",
-			"http:",
-			"unsafe",
-			"automation",
+		for (request, applied, exception) in [
+			(GpuRequest::Default, "default", None),
+			(GpuRequest::Integrated, "integrated", None),
+			// WebGPU is not there without it on this card. The only option that lifts checks.
+			(GpuRequest::Nvidia, "nvidia", Some("--enable-unsafe-webgpu")),
+			(GpuRequest::Auto, "default", None),
 		] {
-			assert!(
-				!args.iter().any(|arg| arg.contains(forbidden)),
-				"{forbidden}"
+			let gpu = cards.plan(request, &display).unwrap();
+			assert_eq!(gpu.applied, applied);
+			let args = arguments(Path::new("profile"), (800, 600), &gpu);
+			let args: Vec<_> = args.iter().map(|arg| arg.to_str().unwrap()).collect();
+			assert!(args.contains(&"--user-data-dir=profile"));
+			assert!(args.contains(&"--window-size=800,600"));
+			assert_eq!(
+				exception.is_some(),
+				args.contains(&"--enable-unsafe-webgpu")
 			);
+			for forbidden in [
+				"sandbox",
+				"remote-debugging-port",
+				"https:",
+				"http:",
+				"unsafe",
+				"automation",
+				"disable-web-security",
+				"ignore-certificate",
+			] {
+				assert!(
+					!args
+						.iter()
+						.any(|arg| arg.contains(forbidden) && Some(*arg) != exception),
+					"{applied}: {forbidden}"
+				);
+			}
 		}
 	}
 

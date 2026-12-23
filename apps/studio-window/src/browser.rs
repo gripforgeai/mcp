@@ -226,17 +226,20 @@ fn is_snap(path: &Path) -> bool {
 }
 
 /// Chromium isolates its pages with user namespaces, or with a helper that belongs to root. The sandbox
-/// is never turned off: without either, this browser is not used.
-fn sandbox_problem(system: &System, path: &Path) -> Option<String> {
+/// is never turned off: without either, this browser is not used. The file may not be there yet: what the
+/// system allows is known before a download.
+pub fn sandbox_problem(system: &System, path: &Path) -> Option<String> {
+	if !cfg!(target_os = "linux") {
+		return None;
+	}
 	#[cfg(unix)]
 	{
 		use std::os::unix::fs::MetadataExt;
 		if rustix::process::geteuid().is_root() {
 			return Some("Chromium does not run as root with its sandbox".into());
 		}
-		let helper = fs::canonicalize(path)
-			.ok()?
-			.with_file_name("chrome-sandbox");
+		let real = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+		let helper = real.with_file_name("chrome-sandbox");
 		if fs::metadata(helper).is_ok_and(|facts| facts.uid() == 0 && facts.mode() & 0o4000 != 0) {
 			return None;
 		}

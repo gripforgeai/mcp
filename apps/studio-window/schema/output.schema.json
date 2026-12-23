@@ -427,7 +427,8 @@
           "const": "refused"
         },
         "what": {
-          "enum": ["navigation", "frame", "window", "download"]
+          "enum": ["navigation", "frame", "window", "application", "download"],
+          "description": "application: a link that would have opened another program. Its origin is then only a scheme, such as mailto:."
         },
         "origin": {
           "type": "string"
@@ -509,6 +510,7 @@
             "download.consent_required",
             "download.not_pinned",
             "download.unsupported",
+            "download.unusable",
             "download.failed",
             "download.checksum",
             "disk.full",

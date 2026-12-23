@@ -55,36 +55,44 @@ Always a Chromium, on every system. The web view of the system is never used. In
 3. nothing: `open` stops with `browser.missing`. With `--fallback default-browser`, it hands the address over to the
    default browser instead, says `handed_over`, and knows nothing of what follows.
 
+That browser is given an address of this computer, good for one visit, which leads to the real one. On Linux, the
+other users can read it in the list of processes, so only a program of the same user is answered. On macOS it is not an
+argument at all, and Windows does not show arguments to other standard users.
+
 The shared browser is _Chrome for Testing_, received from its maker and never copied elsewhere.
 [browsers.json](browsers.json) gives its version, its sizes and its SHA-256: another file is refused and deleted. **The
 SHA-256 are not recorded yet**, since nobody has downloaded the archives to compute them, so `browser install` stops
 with `download.not_pinned`. A maintainer records them with `npm run pin:browser`, which downloads each archive once.
 This browser does not update itself: the version of the manifest must follow.
 
-It goes to `gripforge/browsers/chrome-for-testing/<version>/<system>/` in the data folder of the user
-(`XDG_DATA_HOME` on Linux, `LOCALAPPDATA` on Windows, `Library/Application Support` on macOS), or in `GRIPFORGE_BROWSERS_DIR`. Another
+It goes to `gripforge/browsers/chrome-for-testing/<version>/<system>/` in the data folder of the user (`XDG_DATA_HOME`
+on Linux, `LOCALAPPDATA` on Windows, `Library/Application Support` on macOS), or in `GRIPFORGE_BROWSERS_DIR`. Another
 program may use it: read `browser.json` there, which is written last, and hold a shared lock on `.in-use` while the
 browser runs.
 
 On Linux, the sandbox of the browser needs user namespaces. Some distributions, such as Ubuntu since 23.10, only
 grant them to the programs they know: Google Chrome installed with its package is one, the shared browser is not.
-`doctor` says so, and the installed Chrome is then used. The sandbox is never turned off.
+`doctor` says so, and the installed Chrome is then used. There, `browser install` downloads nothing: it stops with
+`download.unusable` before asking for an agreement, and `browser.missing` advises to install Chrome instead. An
+AppArmor profile that names the future file lifts this. The sandbox is never turned off.
 
 ## Graphics card
 
-`--gpu auto` is the default. On a Linux computer with two cards whose NVIDIA driver runs, the window is computed by the
-NVIDIA card (PRIME render offload). This is set on the process of the browser only: nothing is written in the system.
+On a Linux computer with two cards whose NVIDIA driver runs, `--gpu nvidia` has the window computed by the NVIDIA card
+(PRIME render offload). This is set on the process of the browser only: nothing is written in the system. **It is not
+the default**: no window drawn that way has been seen yet. `doctor` says whether it is possible.
 
-| `--gpu`      | Effect                                                                                   |
-| ------------ | ---------------------------------------------------------------------------------------- |
-| `auto`       | The NVIDIA card when there are two and it does not already draw the screen, else nothing |
-| `nvidia`     | The NVIDIA card, or an error                                                             |
-| `integrated` | The other card                                                                           |
-| `default`    | Nothing is changed                                                                       |
+| `--gpu`      | Effect                                                                                 |
+| ------------ | -------------------------------------------------------------------------------------- |
+| `auto`       | The default. Nothing is changed for now, and the reason says when `nvidia` is possible |
+| `nvidia`     | The NVIDIA card, or an error                                                           |
+| `integrated` | The other card                                                                         |
+| `default`    | Nothing is changed                                                                     |
 
-It goes through X11, also in a Wayland session that has an X11 server. It gives the page WebGPU, which Chromium does not
-turn on by itself there: for that, `--enable-unsafe-webgpu` lifts checks of the browser, on admitted pages only. The
-browser may show a bar about it. What was obtained is in `loaded`, under `adapter`: what the page itself sees.
+The NVIDIA card goes through X11, also in a Wayland session that has an X11 server. It gives the page WebGPU, which
+Chromium does not turn on by itself there: for that, `--enable-unsafe-webgpu` lifts checks of the browser, on admitted
+pages only. The browser may show a bar about it. What was obtained is in `loaded`, under `adapter`: what the page
+itself sees.
 
 On Windows and macOS, the choice belongs to the settings of the system: `nvidia` and `integrated` are refused.
 
@@ -93,23 +101,25 @@ On Windows and macOS, the choice belongs to the settings of the system: `nvidia`
 - A page or a frame of another origin than `https://embed.gripforge.ai`, redirects included, before any request
   leaves. `--allow-local-origin http://localhost:3000` admits a server of this computer, to develop a page.
 - Any second window or tab, and the developer tools.
+- Any link to another application, such as `mailto:`.
 - Any file, unless `--download-dir` says where to save. Only those of an admitted origin are then accepted, and none
   replaces another.
 
 The address appears in no message, title or list of processes. The profile of the browser is new each time, private,
-and deleted with the window. The browser stops when this program ends, however it ends; and this program stops when the
-one that started it is gone. On Windows, that last part needs `--close-with-stdin`.
+and deleted with the window. After a power cut or a forced stop, it stays on the disk, and its history may hold the
+address: the next `open`, `doctor` or `browser remove` deletes it. The browser stops when this program ends, however
+it ends; and this program stops when the one that started it is gone. On Windows, that last part needs
+`--close-with-stdin`.
 
-**Limits.** The page may still load scripts, images and data from other origins: that is up to its own rules. A link
-to another application (`mailto:`) opens that application. The page should take its token out of
-its address once it has used it.
+**Limits.** The page may still load scripts, images and data from other origins: that is up to its own rules. The page
+should take its token out of its address once it has used it.
 
 ## What was tried
 
 - **Linux, Windows and macOS**, on hosted runners without a graphics card for the page: a real Chrome opens on a local
-  test page, refuses the navigations and frames that lead elsewhere, saves an admitted file, closes when asked, and
-  leaves no profile. This runs at each change. On Linux it is under a virtual X11 screen.
-- **Linux and macOS**, there too: a second window is refused.
+  test page, refuses the navigations, frames and `mailto:` links that lead elsewhere, saves an admitted file, closes
+  when asked, and leaves no profile. This runs at each change. On Linux it is under a virtual X11 screen.
+- **Linux and macOS**, there too: a second window is refused. **macOS**: the default browser receives the address.
 - **Linux**, by hand under a virtual screen: keyboard shortcuts open no window and no developer tools, `Ctrl+W` ends the
   program, and the browser stops when this program is killed.
 - **Not tried**: a window drawn by an NVIDIA card, WebGPU on Linux, a Wayland session, the real download of the shared
@@ -131,7 +141,10 @@ avec `cargo build --release`.
   essayé ; prendre les outils sans fenêtre, ou donner le lien à l'utilisateur.
 - **Navigateur.** Toujours un Chromium, jamais la vue web du système : d'abord celui que partagent les programmes
   GripForge, sinon Google Chrome ou Chromium installé (pas un snap), sinon l'erreur `browser.missing`. Avec
-  `--fallback default-browser`, l'adresse passe au navigateur par défaut, sans suivi.
+  `--fallback default-browser`, l'adresse passe au navigateur par défaut, sans suivi : il reçoit une adresse de ce
+  poste, bonne pour une visite. Sous Linux, les autres utilisateurs peuvent la lire dans la liste des processus : seul
+  un programme du même utilisateur obtient une réponse. Sous macOS, elle n'est pas un argument ; Windows ne montre pas
+  les arguments aux autres utilisateurs ordinaires.
 - **Navigateur partagé.** _Chrome for Testing_, reçu de son éditeur, jamais recopié ailleurs. `browsers.json` donne
   sa version, ses tailles et son SHA-256. **Les SHA-256 ne sont pas encore enregistrés** : `browser install` s'arrête
   donc avec `download.not_pinned`, jusqu'à ce qu'un mainteneur lance `npm run pin:browser`, qui télécharge chaque
@@ -139,23 +152,29 @@ avec `cargo build --release`.
   programme peut s'en servir en lisant `browser.json` et en gardant un verrou partagé sur `.in-use`.
 - **Bac à sable.** Jamais coupé. Certaines distributions Linux, comme Ubuntu depuis la 23.10, ne le permettent qu'aux
   programmes qu'elles connaissent : le Chrome installé par son paquet, pas le navigateur partagé. `doctor` le dit.
-- **Carte graphique.** Par défaut, sur un poste Linux à deux cartes dont le pilote NVIDIA tourne, la carte NVIDIA
-  calcule la fenêtre (déport PRIME), par X11. Seul le processus du navigateur est réglé, rien n'est écrit dans le
-  système. `--gpu` accepte `auto`, `nvidia`, `integrated` et `default`. Le mode NVIDIA lève des contrôles de Chromium
-  sur WebGPU, pour les seules pages admises, et le navigateur peut l'afficher dans une barre. `adapter`, dans
-  `loaded`, donne ce que la page voit vraiment. Sous Windows et macOS, ce choix se fait dans les réglages du système.
-- **Refus.** Toute page ou cadre d'une autre origine, redirections comprises ; toute deuxième fenêtre ; les outils de
-  développement ; tout fichier, sauf avec `--download-dir` et depuis une origine admise. `--allow-local-origin` admet
-  un serveur de ce poste, pour développer une page. Le profil est neuf à chaque fois, et effacé avec la fenêtre.
+  Dans ce cas, `browser install` ne télécharge rien et s'arrête avec `download.unusable`, avant de demander un accord,
+  et `browser.missing` conseille d'installer Chrome. Un profil AppArmor qui nomme le futur fichier lève ce refus.
+- **Carte graphique.** Sur un poste Linux à deux cartes dont le pilote NVIDIA tourne, `--gpu nvidia` fait calculer la
+  fenêtre par la carte NVIDIA (déport PRIME), par X11. **Ce n'est pas le réglage par défaut** : aucune fenêtre
+  dessinée ainsi n'a encore été vue. `auto` ne change donc rien, et `doctor` dit si c'est possible. Seul le processus
+  du navigateur est réglé, rien n'est écrit dans le système. `--gpu` accepte `auto`, `nvidia`, `integrated` et
+  `default`. Le mode NVIDIA lève des contrôles de Chromium sur WebGPU, pour les seules pages admises, et le navigateur
+  peut l'afficher dans une barre. `adapter`, dans `loaded`, donne ce que la page voit vraiment. Sous Windows et macOS,
+  ce choix se fait dans les réglages du système.
+- **Refus.** Toute page ou cadre d'une autre origine, redirections comprises ; toute deuxième fenêtre ; tout lien vers
+  une autre application, comme `mailto:` ; les outils de développement ; tout fichier, sauf avec `--download-dir` et
+  depuis une origine admise. `--allow-local-origin` admet un serveur de ce poste, pour développer une page. Le profil
+  est neuf à chaque fois, et effacé avec la fenêtre. Après une coupure ou un arrêt forcé, il reste sur le disque, et
+  son historique peut contenir l'adresse : le prochain `open`, `doctor` ou `browser remove` l'efface.
 - **Fin.** Le navigateur s'arrête avec ce programme, quelle que soit la façon ; ce programme s'arrête quand celui qui
   l'a lancé disparaît (sous Windows, seulement avec `--close-with-stdin`).
 - **Limites.** La page peut encore charger scripts, images et données d'autres origines : cela dépend de ses propres
-  règles. Un lien vers une autre application (`mailto:`) ouvre cette application. La
-  page devrait retirer le jeton de son adresse après s'en être servie.
-- **Essais.** Sous Linux, Windows et macOS, à chaque changement, sur des machines sans carte graphique pour la page : un
-  vrai Chrome s'ouvre sur une page d'essai locale, refuse ce qui mène ailleurs, enregistre un fichier admis, se ferme
-  à la demande et ne laisse aucun profil. Deuxième fenêtre refusée : essayé sous Linux et macOS. À la main, sous Linux
-  avec un écran virtuel : raccourcis clavier sans effet, `Ctrl+W` termine le programme, arrêt du navigateur quand ce
-  programme est tué. **Pas essayé** : une fenêtre dessinée par une carte NVIDIA, WebGPU sous Linux, une session
-  Wayland, le vrai téléchargement du navigateur partagé, une vraie page GripForge ; sous Windows, une deuxième
-  fenêtre ; sous Windows et macOS, la fermeture à la main.
+  règles. La page devrait retirer le jeton de son adresse après s'en être servie.
+- **Essais.** Sous Linux, Windows et macOS, à chaque changement, sur des machines sans carte graphique pour la page :
+  un vrai Chrome s'ouvre sur une page d'essai locale, refuse ce qui mène ailleurs, liens `mailto:` compris, enregistre
+  un fichier admis, se ferme à la demande et ne laisse aucun profil. Deuxième fenêtre refusée : essayé sous Linux et
+  macOS. Adresse passée au navigateur par défaut : essayé sous macOS. À la main, sous Linux avec un écran virtuel :
+  raccourcis clavier sans effet, `Ctrl+W` termine le programme, arrêt du navigateur quand ce programme est tué. **Pas
+  essayé** : une fenêtre dessinée par une carte NVIDIA, WebGPU sous Linux, une session Wayland, le vrai téléchargement
+  du navigateur partagé, une vraie page GripForge ; sous Windows, une deuxième fenêtre ; sous Windows et macOS, la
+  fermeture à la main.

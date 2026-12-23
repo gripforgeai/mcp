@@ -8,7 +8,8 @@ import { readTree, rootFromArgs } from './lib/tree.mjs'
 /** @typedef {import('./lib/report.mjs').Finding} Finding */
 /** @typedef {import('./lib/tree.mjs').RepoFile} RepoFile */
 
-const URL_PATTERN = /\b([a-z][a-z0-9+.-]*):\/\/([^\s"'`<>)\]]+)/gi
+/** Brackets only belong to an address around an IPv6 host. */
+const URL_PATTERN = /\b([a-z][a-z0-9+.-]*):\/\/((?:\[[\da-f:.]+\]|[^\s"'`<>)\]])[^\s"'`<>)\]]*)/gi
 const HOST =
 	'(?<![\\w@.-])((?:[a-z0-9-]+\\.)+(?:com|net|org|io|ai|cloud|internal|lan)|(?:[a-z0-9-]+\\.){2,}(?:dev|app|local))(?![\\w-])'
 const BARE_HOST = new RegExp(`${HOST}(?!\\.\\w)`, 'gi')
@@ -76,7 +77,7 @@ function urlIsAllowed(rest, allow) {
 	// What precedes @ is a user name: the real host comes after it.
 	if (authority.includes('@')) return false
 	const host = authority.replace(/:(?:\d+|\$?\{.*|\$)?$/, '').replace(/[.,;]+$/, '')
-	if (allow.hosts.includes(host)) return true
+	if (host === '[::1]' || allow.hosts.includes(host)) return true
 	if (/^\d+(?:\.\d+){3}$/.test(host)) return isHarmlessIp(host.split('.').map(Number))
 	// A dot segment would let an allowed prefix lead somewhere else.
 	if (/(?:^|\/)\.\.(?:\/|$)/.test(rest)) return false

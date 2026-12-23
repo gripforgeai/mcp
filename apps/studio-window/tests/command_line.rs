@@ -103,8 +103,22 @@ fn a_file_that_others_can_read_is_refused() {
 	}
 }
 
-/// Linux finds the opener with PATH: a test can give its own.
 #[cfg(target_os = "linux")]
+#[test]
+fn a_download_that_could_not_help_is_not_advised() {
+	let home = Home::new();
+	let doctor = run(home.command(&["doctor"]), "");
+	let install = &doctor.events[0]["install"];
+	assert_eq!(install["available"], false);
+	let outcome = run(home.command(&["browser", "path"]), "");
+	assert_eq!(outcome.error(), "browser.missing");
+	let advice = outcome.events[0]["how_to_fix"].as_str().unwrap();
+	assert!(!advice.contains("--accept-download"), "{advice}");
+	assert!(advice.contains("Install Google Chrome"), "{advice}");
+}
+
+/// The opener is found with PATH: a test can give its own.
+#[cfg(unix)]
 #[test]
 fn the_default_browser_gets_a_single_use_address() {
 	use std::io::{Read, Write};
@@ -112,10 +126,14 @@ fn the_default_browser_gets_a_single_use_address() {
 	let home = Home::new();
 	let folder = home.path().join("bin");
 	std::fs::create_dir(&folder).unwrap();
-	let opener = folder.join("xdg-open");
+	let opener = folder.join(if cfg!(target_os = "macos") {
+		"osascript"
+	} else {
+		"xdg-open"
+	});
 	std::fs::write(
 		&opener,
-		"#!/bin/sh\necho \"$1\" > \"$HOME/opened.tmp\"\n/bin/mv \"$HOME/opened.tmp\" \"$HOME/opened\"\n",
+		"#!/bin/sh\nread -r script\necho \"$*|$script\" > \"$HOME/opened.tmp\"\n/bin/mv \"$HOME/opened.tmp\" \"$HOME/opened\"\n",
 	)
 	.unwrap();
 	std::fs::set_permissions(&opener, std::fs::Permissions::from_mode(0o755)).unwrap();
@@ -133,8 +151,18 @@ fn the_default_browser_gets_a_single_use_address() {
 	support::eventually("the opener is called", || opened.exists());
 	let address = std::fs::read_to_string(opened).unwrap();
 	assert!(!address.contains("SECRET"));
-	let (host, path) = address
-		.trim()
+	let (arguments, script) = address.trim().split_once('|').unwrap();
+	let ours = if cfg!(target_os = "macos") {
+		// "ps" would show an argument to everyone.
+		assert_eq!(arguments, "-");
+		script
+			.strip_prefix("open location \"")
+			.unwrap()
+			.trim_end_matches('"')
+	} else {
+		arguments
+	};
+	let (host, path) = ours
 		.strip_prefix("http://")
 		.unwrap()
 		.split_once('/')
@@ -172,6 +200,7 @@ fn every_error_follows_the_schema() {
 		Code::Consent,
 		Code::NotPinned,
 		Code::Unsupported,
+		Code::DownloadUnusable,
 		Code::Download,
 		Code::Checksum,
 		Code::DiskFull,
