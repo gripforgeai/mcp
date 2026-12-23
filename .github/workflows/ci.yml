@@ -120,8 +120,9 @@ jobs:
           npm run build
           node "$trial" session "$program"
           sudo launchctl submit -l session.trial -o "$PWD/service.log" -e "$PWD/service.log" -- "$(command -v node)" "$trial" service "$program"
-          for _ in $(seq 60); do grep -q '^trial:' service.log && break; sleep 1; done
-          sudo launchctl remove session.trial
+          for _ in $(seq 60); do grep -qs '^trial:' service.log && break; sleep 1; done
+          # It may be gone already.
+          sudo launchctl remove session.trial || true
           cat service.log
           grep -q '^trial: as expected' service.log
 
@@ -139,7 +140,10 @@ jobs:
           Set-Content service.cmd "`"$node`" `"$trial`" service `"$program`" > `"$PWD\service.log`" 2>&1"
           $action = New-ScheduledTaskAction -Execute "$PWD\service.cmd"
           Register-ScheduledTask -TaskName session-trial -Action $action -User SYSTEM | Start-ScheduledTask
-          for ($i = 0; $i -lt 60 -and -not (Select-String '^trial:' service.log -Quiet -ErrorAction Ignore); $i++) { Start-Sleep 1 }
+          for ($i = 0; $i -lt 60; $i++) {
+            if ((Test-Path service.log) -and (Select-String '^trial:' service.log -Quiet)) { break }
+            Start-Sleep 1
+          }
           Unregister-ScheduledTask -TaskName session-trial -Confirm:$false
           Get-Content service.log
           if (-not (Select-String '^trial: as expected' service.log -Quiet)) { exit 1 }
