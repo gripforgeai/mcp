@@ -1,13 +1,1 @@
-[
-  "account_get",
-  "asset_search",
-  "generator_list",
-  "generation_quote",
-  "generation_start",
-  "job_get",
-  "studio_open",
-  "generator_get",
-  "doc_search",
-  "asset_get",
-  "generation_open"
-]
+[]

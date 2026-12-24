@@ -4,8 +4,6 @@
 
 **Publish or withdraw an asset**
 
-> **Planned.** This tool is not available yet.
-
 Publish one version of an asset to the community, where anyone may see it and add it to their assets, or withdraw it. Ask the user before publishing. Copies already added by others stay after a withdrawal.
 
 |  |  |

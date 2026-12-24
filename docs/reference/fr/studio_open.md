@@ -4,8 +4,6 @@
 
 **Ouvrir un studio**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Ouvre un asset dans son studio, sur l'onglet et avec les réglages demandés : modèle 3D, texture, ciel, animation, HUD, thème de HUD. Rien n'est enregistré : l'utilisateur le fait. Rend url, pour lui. Certains onglets 3D s'ouvrent sans connexion, avec un travail : job_get dit quand il a enregistré. Ailleurs, job est null. Sans session graphique, prendre les autres outils.
 
 |  |  |
@@ -46,7 +44,7 @@ Ouvre un asset dans son studio, sur l'onglet et avec les réglages demandés : m
 | `job.kind` | `"generation" \| "import" \| "studio"` | oui |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | oui |  |
 | `job.progress` | `number \| null` | oui |  |
-| `job.title` | `string \| null` | non | Nom pour l'utilisateur, dans la langue du compte. |
+| `job.title` | `string \| null` | non | Nom pour l'utilisateur, dans la langue de la requête. |
 | `job.cost` | `number \| null` | non | Coût en crédits. Null quand le compte ne voit pas de coût. |
 | `job.charged` | `number \| null` | non | Crédits réellement débités. Un échec ne débite rien. |
 | `job.poll_after_s` | `number \| null` | non | Secondes à attendre avant job_get. Null quand le travail est fini. |

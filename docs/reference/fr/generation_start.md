@@ -4,8 +4,6 @@
 
 **Lancer une génération**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Lance une génération ou un traitement d'asset (modèle 3D, texture, ciel, animation, HUD, rig, LOD). Peut coûter des crédits : passer le max_cost rendu par generation_quote. Rend un travail tout de suite ; le lire avec job_get.
 
 |  |  |
@@ -26,7 +24,7 @@ Lance une génération ou un traitement d'asset (modèle 3D, texture, ciel, anim
 | --- | --- | --- | --- |
 | `generator` | `string` | oui | Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate. |
 | `params` | `object` | oui | Paramètres de ce générateur. Leur schéma vient de generator_get. |
-| `max_cost` | `number` | oui | Coût maximal accepté, en crédits : recopier max_cost de generation_quote. Rien ne démarre au-dessus. |
+| `max_cost` | `number` | oui | Coût maximal, en crédits : recopier celui de generation_quote. Rien ne démarre au-dessus. Un coût chiffré n'est jamais débité au-delà, arrondi vers le bas. |
 | `idempotency_key` | `string` | oui | Une chaîne unique. Même clé = même travail, jamais débité deux fois. |
 
 ## Résultat
@@ -38,7 +36,7 @@ Lance une génération ou un traitement d'asset (modèle 3D, texture, ciel, anim
 | `job.kind` | `"generation" \| "import" \| "studio"` | oui |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | oui |  |
 | `job.progress` | `number \| null` | oui |  |
-| `job.title` | `string \| null` | non | Nom pour l'utilisateur, dans la langue du compte. |
+| `job.title` | `string \| null` | non | Nom pour l'utilisateur, dans la langue de la requête. |
 | `job.cost` | `number \| null` | non | Coût en crédits. Null quand le compte ne voit pas de coût. |
 | `job.charged` | `number \| null` | non | Crédits réellement débités. Un échec ne débite rien. |
 | `job.poll_after_s` | `number \| null` | non | Secondes à attendre avant job_get. Null quand le travail est fini. |
@@ -115,7 +113,19 @@ Résultat :
     "kind": "generation",
     "status": "queued",
     "progress": 0,
-    "cost": 0
+    "title": "$any",
+    "cost": 0,
+    "charged": 0,
+    "poll_after_s": 10,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
   },
   "warnings": []
 }
@@ -152,8 +162,19 @@ Résultat :
     "kind": "generation",
     "status": "queued",
     "progress": 0,
+    "title": "$any",
     "cost": 10,
-    "charged": 0
+    "charged": 0,
+    "poll_after_s": 20,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
   },
   "warnings": "$any"
 }

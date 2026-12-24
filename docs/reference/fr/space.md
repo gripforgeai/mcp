@@ -4,4 +4,4 @@
 
 | Outil | Usage | État |
 | --- | --- | --- |
-| [account_get](account_get.md) | Lire le compte | Prévu |
+| [account_get](account_get.md) | Lire le compte | Disponible |

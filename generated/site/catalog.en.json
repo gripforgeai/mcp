@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:23e54321874b7abe0b497eb9b4e57cb6b7171732008f62e8463be19188894f20",
+  "fingerprint": "sha256:b0cfa7d4ec3b7267d333983178a91ecfa1667b382bf41b89b64ef4db20f27c86",
   "language": "en",
   "categories": [
     {
@@ -12,7 +12,7 @@
           "name": "account_get",
           "title": "Read the account",
           "description": "Account, space, credits, subscription usage and storage of the current key. Call it first: it says what the key may do, what blocks the account and where to buy credits.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",
@@ -162,7 +162,7 @@
               "name": "client.latest",
               "type": "string",
               "required": true,
-              "description": ""
+              "description": "Newest version known to GripForge, or the one in use when it is newer."
             },
             {
               "name": "client.outdated",
@@ -196,6 +196,10 @@
             }
           ],
           "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
             {
               "code": "auth.scope",
               "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
@@ -261,7 +265,7 @@
           "name": "asset_add",
           "title": "Add a community asset",
           "description": "Add an asset of the community to the assets of the user: a free copy, with its files, that can then be changed. It takes storage. Each call makes a new copy. A pack comes with the assets it holds.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -412,7 +416,7 @@
           "name": "asset_download",
           "title": "Download an asset",
           "description": "Save the files of an asset in a folder of this computer. Give asset_id for an asset of the user, or community_id for a published one. Each file is checked before it takes its place. A file that is already there is never replaced, unless overwrite is true.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "local",
           "scope": "read",
@@ -683,7 +687,7 @@
           "name": "asset_get",
           "title": "Read an asset",
           "description": "Asset details: description, tags, versions, files, and the link of its studio. Give asset_id for an asset of the user, or community_id for a published one. download_urls adds a temporary address to each file that may be downloaded.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",
@@ -1046,7 +1050,7 @@
           "name": "asset_publish",
           "title": "Publish or withdraw an asset",
           "description": "Publish one version of an asset to the community, where anyone may see it and add it to their assets, or withdraw it. Ask the user before publishing. Copies already added by others stay after a withdrawal.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "publish",
@@ -1263,7 +1267,7 @@
           "name": "asset_search",
           "title": "Search assets",
           "description": "Find assets (3D models, textures, skies, animations, HUD, images, sounds) among those of the user or of the community, with the filters of the site. proposals lists the images proposed by a generation and not kept yet. Then read one with asset_get.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",
@@ -1579,7 +1583,7 @@
           "name": "asset_update",
           "title": "Change or keep an asset",
           "description": "Change the name, description, tags, category, main type or current version of an asset. With keep, saves an image proposed by a generation into the assets of the user. What is left out does not change. No file changes: a new file is a new version. Licenses, images and packs are changed by the user, on the site.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -1851,7 +1855,7 @@
           "name": "asset_upload",
           "title": "Upload a file",
           "description": "Upload a file of this computer: it becomes a new asset (give category and name) or a new version (give asset_id). One file per call: for the separate maps of a texture or the six faces of a sky, send the user to the Import page. Returns a job of kind import; read it with job_get. After a failed transfer, call again with the same file: what was already sent is kept.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "local",
           "scope": "write",
@@ -1936,7 +1940,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Name for the user, in the language of the account."
+              "description": "Name for the user, in the language of the request."
             },
             {
               "name": "job.cost",
@@ -2122,7 +2126,7 @@
             },
             {
               "code": "upload.not_found",
-              "how_to_fix": "This upload does not exist or was cleaned up. Start again with upload_start, or asset_upload in the local package."
+              "how_to_fix": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package."
             },
             {
               "code": "upload.incomplete",
@@ -2130,7 +2134,7 @@
             },
             {
               "code": "upload.not_pending",
-              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list before sending the file again."
+              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again."
             },
             {
               "code": "upload.content_refused",
@@ -2159,6 +2163,14 @@
             {
               "code": "asset.pack_route",
               "how_to_fix": "A pack is made on the site from assets, not from a file. Use the category that fits the file."
+            },
+            {
+              "code": "asset.hud_image",
+              "how_to_fix": "Nothing was made: a HUD is a ZIP, not a picture. To keep this picture as a HUD concept, finish the same upload (or call asset_upload again) as a new asset, with category: image and tags: [\"hud\"], and without asset_id."
+            },
+            {
+              "code": "asset.vfx_invalid",
+              "how_to_fix": "Nothing was made. Correct in the file what the message lists, then send the corrected file as a new upload."
             },
             {
               "code": "asset.conversion_unavailable",
@@ -2210,9 +2222,21 @@
                 "job": {
                   "id": "$any",
                   "kind": "import",
-                  "status": "$any",
-                  "progress": "$any",
-                  "cost": 0
+                  "status": "running",
+                  "progress": null,
+                  "title": "Stone well",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
                 },
                 "warnings": []
               }
@@ -2229,9 +2253,21 @@
                 "job": {
                   "id": "$any",
                   "kind": "import",
-                  "status": "$any",
-                  "progress": "$any",
-                  "cost": 0
+                  "status": "running",
+                  "progress": null,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
                 },
                 "warnings": []
               }
@@ -2242,7 +2278,7 @@
           "name": "upload_finish",
           "title": "Finish an upload",
           "description": "Finish an upload once every part is sent: makes a new asset (give category and name) or a new version (give asset_id). One file per call: for the separate maps of a texture or the six faces of a sky, send the user to the Import page. A new version of a HUD keeps the HUDs it uses. Returns a job of kind import; read it with job_get.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -2327,7 +2363,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Name for the user, in the language of the account."
+              "description": "Name for the user, in the language of the request."
             },
             {
               "name": "job.cost",
@@ -2505,7 +2541,7 @@
             },
             {
               "code": "upload.not_found",
-              "how_to_fix": "This upload does not exist or was cleaned up. Start again with upload_start, or asset_upload in the local package."
+              "how_to_fix": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package."
             },
             {
               "code": "upload.incomplete",
@@ -2513,7 +2549,7 @@
             },
             {
               "code": "upload.not_pending",
-              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list before sending the file again."
+              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again."
             },
             {
               "code": "upload.content_refused",
@@ -2538,6 +2574,14 @@
             {
               "code": "asset.pack_route",
               "how_to_fix": "A pack is made on the site from assets, not from a file. Use the category that fits the file."
+            },
+            {
+              "code": "asset.hud_image",
+              "how_to_fix": "Nothing was made: a HUD is a ZIP, not a picture. To keep this picture as a HUD concept, finish the same upload (or call asset_upload again) as a new asset, with category: image and tags: [\"hud\"], and without asset_id."
+            },
+            {
+              "code": "asset.vfx_invalid",
+              "how_to_fix": "Nothing was made. Correct in the file what the message lists, then send the corrected file as a new upload."
             },
             {
               "code": "asset.conversion_unavailable",
@@ -2589,9 +2633,21 @@
                 "job": {
                   "id": "$any",
                   "kind": "import",
-                  "status": "$any",
-                  "progress": "$any",
-                  "cost": 0
+                  "status": "running",
+                  "progress": null,
+                  "title": "Stone well",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
                 },
                 "warnings": []
               }
@@ -2608,9 +2664,21 @@
                 "job": {
                   "id": "$any",
                   "kind": "import",
-                  "status": "$any",
-                  "progress": "$any",
-                  "cost": 0
+                  "status": "running",
+                  "progress": null,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
                 },
                 "warnings": []
               }
@@ -2621,7 +2689,7 @@
           "name": "upload_start",
           "title": "Start an upload",
           "description": "Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which makes it an asset or a new version. Models, textures, images, sounds, HUD archives.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -2814,7 +2882,7 @@
           "name": "generation_open",
           "title": "Open a creation page",
           "description": "Open the page of the site that creates a model, a texture, a sky, an animation, a HUD or a HUD theme, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_quote.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",
@@ -3003,7 +3071,7 @@
           "name": "generation_quote",
           "title": "Quote a generation",
           "description": "Cost of a generation before starting it, and whether the account can pay. Nothing is started and nothing is charged. Show the result to the user, get their agreement, then call generation_start with the same params and the max_cost given here.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",
@@ -3204,7 +3272,7 @@
           "name": "generation_start",
           "title": "Start a generation",
           "description": "Start a generation or an asset process (3D model, texture, sky, animation, HUD, rig, LOD). May cost credits: pass the max_cost given by generation_quote. Returns a job at once; read it with job_get.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "spend",
@@ -3227,7 +3295,7 @@
               "name": "max_cost",
               "type": "number",
               "required": true,
-              "description": "Highest cost accepted, in credits: copy max_cost from generation_quote. Nothing starts above it."
+              "description": "Highest cost accepted, in credits: copy it from generation_quote. Nothing starts above it. A quoted cost is never charged above it, rounded down."
             },
             {
               "name": "idempotency_key",
@@ -3271,7 +3339,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Name for the user, in the language of the account."
+              "description": "Name for the user, in the language of the request."
             },
             {
               "name": "job.cost",
@@ -3514,7 +3582,19 @@
                   "kind": "generation",
                   "status": "queued",
                   "progress": 0,
-                  "cost": 0
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
                 },
                 "warnings": []
               }
@@ -3538,8 +3618,19 @@
                   "kind": "generation",
                   "status": "queued",
                   "progress": 0,
+                  "title": "$any",
                   "cost": 10,
-                  "charged": 0
+                  "charged": 0,
+                  "poll_after_s": 20,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
                 },
                 "warnings": "$any"
               }
@@ -3550,7 +3641,7 @@
           "name": "generator_get",
           "title": "Read a generator",
           "description": "Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and the rules between them. Also what the site recommends for each type. Read it before generation_quote or generation_start: never guess a parameter.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",
@@ -3587,7 +3678,7 @@
               "name": "generator.title",
               "type": "string",
               "required": true,
-              "description": "Name for the user, in the language of the account."
+              "description": "Name for the user, in the language of the request."
             },
             {
               "name": "generator.studio",
@@ -3815,7 +3906,7 @@
           "name": "generator_list",
           "title": "List what can be generated",
           "description": "What GripForge can generate or process: 3D model, texture, sky, animation, HUD, image, rig, LOD. Gives each generator with its studio, starting cost and duration. With asset_id: only what applies to this asset. Then read one with generator_get.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",
@@ -3864,7 +3955,7 @@
               "name": "generators[].title",
               "type": "string",
               "required": true,
-              "description": "Name for the user, in the language of the account."
+              "description": "Name for the user, in the language of the request."
             },
             {
               "name": "generators[].studio",
@@ -4083,7 +4174,7 @@
           "name": "studio_open",
           "title": "Open a studio",
           "description": "Open an asset in its studio, on the tab and with the settings asked for: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user. Some 3D tabs open without signing in, with a job: job_get says when the user saved. Elsewhere job is null. Without a graphical session, use the other tools.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -4156,7 +4247,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Name for the user, in the language of the account."
+              "description": "Name for the user, in the language of the request."
             },
             {
               "name": "job.cost",
@@ -4440,7 +4531,7 @@
           "name": "job_get",
           "title": "Read a job",
           "description": "State of a long job: generation, import or studio session. Gives progress, then the assets created or the values made, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still working in a studio. A studio session that is cancelled ended without saving. After a failure, never start again by yourself: read error.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",
@@ -4489,7 +4580,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Name for the user, in the language of the account."
+              "description": "Name for the user, in the language of the request."
             },
             {
               "name": "job.cost",
@@ -4857,8 +4948,8 @@
         {
           "name": "job_list",
           "title": "List jobs",
-          "description": "Jobs of the space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only while its file is converted and for 15 minutes after: later, or when nothing had to be converted, find its asset with asset_search. Studio sessions are kept about 90 days.",
-          "availability": "planned",
+          "description": "Jobs of the account of this key, in its space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only while its file is converted and for 15 minutes after: later, or when nothing had to be converted, find its asset with asset_search. Studio sessions are kept about 90 days.",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",
@@ -4919,7 +5010,7 @@
               "name": "jobs[].title",
               "type": "string | null",
               "required": false,
-              "description": "Name for the user, in the language of the account."
+              "description": "Name for the user, in the language of the request."
             },
             {
               "name": "jobs[].cost",
@@ -5181,7 +5272,7 @@
           "name": "doc_get",
           "title": "Read the documentation",
           "description": "Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",
@@ -5355,7 +5446,7 @@
           "name": "doc_search",
           "title": "Search the documentation",
           "description": "Search the GripForge documentation and guides: tools, generations, credits, studios, errors. Returns one line per page; read one with doc_get.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",

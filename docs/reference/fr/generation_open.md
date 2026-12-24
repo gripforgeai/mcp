@@ -4,8 +4,6 @@
 
 **Ouvrir une page Créer**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Ouvre la page du site qui crée un modèle, une texture, un ciel, une animation, un HUD ou un thème de HUD, ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance lui-même. Un texte n'est jamais mis dans l'adresse : un avertissement nomme ce qui reste à saisir. Pour lancer soi-même, prendre generation_quote.
 
 |  |  |

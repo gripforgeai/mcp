@@ -4,8 +4,6 @@
 
 **Lister ce qui peut être généré**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Ce que GripForge sait générer ou traiter : modèle 3D, texture, ciel, animation, HUD, image, rig, LOD. Donne chaque générateur avec son studio, son coût de départ et sa durée. Avec asset_id : seulement ce qui s'applique à cet asset. Ensuite, en lire un avec generator_get.
 
 |  |  |
@@ -33,7 +31,7 @@ Ce que GripForge sait générer ou traiter : modèle 3D, texture, ciel, animatio
 | --- | --- | --- | --- |
 | `generators` | `object[]` | oui |  |
 | `generators[].generator` | `string` | oui |  |
-| `generators[].title` | `string` | oui | Nom pour l'utilisateur, dans la langue du compte. |
+| `generators[].title` | `string` | oui | Nom pour l'utilisateur, dans la langue de la requête. |
 | `generators[].studio` | `string \| null` | oui | Studio auquel ce générateur appartient. Exemple : 3d, texture, animation, hud. |
 | `generators[].needs_asset` | `boolean` | oui | true : il ne peut pas démarrer sans un asset de l'utilisateur, ou une image. Un asset facultatif ne compte pas. |
 | `generators[].result` | `"new_asset" \| "new_version" \| "values"` | oui | new_version : une nouvelle version de l'asset donné. values : seulement des valeurs, aucun asset créé. Exemple : les couleurs d'un thème de HUD. |

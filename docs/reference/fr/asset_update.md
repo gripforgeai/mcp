@@ -4,8 +4,6 @@
 
 **Modifier ou garder un asset**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Modifie le nom, la description, les étiquettes, la catégorie, le type principal ou la version courante d'un asset. Avec keep, enregistre une image proposée par une génération. Ce qui est absent ne change pas. Aucun fichier ne change : un nouveau fichier est une nouvelle version. Licences, images et packs se changent sur le site, par l'utilisateur.
 
 |  |  |

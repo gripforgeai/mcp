@@ -6,8 +6,8 @@ Le programme qui relie un agent IA à [GripForge](https://gripforge.ai) par le p
 Protocol). Tout ce qu'il lui faut est dans ce dossier : il suffit d'avoir Node.js 22.13 ou plus récent. Rien ne
 s'installe.
 
-> **Pas encore utile.** GripForge ne sert pas encore ses outils : le programme démarre, et sa propre liste d'outils
-> est vide. Ce qu'il liste avec une clé dépend du serveur.
+> **Pas encore utile.** Le programme démarre et liste ses outils, mais le serveur qui y répond n'est pas encore sorti.
+> Ce qu'il liste avec une clé dépend du serveur.
 
 ## S'en servir
 

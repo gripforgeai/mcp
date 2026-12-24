@@ -4,8 +4,6 @@
 
 **Open a studio**
 
-> **Planned.** This tool is not available yet.
-
 Open an asset in its studio, on the tab and with the settings asked for: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user. Some 3D tabs open without signing in, with a job: job_get says when the user saved. Elsewhere job is null. Without a graphical session, use the other tools.
 
 |  |  |
@@ -46,7 +44,7 @@ Open an asset in its studio, on the tab and with the settings asked for: 3D mode
 | `job.kind` | `"generation" \| "import" \| "studio"` | yes |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | yes |  |
 | `job.progress` | `number \| null` | yes |  |
-| `job.title` | `string \| null` | no | Name for the user, in the language of the account. |
+| `job.title` | `string \| null` | no | Name for the user, in the language of the request. |
 | `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
 | `job.charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
 | `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |

@@ -30,6 +30,18 @@ const newClient = (revision) =>
 	)
 
 /**
+ * Tools of a manifest that the program lists: those of the hosted server, then its own, which hide what they replace.
+ * @param {import('@gripforgeai/mcp-contract').Manifest} manifest
+ */
+export function toolsOfProgram({ tools }) {
+	const served = tools.filter(({ availability }) => availability !== 'planned')
+	const own = served.filter(({ runs }) => runs === 'local')
+	const hidden = own.flatMap(({ hides = [] }) => hides)
+	const hosted = served.filter(({ name, runs }) => runs === 'hosted' && !hidden.includes(name))
+	return [...hosted, ...own]
+}
+
+/**
  * Connects a client, closed at the end of the test.
  * @param {import('node:test').TestContext} t
  * @param {string | import('@modelcontextprotocol/server').McpHttpHandler} server its address, or its

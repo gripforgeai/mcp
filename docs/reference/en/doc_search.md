@@ -4,8 +4,6 @@
 
 **Search the documentation**
 
-> **Planned.** This tool is not available yet.
-
 Search the GripForge documentation and guides: tools, generations, credits, studios, errors. Returns one line per page; read one with doc_get.
 
 |  |  |

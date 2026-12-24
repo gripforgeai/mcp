@@ -31,7 +31,7 @@ export interface Shapes {
 	}
 	'generator/generator': {
 		generator: string
-		/** Name for the user, in the language of the account. */
+		/** Name for the user, in the language of the request. */
 		title: string
 		/** Studio this generator belongs to. Example: 3d, texture, animation, hud. */
 		studio: string | null
@@ -56,7 +56,7 @@ export interface Shapes {
 		kind: "generation" | "import" | "studio"
 		status: "queued" | "running" | "waiting_user" | "succeeded" | "failed" | "cancelled"
 		progress: number | null
-		/** Name for the user, in the language of the account. */
+		/** Name for the user, in the language of the request. */
 		title?: string | null
 		/** Cost in credits. Null when the account sees no cost. */
 		cost?: number | null
@@ -194,6 +194,7 @@ export interface Tools {
 			/** Local package in use, from the version it announces. Null without it. */
 			client: {
 				version: string
+				/** Newest version known to GripForge, or the one in use when it is newer. */
 				latest: string
 				outdated: boolean
 			} | null
@@ -505,7 +506,7 @@ export interface Tools {
 			generator: string
 			/** Parameters of this generator. Their schema comes from generator_get. */
 			params: Record<string, unknown>
-			/** Highest cost accepted, in credits: copy max_cost from generation_quote. Nothing starts above it. */
+			/** Highest cost accepted, in credits: copy it from generation_quote. Nothing starts above it. A quoted cost is never charged above it, rounded down. */
 			max_cost: number
 			/** Any unique string. Same key = same job, never charged twice. */
 			idempotency_key: string
@@ -585,7 +586,7 @@ export interface Tools {
 		}
 		output: Shapes['job/jobResult']
 	}
-	/** Jobs of the space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only while its file is converted and for 15 minutes after: later, or when nothing had to be converted, find its asset with asset_search. Studio sessions are kept about 90 days. */
+	/** Jobs of the account of this key, in its space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only while its file is converted and for 15 minutes after: later, or when nothing had to be converted, find its asset with asset_search. Studio sessions are kept about 90 days. */
 	job_list: {
 		input: {
 			/** active: queued, running or waiting for the user. Left out: all. */

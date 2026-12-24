@@ -4,7 +4,7 @@
   "name": "job_list",
   "category": "jobs",
   "since": "1.0.0",
-  "availability": "planned",
+  "availability": "stable",
   "runs": "hosted",
   "reflects": [
     {
@@ -36,8 +36,8 @@
     "fr": "Lister les travaux"
   },
   "description": {
-    "en": "Jobs of the space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only while its file is converted and for 15 minutes after: later, or when nothing had to be converted, find its asset with asset_search. Studio sessions are kept about 90 days.",
-    "fr": "Travaux de l'espace, les plus récents en premier : générations, imports et sessions de studio. Retrouve un job_id. Les générations restent listées. Un import n'est listé à coup sûr que pendant la conversion et 15 minutes après : ensuite, ou si rien n'était à convertir, trouver son asset avec asset_search. Les sessions de studio sont gardées environ 90 jours."
+    "en": "Jobs of the account of this key, in its space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only while its file is converted and for 15 minutes after: later, or when nothing had to be converted, find its asset with asset_search. Studio sessions are kept about 90 days.",
+    "fr": "Travaux du compte de cette clé, dans son espace, les plus récents en premier : générations, imports et sessions de studio. Retrouve un job_id. Les générations restent listées. Un import n'est listé à coup sûr que pendant la conversion et 15 minutes après : ensuite, ou si rien n'était à convertir, trouver son asset avec asset_search. Les sessions de studio sont gardées environ 90 jours."
   },
   "input": {
     "type": "object",

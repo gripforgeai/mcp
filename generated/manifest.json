@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:23e54321874b7abe0b497eb9b4e57cb6b7171732008f62e8463be19188894f20",
+  "fingerprint": "sha256:b0cfa7d4ec3b7267d333983178a91ecfa1667b382bf41b89b64ef4db20f27c86",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes game assets (3D models, textures, skies, animations, HUD) and games built from kits. Each tool mirrors a page of gripforge.ai.\nStart with account_get. Find assets with asset_search. See what can be generated with generator_list.\n\nRules:\n1. Paid work: call generation_quote, show the result, get the user's agreement, then call generation_start with the max_cost the quote gives.\n2. Long work returns a job. Read it with job_get after poll_after_s seconds, not sooner.\n3. Manual edits (scale, paint, rig) happen in a studio: studio_open gives a link. With a job, job_get tells when the user saved; without one, look with asset_get. generation_open does the same for a creation page: the user starts it there.\n4. Never guess parameters: generator_get gives the exact schema.\n5. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, they never block.\nMore: doc_search.",
   "categories": [
@@ -3561,8 +3561,8 @@
     {
       "code": "job.lost",
       "how_to_fix": {
-        "en": "Do not start it again by yourself. This job stopped being followed: look with asset_search whether its asset is there, read \"charged\", and tell the user. Another attempt is a new generation: quote it and get their agreement.",
-        "fr": "Ne pas relancer de soi-même. Ce travail n'est plus suivi : regarder avec asset_search si son asset est là, lire « charged », et le dire à l'utilisateur. Un autre essai est une nouvelle génération : la chiffrer et obtenir son accord."
+        "en": "Do not start it again. GripForge has no news of this job, but it may still finish, make its asset and be charged, never above the max_cost accepted for a quoted cost. Tell the user, then read it again later with job_get, and look with asset_search. Another attempt is a new generation, which may be charged as well: quote it and get their agreement.",
+        "fr": "Ne pas relancer. GripForge n'a plus de nouvelles de ce travail, mais il peut encore finir, créer son asset et être débité, jamais au-delà du max_cost accepté pour un coût chiffré. Le dire à l'utilisateur, puis le relire plus tard avec job_get, et regarder avec asset_search. Un autre essai est une nouvelle génération, qui peut être débitée elle aussi : la chiffrer et obtenir son accord."
       }
     },
     {
@@ -3722,6 +3722,20 @@
       }
     },
     {
+      "code": "asset.hud_image",
+      "how_to_fix": {
+        "en": "Nothing was made: a HUD is a ZIP, not a picture. To keep this picture as a HUD concept, finish the same upload (or call asset_upload again) as a new asset, with category: image and tags: [\"hud\"], and without asset_id.",
+        "fr": "Rien n'a été créé : un HUD est un ZIP, pas une image. Pour garder cette image comme concept de HUD, terminer le même envoi (ou rappeler asset_upload) en un nouvel asset, avec category : image et tags : [\"hud\"], sans asset_id."
+      }
+    },
+    {
+      "code": "asset.vfx_invalid",
+      "how_to_fix": {
+        "en": "Nothing was made. Correct in the file what the message lists, then send the corrected file as a new upload.",
+        "fr": "Rien n'a été créé. Corriger dans le fichier ce que liste le message, puis envoyer le fichier corrigé dans un nouvel envoi."
+      }
+    },
+    {
       "code": "asset.conversion_failed",
       "how_to_fix": {
         "en": "Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double.",
@@ -3805,15 +3819,15 @@
     {
       "code": "upload.not_found",
       "how_to_fix": {
-        "en": "This upload does not exist or was cleaned up. Start again with upload_start, or asset_upload in the local package.",
-        "fr": "Cet envoi n'existe pas ou a été nettoyé. Recommencer avec upload_start, ou asset_upload dans le paquet local."
+        "en": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package.",
+        "fr": "Ne pas renvoyer le fichier tout de suite : cet envoi est peut-être déjà devenu un asset. Regarder d'abord avec job_list, puis asset_search. Seulement si rien n'y est, il a été nettoyé ou n'a jamais existé : recommencer avec upload_start, ou asset_upload dans le paquet local."
       }
     },
     {
       "code": "upload.not_pending",
       "how_to_fix": {
-        "en": "This upload is already finished or refused. Look for its import with job_list before sending the file again.",
-        "fr": "Cet envoi est déjà terminé ou refusé. Chercher son import avec job_list avant d'envoyer de nouveau le fichier."
+        "en": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again.",
+        "fr": "Cet envoi est déjà terminé ou refusé. Chercher son import avec job_list, puis son asset avec asset_search, avant d'envoyer de nouveau le fichier."
       }
     },
     {
@@ -4068,8 +4082,8 @@
         },
         "title": {
           "type": "string",
-          "description": "Name for the user, in the language of the account.",
-          "x-fr": "Nom pour l'utilisateur, dans la langue du compte."
+          "description": "Name for the user, in the language of the request.",
+          "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
         },
         "studio": {
           "type": [
@@ -4181,8 +4195,8 @@
             "string",
             "null"
           ],
-          "description": "Name for the user, in the language of the account.",
-          "x-fr": "Nom pour l'utilisateur, dans la langue du compte."
+          "description": "Name for the user, in the language of the request.",
+          "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
         },
         "cost": {
           "type": [
@@ -4425,8 +4439,8 @@
                 "string",
                 "null"
               ],
-              "description": "Name for the user, in the language of the account.",
-              "x-fr": "Nom pour l'utilisateur, dans la langue du compte."
+              "description": "Name for the user, in the language of the request.",
+              "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
             },
             "cost": {
               "type": [
@@ -4701,8 +4715,8 @@
                     "string",
                     "null"
                   ],
-                  "description": "Name for the user, in the language of the account.",
-                  "x-fr": "Nom pour l'utilisateur, dans la langue du compte."
+                  "description": "Name for the user, in the language of the request.",
+                  "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
                 },
                 "cost": {
                   "type": [
@@ -5276,7 +5290,7 @@
       "name": "account_get",
       "category": "space",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -5522,7 +5536,9 @@
                 "type": "string"
               },
               "latest": {
-                "type": "string"
+                "type": "string",
+                "description": "Newest version known to GripForge, or the one in use when it is newer.",
+                "x-fr": "Version la plus récente connue de GripForge, ou celle utilisée si elle est plus récente."
               },
               "outdated": {
                 "type": "boolean"
@@ -5559,6 +5575,7 @@
         }
       },
       "errors": [
+        "validation.failed",
         "auth.scope",
         "http.forbidden",
         "rate.limited",
@@ -5610,7 +5627,7 @@
       "name": "asset_add",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -5779,7 +5796,7 @@
       "name": "asset_download",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "local",
       "reflects": [
         {
@@ -6065,7 +6082,7 @@
       "name": "asset_get",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -6472,7 +6489,7 @@
       "name": "asset_publish",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -6703,7 +6720,7 @@
       "name": "asset_search",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -7088,7 +7105,7 @@
       "name": "asset_update",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -7387,7 +7404,7 @@
       "name": "asset_upload",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "local",
       "reflects": [
         {
@@ -7528,8 +7545,8 @@
                   "string",
                   "null"
                 ],
-                "description": "Name for the user, in the language of the account.",
-                "x-fr": "Nom pour l'utilisateur, dans la langue du compte."
+                "description": "Name for the user, in the language of the request.",
+                "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
               },
               "cost": {
                 "type": [
@@ -7757,6 +7774,8 @@
         "asset.kind_category",
         "asset.format_to_convert",
         "asset.pack_route",
+        "asset.hud_image",
+        "asset.vfx_invalid",
         "asset.conversion_unavailable",
         "asset.conversion_failed",
         "disk_usage.over",
@@ -7784,9 +7803,21 @@
             "job": {
               "id": "$any",
               "kind": "import",
-              "status": "$any",
-              "progress": "$any",
-              "cost": 0
+              "status": "running",
+              "progress": null,
+              "title": "Stone well",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
             },
             "warnings": []
           }
@@ -7807,9 +7838,21 @@
             "job": {
               "id": "$any",
               "kind": "import",
-              "status": "$any",
-              "progress": "$any",
-              "cost": 0
+              "status": "running",
+              "progress": null,
+              "title": "$any",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
             },
             "warnings": []
           }
@@ -7820,7 +7863,7 @@
       "name": "upload_finish",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -7960,8 +8003,8 @@
                   "string",
                   "null"
                 ],
-                "description": "Name for the user, in the language of the account.",
-                "x-fr": "Nom pour l'utilisateur, dans la langue du compte."
+                "description": "Name for the user, in the language of the request.",
+                "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
               },
               "cost": {
                 "type": [
@@ -8186,6 +8229,8 @@
         "asset.kind_category",
         "asset.format_to_convert",
         "asset.pack_route",
+        "asset.hud_image",
+        "asset.vfx_invalid",
         "asset.conversion_unavailable",
         "asset.conversion_failed",
         "disk_usage.over",
@@ -8213,9 +8258,21 @@
             "job": {
               "id": "$any",
               "kind": "import",
-              "status": "$any",
-              "progress": "$any",
-              "cost": 0
+              "status": "running",
+              "progress": null,
+              "title": "Stone well",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
             },
             "warnings": []
           }
@@ -8236,9 +8293,21 @@
             "job": {
               "id": "$any",
               "kind": "import",
-              "status": "$any",
-              "progress": "$any",
-              "cost": 0
+              "status": "running",
+              "progress": null,
+              "title": "$any",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
             },
             "warnings": []
           }
@@ -8249,7 +8318,7 @@
       "name": "upload_start",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -8462,7 +8531,7 @@
       "name": "generation_open",
       "category": "create",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -8699,7 +8768,7 @@
       "name": "generation_quote",
       "category": "create",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -8961,7 +9030,7 @@
       "name": "generation_start",
       "category": "create",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -9048,8 +9117,8 @@
           "max_cost": {
             "type": "number",
             "minimum": 0,
-            "description": "Highest cost accepted, in credits: copy max_cost from generation_quote. Nothing starts above it.",
-            "x-fr": "Coût maximal accepté, en crédits : recopier max_cost de generation_quote. Rien ne démarre au-dessus."
+            "description": "Highest cost accepted, in credits: copy it from generation_quote. Nothing starts above it. A quoted cost is never charged above it, rounded down.",
+            "x-fr": "Coût maximal, en crédits : recopier celui de generation_quote. Rien ne démarre au-dessus. Un coût chiffré n'est jamais débité au-delà, arrondi vers le bas."
           },
           "idempotency_key": {
             "type": "string",
@@ -9116,8 +9185,8 @@
                   "string",
                   "null"
                 ],
-                "description": "Name for the user, in the language of the account.",
-                "x-fr": "Nom pour l'utilisateur, dans la langue du compte."
+                "description": "Name for the user, in the language of the request.",
+                "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
               },
               "cost": {
                 "type": [
@@ -9368,7 +9437,19 @@
               "kind": "generation",
               "status": "queued",
               "progress": 0,
-              "cost": 0
+              "title": "$any",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
             },
             "warnings": []
           }
@@ -9396,8 +9477,19 @@
               "kind": "generation",
               "status": "queued",
               "progress": 0,
+              "title": "$any",
               "cost": 10,
-              "charged": 0
+              "charged": 0,
+              "poll_after_s": 20,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
             },
             "warnings": "$any"
           }
@@ -9408,7 +9500,7 @@
       "name": "generator_get",
       "category": "create",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -9505,8 +9597,8 @@
               },
               "title": {
                 "type": "string",
-                "description": "Name for the user, in the language of the account.",
-                "x-fr": "Nom pour l'utilisateur, dans la langue du compte."
+                "description": "Name for the user, in the language of the request.",
+                "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
               },
               "studio": {
                 "type": [
@@ -9751,7 +9843,7 @@
       "name": "generator_list",
       "category": "create",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -9860,8 +9952,8 @@
                 },
                 "title": {
                   "type": "string",
-                  "description": "Name for the user, in the language of the account.",
-                  "x-fr": "Nom pour l'utilisateur, dans la langue du compte."
+                  "description": "Name for the user, in the language of the request.",
+                  "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
                 },
                 "studio": {
                   "type": [
@@ -10089,7 +10181,7 @@
       "name": "studio_open",
       "category": "studios",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -10325,8 +10417,8 @@
                       "string",
                       "null"
                     ],
-                    "description": "Name for the user, in the language of the account.",
-                    "x-fr": "Nom pour l'utilisateur, dans la langue du compte."
+                    "description": "Name for the user, in the language of the request.",
+                    "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
                   },
                   "cost": {
                     "type": [
@@ -10642,7 +10734,7 @@
       "name": "job_get",
       "category": "jobs",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -10747,8 +10839,8 @@
                   "string",
                   "null"
                 ],
-                "description": "Name for the user, in the language of the account.",
-                "x-fr": "Nom pour l'utilisateur, dans la langue du compte."
+                "description": "Name for the user, in the language of the request.",
+                "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
               },
               "cost": {
                 "type": [
@@ -11162,7 +11254,7 @@
       "name": "job_list",
       "category": "jobs",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -11194,8 +11286,8 @@
         "fr": "Lister les travaux"
       },
       "description": {
-        "en": "Jobs of the space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only while its file is converted and for 15 minutes after: later, or when nothing had to be converted, find its asset with asset_search. Studio sessions are kept about 90 days.",
-        "fr": "Travaux de l'espace, les plus récents en premier : générations, imports et sessions de studio. Retrouve un job_id. Les générations restent listées. Un import n'est listé à coup sûr que pendant la conversion et 15 minutes après : ensuite, ou si rien n'était à convertir, trouver son asset avec asset_search. Les sessions de studio sont gardées environ 90 jours."
+        "en": "Jobs of the account of this key, in its space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only while its file is converted and for 15 minutes after: later, or when nothing had to be converted, find its asset with asset_search. Studio sessions are kept about 90 days.",
+        "fr": "Travaux du compte de cette clé, dans son espace, les plus récents en premier : générations, imports et sessions de studio. Retrouve un job_id. Les générations restent listées. Un import n'est listé à coup sûr que pendant la conversion et 15 minutes après : ensuite, ou si rien n'était à convertir, trouver son asset avec asset_search. Les sessions de studio sont gardées environ 90 jours."
       },
       "input": {
         "type": "object",
@@ -11287,8 +11379,8 @@
                     "string",
                     "null"
                   ],
-                  "description": "Name for the user, in the language of the account.",
-                  "x-fr": "Nom pour l'utilisateur, dans la langue du compte."
+                  "description": "Name for the user, in the language of the request.",
+                  "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
                 },
                 "cost": {
                   "type": [
@@ -11584,7 +11676,7 @@
       "name": "doc_get",
       "category": "docs",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -11789,7 +11881,7 @@
       "name": "doc_search",
       "category": "docs",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {

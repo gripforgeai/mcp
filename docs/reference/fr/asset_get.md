@@ -4,8 +4,6 @@
 
 **Lire un asset**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Fiche d'un asset : description, étiquettes, versions, fichiers et lien de son studio. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. download_urls ajoute une adresse temporaire à chaque fichier téléchargeable.
 
 |  |  |

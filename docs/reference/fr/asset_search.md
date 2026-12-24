@@ -4,8 +4,6 @@
 
 **Chercher des assets**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Trouve des assets (modèles 3D, textures, ciels, animations, HUD, images, sons) parmi ceux de l'utilisateur ou de la communauté, avec les filtres du site. proposals liste les images proposées par une génération et pas encore gardées. Ensuite, en lire un avec asset_get.
 
 |  |  |

@@ -4,8 +4,6 @@
 
 **Publier ou retirer un asset**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Publie une version d'un asset dans la communauté, où chacun peut la voir et l'ajouter à ses assets, ou la retire. Demander à l'utilisateur avant de publier. Les copies déjà ajoutées par d'autres restent après un retrait.
 
 |  |  |

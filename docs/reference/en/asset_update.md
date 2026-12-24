@@ -4,8 +4,6 @@
 
 **Change or keep an asset**
 
-> **Planned.** This tool is not available yet.
-
 Change the name, description, tags, category, main type or current version of an asset. With keep, saves an image proposed by a generation into the assets of the user. What is left out does not change. No file changes: a new file is a new version. Licenses, images and packs are changed by the user, on the site.
 
 |  |  |

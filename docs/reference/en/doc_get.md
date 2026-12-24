@@ -4,8 +4,6 @@
 
 **Read the documentation**
 
-> **Planned.** This tool is not available yet.
-
 Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search.
 
 |  |  |

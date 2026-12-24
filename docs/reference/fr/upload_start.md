@@ -4,8 +4,6 @@
 
 **Commencer un envoi**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Envoyer un fichier, première étape : rend les adresses où envoyer ses octets avec PUT, sans aucune clé. Envoyer toutes les parties, puis appeler upload_finish, qui en fait un asset ou une nouvelle version. Modèles, textures, images, sons, archives de HUD.
 
 |  |  |

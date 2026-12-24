@@ -4,5 +4,5 @@
 
 | Tool | Use | State |
 | --- | --- | --- |
-| [job_get](job_get.md) | Read a job | Planned |
-| [job_list](job_list.md) | List jobs | Planned |
+| [job_get](job_get.md) | Read a job | Available |
+| [job_list](job_list.md) | List jobs | Available |

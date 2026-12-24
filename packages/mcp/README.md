@@ -6,8 +6,8 @@ passes the calls on to the server of GripForge. It also sends a file or saves an
 see [your files](#your-files).
 
 > **Not published, and not useful yet.** The version on npm (0.1.x) is the previous client: this page does not
-> describe it. The tools of the next version are only planned: this program works, but GripForge does not serve
-> them yet, so the list of its own is empty. What it lists with a key depends on the server.
+> describe it. This program works and knows the tools of version 1.0.0, but the server that answers them
+> is not out yet. What it lists with a key depends on the server.
 
 ## Try it from the source
 
@@ -57,7 +57,7 @@ quotes it.
 
 ## Your files
 
-Two tools work on your computer. Like the others, they are only planned, and not listed yet.
+Two tools work on your computer.
 
 - `asset_upload` sends **the file that the agent names**, and only a model, a texture, an image, a sound or a `.zip`
   archive: a file with another extension is never sent, nor is what a link leads to. An archive is sent without being
@@ -72,7 +72,8 @@ The bytes go straight to the storage, at the temporary addresses that GripForge 
 An error has a stable `code`, a `message`, and `how_to_fix`, which the agent can follow.
 
 - **GripForge does not answer** (`service.no_answer`): the connection is given up after 10 seconds, a call after 45. A call is never sent twice by the program, because the first one may have worked.
-- **A file does not go through** (`transfer.failed`): each part is tried three times. While the program runs, calling again with the same file only sends what is missing.
+- **A file does not go through** (`transfer.failed`): each part is tried three times. While the program runs,
+  calling again with the same file only sends what is missing.
 - **The list cannot be read**: the program shows the one it carries, and says so on its standard error.
 - **The program stops at once**: `GRIPFORGE_API_URL` is not usable. The reason is on its standard error.
 
@@ -91,8 +92,8 @@ sur votre ordinateur et lui parle par l'entrée et la sortie standard ; le progr
 serveur de GripForge. Il envoie aussi un fichier ou enregistre un asset quand l'agent le demande : voir plus bas.
 
 > **Ni publié, ni utile pour l'instant.** La version sur npm (0.1.x) est l'ancien client : cette page ne la
-> décrit pas. Les outils de la prochaine version sont seulement prévus : ce programme marche, mais GripForge ne
-> les sert pas encore, donc sa propre liste est vide. Ce qu'il liste avec une clé dépend du serveur.
+> décrit pas. Ce programme marche et connaît les outils de la version 1.0.0, mais le serveur qui y répond n'est
+> pas encore sorti. Ce qu'il liste avec une clé dépend du serveur.
 
 **L'essayer depuis les sources.** Il faut Node.js 22.13 ou plus récent. Lancer `npm ci` puis `npm run build`, et
 donner à l'agent la commande `node <dépôt>/packages/mcp/bin/gripforge-mcp.js` : voir les deux exemples plus haut.
@@ -111,8 +112,7 @@ commande.
 un autre serveur n'est pas suivie. Elle n'est jamais écrite dans un message du programme, et elle est remplacée
 par `[key]` si le serveur la cite.
 
-**Vos fichiers.** Deux outils travaillent sur votre ordinateur. Comme les autres, ils sont seulement prévus, et pas
-encore listés.
+**Vos fichiers.** Deux outils travaillent sur votre ordinateur.
 
 - `asset_upload` envoie **le fichier que l'agent nomme**, et seulement un modèle, une texture, une image, un son ou une
   archive `.zip` : un fichier d'une autre extension ne part jamais, ni ce que vise un lien. Une archive part sans être
@@ -135,6 +135,6 @@ Les octets vont droit au stockage, aux adresses temporaires que donne GripForge.
 **Pour contribuer.** `npm run build` écrit `bin/`, le seul dossier que npm recevrait : le programme en un fichier,
 et le [manifeste](../../generated/README.md). Les paquets [core](../core/README.md) et
 [contract](../contract/README.md) ne sont pas sur npm : leur code est mis dans ce fichier. Le SDK MCP officiel
-reste une dépendance ordinaire. `npm run zip` écrit une autre sortie, dans `dist/zip/` : un
-[ZIP](zip/README.fr.md) avec toutes les dépendances. `tools/pack-files.json` liste ce qui peut être publié. Le paquet est marqué
-`private` pour ne pas pouvoir l'être.
+reste une dépendance ordinaire. `npm run zip` écrit une autre sortie, dans `dist/zip/` : un [ZIP](zip/README.fr.md)
+avec toutes les dépendances. `tools/pack-files.json` liste ce qui peut être publié. Le paquet est marqué `private`
+pour ne pas pouvoir l'être.

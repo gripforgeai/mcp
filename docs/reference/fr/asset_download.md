@@ -4,8 +4,6 @@
 
 **Télécharger un asset**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Enregistrer les fichiers d'un asset dans un dossier de ce poste. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. Chaque fichier est vérifié avant de prendre sa place. Un fichier déjà là n'est jamais remplacé, sauf si overwrite vaut true.
 
 |  |  |

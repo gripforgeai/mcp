@@ -9,7 +9,7 @@ import { toolListEntry } from '@gripforgeai/mcp-contract'
 import { unzipSync } from 'fflate'
 import { manifestOf, readTool, spendingTool } from '#support/contract.mjs'
 import { readManifest, startFakeBackend } from '#support/fake-backend/index.mjs'
-import { connectProgram, REVISIONS } from '#support/mcp-client.mjs'
+import { connectProgram, REVISIONS, toolsOfProgram } from '#support/mcp-client.mjs'
 import { rootFromArgs } from '#tools/lib/tree.mjs'
 import { writeZip } from '#tools/zip.mjs'
 
@@ -44,7 +44,8 @@ for (const revision of Object.keys(REVISIONS)) {
 		const program = await unzipped(t)
 		const { client } = await connectProgram(t, { program, revision })
 		assert.equal(client.getInstructions(), readManifest().instructions)
-		const served = readManifest().tools.filter(({ availability }) => availability !== 'planned')
+		const served = toolsOfProgram(readManifest())
+		assert.ok(served.length > 0)
 		assert.deepEqual((await client.listTools()).tools, served.map(toolListEntry))
 	})
 

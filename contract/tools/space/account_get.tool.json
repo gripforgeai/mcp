@@ -4,7 +4,7 @@
   "name": "account_get",
   "category": "space",
   "since": "1.0.0",
-  "availability": "planned",
+  "availability": "stable",
   "runs": "hosted",
   "reflects": [
     {
@@ -195,7 +195,9 @@
             "type": "string"
           },
           "latest": {
-            "type": "string"
+            "type": "string",
+            "description": "Newest version known to GripForge, or the one in use when it is newer.",
+            "x-fr": "Version la plus récente connue de GripForge, ou celle utilisée si elle est plus récente."
           },
           "outdated": {
             "type": "boolean"
@@ -209,7 +211,13 @@
       }
     }
   },
-  "errors": ["auth.scope", "http.forbidden", "rate.limited", "tool.unavailable"],
+  "errors": [
+    "validation.failed",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable"
+  ],
   "examples": [
     {
       "id": "first-call",

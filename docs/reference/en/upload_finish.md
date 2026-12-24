@@ -4,8 +4,6 @@
 
 **Finish an upload**
 
-> **Planned.** This tool is not available yet.
-
 Finish an upload once every part is sent: makes a new asset (give category and name) or a new version (give asset_id). One file per call: for the separate maps of a texture or the six faces of a sky, send the user to the Import page. A new version of a HUD keeps the HUDs it uses. Returns a job of kind import; read it with job_get.
 
 |  |  |
@@ -40,7 +38,7 @@ Finish an upload once every part is sent: makes a new asset (give category and n
 | `job.kind` | `"generation" \| "import" \| "studio"` | yes |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | yes |  |
 | `job.progress` | `number \| null` | yes |  |
-| `job.title` | `string \| null` | no | Name for the user, in the language of the account. |
+| `job.title` | `string \| null` | no | Name for the user, in the language of the request. |
 | `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
 | `job.charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
 | `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
@@ -75,15 +73,17 @@ Finish an upload once every part is sent: makes a new asset (give category and n
 | Code | What to do |
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
-| `upload.not_found` | This upload does not exist or was cleaned up. Start again with upload_start, or asset_upload in the local package. |
+| `upload.not_found` | Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package. |
 | `upload.incomplete` | Some parts are missing. Send every part to its address, then call upload_finish again with the same upload_id. In the local package: call asset_upload again. |
-| `upload.not_pending` | This upload is already finished or refused. Look for its import with job_list before sending the file again. |
+| `upload.not_pending` | This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again. |
 | `upload.content_refused` | The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package. |
 | `asset.not_found` | There is no such asset in the space of this key. Read its asset_id with asset_search, then call again. |
 | `asset.category_not_found` | Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound. |
 | `asset.kind_category` | Use a main type of this category, or leave "kind" out. |
 | `asset.format_to_convert` | This category does not take this format. Send a file in a format given in the message, or choose the category that fits the file. |
 | `asset.pack_route` | A pack is made on the site from assets, not from a file. Use the category that fits the file. |
+| `asset.hud_image` | Nothing was made: a HUD is a ZIP, not a picture. To keep this picture as a HUD concept, finish the same upload (or call asset_upload again) as a new asset, with category: image and tags: \["hud"\], and without asset_id. |
+| `asset.vfx_invalid` | Nothing was made. Correct in the file what the message lists, then send the corrected file as a new upload. |
 | `asset.conversion_unavailable` | Do not send the file again at once: files cannot be converted for the moment. Look first with job_list and asset_search whether the asset was made, tell the user, and try later. |
 | `asset.conversion_failed` | Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
@@ -118,9 +118,21 @@ Result:
   "job": {
     "id": "$any",
     "kind": "import",
-    "status": "$any",
-    "progress": "$any",
-    "cost": 0
+    "status": "running",
+    "progress": null,
+    "title": "Stone well",
+    "cost": 0,
+    "charged": 0,
+    "poll_after_s": 10,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
   },
   "warnings": []
 }
@@ -150,9 +162,21 @@ Result:
   "job": {
     "id": "$any",
     "kind": "import",
-    "status": "$any",
-    "progress": "$any",
-    "cost": 0
+    "status": "running",
+    "progress": null,
+    "title": "$any",
+    "cost": 0,
+    "charged": 0,
+    "poll_after_s": 10,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
   },
   "warnings": []
 }

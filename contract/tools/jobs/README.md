@@ -1,18 +1,25 @@
 # jobs
 
-Everything that takes time: generations, imports, studio sessions. Planned: GripForge does not serve them yet.
+Everything that takes time: generations, imports, studio sessions. Available from version 1.0.0, which is not out yet.
 
 - [job_get](job_get.tool.json): the state of one job, then its result or its error. Wait `poll_after_s` between
   two readings. A result always has `assets`; it has `values` when the generator creates no asset.
   A failed job has `error`, and `charged` says what it cost. Its `how_to_fix` never asks to start again alone.
-- [job_list](job_list.tool.json): the jobs of the space. Generations stay listed. An import is listed for sure only
-  while its file is converted and for 15 minutes after; one that needed no conversion may not be listed at all. Its
-  asset is found with `asset_search`. A studio session is forgotten after about 90 days.
+  `job.lost` may still change: the work can end later, make its asset and be charged. Read the
+  job again before anything else.
+- [job_list](job_list.tool.json): the jobs of the account of the key, in the space of the key. Those of the other
+  members of the space are not there, and `job_get` answers `job.not_found` for them. Generations stay listed. An
+  import is listed for sure only while its file is converted and for 15 minutes after; one that needed no
+  conversion may not be listed at all. Its asset is found with `asset_search`. A studio session is forgotten after
+  about 90 days.
 
-**Français.** Tout ce qui dure : générations, imports, sessions de studio. Prévus : GripForge ne les sert pas
-encore. [job_get](job_get.tool.json) donne l'état d'un travail, puis son résultat ou son erreur ; attendre
-`poll_after_s` entre deux lectures. Un résultat a toujours `assets` ; il a `values` quand le générateur ne crée
-aucun asset. Un travail en échec a `error`, et `charged` dit ce qu'il a coûté ; sa consigne ne demande jamais de relancer
-seul. [job_list](job_list.tool.json) donne les travaux de l'espace. Les générations restent listées. Un import n'est
-listé à coup sûr que pendant la conversion de son fichier et 15 minutes après ; sans conversion, il peut ne pas l'être du
-tout : retrouver son asset avec `asset_search`. Une session de studio est oubliée après environ 90 jours.
+**Français.** Tout ce qui dure : générations, imports, sessions de studio. Disponibles à partir de la version
+1.0.0, qui n'est pas encore sortie. [job_get](job_get.tool.json) donne l'état d'un travail, puis son résultat ou
+son erreur ; attendre `poll_after_s` entre deux lectures. Un résultat a toujours `assets` ; il a `values` quand le
+générateur ne crée aucun asset. Un travail en échec a `error`, et `charged` dit ce qu'il a coûté ; sa consigne ne
+demande jamais de relancer seul. `job.lost` peut encore changer : le travail peut finir plus tard, créer son asset
+et être débité. Relire le travail avant toute autre chose. [job_list](job_list.tool.json) donne les travaux du
+compte de la clé, dans l'espace de la clé. Ceux des autres membres de l'espace n'y sont pas, et `job_get` rend
+`job.not_found` pour eux. Les générations restent listées. Un import n'est listé à coup sûr que pendant la
+conversion de son fichier et 15 minutes après ; sans conversion, il peut ne pas l'être du tout : retrouver son
+asset avec `asset_search`. Une session de studio est oubliée après environ 90 jours.

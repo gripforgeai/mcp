@@ -17,7 +17,8 @@ import {
 	connectProgram,
 	installProgram,
 	leaveDuringCall,
-	REVISIONS
+	REVISIONS,
+	toolsOfProgram
 } from '#support/mcp-client.mjs'
 
 const KEY = ['gf', 'test', 'only'].join('_')
@@ -81,10 +82,11 @@ for (const revision of Object.keys(REVISIONS)) {
 	})
 }
 
-test('the package as it is lists no planned tool', async (t) => {
+test('the package as it is lists its available tools', async (t) => {
 	const { client } = await connectProgram(t, {})
-	const served = readManifest().tools.filter(({ availability }) => availability !== 'planned')
-	assert.deepEqual(names((await client.listTools()).tools), names(served))
+	const served = names(toolsOfProgram(readManifest()))
+	assert.ok(served.includes('asset_upload') && !served.includes('upload_start'))
+	assert.deepEqual(names((await client.listTools()).tools), served)
 })
 
 test('errors of the hosted server keep their form', async (t) => {

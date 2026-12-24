@@ -28,8 +28,8 @@
         },
         "title": {
           "type": ["string", "null"],
-          "description": "Name for the user, in the language of the account.",
-          "x-fr": "Nom pour l'utilisateur, dans la langue du compte."
+          "description": "Name for the user, in the language of the request.",
+          "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
         },
         "cost": {
           "type": ["number", "null"],

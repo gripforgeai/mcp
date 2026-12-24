@@ -4,4 +4,4 @@
 
 | Outil | Usage | État |
 | --- | --- | --- |
-| [studio_open](studio_open.md) | Ouvrir un studio | Prévu |
+| [studio_open](studio_open.md) | Ouvrir un studio | Disponible |

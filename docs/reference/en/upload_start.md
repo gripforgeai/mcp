@@ -4,8 +4,6 @@
 
 **Start an upload**
 
-> **Planned.** This tool is not available yet.
-
 Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which makes it an asset or a new version. Models, textures, images, sounds, HUD archives.
 
 |  |  |

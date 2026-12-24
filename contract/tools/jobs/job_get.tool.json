@@ -4,7 +4,7 @@
   "name": "job_get",
   "category": "jobs",
   "since": "1.0.0",
-  "availability": "planned",
+  "availability": "stable",
   "runs": "hosted",
   "reflects": [
     {

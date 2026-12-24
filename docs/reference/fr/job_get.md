@@ -4,8 +4,6 @@
 
 **Lire un travail**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 État d'un travail long : génération, import ou session de studio. Donne l'avancement, puis les assets créés ou les valeurs obtenues, ou l'erreur. Tant qu'il tourne, attendre poll_after_s secondes avant de le relire. waiting_user : l'utilisateur travaille encore dans un studio ; cancelled : fermé sans enregistrer. Après un échec, ne jamais relancer de soi-même : lire error.
 
 |  |  |
@@ -34,7 +32,7 @@
 | `job.kind` | `"generation" \| "import" \| "studio"` | oui |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | oui |  |
 | `job.progress` | `number \| null` | oui |  |
-| `job.title` | `string \| null` | non | Nom pour l'utilisateur, dans la langue du compte. |
+| `job.title` | `string \| null` | non | Nom pour l'utilisateur, dans la langue de la requête. |
 | `job.cost` | `number \| null` | non | Coût en crédits. Null quand le compte ne voit pas de coût. |
 | `job.charged` | `number \| null` | non | Crédits réellement débités. Un échec ne débite rien. |
 | `job.poll_after_s` | `number \| null` | non | Secondes à attendre avant job_get. Null quand le travail est fini. |

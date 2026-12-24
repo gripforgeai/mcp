@@ -4,8 +4,6 @@
 
 **Add a community asset**
 
-> **Planned.** This tool is not available yet.
-
 Add an asset of the community to the assets of the user: a free copy, with its files, that can then be changed. It takes storage. Each call makes a new copy. A pack comes with the assets it holds.
 
 |  |  |

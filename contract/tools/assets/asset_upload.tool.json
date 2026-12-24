@@ -4,7 +4,7 @@
   "name": "asset_upload",
   "category": "assets",
   "since": "1.0.0",
-  "availability": "planned",
+  "availability": "stable",
   "runs": "local",
   "reflects": [
     {
@@ -81,6 +81,8 @@
     "asset.kind_category",
     "asset.format_to_convert",
     "asset.pack_route",
+    "asset.hud_image",
+    "asset.vfx_invalid",
     "asset.conversion_unavailable",
     "asset.conversion_failed",
     "disk_usage.over",
@@ -108,9 +110,16 @@
         "job": {
           "id": "$any",
           "kind": "import",
-          "status": "$any",
-          "progress": "$any",
-          "cost": 0
+          "status": "running",
+          "progress": null,
+          "title": "Stone well",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
         },
         "warnings": []
       }
@@ -131,9 +140,16 @@
         "job": {
           "id": "$any",
           "kind": "import",
-          "status": "$any",
-          "progress": "$any",
-          "cost": 0
+          "status": "running",
+          "progress": null,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
         },
         "warnings": []
       }

@@ -4,8 +4,6 @@
 
 **Download an asset**
 
-> **Planned.** This tool is not available yet.
-
 Save the files of an asset in a folder of this computer. Give asset_id for an asset of the user, or community_id for a published one. Each file is checked before it takes its place. A file that is already there is never replaced, unless overwrite is true.
 
 |  |  |

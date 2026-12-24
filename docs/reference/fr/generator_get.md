@@ -4,8 +4,6 @@
 
 **Lire un générateur**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Paramètres exacts d'un générateur, en JSON Schema : valeurs, défauts, limites et règles entre eux. Aussi ce que le site conseille pour chaque type. À lire avant generation_quote ou generation_start : ne jamais deviner un paramètre.
 
 |  |  |
@@ -32,7 +30,7 @@ Paramètres exacts d'un générateur, en JSON Schema : valeurs, défauts, limite
 | --- | --- | --- | --- |
 | `generator` | `object` | oui |  |
 | `generator.generator` | `string` | oui |  |
-| `generator.title` | `string` | oui | Nom pour l'utilisateur, dans la langue du compte. |
+| `generator.title` | `string` | oui | Nom pour l'utilisateur, dans la langue de la requête. |
 | `generator.studio` | `string \| null` | oui | Studio auquel ce générateur appartient. Exemple : 3d, texture, animation, hud. |
 | `generator.needs_asset` | `boolean` | oui | true : il ne peut pas démarrer sans un asset de l'utilisateur, ou une image. Un asset facultatif ne compte pas. |
 | `generator.result` | `"new_asset" \| "new_version" \| "values"` | oui | new_version : une nouvelle version de l'asset donné. values : seulement des valeurs, aucun asset créé. Exemple : les couleurs d'un thème de HUD. |

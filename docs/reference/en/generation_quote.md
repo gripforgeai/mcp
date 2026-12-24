@@ -4,8 +4,6 @@
 
 **Quote a generation**
 
-> **Planned.** This tool is not available yet.
-
 Cost of a generation before starting it, and whether the account can pay. Nothing is started and nothing is charged. Show the result to the user, get their agreement, then call generation_start with the same params and the max_cost given here.
 
 |  |  |

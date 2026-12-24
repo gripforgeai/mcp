@@ -4,8 +4,6 @@
 
 **Read the account**
 
-> **Planned.** This tool is not available yet.
-
 Account, space, credits, subscription usage and storage of the current key. Call it first: it says what the key may do, what blocks the account and where to buy credits.
 
 |  |  |
@@ -50,7 +48,7 @@ None.
 | `disk.state` | `"ok" \| "warning" \| "full" \| "over"` | yes | over: sending and adding files is refused. |
 | `client` | `object \| null` | yes | Local package in use, from the version it announces. Null without it. |
 | `client.version` | `string` | yes |  |
-| `client.latest` | `string` | yes |  |
+| `client.latest` | `string` | yes | Newest version known to GripForge, or the one in use when it is newer. |
 | `client.outdated` | `boolean` | yes |  |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
@@ -61,6 +59,7 @@ None.
 
 | Code | What to do |
 | --- | --- |
+| `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |

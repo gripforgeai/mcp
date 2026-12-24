@@ -4,8 +4,6 @@
 
 **Read a generator**
 
-> **Planned.** This tool is not available yet.
-
 Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and the rules between them. Also what the site recommends for each type. Read it before generation_quote or generation_start: never guess a parameter.
 
 |  |  |
@@ -32,7 +30,7 @@ Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and
 | --- | --- | --- | --- |
 | `generator` | `object` | yes |  |
 | `generator.generator` | `string` | yes |  |
-| `generator.title` | `string` | yes | Name for the user, in the language of the account. |
+| `generator.title` | `string` | yes | Name for the user, in the language of the request. |
 | `generator.studio` | `string \| null` | yes | Studio this generator belongs to. Example: 3d, texture, animation, hud. |
 | `generator.needs_asset` | `boolean` | yes | true: it cannot start without an asset of the user, or an image. An optional one does not count. |
 | `generator.result` | `"new_asset" \| "new_version" \| "values"` | yes | new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme. |

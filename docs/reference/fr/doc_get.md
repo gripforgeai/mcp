@@ -4,8 +4,6 @@
 
 **Lire la documentation**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Lit une page de la documentation de GripForge, en Markdown. Une page longue donne d'abord son introduction et ses sections : rappeler avec une section. Trouver une page avec doc_search.
 
 |  |  |

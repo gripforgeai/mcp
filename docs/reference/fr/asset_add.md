@@ -4,8 +4,6 @@
 
 **Ajouter un asset de la communauté**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Ajoute un asset de la communauté aux assets de l'utilisateur : une copie gratuite, avec ses fichiers, qui peut ensuite être modifiée. Elle prend du stockage. Chaque appel fait une nouvelle copie. Un pack arrive avec les assets qu'il contient.
 
 |  |  |

@@ -4,7 +4,7 @@
   "name": "generation_start",
   "category": "create",
   "since": "1.0.0",
-  "availability": "planned",
+  "availability": "stable",
   "runs": "hosted",
   "reflects": [
     {
@@ -81,8 +81,8 @@
       "max_cost": {
         "type": "number",
         "minimum": 0,
-        "description": "Highest cost accepted, in credits: copy max_cost from generation_quote. Nothing starts above it.",
-        "x-fr": "Coût maximal accepté, en crédits : recopier max_cost de generation_quote. Rien ne démarre au-dessus."
+        "description": "Highest cost accepted, in credits: copy it from generation_quote. Nothing starts above it. A quoted cost is never charged above it, rounded down.",
+        "x-fr": "Coût maximal, en crédits : recopier celui de generation_quote. Rien ne démarre au-dessus. Un coût chiffré n'est jamais débité au-delà, arrondi vers le bas."
       },
       "idempotency_key": {
         "type": "string",
@@ -133,7 +133,14 @@
           "kind": "generation",
           "status": "queued",
           "progress": 0,
-          "cost": 0
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
         },
         "warnings": []
       }
@@ -161,8 +168,14 @@
           "kind": "generation",
           "status": "queued",
           "progress": 0,
+          "title": "$any",
           "cost": 10,
-          "charged": 0
+          "charged": 0,
+          "poll_after_s": 20,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
         },
         "warnings": "$any"
       }

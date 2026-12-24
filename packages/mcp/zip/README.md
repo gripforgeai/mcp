@@ -5,8 +5,8 @@
 The program that connects an AI agent to [GripForge](https://gripforge.ai) over the Model Context Protocol
 (MCP). Everything it needs is in this folder: you only need Node.js 22.13 or later. Nothing is installed.
 
-> **Not useful yet.** GripForge does not serve its tools yet: the program starts, and its own list of tools is
-> empty. What it lists with a key depends on the server.
+> **Not useful yet.** The program starts and lists its tools, but the server that answers them is not out yet.
+> What it lists with a key depends on the server.
 
 ## Use it
 

@@ -4,8 +4,6 @@
 
 **List what can be generated**
 
-> **Planned.** This tool is not available yet.
-
 What GripForge can generate or process: 3D model, texture, sky, animation, HUD, image, rig, LOD. Gives each generator with its studio, starting cost and duration. With asset_id: only what applies to this asset. Then read one with generator_get.
 
 |  |  |
@@ -33,7 +31,7 @@ What GripForge can generate or process: 3D model, texture, sky, animation, HUD, 
 | --- | --- | --- | --- |
 | `generators` | `object[]` | yes |  |
 | `generators[].generator` | `string` | yes |  |
-| `generators[].title` | `string` | yes | Name for the user, in the language of the account. |
+| `generators[].title` | `string` | yes | Name for the user, in the language of the request. |
 | `generators[].studio` | `string \| null` | yes | Studio this generator belongs to. Example: 3d, texture, animation, hud. |
 | `generators[].needs_asset` | `boolean` | yes | true: it cannot start without an asset of the user, or an image. An optional one does not count. |
 | `generators[].result` | `"new_asset" \| "new_version" \| "values"` | yes | new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme. |

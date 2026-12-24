@@ -4,8 +4,6 @@
 
 **Chiffrer une génération**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Coût d'une génération avant de la lancer, et si le compte peut payer. Rien n'est lancé ni débité. Montrer le résultat à l'utilisateur, obtenir son accord, puis appeler generation_start avec les mêmes params et le max_cost donné ici.
 
 |  |  |

@@ -10,51 +10,51 @@ The tools of version 1.0.0-dev.0 of the contract, by category.
 
 | Tool | Use | State |
 | --- | --- | --- |
-| [account_get](account_get.md) | Read the account | Planned |
+| [account_get](account_get.md) | Read the account | Available |
 
 ## [My assets and community](assets.md)
 
 | Tool | Use | State |
 | --- | --- | --- |
-| [asset_add](asset_add.md) | Add a community asset | Planned |
-| [asset_download](asset_download.md) | Download an asset | Planned |
-| [asset_get](asset_get.md) | Read an asset | Planned |
-| [asset_publish](asset_publish.md) | Publish or withdraw an asset | Planned |
-| [asset_search](asset_search.md) | Search assets | Planned |
-| [asset_update](asset_update.md) | Change or keep an asset | Planned |
-| [asset_upload](asset_upload.md) | Upload a file | Planned |
-| [upload_finish](upload_finish.md) | Finish an upload | Planned |
-| [upload_start](upload_start.md) | Start an upload | Planned |
+| [asset_add](asset_add.md) | Add a community asset | Available |
+| [asset_download](asset_download.md) | Download an asset | Available |
+| [asset_get](asset_get.md) | Read an asset | Available |
+| [asset_publish](asset_publish.md) | Publish or withdraw an asset | Available |
+| [asset_search](asset_search.md) | Search assets | Available |
+| [asset_update](asset_update.md) | Change or keep an asset | Available |
+| [asset_upload](asset_upload.md) | Upload a file | Available |
+| [upload_finish](upload_finish.md) | Finish an upload | Available |
+| [upload_start](upload_start.md) | Start an upload | Available |
 
 ## [Create](create.md)
 
 | Tool | Use | State |
 | --- | --- | --- |
-| [generation_open](generation_open.md) | Open a creation page | Planned |
-| [generation_quote](generation_quote.md) | Quote a generation | Planned |
-| [generation_start](generation_start.md) | Start a generation | Planned |
-| [generator_get](generator_get.md) | Read a generator | Planned |
-| [generator_list](generator_list.md) | List what can be generated | Planned |
+| [generation_open](generation_open.md) | Open a creation page | Available |
+| [generation_quote](generation_quote.md) | Quote a generation | Available |
+| [generation_start](generation_start.md) | Start a generation | Available |
+| [generator_get](generator_get.md) | Read a generator | Available |
+| [generator_list](generator_list.md) | List what can be generated | Available |
 
 ## [Studios](studios.md)
 
 | Tool | Use | State |
 | --- | --- | --- |
-| [studio_open](studio_open.md) | Open a studio | Planned |
+| [studio_open](studio_open.md) | Open a studio | Available |
 
 ## [Generations](jobs.md)
 
 | Tool | Use | State |
 | --- | --- | --- |
-| [job_get](job_get.md) | Read a job | Planned |
-| [job_list](job_list.md) | List jobs | Planned |
+| [job_get](job_get.md) | Read a job | Available |
+| [job_list](job_list.md) | List jobs | Available |
 
 ## [Documentation](docs.md)
 
 | Tool | Use | State |
 | --- | --- | --- |
-| [doc_get](doc_get.md) | Read the documentation | Planned |
-| [doc_search](doc_search.md) | Search the documentation | Planned |
+| [doc_get](doc_get.md) | Read the documentation | Available |
+| [doc_search](doc_search.md) | Search the documentation | Available |
 
 ## Settings of each page
 

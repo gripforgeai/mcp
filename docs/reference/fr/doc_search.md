@@ -4,8 +4,6 @@
 
 **Chercher dans la documentation**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Cherche dans la documentation et les guides de GripForge : outils, générations, crédits, studios, erreurs. Rend une ligne par page ; en lire une avec doc_get.
 
 |  |  |

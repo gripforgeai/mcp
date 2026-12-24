@@ -23,12 +23,7 @@ import { sha256, startFakeStorage } from '#support/fake-storage.mjs'
 import { connectProgram, leaveDuringCall, REVISIONS } from '#support/mcp-client.mjs'
 
 const KEY = ['gf', 'test', 'only'].join('_')
-const real = readManifest()
-/** The real contract, once its tools are served. */
-const manifest = {
-	...real,
-	tools: real.tools.map((tool) => ({ ...tool, availability: 'stable' }))
-}
+const manifest = readManifest()
 const entry = (name) => toolListEntry(manifest.tools.find((tool) => tool.name === name))
 const checkError = createValidator().compile(manifest.shapes['error/errorResult'])
 const env = (url) => ({ GRIPFORGE_API_URL: url, GRIPFORGE_API_KEY: KEY })
@@ -100,7 +95,9 @@ for (const revision of Object.keys(REVISIONS)) {
 test('every tool of the computer of the contract is in the program', () => {
 	const names = [...createLocalTools({ manifest }).keys()]
 	assert.deepEqual(names, ['asset_download', 'asset_upload'])
-	assert.deepEqual([...createLocalTools({ manifest: real }).keys()], [])
+	const planned = manifest.tools.map((tool) => ({ ...tool, availability: 'planned' }))
+	const none = createLocalTools({ manifest: { ...manifest, tools: planned } })
+	assert.deepEqual([...none.keys()], [])
 	const unknown = manifest.tools.map((tool) => ({ ...tool, runs: 'local' }))
 	assert.throws(
 		() => createLocalTools({ manifest: { ...manifest, tools: unknown } }),

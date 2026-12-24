@@ -27,6 +27,12 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Changed: `asset_update` also changes the category and the main type of an asset.
 - Changed: the errors never tell an agent to repeat what may have been charged or made. Failed jobs, a missing right and an
   unknown outcome have their codes. `sdk.missing` and `client.outdated`, which nothing could give, are gone.
+- Changed: the 20 tools are declared available, from version 1.0.0. The server that answers them comes with that version.
+- Changed: a lost job tells the agent to read it again, since it may still finish and be charged, and an unknown upload tells
+  it to look for the asset first. `max_cost` also limits the charge made at the end, in whole credits.
+- Added: `asset.hud_image` and `asset.vfx_invalid`, when a file sent cannot become a HUD or a visual effect.
+- Fixed: `job_list` gives the jobs of the account of the key, not those of the whole space. Titles are in the language of the
+  request. The examples of `generation_start`, `upload_finish` and `asset_upload` show the whole job.
 - Changed: a version is published by a `v*` tag only. A push to a branch no longer publishes.
 - Changed: Node.js 22.13 or later will be required.
 

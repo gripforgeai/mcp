@@ -86,8 +86,8 @@
     {
       "code": "job.lost",
       "how_to_fix": {
-        "en": "Do not start it again by yourself. This job stopped being followed: look with asset_search whether its asset is there, read \"charged\", and tell the user. Another attempt is a new generation: quote it and get their agreement.",
-        "fr": "Ne pas relancer de soi-même. Ce travail n'est plus suivi : regarder avec asset_search si son asset est là, lire « charged », et le dire à l'utilisateur. Un autre essai est une nouvelle génération : la chiffrer et obtenir son accord."
+        "en": "Do not start it again. GripForge has no news of this job, but it may still finish, make its asset and be charged, never above the max_cost accepted for a quoted cost. Tell the user, then read it again later with job_get, and look with asset_search. Another attempt is a new generation, which may be charged as well: quote it and get their agreement.",
+        "fr": "Ne pas relancer. GripForge n'a plus de nouvelles de ce travail, mais il peut encore finir, créer son asset et être débité, jamais au-delà du max_cost accepté pour un coût chiffré. Le dire à l'utilisateur, puis le relire plus tard avec job_get, et regarder avec asset_search. Un autre essai est une nouvelle génération, qui peut être débitée elle aussi : la chiffrer et obtenir son accord."
       }
     },
     {
@@ -247,6 +247,20 @@
       }
     },
     {
+      "code": "asset.hud_image",
+      "how_to_fix": {
+        "en": "Nothing was made: a HUD is a ZIP, not a picture. To keep this picture as a HUD concept, finish the same upload (or call asset_upload again) as a new asset, with category: image and tags: [\"hud\"], and without asset_id.",
+        "fr": "Rien n'a été créé : un HUD est un ZIP, pas une image. Pour garder cette image comme concept de HUD, terminer le même envoi (ou rappeler asset_upload) en un nouvel asset, avec category : image et tags : [\"hud\"], sans asset_id."
+      }
+    },
+    {
+      "code": "asset.vfx_invalid",
+      "how_to_fix": {
+        "en": "Nothing was made. Correct in the file what the message lists, then send the corrected file as a new upload.",
+        "fr": "Rien n'a été créé. Corriger dans le fichier ce que liste le message, puis envoyer le fichier corrigé dans un nouvel envoi."
+      }
+    },
+    {
       "code": "asset.conversion_failed",
       "how_to_fix": {
         "en": "Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double.",
@@ -330,15 +344,15 @@
     {
       "code": "upload.not_found",
       "how_to_fix": {
-        "en": "This upload does not exist or was cleaned up. Start again with upload_start, or asset_upload in the local package.",
-        "fr": "Cet envoi n'existe pas ou a été nettoyé. Recommencer avec upload_start, ou asset_upload dans le paquet local."
+        "en": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package.",
+        "fr": "Ne pas renvoyer le fichier tout de suite : cet envoi est peut-être déjà devenu un asset. Regarder d'abord avec job_list, puis asset_search. Seulement si rien n'y est, il a été nettoyé ou n'a jamais existé : recommencer avec upload_start, ou asset_upload dans le paquet local."
       }
     },
     {
       "code": "upload.not_pending",
       "how_to_fix": {
-        "en": "This upload is already finished or refused. Look for its import with job_list before sending the file again.",
-        "fr": "Cet envoi est déjà terminé ou refusé. Chercher son import avec job_list avant d'envoyer de nouveau le fichier."
+        "en": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again.",
+        "fr": "Cet envoi est déjà terminé ou refusé. Chercher son import avec job_list, puis son asset avec asset_search, avant d'envoyer de nouveau le fichier."
       }
     },
     {

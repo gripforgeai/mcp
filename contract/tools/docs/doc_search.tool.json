@@ -4,7 +4,7 @@
   "name": "doc_search",
   "category": "docs",
   "since": "1.0.0",
-  "availability": "planned",
+  "availability": "stable",
   "runs": "hosted",
   "reflects": [
     {

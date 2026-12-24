@@ -4,8 +4,6 @@
 
 **Open a creation page**
 
-> **Planned.** This tool is not available yet.
-
 Open the page of the site that creates a model, a texture, a sky, an animation, a HUD or a HUD theme, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_quote.
 
 |  |  |

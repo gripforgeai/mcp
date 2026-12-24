@@ -4,5 +4,5 @@
 
 | Tool | Use | State |
 | --- | --- | --- |
-| [doc_get](doc_get.md) | Read the documentation | Planned |
-| [doc_search](doc_search.md) | Search the documentation | Planned |
+| [doc_get](doc_get.md) | Read the documentation | Available |
+| [doc_search](doc_search.md) | Search the documentation | Available |

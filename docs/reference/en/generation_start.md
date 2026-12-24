@@ -4,8 +4,6 @@
 
 **Start a generation**
 
-> **Planned.** This tool is not available yet.
-
 Start a generation or an asset process (3D model, texture, sky, animation, HUD, rig, LOD). May cost credits: pass the max_cost given by generation_quote. Returns a job at once; read it with job_get.
 
 |  |  |
@@ -26,7 +24,7 @@ Start a generation or an asset process (3D model, texture, sky, animation, HUD, 
 | --- | --- | --- | --- |
 | `generator` | `string` | yes | Generator id from generator_list. Example: model3d.generate. |
 | `params` | `object` | yes | Parameters of this generator. Their schema comes from generator_get. |
-| `max_cost` | `number` | yes | Highest cost accepted, in credits: copy max_cost from generation_quote. Nothing starts above it. |
+| `max_cost` | `number` | yes | Highest cost accepted, in credits: copy it from generation_quote. Nothing starts above it. A quoted cost is never charged above it, rounded down. |
 | `idempotency_key` | `string` | yes | Any unique string. Same key = same job, never charged twice. |
 
 ## Result
@@ -38,7 +36,7 @@ Start a generation or an asset process (3D model, texture, sky, animation, HUD, 
 | `job.kind` | `"generation" \| "import" \| "studio"` | yes |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | yes |  |
 | `job.progress` | `number \| null` | yes |  |
-| `job.title` | `string \| null` | no | Name for the user, in the language of the account. |
+| `job.title` | `string \| null` | no | Name for the user, in the language of the request. |
 | `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
 | `job.charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
 | `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
@@ -115,7 +113,19 @@ Result:
     "kind": "generation",
     "status": "queued",
     "progress": 0,
-    "cost": 0
+    "title": "$any",
+    "cost": 0,
+    "charged": 0,
+    "poll_after_s": 10,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
   },
   "warnings": []
 }
@@ -152,8 +162,19 @@ Result:
     "kind": "generation",
     "status": "queued",
     "progress": 0,
+    "title": "$any",
     "cost": 10,
-    "charged": 0
+    "charged": 0,
+    "poll_after_s": 20,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
   },
   "warnings": "$any"
 }

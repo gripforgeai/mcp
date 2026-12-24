@@ -4,8 +4,6 @@
 
 **Read a job**
 
-> **Planned.** This tool is not available yet.
-
 State of a long job: generation, import or studio session. Gives progress, then the assets created or the values made, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still working in a studio. A studio session that is cancelled ended without saving. After a failure, never start again by yourself: read error.
 
 |  |  |
@@ -34,7 +32,7 @@ State of a long job: generation, import or studio session. Gives progress, then 
 | `job.kind` | `"generation" \| "import" \| "studio"` | yes |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | yes |  |
 | `job.progress` | `number \| null` | yes |  |
-| `job.title` | `string \| null` | no | Name for the user, in the language of the account. |
+| `job.title` | `string \| null` | no | Name for the user, in the language of the request. |
 | `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
 | `job.charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
 | `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |

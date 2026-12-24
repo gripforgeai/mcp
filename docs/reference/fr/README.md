@@ -10,51 +10,51 @@ Les outils de la version 1.0.0-dev.0 du contrat, par catégorie.
 
 | Outil | Usage | État |
 | --- | --- | --- |
-| [account_get](account_get.md) | Lire le compte | Prévu |
+| [account_get](account_get.md) | Lire le compte | Disponible |
 
 ## [Mes assets et communauté](assets.md)
 
 | Outil | Usage | État |
 | --- | --- | --- |
-| [asset_add](asset_add.md) | Ajouter un asset de la communauté | Prévu |
-| [asset_download](asset_download.md) | Télécharger un asset | Prévu |
-| [asset_get](asset_get.md) | Lire un asset | Prévu |
-| [asset_publish](asset_publish.md) | Publier ou retirer un asset | Prévu |
-| [asset_search](asset_search.md) | Chercher des assets | Prévu |
-| [asset_update](asset_update.md) | Modifier ou garder un asset | Prévu |
-| [asset_upload](asset_upload.md) | Envoyer un fichier | Prévu |
-| [upload_finish](upload_finish.md) | Terminer un envoi | Prévu |
-| [upload_start](upload_start.md) | Commencer un envoi | Prévu |
+| [asset_add](asset_add.md) | Ajouter un asset de la communauté | Disponible |
+| [asset_download](asset_download.md) | Télécharger un asset | Disponible |
+| [asset_get](asset_get.md) | Lire un asset | Disponible |
+| [asset_publish](asset_publish.md) | Publier ou retirer un asset | Disponible |
+| [asset_search](asset_search.md) | Chercher des assets | Disponible |
+| [asset_update](asset_update.md) | Modifier ou garder un asset | Disponible |
+| [asset_upload](asset_upload.md) | Envoyer un fichier | Disponible |
+| [upload_finish](upload_finish.md) | Terminer un envoi | Disponible |
+| [upload_start](upload_start.md) | Commencer un envoi | Disponible |
 
 ## [Créer](create.md)
 
 | Outil | Usage | État |
 | --- | --- | --- |
-| [generation_open](generation_open.md) | Ouvrir une page Créer | Prévu |
-| [generation_quote](generation_quote.md) | Chiffrer une génération | Prévu |
-| [generation_start](generation_start.md) | Lancer une génération | Prévu |
-| [generator_get](generator_get.md) | Lire un générateur | Prévu |
-| [generator_list](generator_list.md) | Lister ce qui peut être généré | Prévu |
+| [generation_open](generation_open.md) | Ouvrir une page Créer | Disponible |
+| [generation_quote](generation_quote.md) | Chiffrer une génération | Disponible |
+| [generation_start](generation_start.md) | Lancer une génération | Disponible |
+| [generator_get](generator_get.md) | Lire un générateur | Disponible |
+| [generator_list](generator_list.md) | Lister ce qui peut être généré | Disponible |
 
 ## [Studios](studios.md)
 
 | Outil | Usage | État |
 | --- | --- | --- |
-| [studio_open](studio_open.md) | Ouvrir un studio | Prévu |
+| [studio_open](studio_open.md) | Ouvrir un studio | Disponible |
 
 ## [Générations](jobs.md)
 
 | Outil | Usage | État |
 | --- | --- | --- |
-| [job_get](job_get.md) | Lire un travail | Prévu |
-| [job_list](job_list.md) | Lister les travaux | Prévu |
+| [job_get](job_get.md) | Lire un travail | Disponible |
+| [job_list](job_list.md) | Lister les travaux | Disponible |
 
 ## [Documentation](docs.md)
 
 | Outil | Usage | État |
 | --- | --- | --- |
-| [doc_get](doc_get.md) | Lire la documentation | Prévu |
-| [doc_search](doc_search.md) | Chercher dans la documentation | Prévu |
+| [doc_get](doc_get.md) | Lire la documentation | Disponible |
+| [doc_search](doc_search.md) | Chercher dans la documentation | Disponible |
 
 ## Réglages de chaque page
 

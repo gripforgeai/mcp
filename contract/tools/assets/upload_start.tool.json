@@ -4,7 +4,7 @@
   "name": "upload_start",
   "category": "assets",
   "since": "1.0.0",
-  "availability": "planned",
+  "availability": "stable",
   "runs": "hosted",
   "reflects": [
     {

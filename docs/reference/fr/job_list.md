@@ -4,9 +4,7 @@
 
 **Lister les travaux**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
-Travaux de l'espace, les plus récents en premier : générations, imports et sessions de studio. Retrouve un job_id. Les générations restent listées. Un import n'est listé à coup sûr que pendant la conversion et 15 minutes après : ensuite, ou si rien n'était à convertir, trouver son asset avec asset_search. Les sessions de studio sont gardées environ 90 jours.
+Travaux du compte de cette clé, dans son espace, les plus récents en premier : générations, imports et sessions de studio. Retrouve un job_id. Les générations restent listées. Un import n'est listé à coup sûr que pendant la conversion et 15 minutes après : ensuite, ou si rien n'était à convertir, trouver son asset avec asset_search. Les sessions de studio sont gardées environ 90 jours.
 
 |  |  |
 | --- | --- |
@@ -36,7 +34,7 @@ Travaux de l'espace, les plus récents en premier : générations, imports et se
 | `jobs[].kind` | `"generation" \| "import" \| "studio"` | oui |  |
 | `jobs[].status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | oui |  |
 | `jobs[].progress` | `number \| null` | oui |  |
-| `jobs[].title` | `string \| null` | non | Nom pour l'utilisateur, dans la langue du compte. |
+| `jobs[].title` | `string \| null` | non | Nom pour l'utilisateur, dans la langue de la requête. |
 | `jobs[].cost` | `number \| null` | non | Coût en crédits. Null quand le compte ne voit pas de coût. |
 | `jobs[].charged` | `number \| null` | non | Crédits réellement débités. Un échec ne débite rien. |
 | `jobs[].poll_after_s` | `number \| null` | non | Secondes à attendre avant job_get. Null quand le travail est fini. |

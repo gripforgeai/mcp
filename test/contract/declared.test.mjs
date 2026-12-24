@@ -38,7 +38,7 @@ const HOSTED = {
 	docs: ['doc_get', 'doc_search']
 }
 
-test('the tools are declared in their category, and none is served yet', () => {
+test('the tools are declared in their category, and every one is available', () => {
 	for (const [id, names] of Object.entries(HOSTED))
 		assert.deepEqual(
 			namesWhere(({ category, runs }) => category === id && runs === 'hosted'),
@@ -50,7 +50,7 @@ test('the tools are declared in their category, and none is served yet', () => {
 	)
 	assert.equal(tools.length, Object.values(HOSTED).flat().length + LOCAL.length)
 	assert.deepEqual(
-		namesWhere(({ availability }) => availability !== 'planned'),
+		namesWhere(({ availability }) => availability !== 'stable'),
 		[]
 	)
 })
@@ -262,6 +262,38 @@ test('nothing tells the agent to do again what may have been charged or made', (
 	}
 	for (const { code, how_to_fix } of contract.errors)
 		if (/nothing was charged/i.test(how_to_fix.en)) assert.fail(code)
+})
+
+test('a lost job is read again, and an unknown upload is looked for, before anything is sent again', () => {
+	for (const language of ['en', 'fr']) {
+		const lost = fix('job.lost')[language]
+		assert.match(lost, /max_cost.*job_get.*asset_search/s)
+		const upload = fix('upload.not_found')[language]
+		assert.match(upload, /job_list.*asset_search.*upload_start/s)
+	}
+	assert.match(fix('upload.not_found').en, /^Do not /)
+	assert.match(fix('upload.not_found').fr, /^Ne pas /)
+})
+
+test('a file that cannot become a HUD or a visual effect has its error code', () => {
+	for (const code of ['asset.hud_image', 'asset.vfx_invalid']) {
+		assert.match(fix(code).en, /^Nothing was made/)
+		assert.ok(tool('upload_finish').errors.includes(code), code)
+	}
+})
+
+test('a tool that starts a job shows all of it, with the call that follows it', () => {
+	const fields = Object.keys(tool('job_get').output.properties.job.properties).sort()
+	for (const name of ['generation_start', 'upload_finish', 'asset_upload'])
+		for (const { id, output } of tool(name).examples) {
+			assert.deepEqual(Object.keys(output.job).sort(), fields, `${name}, ${id}`)
+			assert.equal(output.job.next.tool, 'job_get')
+			assert.ok(output.job.poll_after_s > 0)
+		}
+})
+
+test('every tool that takes arguments, even none, says when they are wrong', () => {
+	for (const { name, errors } of tools) assert.ok(errors.includes('validation.failed'), name)
 })
 
 test('a failed job is shown with its code and what to do', () => {

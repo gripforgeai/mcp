@@ -4,8 +4,6 @@
 
 **Search assets**
 
-> **Planned.** This tool is not available yet.
-
 Find assets (3D models, textures, skies, animations, HUD, images, sounds) among those of the user or of the community, with the filters of the site. proposals lists the images proposed by a generation and not kept yet. Then read one with asset_get.
 
 |  |  |
