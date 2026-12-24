@@ -319,6 +319,13 @@ test('a tool that writes, spends or publishes says when its result is not known'
 	}
 })
 
+test('the examples of studio_open are what the hosted server answers, not the local package', () => {
+	for (const { id, output } of tool('studio_open').examples) {
+		assert.equal(output.opened, 'link', id)
+		assert.ok(!output.warnings.some(({ code }) => code.startsWith('studio.')), id)
+	}
+})
+
 test('asset_upload takes what upload_finish takes, and gives the same job', () => {
 	const [upload, finish] = [tool('asset_upload'), tool('upload_finish')]
 	assert.deepEqual(upload.hides, ['upload_start', 'upload_finish'])

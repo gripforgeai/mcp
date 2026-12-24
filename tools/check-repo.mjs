@@ -51,6 +51,31 @@ function checkLock(texts, add) {
 	}
 }
 
+/** Rust: each program has its lock file, exact versions and a pinned compiler. */
+function checkCargo(texts, add) {
+	for (const [path, text] of texts) {
+		if (!/(?:^|\/)Cargo\.toml$/.test(path)) continue
+		const folder = path.slice(0, -'Cargo.toml'.length)
+		if (!texts.has(`${folder}Cargo.lock`)) add(`${folder}Cargo.lock`, 'lock', 'missing')
+		const compiler = texts.get(`${folder}rust-toolchain.toml`) ?? ''
+		if (!/^channel = "\d+\.\d+\.\d+"$/m.test(compiler))
+			add(`${folder}rust-toolchain.toml`, 'pinned', 'the compiler must have an exact version')
+		let table = ''
+		for (const line of text.split('\n')) {
+			table = line.match(/^\[(.+)\]$/)?.[1] ?? table
+			const [, name, value] = line.match(/^([\w-]+)\s*=\s*(.*)$/) ?? []
+			if (!name || !/(?:^|[.-])dependencies(?:\.|$)/.test(table)) continue
+			const version = value.match(/^"([^"]*)"|\bversion\s*=\s*"([^"]*)"/)
+			if (!/^=\d+\.\d+\.\d+$/.test(version?.[1] ?? version?.[2] ?? ''))
+				add(
+					path,
+					'pinned',
+					`${table}: ${name} must have an exact version on its line, such as "=1.2.3"`
+				)
+		}
+	}
+}
+
 /** Allow list: reading the code, and the identity token in the publishing workflow. */
 function jobPermissionsAreAllowed(path, permissions) {
 	if (permissions === undefined) return true
@@ -62,9 +87,16 @@ function jobPermissionsAreAllowed(path, permissions) {
 	)
 }
 
+/** The runner of a job, or the ones of the list of its matrix that it names. */
+function runnersOf({ 'runs-on': runner, strategy }) {
+	const name = /^\$\{\{ matrix\.(\w+) \}\}$/.exec(runner)?.[1]
+	const list = name && !strategy?.matrix?.include && strategy?.matrix?.[name]
+	return Array.isArray(list) && list.length ? list : [runner]
+}
+
 function checkJob(path, name, job, add) {
 	const runners = JSON.stringify(job['runs-on'] ?? null)
-	if (typeof job['runs-on'] !== 'string' || !HOSTED_RUNNER.test(job['runs-on']))
+	if (!runnersOf(job).every((runner) => HOSTED_RUNNER.test(runner)))
 		add(path, 'runner', `${name}: runs-on must be a GitHub-hosted runner, not ${runners}`)
 	if (!jobPermissionsAreAllowed(path, job.permissions))
 		add(
@@ -111,6 +143,7 @@ export function checkRepo(files) {
 	const texts = new Map(files.map(({ path, text }) => [path, text ?? '']))
 	checkManifests(texts, add)
 	checkLock(texts, add)
+	checkCargo(texts, add)
 	checkWorkflows(texts, add)
 	return findings
 }

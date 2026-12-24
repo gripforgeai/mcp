@@ -11,6 +11,7 @@ import {
 	writeFileSync
 } from 'node:fs'
 import { findPackageJSON } from 'node:module'
+import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -61,6 +62,18 @@ export async function connectClient(t, server, revision = '2026-07-28') {
 	return client
 }
 
+let screen
+/** @returns {Promise<string>} the DISPLAY of a graphical session, as far as the program can tell: a server accepts */
+export function fakeScreen() {
+	screen ??= new Promise((resolve, reject) => {
+		const server = createServer((socket) => socket.destroy())
+			.on('error', reject)
+			.listen(0, '127.0.0.1', () => resolve(`127.0.0.1:${server.address().port - 6000}.0`))
+			.unref()
+	})
+	return screen
+}
+
 /**
  * Starts a program, by default the one of packages/mcp/bin as npm installs it, with its declared dependencies
  * and nothing else, and connects a client to it. Both are stopped at the end of the test.
@@ -79,7 +92,8 @@ export async function connectProgram(
 	const transport = new StdioClientTransport({
 		command: process.execPath,
 		args: [program],
-		env: { NODE_OPTIONS: process.env.NODE_OPTIONS, ...env },
+		// On a computer with a screen, wherever the tests run.
+		env: { NODE_OPTIONS: process.env.NODE_OPTIONS, DISPLAY: await fakeScreen(), ...env },
 		stderr: 'pipe'
 	})
 	let journal = ''
@@ -92,9 +106,10 @@ export async function connectProgram(
 
 /**
  * Starts the program, sends it a call, and closes its input once `asked` is settled.
+ * `limit`, in milliseconds, is how long it may take to end.
  * @returns {Promise<[number | null, string | null]>} how it ended: its exit code and its signal
  */
-export async function leaveDuringCall(t, { env, manifest, call, asked }) {
+export async function leaveDuringCall(t, { env, manifest, call, asked, limit = 5000 }) {
 	const program = spawn(process.execPath, [installProgram(t, manifest)], {
 		env: { ...process.env, ...env },
 		stdio: ['pipe', 'ignore', 'inherit']
@@ -113,8 +128,8 @@ export async function leaveDuringCall(t, { env, manifest, call, asked }) {
 		program.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`)
 	await asked
 	program.stdin.end()
-	// Well under the limits of the program, which would end it too.
-	return once(program, 'exit', { signal: AbortSignal.timeout(5000) })
+	// To be kept under the limit of a call, 45 seconds, which would end the program too.
+	return once(program, 'exit', { signal: AbortSignal.timeout(limit) })
 }
 
 /** @returns {string} path of the program */

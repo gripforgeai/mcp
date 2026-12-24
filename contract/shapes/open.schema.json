@@ -10,8 +10,8 @@
     "opened": {
       "type": "string",
       "enum": ["link", "window"],
-      "description": "link: give url to the user.",
-      "x-fr": "link : donner url à l'utilisateur."
+      "description": "window: already on the screen of the user. link: give url to the user.",
+      "x-fr": "window : déjà à l'écran de l'utilisateur. link : donner url à l'utilisateur."
     },
     "openResult": {
       "type": "object",

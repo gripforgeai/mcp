@@ -16,6 +16,7 @@
     "LICENSE",
     "README.fr.md",
     "README.md",
+    "apps",
     "contract",
     "docs",
     "eslint.config.mjs",
@@ -49,15 +50,39 @@
     "github.com/gripforgeai/compiler",
     "ts.sdk.modelcontextprotocol.io/v2/advanced/low-level-server.html",
     "github.com/modelcontextprotocol/registry/releases/download",
-    "raw.githubusercontent.com/gripforgeai/mcp/main/icon.png"
+    "raw.githubusercontent.com/gripforgeai/mcp/main/icon.png",
+    "storage.googleapis.com/chrome-for-testing-public",
+    "www.google.com/chrome/terms",
+    "github.com/rust-lang/crates.io-index",
+    "googlechromelabs.github.io/chrome-for-testing"
   ],
   "repositories": ["mcp", "compiler"],
   "packages": ["mcp", "mcp-contract", "mcp-core"],
   "environment": [
     "GRIPFORGE_API_KEY",
     "GRIPFORGE_API_URL",
+    "GRIPFORGE_BROWSERS_DIR",
+    "GRIPFORGE_STUDIO_WINDOW",
+    "GRIPFORGE_STUDIO_GPU",
+    "SSH_CONNECTION",
+    "SYSTEMROOT",
+    "XDG_DATA_HOME",
+    "LOCALAPPDATA",
+    "XDG_RUNTIME_DIR",
+    "XDG_SESSION_TYPE",
+    "WAYLAND_DISPLAY",
+    "DISPLAY",
+    "DRI_PRIME",
+    "MESA_VK_DEVICE_SELECT",
     "NODE_ENV",
     "NODE_OPTIONS",
+    "PATH",
+    "STUDIO_WINDOW_TRACE",
+    "STUDIO_WINDOW_GPU",
+    "FAKE_BROWSER",
+    "FAKE_BROWSER_LOG",
+    "CARGO_PKG_VERSION",
+    "CARGO_MANIFEST_DIR",
     "TZ",
     "GITHUB_REF_NAME",
     "GITHUB_SHA",
@@ -65,6 +90,18 @@
     "PUBLISHER_SHA256"
   ],
   "exceptions": [
+    {
+      "file": "apps/studio-window/src/address.rs",
+      "rule": "host",
+      "count": 1,
+      "reason": "A test: an address that holds a user name is refused."
+    },
+    {
+      "file": "apps/studio-window/browsers.json",
+      "rule": "host",
+      "count": 2,
+      "reason": "Not hosts: the name of the macOS application in the archive."
+    },
     {
       "file": "glama.json",
       "rule": "personal-id",
@@ -76,6 +113,12 @@
       "rule": "host",
       "count": 1,
       "reason": "JSON schema of that directory."
+    },
+    {
+      "file": "packages/mcp/src/studio/display.ts",
+      "rule": "local-path",
+      "count": 1,
+      "reason": "Not a path of one machine: the place of the X11 socket, the same on every Linux system."
     },
     {
       "file": "smithery.yaml",

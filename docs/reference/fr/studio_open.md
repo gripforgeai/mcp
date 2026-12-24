@@ -4,7 +4,7 @@
 
 **Ouvrir un studio**
 
-Ouvre un asset dans son studio, sur l'onglet et avec les réglages demandés : modèle 3D, texture, ciel, animation, HUD, thème de HUD. Rien n'est enregistré : l'utilisateur le fait. Rend url, pour lui. Certains onglets 3D s'ouvrent sans connexion, avec un travail : job_get dit quand il a enregistré. Ailleurs, job est null. Sans session graphique, prendre les autres outils.
+Ouvre un asset dans son studio, sur l'onglet et avec les réglages demandés : modèle 3D, texture, ciel, animation, HUD, thème de HUD. Rien n'est enregistré : l'utilisateur le fait. Rend url, pour lui sauf si opened vaut window. Certains onglets 3D s'ouvrent sans connexion, avec un travail : job_get dit quand il a enregistré. Ailleurs, job est null. Sans session graphique, prendre les autres outils.
 
 |  |  |
 | --- | --- |
@@ -70,7 +70,7 @@ Ouvre un asset dans son studio, sur l'onglet et avec les réglages demandés : m
 | `job.next.tool` | `string` | oui |  |
 | `job.next.args` | `object` | oui |  |
 | `url` | `string` | oui | Page à ouvrir, pour l'utilisateur. GripForge l'écrit : ne jamais en fabriquer ni en changer une. |
-| `opened` | `"link" \| "window"` | oui | link : donner url à l'utilisateur. |
+| `opened` | `"link" \| "window"` | oui | window : déjà à l'écran de l'utilisateur. link : donner url à l'utilisateur. |
 | `expires_at` | `string \| null` | oui | Quand url cesse de marcher (ISO 8601). Null pour une page normale du site. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
 | `warnings[].code` | `string` | oui |  |

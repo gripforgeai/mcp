@@ -40,7 +40,7 @@ Ouvre la page du site qui crée un modèle, une texture, un ciel, une animation,
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `url` | `string` | oui | Page à ouvrir, pour l'utilisateur. GripForge l'écrit : ne jamais en fabriquer ni en changer une. |
-| `opened` | `"link" \| "window"` | oui | link : donner url à l'utilisateur. |
+| `opened` | `"link" \| "window"` | oui | window : déjà à l'écran de l'utilisateur. link : donner url à l'utilisateur. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
 | `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |

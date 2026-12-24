@@ -87,14 +87,14 @@ export interface Shapes {
 		job: Shapes['job/job'] | null
 		/** Page to open, for the user. GripForge writes it: never build or change one. */
 		url: string
-		/** link: give url to the user. */
+		/** window: already on the screen of the user. link: give url to the user. */
 		opened: "link" | "window"
 		/** When url stops working (ISO 8601). Null for a normal page of the site. */
 		expires_at: string | null
 		/** Advice. Never blocks. */
 		warnings: Shapes['warning/warnings']
 	}
-	/** link: give url to the user. */
+	/** window: already on the screen of the user. link: give url to the user. */
 	'open/opened': "link" | "window"
 	/** Page to open, for the user. GripForge writes it: never build or change one. */
 	'open/url': string
@@ -483,7 +483,7 @@ export interface Tools {
 		output: {
 			/** Page to open, for the user. GripForge writes it: never build or change one. */
 			url: string
-			/** link: give url to the user. */
+			/** window: already on the screen of the user. link: give url to the user. */
 			opened: "link" | "window"
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -564,7 +564,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Open an asset in its studio, on the tab and with the settings asked for: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user. Some 3D tabs open without signing in, with a job: job_get says when the user saved. Elsewhere job is null. Without a graphical session, use the other tools. */
+	/** Open an asset in its studio, on the tab and with the settings asked for: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user unless opened says window. Some 3D tabs open without signing in, with a job: job_get says when the user saved. Elsewhere job is null. Without a graphical session, use the other tools. */
 	studio_open: {
 		input: {
 			/** Asset of the space of this key, from asset_search. */

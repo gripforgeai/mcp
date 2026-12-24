@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:b0cfa7d4ec3b7267d333983178a91ecfa1667b382bf41b89b64ef4db20f27c86",
+  "fingerprint": "sha256:269d83aa5b4c6bb3e0a6639603c9a20da9173a10e2357572ec7fa727eef1249f",
   "language": "en",
   "categories": [
     {
@@ -2925,7 +2925,7 @@
               "name": "opened",
               "type": "\"link\" | \"window\"",
               "required": true,
-              "description": "link: give url to the user."
+              "description": "window: already on the screen of the user. link: give url to the user."
             },
             {
               "name": "warnings",
@@ -4173,7 +4173,7 @@
         {
           "name": "studio_open",
           "title": "Open a studio",
-          "description": "Open an asset in its studio, on the tab and with the settings asked for: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user. Some 3D tabs open without signing in, with a job: job_get says when the user saved. Elsewhere job is null. Without a graphical session, use the other tools.",
+          "description": "Open an asset in its studio, on the tab and with the settings asked for: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user unless opened says window. Some 3D tabs open without signing in, with a job: job_get says when the user saved. Elsewhere job is null. Without a graphical session, use the other tools.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -4403,7 +4403,7 @@
               "name": "opened",
               "type": "\"link\" | \"window\"",
               "required": true,
-              "description": "link: give url to the user."
+              "description": "window: already on the screen of the user. link: give url to the user."
             },
             {
               "name": "expires_at",

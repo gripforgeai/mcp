@@ -40,7 +40,7 @@ Open the page of the site that creates a model, a texture, a sky, an animation, 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `url` | `string` | yes | Page to open, for the user. GripForge writes it: never build or change one. |
-| `opened` | `"link" \| "window"` | yes | link: give url to the user. |
+| `opened` | `"link" \| "window"` | yes | window: already on the screen of the user. link: give url to the user. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |

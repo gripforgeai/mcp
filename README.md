@@ -28,6 +28,7 @@ This is the public home of `@gripforgeai/mcp`, the client that connects an AI ag
 | [generated/](generated/README.md) | What programs read: written from the contract.               |
 | [docs/](docs/README.md)           | The reference of the tools, written from the contract.       |
 | [packages/](packages/README.md)   | The npm packages. Only `packages/mcp` is meant for npm.      |
+| [apps/](apps/README.md)           | Programs that are not npm packages: the studio window.       |
 | [tools/](tools/README.md)         | The checks that keep this public repository clean.           |
 | [test/](test/README.md)           | The tests. They run without network and without any API key. |
 

@@ -7,7 +7,8 @@ The repository is being rebuilt: see [README.md](README.md) for its state. AI ag
 
 ## Set up
 
-Node.js 22.13 or later, and npm. Nothing else.
+Node.js 22.13 or later, and npm. Nothing else, except for [apps/studio-window](apps/studio-window/README.md), which
+needs Rust: `rustup` installs the right version by itself.
 
 ```sh
 npm ci
@@ -24,6 +25,9 @@ npm run check
 | `npm run guard`  | Runs the checks of this repository, see [tools/](tools/README.md).                                                   |
 | `npm test`       | Compiles, then runs the tests, see [test/](test/README.md).                                                          |
 | `npm run check`  | The checks above, as the CI runs them. It writes nothing.                                                            |
+
+`npm run check` does not build the studio window. From its folder: `cargo fmt --check`, `cargo clippy --locked
+--all-targets -- -D warnings`, `cargo test --locked`.
 
 ## Propose a change
 
