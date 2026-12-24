@@ -34,6 +34,7 @@ test('a real window shows the page, and closes with the client', { timeout: 60_0
 		job: { id: 'stu_1', kind: 'studio', status: 'waiting_user', progress: null },
 		url: `http://127.0.0.1:${site.address().port}/embed?token=SECRET`,
 		opened: 'link',
+		expires_at: '2026-12-23T10:00:00Z',
 		warnings: []
 	}
 	const backend = await startFakeBackend({ manifest, answers: { studio_open: () => answer } })
