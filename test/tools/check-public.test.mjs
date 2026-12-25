@@ -29,6 +29,11 @@ const refused = {
 		'host',
 		join('https:/', '/gripforge.ai:$', '@', 'example', '.org/x')
 	],
+	'another folder of an allowed storage service': [
+		'host',
+		join('https:/', '/storage', '.googleapis.com/someone/file')
+	],
+	'an IPv6 address that is not the loopback': ['host', join('http:/', '/[2001', ':db8::1]:80/x')],
 	'a short development host': ['host', join('open corp', '.dev now')],
 	'a host name in a path': ['host', join('a/staging', '.gripforge.ai')],
 	'a bare host name': ['host', join('open staging', '.gripforge.ai now')],
@@ -87,6 +92,7 @@ const accepted = {
 	'this repository': 'https://github.com/gripforgeai/mcp/issues, github.com/gripforgeai/mcp',
 	'the published package': '`@gripforgeai/mcp` and io.github.gripforgeai/mcp',
 	'the loopback and the documentation range': 'http://127.0.0.1:8080/x, 192.0.2.7',
+	'the IPv6 loopback': 'http://[::1]:80/x and [a link](http://[::1]/)',
 	'the variable of the client and a short key': 'GRIPFORGE_API_KEY=gf_...',
 	'a version, a scoped package, a decorator': '1.2.3, @types/node, name@1.2.3',
 	'file names that look like hosts': 'settings.local.json README.fr.md tool.title.fr',
@@ -205,6 +211,25 @@ test('the lock file only names the public registry', () => {
 		rulesOf('package-lock.json', lock(join('https:/', '/npm.example', '.org/a.tgz'))),
 		['host']
 	)
+})
+
+test('the lock file of Rust only names its public registry', () => {
+	const lock = (source) => `[[package]]\nname = "a"\nsource = "${source}"\n`
+	const registry = join('registry+https:/', '/github', '.com/rust-lang/crates.io-index')
+	assert.deepEqual(rulesOf('apps/a/Cargo.lock', lock(registry)), [])
+	for (const source of [`${registry}-other`, join('git+https:/', '/github', '.com/x/y')])
+		assert.deepEqual(rulesOf('apps/a/Cargo.lock', lock(source)), ['host'])
+})
+
+test('Rust: constants are not server variables, what is read from the computer is', () => {
+	const rust = (text) => rulesOf('apps/a/src/main.rs', text)
+	const name = join('QUEUE', '_NAME')
+	assert.deepEqual(rust(`static ${name}: u8 = 1;\nfn a() -> u8 { ${name} }`), [])
+	assert.deepEqual(rust(`use system::{\n\tOther,\n\t${name},\n};\nlet a = ${name};`), [])
+	assert.deepEqual(rust(`let a = ${name};`), ['environment'])
+	for (const read of ['var', 'var_os'])
+		assert.deepEqual(rust(`env::${read}("${join('QUE', 'UE')}")`), ['environment'])
+	assert.deepEqual(rust('format!("http://127.0.0.1:{port}/")'), [])
 })
 
 test('an exception covers an exact count and needs a reason', () => {

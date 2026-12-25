@@ -18,6 +18,11 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: the key goes to the configured server only, never over plain `http://` nor after a redirect to another one.
 - Added: two planned tools of the local program. `asset_upload` sends a file of the computer, by parts, and goes on after a
   failure. `asset_download` saves the files of an asset in a folder, checked, without replacing anything unless asked.
+- Added: the program that opens a studio page in its own window, on a graphical session, with Chrome or Chromium. It
+  is not distributed yet.
+- Added: the local program opens the page of `studio_open` in that window when it is on the computer. Otherwise the agent
+  gets the link and the reason. `GRIPFORGE_STUDIO_WINDOW` gives its place, or turns it off. `GRIPFORGE_STUDIO_GPU` asks for
+  a graphics card, such as `nvidia`. Without a graphical session, the studio tools are not listed.
 - Added: `npm run zip` builds an archive of the local program that only needs Node.js: nothing to install.
 - Added: `npm run zip -- --studio-window <program>` also builds an archive of the studio window for Linux x64, to unzip next to
   the client, and the client's archive carries its SHA-256. The client does not start it yet.

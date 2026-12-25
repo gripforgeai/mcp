@@ -1,0 +1,186 @@
+// The program of apps/studio-window, started to show one page. It says what happens on its standard output, one
+// JSON object per line, described by its schema/output.schema.json.
+import { execFile, spawn, type ChildProcess } from 'node:child_process'
+import { isAbsolute } from 'node:path'
+import { createInterface } from 'node:readline'
+import { promisify } from 'node:util'
+import { isPlainLocal } from '@gripforgeai/mcp-core'
+
+export type Opening = { inWindow: true } | NotOpened
+export interface NotOpened {
+	inWindow: false
+	/** Why, as the program says it (`browser.missing`), or one of `MISSING` and `STOPPED`. */
+	reason: string
+	detail?: string | undefined
+	/** What the program says to do. */
+	advice?: string | undefined
+}
+
+/** The program is not there. */
+export const MISSING = 'program.missing'
+/** It did not run, was too slow, or ended without a word. */
+export const STOPPED = 'program.stopped'
+/** Said by the program: the card asked for cannot be used here. */
+export const CARD = 'gpu.unavailable'
+
+/** What the program accepts after `--gpu`. */
+const CARDS = ['auto', 'nvidia', 'integrated', 'default']
+
+export interface StudioWindow {
+	/** Whether the program finds a graphical session, or null when it cannot be asked. No window opens. */
+	findsSession(): Promise<boolean | null>
+	/** `limit`, in milliseconds, is how long to wait for the page. */
+	open(url: URL, limit: number, signal: AbortSignal): Promise<Opening>
+	/** Closes every window, for good. */
+	close(): void
+}
+
+export interface WindowOptions {
+	program: string
+	/** Given to the program as `--gpu`, which it takes as a wish of the user. Null: nothing is said. */
+	gpu?: string | null
+	env: Record<string, string | undefined>
+	/** The configured server runs on this computer: its pages may too. */
+	allowLocal: boolean
+}
+
+/**
+ * For the program to end by itself, in milliseconds. Then it is killed, and its profile stays on the disk, with the
+ * address and its token in the history. So this is longer than all that it may need, in launch.rs of
+ * apps/studio-window: twice GRACE (5 s) for the browser, then 2 s to delete the profile.
+ */
+const GRACE = 15_000
+
+/** In milliseconds, for the program to look at the computer: the client is waiting for the list of the tools. */
+const LOOK = 5000
+
+export function createStudioWindow({
+	program,
+	gpu = null,
+	env,
+	allowLocal
+}: WindowOptions): StudioWindow {
+	const running = new Set<ChildProcess>()
+	let closed = false
+	// The browser would inherit it.
+	const withoutKey = Object.fromEntries(
+		Object.entries(env).filter(([name]) => name.toUpperCase() !== 'GRIPFORGE_API_KEY')
+	)
+
+	/** The window closes with the standard input of the program. */
+	function stop(child: ChildProcess) {
+		child.stdin?.end()
+		const timer = setTimeout(() => child.kill('SIGKILL'), GRACE).unref()
+		child.once('exit', () => clearTimeout(timer))
+	}
+
+	/** The address holds a token: other users of the computer can read the arguments, so it is not one. */
+	function start(url: URL) {
+		const child = spawn(
+			program,
+			[
+				'open',
+				'--url-stdin',
+				'--close-with-stdin',
+				'--json',
+				...(gpu ? ['--gpu', gpu] : []),
+				...(allowLocal && isPlainLocal(url) ? ['--allow-local-origin', url.origin] : [])
+			],
+			// What it writes elsewhere is not ours, and might quote anything.
+			{ env: withoutKey, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true }
+		)
+		// It may stop without reading: its output, or its end, says why.
+		child.stdin.on('error', () => {})
+		child.stdin.write(`${url.href}\n`)
+		return child
+	}
+
+	return {
+		async findsSession() {
+			if (!isAbsolute(program)) return null
+			try {
+				const { stdout } = await promisify(execFile)(program, ['doctor', '--json'], {
+					env: withoutKey,
+					timeout: LOOK,
+					windowsHide: true
+				})
+				const { available } = Object(parse(stdout).display)
+				return typeof available === 'boolean' ? available : null
+			} catch {
+				return null
+			}
+		},
+		async open(url, limit, signal) {
+			if (!isAbsolute(program))
+				return failed(MISSING, 'GRIPFORGE_STUDIO_WINDOW must be a complete path')
+			if (gpu && !CARDS.includes(gpu))
+				return failed(STOPPED, `GRIPFORGE_STUDIO_GPU must be ${CARDS.join(', ')}`)
+			if (closed || signal.aborted) return failed(STOPPED)
+			let child: ReturnType<typeof start>
+			try {
+				child = start(url)
+			} catch (error) {
+				return failed(STOPPED, codeOf(error))
+			}
+			running.add(child)
+			child.once('close', () => running.delete(child))
+
+			return new Promise((resolve) => {
+				let isThere = false
+				const answer = (opening: Opening) => {
+					clearTimeout(timer)
+					signal.removeEventListener('abort', giveUp)
+					resolve(opening)
+				}
+				const abandon = (detail: string) => {
+					stop(child)
+					answer(failed(STOPPED, detail))
+				}
+				const giveUp = () => abandon('cancelled')
+				// A page that is slow to come is still in a window.
+				const timer = setTimeout(
+					() => (isThere ? answer({ inWindow: true }) : abandon('timeout')),
+					limit
+				)
+				signal.addEventListener('abort', giveUp)
+
+				child.once('error', (error) => {
+					running.delete(child)
+					const code = codeOf(error)
+					answer(code === 'ENOENT' ? failed(MISSING, program) : failed(STOPPED, code))
+				})
+				child.once('close', () => answer(failed(STOPPED, 'closed too early')))
+				// Read until the end, even once the answer is given: a full pipe would freeze the program.
+				createInterface({ input: child.stdout }).on('line', (line) => {
+					const { type, http_status: status, code, how_to_fix: advice } = parse(line)
+					if (type === 'opened') isThere = true
+					else if (type === 'loaded' && typeof status === 'number' && status >= 400)
+						abandon(`HTTP ${status}`)
+					else if (type === 'loaded') answer({ inWindow: true })
+					else if (type === 'error' && typeof code === 'string')
+						answer({
+							...failed(code),
+							...(typeof advice === 'string' && { advice })
+						})
+				})
+			})
+		},
+		close() {
+			closed = true
+			for (const child of running) stop(child)
+		}
+	}
+}
+
+const failed = (reason: string, detail?: string): NotOpened => ({ inWindow: false, reason, detail })
+
+/** Its message is not used: it may quote anything. */
+const codeOf = (error: unknown) => (error as NodeJS.ErrnoException).code
+
+function parse(line: string): Record<string, unknown> {
+	try {
+		return Object(JSON.parse(line))
+	} catch {
+		return {}
+	}
+}

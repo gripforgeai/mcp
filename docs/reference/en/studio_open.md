@@ -4,7 +4,7 @@
 
 **Open a studio**
 
-Open an asset in its studio, on the tab and with the settings asked for: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user. Some 3D tabs open without signing in, with a job: job_get says when the user saved. Elsewhere job is null. Without a graphical session, use the other tools.
+Open an asset in its studio, on the tab and with the settings asked for: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user unless opened says window. Some 3D tabs open without signing in, with a job: job_get says when the user saved. Elsewhere job is null. Without a graphical session, use the other tools.
 
 |  |  |
 | --- | --- |
@@ -70,7 +70,7 @@ Open an asset in its studio, on the tab and with the settings asked for: 3D mode
 | `job.next.tool` | `string` | yes |  |
 | `job.next.args` | `object` | yes |  |
 | `url` | `string` | yes | Page to open, for the user. GripForge writes it: never build or change one. |
-| `opened` | `"link" \| "window"` | yes | link: give url to the user. |
+| `opened` | `"link" \| "window"` | yes | window: already on the screen of the user. link: give url to the user. |
 | `expires_at` | `string \| null` | yes | When url stops working (ISO 8601). Null for a normal page of the site. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |

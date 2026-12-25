@@ -18,6 +18,10 @@ an image or a sound, and an older `version`, in a tab that only opens the latest
 work, for a user with a screen: without one, the other tools do the job. Free edits happen in the studio, by hand;
 no tool copies them.
 
+In the local package, the page may open in a window: `opened` says so, and a `studio.…` warning says why when it does
+not. A page where the user signs in never opens in that window. That package does not list this tool on a computer
+without a graphical session. The README of `packages/mcp` shows both answers: the examples here are those of the server.
+
 **Français.** [studio_open](studio_open.tool.json) : donne l'adresse qui ouvre un asset dans son studio, sur
 l'onglet et avec les réglages demandés. Disponible à partir de la version 1.0.0, qui n'est pas encore sortie. Un
 seul outil, pas un par studio : la catégorie de l'asset dit lequel s'ouvre. Le serveur écrit l'adresse ; l'agent
@@ -34,3 +38,8 @@ valeur que ce studio ou cet onglet ne prend pas rend `validation.failed` ; un as
 un son, et une `version` plus ancienne aussi, dans un onglet qui n'ouvre que la plus récente. Un studio est une
 voie de plus, pour un utilisateur qui a un écran : sans écran, les autres outils suffisent. Les retouches gratuites
 se font dans le studio, à la main ; aucun outil ne les recopie.
+
+Dans le paquet local, la page peut s'ouvrir dans une fenêtre : `opened` le dit, et un avertissement `studio.…` dit
+pourquoi quand ce n'est pas le cas. Une page où l'utilisateur se connecte ne s'ouvre jamais dans cette fenêtre. Sur un
+poste sans session graphique, ce paquet ne liste pas cet outil. Le README de `packages/mcp` montre les deux réponses :
+les exemples d'ici sont ceux du serveur.

@@ -62,7 +62,13 @@ test('a message is written here only for the codes that the local package gives 
 			'upload.type_refused',
 			'transfer.failed',
 			'file.exists',
-			'file.write_failed'
+			'file.write_failed',
+			'studio.window_off',
+			'studio.window_missing',
+			'studio.display_missing',
+			'studio.browser_missing',
+			'studio.window_refused',
+			'studio.window_failed'
 		]
 	)
 })

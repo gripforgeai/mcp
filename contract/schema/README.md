@@ -36,6 +36,9 @@ In an example, `$fixture.name` stands for a value of the test data and `$any`, i
 A list is compared whole: when its length depends on what the site holds (pages found, recommended settings), write
 `$any` for the list. The reference shows the form of its items, from `output`.
 
+The hosted server replays the examples of its tools: a hosted tool shows only what that server answers, never what the
+local package adds.
+
 **Français.** `tool.schema.json` donne la forme d'un fichier d'outil et `lists.schema.json` celle des listes
 fermées. Toute clé inconnue est refusée. Les règles sont dans le tableau ci-dessus ; en bref : un nom
 `<objet>_<verbe>`, un besoin prouvé (`reflects`), les quatre annotations écrites, l'anglais et le français
@@ -50,3 +53,5 @@ préparation. Dans un exemple, `$fixture.nom` remplace une valeur des données d
 seulement, n'importe quelle valeur. Une liste est comparée en entier : quand sa longueur dépend de ce que contient le
 site (pages trouvées, réglages conseillés), écrire `$any` pour la liste. La référence montre la forme de ses éléments,
 d'après `output`.
+Le serveur hébergé rejoue les exemples de ses outils : un outil hébergé ne montre que ce que ce
+serveur répond, jamais ce que le paquet local ajoute.

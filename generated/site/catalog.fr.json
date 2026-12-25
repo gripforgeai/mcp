@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:b0cfa7d4ec3b7267d333983178a91ecfa1667b382bf41b89b64ef4db20f27c86",
+  "fingerprint": "sha256:269d83aa5b4c6bb3e0a6639603c9a20da9173a10e2357572ec7fa727eef1249f",
   "language": "fr",
   "categories": [
     {
@@ -2925,7 +2925,7 @@
               "name": "opened",
               "type": "\"link\" | \"window\"",
               "required": true,
-              "description": "link : donner url à l'utilisateur."
+              "description": "window : déjà à l'écran de l'utilisateur. link : donner url à l'utilisateur."
             },
             {
               "name": "warnings",
@@ -4173,7 +4173,7 @@
         {
           "name": "studio_open",
           "title": "Ouvrir un studio",
-          "description": "Ouvre un asset dans son studio, sur l'onglet et avec les réglages demandés : modèle 3D, texture, ciel, animation, HUD, thème de HUD. Rien n'est enregistré : l'utilisateur le fait. Rend url, pour lui. Certains onglets 3D s'ouvrent sans connexion, avec un travail : job_get dit quand il a enregistré. Ailleurs, job est null. Sans session graphique, prendre les autres outils.",
+          "description": "Ouvre un asset dans son studio, sur l'onglet et avec les réglages demandés : modèle 3D, texture, ciel, animation, HUD, thème de HUD. Rien n'est enregistré : l'utilisateur le fait. Rend url, pour lui sauf si opened vaut window. Certains onglets 3D s'ouvrent sans connexion, avec un travail : job_get dit quand il a enregistré. Ailleurs, job est null. Sans session graphique, prendre les autres outils.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -4403,7 +4403,7 @@
               "name": "opened",
               "type": "\"link\" | \"window\"",
               "required": true,
-              "description": "link : donner url à l'utilisateur."
+              "description": "window : déjà à l'écran de l'utilisateur. link : donner url à l'utilisateur."
             },
             {
               "name": "expires_at",

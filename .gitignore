@@ -11,3 +11,6 @@ packages/mcp/bin/
 # Hidden folders hold local settings of editors and agents: only .github is part of the project.
 .*/
 !.github/
+
+# Rust build output
+target/

@@ -1,0 +1,50 @@
+{
+  "schema": "gripforge.browser-manifest/1",
+  "name": "Chrome for Testing",
+  "version": "159.0.8154.112",
+  "terms": "https://www.google.com/chrome/terms/",
+  "platforms": {
+    "linux64": {
+      "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/linux64/chrome-linux64.zip",
+      "executable": "chrome-linux64/chrome",
+      "size": 209036698,
+      "unpacked_size": 432772500,
+      "sha256": null
+    },
+    "linux-arm64": {
+      "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/linux-arm64/chrome-linux-arm64.zip",
+      "executable": "chrome-linux-arm64/chrome",
+      "size": 207265436,
+      "unpacked_size": 429471915,
+      "sha256": null
+    },
+    "mac-arm64": {
+      "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/mac-arm64/chrome-mac-arm64.zip",
+      "executable": "chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+      "size": 201509367,
+      "unpacked_size": 395011977,
+      "sha256": null
+    },
+    "mac-x64": {
+      "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/mac-x64/chrome-mac-x64.zip",
+      "executable": "chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+      "size": 213195981,
+      "unpacked_size": 405720593,
+      "sha256": null
+    },
+    "win32": {
+      "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/win32/chrome-win32.zip",
+      "executable": "chrome-win32/chrome.exe",
+      "size": 188857715,
+      "unpacked_size": 386824889,
+      "sha256": null
+    },
+    "win64": {
+      "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/win64/chrome-win64.zip",
+      "executable": "chrome-win64/chrome.exe",
+      "size": 218390088,
+      "unpacked_size": 476170167,
+      "sha256": null
+    }
+  }
+}

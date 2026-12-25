@@ -17,6 +17,7 @@
     "#docs/*": "./docs/*",
     "#generated/*": "./generated/*",
     "#mcp/*": "./packages/mcp/dist/*",
+    "#studio-window/*": "./apps/studio-window/*",
     "#tools/*": "./tools/*",
     "#support/*": "./test/support/*"
   },
@@ -27,6 +28,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
+    "trial:window": "npm run build && node --test test/trials/studio-window.mjs",
+    "pin:browser": "node tools/pin-browser.mjs",
     "guard": "npm run guard:public && npm run guard:readme && npm run guard:repo && npm run guard:contract && npm run guard:gen && npm run guard:pack",
     "guard:public": "node tools/check-public.mjs",
     "guard:readme": "node tools/check-readme.mjs",

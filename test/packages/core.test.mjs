@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { createServer } from 'node:http'
+import { isAbsolute } from 'node:path'
 import test from 'node:test'
 import {
 	contractFailure,
@@ -49,6 +50,19 @@ test('settings: no key, a usable key, a key that cannot be one', () => {
 	assert.deepEqual(read(` ${KEY}\n`), [KEY, null])
 	for (const value of ['gf_…', `${KEY} ${KEY}`, 'short'])
 		assert.deepEqual(read(value), [null, 'auth.invalid'])
+})
+
+test('settings: the studio window has a default place, another one, or is turned off', () => {
+	const read = (env) => readSettings(env).studioWindow
+	const usual = read({})
+	assert.ok(isAbsolute(usual))
+	assert.match(usual, /gripforge.bin.gripforge-studio-window(?:\.exe)?$/)
+	assert.equal(read({ GRIPFORGE_STUDIO_WINDOW: ' ', XDG_DATA_HOME: 'relative' }), usual)
+	assert.equal(read({ GRIPFORGE_STUDIO_WINDOW: ' /a/window ' }), '/a/window')
+	assert.equal(read({ GRIPFORGE_STUDIO_WINDOW: 'Off' }), null)
+	// Asked for by the user only.
+	assert.equal(readSettings({}).studioGpu, null)
+	assert.equal(readSettings({ GRIPFORGE_STUDIO_GPU: ' NVIDIA ' }).studioGpu, 'nvidia')
 })
 
 test('the key is sent to the configured origin, and to no other one', async (t) => {

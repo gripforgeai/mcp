@@ -64,3 +64,93 @@ jobs:
 
       - name: Test
         run: npm test
+
+  studio-window:
+    name: Studio window (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    defaults:
+      run:
+        working-directory: apps/studio-window
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # rustup reads the version in rust-toolchain.toml.
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --locked --no-fail-fast
+
+      # The Chrome of the runner, on a page of the runner.
+      - name: Test with a real browser
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} cargo test --locked --test real_browser -- --ignored --nocapture --test-threads=1
+
+      # The local program, this window and the Chrome of the runner, together.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install the local program
+        working-directory: .
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Test with the local program
+        if: runner.os == 'Linux'
+        working-directory: .
+        run: |
+          GRIPFORGE_STUDIO_WINDOW="$PWD/apps/studio-window/target/debug/gripforge-studio-window" xvfb-run -a npm run trial:window
+
+      # The same question, asked from the session of the runner, then from a service that has no desktop.
+      - name: Tell a session from a service (macOS)
+        if: runner.os == 'macOS'
+        working-directory: .
+        run: |
+          trial="$PWD/test/trials/graphical-session.mjs"
+          program="$PWD/apps/studio-window/target/debug/gripforge-studio-window"
+          npm run build
+          node "$trial" session "$program"
+          # In the domain of the system: "launchctl submit" would stay in the session of the runner.
+          plutil -create xml1 session.plist
+          plutil -insert Label -string session.trial session.plist
+          plutil -insert RunAtLoad -bool true session.plist
+          plutil -insert StandardOutPath -string "$PWD/service.log" session.plist
+          plutil -insert StandardErrorPath -string "$PWD/service.log" session.plist
+          plutil -insert ProgramArguments -json "[\"$(command -v node)\",\"$trial\",\"service\",\"$program\"]" session.plist
+          sudo chown root:wheel session.plist
+          sudo launchctl bootstrap system "$PWD/session.plist"
+          for _ in $(seq 60); do grep -qs '^trial:' service.log && break; sleep 1; done
+          sudo launchctl bootout system/session.trial
+          cat service.log
+          grep -q '^trial: as expected' service.log
+
+      - name: Tell a session from a service (Windows)
+        if: runner.os == 'Windows'
+        working-directory: .
+        shell: pwsh
+        run: |
+          $trial = "$PWD\test\trials\graphical-session.mjs"
+          $program = "$PWD\apps\studio-window\target\debug\gripforge-studio-window.exe"
+          npm run build
+          node $trial session $program
+          if ($LASTEXITCODE) { exit 1 }
+          $node = (Get-Command node).Source
+          Set-Content service.cmd "`"$node`" `"$trial`" service `"$program`" > `"$PWD\service.log`" 2>&1"
+          $action = New-ScheduledTaskAction -Execute "$PWD\service.cmd"
+          Register-ScheduledTask -TaskName session-trial -Action $action -User SYSTEM | Start-ScheduledTask
+          for ($i = 0; $i -lt 60; $i++) {
+            if ((Test-Path service.log) -and (Select-String '^trial:' service.log -Quiet)) { break }
+            Start-Sleep 1
+          }
+          Unregister-ScheduledTask -TaskName session-trial -Confirm:$false
+          Get-Content service.log
+          if (-not (Select-String '^trial: as expected' service.log -Quiet)) { exit 1 }

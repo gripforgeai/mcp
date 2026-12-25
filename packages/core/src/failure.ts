@@ -60,8 +60,24 @@ export function contractFailure(manifest: Manifest, failure: Failure): FailureRe
 	}
 }
 
+/** Advice in a result that succeeded, made from the texts of an error of the contract. */
+export function contractWarning(
+	manifest: Manifest,
+	{ code, detail, values = {} }: { code: string; detail?: string | undefined; values?: Values }
+): { code: string; message: string; how_to_fix: string } {
+	const known = manifest.errors.find((error) => error.code === code)
+	const text = known?.message?.en ?? code
+	return {
+		code,
+		message: detail ? `${text} (${detail})` : text,
+		how_to_fix: (known && fill(known.how_to_fix.en, values)) ?? ''
+	}
+}
+
+type Values = Record<string, unknown>
+
 /** Null when a value is missing: an instruction with a hole helps nobody. */
-function fill(text: string, values: Record<string, unknown>): string | null {
+function fill(text: string, values: Values): string | null {
 	let complete = true
 	const filled = text.replace(/\{(\w+)\}/g, (_hole, name: string) => {
 		complete &&= values[name] !== undefined

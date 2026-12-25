@@ -424,6 +424,72 @@
       }
     },
     {
+      "code": "studio.window_off",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user.",
+        "fr": "Donner « url » à l'utilisateur."
+      },
+      "message": {
+        "en": "The studio window is turned off on this computer.",
+        "fr": "La fenêtre de studio est coupée sur ce poste."
+      }
+    },
+    {
+      "code": "studio.window_missing",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user: the window is optional. If the user has that program, GRIPFORGE_STUDIO_WINDOW must hold its complete path.",
+        "fr": "Donner « url » à l'utilisateur : la fenêtre est facultative. Si l'utilisateur a ce programme, GRIPFORGE_STUDIO_WINDOW doit contenir son chemin complet."
+      },
+      "message": {
+        "en": "The program that opens a studio in a window is not on this computer.",
+        "fr": "Le programme qui ouvre un studio dans une fenêtre n'est pas sur ce poste."
+      }
+    },
+    {
+      "code": "studio.display_missing",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user, or use the tools that need no window. If this computer has a screen, the client hides it: its settings must pass on DISPLAY, or WAYLAND_DISPLAY and XDG_RUNTIME_DIR, and XAUTHORITY if the session sets it.",
+        "fr": "Donner « url » à l'utilisateur, ou prendre les outils sans fenêtre. Si ce poste a un écran, le client le cache : ses réglages doivent transmettre DISPLAY, ou WAYLAND_DISPLAY et XDG_RUNTIME_DIR, et XAUTHORITY si la session la définit."
+      },
+      "message": {
+        "en": "No window can open here: there is no graphical session.",
+        "fr": "Aucune fenêtre ne peut s'ouvrir ici : il n'y a pas de session graphique."
+      }
+    },
+    {
+      "code": "studio.browser_missing",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user. For a window next time, show them this advice of the program \"{program}\", and install nothing without their agreement: {advice}",
+        "fr": "Donner « url » à l'utilisateur. Pour une fenêtre la prochaine fois, lui montrer ce conseil du programme « {program} », et ne rien installer sans son accord : {advice}"
+      },
+      "message": {
+        "en": "The studio window needs Google Chrome or Chromium, and found none.",
+        "fr": "La fenêtre de studio a besoin de Google Chrome ou de Chromium, et n'en a trouvé aucun."
+      }
+    },
+    {
+      "code": "studio.window_refused",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user, to open in a browser where they are signed in to GripForge.",
+        "fr": "Donner « url » à l'utilisateur, à ouvrir dans un navigateur où il est connecté à GripForge."
+      },
+      "message": {
+        "en": "This page does not open in the studio window, which only shows the embedded pages of GripForge.",
+        "fr": "Cette page ne s'ouvre pas dans la fenêtre de studio, qui ne montre que les pages intégrées de GripForge."
+      }
+    },
+    {
+      "code": "studio.window_failed",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user. If the page refuses it, the link was used up: call studio_open again. To find the cause, run \"{program}\" doctor, which installs nothing.",
+        "fr": "Donner « url » à l'utilisateur. Si la page le refuse, le lien a déjà servi : rappeler studio_open. Pour trouver la cause, lancer « {program} » doctor, qui n'installe rien."
+      },
+      "message": {
+        "en": "The studio window did not open.",
+        "fr": "La fenêtre de studio ne s'est pas ouverte."
+      }
+    },
+    {
       "code": "doc.not_found",
       "how_to_fix": {
         "en": "This page or section does not exist. Find a page with doc_search; doc_get without section lists its sections.",
