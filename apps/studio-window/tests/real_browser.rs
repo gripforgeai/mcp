@@ -53,26 +53,40 @@ onload = async () => {
 const FRAME: &str =
 	"<!doctype html><script>onload = () => { location.href = 'tel:SECRET' }</script>";
 
-/// Temporary, to measure how often the page stops on the way.
+/// Temporary, to compare the previous order of the commands with the new one, on a busy computer.
 #[test]
 #[ignore = "opens a real window"]
 fn a_real_browser_stays_where_it_is_told() {
-	let mut failed = 0;
-	for turn in 1..=20 {
-		let is_fine = std::panic::catch_unwind(one_visit).is_ok();
-		failed += u32::from(!is_fine);
-		println!(
-			"== turn {turn}: {}, failed: {failed}",
-			if is_fine { "fine" } else { "FAILED" }
-		);
-		if failed == 4 {
-			break;
-		}
+	let visit = |order: &'static str| {
+		let is_fine = std::panic::catch_unwind(|| one_visit(order)).is_ok();
+		println!("== {order}: {}", if is_fine { "fine" } else { "FAILED" });
+		is_fine
+	};
+	if cfg!(windows) {
+		assert!(visit("new"));
+		return;
 	}
-	assert_eq!(failed, 0);
+	visit("old-order-gap");
+	let cores = std::thread::available_parallelism().map_or(2, usize::from);
+	for _ in 0..cores {
+		std::thread::spawn(|| {
+			loop {
+				std::hint::spin_loop();
+			}
+		});
+	}
+	let (mut old, mut new) = (0, 0);
+	for _ in 0..22 {
+		if old < 3 {
+			old += u32::from(!visit("old-order"));
+		}
+		new += u32::from(!visit("new"));
+	}
+	println!("== failed with the old order: {old}, with the new one: {new}");
+	assert_eq!(new, 0);
 }
 
-fn one_visit() {
+fn one_visit(order: &str) {
 	let other = Server::start(|_, stream| respond(stream, "200 OK", b"other"));
 	let html = "200 OK\r\nContent-Type: text/html";
 	let friend = Server::start(move |_, stream| respond(stream, html, FRAME.as_bytes()));
@@ -127,7 +141,7 @@ fn one_visit() {
 		args.extend(["--browser-path", path]);
 	}
 	let mut command = home.command(&args);
-	let trace = home.path().join("trace");
+	let trace = home.path().join(format!("trace-{order}"));
 	command.env("STUDIO_WINDOW_TRACE", &trace);
 	let called = watch_openers(&home, &mut command);
 	let mut child = start(command, &format!("{origin}/embed?token=SECRET\n"));
