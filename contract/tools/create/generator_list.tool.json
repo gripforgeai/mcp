@@ -49,8 +49,8 @@
     "fr": "Lister ce qui peut être généré"
   },
   "description": {
-    "en": "What GripForge can generate or process: 3D model, texture, sky, animation, HUD, image, rig, LOD. Gives each generator with its studio, starting cost and duration. With asset_id: only what applies to this asset. Then read one with generator_get.",
-    "fr": "Ce que GripForge sait générer ou traiter : modèle 3D, texture, ciel, animation, HUD, image, rig, LOD. Donne chaque générateur avec son studio, son coût de départ et sa durée. Avec asset_id : seulement ce qui s'applique à cet asset. Ensuite, en lire un avec generator_get."
+    "en": "Read this before saying that something cannot be made. New asset: 3D model, texture, sky, animation, image, HUD, visual effect*. New version of an asset: skeleton, real size and orientation, edit by a sentence, LOD*, finish*, weapon grip*, face*. (* unfinished, may fail.) No sound, no game. Several pages: follow next_cursor. With asset_id: what applies to this asset and kind. Then generator_get.",
+    "fr": "À lire avant de dire « impossible ». Nouvel asset : modèle 3D, texture, ciel, animation, image, HUD, effet visuel*. Nouvelle version d'un asset : squelette, taille réelle et sens, retouche par une phrase, LOD*, finition*, prise d'arme*, visage*. (* pas encore au point, peut échouer.) Ni son ni jeu. Pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset. Puis generator_get."
   },
   "input": {
     "type": "object",

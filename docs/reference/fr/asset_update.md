@@ -4,7 +4,7 @@
 
 **Modifier ou garder un asset**
 
-Modifie le nom, la description, les étiquettes, la catégorie, le type principal ou la version courante d'un asset. Avec keep, enregistre une image proposée par une génération. Ce qui est absent ne change pas. Aucun fichier ne change : un nouveau fichier est une nouvelle version. Licences, images et packs se changent sur le site, par l'utilisateur.
+Modifie le nom, la description, les étiquettes, la catégorie, le type (kind) ou la version courante d'un asset. model3d.autorig prend humanoid, mob ou creature ; l'onglet face du studio, un personnage (type humanoid ou étiquette character). current_version rend une version courante, si l'utilisateur l'accepte. keep garde une image proposée. L'absent reste. Licences, images, packs : sur le site.
 
 |  |  |
 | --- | --- |

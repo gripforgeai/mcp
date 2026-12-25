@@ -4,7 +4,7 @@
 
 **Lister ce qui peut être généré**
 
-Ce que GripForge sait générer ou traiter : modèle 3D, texture, ciel, animation, HUD, image, rig, LOD. Donne chaque générateur avec son studio, son coût de départ et sa durée. Avec asset_id : seulement ce qui s'applique à cet asset. Ensuite, en lire un avec generator_get.
+À lire avant de dire « impossible ». Nouvel asset : modèle 3D, texture, ciel, animation, image, HUD, effet visuel\*. Nouvelle version d'un asset : squelette, taille réelle et sens, retouche par une phrase, LOD\*, finition\*, prise d'arme\*, visage\*. (\* pas encore au point, peut échouer.) Ni son ni jeu. Pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset. Puis generator_get.
 
 |  |  |
 | --- | --- |

@@ -4,7 +4,7 @@
 
 **Lancer une génération**
 
-Lance une génération ou un traitement d'asset (modèle 3D, texture, ciel, animation, HUD, rig, LOD). Peut coûter des crédits : passer le max_cost rendu par generation_quote. Rend un travail tout de suite ; le lire avec job_get.
+Lance une génération ou un traitement d'asset, lu dans generator_list. Peut coûter des crédits : montrer d'abord generation_quote, obtenir un oui clair de l'utilisateur pour ce lancement, puis passer son max_cost. Un oui vaut un lancement. Rend un travail tout de suite ; le lire avec job_get. Un traitement ajoute une version à l'asset, qui ne devient pas la version courante.
 
 |  |  |
 | --- | --- |

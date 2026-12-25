@@ -4,7 +4,7 @@
 
 **Start a generation**
 
-Start a generation or an asset process (3D model, texture, sky, animation, HUD, rig, LOD). May cost credits: pass the max_cost given by generation_quote. Returns a job at once; read it with job_get.
+Start a generation or an asset process listed by generator_list. May cost credits: show generation_quote first, get a clear yes from the user for this start, then pass its max_cost. One yes covers one start. Returns a job at once; read it with job_get. A process adds a version to the asset, which does not become the current one.
 
 |  |  |
 | --- | --- |

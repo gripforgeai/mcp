@@ -4,7 +4,7 @@
 
 **Read an asset**
 
-Asset details: description, tags, versions, files, and the link of its studio. Give asset_id for an asset of the user, or community_id for a published one. download_urls adds a temporary address to each file that may be downloaded.
+Asset details: description, tags, kind, versions, files, and the link of its studio. Give asset_id for an asset of the user, or community_id for a published one. Without version, the files are those of the current one: after a process, give the number of the new version. licenses comes with community_id only. download_urls adds a temporary address to each file that may be downloaded.
 
 |  |  |
 | --- | --- |

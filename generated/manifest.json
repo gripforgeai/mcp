@@ -1,8 +1,8 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:269d83aa5b4c6bb3e0a6639603c9a20da9173a10e2357572ec7fa727eef1249f",
+  "fingerprint": "sha256:8edd8beb6da1da5d803a78c67f526c3497a2b480f1c314c77afe03014e420ff4",
   "version": "1.0.0-dev.0",
-  "instructions": "GripForge makes game assets (3D models, textures, skies, animations, HUD) and games built from kits. Each tool mirrors a page of gripforge.ai.\nStart with account_get. Find assets with asset_search. See what can be generated with generator_list.\n\nRules:\n1. Paid work: call generation_quote, show the result, get the user's agreement, then call generation_start with the max_cost the quote gives.\n2. Long work returns a job. Read it with job_get after poll_after_s seconds, not sooner.\n3. Manual edits (scale, paint, rig) happen in a studio: studio_open, when it is listed, opens a window or gives a link (see opened). With a job, job_get tells when the user saved; without one, look with asset_get. generation_open gives a link to a creation page: the user starts it there.\n4. Never guess parameters: generator_get gives the exact schema.\n5. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, they never block.\nMore: doc_search.",
+  "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate makes a new animation asset. The user puts an animation on a rigged model by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks an image, then model3d.generate.\n- Visual effect: vfx.generate makes a new asset. LOD, finish, weapon grip, face: processes of generator_list. All still being completed: tell the user that they may fail.\n- By hand, by the user (paint, bones, face): studio_open, if listed. opened says window or link. When it gives no job, look with asset_get. To let the user start a creation on the site: generation_open.\n\nRules:\n1. Spending and publishing each need a clear yes from the user, for that exact action. One yes covers one start or one publication. Before a start, show generation_quote, then call generation_start with its max_cost. If cost is null, the subscription pays and max_cost limits nothing: say so.\n2. Never change a payment setting: only the user does, on the site.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds, not sooner.\n4. A process on an asset adds a version, which does not become the current one. Read it with its number, given by the job. Make it current with asset_update only if the user accepts it. By default, the next process starts from the latest ready version, even one that the user refused: then warn them before that start.\n5. Never guess parameters: generator_get gives the exact schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, they never block.\nMore: doc_search.",
   "categories": [
     {
       "id": "space",
@@ -6183,8 +6183,8 @@
         "fr": "Lire un asset"
       },
       "description": {
-        "en": "Asset details: description, tags, versions, files, and the link of its studio. Give asset_id for an asset of the user, or community_id for a published one. download_urls adds a temporary address to each file that may be downloaded.",
-        "fr": "Fiche d'un asset : description, étiquettes, versions, fichiers et lien de son studio. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. download_urls ajoute une adresse temporaire à chaque fichier téléchargeable."
+        "en": "Asset details: description, tags, kind, versions, files, and the link of its studio. Give asset_id for an asset of the user, or community_id for a published one. Without version, the files are those of the current one: after a process, give the number of the new version. licenses comes with community_id only. download_urls adds a temporary address to each file that may be downloaded.",
+        "fr": "Fiche d'un asset : description, étiquettes, type, versions, fichiers, lien du studio. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. Sans version, les fichiers sont ceux de la courante : après un traitement, donner le numéro de la nouvelle. licenses ne vient qu'avec community_id. download_urls ajoute une adresse temporaire à chaque fichier téléchargeable."
       },
       "input": {
         "type": "object",
@@ -6583,8 +6583,8 @@
         "fr": "Publier ou retirer un asset"
       },
       "description": {
-        "en": "Publish one version of an asset to the community, where anyone may see it and add it to their assets, or withdraw it. Ask the user before publishing. Copies already added by others stay after a withdrawal.",
-        "fr": "Publie une version d'un asset dans la communauté, où chacun peut la voir et l'ajouter à ses assets, ou la retire. Demander à l'utilisateur avant de publier. Les copies déjà ajoutées par d'autres restent après un retrait."
+        "en": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before publishing, get a clear yes from the user for this asset and this version. For an imported file, also ask them to confirm the right to share it. A new asset uploaded by a tool has the license gripforge-only, unless changed on the site: tell them. Copies already added stay after a withdrawal.",
+        "fr": "Publie une version d'un asset dans la communauté, où chacun peut la voir et l'ajouter, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version. Fichier importé : lui faire confirmer le droit de le partager. Un nouvel asset envoyé par un outil a la licence gripforge-only, sauf changement sur le site : le lui dire. Les copies déjà ajoutées restent après un retrait."
       },
       "input": {
         "type": "object",
@@ -7204,8 +7204,8 @@
         "fr": "Modifier ou garder un asset"
       },
       "description": {
-        "en": "Change the name, description, tags, category, main type or current version of an asset. With keep, saves an image proposed by a generation into the assets of the user. What is left out does not change. No file changes: a new file is a new version. Licenses, images and packs are changed by the user, on the site.",
-        "fr": "Modifie le nom, la description, les étiquettes, la catégorie, le type principal ou la version courante d'un asset. Avec keep, enregistre une image proposée par une génération. Ce qui est absent ne change pas. Aucun fichier ne change : un nouveau fichier est une nouvelle version. Licences, images et packs se changent sur le site, par l'utilisateur."
+        "en": "Change the name, description, tags, category, main type (kind) or current version of an asset. model3d.autorig takes the kinds humanoid, mob and creature; the face tab of the studio needs a character (kind humanoid, or tag character). A new version becomes current with current_version, if the user accepts it. keep saves a proposed image. Fields left out stay. Licenses, images, packs: on the site.",
+        "fr": "Modifie le nom, la description, les étiquettes, la catégorie, le type (kind) ou la version courante d'un asset. model3d.autorig prend humanoid, mob ou creature ; l'onglet face du studio, un personnage (type humanoid ou étiquette character). current_version rend une version courante, si l'utilisateur l'accepte. keep garde une image proposée. L'absent reste. Licences, images, packs : sur le site."
       },
       "input": {
         "type": "object",
@@ -9156,8 +9156,8 @@
         "fr": "Lancer une génération"
       },
       "description": {
-        "en": "Start a generation or an asset process (3D model, texture, sky, animation, HUD, rig, LOD). May cost credits: pass the max_cost given by generation_quote. Returns a job at once; read it with job_get.",
-        "fr": "Lance une génération ou un traitement d'asset (modèle 3D, texture, ciel, animation, HUD, rig, LOD). Peut coûter des crédits : passer le max_cost rendu par generation_quote. Rend un travail tout de suite ; le lire avec job_get."
+        "en": "Start a generation or an asset process listed by generator_list. May cost credits: show generation_quote first, get a clear yes from the user for this start, then pass its max_cost. One yes covers one start. Returns a job at once; read it with job_get. A process adds a version to the asset, which does not become the current one.",
+        "fr": "Lance une génération ou un traitement d'asset, lu dans generator_list. Peut coûter des crédits : montrer d'abord generation_quote, obtenir un oui clair de l'utilisateur pour ce lancement, puis passer son max_cost. Un oui vaut un lancement. Rend un travail tout de suite ; le lire avec job_get. Un traitement ajoute une version à l'asset, qui ne devient pas la version courante."
       },
       "input": {
         "type": "object",
@@ -9954,8 +9954,8 @@
         "fr": "Lister ce qui peut être généré"
       },
       "description": {
-        "en": "What GripForge can generate or process: 3D model, texture, sky, animation, HUD, image, rig, LOD. Gives each generator with its studio, starting cost and duration. With asset_id: only what applies to this asset. Then read one with generator_get.",
-        "fr": "Ce que GripForge sait générer ou traiter : modèle 3D, texture, ciel, animation, HUD, image, rig, LOD. Donne chaque générateur avec son studio, son coût de départ et sa durée. Avec asset_id : seulement ce qui s'applique à cet asset. Ensuite, en lire un avec generator_get."
+        "en": "Read this before saying that something cannot be made. New asset: 3D model, texture, sky, animation, image, HUD, visual effect*. New version of an asset: skeleton, real size and orientation, edit by a sentence, LOD*, finish*, weapon grip*, face*. (* unfinished, may fail.) No sound, no game. Several pages: follow next_cursor. With asset_id: what applies to this asset and kind. Then generator_get.",
+        "fr": "À lire avant de dire « impossible ». Nouvel asset : modèle 3D, texture, ciel, animation, image, HUD, effet visuel*. Nouvelle version d'un asset : squelette, taille réelle et sens, retouche par une phrase, LOD*, finition*, prise d'arme*, visage*. (* pas encore au point, peut échouer.) Ni son ni jeu. Pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset. Puis generator_get."
       },
       "input": {
         "type": "object",
@@ -10292,8 +10292,8 @@
         "fr": "Ouvrir un studio"
       },
       "description": {
-        "en": "Open an asset in its studio, on the tab and with the settings asked for: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user unless opened says window. Some 3D tabs open without signing in, with a job: job_get says when the user saved. Elsewhere job is null. Without a graphical session, use the other tools.",
-        "fr": "Ouvre un asset dans son studio, sur l'onglet et avec les réglages demandés : modèle 3D, texture, ciel, animation, HUD, thème de HUD. Rien n'est enregistré : l'utilisateur le fait. Rend url, pour lui sauf si opened vaut window. Certains onglets 3D s'ouvrent sans connexion, avec un travail : job_get dit quand il a enregistré. Ailleurs, job est null. Sans session graphique, prendre les autres outils."
+        "en": "Open an asset in its studio, for work by hand: 3D model, texture, sky, animation, HUD, HUD theme. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job is null. Tab face: a character only. Tab animation: add one to a rigged 3D model. Skeleton, real size or LOD not by hand, or no screen: generator_list.",
+        "fr": "Ouvre un asset dans son studio, à la main : modèle 3D, texture, ciel, animation, HUD, thème. Rend url, pour l'utilisateur sauf si opened = window. Il enregistre. Des onglets 3D s'ouvrent sans connexion et ont un travail : job_get dit si c'est enregistré. Sinon job = null. Onglet face : un personnage ; animation : un modèle riggé. Squelette, taille, LOD sans la main ou sans écran : generator_list."
       },
       "input": {
         "type": "object",

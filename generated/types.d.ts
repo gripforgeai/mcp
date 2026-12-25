@@ -251,7 +251,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Asset details: description, tags, versions, files, and the link of its studio. Give asset_id for an asset of the user, or community_id for a published one. download_urls adds a temporary address to each file that may be downloaded. */
+	/** Asset details: description, tags, kind, versions, files, and the link of its studio. Give asset_id for an asset of the user, or community_id for a published one. Without version, the files are those of the current one: after a process, give the number of the new version. licenses comes with community_id only. download_urls adds a temporary address to each file that may be downloaded. */
 	asset_get: {
 		input: {
 			/** Asset of the space of this key. Give either asset_id or community_id. */
@@ -300,7 +300,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Publish one version of an asset to the community, where anyone may see it and add it to their assets, or withdraw it. Ask the user before publishing. Copies already added by others stay after a withdrawal. */
+	/** Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before publishing, get a clear yes from the user for this asset and this version. For an imported file, also ask them to confirm the right to share it. A new asset uploaded by a tool has the license gripforge-only, unless changed on the site: tell them. Copies already added stay after a withdrawal. */
 	asset_publish: {
 		input: {
 			/** Asset of the space of this key, from asset_search. */
@@ -374,7 +374,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Change the name, description, tags, category, main type or current version of an asset. With keep, saves an image proposed by a generation into the assets of the user. What is left out does not change. No file changes: a new file is a new version. Licenses, images and packs are changed by the user, on the site. */
+	/** Change the name, description, tags, category, main type (kind) or current version of an asset. model3d.autorig takes the kinds humanoid, mob and creature; the face tab of the studio needs a character (kind humanoid, or tag character). A new version becomes current with current_version, if the user accepts it. keep saves a proposed image. Fields left out stay. Licenses, images, packs: on the site. */
 	asset_update: {
 		input: {
 			/** Asset of the space of this key, from asset_search. */
@@ -499,7 +499,7 @@ export interface Tools {
 		}
 		output: Shapes['quote/quoteResult']
 	}
-	/** Start a generation or an asset process (3D model, texture, sky, animation, HUD, rig, LOD). May cost credits: pass the max_cost given by generation_quote. Returns a job at once; read it with job_get. */
+	/** Start a generation or an asset process listed by generator_list. May cost credits: show generation_quote first, get a clear yes from the user for this start, then pass its max_cost. One yes covers one start. Returns a job at once; read it with job_get. A process adds a version to the asset, which does not become the current one. */
 	generation_start: {
 		input: {
 			/** Generator id from generator_list. Example: model3d.generate. */
@@ -544,7 +544,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** What GripForge can generate or process: 3D model, texture, sky, animation, HUD, image, rig, LOD. Gives each generator with its studio, starting cost and duration. With asset_id: only what applies to this asset. Then read one with generator_get. */
+	/** Read this before saying that something cannot be made. New asset: 3D model, texture, sky, animation, image, HUD, visual effect*. New version of an asset: skeleton, real size and orientation, edit by a sentence, LOD*, finish*, weapon grip*, face*. (* unfinished, may fail.) No sound, no game. Several pages: follow next_cursor. With asset_id: what applies to this asset and kind. Then generator_get. */
 	generator_list: {
 		input: {
 			/** Only the generators that can start from this asset. */
@@ -564,7 +564,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Open an asset in its studio, on the tab and with the settings asked for: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user unless opened says window. Some 3D tabs open without signing in, with a job: job_get says when the user saved. Elsewhere job is null. Without a graphical session, use the other tools. */
+	/** Open an asset in its studio, for work by hand: 3D model, texture, sky, animation, HUD, HUD theme. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job is null. Tab face: a character only. Tab animation: add one to a rigged 3D model. Skeleton, real size or LOD not by hand, or no screen: generator_list. */
 	studio_open: {
 		input: {
 			/** Asset of the space of this key, from asset_search. */

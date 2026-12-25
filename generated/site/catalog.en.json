@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:269d83aa5b4c6bb3e0a6639603c9a20da9173a10e2357572ec7fa727eef1249f",
+  "fingerprint": "sha256:8edd8beb6da1da5d803a78c67f526c3497a2b480f1c314c77afe03014e420ff4",
   "language": "en",
   "categories": [
     {
@@ -686,7 +686,7 @@
         {
           "name": "asset_get",
           "title": "Read an asset",
-          "description": "Asset details: description, tags, versions, files, and the link of its studio. Give asset_id for an asset of the user, or community_id for a published one. download_urls adds a temporary address to each file that may be downloaded.",
+          "description": "Asset details: description, tags, kind, versions, files, and the link of its studio. Give asset_id for an asset of the user, or community_id for a published one. Without version, the files are those of the current one: after a process, give the number of the new version. licenses comes with community_id only. download_urls adds a temporary address to each file that may be downloaded.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1049,7 +1049,7 @@
         {
           "name": "asset_publish",
           "title": "Publish or withdraw an asset",
-          "description": "Publish one version of an asset to the community, where anyone may see it and add it to their assets, or withdraw it. Ask the user before publishing. Copies already added by others stay after a withdrawal.",
+          "description": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before publishing, get a clear yes from the user for this asset and this version. For an imported file, also ask them to confirm the right to share it. A new asset uploaded by a tool has the license gripforge-only, unless changed on the site: tell them. Copies already added stay after a withdrawal.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1582,7 +1582,7 @@
         {
           "name": "asset_update",
           "title": "Change or keep an asset",
-          "description": "Change the name, description, tags, category, main type or current version of an asset. With keep, saves an image proposed by a generation into the assets of the user. What is left out does not change. No file changes: a new file is a new version. Licenses, images and packs are changed by the user, on the site.",
+          "description": "Change the name, description, tags, category, main type (kind) or current version of an asset. model3d.autorig takes the kinds humanoid, mob and creature; the face tab of the studio needs a character (kind humanoid, or tag character). A new version becomes current with current_version, if the user accepts it. keep saves a proposed image. Fields left out stay. Licenses, images, packs: on the site.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -3271,7 +3271,7 @@
         {
           "name": "generation_start",
           "title": "Start a generation",
-          "description": "Start a generation or an asset process (3D model, texture, sky, animation, HUD, rig, LOD). May cost credits: pass the max_cost given by generation_quote. Returns a job at once; read it with job_get.",
+          "description": "Start a generation or an asset process listed by generator_list. May cost credits: show generation_quote first, get a clear yes from the user for this start, then pass its max_cost. One yes covers one start. Returns a job at once; read it with job_get. A process adds a version to the asset, which does not become the current one.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -3905,7 +3905,7 @@
         {
           "name": "generator_list",
           "title": "List what can be generated",
-          "description": "What GripForge can generate or process: 3D model, texture, sky, animation, HUD, image, rig, LOD. Gives each generator with its studio, starting cost and duration. With asset_id: only what applies to this asset. Then read one with generator_get.",
+          "description": "Read this before saying that something cannot be made. New asset: 3D model, texture, sky, animation, image, HUD, visual effect*. New version of an asset: skeleton, real size and orientation, edit by a sentence, LOD*, finish*, weapon grip*, face*. (* unfinished, may fail.) No sound, no game. Several pages: follow next_cursor. With asset_id: what applies to this asset and kind. Then generator_get.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -4173,7 +4173,7 @@
         {
           "name": "studio_open",
           "title": "Open a studio",
-          "description": "Open an asset in its studio, on the tab and with the settings asked for: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user unless opened says window. Some 3D tabs open without signing in, with a job: job_get says when the user saved. Elsewhere job is null. Without a graphical session, use the other tools.",
+          "description": "Open an asset in its studio, for work by hand: 3D model, texture, sky, animation, HUD, HUD theme. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job is null. Tab face: a character only. Tab animation: add one to a rigged 3D model. Skeleton, real size or LOD not by hand, or no screen: generator_list.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
