@@ -24,6 +24,7 @@
   "scripts": {
     "build": "tsc --build && node tools/bundle.mjs",
     "zip": "tsc --build && node tools/zip.mjs",
+    "copy:urls": "tsc --build packages/contract && node tools/copy-studio-urls.mjs",
     "gen": "tsc --build packages/contract && node tools/gen.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

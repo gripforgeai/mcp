@@ -24,6 +24,7 @@ What `studio_open` can put in place: a tab in `tab`, the rest by name in `settin
 | `material` | number from 0 to 999 | only for a texture, not for a sky, `view` = `3d` or `both` | Material of the 3D model that wears the texture, by its rank in the file from 0. |
 | `shape` | `plane`, `cube`, `sphere`, `cylinder`, `mesh` | only for a texture, not for a sky, `view` = `3d` or `both` | Shape that wears the texture in 3D; `mesh` is a 3D model, any other shape ignores `model`. |
 | `model` | text | only for a texture, not for a sky, `view` = `3d` or `both` | Id of the 3D model that wears the texture; leave `shape` out, or `mesh`. |
+| `source` | `community` | only for a texture, not for a sky, `view` = `3d` or `both`, `model` | `community`: `model` is a published community version, shown without a copy; absent, it is one of your own models. |
 | `seamless` | `true`, `false` | only for a texture, not for a sky | Makes the edges of the texture join. Prepares a change, which the user may save. |
 | `tile` | number from 0.01 to 100 | only for a texture, not for a sky, `seamless` = `true` | Side of one tile, in metres. Prepares a change, which the user may save. |
 | `display` | `texture`, `wire`, `wireOnly`, `clay`, `color`, `roughness`, `metalness`, `normals`, `uv` | only for a texture, not for a sky, `view` = `3d` or `both` | How the 3D view draws the model: textured, wireframe, clay or a single channel. |

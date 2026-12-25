@@ -1,6 +1,6 @@
 // docs/reference/<language>/settings-<page>.md: what studio_open and generation_open can put in place
 // on each page of the site. Everything comes from the file of the addresses, which the site writes.
-import { isReadFor, isSetting, latestOnlyTabs, startsOf, tabsOf } from '@gripforgeai/mcp-contract'
+import { isReadFor, latestOnlyTabs, settingsOf, startsOf, tabsOf } from '@gripforgeai/mcp-contract'
 import { code, link, plain, table, withCode } from './markdown.mjs'
 
 /** @typedef {import('@gripforgeai/mcp-contract').UrlPage} UrlPage */
@@ -43,22 +43,25 @@ function studioPage(page, context) {
 	const t = context.t.settings
 	const tabs = tabsOf(page)
 	const only = (id) => page.tabs?.find((tab) => tab.id === id)?.only
-	const settings = page.params.filter(isSetting)
+	const settings = settingsOf(page)
 	const section = (title, params) =>
 		params.length > 0 && [`## ${title}`, paramTable(params, page, context)]
+	const isEmbedded = (tab) => page.embed && (page.embed.tabs?.includes(tab) ?? true)
+	const tabsTable = table(
+		[t.tab, t.opens],
+		tabs.map((tab) => [
+			[code(tab), only(tab) && t.only(t.onlyFor[only(tab)] ?? only(tab))]
+				.filter(Boolean)
+				.join(', '),
+			isEmbedded(tab) ? t.embedded : t.normal
+		])
+	)
 	return [
 		...head(page, context, 'studio_open'),
 		t.studio,
-		`## ${t.tabs}`,
-		table(
-			[t.tab, t.opens],
-			tabs.map((tab) => [
-				[code(tab), only(tab) && t.only(t.onlyFor[only(tab)] ?? only(tab))]
-					.filter(Boolean)
-					.join(', '),
-				page.embed?.tabs.includes(tab) ? t.embedded : t.normal
-			])
-		),
+		...(tabs.length > 0
+			? [`## ${t.tabs}`, tabsTable]
+			: [page.embed ? t.embedded : `${t.normal}.`]),
 		versionNote(page, t),
 		...[
 			section(
@@ -82,7 +85,7 @@ function studioPage(page, context) {
 function creationPage(page, context) {
 	const t = context.t.settings
 	const { language } = context
-	const more = page.params.filter((param) => isSetting(param) && !param.catalog)
+	const more = settingsOf(page).filter(({ catalog }) => !catalog)
 	return [
 		...head(page, context, 'generation_open'),
 		t.creation,

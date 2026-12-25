@@ -47,8 +47,8 @@ export function withoutKeyword(schema: JsonSchema, keyword: string): JsonSchema 
 
 /**
  * Replaces every `$ref` by the shape it points to: clients of MCP do not all follow references.
- * A reference leads to a `$defs` entry of a file of `shapes/`, and may only add a description, in both
- * languages: with one of them, the other would still say what the shape says.
+ * A reference leads to a `$defs` entry of one of `files` (a shape, or a list of the site), and may only add a
+ * description, in both languages: with one of them, the other would still say what the shape says.
  * @throws when a reference leads nowhere, elsewhere, or back to itself
  */
 export function resolveRefs(

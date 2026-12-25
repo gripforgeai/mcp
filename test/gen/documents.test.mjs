@@ -100,6 +100,27 @@ test('settings: what each page takes, tab by tab, in the words of the tool', () 
 	assert.match(french, /## Onglet `mesh`[^]*Light of the `scene`\. \(fr\)/)
 })
 
+test('settings: a studio without tabs says where it opens, and shows no empty table', () => {
+	const pageOf = (change) => {
+		const files = listWith('studio-urls.json', ({ pages }) => {
+			delete pages[0].tabs
+			for (const param of pages[0].params) delete param.tabs
+			change(pages[0])
+		})
+		return new Map(referencePages(createManifest(contractOf({ files }), '1.0.0'))).get(
+			'docs/reference/en/settings-studio-3d.md'
+		)
+	}
+	const whole = pageOf((studio) => delete studio.embed.tabs)
+	assert.match(whole, /\n\nAlone in its page/)
+	assert.doesNotMatch(whole, /## Tabs/)
+	assert.match(whole, /## In every tab[^]*`light`/)
+	assert.match(
+		pageOf((studio) => delete studio.embed),
+		/\n\nIn the normal page of the site: .*it\.\n/
+	)
+})
+
 test('settings: a creation page uses the names of the generator, not those of the address', () => {
 	const text = page('en/settings-create', readTool())
 	assert.match(text, /## `model\.make`[^]*\| `profile` \| Quality of the model\. \|/)

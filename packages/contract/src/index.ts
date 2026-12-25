@@ -12,9 +12,10 @@ export { createManifest, fingerprintOf, type Manifest, type ManifestTool } from 
 export type { ContractFiles } from './parse.js'
 export {
 	isReadFor,
-	isSetting,
 	latestOnlyTabs,
 	openableNames,
+	ownParamsOf,
+	settingsOf,
 	startsOf,
 	tabsOf
 } from './studio-urls.js'

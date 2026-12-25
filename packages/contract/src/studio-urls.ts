@@ -4,6 +4,7 @@ import { isObject } from './json-schema.js'
 import type {
 	Contract,
 	Finding,
+	JsonSchema,
 	PageGenerator,
 	StudioUrls,
 	Tool,
@@ -14,25 +15,39 @@ import type {
 const FILE = 'studio-urls.json'
 /** The page that shows a studio alone, for a user who is not signed in. */
 const EMBED_PAGE = 'studio-embed'
-/** The server writes these itself, from the arguments of the tool: they are not settings. */
-const OWN_ARGUMENTS = [
-	'tab',
-	'version',
-	'source',
-	'kind',
-	'concept',
-	'variant',
-	'generation',
-	'g'
-] as const
+/**
+ * Parameters of an address that an argument of a tool already gives, by argument. The site does not say it: this is the
+ * only list kept by hand. The other parameters that the server fills are read in `with`, see {@link ownParamsOf}.
+ */
+const GIVEN_BY = {
+	tab: ['tab'],
+	version: ['version'],
+	asset_id: ['concept', 'variant'],
+	job_id: ['generation', 'g']
+} as const
+const GIVEN: readonly string[] = Object.values(GIVEN_BY).flat()
 
 /** Tabs of a studio: segments of its address, or values of its parameter `tab`. */
 export const tabsOf = ({ tabs, params }: UrlPage): string[] =>
 	tabs?.map(({ id }) => id) ??
 	params.filter(({ name }) => name === 'tab').flatMap(({ values }) => values ?? [])
 
-export const isSetting = ({ name }: { name: string }): boolean =>
-	!(OWN_ARGUMENTS as readonly string[]).includes(name)
+const unique = (names: string[]) => [...new Set(names)]
+
+/**
+ * The parameters of a page that the server fills by itself: those that an argument gives, and those that open a
+ * creation page on a generator. The same name may be a setting on another page, such as `source`.
+ */
+export function ownParamsOf({ params, generators = [] }: UrlPage): string[] {
+	const own = [...GIVEN, ...generators.flatMap((generator) => Object.keys(generator.with))]
+	return unique(params.map(({ name }) => name).filter((name) => own.includes(name)))
+}
+
+/** The other ones: what a tool offers to choose on this page. */
+export function settingsOf(page: UrlPage): UrlParam[] {
+	const own = ownParamsOf(page)
+	return page.params.filter(({ name }) => !own.includes(name))
+}
 
 /** A page opened for this generator reads this parameter: nothing it needs is contradicted. */
 export const isReadFor = ({ requires = {} }: UrlParam, { with: opened }: PageGenerator): boolean =>
@@ -51,7 +66,7 @@ export function startsOf(page: UrlPage, generator: PageGenerator) {
 	return {
 		image: reads('concept'),
 		settingsOf: reads('variant'),
-		job: reads('generation') || reads('g')
+		job: GIVEN_BY.job_id.some(reads)
 	}
 }
 
@@ -65,15 +80,25 @@ export function latestOnlyTabs(page: UrlPage): string[] {
 /** The closed lists that the arguments of `studio_open` and `generation_open` take from the site. */
 export function openableNames({ pages }: StudioUrls) {
 	const studios = pages.filter(({ generators }) => !generators)
-	const unique = (names: string[]) => [...new Set(names)]
 	return {
 		tabs: unique(studios.flatMap(tabsOf)),
-		settings: unique(
-			studios.flatMap(({ params }) => params.filter(isSetting).map(({ name }) => name))
-		),
+		settings: unique(studios.flatMap(settingsOf).map(({ name }) => name)),
 		generators: unique(
 			pages.flatMap(({ generators }) => generators?.map(({ tag }) => tag) ?? [])
 		)
+	}
+}
+
+/**
+ * The same lists as schemas. A tool file points to them as to a shape, `studio-urls.json#/$defs/tab`, so that no list
+ * is written twice.
+ */
+export function openableSchemas(studioUrls: StudioUrls): Record<string, JsonSchema> {
+	const { tabs, settings, generators } = openableNames(studioUrls)
+	return {
+		tab: { type: 'string', enum: tabs },
+		settingName: { enum: settings },
+		generator: { type: 'string', enum: generators }
 	}
 }
 
@@ -91,6 +116,12 @@ export function checkStudioUrls({ pages, studioUrls, tools }: Contract): Finding
 		['studio_open', 'tab', names.tabs],
 		['studio_open', 'settings', names.settings]
 	]
+	const idsOf = (isOpened: (page: UrlPage) => boolean) =>
+		studioUrls.pages.filter(isOpened).map(({ id }) => id)
+	const opened: [tool: string, pages: string[]][] = [
+		['generation_open', idsOf(({ generators }) => Boolean(generators))],
+		['studio_open', idsOf(({ generators }) => !generators)]
+	]
 	return [
 		...routes
 			.filter(([id, route]) => paths.get(id) !== route)
@@ -102,6 +133,14 @@ export function checkStudioUrls({ pages, studioUrls, tools }: Contract): Finding
 			if (!tool || closedList(tool, argument).join() === list.join()) return []
 			const quoted = list.map((item) => `"${item}"`).join(', ')
 			return [finding(tool.file, `${argument}: must list exactly ${quoted}`)]
+		}),
+		...opened.flatMap(([name, ids]) => {
+			const tool = tools.find((item) => item.name === name)
+			if (!tool) return []
+			const reflected = tool.reflects.map((item) => ('page' in item ? item.page : undefined))
+			return ids
+				.filter((id) => !reflected.includes(id))
+				.map((id) => finding(tool.file, `reflects: "${id}" is missing: this tool opens it`))
 		})
 	]
 }

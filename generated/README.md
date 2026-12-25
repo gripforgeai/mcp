@@ -15,6 +15,8 @@ About the manifest:
 - **Planned tools are in it.** Filter them on `availability` before you serve a list.
 - `input` and `output` hold no `$ref`, and keep the French descriptions in `x-fr`. `toolListEntry`, in
   [packages/contract](../packages/contract/README.md), gives a tool as `tools/list` sends it.
+- `ownParams` gives, for each page of `studioUrls`, the parameters of the address that the server fills by itself. The
+  other ones are settings. The same name may be one here and the other there, such as `source`.
 - `fingerprint` changes with anything in the manifest, its version included. `fingerprintOf` computes it again.
 
 After a merge conflict here, do not merge by hand: run `npm run gen`. Files are always written in the same
@@ -30,6 +32,8 @@ des outils pour une page du site.
 - **Les outils prévus sont dans le manifeste** : les filtrer sur `availability` avant de servir une liste.
 - `input` et `output` n'ont plus de `$ref` et gardent le français dans `x-fr`. `toolListEntry` donne un outil
   tel que `tools/list` l'envoie.
+- `ownParams` donne, pour chaque page de `studioUrls`, les paramètres de l'adresse que le serveur remplit seul. Les autres
+  sont des réglages. Un même nom peut être l'un ici et l'autre là, comme `source`.
 - `fingerprint` change avec tout le contenu, version comprise ; `fingerprintOf` le recalcule.
 
 En cas de conflit de fusion ici, ne pas fusionner à la main : lancer `npm run gen`. L'ordre est toujours le

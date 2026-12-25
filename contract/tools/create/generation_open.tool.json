@@ -57,17 +57,7 @@
     "required": ["generator"],
     "properties": {
       "generator": {
-        "type": "string",
-        "enum": [
-          "model3d.generate",
-          "image.generate",
-          "texture.generate",
-          "sky.generate",
-          "hud.concept",
-          "hud.detect",
-          "hud.theme",
-          "animation.generate"
-        ],
+        "$ref": "../../studio-urls.json#/$defs/generator",
         "description": "Generator whose page is opened.",
         "x-fr": "Générateur dont la page est ouverte."
       },

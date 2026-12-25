@@ -1640,6 +1640,26 @@
           }
         },
         {
+          "name": "source",
+          "requires": {
+            "view": [
+              "3d",
+              "both"
+            ],
+            "model": []
+          },
+          "only": "texture",
+          "type": "choice",
+          "values": [
+            "community"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "`community`: `model` is a published community version, shown without a copy; absent, it is one of your own models.",
+            "fr": "`community` : `model` est une version publiée de la communauté, montrée sans copie ; absent, un de vos modèles."
+          }
+        },
+        {
           "name": "map",
           "only": "texture",
           "tabs": [

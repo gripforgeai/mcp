@@ -19,6 +19,8 @@ const fromTool = (file) => posix.relative('tools/assets', file)
 export const shapeRef = (file, name) => ({
 	$ref: `${fromTool(`shapes/${file}.schema.json`)}#/$defs/${name}`
 })
+/** One of the lists read in the file of the addresses: `tab`, `settingName` or `generator`. */
+export const siteList = (name) => ({ $ref: `${fromTool('studio-urls.json')}#/$defs/${name}` })
 
 const texts = (en) => ({ en, fr: `${en} (fr)` })
 const verb = (id, readOnlyHint, destructiveHint = false) => ({

@@ -20,8 +20,9 @@ const list = contract.tools.map(toolListEntry)
   sizes, instructions, published tools. `npm run guard:contract` uses it.
 - `createValidator()` gives the JSON Schema validator of the contract, and `problemsOf(validate, value)` one
   readable line per problem. `problemsByPath(problems)` sorts them by faulty value, as `fields` of an error does.
-- `openableNames(contract.studioUrls)` gives the tabs, settings and generators that `studio_open` and `generation_open` must
-  list. `tabsOf(page)` gives the tabs of one page, and `isSetting(param)` tells a setting from what the server fills by itself.
+- `openableNames(contract.studioUrls)` gives the tabs, settings and generators that `studio_open` and `generation_open`
+  list. `tabsOf(page)` gives the tabs of one page, `settingsOf(page)` its settings, and `ownParamsOf(page)` the parameters that the
+  server fills by itself, which the manifest holds in `ownParams`.
   `latestOnlyTabs(page)` gives the tabs that ignore a version. For a generator of a creation page, `isReadFor` tells whether a
   parameter is read, and `startsOf` whether the page can start from an asset or show a job again.
 - `measureContract(contract)` returns every size that has a ceiling, with that ceiling.
@@ -35,8 +36,9 @@ lève une `ContractError` qui liste tous les problèmes. `toolListEntry(outil)` 
 `availability`. `createManifest(contrat, version)` donne le contrat entier en un objet, dans un ordre stable
 : c'est [generated/manifest.json](../../generated/README.md) ; `fingerprintOf` recalcule son empreinte.
 `createValidator` donne le validateur JSON Schema du contrat, `problemsOf` une ligne par problème et `problemsByPath` les range par valeur fautive.
-`openableNames` donne les onglets, réglages et générateurs que `studio_open` et `generation_open` doivent lister ; `tabsOf`
-les onglets d'une page, `isSetting` distingue un réglage de ce que le serveur remplit seul.
+`openableNames` donne les onglets, réglages et générateurs que `studio_open` et `generation_open` listent ; `tabsOf`
+les onglets d'une page, `settingsOf` ses réglages, `ownParamsOf` les paramètres que le serveur remplit seul, rangés dans
+`ownParams` du manifeste.
 `measureContract` rend chaque taille plafonnée et son plafond. `checkContract` rend tous les problèmes,
 règles d'ensemble comprises (tailles, instructions, outils publiés). Seule dépendance : `ajv`, qui valide le
 JSON Schema.

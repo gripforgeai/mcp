@@ -1,5 +1,6 @@
 // The manifest: the whole contract in one file, for readers that must not run or parse anything else.
 import { createHash } from 'node:crypto'
+import { ownParamsOf } from './studio-urls.js'
 import type { Contract, Tool, ToolDeclaration } from './types.js'
 
 /** A tool of the manifest: its declaration, where every `$ref` is replaced by what it points to. */
@@ -11,6 +12,8 @@ export interface Manifest extends Omit<Contract, 'verbs' | 'released' | 'tools'>
 	version: string
 	/** See {@link fingerprintOf}. */
 	fingerprint: string
+	/** By page of `studioUrls`: the parameters that the server fills. The others are settings. */
+	ownParams: Record<string, string[]>
 	/** Planned tools included: filter them on `availability`. */
 	tools: ManifestTool[]
 }
@@ -26,6 +29,7 @@ export function createManifest(contract: Contract, version: string): Manifest {
 		categories,
 		pages,
 		studioUrls,
+		ownParams: Object.fromEntries(studioUrls.pages.map((page) => [page.id, ownParamsOf(page)])),
 		needs,
 		errors,
 		shapes: Object.fromEntries(

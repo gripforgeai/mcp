@@ -48,6 +48,10 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Changed: `generator_list` tells what makes a new asset from what processes one that exists. `studio_open` says again that
   some links open without signing in, and that the animation tab adds an animation to a rigged model. `asset_publish` gives
   the license of an uploaded asset. The instructions ask to warn the user before a process that starts from a refused version.
+- Added: `studio_open` takes the setting `source` on the texture studio: `community` shows the texture on a published model of
+  the community, without a copy.
+- Changed: the lists of tabs, settings and generators come from the file of the site, copied by `npm run copy:urls`. The manifest
+  tells, page by page, the parameters that the server fills (`ownParams`).
 - Changed: a version is published by a `v*` tag only. A push to a branch no longer publishes.
 - Changed: Node.js 22.13 or later will be required.
 

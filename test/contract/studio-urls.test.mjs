@@ -2,19 +2,22 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
 	isReadFor,
-	isSetting,
 	latestOnlyTabs,
 	loadContract,
 	openableNames,
+	ownParamsOf,
+	settingsOf,
 	startsOf
 } from '@gripforgeai/mcp-contract'
 import {
 	CONTRACT,
+	contractOf,
 	findingsOf,
 	listWith,
 	parameter,
 	readTool,
-	shapeRef
+	shapeRef,
+	siteList
 } from '#support/contract.mjs'
 
 const contract = loadContract(CONTRACT)
@@ -33,6 +36,7 @@ function opener(name, properties) {
 		name,
 		category: name.startsWith('studio') ? 'studios' : 'create',
 		annotations: { ...readTool().annotations, readOnlyHint: false },
+		reflects: [{ page: name.startsWith('studio') ? 'studio-3d' : 'create', action: 'open' }],
 		input: { ...readTool().input, required: [], properties },
 		output: shapeRef('open', 'openResult'),
 		examples: [
@@ -71,6 +75,67 @@ test('a tool that opens a page names what the addresses of the site know, no mor
 	)
 })
 
+/** The same two tools, that point to the lists of the site instead of writing them. */
+const described = { description: 'One of the list.', 'x-fr': 'Une de la liste.' }
+const pointing = () => [
+	opener('studio_open', {
+		tab: { ...siteList('tab'), ...described },
+		settings: parameter({
+			type: 'object',
+			propertyNames: siteList('settingName'),
+			additionalProperties: { type: ['string', 'boolean'] }
+		})
+	}),
+	opener('generation_open', { generator: { ...siteList('generator'), ...described } })
+]
+
+test('a tool that points to the lists of the site follows them, without being edited', () => {
+	assert.deepEqual(messages({ tools: pointing() }), [])
+	const files = listWith('studio-urls.json', ({ pages: [studio3d, create] }) => {
+		studio3d.tabs.push({ id: 'rig', segment: 'rig' })
+		studio3d.params.push({ ...studio3d.params[1], name: 'colour' })
+		create.generators.push({ tag: 'model.other', with: {} })
+	})
+	assert.deepEqual(messages({ tools: pointing(), files }), [])
+	const [generate, open] = contractOf({ tools: pointing(), files }).tools
+	assert.deepEqual(generate.input.properties.generator, {
+		type: 'string',
+		enum: ['model.make', 'model.other'],
+		...described
+	})
+	assert.deepEqual(open.input.properties.tab.enum, ['mesh', 'face', 'rig'])
+	assert.deepEqual(open.input.properties.settings.propertyNames.enum, ['light', 'colour'])
+})
+
+test('a tool that opens the pages of the site reflects each one', () => {
+	const elsewhere = pointing().map((opened) => ({ ...opened, reflects: [{ page: 'assets' }] }))
+	assert.deepEqual(messages({ tools: elsewhere }), [
+		'studio-urls: reflects: "create" is missing: this tool opens it',
+		'studio-urls: reflects: "studio-3d" is missing: this tool opens it'
+	])
+})
+
+test('a studio may have no tab, and be embedded whole', () => {
+	const files = listWith('studio-urls.json', ({ pages }) => {
+		delete pages[0].tabs
+		delete pages[0].embed.tabs
+	})
+	assert.deepEqual(messages({ files }), [])
+	assert.deepEqual(openableNames(contractOf({ files }).studioUrls).tabs, [])
+})
+
+test('the same name is a setting on one page, and filled by the server on another', () => {
+	const files = listWith('studio-urls.json', ({ pages }) =>
+		pages[0].params.push({ ...pages[0].params[1], name: 'source', values: ['community'] })
+	)
+	const [studio3d, create] = contractOf({ files }).studioUrls.pages
+	assert.deepEqual(ownParamsOf(studio3d), ['version'])
+	assert.deepEqual(ownParamsOf(create), ['source', 'concept', 'generation'])
+	const names = (page) => settingsOf(page).map(({ name }) => name)
+	assert.deepEqual(names(studio3d), ['light', 'source'])
+	assert.deepEqual(names(create), ['quality', 'look', 'design'])
+})
+
 test('a page of the addresses is a page of studios.json, at the same path', () => {
 	const moved = listWith('studio-urls.json', ({ pages }) => (pages[0].route = '/moved/'))
 	assert.deepEqual(messages({ files: moved }), [
@@ -94,17 +159,15 @@ test('the names that the server fills by itself are never settings', () => {
 	assert.deepEqual(tool('studio_open').input.properties.tab.enum, tabs)
 	assert.deepEqual(tool('studio_open').input.properties.settings.propertyNames.enum, settings)
 	assert.deepEqual(tool('generation_open').input.properties.generator.enum, generators)
-	for (const name of [
-		'tab',
-		'version',
-		'source',
-		'concept',
-		'variant',
-		'generation',
-		'g',
-		'token'
-	])
+	for (const name of ['tab', 'version', 'concept', 'variant', 'generation', 'g', 'token'])
 		assert.ok(!settings.includes(name), name)
+})
+
+test('studio_open takes a model of the community on the texture studio', () => {
+	const texture = contract.studioUrls.pages.find(({ id }) => id === 'studio-texture')
+	const source = settingsOf(texture).find(({ name }) => name === 'source')
+	assert.deepEqual(source.values, ['community'])
+	assert.ok(tool('studio_open').input.properties.settings.propertyNames.enum.includes('source'))
 })
 
 /** Every generator that a page of the site opens on, with what it can start from. */
@@ -163,7 +226,7 @@ test('the page that creates models shows a drawing again, or a model, each for i
 test('what the server fills by itself is never offered as a setting of a creation page', () => {
 	const offered = contract.studioUrls.pages
 		.filter((page) => page.generators)
-		.flatMap(({ params }) => params.filter(isSetting).map(({ name }) => name))
+		.flatMap((page) => settingsOf(page).map(({ name }) => name))
 	for (const name of ['source', 'kind', 'concept', 'variant', 'generation', 'g'])
 		assert.ok(!offered.includes(name), name)
 })

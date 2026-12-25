@@ -8,7 +8,7 @@ Source of the package, compiled to `dist/`. `index.ts` is the only entry point.
 | `parse.ts`          | Files to contract: JSON, lists, shapes, then each tool against its schema      |
 | `tool-rules.ts`     | Rules about one tool that a schema cannot express: names, references, examples |
 | `contract-rules.ts` | Rules about the whole: sizes (`LIMITS`), names, instructions, published tools  |
-| `studio-urls.ts`    | What the addresses of the site accept, and the tools that must list it         |
+| `studio-urls.ts`    | What the addresses of the site accept, and the lists the tools take from it    |
 | `listing.ts`        | A tool as `tools/list` sends it                                                |
 | `manifest.ts`       | The whole contract as one object, its order and its fingerprint                |
 | `json-schema.ts`    | Walks through a JSON Schema, replaces references, accepts placeholders         |

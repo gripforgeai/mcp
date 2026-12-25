@@ -67,7 +67,8 @@ export interface UrlPage {
 	id: string
 	route: string
 	tabs?: { id: string; segment: string; only?: string }[]
-	embed?: { route: string; tabs: string[] }
+	/** Without `tabs`, the studio is embedded whole. */
+	embed?: { route: string; tabs?: string[] }
 	/** A creation page: the generators it starts, and how its address opens on each. A studio has none. */
 	generators?: PageGenerator[]
 	params: UrlParam[]

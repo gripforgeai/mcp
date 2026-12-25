@@ -24,6 +24,7 @@ Ce que `studio_open` peut mettre en place : un onglet dans `tab`, le reste par s
 | `material` | nombre de 0 à 999 | seulement pour une texture, pas pour un ciel, `view` = `3d` ou `both` | Matériau du modèle 3D qui porte la texture, par son rang dans le fichier à partir de 0. |
 | `shape` | `plane`, `cube`, `sphere`, `cylinder`, `mesh` | seulement pour une texture, pas pour un ciel, `view` = `3d` ou `both` | Forme qui porte la texture en 3D ; `mesh` est un modèle 3D, toute autre forme ignore `model`. |
 | `model` | texte | seulement pour une texture, pas pour un ciel, `view` = `3d` ou `both` | Identifiant du modèle 3D qui porte la texture ; `shape` absent, ou `mesh`. |
+| `source` | `community` | seulement pour une texture, pas pour un ciel, `view` = `3d` ou `both`, `model` | `community` : `model` est une version publiée de la communauté, montrée sans copie ; absent, un de vos modèles. |
 | `seamless` | `true`, `false` | seulement pour une texture, pas pour un ciel | Raccorde les bords de la texture. Prépare un changement, que l'utilisateur peut enregistrer. |
 | `tile` | nombre de 0.01 à 100 | seulement pour une texture, pas pour un ciel, `seamless` = `true` | Côté d’un carreau, en mètres. Prépare un changement, que l'utilisateur peut enregistrer. |
 | `display` | `texture`, `wire`, `wireOnly`, `clay`, `color`, `roughness`, `metalness`, `normals`, `uv` | seulement pour une texture, pas pour un ciel, `view` = `3d` ou `both` | Façon dont la vue 3D dessine le modèle : texturé, fil de fer, argile ou un seul canal. |

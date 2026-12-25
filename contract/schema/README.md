@@ -27,7 +27,8 @@ An unknown key is refused everywhere. What `tool.schema.json` says:
 | `examples`       | at least one, valid against `input` and `output`                                                                       |
 
 `input` and `output` are JSON Schema 2020-12. An unknown keyword is refused, `format` included: use
-`pattern`. A `$ref` leads to a shape, and may only add a description, in both languages.
+`pattern`. A `$ref` leads to a shape, or to a list of the site (`../../studio-urls.json#/$defs/`, then `tab`, `settingName` or
+`generator`), and may only add a description, in both languages.
 
 Inside `input` and `output`, a description that is not required (an item of a list, an alternative) follows
 the same limits when it is there: both languages, 160 characters at most each.
@@ -46,7 +47,8 @@ partout, 400 caractères au plus pour un outil et 160 pour un paramètre, au moi
 payant (`quoted`) demande la portée `spend` et `max_cost` ; un outil long (`job`) rend `jobResult`, ou `openResult` pour une page à ouvrir.
 
 `input` et `output` sont du JSON Schema 2020-12. Un mot-clé inconnu est refusé, `format` compris : utiliser
-`pattern`. Un `$ref` mène à une forme et ne peut ajouter qu'une description, dans les deux langues. Dans
+`pattern`. Un `$ref` mène à une forme, ou à une liste du site (`../../studio-urls.json#/$defs/`, puis
+`tab`, `settingName` ou `generator`), et ne peut ajouter qu'une description, dans les deux langues. Dans
 `input` et `output`, une description facultative (élément de liste, alternative) suit les mêmes limites
 quand elle est là : deux langues, 160 caractères au plus chacune. `deprecated.since` est la version en
 préparation. Dans un exemple, `$fixture.nom` remplace une valeur des données de test et `$any`, en sortie

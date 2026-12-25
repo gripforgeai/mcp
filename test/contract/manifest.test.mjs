@@ -23,6 +23,7 @@ test('a manifest holds what its readers need, and nothing that is only for the c
 		'categories',
 		'pages',
 		'studioUrls',
+		'ownParams',
 		'needs',
 		'errors',
 		'shapes',

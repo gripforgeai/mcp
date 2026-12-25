@@ -217,12 +217,6 @@ test('a proposed image is kept without a name', () => {
 	assert.ok(kept.some(({ input }) => input.tags.length > 0 && !('name' in input)))
 })
 
-test('studio_open reflects every studio of the site', () => {
-	const studios = contract.studioUrls.pages.filter(({ generators }) => !generators)
-	const reflected = tool('studio_open').reflects.map(({ page }) => page)
-	for (const { id } of studios) assert.ok(reflected.includes(id), id)
-})
-
 test('a page is opened with a job only when GripForge can follow it', () => {
 	const studios = tool('studio_open').examples.map(({ output }) => output)
 	assert.ok(studios.some(({ job }) => job) && studios.some(({ job }) => !job))

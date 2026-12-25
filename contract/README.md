@@ -29,9 +29,11 @@ explained in the pull request.
   place, the code is `tool.outcome_unknown`, and a job that ends badly carries its own code (`job.…`, `asset.…`), or
   `job.failed` when it has none here. None of them tells the agent to start again: it could pay twice.
 - **Addresses.** The server alone writes the address of a page, from the arguments of `studio_open` and
-  `generation_open`. Their closed lists (tabs, settings, generators) are checked against `studio-urls.json`, and
-  `npm run gen` writes a page of the documentation for each one. When the site changes that file, copy it again as it
-  is: the check then says which list to correct. Do it before one of these tools becomes stable.
+  `generation_open`. Their closed lists (tabs, settings, generators) are read in `studio-urls.json`, and never written
+  in a tool file: it points to them with a `$ref`, see [schema/](schema/README.md). `npm run gen` writes them
+  in `generated/`, with a page of the documentation for each page. When the site changes that file, copy it again with
+  `npm run copy:urls -- <file>`, never by hand: see [tools/](../tools/README.md). A new page still has to be added to
+  `studios.json` and to the `reflects` of its tool: the check says so.
 - **Instructions.** They may only name stable tools. While the tools are being built, the names that are
   still waited for are listed in [tools/contract-awaited.json](../tools/contract-awaited.json); no version
   can be published until that list is empty. They may also name an argument, or a field of a result.
@@ -58,10 +60,12 @@ n'en promet pas un.
   `job.failed` quand il n'en a pas ici. Aucun ne dit à l'agent de relancer : il pourrait payer deux fois.
   `errors.json` contient donc les codes des erreurs, des avertissements et des travaux en échec.
 - **Adresses.** Seul le serveur écrit l'adresse d'une page, depuis les arguments de `studio_open` et de
-  `generation_open`. Leurs listes fermées (onglets, réglages, générateurs) sont vérifiées contre
-  [studio-urls.json](studio-urls.json), écrit par le site et jamais modifié ici ; `npm run gen` en tire une page de
-  documentation par studio et par page Créer. Quand le site change ce fichier, le recopier tel quel : le contrôle dit
-  alors quelle liste corriger. À faire avant que l'un de ces outils devienne stable.
+  `generation_open`. Leurs listes fermées (onglets, réglages, générateurs) sont lues dans
+  [studio-urls.json](studio-urls.json), écrit par le site et jamais modifié ici ; un fichier d'outil ne les écrit pas, il y mène
+  par un `$ref`, voir [schema/](schema/README.md). `npm run gen` les écrit dans `generated/`, avec une page de
+  documentation par studio et par page Créer. Quand le site change ce fichier, le recopier par
+  `npm run copy:urls -- <fichier>`, jamais à la main : voir [tools/](../tools/README.md). Une page nouvelle s'ajoute encore à
+  `studios.json` et au `reflects` de son outil : le contrôle le dit.
 - **Instructions.** Elles ne nomment que des outils stables. Pendant la construction, les noms encore attendus
   sont dans [tools/contract-awaited.json](../tools/contract-awaited.json) ; aucune version ne peut être
   publiée tant que cette liste n'est pas vide. Elles peuvent aussi nommer un argument ou un champ de résultat.

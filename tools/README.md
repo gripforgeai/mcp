@@ -9,9 +9,23 @@ script that prints what is wrong and exits with 1.
 | `check-readme.mjs`   | `npm run guard:readme`   | A folder without `README.md`, a README without its French part, a missing entry document, a broken link.                                                                                                                                                                     |
 | `check-repo.mjs`     | `npm run guard:repo`     | A dependency or an action that is not pinned, a missing lock file, an install script (one of a dependency too, unless `.npmrc` turns them off), a secret or a wide permission in a workflow, a Rust program without exact versions, another way to publish than a `v*` tag.  |
 | `check-pack.mjs`     | `npm run guard:pack`     | A package whose files differ from `pack-files.json`, or whose copies (licence, manifest) differ from their originals. Build first.                                                                                                                                           |
-| `check-contract.mjs` | `npm run guard:contract` | A rule of the [contract](../contract/README.md) that is broken. The rules live in [packages/contract](../packages/contract/README.md). Build first.                                                                                                                          |
+| `check-contract.mjs` | `npm run guard:contract` | A rule of the [contract](../contract/README.md) that is broken, or a copy of the addresses changed by hand. The rules live in [packages/contract](../packages/contract/README.md). Build first.                                                                              |
 | `gen.mjs`            | `npm run guard:gen`      | With `--check`: a generated file that is missing, out of date or no longer produced. Build first. Without it, `npm run gen` writes them: see [gen/](gen/README.md).                                                                                                          |
 | `check-release.mjs`  | `publish.yml` only       | A tag that does not match the version of the package and of `server.json`, a private package, a contract that does not record this version, or instructions that still wait for a tool.                                                                                      |
+
+`copy-studio-urls.mjs` copies the file of the addresses, which the site writes, to
+[contract/studio-urls.json](../contract/studio-urls.json):
+
+```sh
+npm run copy:urls -- <file of the addresses, written by the site>
+npm run gen
+npm run check
+```
+
+It refuses a file that does not follow `contract/schema/lists.schema.json`, whose version is fixed, and then writes nothing.
+The copy is the same, byte for byte. `studio-urls-source.json` keeps the fingerprints of the source: its SHA-256, and
+`gitBlob`, the name Git gives to that content. In the repository of the site, `git log --find-object=<gitBlob> -- <its path>` finds
+the version it comes from. `check-contract.mjs` refuses a copy that does not match them.
 
 `pin-browser.mjs` (`npm run pin:browser`) writes the manifest of the browser that the
 [studio window](../apps/studio-window/README.md) may download. It is the only script that uses the network: about 1.2 GB,
@@ -85,6 +99,13 @@ script qui dit ce qui ne va pas et sort avec 1. `gen.mjs` écrit les fichiers g�
 `bundle.mjs`, à la fin de `npm run build`, écrit `packages/mcp/bin/` : le programme en un fichier, avec le code
 des paquets absents de npm, et une copie de `generated/manifest.json` ; il s'arrête si un paquet public est utilisé
 sans être dans les dépendances de `packages/mcp`.
+`copy-studio-urls.mjs` (`npm run copy:urls -- <fichier>`) recopie dans
+[contract/studio-urls.json](../contract/studio-urls.json) le fichier des adresses que le site écrit, donné en argument ; lancer
+ensuite `npm run gen`, puis `npm run check`. Il refuse un fichier qui ne suit pas `contract/schema/lists.schema.json`, version
+comprise, et n'écrit alors rien. La copie est identique à l'octet près. `studio-urls-source.json` garde les empreintes de la
+source : son SHA-256, et `gitBlob`, le nom que Git donne à ce contenu ; dans le dépôt du site,
+`git log --find-object=<gitBlob> -- <son chemin>` retrouve la version d'où elle vient. `check-contract.mjs` refuse une copie qui n'y
+correspond pas.
 `pin-browser.mjs` (`npm run pin:browser`) écrit le manifeste du navigateur que la
 [fenêtre de studio](../apps/studio-window/README.md) peut télécharger ; c'est le seul script qui utilise le réseau
 (environ 1,2 Go), et seul un mainteneur le lance.
@@ -126,7 +147,8 @@ Ce que chaque contrôle refuse :
   absent, un script d'installation, un secret ou une permission large dans un workflow, une publication sans tag `v*` ;
 - `check-pack.mjs` (`npm run guard:pack`) : un paquet dont les fichiers diffèrent de `pack-files.json`, ou dont les copies
   (licence, manifeste) diffèrent de leurs originaux ;
-- `check-contract.mjs` (`npm run guard:contract`) : une règle du [contrat](../contract/README.md) qui n'est pas suivie ;
+- `check-contract.mjs` (`npm run guard:contract`) : une règle du [contrat](../contract/README.md) qui n'est pas suivie, ou
+  une copie des adresses modifiée à la main ;
 - `check-release.mjs` (`publish.yml` seulement) : un tag qui ne correspond pas à la version du paquet et de `server.json`, un
   paquet privé, un contrat qui n'enregistre pas cette version, ou des instructions qui attendent encore un outil.
 

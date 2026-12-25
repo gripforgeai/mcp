@@ -1,17 +1,19 @@
 import { createValidator, problemsOf, type Validator } from './validator.js'
 import { resolveRefs, visitSchemas } from './json-schema.js'
+import { openableSchemas } from './studio-urls.js'
 import { checkTool } from './tool-rules.js'
 import type { Contract, Finding, JsonSchema, Tool, ToolDeclaration } from './types.js'
 
 const TOOL_SCHEMA = 'schema/tool.schema.json'
 const LISTS_SCHEMA = 'schema/lists.schema.json'
 const INSTRUCTIONS = 'instructions.en.md'
+const STUDIO_URLS = 'studio-urls.json'
 /** File of each list → name of its definition in lists.schema.json. */
 const LISTS = {
 	'categories.json': 'categories',
 	'verbs.json': 'verbs',
 	'studios.json': 'studios',
-	'studio-urls.json': 'studioUrls',
+	[STUDIO_URLS]: 'studioUrls',
 	'needs.json': 'needs',
 	'errors.json': 'errors',
 	'released.json': 'released'
@@ -50,6 +52,11 @@ export function parseContract(files: ContractFiles): {
 		tools: []
 	}
 
+	// The lists of the site are read where they are: a tool file never copies them.
+	const targets = new Map([
+		...shapeFiles,
+		[STUDIO_URLS, { $defs: openableSchemas(lists.studioUrls) }] as const
+	])
 	const validateTool = validator.compile(json.get(TOOL_SCHEMA) as JsonSchema)
 	for (const [file, value] of json) {
 		if (!TOOL_FILE.test(file)) continue
@@ -57,7 +64,7 @@ export function parseContract(files: ContractFiles): {
 		const tool: Tool = { ...declaration, file }
 		for (const part of ['input', 'output'] as const) {
 			try {
-				tool[part] = resolveRefs(declaration[part] ?? {}, file, shapeFiles)
+				tool[part] = resolveRefs(declaration[part] ?? {}, file, targets)
 			} catch (error) {
 				add(file, 'json-schema', `${part}: ${(error as Error).message}`)
 			}
@@ -124,7 +131,7 @@ function readLists(json: Map<string, unknown>, add: Add) {
 		),
 		verbs: read<'verbs', Contract['verbs'][number]>('verbs.json', 'verbs'),
 		pages: read<'pages', Contract['pages'][number]>('studios.json', 'pages'),
-		studioUrls: json.get('studio-urls.json') as Contract['studioUrls'],
+		studioUrls: json.get(STUDIO_URLS) as Contract['studioUrls'],
 		needs: read<'needs', Contract['needs'][number]>('needs.json', 'needs'),
 		errors: read<'errors', Contract['errors'][number]>('errors.json', 'errors'),
 		released: json.get('released.json') as Contract['released']

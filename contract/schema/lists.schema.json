@@ -134,7 +134,7 @@
               },
               "embed": {
                 "type": "object",
-                "required": ["route", "tabs"]
+                "required": ["route"]
               },
               "generators": {
                 "type": "array",
