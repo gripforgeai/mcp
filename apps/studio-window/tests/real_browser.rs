@@ -53,7 +53,7 @@ onload = async () => {
 const FRAME: &str =
 	"<!doctype html><script>onload = () => { location.href = 'tel:SECRET' }</script>";
 
-/// Temporary, to compare the previous order of the commands with the new one, on a busy computer.
+/// Temporary: the previous order of the commands on a computer that has just started, as the visits that failed.
 #[test]
 #[ignore = "opens a real window"]
 fn a_real_browser_stays_where_it_is_told() {
@@ -62,28 +62,29 @@ fn a_real_browser_stays_where_it_is_told() {
 		println!("== {order}: {}", if is_fine { "fine" } else { "FAILED" });
 		is_fine
 	};
-	if cfg!(windows) {
+	if !cfg!(target_os = "macos") {
 		assert!(visit("new"));
 		return;
 	}
-	visit("old-order-gap");
-	let cores = std::thread::available_parallelism().map_or(2, usize::from);
-	for _ in 0..cores {
-		std::thread::spawn(|| {
-			loop {
-				std::hint::spin_loop();
-			}
-		});
-	}
 	let (mut old, mut new) = (0, 0);
-	for _ in 0..22 {
+	for _ in 0..16 {
 		if old < 3 {
 			old += u32::from(!visit("old-order"));
+			forget_files();
 		}
 		new += u32::from(!visit("new"));
+		forget_files();
 	}
 	println!("== failed with the old order: {old}, with the new one: {new}");
 	assert_eq!(new, 0);
+}
+
+/// The browser is read again from the disk, as the first time.
+fn forget_files() {
+	let purged = std::process::Command::new("sudo")
+		.args(["-n", "purge"])
+		.status();
+	println!("purge: {purged:?}");
 }
 
 fn one_visit(order: &str) {
