@@ -136,6 +136,13 @@ impl Fake {
 			self.closes_later();
 			return;
 		}
+		// A refused window. A real one that is closed before this answer leaves the page frozen.
+		if method == "Runtime.runIfWaitingForDebugger" && message["sessionId"] == "session-2" {
+			if self.incident == "wanders" {
+				self.resumes_later(message);
+			}
+			return;
+		}
 		let params = &message["params"];
 		let result = match method {
 			"Browser.getVersion" => json!({ "product": "Chrome/159.0.8100.0" }),
@@ -199,6 +206,20 @@ impl Fake {
 		});
 	}
 
+	/// Written down too: what the program does before and after is what matters.
+	fn resumes_later(&self, asked: &Value) {
+		let (mut output, mut log) = (
+			self.output.try_clone().unwrap(),
+			self.log.try_clone().unwrap(),
+		);
+		let message = json!({ "id": asked["id"], "sessionId": asked["sessionId"], "result": {} });
+		std::thread::spawn(move || {
+			std::thread::sleep(std::time::Duration::from_millis(300));
+			writeln!(log, "{}", json!({ "method": "resumed" })).unwrap();
+			let _ = output.write_all(format!("{message}\0").as_bytes());
+		});
+	}
+
 	/// Goes on reading meanwhile. Longer than what the program waits for the card.
 	fn closes_later(&self) {
 		let mut output = self.output.try_clone().unwrap();
@@ -242,6 +263,11 @@ impl Fake {
 				let link = json!({ "name": "gripforgeRefused", "payload": "mailto:" });
 				self.page_event("Runtime.bindingCalled", link);
 				self.event("Browser.downloadWillBegin", download);
+			}
+			"mute-window" => {
+				self.closes_later();
+				self.expected = vec!["Target.closeTarget"];
+				self.attached("page", "page-2", "session-2", ELSEWHERE);
 			}
 			"escapes" => {
 				let frame = json!({ "id": PAGE, "url": ELSEWHERE });

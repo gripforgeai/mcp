@@ -99,6 +99,15 @@ fn nothing_leads_outside() {
 		home.received("Target.closeTarget")[0]["params"]["targetId"],
 		"page-2"
 	);
+	// Closed while it is still paused, it would leave the page frozen.
+	let log = home.log();
+	let place = |method: &str| log.iter().position(|line| line["method"] == method);
+	let closed = place("Target.closeTarget").unwrap();
+	assert!(
+		place("resumed").is_some_and(|resumed| resumed < closed),
+		"closed while it is paused"
+	);
+	assert_eq!(home.received("Target.closeTarget").len(), 1);
 	let stopped = home.received("Fetch.failRequest");
 	assert_eq!(stopped[0]["params"]["requestId"], "second");
 	assert_eq!(stopped[1]["params"]["requestId"], "third");
@@ -119,6 +128,19 @@ fn nothing_leads_outside() {
 			);
 		}
 	}
+}
+
+#[test]
+fn a_refused_window_that_does_not_answer_is_closed_too() {
+	let home = Home::new();
+	let outcome = run(home.open("mute-window", &[]), ADDRESS);
+	assert_eq!(
+		(outcome.code, outcome.types()),
+		(Some(0), vec!["opened", "loaded", "refused", "closed"])
+	);
+	let closed = home.received("Target.closeTarget");
+	assert_eq!(closed.len(), 1);
+	assert_eq!(closed[0]["params"]["targetId"], "page-2");
 }
 
 #[test]

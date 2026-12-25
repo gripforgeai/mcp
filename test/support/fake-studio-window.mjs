@@ -106,8 +106,11 @@ export function fakeStudioWindow(t, { lines, stays = false, deaf = false, cleani
 			.filter(Boolean)
 			.map((text) => JSON.parse(text))
 	t.after(() => {
-		for (const { pid } of journal()) if (pid && isRunning(pid)) process.kill(pid, 'SIGKILL')
-		rmSync(folder, { recursive: true, force: true })
+		try {
+			for (const { pid } of journal()) if (pid) stop(pid)
+		} finally {
+			rmSync(folder, { recursive: true, force: true })
+		}
 	})
 	return {
 		path,
@@ -120,6 +123,15 @@ export function fakeStudioWindow(t, { lines, stays = false, deaf = false, cleani
 			}
 			throw new Error('Fake studio window: this never happened')
 		}
+	}
+}
+
+/** It may end by itself at any moment, so nothing is asked before: "no such process" is what is wanted. */
+function stop(pid) {
+	try {
+		process.kill(pid, 'SIGKILL')
+	} catch (error) {
+		if (error.code !== 'ESRCH') throw error
 	}
 }
 

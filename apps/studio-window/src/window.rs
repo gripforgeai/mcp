@@ -18,6 +18,8 @@ use std::time::{Duration, Instant};
 const START: Duration = Duration::from_secs(30);
 /// For the graphics card to say its name, once the page is there. Some never do.
 const CARD: Duration = Duration::from_secs(5);
+/// For a refused window to say that it is no longer paused. It is closed after that, even without an answer.
+const RESUME: Duration = Duration::from_secs(2);
 
 /// What `links.js` calls, out of reach of the scripts of the page.
 const LINKS: &str = "gripforgeRefused";
@@ -96,6 +98,7 @@ pub fn open(system: &System, request: &Request, reporter: &mut Reporter) -> Resu
 		incoming,
 		page: None,
 		closing: HashSet::new(),
+		resuming: HashMap::new(),
 		asked_for: false,
 		arrived: false,
 		loaded: false,
@@ -193,6 +196,8 @@ struct Window<'a, 'b> {
 	page: Option<Page>,
 	/// Windows that were refused: they load nothing while they disappear.
 	closing: HashSet<String>,
+	/// Those to close, by the number of the command that ends their pause, and when to stop waiting for it.
+	resuming: HashMap<u64, (String, Instant)>,
 	/// The address was given to the page.
 	asked_for: bool,
 	/// The page asked for replaced the start page.
@@ -220,8 +225,11 @@ impl Window<'_, '_> {
 				self.tell_loaded();
 				continue;
 			}
+			self.close_late();
+			let resume = self.resuming.values().map(|(_, end)| left(*end)).min();
+			let limit = limit.into_iter().chain(resume).min();
 			let Some(message) = self.tools.next(limit) else {
-				if self.tell_by.is_some() {
+				if self.tell_by.is_some() || resume.is_some() {
 					continue;
 				}
 				return Err(Failure::new(
@@ -334,6 +342,18 @@ impl Window<'_, '_> {
 		Ok(None)
 	}
 
+	/// The refused windows that did not answer in time.
+	fn close_late(&mut self) {
+		let now = Instant::now();
+		let late: Vec<_> = self
+			.resuming
+			.extract_if(|_, (_, end)| *end <= now)
+			.collect();
+		for (_, (target, _)) in late {
+			self.close_target(&json!(target));
+		}
+	}
+
 	fn close_target(&mut self, target: &Value) {
 		self.tools
 			.send(None, "Target.closeTarget", json!({ "targetId": target }));
@@ -346,10 +366,13 @@ impl Window<'_, '_> {
 		if is_window && self.page.is_some() {
 			let target = info["targetId"].as_str().unwrap_or_default();
 			self.closing.insert(target.to_string());
-			self.close_target(&info["targetId"]);
-			// It shares the process of the page, which would stay frozen with it.
-			self.tools
+			// It shares the process of the page, which is paused with it. A window that closes first takes the end of
+			// the pause with it, and the page stays frozen: it is only closed once it has answered.
+			let id = self
+				.tools
 				.send(Some(&session), "Runtime.runIfWaitingForDebugger", json!({}));
+			let end = Instant::now() + RESUME;
+			self.resuming.insert(id, (target.to_string(), end));
 			self.refused("window", info["url"].as_str().unwrap_or_default());
 			return;
 		}
@@ -446,6 +469,11 @@ impl Window<'_, '_> {
 	}
 
 	fn answer(&mut self, id: u64, result: Result<Value, String>) -> Result<(), Failure> {
+		// Also when it is an error: the window is to be closed anyway.
+		if let Some((target, _)) = self.resuming.remove(&id) {
+			self.close_target(&json!(target));
+			return Ok(());
+		}
 		let Some(asked) = self.asked.remove(&id) else {
 			return Ok(());
 		};

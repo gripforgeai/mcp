@@ -132,6 +132,10 @@ fn trace(way: char, message: &Value) {
 	let Some(path) = std::env::var_os("STUDIO_WINDOW_TRACE") else {
 		return;
 	};
+	let kind = match message.get("error") {
+		Some(_) => "error",
+		None => "answer",
+	};
 	let now = SystemTime::now().duration_since(UNIX_EPOCH);
 	let line = format!(
 		"{} {way} {} {} {}\n",
@@ -142,7 +146,7 @@ fn trace(way: char, message: &Value) {
 			.unwrap_or("-")
 			.get(..4)
 			.unwrap_or("-"),
-		message["method"].as_str().unwrap_or("answer"),
+		message["method"].as_str().unwrap_or(kind),
 	);
 	let file = std::fs::OpenOptions::new()
 		.create(true)
