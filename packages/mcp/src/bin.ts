@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { createHttpClient, isPlainLocal, readSettings, SettingsError } from '@gripforgeai/mcp-core'
 import type { Manifest } from '@gripforgeai/mcp-contract'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
+import { deliveredWindow } from './delivered-window.js'
 import { createLocalTools } from './local/index.js'
 import { createHosted } from './proxy/hosted.js'
 import { createRelay } from './proxy/relay.js'
@@ -19,10 +20,16 @@ try {
 	const settings = readSettings(process.env)
 	const http = createHttpClient(settings, `gripforge-mcp/${manifest.version}`)
 	const hosted = createHosted({ address: settings.address, version: manifest.version, http })
-	const { studioWindow: program, studioGpu: gpu } = settings
+	const { studioWindow, studioWindowChosen, studioGpu: gpu } = settings
+	const delivered = deliveredWindow(import.meta.url)
+	// Even when it is refused: another one is not started in its place without a word.
+	const usesDelivered =
+		studioWindow && !studioWindowChosen && (await delivered.refusal()) !== 'missing'
+	const program = usesDelivered ? delivered.program : studioWindow
+	const refusal = usesDelivered ? delivered.refusal : undefined
 	const allowLocal = isPlainLocal(settings.address)
 	const window = program
-		? createStudioWindow({ program, gpu, env: process.env, allowLocal })
+		? createStudioWindow({ program, gpu, env: process.env, allowLocal, refusal })
 		: null
 	// Once: the list of the tools does not change while the program runs.
 	const studios = await hasGraphicalSession(process.env, window)

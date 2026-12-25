@@ -25,7 +25,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   a graphics card, such as `nvidia`. Without a graphical session, the studio tools are not listed.
 - Added: `npm run zip` builds an archive of the local program that only needs Node.js: nothing to install.
 - Added: `npm run zip -- --studio-window <program>` also builds an archive of the studio window for Linux x64, to unzip next to
-  the client, and the client's archive carries its SHA-256. The client does not start it yet.
+  the client, and the client's archive carries its SHA-256: the client starts no other file from there.
 - Added: a planned tool, `generation_open`: opens a creation page of the site with its settings already chosen.
 - Changed: `studio_open` reaches every studio, with closed lists of tabs and settings; `settings` replaces `state`. It says
   when no job can follow the page. The documentation lists what each page accepts.

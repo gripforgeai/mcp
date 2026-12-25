@@ -39,9 +39,10 @@ To change version, delete the folder and unzip the new archive in the same place
 - `GRIPFORGE_API_URL`: another server than `https://gripforge.ai/mcp`. Your key is sent there: only set an address
   you trust.
 - `GRIPFORGE_STUDIO_WINDOW`: a studio can open in a window of its own, if the
-  [program of the window](https://github.com/gripforgeai/mcp/tree/main/apps/studio-window), which is not in this folder, is on
-  your computer. `off`: only a link is given. Otherwise, the complete path of that program, when it is not in its usual place. On a computer
-  without a graphical session, the studio tools are not listed.
+  [program of the window](https://github.com/gripforgeai/mcp/tree/main/apps/studio-window) is on your computer. For
+  Linux x64 it is in another archive of the same version, to unzip next to this folder. It is checked before each start, and
+  another file gives a link instead. `off`: only a link is given. Otherwise, the complete path of the program that you
+  choose, which is then not checked. On a computer without a graphical session, the studio tools are not listed.
 - `GRIPFORGE_STUDIO_GPU`: `nvidia` asks for the NVIDIA card for that window, on Linux. Never taken without being asked. Not tried
   on a real screen yet.
 

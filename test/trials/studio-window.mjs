@@ -1,5 +1,6 @@
 // studio_open with the real program of apps/studio-window and a real browser, on a page of this computer.
 // GRIPFORGE_STUDIO_WINDOW is the path of the program. It opens a window for a moment.
+// With the path of a client taken out of its ZIP, that one is started, and finds the window delivered next to it by itself.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { once } from 'node:events'
@@ -8,6 +9,9 @@ import test from 'node:test'
 import { setTimeout } from 'node:timers/promises'
 import { readManifest, startFakeBackend } from '#support/fake-backend/index.mjs'
 import { connectProgram } from '#support/mcp-client.mjs'
+
+const [, , unzipped] = process.argv
+if (unzipped) delete process.env.GRIPFORGE_STUDIO_WINDOW
 
 const processes = () =>
 	execFileSync('ps', ['-ww', '-eo', 'pid=,args='], { encoding: 'utf8', maxBuffer: 2 ** 26 })
@@ -46,7 +50,8 @@ test('a real window shows the page, and closes with the client', { timeout: 60_0
 			GRIPFORGE_API_URL: backend.url,
 			GRIPFORGE_API_KEY: ['gf', 'test', 'only'].join('_')
 		},
-		manifest
+		manifest,
+		program: unzipped
 	})
 	const call = { name: 'studio_open', arguments: { asset_id: 'a' } }
 	const { structuredContent } = await client.callTool(call)

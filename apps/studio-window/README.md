@@ -3,8 +3,9 @@
 Opens **one window** on a GripForge page made to be embedded (`embed.gripforge.ai`), such as a studio, and stops when
 it is closed. A program starts it and reads what it writes: one JSON object per line.
 
-The [local program](../../packages/mcp/README.md#studio-window) starts it when it is on the computer. It is not
-distributed: build it with `cargo build --release`.
+The [local program](../../packages/mcp/README.md#studio-window) starts it when it is on the computer. For
+Linux x64, `npm run zip -- --studio-window <program>` puts it in an archive to unzip next to the one of the client: see
+[tools/](../../tools/README.md). On another system, build it with `cargo build --release --locked`.
 
 ## Commands
 
@@ -138,7 +139,9 @@ should take its token out of its address once it has used it.
 **Français.** Ouvre **une fenêtre** sur une page GripForge faite pour être intégrée (`embed.gripforge.ai`), comme un
 studio, et s'arrête quand on la ferme. Un programme le lance et lit ce qu'il écrit : un objet JSON par ligne, décrit
 par [un schéma](schema/README.md). Le [programme local](../../packages/mcp/README.md#studio-window) le lance
-quand il est sur le poste. Il n'est pas distribué : le construire avec `cargo build --release`.
+quand il est sur le poste. Pour Linux x64, `npm run zip -- --studio-window <programme>` le met
+dans une archive à dézipper à côté de celle du client : voir [tools/](../../tools/README.md). Sur un autre système, le
+construire avec `cargo build --release --locked`.
 
 - **Commandes.** `doctor` dit si une fenêtre peut s'ouvrir, avec quel navigateur et quelle carte graphique, et
   pourquoi ; `--probe` ouvre en plus une fenêtre un instant pour le vérifier. `browser install` télécharge le

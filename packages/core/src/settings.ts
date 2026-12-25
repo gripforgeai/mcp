@@ -14,6 +14,8 @@ export interface Settings {
 	refusal: 'auth.missing' | 'auth.invalid' | null
 	/** Program that opens a studio in a window, there or not. Null when the user turned the window off. */
 	studioWindow: string | null
+	/** The user gave that path: it is started as it is. */
+	studioWindowChosen: boolean
 	/** Graphics card asked for that window, as it was written. Null when nothing is asked. */
 	studioGpu: string | null
 }
@@ -29,6 +31,7 @@ export function readSettings(env: Record<string, string | undefined>): Settings 
 	const address = readAddress(env.GRIPFORGE_API_URL?.trim() || DEFAULT_ADDRESS)
 	const studio = {
 		studioWindow: readStudioWindow(env),
+		studioWindowChosen: Boolean(env.GRIPFORGE_STUDIO_WINDOW?.trim()),
 		studioGpu: env.GRIPFORGE_STUDIO_GPU?.trim().toLowerCase() || null
 	}
 	const key = env.GRIPFORGE_API_KEY?.trim()

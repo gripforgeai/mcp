@@ -36,6 +36,9 @@ message or a log. The key is taken out of the variables that the program receive
 
 **Nothing is installed here.** The program is only asked to `open`, or to look at the computer (`doctor`). A call of a tool must never start a download.
 
+**The delivered window.** `../delivered-window.ts` says where it is and whether it is the right file, before each start. Any
+other file is `studio.window_failed`, and no other window is tried. A path of the user is not checked.
+
 **The end.** The window closes with the client, through the standard input of the program; one that has not stopped after
 fifteen seconds is killed. It needs up to twelve to close its browser and delete the profile, whose history holds the
 address. Closing the window by hand changes nothing: `job_get` follows the work.
@@ -61,6 +64,8 @@ le programme d'`apps/studio-window`, lit ses lignes et l'arrête.
   un message ou un journal. La clé est retirée des variables que reçoit le programme.
 - **Installation.** Rien n'est installé ici : il n'est demandé au programme que d'ouvrir, ou de regarder le poste (`doctor`). Un appel d'outil ne lance jamais un
   téléchargement ; l'agent reçoit la consigne, l'utilisateur décide.
+- **Fenêtre livrée.** `../delivered-window.ts` dit où elle est et si c'est le bon fichier, avant chaque lancement. Un autre
+  fichier donne `studio.window_failed`, et aucune autre fenêtre n'est essayée. Un chemin de l'utilisateur n'est pas vérifié.
 - **Fin.** La fenêtre se ferme avec le client, par l'entrée standard du programme ; s'il n'est pas arrêté après quinze
   secondes, il est tué. Il lui en faut jusqu'à douze pour fermer son navigateur et effacer le profil, dont l'historique
   contient l'adresse. Fermer la fenêtre à la main ne change rien : `job_get` suit le travail.

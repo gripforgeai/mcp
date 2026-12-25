@@ -154,3 +154,33 @@ jobs:
           Unregister-ScheduledTask -TaskName session-trial -Confirm:$false
           Get-Content service.log
           if (-not (Select-String '^trial: as expected' service.log -Quiet)) { exit 1 }
+
+  studio-window-zip:
+    name: Studio window, both archives
+    # An older system than the other jobs: the program must start with the glibc that its README announces.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Build the window
+        working-directory: apps/studio-window
+        run: RUSTFLAGS="--remap-path-prefix=$HOME=/build" cargo build --release --locked
+
+      # From the same clone: nothing else tells where the program comes from. Nothing is published.
+      - name: Write both archives
+        run: npm run zip -- --studio-window apps/studio-window/target/release/gripforge-studio-window
+
+      - name: Test what a user unzips
+        run: |
+          for archive in dist/zip/*.zip; do unzip -q "$archive" -d dist/place; done
+          xvfb-run -a node test/trials/studio-window.mjs "$PWD/dist/place/gripforge-mcp/gripforge-mcp.mjs"

@@ -5,7 +5,8 @@
 Un programme qui ouvre **une fenêtre** sur une page de [GripForge](https://gripforge.ai) faite pour être intégrée, comme
 un studio, et s'arrête quand cette fenêtre est fermée.
 
-> **Pas encore utile.** Le client MCP de GripForge ne lance pas encore ce programme lui-même.
+> **Pas encore utile.** Le client MCP de GripForge lance ce programme quand un agent ouvre un studio, mais le serveur qui
+> donne l'adresse de la page n'est pas encore sorti.
 
 ## Ce qu'il lui faut
 
@@ -28,7 +29,7 @@ Rien d'autre ne s'installe. Si votre outil d'archives perd le droit d'exécution
 `chmod +x gripforge-studio-window`.
 
 Pour changer de version, supprimer les deux dossiers et dézipper les deux nouvelles archives. Le client connaît le
-SHA-256 du programme livré avec lui : une fenêtre d'une autre version ne va pas avec lui. Le programme ne se met jamais à
+SHA-256 du programme livré avec lui : il n'en lance pas un autre, et rend un lien à la place. Le programme ne se met jamais à
 jour tout seul.
 
 ## Regarder son ordinateur

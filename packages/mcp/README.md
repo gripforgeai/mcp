@@ -72,7 +72,9 @@ The bytes go straight to the storage, at the temporary addresses that GripForge 
 ## Studio window
 
 `studio_open` gives the page of a studio, for work by hand. If the [program of the window](../../apps/studio-window/README.md)
-is on your computer, the page opens in a window of its own. It is looked for in `GRIPFORGE_STUDIO_WINDOW`, then here:
+is on your computer, the page opens in a window of its own. It is looked for in `GRIPFORGE_STUDIO_WINDOW`, then in
+`gripforge-studio-window/`, next to the folder of the program: this is the one of the [archive](zip/studio-window/README.md) for
+Linux x64. It is started only if its SHA-256 is the one that came with the program. Then here:
 
 | System  | Usual place                                                                                       |
 | ------- | ------------------------------------------------------------------------------------------------- |
@@ -80,7 +82,8 @@ is on your computer, the page opens in a window of its own. It is looked for in 
 | macOS   | `gripforge/bin/gripforge-studio-window`, in the `Library/Application Support` of your home folder |
 | Windows | `gripforge\bin\gripforge-studio-window.exe`, in `%LOCALAPPDATA%`                                  |
 
-That program is not distributed yet: build it from its folder.
+The archive is not published yet: build the program from its folder. The one of `GRIPFORGE_STUDIO_WINDOW` and the one of the
+usual place are yours: they are not checked.
 
 - **Without a graphical session**, such as on a server, the studio tools are not listed, and no window is opened: a studio is
   one more way to work, and the other tools do not change. The program looks once, when it starts, and says it on its
@@ -191,8 +194,11 @@ Les octets vont droit au stockage, aux adresses temporaires que donne GripForge.
 
 **Fenêtre de studio.** `studio_open` donne la page d'un studio, pour un travail à la main. Si le
 [programme de la fenêtre](../../apps/studio-window/README.md) est sur votre ordinateur, la page s'ouvre dans sa propre
-fenêtre. Il est cherché dans `GRIPFORGE_STUDIO_WINDOW`, puis à sa place habituelle, dans le tableau plus haut. Il n'est
-pas encore distribué : le construire depuis son dossier.
+fenêtre. Il est cherché dans `GRIPFORGE_STUDIO_WINDOW`, puis dans `gripforge-studio-window/`, à côté du dossier du
+programme : c'est celui de l'[archive](zip/studio-window/README.fr.md) pour Linux x64, lancé seulement si son SHA-256 est
+celui livré avec le programme. Puis à sa place habituelle, dans le tableau plus haut. L'archive n'est pas encore publiée : le
+construire depuis son dossier. Celui de `GRIPFORGE_STUDIO_WINDOW` et celui de la place habituelle sont à vous : ils ne
+sont pas vérifiés.
 
 - **Sans session graphique**, comme sur un serveur, les outils de studio ne sont pas listés et aucune fenêtre n'est ouverte : un studio
   est une voie de plus, et les autres outils ne changent pas. Le programme regarde une fois, à son démarrage, et le dit sur

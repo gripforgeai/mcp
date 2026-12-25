@@ -5,6 +5,7 @@ import { isAbsolute } from 'node:path'
 import { createInterface } from 'node:readline'
 import { promisify } from 'node:util'
 import { isPlainLocal } from '@gripforgeai/mcp-core'
+import type { DeliveredWindow } from '../delivered-window.js'
 
 export type Opening = { inWindow: true } | NotOpened
 export interface NotOpened {
@@ -26,6 +27,14 @@ export const CARD = 'gpu.unavailable'
 /** What the program accepts after `--gpu`. */
 const CARDS = ['auto', 'nvidia', 'integrated', 'default']
 
+/** Why the delivered window is not started. */
+const REFUSALS = {
+	missing: 'it was removed',
+	unknown: 'this version came without a studio window for this system',
+	different:
+		'the studio window is not the one of this version: unzip both archives of the same version again'
+}
+
 export interface StudioWindow {
 	/** Whether the program finds a graphical session, or null when it cannot be asked. No window opens. */
 	findsSession(): Promise<boolean | null>
@@ -42,6 +51,8 @@ export interface WindowOptions {
 	env: Record<string, string | undefined>
 	/** The configured server runs on this computer: its pages may too. */
 	allowLocal: boolean
+	/** For the window delivered with this version: asked before each start. */
+	refusal?: DeliveredWindow['refusal'] | undefined
 }
 
 /**
@@ -58,7 +69,8 @@ export function createStudioWindow({
 	program,
 	gpu = null,
 	env,
-	allowLocal
+	allowLocal,
+	refusal = async () => null
 }: WindowOptions): StudioWindow {
 	const running = new Set<ChildProcess>()
 	let closed = false
@@ -97,7 +109,7 @@ export function createStudioWindow({
 
 	return {
 		async findsSession() {
-			if (!isAbsolute(program)) return null
+			if (!isAbsolute(program) || (await refusal())) return null
 			try {
 				const { stdout } = await promisify(execFile)(program, ['doctor', '--json'], {
 					env: withoutKey,
@@ -115,6 +127,8 @@ export function createStudioWindow({
 				return failed(MISSING, 'GRIPFORGE_STUDIO_WINDOW must be a complete path')
 			if (gpu && !CARDS.includes(gpu))
 				return failed(STOPPED, `GRIPFORGE_STUDIO_GPU must be ${CARDS.join(', ')}`)
+			const refused = await refusal()
+			if (refused) return failed(refused === 'missing' ? MISSING : STOPPED, REFUSALS[refused])
 			if (closed || signal.aborted) return failed(STOPPED)
 			let child: ReturnType<typeof start>
 			try {

@@ -5,7 +5,8 @@
 A program that opens **one window** on a page of [GripForge](https://gripforge.ai) made to be embedded, such as a studio,
 and stops when that window is closed.
 
-> **Not useful yet.** The GripForge MCP client does not start this program by itself yet.
+> **Not useful yet.** The GripForge MCP client starts this program when an agent opens a studio, but the server that gives
+> the address of the page is not out yet.
 
 ## What it needs
 
@@ -27,7 +28,7 @@ Nothing else is installed. If your tool for archives loses the right to run the 
 `chmod +x gripforge-studio-window`.
 
 To change version, delete both folders and unzip both new archives. The client knows the SHA-256 of the program that
-came with it: a window of another version does not go with it. The program never updates itself.
+came with it: it does not start another one, and gives a link instead. The program never updates itself.
 
 ## Look at your computer
 
