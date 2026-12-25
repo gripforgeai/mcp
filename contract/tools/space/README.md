@@ -4,7 +4,7 @@
   Available from version 1.0.0, which is not out yet.
 - [account_update](account_update.tool.json): chooses what pays first. **Planned**: not served yet.
 
-The credits of the account can be paid by three reserves: the weekly usage of a subscription (`quota`), the included creations,
+Three reserves can pay a generation: the weekly usage of a subscription (`quota`), the included creations,
 by type (`included`), and the purchased credits (`credits`). `spend_first` says which one comes first:
 
 | `spend_first`       | Order                                     |
