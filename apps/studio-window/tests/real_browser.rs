@@ -53,9 +53,26 @@ onload = async () => {
 const FRAME: &str =
 	"<!doctype html><script>onload = () => { location.href = 'tel:SECRET' }</script>";
 
+/// Temporary, to measure how often the page stops on the way.
 #[test]
 #[ignore = "opens a real window"]
 fn a_real_browser_stays_where_it_is_told() {
+	let mut failed = 0;
+	for turn in 1..=20 {
+		let is_fine = std::panic::catch_unwind(one_visit).is_ok();
+		failed += u32::from(!is_fine);
+		println!(
+			"== turn {turn}: {}, failed: {failed}",
+			if is_fine { "fine" } else { "FAILED" }
+		);
+		if failed == 4 {
+			break;
+		}
+	}
+	assert_eq!(failed, 0);
+}
+
+fn one_visit() {
 	let other = Server::start(|_, stream| respond(stream, "200 OK", b"other"));
 	let html = "200 OK\r\nContent-Type: text/html";
 	let friend = Server::start(move |_, stream| respond(stream, html, FRAME.as_bytes()));
@@ -162,6 +179,14 @@ fn a_real_browser_stays_where_it_is_told() {
 	if of("loaded").is_empty() || !is_there {
 		println!("page asked for: {:?}", server.paths());
 		println!("{}", std::fs::read_to_string(&trace).unwrap());
+	}
+	for line in std::fs::read_to_string(&trace).unwrap().lines() {
+		if ["Target.", "runIfWaiting", "error"]
+			.iter()
+			.any(|text| line.contains(text))
+		{
+			println!("trace {line}");
+		}
 	}
 	assert!(status.success());
 	assert_eq!(leaks, Vec::<String>::new());
