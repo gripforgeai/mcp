@@ -15,7 +15,7 @@ const namesWhere = (condition) =>
 
 const LOCAL = ['asset_download', 'asset_upload']
 const HOSTED = {
-	space: ['account_get'],
+	space: ['account_get', 'account_update'],
 	assets: [
 		'asset_add',
 		'asset_get',
@@ -38,7 +38,7 @@ const HOSTED = {
 	docs: ['doc_get', 'doc_search']
 }
 
-test('the tools are declared in their category, and every one is available', () => {
+test('the tools are declared in their category, and one is still planned', () => {
 	for (const [id, names] of Object.entries(HOSTED))
 		assert.deepEqual(
 			namesWhere(({ category, runs }) => category === id && runs === 'hosted'),
@@ -51,7 +51,7 @@ test('the tools are declared in their category, and every one is available', () 
 	assert.equal(tools.length, Object.values(HOSTED).flat().length + LOCAL.length)
 	assert.deepEqual(
 		namesWhere(({ availability }) => availability !== 'stable'),
-		[]
+		['account_update']
 	)
 })
 
@@ -64,7 +64,7 @@ test('three doors are always loaded: assets, generators and documentation', () =
 
 test('a key needs more than reading only for what writes, publishes or spends', () => {
 	const withScope = (scope) => namesWhere(({ access }) => access.scope === scope)
-	assert.deepEqual(withScope('spend'), ['generation_start'])
+	assert.deepEqual(withScope('spend'), ['account_update', 'generation_start'])
 	assert.deepEqual(withScope('publish'), ['asset_publish'])
 	assert.deepEqual(withScope('write'), [
 		'asset_add',
@@ -296,15 +296,49 @@ test('a tool that starts a job has the fields of job_get, and leaves it to descr
 	const read = tool('job_get').output.properties.job
 	for (const name of ['generation_start', 'upload_finish', 'asset_upload']) {
 		const started = tool(name).output.properties.job
-		const { result, error, ...others } = started.properties
-		const { result: _result, error: _error, ...expected } = read.properties
-		assert.deepEqual(others, expected, name)
+		const { result, error } = started.properties
+		assert.deepEqual({ ...read.properties, result, error }, started.properties, name)
 		assert.deepEqual(started.required, read.required, name)
 		for (const field of [result, error]) {
 			assert.deepEqual(field.type, ['object', 'null'], name)
 			assert.match(field.description, /job_get/, name)
 		}
 	}
+})
+
+test('what pays first is changed at the request of the user only, and says so everywhere', () => {
+	const { description, cost, annotations, input } = tool('account_update')
+	const rule = /only when the user explicitly asks.*never to work around an empty allowance/i
+	assert.match(description.en, rule)
+	assert.match(contract.instructions, rule)
+	assert.equal(cost, 'free')
+	assert.ok(annotations.idempotentHint)
+	const read = tool('account_get').planned.output.properties.credits.properties.spend_first
+	assert.deepEqual(input.properties.spend_first.enum, read.enum)
+})
+
+test('what pays is planned: not in what is served, and shown by examples', () => {
+	const credits = tool('account_get').output.properties.credits.properties
+	assert.ok(!('spend_first' in credits) && !('units' in credits))
+	assert.ok(!('payment' in tool('generation_quote').output.properties.quote.properties))
+	const sources = tool('generation_quote').planned.examples.map(
+		({ output }) => output.quote.payment.source
+	)
+	assert.deepEqual(sources.sort(), ['credits', 'pack', 'subscription'])
+})
+
+test('a subscriber sees a percentage, never a number of credits', () => {
+	const planned = (name) => tool(name).planned.examples.map(({ output }) => output)
+	const accounts = planned('account_get').map(({ credits }) => credits)
+	const quotes = planned('generation_quote').map(({ quote }) => quote)
+	const subscribers = [...accounts, ...quotes].filter(({ mode }) => mode === 'subscriber')
+	assert.equal(subscribers.length, 2)
+	for (const { usage_percent, balance, cost, lines, balance_after } of subscribers) {
+		assert.equal(typeof usage_percent, 'number')
+		for (const credits of [balance, cost, lines, balance_after])
+			assert.equal(credits ?? null, null)
+	}
+	assert.ok(accounts.some(({ mode }) => mode === 'credits'))
 })
 
 test('every tool that takes arguments, even none, says when they are wrong', () => {

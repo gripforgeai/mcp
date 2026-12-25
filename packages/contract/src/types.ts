@@ -105,6 +105,8 @@ export interface ToolExample {
 	title: Texts
 	input: Record<string, unknown>
 	output: Record<string, unknown>
+	/** Only in the file of the tool: the example shows fields marked `x-planned`. */
+	planned?: true
 }
 
 /** A tool declaration, as it is written in its file. */
@@ -137,9 +139,20 @@ export interface ToolDeclaration {
 	examples: ToolExample[]
 }
 
-/** A loaded tool: in `input` and `output`, every `$ref` is replaced by what it points to. */
+/** What a served tool will also return: its result with the fields that are coming, and examples that show them. */
+export interface PlannedResult {
+	/** The whole future result. The fields that are coming still carry `x-planned`. */
+	output: JsonSchema
+	examples: ToolExample[]
+}
+
+/**
+ * A loaded tool: in `input` and `output`, every `$ref` is replaced by what it points to. What is only planned is
+ * out of `output` and of `examples`: they say what is served.
+ */
 export interface Tool extends ToolDeclaration {
 	file: string
+	planned?: PlannedResult
 }
 
 export interface Contract {

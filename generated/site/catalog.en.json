@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:9eecee2e6c2a0dae604e9bb2c39b6a68debc3c35b3c7355370d1515e8fb63286",
+  "fingerprint": "sha256:8b5e48a792088130ee6dd032c3b7e9e8f7a6c73acd8c1b55e5fd3ba84a9f3487",
   "language": "en",
   "categories": [
     {
@@ -250,6 +250,107 @@
                   "state": "ok"
                 },
                 "client": null,
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "account_update",
+          "title": "Choose what pays first",
+          "description": "Change what pays first for a generation: subscription usage, included creations or credits. Only when the user explicitly asks; never to work around an empty allowance. It applies to the whole account, in every space. A generation already started keeps the setting it had. Nothing is bought or charged.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "spend",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "spend_first",
+              "type": "\"quota\" | \"included\" | \"credits\"",
+              "required": true,
+              "description": "Order. quota: weekly usage, included creations, credits. included: creations, usage, credits. credits: credits, usage, creations."
+            }
+          ],
+          "result": [
+            {
+              "name": "spend_first",
+              "type": "\"quota\" | \"included\" | \"credits\"",
+              "required": true,
+              "description": "The setting now in place. account_get gives what is left."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Wait {retry_after_s} seconds, then call again with the same arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "The action may have taken place, been charged, or made an asset. Do not call again before you know: look with job_list, asset_search and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+            }
+          ],
+          "examples": [
+            {
+              "id": "included-first",
+              "title": "The user asks to use the creations of their pack first",
+              "input": {
+                "spend_first": "included"
+              },
+              "output": {
+                "spend_first": "included",
+                "warnings": []
+              }
+            },
+            {
+              "id": "back-to-automatic",
+              "title": "The user goes back to the automatic order",
+              "input": {
+                "spend_first": "quota"
+              },
+              "output": {
+                "spend_first": "quota",
                 "warnings": []
               }
             }

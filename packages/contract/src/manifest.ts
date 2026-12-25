@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import type { Contract, Tool, ToolDeclaration } from './types.js'
 
 /** A tool of the manifest: its declaration, where every `$ref` is replaced by what it points to. */
-export type ManifestTool = Omit<ToolDeclaration, 'schema'>
+export type ManifestTool = Omit<ToolDeclaration, 'schema'> & Pick<Tool, 'planned'>
 
 export interface Manifest extends Omit<Contract, 'verbs' | 'released' | 'tools'> {
 	schema: 'gripforge.mcp-manifest/1'
@@ -52,7 +52,7 @@ export function fingerprintOf(manifest: Omit<Manifest, 'fingerprint'>): string {
 function manifestTool(tool: Tool): ManifestTool {
 	const { name, category, since, availability, runs, reflects, access, cost, long } = tool
 	const { always_load, annotations, hides, relay, deprecated } = tool
-	const { title, description, input, output, errors, examples } = tool
+	const { title, description, input, output, errors, examples, planned } = tool
 	return {
 		name,
 		category,
@@ -73,6 +73,7 @@ function manifestTool(tool: Tool): ManifestTool {
 		input,
 		output,
 		errors,
-		examples
+		examples,
+		...(planned && { planned })
 	}
 }

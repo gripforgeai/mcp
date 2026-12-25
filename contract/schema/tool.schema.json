@@ -252,6 +252,10 @@
           },
           "output": {
             "type": "object"
+          },
+          "planned": {
+            "const": true,
+            "description": "The example shows fields of the result marked x-planned."
           }
         }
       }

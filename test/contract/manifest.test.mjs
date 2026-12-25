@@ -70,6 +70,34 @@ test('the optional keys of a tool are kept', () => {
 	assert.deepEqual([tools[1].hides, tools[1].relay], [['asset_get'], 'state'])
 })
 
+test('a planned field is apart in the manifest: a reader that ignores it serves what it did before', () => {
+	const field = { type: 'integer', 'x-planned': true }
+	const { output, examples } = readTool()
+	const coming = readTool({
+		output: {
+			...output,
+			required: ['size', 'weight'],
+			properties: { ...output.properties, weight: field }
+		},
+		examples: [
+			...examples,
+			{ ...examples[0], id: 'coming', planned: true, output: { size: 3, weight: 5 } }
+		]
+	})
+	const [plain, changed] = [readTool(), coming].map((tool) => contractOf({ tools: [tool] }))
+	const { planned, ...served } = createManifest(changed, '1.0.0').tools[0]
+	assert.deepEqual(served, createManifest(plain, '1.0.0').tools[0])
+	assert.deepEqual(planned.output.properties.weight, field)
+	assert.deepEqual(
+		planned.examples.map(({ id, planned: mark }) => [id, mark]),
+		[['coming', undefined]]
+	)
+	assert.deepEqual(toolListEntry(changed.tools[0]), toolListEntry(plain.tools[0]))
+	const bytes = (contract) =>
+		measureContract(contract).find(({ what }) => what === 'bytes in tools/list').value
+	assert.ok(bytes(changed) > bytes(plain), 'what is planned already counts in the size')
+})
+
 test('the fingerprint can be computed again by a reader, and follows any change', () => {
 	assert.match(read.fingerprint, /^sha256:[0-9a-f]{64}$/)
 	assert.equal(fingerprintOf(read), read.fingerprint)

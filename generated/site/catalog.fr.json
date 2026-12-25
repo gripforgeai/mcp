@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:9eecee2e6c2a0dae604e9bb2c39b6a68debc3c35b3c7355370d1515e8fb63286",
+  "fingerprint": "sha256:8b5e48a792088130ee6dd032c3b7e9e8f7a6c73acd8c1b55e5fd3ba84a9f3487",
   "language": "fr",
   "categories": [
     {
@@ -250,6 +250,107 @@
                   "state": "ok"
                 },
                 "client": null,
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "account_update",
+          "title": "Choisir ce qui paie d'abord",
+          "description": "Changer ce qui paie d'abord une génération : usage de l'abonnement, créations incluses ou crédits. Seulement quand l'utilisateur le demande explicitement ; jamais pour contourner une réserve vide. Vaut pour tout le compte, dans tous ses espaces. Une génération déjà lancée garde son réglage. Rien n'est acheté ni débité.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "spend",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "spend_first",
+              "type": "\"quota\" | \"included\" | \"credits\"",
+              "required": true,
+              "description": "Ordre. quota : usage de la semaine, créations incluses, crédits. included : créations, usage, crédits. credits : crédits, usage, créations."
+            }
+          ],
+          "result": [
+            {
+              "name": "spend_first",
+              "type": "\"quota\" | \"included\" | \"credits\"",
+              "required": true,
+              "description": "Le réglage désormais en place. account_get donne ce qui reste."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Conseils. Ne bloquent jamais."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+            }
+          ],
+          "examples": [
+            {
+              "id": "included-first",
+              "title": "L'utilisateur demande d'utiliser d'abord les créations de son pack",
+              "input": {
+                "spend_first": "included"
+              },
+              "output": {
+                "spend_first": "included",
+                "warnings": []
+              }
+            },
+            {
+              "id": "back-to-automatic",
+              "title": "L'utilisateur revient à l'ordre automatique",
+              "input": {
+                "spend_first": "quota"
+              },
+              "output": {
+                "spend_first": "quota",
                 "warnings": []
               }
             }

@@ -11,6 +11,11 @@ Generations and asset processes. Available from version 1.0.0, which is not out 
 is in whole credits: `12.5` allows 12. An account whose subscription pays sees no cost in the quote: `max_cost` then has no
 amount to limit.
 
+**Planned**: `payment`, in the quote, says what would pay. `units` tells whether an included creation is used, not `source`: a
+subscription pays with its weekly usage or with a creation of the month. When one is used, no credit is charged; `cost` and
+`max_cost` still give the price in credits to an account that sees it. To change what pays first, see
+[account_update](../space/account_update.tool.json).
+
 [generation_open](generation_open.tool.json) is the other way: it opens the page of the site with its settings already
 chosen, and the user starts it there. The server writes the address. A text to write never goes into it: the warning
 `page.not_filled` names what the user must enter. No job follows the page; look with `job_list`.
@@ -45,6 +50,11 @@ encore sortie.
 `max_cost` limite le lancement, puis le débit, fait quand le travail réussit, au prix de ce moment. Le débit est en crédits
 entiers : `12.5` en permet 12. Un compte dont l'abonnement paie ne voit pas de coût dans le devis : `max_cost` n'a alors
 aucun montant à limiter.
+
+**Prévu** : `payment`, dans le devis, dit ce qui paierait. C'est `units` qui dit si une création incluse est prise, pas `source` :
+un abonnement paie avec son usage de la semaine ou avec une création du mois. Quand une création est prise, aucun crédit n'est
+débité ; `cost` et `max_cost` donnent toujours le prix en crédits à un compte qui le voit. Pour changer ce qui paie d'abord, voir
+[account_update](../space/account_update.tool.json).
 
 [generation_open](generation_open.tool.json) est l'autre voie : il ouvre la page du site avec ses réglages déjà choisis, et
 l'utilisateur lance lui-même. Le serveur écrit l'adresse. Un texte à écrire n'y va jamais : l'avertissement

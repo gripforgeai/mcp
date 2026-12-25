@@ -71,7 +71,8 @@ const toolTable = (tools, { language, t }) =>
 
 function toolPage(tool, context) {
 	const { language, t, manifest } = context
-	const { name, title, description, availability, deprecated, input, output, errors } = tool
+	const { name, title, description, availability, deprecated, input, output, errors, planned } =
+		tool
 	const category = manifest.categories.find(({ id }) => id === tool.category)
 	const howToFix = (code) => manifest.errors.find((error) => error.code === code).how_to_fix
 	return [
@@ -87,7 +88,8 @@ function toolPage(tool, context) {
 		fieldTable(fieldsOf(input, language), t) ?? t.noArgument,
 		...settingsOf(name, context),
 		`## ${t.result}`,
-		fieldTable(fieldsOf(output, language), t),
+		planned && t.plannedFields,
+		fieldTable(fieldsOf(planned?.output ?? output, language), t),
 		`## ${t.errors}`,
 		errors.length > 0
 			? table(
@@ -96,7 +98,14 @@ function toolPage(tool, context) {
 				)
 			: t.noError,
 		`## ${t.examples}`,
-		...tool.examples.flatMap((example) => exampleBlocks(tool, example, context))
+		...tool.examples.flatMap((example) => exampleBlocks(tool, example, context)),
+		...(planned
+			? [
+					`## ${t.plannedExamples}`,
+					t.plannedFields,
+					...planned.examples.flatMap((example) => exampleBlocks(tool, example, context))
+				]
+			: [])
 	]
 }
 
@@ -146,11 +155,11 @@ function fieldTable(fields, t) {
 	if (fields.length === 0) return undefined
 	return table(
 		[t.name, t.type, t.required, t.description],
-		fields.map(({ name, type, required, description }) => [
+		fields.map(({ name, type, required, description, planned }) => [
 			`\`${name}\``,
 			`\`${type.replaceAll('|', '\\|')}\``,
 			required ? t.yes : t.no,
-			plain(description)
+			[planned && t.plannedField, plain(description)].filter(Boolean).join(' ')
 		])
 	)
 }

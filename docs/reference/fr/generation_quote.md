@@ -26,6 +26,8 @@ Coût d'une génération avant de la lancer, et si le compte peut payer. Rien n'
 
 ## Résultat
 
+Ce qui est marqué **Prévu** n'est pas encore rendu.
+
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `quote` | `object` | oui |  |
@@ -39,6 +41,14 @@ Coût d'une génération avant de la lancer, et si le compte peut payer. Rien n'
 | `quote.balance_after` | `number \| null` | non | Crédits restants ensuite. |
 | `quote.usage_percent` | `number \| null` | non | Part de l'abonnement déjà utilisée. |
 | `quote.max_cost` | `number` | oui | Valeur à passer à l'outil qui dépense. |
+| `quote.payment` | `object \| null` | oui | **Prévu.** Ce qui paierait, jamais partagé entre deux sources. Null si c'est gratuit. |
+| `quote.payment.source` | `"subscription" \| "pack" \| "credits" \| null` | oui | **Prévu.** subscription : usage de la semaine, ou créations du mois si units en a. pack : créations achetées une fois. Null : rien ne peut payer. |
+| `quote.payment.included` | `boolean` | oui | **Prévu.** Gratuit : premier squelette d'un modèle déjà payé par une création incluse. |
+| `quote.payment.units` | `object` | oui | **Prévu.** Créations incluses qu'elle prend, par type. S'il y en a ici, aucun crédit n'est débité. |
+| `quote.payment.units.*` | `integer` | non | **Prévu.** |
+| `quote.payment.units_left` | `object` | oui | **Prévu.** Créations de ce type restantes ensuite. |
+| `quote.payment.units_left.*` | `integer` | non | **Prévu.** |
+| `quote.payment.out_of_pack` | `string[]` | oui | **Prévu.** Options demandées qui empêchent une création incluse de payer. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
 | `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |
@@ -128,6 +138,154 @@ Résultat :
     "max_cost": 0
   },
   "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+## Exemples prévus
+
+Ce qui est marqué **Prévu** n'est pas encore rendu.
+
+### Payé par un modèle acheté dans un pack
+
+Appel :
+
+```json
+{
+  "name": "generation_quote",
+  "arguments": {
+    "generator": "model3d.generate",
+    "params": {
+      "image": "$fixture.concept",
+      "type": "object",
+      "profil": "standard"
+    }
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "quote": {
+    "mode": "credits",
+    "cost": 10,
+    "lines": "$any",
+    "can_pay": true,
+    "reason": null,
+    "balance_after": "$any",
+    "usage_percent": null,
+    "max_cost": 10,
+    "payment": {
+      "source": "pack",
+      "included": false,
+      "units": {
+        "models": 1
+      },
+      "units_left": {
+        "models": 4
+      },
+      "out_of_pack": []
+    }
+  },
+  "warnings": "$any"
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Un abonné : l'usage de la semaine paie
+
+Appel :
+
+```json
+{
+  "name": "generation_quote",
+  "arguments": {
+    "generator": "model3d.generate",
+    "params": {
+      "image": "$fixture.concept",
+      "type": "object",
+      "profil": "standard"
+    }
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "quote": {
+    "mode": "subscriber",
+    "cost": null,
+    "lines": null,
+    "can_pay": true,
+    "reason": null,
+    "balance_after": null,
+    "usage_percent": 40,
+    "max_cost": 0,
+    "payment": {
+      "source": "subscription",
+      "included": false,
+      "units": {},
+      "units_left": {},
+      "out_of_pack": []
+    }
+  },
+  "warnings": "$any"
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Une option que le pack ne couvre pas : les crédits paient
+
+Appel :
+
+```json
+{
+  "name": "generation_quote",
+  "arguments": {
+    "generator": "model3d.generate",
+    "params": {
+      "image": "$fixture.concept",
+      "type": "object",
+      "profil": "standard",
+      "options": [
+        "finesse=ultra"
+      ]
+    }
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "quote": {
+    "mode": "credits",
+    "cost": 13,
+    "lines": "$any",
+    "can_pay": true,
+    "reason": null,
+    "balance_after": "$any",
+    "usage_percent": null,
+    "max_cost": 13,
+    "payment": {
+      "source": "credits",
+      "included": false,
+      "units": {},
+      "units_left": {},
+      "out_of_pack": [
+        "finesse=ultra"
+      ]
+    }
+  },
+  "warnings": "$any"
 }
 ```
 

@@ -23,6 +23,8 @@ None.
 
 ## Result
 
+What is marked **Planned** is not returned yet.
+
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `account` | `object` | yes |  |
@@ -41,6 +43,13 @@ None.
 | `credits.usage_percent` | `number \| null` | yes | Part of the subscription already used. Null without a subscription. |
 | `credits.blocked_reason` | `"disk_quota_exceeded" \| "payment_overdue" \| "email_unverified" \| null` | yes | Why the account can only read, if it does. |
 | `credits.buy_url` | `string` | yes | Usage page of the account, for the user: it leads to the offers and to credits. |
+| `credits.spend_first` | `"quota" \| "included" \| "credits"` | yes | **Planned.** What pays first: quota is the weekly subscription usage, included the creations below, credits the purchased credits. |
+| `credits.week_ends_at` | `string \| null` | yes | **Planned.** When usage_percent starts again from 0 (ISO 8601). Null without a subscription. |
+| `credits.units` | `object[]` | yes | **Planned.** Included creations left, by type. Empty: none. |
+| `credits.units[].kind` | `string` | yes | **Planned.** models, concepts (one per image), textures, animations, vfx, huds… |
+| `credits.units[].month_left` | `integer` | yes | **Planned.** Given by the subscription, until month_ends_at. |
+| `credits.units[].bought_left` | `integer` | yes | **Planned.** Bought once. They do not expire. |
+| `credits.month_ends_at` | `string \| null` | yes | **Planned.** Until when month_left can be used (ISO 8601). |
 | `disk` | `object` | yes |  |
 | `disk.used_bytes` | `integer` | yes |  |
 | `disk.quota_bytes` | `integer` | yes |  |
@@ -101,6 +110,131 @@ Result:
     "usage_percent": null,
     "blocked_reason": null,
     "buy_url": "$any"
+  },
+  "disk": {
+    "used_bytes": 0,
+    "quota_bytes": "$any",
+    "percent": 0,
+    "state": "ok"
+  },
+  "client": null,
+  "warnings": []
+}
+```
+
+`$any` stands for any value.
+
+## Planned examples
+
+What is marked **Planned** is not returned yet.
+
+### A subscriber: a percentage, never a number of credits
+
+Call:
+
+```json
+{
+  "name": "account_get",
+  "arguments": {}
+}
+```
+
+Result:
+
+```json
+{
+  "account": {
+    "email": "$any"
+  },
+  "key": {
+    "scopes": [
+      "read"
+    ]
+  },
+  "workspace": {
+    "workspace_id": "$any",
+    "name": "$any"
+  },
+  "other_workspaces": [],
+  "credits": {
+    "mode": "subscriber",
+    "balance": null,
+    "usage_percent": 40,
+    "blocked_reason": null,
+    "buy_url": "$any",
+    "spend_first": "quota",
+    "week_ends_at": "$any",
+    "units": [
+      {
+        "kind": "models",
+        "month_left": 9,
+        "bought_left": 0
+      },
+      {
+        "kind": "concepts",
+        "month_left": 30,
+        "bought_left": 0
+      }
+    ],
+    "month_ends_at": "$any"
+  },
+  "disk": {
+    "used_bytes": 0,
+    "quota_bytes": "$any",
+    "percent": 0,
+    "state": "ok"
+  },
+  "client": null,
+  "warnings": []
+}
+```
+
+`$any` stands for any value.
+
+### Without a subscription: credits and creations bought once
+
+Call:
+
+```json
+{
+  "name": "account_get",
+  "arguments": {}
+}
+```
+
+Result:
+
+```json
+{
+  "account": {
+    "email": "$any"
+  },
+  "key": {
+    "scopes": [
+      "read"
+    ]
+  },
+  "workspace": {
+    "workspace_id": "$any",
+    "name": "$any"
+  },
+  "other_workspaces": [],
+  "credits": {
+    "mode": "credits",
+    "balance": 120,
+    "usage_percent": null,
+    "blocked_reason": null,
+    "buy_url": "$any",
+    "spend_first": "included",
+    "week_ends_at": null,
+    "units": [
+      {
+        "kind": "models",
+        "month_left": 0,
+        "bought_left": 5
+      }
+    ],
+    "month_ends_at": null
   },
   "disk": {
     "used_bytes": 0,

@@ -75,6 +75,7 @@ for (const revision of Object.keys(REVISIONS)) {
 		t.after(() => backend.close())
 		const expected = manifest.tools
 			.filter(({ name, runs }) => runs === 'hosted' && !name.startsWith('upload_'))
+			.filter(({ availability }) => availability !== 'planned')
 			.map(({ name }) => name)
 		for (const variables of [env(backend.url), {}]) {
 			const { client } = await connectProgram(t, { env: variables, manifest, revision })

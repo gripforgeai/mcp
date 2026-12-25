@@ -24,6 +24,19 @@ const annotations = (changes) => ({ ...readTool().annotations, ...changes })
 const localTool = (changes) =>
 	readTool({ name: 'job_get', category: 'jobs', runs: 'local', ...changes })
 
+const planned = (field = {}) => ({ type: 'integer', 'x-planned': true, ...field })
+const showsPlanned = (value) => example({ id: 'coming', planned: true, output: value })
+/** A served field, `size`, and one that is coming, `weight`. */
+const withPlanned = ({ properties, examples, ...changes } = {}) =>
+	readTool({
+		output: {
+			...output({ size: { type: 'integer' }, weight: planned(), ...properties }),
+			required: ['size', 'weight']
+		},
+		examples: examples ?? [example(), showsPlanned({ size: 3, weight: 5 })],
+		...changes
+	})
+
 const accepted = {
 	'a tool that reads': [readTool()],
 	'a tool that spends and returns a job': [spendingTool()],
@@ -32,6 +45,7 @@ const accepted = {
 		spendingTool({ availability: 'planned' }),
 		localTool({ availability: 'preview' })
 	],
+	'a result with a field that is coming': [withPlanned()],
 	'a tool proved by a listed need': [readTool({ reflects: [{ need: 'lib' }] })],
 	'a local tool that hides a hosted one and relays a command': [
 		readTool(),
@@ -80,6 +94,53 @@ for (const [name, tools] of Object.entries(accepted)) {
 
 /** name → [rule, part of the message, tools] */
 const refused = {
+	'a planned field without a planned example': [
+		'planned',
+		/needs an example/,
+		[withPlanned({ examples: [example()] })]
+	],
+	'a planned example without a planned field': [
+		'planned',
+		/no field/,
+		[readTool({ examples: [example(), showsPlanned({ size: 3 })] })]
+	],
+	'a planned field and no example of what is served': [
+		'planned',
+		/what is served/,
+		[withPlanned({ examples: [showsPlanned({ size: 3, weight: 5 })] })]
+	],
+	'a planned example that does not show the field': [
+		'examples',
+		/weight/,
+		[withPlanned({ examples: [example(), showsPlanned({ size: 3 })] })]
+	],
+	'an example of what is served that shows a planned field': [
+		'examples',
+		/weight/,
+		[
+			withPlanned({
+				examples: [
+					example({ output: { size: 3, weight: 5 } }),
+					showsPlanned({ size: 3, weight: 5 })
+				]
+			})
+		]
+	],
+	'a planned argument': [
+		'planned',
+		/field of a result/,
+		[withInput({ name: parameter({ 'x-planned': true }) })]
+	],
+	'a planned mark elsewhere than on a field': [
+		'planned',
+		/field of a result/,
+		[withPlanned({ properties: { list: { type: 'array', items: planned() } } })]
+	],
+	'a planned mark that is not true': [
+		'planned',
+		/value is true/,
+		[withPlanned({ properties: { other: planned({ 'x-planned': false }) } })]
+	],
 	'an unknown key': ['schema', /surprise/, [readTool({ surprise: true })]],
 	'a missing key': ['schema', /reflects/, [readTool({ reflects: undefined })]],
 	'an unknown format of declaration': ['schema', /schema/, [readTool({ schema: 'other/1' })]],

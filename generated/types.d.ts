@@ -232,6 +232,19 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
+	/** Change what pays first for a generation: subscription usage, included creations or credits. Only when the user explicitly asks; never to work around an empty allowance. It applies to the whole account, in every space. A generation already started keeps the setting it had. Nothing is bought or charged. */
+	account_update: {
+		input: {
+			/** Order. quota: weekly usage, included creations, credits. included: creations, usage, credits. credits: credits, usage, creations. */
+			spend_first: "quota" | "included" | "credits"
+		}
+		output: {
+			/** The setting now in place. account_get gives what is left. */
+			spend_first: "quota" | "included" | "credits"
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
 	/** Add an asset of the community to the assets of the user: a free copy, with its files, that can then be changed. It takes storage. Each call makes a new copy. A pack comes with the assets it holds. */
 	asset_add: {
 		input: {

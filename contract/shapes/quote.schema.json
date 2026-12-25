@@ -5,7 +5,7 @@
     "quote": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["mode", "cost", "can_pay", "max_cost"],
+      "required": ["mode", "cost", "can_pay", "max_cost", "payment"],
       "properties": {
         "mode": {
           "type": "string",
@@ -63,6 +63,53 @@
           "minimum": 0,
           "description": "Value to pass to the tool that spends.",
           "x-fr": "Valeur à passer à l'outil qui dépense."
+        },
+        "payment": {
+          "x-planned": true,
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["source", "included", "units", "units_left", "out_of_pack"],
+          "properties": {
+            "source": {
+              "type": ["string", "null"],
+              "enum": ["subscription", "pack", "credits", null],
+              "description": "subscription: weekly usage, or creations of the month when units has some. pack: creations bought once. Null: nothing can pay.",
+              "x-fr": "subscription : usage de la semaine, ou créations du mois si units en a. pack : créations achetées une fois. Null : rien ne peut payer."
+            },
+            "included": {
+              "type": "boolean",
+              "description": "Free: first rig of a model already paid by an included creation.",
+              "x-fr": "Gratuit : premier squelette d'un modèle déjà payé par une création incluse."
+            },
+            "units": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "description": "Included creations it takes, by type. With one here, no credit is charged.",
+              "x-fr": "Créations incluses qu'elle prend, par type. S'il y en a ici, aucun crédit n'est débité."
+            },
+            "units_left": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "description": "Creations of this type left afterwards.",
+              "x-fr": "Créations de ce type restantes ensuite."
+            },
+            "out_of_pack": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Options asked for that stop an included creation from paying.",
+              "x-fr": "Options demandées qui empêchent une création incluse de payer."
+            }
+          },
+          "description": "What would pay, never shared between two sources. Null when it is free.",
+          "x-fr": "Ce qui paierait, jamais partagé entre deux sources. Null si c'est gratuit."
         }
       }
     },

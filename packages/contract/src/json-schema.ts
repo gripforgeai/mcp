@@ -45,6 +45,34 @@ export function withoutKeyword(schema: JsonSchema, keyword: string): JsonSchema 
 	return mapSchemas(rest, (child) => withoutKeyword(child, keyword))
 }
 
+/** On a field of a result: documented as coming, not served. */
+export const PLANNED_KEYWORD = 'x-planned'
+
+export const hasKeyword = (schema: JsonSchema, keyword: string): boolean => {
+	let found = false
+	visitSchemas(schema, (node) => (found ||= Object.hasOwn(node, keyword)))
+	return found
+}
+
+/** The same schema without the fields marked as planned, at any depth. */
+export function withoutPlanned(schema: JsonSchema): JsonSchema {
+	const { properties, required } = schema
+	const isServed = (name: string) => {
+		const field = isObject(properties) && Object.hasOwn(properties, name) && properties[name]
+		return !(isObject(field) && field[PLANNED_KEYWORD] === true)
+	}
+	const served = {
+		...schema,
+		...(isObject(properties) && {
+			properties: Object.fromEntries(
+				Object.entries(properties).filter(([name]) => isServed(name))
+			)
+		}),
+		...(Array.isArray(required) && { required: required.filter(isServed) })
+	}
+	return mapSchemas(served, withoutPlanned)
+}
+
 /**
  * Replaces every `$ref` by the shape it points to: clients of MCP do not all follow references.
  * A reference leads to a `$defs` entry of a file of `shapes/`, and may only add a description, in both

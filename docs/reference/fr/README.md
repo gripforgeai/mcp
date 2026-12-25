@@ -11,6 +11,7 @@ Les outils de la version 1.0.0-dev.0 du contrat, par catégorie.
 | Outil | Usage | État |
 | --- | --- | --- |
 | [account_get](account_get.md) | Lire le compte | Disponible |
+| [account_update](account_update.md) | Choisir ce qui paie d'abord | Prévu |
 
 ## [Mes assets et communauté](assets.md)
 

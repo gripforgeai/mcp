@@ -1,6 +1,6 @@
 // Rules about the contract as a whole: size, names against each other, instructions, and what the
 // last published version promised.
-import { isObject, visitSchemas } from './json-schema.js'
+import { isObject, PLANNED_KEYWORD, visitSchemas, withoutKeyword } from './json-schema.js'
 import { toolListEntry } from './listing.js'
 import { checkStudioUrls } from './studio-urls.js'
 import type { Contract, Finding, Tool } from './types.js'
@@ -50,11 +50,16 @@ export interface Measure {
 }
 
 /**
- * What has a ceiling, and where it stands. Planned tools count too: the size must be known before they
- * are served.
+ * What has a ceiling, and where it stands. Planned tools and planned fields count too: the size must be
+ * known before they are served.
  */
 export function measureContract({ tools, instructions }: Contract): Measure[] {
-	const entries = tools.map(toolListEntry)
+	const entries = tools.map(({ planned, ...tool }) =>
+		toolListEntry({
+			...tool,
+			output: planned ? withoutKeyword(planned.output, PLANNED_KEYWORD) : tool.output
+		})
+	)
 	const bytes = (value: string) => Buffer.byteLength(value)
 	const count = (condition: (tool: Tool) => boolean) => tools.filter(condition).length
 	const measures: [string, string, number, number][] = [
