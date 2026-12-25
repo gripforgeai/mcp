@@ -1,0 +1,145 @@
+// What an agent reads before it chooses a tool. Nothing here asks a model: these tests say that the texts name
+// what exists, not that they are understood.
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { loadContract } from '@gripforgeai/mcp-contract'
+import { CONTRACT } from '#support/contract.mjs'
+
+const contract = loadContract(CONTRACT)
+const { tools, instructions } = contract
+const tool = (searched) => tools.find(({ name }) => name === searched)
+
+// The generators that the server offers. Written by hand until the contract carries their list: a generator that is
+// added or removed there changes this list too.
+const GENERATORS = [
+	'animation.generate',
+	'hud.concept',
+	'hud.detect',
+	'hud.edit',
+	'hud.generate',
+	'hud.theme',
+	'image.generate',
+	'model3d.autorig',
+	'model3d.etalon',
+	'model3d.face',
+	'model3d.finish',
+	'model3d.from-image',
+	'model3d.generate',
+	'model3d.grip',
+	'model3d.lod',
+	'sky.edit',
+	'sky.generate',
+	'texture.edit',
+	'texture.generate',
+	'texture.maps',
+	'vfx.edit',
+	'vfx.generate'
+]
+const familyOf = (generator) => generator.split('.')[0]
+const FAMILIES = [...new Set(GENERATORS.map(familyOf))]
+
+/** The words that name a family in a description. A family without words here fails the tests. */
+const FAMILY_WORDS = {
+	animation: { en: /\banimation\b/i, fr: /\banimation\b/i },
+	hud: { en: /\bHUD\b/, fr: /\bHUD\b/ },
+	image: { en: /\bimage\b/i, fr: /\bimage\b/i },
+	model3d: { en: /\b3D model\b/i, fr: /\bmodèle 3D\b/i },
+	sky: { en: /\bsky\b/i, fr: /\bciel\b/i },
+	texture: { en: /\btexture\b/i, fr: /\btexture\b/i },
+	vfx: { en: /\bvisual effect\b/i, fr: /\beffet visuel\b/i }
+}
+
+/** Processes of a 3D model that nobody would guess from the name of the family. */
+const PROCESS_WORDS = {
+	'model3d.autorig': { en: /\bskeleton\b/i, fr: /\bsquelette\b/i },
+	'model3d.etalon': { en: /\breal size\b/i, fr: /\btaille réelle\b/i },
+	'model3d.lod': { en: /\bLOD\b/, fr: /\bLOD\b/ },
+	'model3d.finish': { en: /\bfinish\b/i, fr: /\bfinition\b/i },
+	'model3d.grip': { en: /\bweapon grip\b/i, fr: /\bprise d'arme\b/i },
+	'model3d.face': { en: /\bface\b/i, fr: /\bvisage\b/i }
+}
+
+/** `model3d.generate` in a text or in a value. `asset.not_found` and `docs/README.md` are not generators. */
+const generatorsIn = (text) =>
+	(text.match(/(?<![\w./-])[a-z][a-z0-9]*\.[a-z][a-z-]*(?![\w/-])/g) ?? []).filter((word) =>
+		FAMILIES.includes(familyOf(word))
+	)
+
+test('every generator that the contract names is in the list of the generators', () => {
+	const inExamples = tools.flatMap(({ examples }) =>
+		examples.flatMap(({ input, output }) => [
+			input.generator,
+			output.generator?.generator,
+			...(output.generators ?? []).map(({ generator }) => generator)
+		])
+	)
+	const onPages = contract.studioUrls.pages.flatMap(({ generators }) =>
+		(generators ?? []).map(({ tag }) => tag)
+	)
+	const known = [
+		...inExamples,
+		...onPages,
+		...tool('generation_open').input.properties.generator.enum
+	].filter(Boolean)
+	assert.ok(known.length > 0)
+	const unknown = known.filter((generator) => !GENERATORS.includes(generator))
+	assert.deepEqual([...new Set(unknown)], [])
+})
+
+test('generator_list names every family of generators, and the processes of a model, in both languages', () => {
+	assert.deepEqual(Object.keys(FAMILY_WORDS).sort(), FAMILIES.sort())
+	const { description } = tool('generator_list')
+	for (const [name, words] of Object.entries({ ...FAMILY_WORDS, ...PROCESS_WORDS }))
+		for (const language of ['en', 'fr'])
+			assert.match(description[language], words[language], `${name}, ${language}`)
+})
+
+test('every generator named in the instructions or in a description exists', () => {
+	const texts = [
+		instructions,
+		...tools.flatMap(({ description }) => [description.en, description.fr])
+	]
+	const cited = texts.flatMap(generatorsIn)
+	assert.ok(cited.includes('model3d.autorig'))
+	assert.deepEqual(
+		cited.filter((generator) => !GENERATORS.includes(generator)),
+		[]
+	)
+	assert.deepEqual(generatorsIn('Call model3d.rig, then vfx.create.'), [
+		'model3d.rig',
+		'vfx.create'
+	])
+})
+
+test('every tool named in the instructions is declared', () => {
+	const verbs = contract.verbs.map(({ id }) => id).join('|')
+	const cited = instructions.match(new RegExp(`\\b[a-z]+_(?:${verbs})\\b`, 'g'))
+	assert.ok(cited.includes('generator_list'))
+	assert.deepEqual(
+		cited.filter((name) => !tool(name)),
+		[]
+	)
+})
+
+// The quote is the only one that knows a price, and prices change without a new version of the texts.
+const PRICE = /\bfree\b|\bgratuit|\d+(?:[.,]\d+)?\s*(?:credits?|crédits?|€|\$)|[€$]\s*\d/i
+
+test('no price, nor "free", is written in the instructions or where a generation is described', () => {
+	for (const text of ['It is free.', 'It costs 10 credits.', 'Coûte 2 crédits.', 'About $5.'])
+		assert.match(text, PRICE)
+	assert.doesNotMatch(instructions, PRICE)
+	for (const { name, category, description } of tools)
+		if (category === 'create')
+			for (const text of [description.en, description.fr])
+				assert.doesNotMatch(text, PRICE, name)
+})
+
+test('spending and publishing each ask for a clear yes, and nothing changes a payment by itself', () => {
+	assert.match(instructions, /Spending and publishing each need a clear yes/)
+	assert.match(instructions, /Never change a payment setting/)
+	for (const { name, access, description } of tools) {
+		if (!['spend', 'publish'].includes(access.scope)) continue
+		assert.match(description.en, /a clear yes from the user/, name)
+		assert.match(description.fr, /un oui clair de l'utilisateur/, name)
+	}
+})

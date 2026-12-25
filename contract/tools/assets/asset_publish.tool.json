@@ -32,8 +32,8 @@
     "fr": "Publier ou retirer un asset"
   },
   "description": {
-    "en": "Publish one version of an asset to the community, where anyone may see it and add it to their assets, or withdraw it. Ask the user before publishing. Copies already added by others stay after a withdrawal.",
-    "fr": "Publie une version d'un asset dans la communauté, où chacun peut la voir et l'ajouter à ses assets, ou la retire. Demander à l'utilisateur avant de publier. Les copies déjà ajoutées par d'autres restent après un retrait."
+    "en": "Publish one version of an asset to the community, where anyone may see it and add it to their assets, or withdraw it. Before publishing, get a clear yes from the user for this asset and this version. For an imported file, also ask them to confirm that they have the right to share it. Copies already added by others stay after a withdrawal.",
+    "fr": "Publie une version d'un asset dans la communauté, où chacun peut la voir et l'ajouter à ses assets, ou la retire. Avant de publier, obtenir un oui clair de l'utilisateur pour cet asset et cette version. Pour un fichier importé, lui faire aussi confirmer qu'il a le droit de le partager. Les copies déjà ajoutées par d'autres restent après un retrait."
   },
   "input": {
     "type": "object",

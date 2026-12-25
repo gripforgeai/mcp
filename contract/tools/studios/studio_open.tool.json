@@ -49,8 +49,8 @@
     "fr": "Ouvrir un studio"
   },
   "description": {
-    "en": "Open an asset in its studio, on the tab and with the settings asked for: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user. Some 3D tabs open without signing in, with a job: job_get says when the user saved. Elsewhere job is null. Without a graphical session, use the other tools.",
-    "fr": "Ouvre un asset dans son studio, sur l'onglet et avec les réglages demandés : modèle 3D, texture, ciel, animation, HUD, thème de HUD. Rien n'est enregistré : l'utilisateur le fait. Rend url, pour lui. Certains onglets 3D s'ouvrent sans connexion, avec un travail : job_get dit quand il a enregistré. Ailleurs, job est null. Sans session graphique, prendre les autres outils."
+    "en": "Open an asset in its studio, on the tab and with the settings asked for, for work by hand: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user. Some 3D tabs come with a job: job_get says when the user saved. Elsewhere job is null. The face tab is for a character only. For a skeleton, a real size or LOD without work by hand: generator_list.",
+    "fr": "Ouvre un asset dans son studio, sur l'onglet et avec les réglages demandés, pour un travail à la main : modèle 3D, texture, ciel, animation, HUD, thème. L'utilisateur enregistre lui-même. Rend url, pour lui. Certains onglets 3D ont un travail : job_get dit quand il a enregistré. Ailleurs, job est null. Onglet face : un personnage. Squelette, taille réelle ou LOD sans la main : generator_list."
   },
   "input": {
     "type": "object",

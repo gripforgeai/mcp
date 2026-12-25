@@ -4,7 +4,7 @@
 
 **Change or keep an asset**
 
-Change the name, description, tags, category, main type or current version of an asset. With keep, saves an image proposed by a generation into the assets of the user. What is left out does not change. No file changes: a new file is a new version. Licenses, images and packs are changed by the user, on the site.
+Change the name, description, tags, category, main type (kind) or current version of an asset. The kind decides: model3d.autorig takes humanoid, mob or creature; the face tab of the studio takes humanoid. A new version becomes current with current_version, if the user accepts it. With keep, saves a proposed image. What is left out does not change. Licenses, images, packs: by the user, on the site.
 
 |  |  |
 | --- | --- |

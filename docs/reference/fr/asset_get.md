@@ -4,7 +4,7 @@
 
 **Lire un asset**
 
-Fiche d'un asset : description, étiquettes, versions, fichiers et lien de son studio. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. download_urls ajoute une adresse temporaire à chaque fichier téléchargeable.
+Fiche d'un asset : description, étiquettes, type, versions, fichiers, lien du studio. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. Sans version, les fichiers sont ceux de la courante : après un traitement, donner le numéro de la nouvelle. licenses ne vient qu'avec community_id. download_urls ajoute une adresse temporaire à chaque fichier téléchargeable.
 
 |  |  |
 | --- | --- |

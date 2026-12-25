@@ -64,8 +64,8 @@
     "fr": "Lancer une génération"
   },
   "description": {
-    "en": "Start a generation or an asset process (3D model, texture, sky, animation, HUD, rig, LOD). May cost credits: pass the max_cost given by generation_quote. Returns a job at once; read it with job_get.",
-    "fr": "Lance une génération ou un traitement d'asset (modèle 3D, texture, ciel, animation, HUD, rig, LOD). Peut coûter des crédits : passer le max_cost rendu par generation_quote. Rend un travail tout de suite ; le lire avec job_get."
+    "en": "Start a generation or an asset process listed by generator_list. May cost credits: show generation_quote first, get a clear yes from the user for this start, then pass its max_cost. One yes covers one start. Returns a job at once; read it with job_get. A process adds a version to the asset, which does not become the current one.",
+    "fr": "Lance une génération ou un traitement d'asset, lu dans generator_list. Peut coûter des crédits : montrer d'abord generation_quote, obtenir un oui clair de l'utilisateur pour ce lancement, puis passer son max_cost. Un oui vaut un lancement. Rend un travail tout de suite ; le lire avec job_get. Un traitement ajoute une version à l'asset, qui ne devient pas la version courante."
   },
   "input": {
     "type": "object",

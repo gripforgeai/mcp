@@ -4,7 +4,7 @@
 
 **Publier ou retirer un asset**
 
-Publie une version d'un asset dans la communauté, où chacun peut la voir et l'ajouter à ses assets, ou la retire. Demander à l'utilisateur avant de publier. Les copies déjà ajoutées par d'autres restent après un retrait.
+Publie une version d'un asset dans la communauté, où chacun peut la voir et l'ajouter à ses assets, ou la retire. Avant de publier, obtenir un oui clair de l'utilisateur pour cet asset et cette version. Pour un fichier importé, lui faire aussi confirmer qu'il a le droit de le partager. Les copies déjà ajoutées par d'autres restent après un retrait.
 
 |  |  |
 | --- | --- |

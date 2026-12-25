@@ -4,7 +4,7 @@
 
 **Open a studio**
 
-Open an asset in its studio, on the tab and with the settings asked for: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user. Some 3D tabs open without signing in, with a job: job_get says when the user saved. Elsewhere job is null. Without a graphical session, use the other tools.
+Open an asset in its studio, on the tab and with the settings asked for, for work by hand: 3D model, texture, sky, animation, HUD, HUD theme. Nothing is saved: the user does it. Gives url, for the user. Some 3D tabs come with a job: job_get says when the user saved. Elsewhere job is null. The face tab is for a character only. For a skeleton, a real size or LOD without work by hand: generator_list.
 
 |  |  |
 | --- | --- |

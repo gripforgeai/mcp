@@ -4,7 +4,7 @@
 
 **Publish or withdraw an asset**
 
-Publish one version of an asset to the community, where anyone may see it and add it to their assets, or withdraw it. Ask the user before publishing. Copies already added by others stay after a withdrawal.
+Publish one version of an asset to the community, where anyone may see it and add it to their assets, or withdraw it. Before publishing, get a clear yes from the user for this asset and this version. For an imported file, also ask them to confirm that they have the right to share it. Copies already added by others stay after a withdrawal.
 
 |  |  |
 | --- | --- |
