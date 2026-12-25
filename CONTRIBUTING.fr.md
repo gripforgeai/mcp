@@ -62,7 +62,7 @@ Seul un mainteneur pose un tag de version et publie. Ni un push ni un tag ne pub
    [contract/released.json](contract/README.md), puis `npm run gen`, qui recopie le numéro dans `server.json`.
 2. Une fois la PR dans `main`, un mainteneur pose le tag, `v1.2.3`, sur `main`. `npm run zip -- --tag v1.2.3`
    construit alors le ZIP de cette version. La commande s'arrête si le tag, le paquet et `server.json` ne portent pas
-   la même version, si le contrat ne l'enregistre pas, ou si un outil est encore attendu.
+   la même version, si le contrat n'est pas valide ou ne l'enregistre pas, ou si un outil est encore attendu.
 3. npm et le registre MCP sont une décision à part : un mainteneur lance à la main le
    [workflow de publication](.github/workflows/README.md), sur ce tag. Il applique les mêmes contrôles, plus ce que
    npm demande. Le paquet est marqué `private` pour l'instant : npm le refuserait. Le ZIP n'en dépend pas.

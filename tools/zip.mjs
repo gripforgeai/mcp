@@ -10,6 +10,7 @@ import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { zipSync } from 'fflate'
 import { buildProgram } from './bundle.mjs'
+import { checkContractOf } from './check-contract.mjs'
 import { checkVersion, readRelease } from './check-release.mjs'
 import { licencesText } from './lib/licences.mjs'
 import { isMain } from './lib/report.mjs'
@@ -63,9 +64,12 @@ const copiesOf = (root, copies) =>
 		Object.entries(copies).map(([name, original]) => [name, readFileSync(join(root, original))])
 	)
 
-/** Refuses a tag when the repository is not ready for this version. npm has its own conditions, not asked here. */
+/**
+ * Refuses a tag when the repository is not ready for this version, or when its contract breaks a rule: the record of
+ * the tools is read by the check of the contract. npm has its own conditions, not asked here.
+ */
 function requireReady(root, tag) {
-	const findings = checkVersion(readRelease(root, tag))
+	const findings = [...checkVersion(readRelease(root, tag)), ...checkContractOf(root)]
 	if (findings.length === 0) return
 	const list = findings.map(({ file, message }) => `${file}: ${message}`)
 	throw new Error(`no ZIP for the tag "${tag}":\n${list.join('\n')}`)

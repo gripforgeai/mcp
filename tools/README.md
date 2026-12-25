@@ -69,7 +69,8 @@ than the one its README announces is refused too: compile it on an older system.
   recorded in `contract/released.json`, and no tool still waited for;
 - **npm only**: a package that is not `private`, and whose internal packages are bundled.
 
-`publish.yml` asks for both, `npm run zip -- --tag` for the first one only.
+`publish.yml` asks for both, `npm run zip -- --tag` for the first one only. Both also apply `check-contract.mjs`, which reads
+the list of tools in `contract/released.json`: `publish.yml` with `npm run check`, and `zip` by itself.
 
 The MCP SDK carries a copy of other packages, that no lock file mentions. `lib/licences.mjs` finds them by the marks
 left in its files, and stops when one is not installed here: `ajv-formats` and `content-type` are in the
@@ -166,6 +167,9 @@ Ce que chaque contrôle refuse :
   - pour toute version, ZIP ou npm : une version qui n'est pas `X.Y.Z`, ou qui diffère entre le tag, le paquet et
     `server.json`, un contrat qui ne l'enregistre pas, un outil encore attendu ;
   - pour npm seulement : un paquet `private`, un paquet interne qui n'est pas embarqué.
+
+  Les deux appliquent aussi `check-contract.mjs`, qui lit la liste d'outils de `contract/released.json` : `publish.yml` par
+  `npm run check`, et `zip` de lui-même.
 
 Les contrôles du contrat, des fichiers générés et du paquet demandent une compilation d'abord. Les scripts lisent les
 fichiers que Git suit ou ajouterait ; `--root <dossier>` vérifie un autre dépôt.

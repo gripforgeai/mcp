@@ -17,6 +17,8 @@ import test from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { strFromU8, unzipSync } from 'fflate'
 import { deliveredWindow } from '#mcp/delivered-window.js'
+import { contractFiles } from '#support/contract.mjs'
+import { copyOf } from '#tools/copy-studio-urls.mjs'
 import { bundledPackages, licencesText } from '#tools/lib/licences.mjs'
 import { rootFromArgs } from '#tools/lib/tree.mjs'
 import { checkWindowProgram, commitOf, versionOf, writeZip } from '#tools/zip.mjs'
@@ -41,17 +43,29 @@ test('a build without a tag has a dated version, after the last one', () => {
 	assert.equal(version('1.0.9'), '1.0.10-dev.202601020304.abcdef0')
 })
 
+/** What version 1.2.3 records: the only tool of the small contract, with the changes given. */
+const recorded = (changes = {}) => ({
+	schema: 'gripforge.mcp-released/1',
+	version: '1.2.3',
+	tools: [{ name: 'asset_get' }],
+	...changes
+})
+
 /** A small repository that is ready for version 1.2.3, except for what `changes` replaces. */
 function ready(t, changes = {}) {
 	const json = {
 		'packages/mcp/package.json': { version: '1.2.3', private: true },
 		'server.json': { version: '1.2.3', packages: [{ version: '1.2.3' }] },
-		'contract/released.json': { version: '1.2.3', tools: [] },
+		'contract/released.json': recorded(),
 		'tools/contract-awaited.json': [],
 		'generated/manifest.json': { tools: [] },
 		...changes
 	}
+	const contract = contractFiles()
+	const addresses = JSON.parse(contract.get('studio-urls.json'))
 	return folder(t, {
+		...Object.fromEntries([...contract].map(([path, text]) => [`contract/${path}`, text])),
+		...Object.fromEntries(copyOf(Buffer.from(`${JSON.stringify(addresses, null, 2)}\n`))),
 		'packages/mcp/dist/bin.js': "console.log('program')\n",
 		'packages/mcp/zip/README.md': 'read me',
 		'packages/mcp/zip/README.fr.md': 'lisez-moi',
@@ -79,7 +93,11 @@ test('a tag is refused when a file does not follow, and nothing is written', asy
 		[{}, '1.2.3', /the tag must be v1\.2\.3/],
 		[{}, '', /the tag must be v1\.2\.3/],
 		[{ 'server.json': late }, 'v1.2.3', /server\.json: every version must be 1\.2\.3/],
-		[{ 'contract/released.json': { version: null } }, 'v1.2.3', /contract\/released\.json/],
+		[
+			{ 'contract/released.json': recorded({ version: null }) },
+			'v1.2.3',
+			/must record the tools/
+		],
 		[{ 'tools/contract-awaited.json': ['asset_get'] }, 'v1.2.3', /contract-awaited\.json/],
 		[
 			{ 'packages/mcp/package.json': { version: preview } },
@@ -93,8 +111,22 @@ test('a tag is refused when a file does not follow, and nothing is written', asy
 	}
 })
 
+test('a tag is refused when the record of its tools is not valid, or not exact', async (t) => {
+	for (const [tools, message] of [
+		[undefined, /contract\/released\.json: .*tools/],
+		['asset_get', /contract\/released\.json: .*array/],
+		[['asset_get'], /contract\/released\.json: .*object/],
+		[[{ name: 'Asset get' }], /contract\/released\.json: .*pattern/],
+		[[], /contract\/released\.json: must list exactly the stable tools of 1\.2\.3/]
+	]) {
+		const path = ready(t, { 'contract/released.json': recorded({ tools }) })
+		await assert.rejects(writeZip(path, { commit, date, tag: 'v1.2.3' }), message)
+		assert.equal(existsSync(join(path, 'dist')), false)
+	}
+})
+
 test('a build without a tag does not ask for a version that is ready', async (t) => {
-	const path = ready(t, { 'contract/released.json': { version: null } })
+	const path = ready(t, { 'contract/released.json': recorded({ version: null }) })
 	const { latest } = await writeZip(path, { commit, date })
 	assert.equal(latest.version, '1.2.4-dev.202601020304.abcdef0')
 })
