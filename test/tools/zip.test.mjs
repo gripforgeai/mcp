@@ -192,10 +192,14 @@ test('the same studio window gives the same bytes', async (t) => {
 	assert.deepEqual(await build(), await build())
 })
 
-test('a studio window for another system, or that holds a home folder, is refused', () => {
+test('a studio window for another system, a newer glibc, or that holds a home folder, is refused', () => {
 	checkWindowProgram(elf())
 	for (const program of [elf({ machine: 0xb7 }), Buffer.from('MZ'), Buffer.alloc(0)])
 		assert.throws(() => checkWindowProgram(program), /for Linux x64/)
+	const glibc = (...minors) =>
+		elf({ rest: minors.map((minor) => `GLIBC_${2}.${minor}`).join(' ') })
+	checkWindowProgram(glibc(9, 34))
+	assert.throws(() => checkWindowProgram(glibc(35, 4)), /glibc 2\.35/)
 	const rest = ['', 'home', 'someone', '.cargo'].join('/')
 	assert.throws(() => checkWindowProgram(elf({ rest })), /--remap-path-prefix/)
 })

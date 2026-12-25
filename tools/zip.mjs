@@ -33,6 +33,8 @@ const WINDOW = {
 	source: 'apps/studio-window',
 	/** The folder of its ZIP, and the program in it. packages/mcp/src/delivered-window.ts looks for them. */
 	name: 'gripforge-studio-window',
+	/** The version 2 of glibc that its README announces: 2.34. */
+	glibc: 34,
 	copies: {
 		'README.md': 'packages/mcp/zip/studio-window/README.md',
 		'README.fr.md': 'packages/mcp/zip/studio-window/README.fr.md',
@@ -84,14 +86,22 @@ async function filesOf(root) {
 }
 
 /**
- * Refuses a program that would not start on Linux x64, or that tells who compiled it: the ZIP is public.
+ * Refuses a program that would not start where its README says, or that tells who compiled it: the ZIP is public.
  * @param {Buffer} program
  */
 export function checkWindowProgram(program) {
 	const isElf64 = program.subarray(0, 6).equals(Buffer.from([0x7f, 0x45, 0x4c, 0x46, 2, 1]))
 	if (!isElf64 || program.length < 20 || program.readUInt16LE(18) !== 0x3e)
 		throw new Error('the studio window must be a program for Linux x64')
-	if (/\/(?:home|Users)\/[\w.-]+\//.test(program.toString('latin1')))
+	const text = program.toString('latin1')
+	const needed = Math.max(
+		...[...text.matchAll(/GLIBC.2\.(\d+)/g)].map(([, minor]) => Number(minor))
+	)
+	if (needed > WINDOW.glibc)
+		throw new Error(
+			`the studio window needs glibc 2.${needed}, and its README says 2.${WINDOW.glibc}: compile it on an older system`
+		)
+	if (/\/(?:home|Users)\/[\w.-]+\//.test(text))
 		throw new Error(
 			'the studio window holds the path of a home folder: compile it with RUSTFLAGS="--remap-path-prefix=$HOME=/build"'
 		)

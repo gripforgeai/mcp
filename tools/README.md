@@ -39,8 +39,8 @@ licences, and may download sources. In addition to the above:
   recognises the window that came with it.
 
 A program for another system is refused, and one that holds the path of a home folder, which Rust writes in it: compile
-with `RUSTFLAGS="--remap-path-prefix=$HOME=/build"`. The program asks for the glibc of the system that compiled it, or a
-later one: compile on an old one, no later than the one that its README announces.
+with `RUSTFLAGS="--remap-path-prefix=$HOME=/build"`. A program that needs a later glibc
+than the one its README announces is refused too: compile it on an older system.
 
 The MCP SDK carries a copy of other packages, that no lock file mentions. `lib/licences.mjs` finds them by the marks
 left in its files, and stops when one is not installed here: `ajv-formats` and `content-type` are in the
@@ -93,8 +93,8 @@ d'exécution, les pages de [packages/mcp/zip/studio-window](../packages/mcp/zip/
 de ses paquets et celle de la bibliothèque standard de Rust), la variante `window-linux-x64` dans `latest.json`, et
 `studio-window.json` dans le ZIP du client : le SHA-256 de ce programme, par système, pour que le client reconnaisse la
 fenêtre livrée avec lui. Un programme pour un autre système est refusé, comme celui qui contient le chemin d'un dossier
-personnel, que Rust y écrit : compiler avec `RUSTFLAGS="--remap-path-prefix=$HOME=/build"`. Le programme demande la glibc du
-système qui l'a compilé, ou une plus récente : ne pas compiler avec une glibc plus récente que celle annoncée par son README.
+personnel, que Rust y écrit : compiler avec `RUSTFLAGS="--remap-path-prefix=$HOME=/build"`. Un programme qui demande
+une glibc plus récente que celle annoncée par son README est refusé aussi : le compiler sur un système plus ancien.
 Le SDK MCP contient une copie d'autres paquets, absents du fichier de verrouillage. `lib/licences.mjs` les trouve aux
 marques laissées dans ses fichiers, et s'arrête si l'un n'est pas installé ici : `ajv-formats` et `content-type` sont
 dans les dépendances de développement pour leur licence seulement.
