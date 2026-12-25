@@ -123,6 +123,103 @@
           "$ref": "warning.schema.json#/$defs/warnings"
         }
       }
+    },
+    "startedJob": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "status", "progress"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(?:gen|imp|stu)_.+$",
+          "description": "Pass it as job_id.",
+          "x-fr": "À passer dans job_id."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["generation", "import", "studio"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["queued", "running", "waiting_user", "succeeded", "failed", "cancelled"]
+        },
+        "progress": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "title": {
+          "type": ["string", "null"],
+          "description": "Name for the user, in the language of the request.",
+          "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+        },
+        "cost": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Cost in credits. Null when the account sees no cost.",
+          "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+        },
+        "charged": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Credits really charged. Nothing is charged for a failure.",
+          "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+        },
+        "poll_after_s": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Seconds to wait before job_get. Null when the job is over.",
+          "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+        },
+        "result": {
+          "type": ["object", "null"],
+          "description": "Set when the job is already over. job_get describes it.",
+          "x-fr": "Présent quand le travail est déjà fini. job_get le décrit."
+        },
+        "error": {
+          "type": ["object", "null"],
+          "description": "Set when it already failed: code, message, how_to_fix. job_get describes it.",
+          "x-fr": "Présent s'il a déjà échoué : code, message, how_to_fix. job_get le décrit."
+        },
+        "studio_url": {
+          "type": ["string", "null"]
+        },
+        "next": {
+          "description": "The next call, ready to send.",
+          "x-fr": "L'appel suivant, prêt à envoyer.",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["tool", "args"],
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "args": {
+                  "type": "object"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "startedResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["job", "warnings"],
+      "properties": {
+        "job": {
+          "$ref": "#/$defs/startedJob"
+        },
+        "warnings": {
+          "$ref": "warning.schema.json#/$defs/warnings"
+        }
+      }
     }
   }
 }

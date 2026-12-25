@@ -56,6 +56,30 @@ test('reference: a planned tool says that it is not available', () => {
 	assert.doesNotMatch(page('en/asset_get', readTool()), /not available yet/)
 })
 
+test('reference: a planned field is marked, with its own examples, and the site does not list it', () => {
+	const { output, examples } = readTool()
+	const box = {
+		type: 'object',
+		'x-planned': true,
+		required: ['weight'],
+		properties: { weight: { type: 'integer' } }
+	}
+	const coming = readTool({
+		output: { ...output, properties: { ...output.properties, box } },
+		examples: [
+			...examples,
+			{ ...examples[0], id: 'coming', planned: true, output: { size: 3, box: { weight: 5 } } }
+		]
+	})
+	const english = page('en/asset_get', coming)
+	assert.match(english, /\| `box.weight` \| `integer` \| yes \| \*\*Planned\.\*\* \|/)
+	assert.match(english, /\| `size` \| `integer` \| yes \| {2}\|/)
+	assert.match(english, /## Planned examples[^]*"weight": 5/)
+	assert.match(page('fr/asset_get', coming), /\*\*Prévu\.\*\*[^]*## Exemples prévus/)
+	assert.doesNotMatch(page('en/asset_get', readTool()), /Planned/)
+	for (const [, text] of siteCatalogs(manifestOf(coming))) assert.ok(!text.includes('weight'))
+})
+
 test('reference: a deprecated tool leads to the one that replaces it', () => {
 	const deprecated = { since: '1.0.0', replaced_by: 'asset_get' }
 	const old = readTool({ name: 'job_get', category: 'jobs', deprecated })

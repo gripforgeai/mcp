@@ -13,6 +13,7 @@ request shows what changes for the public. `npm run guard:gen` fails when one is
 About the manifest:
 
 - **Planned tools are in it.** Filter them on `availability` before you serve a list.
+- **Planned fields are apart**, in the `planned` key of a tool (`output`, `examples`): `output` only says what is served.
 - `input` and `output` hold no `$ref`, and keep the French descriptions in `x-fr`. `toolListEntry`, in
   [packages/contract](../packages/contract/README.md), gives a tool as `tools/list` sends it.
 - `fingerprint` changes with anything in the manifest, its version included. `fingerprintOf` computes it again.
@@ -28,6 +29,7 @@ résultat de chaque outil (un type peut accepter plus que le schéma, il ne le r
 des outils pour une page du site.
 
 - **Les outils prévus sont dans le manifeste** : les filtrer sur `availability` avant de servir une liste.
+- **Les champs prévus sont à part**, dans la clé `planned` d'un outil (`output`, `examples`) : `output` ne dit que ce qui est servi.
 - `input` et `output` n'ont plus de `$ref` et gardent le français dans `x-fr`. `toolListEntry` donne un outil
   tel que `tools/list` l'envoie.
 - `fingerprint` change avec tout le contenu, version comprise ; `fingerprintOf` le recalcule.

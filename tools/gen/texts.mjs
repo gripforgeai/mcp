@@ -93,6 +93,9 @@ export const TEXTS = {
 			pairs: 'object: a value by name',
 			text: 'text'
 		},
+		plannedField: '**Planned.**',
+		plannedFields: 'What is marked **Planned** is not returned yet.',
+		plannedExamples: 'Planned examples',
 		examples: 'Examples',
 		call: 'Call:',
 		returns: 'Result:',
@@ -200,6 +203,9 @@ export const TEXTS = {
 			pairs: 'objet : une valeur par nom',
 			text: 'texte'
 		},
+		plannedField: '**Prévu.**',
+		plannedFields: "Ce qui est marqué **Prévu** n'est pas encore rendu.",
+		plannedExamples: 'Exemples prévus',
 		examples: 'Exemples',
 		call: 'Appel :',
 		returns: 'Résultat :',

@@ -23,6 +23,8 @@ Aucun.
 
 ## Résultat
 
+Ce qui est marqué **Prévu** n'est pas encore rendu.
+
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `account` | `object` | oui |  |
@@ -41,6 +43,13 @@ Aucun.
 | `credits.usage_percent` | `number \| null` | oui | Part de l'abonnement déjà utilisée. Null sans abonnement. |
 | `credits.blocked_reason` | `"disk_quota_exceeded" \| "payment_overdue" \| "email_unverified" \| null` | oui | Pourquoi le compte ne peut que lire, le cas échéant. |
 | `credits.buy_url` | `string` | oui | Page Consommation du compte, pour l'utilisateur : elle mène aux offres et aux crédits. |
+| `credits.spend_first` | `"quota" \| "included" \| "credits"` | oui | **Prévu.** Ce qui paie d'abord : quota, l'usage de la semaine de l'abonnement ; included, les créations ci-dessous ; credits, les crédits achetés. |
+| `credits.week_ends_at` | `string \| null` | oui | **Prévu.** Quand usage_percent repart de 0 (ISO 8601). Null sans abonnement. |
+| `credits.units` | `object[]` | oui | **Prévu.** Créations incluses restantes, par type. Vide : aucune. |
+| `credits.units[].kind` | `string` | oui | **Prévu.** models, concepts (un par image), textures, animations, vfx, huds… |
+| `credits.units[].month_left` | `integer` | oui | **Prévu.** Donnés par l'abonnement, jusqu'à month_ends_at. |
+| `credits.units[].bought_left` | `integer` | oui | **Prévu.** Achetés une fois. Ils n'expirent pas. |
+| `credits.month_ends_at` | `string \| null` | oui | **Prévu.** Jusqu'à quand month_left est utilisable (ISO 8601). |
 | `disk` | `object` | oui |  |
 | `disk.used_bytes` | `integer` | oui |  |
 | `disk.quota_bytes` | `integer` | oui |  |
@@ -101,6 +110,131 @@ Résultat :
     "usage_percent": null,
     "blocked_reason": null,
     "buy_url": "$any"
+  },
+  "disk": {
+    "used_bytes": 0,
+    "quota_bytes": "$any",
+    "percent": 0,
+    "state": "ok"
+  },
+  "client": null,
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.
+
+## Exemples prévus
+
+Ce qui est marqué **Prévu** n'est pas encore rendu.
+
+### Un abonné : un pourcentage, jamais un nombre de crédits
+
+Appel :
+
+```json
+{
+  "name": "account_get",
+  "arguments": {}
+}
+```
+
+Résultat :
+
+```json
+{
+  "account": {
+    "email": "$any"
+  },
+  "key": {
+    "scopes": [
+      "read"
+    ]
+  },
+  "workspace": {
+    "workspace_id": "$any",
+    "name": "$any"
+  },
+  "other_workspaces": [],
+  "credits": {
+    "mode": "subscriber",
+    "balance": null,
+    "usage_percent": 40,
+    "blocked_reason": null,
+    "buy_url": "$any",
+    "spend_first": "quota",
+    "week_ends_at": "$any",
+    "units": [
+      {
+        "kind": "models",
+        "month_left": 9,
+        "bought_left": 0
+      },
+      {
+        "kind": "concepts",
+        "month_left": 30,
+        "bought_left": 0
+      }
+    ],
+    "month_ends_at": "$any"
+  },
+  "disk": {
+    "used_bytes": 0,
+    "quota_bytes": "$any",
+    "percent": 0,
+    "state": "ok"
+  },
+  "client": null,
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.
+
+### Sans abonnement : des crédits et des créations achetées une fois
+
+Appel :
+
+```json
+{
+  "name": "account_get",
+  "arguments": {}
+}
+```
+
+Résultat :
+
+```json
+{
+  "account": {
+    "email": "$any"
+  },
+  "key": {
+    "scopes": [
+      "read"
+    ]
+  },
+  "workspace": {
+    "workspace_id": "$any",
+    "name": "$any"
+  },
+  "other_workspaces": [],
+  "credits": {
+    "mode": "credits",
+    "balance": 120,
+    "usage_percent": null,
+    "blocked_reason": null,
+    "buy_url": "$any",
+    "spend_first": "included",
+    "week_ends_at": null,
+    "units": [
+      {
+        "kind": "models",
+        "month_left": 0,
+        "bought_left": 5
+      }
+    ],
+    "month_ends_at": null
   },
   "disk": {
     "used_bytes": 0,

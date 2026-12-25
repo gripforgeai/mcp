@@ -129,6 +129,122 @@
         },
         "warnings": []
       }
+    },
+    {
+      "id": "paid-by-pack",
+      "given": "pack",
+      "planned": true,
+      "title": {
+        "en": "Paid by a model bought in a pack",
+        "fr": "Payé par un modèle acheté dans un pack"
+      },
+      "input": {
+        "generator": "model3d.generate",
+        "params": {
+          "image": "$fixture.concept",
+          "type": "object",
+          "profil": "standard"
+        }
+      },
+      "output": {
+        "quote": {
+          "mode": "credits",
+          "cost": 10,
+          "lines": "$any",
+          "can_pay": true,
+          "reason": null,
+          "balance_after": "$any",
+          "usage_percent": null,
+          "max_cost": 10,
+          "payment": {
+            "source": "pack",
+            "included": false,
+            "units": {
+              "models": 1
+            },
+            "units_left": {
+              "models": 4
+            },
+            "out_of_pack": []
+          }
+        },
+        "warnings": "$any"
+      }
+    },
+    {
+      "id": "paid-by-usage",
+      "given": "subscriber",
+      "planned": true,
+      "title": {
+        "en": "A subscriber: the weekly usage pays",
+        "fr": "Un abonné : l'usage de la semaine paie"
+      },
+      "input": {
+        "generator": "model3d.generate",
+        "params": {
+          "image": "$fixture.concept",
+          "type": "object",
+          "profil": "standard"
+        }
+      },
+      "output": {
+        "quote": {
+          "mode": "subscriber",
+          "cost": null,
+          "lines": null,
+          "can_pay": true,
+          "reason": null,
+          "balance_after": null,
+          "usage_percent": 40,
+          "max_cost": 0,
+          "payment": {
+            "source": "subscription",
+            "included": false,
+            "units": {},
+            "units_left": {},
+            "out_of_pack": []
+          }
+        },
+        "warnings": "$any"
+      }
+    },
+    {
+      "id": "option-out-of-pack",
+      "given": "pack",
+      "planned": true,
+      "title": {
+        "en": "An option that the pack does not cover: credits pay",
+        "fr": "Une option que le pack ne couvre pas : les crédits paient"
+      },
+      "input": {
+        "generator": "model3d.generate",
+        "params": {
+          "image": "$fixture.concept",
+          "type": "object",
+          "profil": "standard",
+          "options": ["finesse=ultra"]
+        }
+      },
+      "output": {
+        "quote": {
+          "mode": "credits",
+          "cost": 13,
+          "lines": "$any",
+          "can_pay": true,
+          "reason": null,
+          "balance_after": "$any",
+          "usage_percent": null,
+          "max_cost": 13,
+          "payment": {
+            "source": "credits",
+            "included": false,
+            "units": {},
+            "units_left": {},
+            "out_of_pack": ["finesse=ultra"]
+          }
+        },
+        "warnings": "$any"
+      }
     }
   ]
 }

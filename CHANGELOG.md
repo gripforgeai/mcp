@@ -33,6 +33,10 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: `asset.hud_image` and `asset.vfx_invalid`, when a file sent cannot become a HUD or a visual effect.
 - Fixed: `job_list` gives the jobs of the account of the key, not those of the whole space. Titles are in the language of the
   request. The examples of `generation_start`, `upload_finish` and `asset_upload` show the whole job.
+- Added: planned, `account_update` chooses what pays first: subscription usage, included creations or credits. Only when the user
+  asks. `account_get` and `generation_quote` will say what is left by type and what pays. None of it is served yet.
+- Changed: `generation_start`, `upload_finish` and `asset_upload` no longer describe a result and an error in detail: `job_get`
+  does, for all of them. What they return does not change.
 - Changed: a version is published by a `v*` tag only. A push to a branch no longer publishes.
 - Changed: Node.js 22.13 or later will be required.
 

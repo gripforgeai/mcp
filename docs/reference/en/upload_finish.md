@@ -42,23 +42,8 @@ Finish an upload once every part is sent: makes a new asset (give category and n
 | `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
 | `job.charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
 | `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
-| `job.result` | `object \| null` | no |  |
-| `job.result.assets` | `object[]` | yes |  |
-| `job.result.assets[].asset_id` | `string` | yes |  |
-| `job.result.assets[].version` | `integer \| null` | no |  |
-| `job.result.assets[].name` | `string` | yes |  |
-| `job.result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
-| `job.result.assets[].studio_url` | `string \| null` | no |  |
-| `job.result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `job.result.values` | `object` | no | What was made instead of an asset. Example: a HUD theme. |
-| `job.error` | `object \| null` | no |  |
-| `job.error.code` | `string` | yes |  |
-| `job.error.message` | `string` | yes |  |
-| `job.error.how_to_fix` | `string` | yes |  |
-| `job.error.url` | `string \| null` | no | Page to give to the user. |
-| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example of a path: /params/type. |
-| `job.error.fields.*` | `string[]` | no |  |
-| `job.error.retry_after_s` | `number \| null` | no | Seconds to wait before calling again. |
+| `job.result` | `object \| null` | no | Set when the job is already over. job_get describes it. |
+| `job.error` | `object \| null` | no | Set when it already failed: code, message, how_to_fix. job_get describes it. |
 | `job.studio_url` | `string \| null` | no |  |
 | `job.next` | `object \| null` | no | The next call, ready to send. |
 | `job.next.tool` | `string` | yes |  |

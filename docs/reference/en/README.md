@@ -11,6 +11,7 @@ The tools of version 1.0.0-dev.0 of the contract, by category.
 | Tool | Use | State |
 | --- | --- | --- |
 | [account_get](account_get.md) | Read the account | Available |
+| [account_update](account_update.md) | Choose what pays first | Planned |
 
 ## [My assets and community](assets.md)
 

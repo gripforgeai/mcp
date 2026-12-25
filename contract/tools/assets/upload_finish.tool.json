@@ -67,7 +67,7 @@
     }
   },
   "output": {
-    "$ref": "../../shapes/job.schema.json#/$defs/jobResult"
+    "$ref": "../../shapes/job.schema.json#/$defs/startedResult"
   },
   "errors": [
     "validation.failed",

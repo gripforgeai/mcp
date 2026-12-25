@@ -1,7 +1,14 @@
 import { createValidator, problemsOf, type Validator } from './validator.js'
-import { resolveRefs, visitSchemas } from './json-schema.js'
+import {
+	hasKeyword,
+	PLANNED_KEYWORD,
+	resolveRefs,
+	visitSchemas,
+	withoutKeyword,
+	withoutPlanned
+} from './json-schema.js'
 import { checkTool } from './tool-rules.js'
-import type { Contract, Finding, JsonSchema, Tool, ToolDeclaration } from './types.js'
+import type { Contract, Finding, JsonSchema, Tool, ToolDeclaration, ToolExample } from './types.js'
 
 const TOOL_SCHEMA = 'schema/tool.schema.json'
 const LISTS_SCHEMA = 'schema/lists.schema.json'
@@ -71,7 +78,8 @@ export function parseContract(files: ContractFiles): {
 		if (!findings.some((finding) => finding.file === file)) contract.tools.push(tool)
 	}
 	for (const tool of contract.tools) {
-		for (const part of [tool.input, tool.output])
+		splitPlanned(tool, (rule, message) => add(tool.file, rule, message))
+		for (const part of [tool.input, tool.planned?.output ?? tool.output])
 			checkFields(part, (message) => add(tool.file, 'languages', message))
 		checkTool(tool, contract, validator, (rule, message) => add(tool.file, rule, message))
 	}
@@ -164,7 +172,7 @@ function readShapes(
 		if (definitions.length === 0) add(file, 'json-schema', 'no $defs: nothing can use it')
 		for (const [name, definition] of definitions) {
 			try {
-				const shape = resolveRefs(definition, file, files)
+				const shape = withoutPlanned(resolveRefs(definition, file, files))
 				validator.compile(shape)
 				shapes[`${SHAPE_FILE.exec(file)![1]}/${name}`] = shape
 				checkFields(definition, (message) => add(file, 'languages', `${name}: ${message}`))
@@ -175,6 +183,42 @@ function readShapes(
 	}
 	return shapes
 }
+
+/**
+ * Takes what is planned out of the result and of the examples: a server that reads the contract then serves what it
+ * did before, and nothing more.
+ */
+function splitPlanned(tool: Tool, add: (rule: string, message: string) => void) {
+	const { output, examples } = tool
+	const served = withoutPlanned(output)
+	if (hasKeyword(tool.input, PLANNED_KEYWORD) || hasKeyword(served, PLANNED_KEYWORD)) {
+		add('planned', `${PLANNED_KEYWORD} is only for a field of a result, and its value is true`)
+		// Said once: the validator does not know this keyword.
+		tool.input = withoutKeyword(tool.input, PLANNED_KEYWORD)
+	}
+	const coming = examples.filter(({ planned }) => planned)
+	const isPlanned = hasKeyword(output, PLANNED_KEYWORD)
+	if (isPlanned !== coming.length > 0)
+		add(
+			'planned',
+			isPlanned
+				? 'a planned field needs an example marked as planned'
+				: 'an example is marked as planned, and no field of the result is'
+		)
+	if (!isPlanned) return
+	tool.output = withoutKeyword(served, PLANNED_KEYWORD)
+	tool.examples = examples.filter(({ planned }) => !planned)
+	tool.planned = { output, examples: coming.map(withoutMark) }
+	if (tool.examples.length === 0) add('planned', 'an example must show what is served')
+}
+
+const withoutMark = ({ id, given, title, input, output }: ToolExample): ToolExample => ({
+	id,
+	given,
+	title,
+	input,
+	output
+})
 
 /**
  * Only a parameter must have a description, which tool.schema.json says. Anywhere else (a field of a

@@ -30,6 +30,8 @@ test('the closed lists hold what the documentation says', () => {
 		'generator/params',
 		'job/job',
 		'job/jobResult',
+		'job/startedJob',
+		'job/startedResult',
 		'open/openResult',
 		'open/opened',
 		'open/url',

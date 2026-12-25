@@ -1,0 +1,104 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "account_update",
+  "category": "space",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "usage",
+      "action": "choose what pays first"
+    }
+  ],
+  "access": {
+    "scope": "spend"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Choose what pays first",
+    "fr": "Choisir ce qui paie d'abord"
+  },
+  "description": {
+    "en": "Change what pays first for a generation: subscription usage, included creations or credits. Only when the user explicitly asks; never to work around an empty allowance. It applies to the whole account, in every space. A generation already started keeps the setting it had. Nothing is bought or charged.",
+    "fr": "Changer ce qui paie d'abord une génération : usage de l'abonnement, créations incluses ou crédits. Seulement quand l'utilisateur le demande explicitement ; jamais pour contourner une réserve vide. Vaut pour tout le compte, dans tous ses espaces. Une génération déjà lancée garde son réglage. Rien n'est acheté ni débité."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["spend_first"],
+    "properties": {
+      "spend_first": {
+        "type": "string",
+        "enum": ["quota", "included", "credits"],
+        "description": "Order. quota: weekly usage, included creations, credits. included: creations, usage, credits. credits: credits, usage, creations.",
+        "x-fr": "Ordre. quota : usage de la semaine, créations incluses, crédits. included : créations, usage, crédits. credits : crédits, usage, créations."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["spend_first", "warnings"],
+    "properties": {
+      "spend_first": {
+        "type": "string",
+        "enum": ["quota", "included", "credits"],
+        "description": "The setting now in place. account_get gives what is left.",
+        "x-fr": "Le réglage désormais en place. account_get donne ce qui reste."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "included-first",
+      "given": "pack",
+      "title": {
+        "en": "The user asks to use the creations of their pack first",
+        "fr": "L'utilisateur demande d'utiliser d'abord les créations de son pack"
+      },
+      "input": {
+        "spend_first": "included"
+      },
+      "output": {
+        "spend_first": "included",
+        "warnings": []
+      }
+    },
+    {
+      "id": "back-to-automatic",
+      "given": "subscriber",
+      "title": {
+        "en": "The user goes back to the automatic order",
+        "fr": "L'utilisateur revient à l'ordre automatique"
+      },
+      "input": {
+        "spend_first": "quota"
+      },
+      "output": {
+        "spend_first": "quota",
+        "warnings": []
+      }
+    }
+  ]
+}

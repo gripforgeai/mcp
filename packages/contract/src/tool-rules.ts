@@ -1,8 +1,8 @@
 // Rules about one declaration that a JSON Schema cannot express: they look at another file, or
 // compare two parts of the declaration. The others are in contract/schema/tool.schema.json.
-import { acceptPlaceholders, isObject } from './json-schema.js'
+import { acceptPlaceholders, isObject, PLANNED_KEYWORD, withoutKeyword } from './json-schema.js'
 import { PLACEHOLDER, problemsOf, type Validator } from './validator.js'
-import type { Contract, JsonSchema, Tool } from './types.js'
+import type { Contract, JsonSchema, Tool, ToolExample } from './types.js'
 
 /** Longest answer shown in an example, in characters. */
 const EXAMPLE_OUTPUT = 20_000
@@ -55,10 +55,24 @@ function checkReferences(tool: Tool, contract: Contract, add: Add) {
 }
 
 function checkExamples(tool: Tool, validator: Validator, add: Add) {
-	const validators = { input: compile('input'), output: compile('output') }
-	const ids = tool.examples.map(({ id }) => id)
+	const { planned } = tool
+	const ids = [...tool.examples, ...(planned?.examples ?? [])].map(({ id }) => id)
 	if (new Set(ids).size !== ids.length) add('examples', 'two examples have the same id')
-	for (const example of tool.examples) {
+	const input = compile('input', tool.input)
+	checkAll(tool.examples, { input, output: compile('output', tool.output) })
+	if (planned) {
+		const output = withoutKeyword(planned.output, PLANNED_KEYWORD)
+		checkAll(planned.examples, { input, output: compile('output', output) })
+	}
+
+	function checkAll(
+		examples: ToolExample[],
+		validators: Record<'input' | 'output', ReturnType<typeof compile>>
+	) {
+		for (const example of examples) checkOne(example, validators)
+	}
+
+	function checkOne(example: ToolExample, validators: Parameters<typeof checkAll>[1]) {
 		for (const part of ['input', 'output'] as const) {
 			const where = `${example.id}, ${part}`
 			for (const text of stringsOf(example[part])) {
@@ -75,8 +89,7 @@ function checkExamples(tool: Tool, validator: Validator, add: Add) {
 			add('budget', `${example.id}: the answer is over ${EXAMPLE_OUTPUT} characters`)
 	}
 
-	function compile(part: 'input' | 'output') {
-		const schema: JsonSchema = tool[part]
+	function compile(part: 'input' | 'output', schema: JsonSchema) {
 		if (part === 'output' && schema.type !== 'object') {
 			add('json-schema', 'output must be of type object')
 			return null
