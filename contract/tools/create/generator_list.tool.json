@@ -49,8 +49,8 @@
     "fr": "Lister ce qui peut être généré"
   },
   "description": {
-    "en": "Read this before saying that something cannot be made. Generators and processes: 3D model, skeleton, real size and orientation, texture, sky, animation, image, HUD, edit by a sentence. Still being completed, may fail: LOD, finish, weapon grip, face, visual effect. No sound, no game. Several pages: follow next_cursor. With asset_id: only what applies to this asset and its kind. Then generator_get.",
-    "fr": "À lire avant de dire « impossible ». Générateurs et traitements : modèle 3D, squelette, taille réelle et sens, texture, ciel, animation, image, HUD, retouche par une phrase. Pas encore au point, peuvent échouer : LOD, finition, prise d'arme, visage, effet visuel. Ni son ni jeu. Plusieurs pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset et son type. Puis generator_get."
+    "en": "Read this before saying that something cannot be made. New asset: 3D model, texture, sky, animation, image, HUD, visual effect*. New version of an asset: skeleton, real size and orientation, edit by a sentence, LOD*, finish*, weapon grip*, face*. (* unfinished, may fail.) No sound, no game. Several pages: follow next_cursor. With asset_id: what applies to this asset and kind. Then generator_get.",
+    "fr": "À lire avant de dire « impossible ». Nouvel asset : modèle 3D, texture, ciel, animation, image, HUD, effet visuel*. Nouvelle version d'un asset : squelette, taille réelle et sens, retouche par une phrase, LOD*, finition*, prise d'arme*, visage*. (* pas encore au point, peut échouer.) Ni son ni jeu. Pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset. Puis generator_get."
   },
   "input": {
     "type": "object",

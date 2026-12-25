@@ -59,11 +59,27 @@ const PROCESS_WORDS = {
 	'model3d.face': { en: /\bface\b/i, fr: /\bvisage\b/i }
 }
 
-/** `model3d.generate` in a text or in a value. `asset.not_found` and `docs/README.md` are not generators. */
+/** The only words that announce texture.edit, sky.edit, hud.edit and vfx.edit. */
+const EDIT_WORDS = { en: /\bedit by a sentence\b/i, fr: /\bretouche par une phrase\b/i }
+
+const ERRORS = contract.errors.map(({ code }) => code)
+
+/**
+ * `model3d.generate` in a text, whatever its family: an unknown family is a mistake too. `asset.not_found`,
+ * `docs/README.md` and the codes of the errors are not generators.
+ */
 const generatorsIn = (text) =>
-	(text.match(/(?<![\w./-])[a-z][a-z0-9]*\.[a-z][a-z-]*(?![\w/-])/g) ?? []).filter((word) =>
-		FAMILIES.includes(familyOf(word))
+	(text.match(/(?<![\w./-])[a-z][a-z0-9]*\.[a-z][a-z-]*(?![\w/-])/g) ?? []).filter(
+		(word) => !ERRORS.includes(word)
 	)
+const unknownGenerators = (text) =>
+	generatorsIn(text).filter((generator) => !GENERATORS.includes(generator))
+
+/** Words of the instructions that are written like a tool, and are fields. */
+const FIELDS = ['max_cost', 'poll_after_s', 'how_to_fix']
+const toolsIn = (text) =>
+	(text.match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? []).filter((word) => !FIELDS.includes(word))
+const unknownTools = (text) => toolsIn(text).filter((name) => !tool(name))
 
 test('every generator that the contract names is in the list of the generators', () => {
 	const inExamples = tools.flatMap(({ examples }) =>
@@ -89,7 +105,11 @@ test('every generator that the contract names is in the list of the generators',
 test('generator_list names every family of generators, and the processes of a model, in both languages', () => {
 	assert.deepEqual(Object.keys(FAMILY_WORDS).sort(), FAMILIES.sort())
 	const { description } = tool('generator_list')
-	for (const [name, words] of Object.entries({ ...FAMILY_WORDS, ...PROCESS_WORDS }))
+	for (const [name, words] of Object.entries({
+		...FAMILY_WORDS,
+		...PROCESS_WORDS,
+		edit: EDIT_WORDS
+	}))
 		for (const language of ['en', 'fr'])
 			assert.match(description[language], words[language], `${name}, ${language}`)
 })
@@ -99,26 +119,50 @@ test('every generator named in the instructions or in a description exists', () 
 		instructions,
 		...tools.flatMap(({ description }) => [description.en, description.fr])
 	]
-	const cited = texts.flatMap(generatorsIn)
-	assert.ok(cited.includes('model3d.autorig'))
+	assert.ok(texts.flatMap(generatorsIn).includes('model3d.autorig'))
+	assert.deepEqual(texts.flatMap(unknownGenerators), [])
 	assert.deepEqual(
-		cited.filter((generator) => !GENERATORS.includes(generator)),
-		[]
+		unknownGenerators('Call model3d.rig, sky.edit, then vfx.create. Sound: audio.sfx.'),
+		['model3d.rig', 'vfx.create', 'audio.sfx']
 	)
-	assert.deepEqual(generatorsIn('Call model3d.rig, then vfx.create.'), [
-		'model3d.rig',
-		'vfx.create'
-	])
+	assert.deepEqual(unknownGenerators('job.lost, asset.not_found, docs/README.md'), [])
 })
 
 test('every tool named in the instructions is declared', () => {
-	const verbs = contract.verbs.map(({ id }) => id).join('|')
-	const cited = instructions.match(new RegExp(`\\b[a-z]+_(?:${verbs})\\b`, 'g'))
-	assert.ok(cited.includes('generator_list'))
-	assert.deepEqual(
-		cited.filter((name) => !tool(name)),
-		[]
+	assert.ok(toolsIn(instructions).includes('generator_list'))
+	assert.deepEqual(unknownTools(instructions), [])
+	assert.deepEqual(unknownTools('asset_find, asset_open, asset_search, with max_cost'), [
+		'asset_find',
+		'asset_open'
+	])
+})
+
+test('generator_list tells what makes a new asset from what processes one that exists', () => {
+	const { description } = tool('generator_list')
+	const [, made, processed] = description.en.match(
+		/New asset: ([^.]*)\. New version of an asset: ([^.]*)\./
 	)
+	const [, madeFr, processedFr] = description.fr.match(
+		/Nouvel asset : ([^.]*)\. Nouvelle version d'un asset : ([^.]*)\./
+	)
+	for (const { en, fr } of Object.values(FAMILY_WORDS)) {
+		assert.match(made, en)
+		assert.match(madeFr, fr)
+		assert.doesNotMatch(processed, en)
+		assert.doesNotMatch(processedFr, fr)
+	}
+	for (const { en, fr } of [...Object.values(PROCESS_WORDS), EDIT_WORDS]) {
+		assert.match(processed, en)
+		assert.match(processedFr, fr)
+		assert.doesNotMatch(made, en)
+		assert.doesNotMatch(madeFr, fr)
+	}
+})
+
+test('studio_open tells that a link may open without signing in', () => {
+	const { description } = tool('studio_open')
+	assert.match(description.en, /open without signing in/)
+	assert.match(description.fr, /s'ouvrent sans connexion/)
 })
 
 // The quote is the only one that knows a price, and prices change without a new version of the texts.

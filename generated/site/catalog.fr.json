@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:b04195c03836fbdcb49bf6baec9be914980718153dc4ddeb1ae1d5286dbd3b1e",
+  "fingerprint": "sha256:86dddccff677857cc587d12a30975334837810ac8e57081037adaafc0c6198ae",
   "language": "fr",
   "categories": [
     {
@@ -1049,7 +1049,7 @@
         {
           "name": "asset_publish",
           "title": "Publier ou retirer un asset",
-          "description": "Publie une version d'un asset dans la communauté, où chacun peut la voir et l'ajouter à ses assets, ou la retire. Avant de publier, obtenir un oui clair de l'utilisateur pour cet asset et cette version. Pour un fichier importé, lui faire aussi confirmer qu'il a le droit de le partager. Les copies déjà ajoutées par d'autres restent après un retrait.",
+          "description": "Publie une version d'un asset dans la communauté, où chacun peut la voir et l'ajouter, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version. Fichier importé : lui faire confirmer le droit de le partager. Un nouvel asset envoyé par un outil a la licence gripforge-only, sauf changement sur le site : le lui dire. Les copies déjà ajoutées restent après un retrait.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1582,7 +1582,7 @@
         {
           "name": "asset_update",
           "title": "Modifier ou garder un asset",
-          "description": "Modifie le nom, la description, les étiquettes, la catégorie, le type principal (kind) ou la version courante d'un asset. Selon le type : model3d.autorig prend humanoid, mob ou creature ; l'onglet face du studio, humanoid. current_version rend une version courante, si l'utilisateur l'accepte. keep enregistre une image proposée. L'absent ne change pas. Licences, images, packs : sur le site.",
+          "description": "Modifie le nom, la description, les étiquettes, la catégorie, le type (kind) ou la version courante d'un asset. model3d.autorig prend humanoid, mob ou creature ; l'onglet face du studio, un personnage (type humanoid ou étiquette character). current_version rend une version courante, si l'utilisateur l'accepte. keep garde une image proposée. L'absent reste. Licences, images, packs : sur le site.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -3905,7 +3905,7 @@
         {
           "name": "generator_list",
           "title": "Lister ce qui peut être généré",
-          "description": "À lire avant de dire « impossible ». Générateurs et traitements : modèle 3D, squelette, taille réelle et sens, texture, ciel, animation, image, HUD, retouche par une phrase. Pas encore au point, peuvent échouer : LOD, finition, prise d'arme, visage, effet visuel. Ni son ni jeu. Plusieurs pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset et son type. Puis generator_get.",
+          "description": "À lire avant de dire « impossible ». Nouvel asset : modèle 3D, texture, ciel, animation, image, HUD, effet visuel*. Nouvelle version d'un asset : squelette, taille réelle et sens, retouche par une phrase, LOD*, finition*, prise d'arme*, visage*. (* pas encore au point, peut échouer.) Ni son ni jeu. Pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset. Puis generator_get.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -4173,7 +4173,7 @@
         {
           "name": "studio_open",
           "title": "Ouvrir un studio",
-          "description": "Ouvre un asset dans son studio, sur l'onglet et avec les réglages demandés, pour un travail à la main : modèle 3D, texture, ciel, animation, HUD, thème. L'utilisateur enregistre lui-même. Rend url, pour lui. Certains onglets 3D ont un travail : job_get dit quand il a enregistré. Ailleurs, job est null. Onglet face : un personnage. Squelette, taille réelle ou LOD sans la main : generator_list.",
+          "description": "Ouvre un asset dans son studio, à la main : modèle 3D, texture, ciel, animation, HUD, thème. Rend url, pour l'utilisateur, qui enregistre. Des onglets 3D s'ouvrent sans connexion, avec un travail : job_get dit quand c'est enregistré. Sinon, job est null. Onglet face : un personnage. Onglet animation : en ajouter à un modèle riggé. Squelette, taille, LOD sans la main ou sans écran : generator_list.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",

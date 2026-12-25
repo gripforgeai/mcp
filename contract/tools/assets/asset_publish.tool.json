@@ -32,8 +32,8 @@
     "fr": "Publier ou retirer un asset"
   },
   "description": {
-    "en": "Publish one version of an asset to the community, where anyone may see it and add it to their assets, or withdraw it. Before publishing, get a clear yes from the user for this asset and this version. For an imported file, also ask them to confirm that they have the right to share it. Copies already added by others stay after a withdrawal.",
-    "fr": "Publie une version d'un asset dans la communauté, où chacun peut la voir et l'ajouter à ses assets, ou la retire. Avant de publier, obtenir un oui clair de l'utilisateur pour cet asset et cette version. Pour un fichier importé, lui faire aussi confirmer qu'il a le droit de le partager. Les copies déjà ajoutées par d'autres restent après un retrait."
+    "en": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before publishing, get a clear yes from the user for this asset and this version. For an imported file, also ask them to confirm the right to share it. A new asset uploaded by a tool has the license gripforge-only, unless changed on the site: tell them. Copies already added stay after a withdrawal.",
+    "fr": "Publie une version d'un asset dans la communauté, où chacun peut la voir et l'ajouter, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version. Fichier importé : lui faire confirmer le droit de le partager. Un nouvel asset envoyé par un outil a la licence gripforge-only, sauf changement sur le site : le lui dire. Les copies déjà ajoutées restent après un retrait."
   },
   "input": {
     "type": "object",

@@ -4,7 +4,7 @@
 
 **Change or keep an asset**
 
-Change the name, description, tags, category, main type (kind) or current version of an asset. The kind decides: model3d.autorig takes humanoid, mob or creature; the face tab of the studio takes humanoid. A new version becomes current with current_version, if the user accepts it. With keep, saves a proposed image. What is left out does not change. Licenses, images, packs: by the user, on the site.
+Change the name, description, tags, category, main type (kind) or current version of an asset. model3d.autorig takes the kinds humanoid, mob and creature; the face tab of the studio needs a character (kind humanoid, or tag character). A new version becomes current with current_version, if the user accepts it. keep saves a proposed image. Fields left out stay. Licenses, images, packs: on the site.
 
 |  |  |
 | --- | --- |

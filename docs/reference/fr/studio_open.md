@@ -4,7 +4,7 @@
 
 **Ouvrir un studio**
 
-Ouvre un asset dans son studio, sur l'onglet et avec les réglages demandés, pour un travail à la main : modèle 3D, texture, ciel, animation, HUD, thème. L'utilisateur enregistre lui-même. Rend url, pour lui. Certains onglets 3D ont un travail : job_get dit quand il a enregistré. Ailleurs, job est null. Onglet face : un personnage. Squelette, taille réelle ou LOD sans la main : generator_list.
+Ouvre un asset dans son studio, à la main : modèle 3D, texture, ciel, animation, HUD, thème. Rend url, pour l'utilisateur, qui enregistre. Des onglets 3D s'ouvrent sans connexion, avec un travail : job_get dit quand c'est enregistré. Sinon, job est null. Onglet face : un personnage. Onglet animation : en ajouter à un modèle riggé. Squelette, taille, LOD sans la main ou sans écran : generator_list.
 
 |  |  |
 | --- | --- |

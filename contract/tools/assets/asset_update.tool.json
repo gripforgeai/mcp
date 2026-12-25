@@ -37,8 +37,8 @@
     "fr": "Modifier ou garder un asset"
   },
   "description": {
-    "en": "Change the name, description, tags, category, main type (kind) or current version of an asset. The kind decides: model3d.autorig takes humanoid, mob or creature; the face tab of the studio takes humanoid. A new version becomes current with current_version, if the user accepts it. With keep, saves a proposed image. What is left out does not change. Licenses, images, packs: by the user, on the site.",
-    "fr": "Modifie le nom, la description, les étiquettes, la catégorie, le type principal (kind) ou la version courante d'un asset. Selon le type : model3d.autorig prend humanoid, mob ou creature ; l'onglet face du studio, humanoid. current_version rend une version courante, si l'utilisateur l'accepte. keep enregistre une image proposée. L'absent ne change pas. Licences, images, packs : sur le site."
+    "en": "Change the name, description, tags, category, main type (kind) or current version of an asset. model3d.autorig takes the kinds humanoid, mob and creature; the face tab of the studio needs a character (kind humanoid, or tag character). A new version becomes current with current_version, if the user accepts it. keep saves a proposed image. Fields left out stay. Licenses, images, packs: on the site.",
+    "fr": "Modifie le nom, la description, les étiquettes, la catégorie, le type (kind) ou la version courante d'un asset. model3d.autorig prend humanoid, mob ou creature ; l'onglet face du studio, un personnage (type humanoid ou étiquette character). current_version rend une version courante, si l'utilisateur l'accepte. keep garde une image proposée. L'absent reste. Licences, images, packs : sur le site."
   },
   "input": {
     "type": "object",

@@ -38,6 +38,9 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Changed: `generator_list` names every family of generators, and those still being completed. `generation_start` and
   `asset_get` say that a process adds a version which does not become the current one, and `asset_update` what the main
   type decides. `asset_publish` asks for the right to share an imported file.
+- Changed: `generator_list` tells what makes a new asset from what processes one that exists. `studio_open` says again that
+  some links open without signing in, and that the animation tab adds an animation to a rigged model. `asset_publish` gives
+  the license of an uploaded asset. The instructions ask to warn the user before a process that starts from a refused version.
 - Changed: a version is published by a `v*` tag only. A push to a branch no longer publishes.
 - Changed: Node.js 22.13 or later will be required.
 

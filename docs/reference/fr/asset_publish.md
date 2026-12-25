@@ -4,7 +4,7 @@
 
 **Publier ou retirer un asset**
 
-Publie une version d'un asset dans la communauté, où chacun peut la voir et l'ajouter à ses assets, ou la retire. Avant de publier, obtenir un oui clair de l'utilisateur pour cet asset et cette version. Pour un fichier importé, lui faire aussi confirmer qu'il a le droit de le partager. Les copies déjà ajoutées par d'autres restent après un retrait.
+Publie une version d'un asset dans la communauté, où chacun peut la voir et l'ajouter, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version. Fichier importé : lui faire confirmer le droit de le partager. Un nouvel asset envoyé par un outil a la licence gripforge-only, sauf changement sur le site : le lui dire. Les copies déjà ajoutées restent après un retrait.
 
 |  |  |
 | --- | --- |
