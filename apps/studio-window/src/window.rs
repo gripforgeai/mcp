@@ -366,18 +366,6 @@ impl Window<'_, '_> {
 		if is_window && self.page.is_some() {
 			let target = info["targetId"].as_str().unwrap_or_default();
 			self.closing.insert(target.to_string());
-			// Temporary: the previous order, to compare both on the same computer.
-			let order = std::env::var("STUDIO_WINDOW_TRACE").unwrap_or_default();
-			if order.contains("old-order") {
-				self.close_target(&info["targetId"]);
-				if order.contains("gap") {
-					std::thread::sleep(Duration::from_millis(50));
-				}
-				self.tools
-					.send(Some(&session), "Runtime.runIfWaitingForDebugger", json!({}));
-				self.refused("window", info["url"].as_str().unwrap_or_default());
-				return;
-			}
 			// It shares the process of the page, which is paused with it. A window that closes first takes the end of
 			// the pause with it, and the page stays frozen: it is only closed once it has answered.
 			let id = self

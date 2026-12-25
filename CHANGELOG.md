@@ -50,6 +50,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   the license of an uploaded asset. The instructions ask to warn the user before a process that starts from a refused version.
 - Changed: a version is published by a `v*` tag only. A push to a branch no longer publishes.
 - Changed: Node.js 22.13 or later will be required.
+- Fixed: the studio page no longer freezes, at times, after the window has refused to open another one.
 
 ## 0.1.168
 

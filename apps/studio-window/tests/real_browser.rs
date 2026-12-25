@@ -53,41 +53,9 @@ onload = async () => {
 const FRAME: &str =
 	"<!doctype html><script>onload = () => { location.href = 'tel:SECRET' }</script>";
 
-/// Temporary: the previous order of the commands on a computer that has just started, as the visits that failed.
 #[test]
 #[ignore = "opens a real window"]
 fn a_real_browser_stays_where_it_is_told() {
-	let visit = |order: &'static str| {
-		let is_fine = std::panic::catch_unwind(|| one_visit(order)).is_ok();
-		println!("== {order}: {}", if is_fine { "fine" } else { "FAILED" });
-		is_fine
-	};
-	if !cfg!(target_os = "macos") {
-		assert!(visit("new"));
-		return;
-	}
-	let (mut old, mut new) = (0, 0);
-	for _ in 0..16 {
-		if old < 3 {
-			old += u32::from(!visit("old-order"));
-			forget_files();
-		}
-		new += u32::from(!visit("new"));
-		forget_files();
-	}
-	println!("== failed with the old order: {old}, with the new one: {new}");
-	assert_eq!(new, 0);
-}
-
-/// The browser is read again from the disk, as the first time.
-fn forget_files() {
-	let purged = std::process::Command::new("sudo")
-		.args(["-n", "purge"])
-		.status();
-	println!("purge: {purged:?}");
-}
-
-fn one_visit(order: &str) {
 	let other = Server::start(|_, stream| respond(stream, "200 OK", b"other"));
 	let html = "200 OK\r\nContent-Type: text/html";
 	let friend = Server::start(move |_, stream| respond(stream, html, FRAME.as_bytes()));
@@ -142,7 +110,7 @@ fn one_visit(order: &str) {
 		args.extend(["--browser-path", path]);
 	}
 	let mut command = home.command(&args);
-	let trace = home.path().join(format!("trace-{order}"));
+	let trace = home.path().join("trace");
 	command.env("STUDIO_WINDOW_TRACE", &trace);
 	let called = watch_openers(&home, &mut command);
 	let mut child = start(command, &format!("{origin}/embed?token=SECRET\n"));
@@ -194,14 +162,6 @@ fn one_visit(order: &str) {
 	if of("loaded").is_empty() || !is_there {
 		println!("page asked for: {:?}", server.paths());
 		println!("{}", std::fs::read_to_string(&trace).unwrap());
-	}
-	for line in std::fs::read_to_string(&trace).unwrap().lines() {
-		if ["Target.", "runIfWaiting", "error"]
-			.iter()
-			.any(|text| line.contains(text))
-		{
-			println!("trace {line}");
-		}
 	}
 	assert!(status.success());
 	assert_eq!(leaks, Vec::<String>::new());
