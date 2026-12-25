@@ -319,6 +319,7 @@
               "$ref": {
                 "enum": [
                   "../../shapes/job.schema.json#/$defs/jobResult",
+                  "../../shapes/job.schema.json#/$defs/startedResult",
                   "../../shapes/open.schema.json#/$defs/openResult"
                 ]
               }

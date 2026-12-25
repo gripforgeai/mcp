@@ -40,23 +40,8 @@ Lance une génération ou un traitement d'asset (modèle 3D, texture, ciel, anim
 | `job.cost` | `number \| null` | non | Coût en crédits. Null quand le compte ne voit pas de coût. |
 | `job.charged` | `number \| null` | non | Crédits réellement débités. Un échec ne débite rien. |
 | `job.poll_after_s` | `number \| null` | non | Secondes à attendre avant job_get. Null quand le travail est fini. |
-| `job.result` | `object \| null` | non |  |
-| `job.result.assets` | `object[]` | oui |  |
-| `job.result.assets[].asset_id` | `string` | oui |  |
-| `job.result.assets[].version` | `integer \| null` | non |  |
-| `job.result.assets[].name` | `string` | oui |  |
-| `job.result.assets[].category` | `string` | oui | 3d, texture, sky, hud, animation… |
-| `job.result.assets[].studio_url` | `string \| null` | non |  |
-| `job.result.assets[].proposal` | `boolean` | non | Vrai pour une image générée qui n'est pas encore gardée. |
-| `job.result.values` | `object` | non | Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD. |
-| `job.error` | `object \| null` | non |  |
-| `job.error.code` | `string` | oui |  |
-| `job.error.message` | `string` | oui |  |
-| `job.error.how_to_fix` | `string` | oui |  |
-| `job.error.url` | `string \| null` | non | Page à donner à l'utilisateur. |
-| `job.error.fields` | `object \| null` | non | Messages par chemin de l'argument fautif. Exemple de chemin : /params/type. |
-| `job.error.fields.*` | `string[]` | non |  |
-| `job.error.retry_after_s` | `number \| null` | non | Secondes à attendre avant de rappeler. |
+| `job.result` | `object \| null` | non | Présent quand le travail est déjà fini. job_get le décrit. |
+| `job.error` | `object \| null` | non | Présent s'il a déjà échoué : code, message, how_to_fix. job_get le décrit. |
 | `job.studio_url` | `string \| null` | non |  |
 | `job.next` | `object \| null` | non | L'appel suivant, prêt à envoyer. |
 | `job.next.tool` | `string` | oui |  |

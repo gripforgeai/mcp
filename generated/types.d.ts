@@ -82,6 +82,36 @@ export interface Shapes {
 		/** Advice. Never blocks. */
 		warnings: Shapes['warning/warnings']
 	}
+	'job/startedJob': {
+		/** Pass it as job_id. */
+		id: string
+		kind: "generation" | "import" | "studio"
+		status: "queued" | "running" | "waiting_user" | "succeeded" | "failed" | "cancelled"
+		progress: number | null
+		/** Name for the user, in the language of the request. */
+		title?: string | null
+		/** Cost in credits. Null when the account sees no cost. */
+		cost?: number | null
+		/** Credits really charged. Nothing is charged for a failure. */
+		charged?: number | null
+		/** Seconds to wait before job_get. Null when the job is over. */
+		poll_after_s?: number | null
+		/** Set when the job is already over. job_get describes it. */
+		result?: Record<string, unknown> | null
+		/** Set when it already failed: code, message, how_to_fix. job_get describes it. */
+		error?: Record<string, unknown> | null
+		studio_url?: string | null
+		/** The next call, ready to send. */
+		next?: {
+			tool: string
+			args: Record<string, unknown>
+		} | null
+	}
+	'job/startedResult': {
+		job: Shapes['job/startedJob']
+		/** Advice. Never blocks. */
+		warnings: Shapes['warning/warnings']
+	}
 	'open/openResult': {
 		/** Follows what the user does. Null when GripForge cannot follow this page. */
 		job: Shapes['job/job'] | null
@@ -420,7 +450,7 @@ export interface Tools {
 			/** What this version changes. */
 			notes?: string
 		}
-		output: Shapes['job/jobResult']
+		output: Shapes['job/startedResult']
 	}
 	/** Finish an upload once every part is sent: makes a new asset (give category and name) or a new version (give asset_id). One file per call: for the separate maps of a texture or the six faces of a sky, send the user to the Import page. A new version of a HUD keeps the HUDs it uses. Returns a job of kind import; read it with job_get. */
 	upload_finish: {
@@ -440,7 +470,7 @@ export interface Tools {
 			/** What this version changes. */
 			notes?: string
 		}
-		output: Shapes['job/jobResult']
+		output: Shapes['job/startedResult']
 	}
 	/** Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which makes it an asset or a new version. Models, textures, images, sounds, HUD archives. */
 	upload_start: {
@@ -511,7 +541,7 @@ export interface Tools {
 			/** Any unique string. Same key = same job, never charged twice. */
 			idempotency_key: string
 		}
-		output: Shapes['job/jobResult']
+		output: Shapes['job/startedResult']
 	}
 	/** Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and the rules between them. Also what the site recommends for each type. Read it before generation_quote or generation_start: never guess a parameter. */
 	generator_get: {

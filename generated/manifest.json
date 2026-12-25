@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:b0cfa7d4ec3b7267d333983178a91ecfa1667b382bf41b89b64ef4db20f27c86",
+  "fingerprint": "sha256:9eecee2e6c2a0dae604e9bb2c39b6a68debc3c35b3c7355370d1515e8fb63286",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes game assets (3D models, textures, skies, animations, HUD) and games built from kits. Each tool mirrors a page of gripforge.ai.\nStart with account_get. Find assets with asset_search. See what can be generated with generator_list.\n\nRules:\n1. Paid work: call generation_quote, show the result, get the user's agreement, then call generation_start with the max_cost the quote gives.\n2. Long work returns a job. Read it with job_get after poll_after_s seconds, not sooner.\n3. Manual edits (scale, paint, rig) happen in a studio: studio_open gives a link. With a job, job_get tells when the user saved; without one, look with asset_get. generation_open does the same for a creation page: the user starts it there.\n4. Never guess parameters: generator_get gives the exact schema.\n5. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, they never block.\nMore: doc_search.",
   "categories": [
@@ -4654,6 +4654,295 @@
         }
       }
     },
+    "job/startedJob": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "status",
+        "progress"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(?:gen|imp|stu)_.+$",
+          "description": "Pass it as job_id.",
+          "x-fr": "À passer dans job_id."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "generation",
+            "import",
+            "studio"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "waiting_user",
+            "succeeded",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "progress": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name for the user, in the language of the request.",
+          "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+        },
+        "cost": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Cost in credits. Null when the account sees no cost.",
+          "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+        },
+        "charged": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Credits really charged. Nothing is charged for a failure.",
+          "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+        },
+        "poll_after_s": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Seconds to wait before job_get. Null when the job is over.",
+          "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+        },
+        "result": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Set when the job is already over. job_get describes it.",
+          "x-fr": "Présent quand le travail est déjà fini. job_get le décrit."
+        },
+        "error": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Set when it already failed: code, message, how_to_fix. job_get describes it.",
+          "x-fr": "Présent s'il a déjà échoué : code, message, how_to_fix. job_get le décrit."
+        },
+        "studio_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next": {
+          "description": "The next call, ready to send.",
+          "x-fr": "L'appel suivant, prêt à envoyer.",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tool",
+                "args"
+              ],
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "args": {
+                  "type": "object"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "job/startedResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job",
+        "warnings"
+      ],
+      "properties": {
+        "job": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "status",
+            "progress"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(?:gen|imp|stu)_.+$",
+              "description": "Pass it as job_id.",
+              "x-fr": "À passer dans job_id."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "generation",
+                "import",
+                "studio"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "queued",
+                "running",
+                "waiting_user",
+                "succeeded",
+                "failed",
+                "cancelled"
+              ]
+            },
+            "progress": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Name for the user, in the language of the request.",
+              "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+            },
+            "cost": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Cost in credits. Null when the account sees no cost.",
+              "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+            },
+            "charged": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Credits really charged. Nothing is charged for a failure.",
+              "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+            },
+            "poll_after_s": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Seconds to wait before job_get. Null when the job is over.",
+              "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+            },
+            "result": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "Set when the job is already over. job_get describes it.",
+              "x-fr": "Présent quand le travail est déjà fini. job_get le décrit."
+            },
+            "error": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "Set when it already failed: code, message, how_to_fix. job_get describes it.",
+              "x-fr": "Présent s'il a déjà échoué : code, message, how_to_fix. job_get le décrit."
+            },
+            "studio_url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "next": {
+              "description": "The next call, ready to send.",
+              "x-fr": "L'appel suivant, prêt à envoyer.",
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "tool",
+                    "args"
+                  ],
+                  "properties": {
+                    "tool": {
+                      "type": "string"
+                    },
+                    "args": {
+                      "type": "object"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message",
+              "how_to_fix"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "how_to_fix": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Advice. Never blocks.",
+          "x-fr": "Conseils. Ne bloquent jamais."
+        }
+      }
+    },
     "open/openResult": {
       "type": "object",
       "additionalProperties": false,
@@ -7576,129 +7865,20 @@
                 "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
               },
               "result": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "assets"
-                    ],
-                    "properties": {
-                      "assets": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "additionalProperties": false,
-                          "required": [
-                            "asset_id",
-                            "name",
-                            "category"
-                          ],
-                          "properties": {
-                            "asset_id": {
-                              "type": "string"
-                            },
-                            "version": {
-                              "type": [
-                                "integer",
-                                "null"
-                              ],
-                              "minimum": 1
-                            },
-                            "name": {
-                              "type": "string"
-                            },
-                            "category": {
-                              "type": "string",
-                              "description": "3d, texture, sky, hud, animation…",
-                              "x-fr": "3d, texture, sky, hud, animation…"
-                            },
-                            "studio_url": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "proposal": {
-                              "type": "boolean",
-                              "description": "True for a generated image that is not kept yet.",
-                              "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
-                            }
-                          }
-                        }
-                      },
-                      "values": {
-                        "type": "object",
-                        "description": "What was made instead of an asset. Example: a HUD theme.",
-                        "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
-                      }
-                    }
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "Set when the job is already over. job_get describes it.",
+                "x-fr": "Présent quand le travail est déjà fini. job_get le décrit."
               },
               "error": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "code",
-                      "message",
-                      "how_to_fix"
-                    ],
-                    "properties": {
-                      "code": {
-                        "type": "string"
-                      },
-                      "message": {
-                        "type": "string"
-                      },
-                      "how_to_fix": {
-                        "type": "string"
-                      },
-                      "url": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "description": "Page to give to the user.",
-                        "x-fr": "Page à donner à l'utilisateur."
-                      },
-                      "fields": {
-                        "type": [
-                          "object",
-                          "null"
-                        ],
-                        "additionalProperties": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
-                        },
-                        "description": "Messages by path of the faulty argument. Example of a path: /params/type.",
-                        "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
-                        "propertyNames": {
-                          "pattern": "^/"
-                        }
-                      },
-                      "retry_after_s": {
-                        "type": [
-                          "number",
-                          "null"
-                        ],
-                        "minimum": 0,
-                        "description": "Seconds to wait before calling again.",
-                        "x-fr": "Secondes à attendre avant de rappeler."
-                      }
-                    }
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "Set when it already failed: code, message, how_to_fix. job_get describes it.",
+                "x-fr": "Présent s'il a déjà échoué : code, message, how_to_fix. job_get le décrit."
               },
               "studio_url": {
                 "type": [
@@ -8034,129 +8214,20 @@
                 "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
               },
               "result": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "assets"
-                    ],
-                    "properties": {
-                      "assets": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "additionalProperties": false,
-                          "required": [
-                            "asset_id",
-                            "name",
-                            "category"
-                          ],
-                          "properties": {
-                            "asset_id": {
-                              "type": "string"
-                            },
-                            "version": {
-                              "type": [
-                                "integer",
-                                "null"
-                              ],
-                              "minimum": 1
-                            },
-                            "name": {
-                              "type": "string"
-                            },
-                            "category": {
-                              "type": "string",
-                              "description": "3d, texture, sky, hud, animation…",
-                              "x-fr": "3d, texture, sky, hud, animation…"
-                            },
-                            "studio_url": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "proposal": {
-                              "type": "boolean",
-                              "description": "True for a generated image that is not kept yet.",
-                              "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
-                            }
-                          }
-                        }
-                      },
-                      "values": {
-                        "type": "object",
-                        "description": "What was made instead of an asset. Example: a HUD theme.",
-                        "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
-                      }
-                    }
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "Set when the job is already over. job_get describes it.",
+                "x-fr": "Présent quand le travail est déjà fini. job_get le décrit."
               },
               "error": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "code",
-                      "message",
-                      "how_to_fix"
-                    ],
-                    "properties": {
-                      "code": {
-                        "type": "string"
-                      },
-                      "message": {
-                        "type": "string"
-                      },
-                      "how_to_fix": {
-                        "type": "string"
-                      },
-                      "url": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "description": "Page to give to the user.",
-                        "x-fr": "Page à donner à l'utilisateur."
-                      },
-                      "fields": {
-                        "type": [
-                          "object",
-                          "null"
-                        ],
-                        "additionalProperties": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
-                        },
-                        "description": "Messages by path of the faulty argument. Example of a path: /params/type.",
-                        "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
-                        "propertyNames": {
-                          "pattern": "^/"
-                        }
-                      },
-                      "retry_after_s": {
-                        "type": [
-                          "number",
-                          "null"
-                        ],
-                        "minimum": 0,
-                        "description": "Seconds to wait before calling again.",
-                        "x-fr": "Secondes à attendre avant de rappeler."
-                      }
-                    }
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "Set when it already failed: code, message, how_to_fix. job_get describes it.",
+                "x-fr": "Présent s'il a déjà échoué : code, message, how_to_fix. job_get le décrit."
               },
               "studio_url": {
                 "type": [
@@ -9216,129 +9287,20 @@
                 "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
               },
               "result": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "assets"
-                    ],
-                    "properties": {
-                      "assets": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "additionalProperties": false,
-                          "required": [
-                            "asset_id",
-                            "name",
-                            "category"
-                          ],
-                          "properties": {
-                            "asset_id": {
-                              "type": "string"
-                            },
-                            "version": {
-                              "type": [
-                                "integer",
-                                "null"
-                              ],
-                              "minimum": 1
-                            },
-                            "name": {
-                              "type": "string"
-                            },
-                            "category": {
-                              "type": "string",
-                              "description": "3d, texture, sky, hud, animation…",
-                              "x-fr": "3d, texture, sky, hud, animation…"
-                            },
-                            "studio_url": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "proposal": {
-                              "type": "boolean",
-                              "description": "True for a generated image that is not kept yet.",
-                              "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
-                            }
-                          }
-                        }
-                      },
-                      "values": {
-                        "type": "object",
-                        "description": "What was made instead of an asset. Example: a HUD theme.",
-                        "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
-                      }
-                    }
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "Set when the job is already over. job_get describes it.",
+                "x-fr": "Présent quand le travail est déjà fini. job_get le décrit."
               },
               "error": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "code",
-                      "message",
-                      "how_to_fix"
-                    ],
-                    "properties": {
-                      "code": {
-                        "type": "string"
-                      },
-                      "message": {
-                        "type": "string"
-                      },
-                      "how_to_fix": {
-                        "type": "string"
-                      },
-                      "url": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "description": "Page to give to the user.",
-                        "x-fr": "Page à donner à l'utilisateur."
-                      },
-                      "fields": {
-                        "type": [
-                          "object",
-                          "null"
-                        ],
-                        "additionalProperties": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
-                        },
-                        "description": "Messages by path of the faulty argument. Example of a path: /params/type.",
-                        "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
-                        "propertyNames": {
-                          "pattern": "^/"
-                        }
-                      },
-                      "retry_after_s": {
-                        "type": [
-                          "number",
-                          "null"
-                        ],
-                        "minimum": 0,
-                        "description": "Seconds to wait before calling again.",
-                        "x-fr": "Secondes à attendre avant de rappeler."
-                      }
-                    }
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "Set when it already failed: code, message, how_to_fix. job_get describes it.",
+                "x-fr": "Présent s'il a déjà échoué : code, message, how_to_fix. job_get le décrit."
               },
               "studio_url": {
                 "type": [

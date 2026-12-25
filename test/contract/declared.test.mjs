@@ -292,6 +292,21 @@ test('a tool that starts a job shows all of it, with the call that follows it', 
 		}
 })
 
+test('a tool that starts a job has the fields of job_get, and leaves it to describe a result and an error', () => {
+	const read = tool('job_get').output.properties.job
+	for (const name of ['generation_start', 'upload_finish', 'asset_upload']) {
+		const started = tool(name).output.properties.job
+		const { result, error, ...others } = started.properties
+		const { result: _result, error: _error, ...expected } = read.properties
+		assert.deepEqual(others, expected, name)
+		assert.deepEqual(started.required, read.required, name)
+		for (const field of [result, error]) {
+			assert.deepEqual(field.type, ['object', 'null'], name)
+			assert.match(field.description, /job_get/, name)
+		}
+	}
+})
+
 test('every tool that takes arguments, even none, says when they are wrong', () => {
 	for (const { name, errors } of tools) assert.ok(errors.includes('validation.failed'), name)
 })
