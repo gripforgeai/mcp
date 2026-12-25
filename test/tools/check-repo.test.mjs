@@ -25,7 +25,7 @@ const run = ({
 		'package-lock.json': lock && JSON.stringify({ lockfileVersion: 3, ...lock }),
 		'.github/workflows/ci.yml': stringify(ci),
 		'.github/workflows/publish.yml':
-			publish && stringify(workflow({ on: { push: { tags: ['v*'] } }, ...publish }))
+			publish && stringify(workflow({ on: { workflow_dispatch: null }, ...publish }))
 	}
 	return checkRepo(
 		Object.entries(files)
@@ -38,17 +38,22 @@ test('a clean project passes', () => {
 	assert.deepEqual(run({ manifest: { dependencies: { a: '1.2.3', b: '1.0.0-dev.0' } } }), [])
 })
 
-test('publishing starts from a v* tag and nothing else', () => {
+test('publishing is started by hand and by nothing else', () => {
 	for (const on of [
+		{ push: { tags: ['v*'] } },
 		{ push: { branches: ['main'] } },
 		{ push: { tags: ['v*'], branches: ['main'] } },
 		{ push: { tags: ['v*'] }, workflow_dispatch: null },
-		{ push: { tags: ['*'] } },
+		{ workflow_dispatch: null, release: { types: ['published'] } },
+		{ workflow_dispatch: null, workflow_call: null },
+		{ workflow_dispatch: null, schedule: [{ cron: '0 0 * * *' }] },
+		{ workflow_dispatch: { inputs: { tag: { type: 'string' } } } },
 		{ release: { types: ['published'] } },
 		['push']
 	]) {
 		assert.deepEqual(run({ publish: { on } }), ['publish'], JSON.stringify(on))
 	}
+	assert.deepEqual(run({ publish: { on: { workflow_dispatch: null } } }), [])
 	assert.deepEqual(run({ publish: null }), ['publish'])
 })
 

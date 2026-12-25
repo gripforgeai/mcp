@@ -52,7 +52,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   the community, without a copy.
 - Changed: the lists of tabs, settings and generators come from the file of the site, copied by `npm run copy:urls`. The manifest
   tells, page by page, the parameters that the server fills (`ownParams`).
-- Changed: a version is published by a `v*` tag only. A push to a branch no longer publishes.
+- Changed: a maintainer publishes to npm by hand, from a `v*` tag. Neither a push nor a tag publishes any more.
 - Changed: Node.js 22.13 or later will be required.
 
 ## 0.1.168

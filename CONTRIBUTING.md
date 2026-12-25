@@ -55,7 +55,13 @@ GripForge through [gripforge.ai](https://gripforge.ai).
 
 ## Publish
 
-Only a maintainer publishes, by setting a `v*` tag on `main`. A push to a branch never publishes.
-`npm run gen` copies the version of the package into `server.json`. The publishing workflow stops unless the tag, the
-package and `server.json` all carry the same version. The package is marked `private` for now, so a tag
-would be refused.
+Only a maintainer sets a version tag and publishes. Neither a push nor a tag publishes anything.
+
+1. A pull request prepares the version: its number in the packages, its stable tools in
+   [contract/released.json](contract/README.md), then `npm run gen`, which copies the number into `server.json`.
+2. Once it is on `main`, a maintainer sets the tag, `v1.2.3`, on `main`. `npm run zip -- --tag v1.2.3` then builds the
+   ZIP of that version. It stops unless the tag, the package and `server.json` carry the same version, the contract
+   records it, and no tool is still waited for.
+3. npm and the MCP registry are a separate decision: a maintainer starts the
+   [publishing workflow](.github/workflows/README.md) by hand, on that tag. It applies the same checks, and what npm
+   needs. The package is marked `private` for now, so npm would refuse it; the ZIP does not depend on that.

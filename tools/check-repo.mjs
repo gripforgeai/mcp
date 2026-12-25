@@ -1,5 +1,5 @@
 // Guard of the project hygiene: pinned dependencies, lock file, workflows without secrets, and a
-// single way to publish (a version tag).
+// single way to publish (publish.yml, started by hand).
 import { isDeepStrictEqual } from 'node:util'
 import { parse } from 'yaml'
 import { isMain, report } from './lib/report.mjs'
@@ -8,7 +8,8 @@ import { readTree, rootFromArgs } from './lib/tree.mjs'
 /** @typedef {import('./lib/report.mjs').Finding} Finding */
 
 const PUBLISH_WORKFLOW = '.github/workflows/publish.yml'
-const PUBLISH_TRIGGER = { push: { tags: ['v*'] } }
+/** By hand only. The workflow itself refuses to run on anything but a `v*` tag. */
+const PUBLISH_TRIGGER = { workflow_dispatch: null }
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/
 const PINNED_ACTION = /^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/
 const HOSTED_RUNNER = /^(?:ubuntu|windows|macos)-[\w.]+$/
@@ -124,7 +125,11 @@ function checkWorkflows(texts, add) {
 			checkJob(path, name, job, add)
 		if (path === PUBLISH_WORKFLOW) {
 			if (!isDeepStrictEqual(workflow.on, PUBLISH_TRIGGER))
-				add(path, 'publish', 'publishing starts from a v* tag and nothing else')
+				add(
+					path,
+					'publish',
+					'publishing is started by hand (workflow_dispatch) and by nothing else'
+				)
 		} else if (/\bpublish\b/.test(JSON.stringify(workflow))) {
 			add(path, 'publish', 'only publish.yml may publish')
 		}
