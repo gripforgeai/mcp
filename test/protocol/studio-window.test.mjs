@@ -2,7 +2,7 @@
 // window is a fake program, started for real.
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { chmodSync, mkdtempSync, rmSync } from 'node:fs'
+import { appendFileSync, chmodSync, existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -175,6 +175,28 @@ for (const [name, [lines, code, fix]] of Object.entries(reasons)) {
 		assert.equal(warning.code, code)
 		assert.match(warning.how_to_fix, fix)
 		assert.ok(!JSON.stringify(warning).includes('SECRET'))
+	})
+}
+
+// The fake program ends by itself once it has spoken, maybe while the test stops it. An error there would also skip the
+// rest of the cleaning, and the test would never end.
+for (const [code, isFine] of [
+	['ESRCH', true],
+	['EPERM', false]
+]) {
+	test(`the fake window is cleaned when stopping it gives ${code}`, (t) => {
+		const cleaning = []
+		const window = fakeStudioWindow({ after: (clean) => cleaning.push(clean) }, { lines: [] })
+		appendFileSync(`${window.path}.log`, `${JSON.stringify({ pid: process.pid })}\n`)
+		// Still there when asked, and gone when stopped.
+		t.mock.method(process, 'kill', (pid, signal) => {
+			if (signal === 0) return true
+			throw Object.assign(new Error(`kill ${code}`), { code })
+		})
+		const clean = () => cleaning.forEach((step) => step())
+		if (isFine) clean()
+		else assert.throws(clean, { code })
+		assert.ok(!existsSync(window.path))
 	})
 }
 

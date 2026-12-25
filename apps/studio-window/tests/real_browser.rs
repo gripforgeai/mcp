@@ -158,7 +158,8 @@ fn a_real_browser_stays_where_it_is_told() {
 			.filter(|event| event["type"] == name)
 			.collect::<Vec<_>>()
 	};
-	if of("loaded").is_empty() {
+	let is_there = server.paths().contains(&"/still-here".to_string());
+	if of("loaded").is_empty() || !is_there {
 		println!("page asked for: {:?}", server.paths());
 		println!("{}", std::fs::read_to_string(&trace).unwrap());
 	}
@@ -167,10 +168,7 @@ fn a_real_browser_stays_where_it_is_told() {
 	assert_eq!(of("opened").len(), 1);
 	assert_eq!(of("loaded")[0]["http_status"], 200);
 	assert_eq!(of("closed")[0]["by"], "caller");
-	assert!(
-		server.paths().contains(&"/still-here".to_string()),
-		"the page is still in place"
-	);
+	assert!(is_there, "the page is still in place");
 	assert_eq!(
 		other.paths(),
 		Vec::<String>::new(),
