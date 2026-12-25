@@ -1,16 +1,18 @@
 // Writes dist/zip/: the program as a ZIP that only needs Node.js, every dependency inside, and
 // latest.json, which describes it. The same commit always gives the same bytes. The npm package, written
 // by bundle.mjs, is another output: nothing here changes it.
+// With --studio-window <program>, also the ZIP of the studio window for Linux, from the program already compiled.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { isBuiltin } from 'node:module'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { zipSync } from 'fflate'
 import { buildProgram } from './bundle.mjs'
 import { licencesText } from './lib/licences.mjs'
 import { isMain } from './lib/report.mjs'
+import { rustLicences } from './lib/rust-licences.mjs'
 import { rootFromArgs } from './lib/tree.mjs'
 
 /** The folder that the ZIP opens into: the same for every version, so the command of an agent keeps working. */
@@ -22,6 +24,20 @@ const COPIES = {
 	'README.md': 'packages/mcp/zip/README.md',
 	'README.fr.md': 'packages/mcp/zip/README.fr.md',
 	LICENSE: 'LICENSE'
+}
+
+/** The studio window, for the only system it is delivered for. */
+const WINDOW = {
+	system: 'linux-x64',
+	target: 'x86_64-unknown-linux-gnu',
+	source: 'apps/studio-window',
+	/** The folder of its ZIP, and the program in it. packages/mcp/src/delivered-window.ts looks for them. */
+	name: 'gripforge-studio-window',
+	copies: {
+		'README.md': 'packages/mcp/zip/studio-window/README.md',
+		'README.fr.md': 'packages/mcp/zip/studio-window/README.fr.md',
+		LICENSE: 'LICENSE'
+	}
 }
 
 /**
@@ -42,6 +58,14 @@ export function versionOf({ packageVersion, commit, date, tag }) {
 	return `${next}-dev.${minutes}.${commit.slice(0, 7)}`
 }
 
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
+
+/** What is copied as it is, by name in the folder of a ZIP. */
+const copiesOf = (root, copies) =>
+	Object.fromEntries(
+		Object.entries(copies).map(([name, original]) => [name, readFileSync(join(root, original))])
+	)
+
 /** The program and what goes with it, by name in the folder of the ZIP. */
 async function filesOf(root) {
 	const { metafile, outputFiles } = await buildProgram(root, {
@@ -55,36 +79,84 @@ async function filesOf(root) {
 	return {
 		'gripforge-mcp.mjs': outputFiles[0].contents,
 		'THIRD-PARTY-LICENSES.txt': Buffer.from(licencesText(root, Object.keys(inputs))),
-		...Object.fromEntries(
-			Object.entries(COPIES).map(([name, original]) => [
-				name,
-				readFileSync(join(root, original))
-			])
-		)
+		...copiesOf(root, COPIES)
 	}
 }
 
 /**
- * @param {string} root folder of the repository, compiled
- * @param {{ commit: string, date: Date, tag?: string, out?: string }} options
- * @returns {Promise<{ out: string, file: string, latest: object }>} `file`: the name of the ZIP in `out`
+ * Refuses a program that would not start on Linux x64, or that tells who compiled it: the ZIP is public.
+ * @param {Buffer} program
  */
-export async function writeZip(root, { commit, date, tag, out = join(root, 'dist/zip') }) {
+export function checkWindowProgram(program) {
+	const isElf64 = program.subarray(0, 6).equals(Buffer.from([0x7f, 0x45, 0x4c, 0x46, 2, 1]))
+	if (!isElf64 || program.length < 20 || program.readUInt16LE(18) !== 0x3e)
+		throw new Error('the studio window must be a program for Linux x64')
+	if (/\/(?:home|Users)\/[\w.-]+\//.test(program.toString('latin1')))
+		throw new Error(
+			'the studio window holds the path of a home folder: compile it with RUSTFLAGS="--remap-path-prefix=$HOME=/build"'
+		)
+}
+
+/**
+ * @param {string} folder the one that the ZIP opens into
+ * @param {Record<string, Uint8Array>} files by name in this folder
+ * @param {(name: string) => import('fflate').ZipOptions} [optionsOf]
+ */
+function pack(folder, files, optionsOf = () => ({})) {
+	return zipSync(
+		Object.fromEntries(
+			Object.keys(files)
+				.sort()
+				.map((name) => [`${folder}/${name}`, [files[name], optionsOf(name)]])
+		),
+		// A ZIP date has no time zone, and is written from the local one: this one is the same everywhere.
+		{ level: 9, mtime: new Date(1980, 0, 1) }
+	)
+}
+
+/** An ordinary file of Unix, with these rights. */
+const unixMode = (mode) => ({ os: 3, attrs: ((0o100000 | mode) << 16) >>> 0 })
+
+/**
+ * @typedef {{ program: Buffer, licences: { crates: string, library: Uint8Array } }} StudioWindow
+ * the program of the studio window, compiled, and the licences of what it holds
+ */
+
+/**
+ * @param {string} root folder of the repository, compiled
+ * @param {{ commit: string, date: Date, tag?: string, out?: string, studioWindow?: StudioWindow }} options
+ * @returns {Promise<{ out: string, file: string, latest: any }>} `file`: the name of the ZIP in `out`
+ */
+export async function writeZip(
+	root,
+	{ commit, date, tag, out = join(root, 'dist/zip'), studioWindow }
+) {
 	const { version: packageVersion } = JSON.parse(
 		readFileSync(join(root, 'packages/mcp/package.json'), 'utf8')
 	)
 	const version = versionOf({ packageVersion, commit, date, tag })
 	const files = await filesOf(root)
-	const zip = zipSync(
-		Object.fromEntries(
-			Object.keys(files)
-				.sort()
-				.map((name) => [`${FOLDER}/${name}`, files[name]])
-		),
-		// A ZIP date has no time zone, and is written from the local one: this one is the same everywhere.
-		{ level: 9, mtime: new Date(1980, 0, 1) }
-	)
 	const file = `gripforge-mcp-${version}.zip`
+	/** By variant, the name of its ZIP and its bytes. */
+	const zips = {}
+	if (studioWindow) {
+		const { program, licences } = studioWindow
+		checkWindowProgram(program)
+		// The program of the first ZIP only trusts the window that was packed with it.
+		const digests = { version, sha256: { [WINDOW.system]: sha256(program) } }
+		files['studio-window.json'] = Buffer.from(`${JSON.stringify(digests, null, 2)}\n`)
+		const contents = {
+			[WINDOW.name]: program,
+			'THIRD-PARTY-LICENSES.txt': Buffer.from(licences.crates),
+			'RUST-LIBRARY-LICENSES.html': licences.library,
+			...copiesOf(root, WINDOW.copies)
+		}
+		zips[`window-${WINDOW.system}`] = [
+			`${WINDOW.name}-${version}-${WINDOW.system}.zip`,
+			pack(WINDOW.name, contents, (name) => unixMode(name === WINDOW.name ? 0o755 : 0o644))
+		]
+	}
+	const all = Object.entries({ mcp: [file, pack(FOLDER, files)], ...zips })
 	const latest = {
 		schema: 1,
 		version,
@@ -92,21 +164,16 @@ export async function writeZip(root, { commit, date, tag, out = join(root, 'dist
 		commit,
 		// The date of the commit, not of the day: a second build must give the same file.
 		built_at: date.toISOString(),
-		variants: {
-			mcp: {
-				files: [
-					{
-						path: file,
-						size: zip.length,
-						sha256: createHash('sha256').update(zip).digest('hex')
-					}
-				]
-			}
-		}
+		variants: Object.fromEntries(
+			all.map(([variant, [path, zip]]) => [
+				variant,
+				{ files: [{ path, size: zip.length, sha256: sha256(zip) }] }
+			])
+		)
 	}
 	rmSync(out, { recursive: true, force: true })
 	mkdirSync(out, { recursive: true })
-	writeFileSync(join(out, file), zip)
+	for (const [, [path, zip]] of all) writeFileSync(join(out, path), zip)
 	writeFileSync(join(out, 'latest.json'), `${JSON.stringify(latest, null, 2)}\n`)
 	return { out, file, latest }
 }
@@ -120,8 +187,23 @@ export function commitOf(root) {
 }
 
 if (isMain(import.meta)) {
-	const { values } = parseArgs({ options: { tag: { type: 'string' } } })
+	const { values } = parseArgs({
+		options: { tag: { type: 'string' }, 'studio-window': { type: 'string' } }
+	})
 	const root = rootFromArgs([])
-	const { out, file } = await writeZip(root, { ...commitOf(root), tag: values.tag })
-	console.log(join(out, file))
+	const source = commitOf(root)
+	const path = values['studio-window']
+	const studioWindow =
+		path === undefined
+			? undefined
+			: {
+					program: readFileSync(resolve(path)),
+					licences: rustLicences(join(root, WINDOW.source), {
+						program: WINDOW.name,
+						target: WINDOW.target
+					})
+				}
+	const { out, latest } = await writeZip(root, { ...source, tag: values.tag, studioWindow })
+	for (const { files } of Object.values(latest.variants))
+		for (const { path } of files) console.log(join(out, path))
 }

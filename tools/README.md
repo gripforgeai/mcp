@@ -27,6 +27,21 @@ without being in the dependencies of `packages/mcp`.
 version is dated: `1.2.3-dev.<date and time of the commit, UTC>.<commit>`. The same commit gives the same bytes: the
 dates come from the commit or are fixed, and changes that are not committed are refused.
 
+`npm run zip -- --studio-window <program>` also packs the studio window, already compiled for Linux x64 from
+`apps/studio-window` at the same commit. It must be a release: `cargo build --release --locked`. Cargo is then asked for the
+licences, and may download sources. In addition to the above:
+
+- `gripforge-studio-window-<version>-linux-x64.zip`: the program, with the right to run, the pages of
+  [packages/mcp/zip/studio-window](../packages/mcp/zip/studio-window/README.md), its licence, those of its crates and the one
+  of the standard library of Rust;
+- `latest.json` gets the variant `window-linux-x64`;
+- the ZIP of the client gets `studio-window.json`, the SHA-256 of that program, by system. This is how the client
+  recognises the window that came with it.
+
+A program for another system is refused, and one that holds the path of a home folder, which Rust writes in it: compile
+with `RUSTFLAGS="--remap-path-prefix=$HOME=/build"`. The program asks for the glibc of the system that compiled it, or a
+later one: compile on an old one, no later than the one that its README announces.
+
 The MCP SDK carries a copy of other packages, that no lock file mentions. `lib/licences.mjs` finds them by the marks
 left in its files, and stops when one is not installed here: `ajv-formats` and `content-type` are in the
 development dependencies for their licence only.
@@ -71,6 +86,15 @@ programme avec **toutes** ses dépendances, qui ne demande que Node.js, avec le 
 sa date, la taille et le SHA-256 du ZIP. `npm run zip -- --tag v1.2.3` donne la version du paquet, et s'arrête si le tag
 en est une autre. Sans tag, la version est datée : `1.2.3-dev.<date et heure du commit, UTC>.<commit>`. Le même commit
 donne les mêmes octets : les dates viennent du commit ou sont fixes, et un changement non commité est refusé.
+`npm run zip -- --studio-window <programme>` met aussi en archive la fenêtre de studio, déjà compilée pour Linux x64 depuis
+`apps/studio-window` au même commit, avec `cargo build --release --locked`. Les licences sont alors demandées à Cargo, qui peut
+télécharger des sources. S'y ajoutent `gripforge-studio-window-<version>-linux-x64.zip` (le programme avec son droit
+d'exécution, les pages de [packages/mcp/zip/studio-window](../packages/mcp/zip/studio-window/README.fr.md), sa licence, celles
+de ses paquets et celle de la bibliothèque standard de Rust), la variante `window-linux-x64` dans `latest.json`, et
+`studio-window.json` dans le ZIP du client : le SHA-256 de ce programme, par système, pour que le client reconnaisse la
+fenêtre livrée avec lui. Un programme pour un autre système est refusé, comme celui qui contient le chemin d'un dossier
+personnel, que Rust y écrit : compiler avec `RUSTFLAGS="--remap-path-prefix=$HOME=/build"`. Le programme demande la glibc du
+système qui l'a compilé, ou une plus récente : ne pas compiler avec une glibc plus récente que celle annoncée par son README.
 Le SDK MCP contient une copie d'autres paquets, absents du fichier de verrouillage. `lib/licences.mjs` les trouve aux
 marques laissées dans ses fichiers, et s'arrête si l'un n'est pas installé ici : `ajv-formats` et `content-type` sont
 dans les dépendances de développement pour leur licence seulement.

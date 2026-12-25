@@ -1,4 +1,4 @@
-// The licences of the public packages whose code ends up in a bundle.
+// The licences of the public packages whose code ends up in a bundle, and the text that gathers licences.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -52,16 +52,31 @@ function identify(root, folder) {
  * @param {string[]} inputs
  */
 export function licencesText(root, inputs) {
-	const parts = bundledPackages(root, inputs).map(({ name, folder }) => {
-		const files = readdirSync(join(root, folder)).filter((file) => LICENCE_FILE.test(file))
-		if (files.length === 0) throw new Error(`${name} has no licence file`)
-		const { license } = JSON.parse(readFileSync(join(root, folder, 'package.json'), 'utf8'))
-		const texts = files
-			.sort()
-			.map((file) => readFileSync(join(root, folder, file), 'utf8').trim())
-		return `${'='.repeat(80)}\n${name} (${license})\n${'='.repeat(80)}\n\n${texts.join('\n\n')}\n`
+	return formatLicences(
+		'gripforge-mcp.mjs',
+		bundledPackages(root, inputs).map(({ name, folder }) => ({
+			name,
+			license: JSON.parse(readFileSync(join(root, folder, 'package.json'), 'utf8')).license,
+			texts: readdirSync(join(root, folder))
+				.filter((file) => LICENCE_FILE.test(file))
+				.sort()
+				.map((file) => readFileSync(join(root, folder, file), 'utf8'))
+		}))
+	)
+}
+
+/**
+ * @param {string} program the file that holds the code
+ * @param {{ name: string, license: string | null, texts: string[] }[]} packages
+ */
+export function formatLicences(program, packages) {
+	const line = '='.repeat(80)
+	const parts = packages.map(({ name, license, texts }) => {
+		if (texts.length === 0) throw new Error(`${name} has no licence file`)
+		const text = texts.map((one) => one.trim()).join('\n\n')
+		return `${line}\n${name} (${license})\n${line}\n\n${text}\n`
 	})
-	const intro = 'gripforge-mcp.mjs contains code of these packages, each under its own licence.\n'
+	const intro = `${program} contains code of these packages, each under its own licence.\n`
 	// Some licences come with the line endings of Windows.
 	return [intro, ...parts].join('\n').replaceAll('\r\n', '\n')
 }

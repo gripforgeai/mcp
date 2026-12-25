@@ -1,14 +1,24 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	statSync,
+	writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
+import { pathToFileURL } from 'node:url'
 import { strFromU8, unzipSync } from 'fflate'
+import { deliveredWindow } from '#mcp/delivered-window.js'
 import { bundledPackages, licencesText } from '#tools/lib/licences.mjs'
 import { rootFromArgs } from '#tools/lib/tree.mjs'
-import { commitOf, versionOf, writeZip } from '#tools/zip.mjs'
+import { checkWindowProgram, commitOf, versionOf, writeZip } from '#tools/zip.mjs'
 
 const root = rootFromArgs([])
 const commit = 'abcdef0123456789abcdef0123456789abcdef01'
@@ -99,6 +109,95 @@ test('a previous build leaves nothing behind', async (t) => {
 	const out = folder(t, { 'gripforge-mcp-0.0.1.zip': 'old', 'build.log': 'old' })
 	const { file } = await writeZip(root, { commit, date, out })
 	assert.deepEqual(readdirSync(out).sort(), [file, 'latest.json'].sort())
+})
+
+/** The start of a program for Linux: 64 bits, and `machine`, 0x3e for x86-64. */
+const elf = ({ machine = 0x3e, rest = 'the window' } = {}) =>
+	Buffer.concat([
+		Buffer.from([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, machine, 0]),
+		Buffer.from(rest)
+	])
+const studioWindow = {
+	program: elf(),
+	licences: { crates: 'of the crates', library: Buffer.from('of the library') }
+}
+const sha256Of = (bytes) => createHash('sha256').update(bytes).digest('hex')
+
+test('with the studio window, a second ZIP, and its digest in the first', async (t) => {
+	const plain = await writeZip(root, { commit, date, out: join(folder(t), 'zip') })
+	const out = join(folder(t), 'zip')
+	const { file, latest } = await writeZip(root, { commit, date, out, studioWindow })
+	const windowFile = `gripforge-studio-window-${latest.version}-linux-x64.zip`
+	assert.deepEqual(readdirSync(out).sort(), [file, 'latest.json', windowFile].sort())
+	assert.deepEqual(JSON.parse(readFileSync(join(out, 'latest.json'), 'utf8')), latest)
+	const described = (path) => {
+		const bytes = readFileSync(join(out, path))
+		return { files: [{ path, size: bytes.length, sha256: sha256Of(bytes) }] }
+	}
+	assert.deepEqual(latest.variants, {
+		mcp: described(file),
+		'window-linux-x64': described(windowFile)
+	})
+
+	const files = unzipSync(readFileSync(join(out, windowFile)))
+	assert.deepEqual(Object.keys(files), [
+		'gripforge-studio-window/LICENSE',
+		'gripforge-studio-window/README.fr.md',
+		'gripforge-studio-window/README.md',
+		'gripforge-studio-window/RUST-LIBRARY-LICENSES.html',
+		'gripforge-studio-window/THIRD-PARTY-LICENSES.txt',
+		'gripforge-studio-window/gripforge-studio-window'
+	])
+	const read = (name) => Buffer.from(files[`gripforge-studio-window/${name}`])
+	assert.deepEqual(read('gripforge-studio-window'), studioWindow.program)
+	assert.equal(read('THIRD-PARTY-LICENSES.txt').toString(), 'of the crates')
+	assert.equal(read('RUST-LIBRARY-LICENSES.html').toString(), 'of the library')
+	assert.deepEqual(read('LICENSE'), readFileSync(join(root, 'LICENSE')))
+
+	const { 'gripforge-mcp/studio-window.json': digests, ...others } = unzipSync(
+		readFileSync(join(out, file))
+	)
+	assert.deepEqual(JSON.parse(strFromU8(digests)), {
+		version: latest.version,
+		sha256: { 'linux-x64': sha256Of(studioWindow.program) }
+	})
+	assert.deepEqual(others, { ...unzipSync(readFileSync(join(plain.out, plain.file))) })
+})
+
+test('both ZIP opened in the same folder: the window can run, and the program recognises it', async (t) => {
+	const out = folder(t)
+	const { latest } = await writeZip(root, { commit, date, out, studioWindow })
+	const place = folder(t)
+	for (const { files } of Object.values(latest.variants))
+		execFileSync('unzip', ['-q', join(out, files[0].path), '-d', place])
+	const mode = (name) => statSync(join(place, 'gripforge-studio-window', name)).mode & 0o777
+	assert.equal(
+		mode('gripforge-studio-window') & 0o111 & ~process.umask(),
+		0o111 & ~process.umask()
+	)
+	assert.equal(mode('README.md') & 0o111, 0)
+	const url = pathToFileURL(join(place, 'gripforge-mcp/gripforge-mcp.mjs')).href
+	const delivered = deliveredWindow(url, 'linux-x64')
+	assert.equal(await delivered.refusal(), null)
+	writeFileSync(delivered.program, 'another one')
+	assert.equal(await delivered.refusal(), 'different')
+})
+
+test('the same studio window gives the same bytes', async (t) => {
+	const build = async () => {
+		const out = folder(t)
+		await writeZip(root, { commit, date, out, studioWindow })
+		return readdirSync(out).map((name) => [name, readFileSync(join(out, name))])
+	}
+	assert.deepEqual(await build(), await build())
+})
+
+test('a studio window for another system, or that holds a home folder, is refused', () => {
+	checkWindowProgram(elf())
+	for (const program of [elf({ machine: 0xb7 }), Buffer.from('MZ'), Buffer.alloc(0)])
+		assert.throws(() => checkWindowProgram(program), /for Linux x64/)
+	const rest = ['', 'home', 'someone', '.cargo'].join('/')
+	assert.throws(() => checkWindowProgram(elf({ rest })), /--remap-path-prefix/)
 })
 
 const installed = (name, more = {}) => ({
