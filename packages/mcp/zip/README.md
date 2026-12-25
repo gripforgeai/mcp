@@ -41,12 +41,13 @@ To change version, delete the folder and unzip the new archive in the same place
 
 ## What is in the folder
 
-| File                        | Role                                             |
-| --------------------------- | ------------------------------------------------ |
-| `gripforge-mcp.mjs`         | The program, with the code of its dependencies.  |
-| `manifest.json`             | The tools it knows. Keep it next to the program. |
-| `README.md`, `README.fr.md` | This page, in English and in French.             |
-| `LICENSE`                   | The licence of the program.                      |
-| `THIRD-PARTY-LICENSES.txt`  | The licences of the dependencies.                |
+| File                        | Role                                                   |
+| --------------------------- | ------------------------------------------------------ |
+| `gripforge-mcp.mjs`         | The program, with the code of its dependencies.        |
+| `manifest.json`             | The tools it knows. Keep it next to the program.       |
+| `studio-window.json`        | Only with a studio window: the SHA-256 of its program. |
+| `README.md`, `README.fr.md` | This page, in English and in French.                   |
+| `LICENSE`                   | The licence of the program.                            |
+| `THIRD-PARTY-LICENSES.txt`  | The licences of the dependencies.                      |
 
 The source is public: [github.com/gripforgeai/mcp](https://github.com/gripforgeai/mcp).

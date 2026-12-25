@@ -43,12 +43,13 @@ jamais à jour tout seul.
 
 ## Ce que contient le dossier
 
-| Fichier                     | Rôle                                                    |
-| --------------------------- | ------------------------------------------------------- |
-| `gripforge-mcp.mjs`         | Le programme, avec le code de ses dépendances.          |
-| `manifest.json`             | Les outils qu'il connaît. À garder à côté du programme. |
-| `README.md`, `README.fr.md` | Cette page, en anglais et en français.                  |
-| `LICENSE`                   | La licence du programme.                                |
-| `THIRD-PARTY-LICENSES.txt`  | Les licences des dépendances.                           |
+| Fichier                     | Rôle                                                                |
+| --------------------------- | ------------------------------------------------------------------- |
+| `gripforge-mcp.mjs`         | Le programme, avec le code de ses dépendances.                      |
+| `manifest.json`             | Les outils qu'il connaît. À garder à côté du programme.             |
+| `studio-window.json`        | Seulement avec une fenêtre de studio : le SHA-256 de son programme. |
+| `README.md`, `README.fr.md` | Cette page, en anglais et en français.                              |
+| `LICENSE`                   | La licence du programme.                                            |
+| `THIRD-PARTY-LICENSES.txt`  | Les licences des dépendances.                                       |
 
 Le code source est public : [github.com/gripforgeai/mcp](https://github.com/gripforgeai/mcp).

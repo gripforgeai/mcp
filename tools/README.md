@@ -28,8 +28,9 @@ version is dated: `1.2.3-dev.<date and time of the commit, UTC>.<commit>`. The s
 dates come from the commit or are fixed, and changes that are not committed are refused.
 
 `npm run zip -- --studio-window <program>` also packs the studio window, already compiled for Linux x64 from
-`apps/studio-window` at the same commit. It must be a release: `cargo build --release --locked`. Cargo is then asked for the
-licences, and may download sources. In addition to the above:
+`apps/studio-window` at the same commit. It must be a release: `cargo build --release --locked`. **The command cannot check
+where the program comes from**: compile and pack in the same clone. Cargo is then asked
+for the licences, and may download sources. In addition to the above:
 
 - `gripforge-studio-window-<version>-linux-x64.zip`: the program, with the right to run, the pages of
   [packages/mcp/zip/studio-window](../packages/mcp/zip/studio-window/README.md), its licence, those of its crates and the one
@@ -87,8 +88,9 @@ sa date, la taille et le SHA-256 du ZIP. `npm run zip -- --tag v1.2.3` donne la 
 en est une autre. Sans tag, la version est datée : `1.2.3-dev.<date et heure du commit, UTC>.<commit>`. Le même commit
 donne les mêmes octets : les dates viennent du commit ou sont fixes, et un changement non commité est refusé.
 `npm run zip -- --studio-window <programme>` met aussi en archive la fenêtre de studio, déjà compilée pour Linux x64 depuis
-`apps/studio-window` au même commit, avec `cargo build --release --locked`. Les licences sont alors demandées à Cargo, qui peut
-télécharger des sources. S'y ajoutent `gripforge-studio-window-<version>-linux-x64.zip` (le programme avec son droit
+`apps/studio-window` au même commit, avec `cargo build --release --locked`. **La commande ne peut pas
+vérifier d'où vient le programme** : compiler et mettre en archive dans le même clone. Les licences sont alors demandées à
+Cargo, qui peut télécharger des sources. S'y ajoutent `gripforge-studio-window-<version>-linux-x64.zip` (le programme avec son droit
 d'exécution, les pages de [packages/mcp/zip/studio-window](../packages/mcp/zip/studio-window/README.fr.md), sa licence, celles
 de ses paquets et celle de la bibliothèque standard de Rust), la variante `window-linux-x64` dans `latest.json`, et
 `studio-window.json` dans le ZIP du client : le SHA-256 de ce programme, par système, pour que le client reconnaisse la
