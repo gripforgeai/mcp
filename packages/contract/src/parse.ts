@@ -1,6 +1,6 @@
 import { createValidator, problemsOf, type Validator } from './validator.js'
 import { resolveRefs, visitSchemas } from './json-schema.js'
-import { openableSchemas } from './studio-urls.js'
+import { openableSchemas, repeatedIds } from './studio-urls.js'
 import { checkTool } from './tool-rules.js'
 import type { Contract, Finding, JsonSchema, Tool, ToolDeclaration } from './types.js'
 
@@ -149,6 +149,8 @@ function readLists(json: Map<string, unknown>, add: Add) {
 		for (const value of new Set(values.filter((item, i) => values.indexOf(item) !== i)))
 			add(file, 'duplicate', `"${value}" is listed twice`)
 	}
+	for (const id of repeatedIds(lists.studioUrls))
+		add(STUDIO_URLS, 'duplicate', `"${id}" is listed twice`)
 	for (const { code, how_to_fix, message } of lists.errors) {
 		for (const texts of [how_to_fix, message]) {
 			if (texts && placeholdersOf(texts.en) !== placeholdersOf(texts.fr))

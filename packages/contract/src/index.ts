@@ -15,6 +15,7 @@ export {
 	latestOnlyTabs,
 	openableNames,
 	ownParamsOf,
+	repeatedIds,
 	settingsOf,
 	startsOf,
 	tabsOf

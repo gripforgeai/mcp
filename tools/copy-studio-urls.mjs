@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { createValidator, problemsOf } from '@gripforgeai/mcp-contract'
+import { createValidator, problemsOf, repeatedIds } from '@gripforgeai/mcp-contract'
 import { jsonText } from './gen/json.mjs'
 import { isMain, report } from './lib/report.mjs'
 import { rootFromArgs } from './lib/tree.mjs'
@@ -16,6 +16,8 @@ import { rootFromArgs } from './lib/tree.mjs'
 export const COPY = 'contract/studio-urls.json'
 export const SOURCE = 'tools/studio-urls-source.json'
 const SCHEMAS = ['tool.schema.json', 'lists.schema.json']
+/** Several times what the site writes today: over it, this is another file. */
+const MAX_BYTES = 512 * 1024
 
 const hash = (algorithm, ...parts) => {
 	const sum = createHash(algorithm)
@@ -46,7 +48,28 @@ export const copyOf = (source) =>
 	])
 
 /**
- * Why this source cannot be copied: not JSON, another version of its form, or something missing that is read here.
+ * The content of the source. The bytes are copied, not this content: they must hold nothing else, such as a first value
+ * under a key given twice, or a filling of spaces. So they must be what the site writes for this content.
+ * @param {Buffer} source
+ */
+function contentOf(source) {
+	if (source.length > MAX_BYTES) throw new Error(`it is over ${MAX_BYTES} bytes`)
+	let content
+	try {
+		content = JSON.parse(source.toString('utf8'))
+	} catch {
+		throw new Error('it is not JSON')
+	}
+	if (!source.equals(Buffer.from(`${JSON.stringify(content, null, 2)}\n`)))
+		throw new Error(
+			'it is not written as the site writes it: a key given twice, or other spaces'
+		)
+	return content
+}
+
+/**
+ * Why this source cannot be copied: not written by the site, another version of its form, or
+ * anything that lists.schema.json does not name.
  * @param {Buffer} source
  * @returns {string[]}
  */
@@ -54,14 +77,18 @@ export function problemsOfSource(source, root) {
 	const schemaOf = (name) => JSON.parse(readFileSync(join(root, 'contract/schema', name), 'utf8'))
 	let content
 	try {
-		content = JSON.parse(source.toString('utf8'))
-	} catch {
-		return ['it is not JSON']
+		content = contentOf(source)
+	} catch (error) {
+		return [error.message]
 	}
 	const validator = createValidator(
 		Object.fromEntries(SCHEMAS.map((name) => [name, schemaOf(name)]))
 	)
-	return problemsOf(validator.compile({ $ref: 'lists.schema.json#/$defs/studioUrls' }), content)
+	const validate = validator.compile({ $ref: 'lists.schema.json#/$defs/studioUrls' })
+	const problems = problemsOf(validate, content)
+	return problems.length > 0
+		? problems
+		: repeatedIds(content).map((id) => `"${id}" is listed twice`)
 }
 
 /**
@@ -69,12 +96,16 @@ export function problemsOfSource(source, root) {
  * @returns {Finding[]}
  */
 export function checkCopy(root) {
+	const finding = (message) => [{ file: COPY, rule: 'copy', message }]
 	const actual = readFileSync(join(root, COPY))
+	try {
+		contentOf(actual)
+	} catch (error) {
+		return finding(error.message)
+	}
 	const written = JSON.parse(readFileSync(join(root, SOURCE), 'utf8'))
 	const same = Object.entries(sourceOf(actual)).every(([key, value]) => written[key] === value)
-	return same
-		? []
-		: [{ file: COPY, rule: 'copy', message: 'changed by hand: run "npm run copy:urls"' }]
+	return same ? [] : finding('changed by hand: run "npm run copy:urls"')
 }
 
 function main(args) {
@@ -89,13 +120,19 @@ function main(args) {
 		return
 	}
 	const root = rootFromArgs(values.root ? ['--root', values.root] : [])
-	const source = readFileSync(positionals[0])
-	const problems = problemsOfSource(source, root)
-	if (problems.length > 0)
-		return report(
+	const refuse = (rule, messages) =>
+		report(
 			'copy-studio-urls',
-			problems.map((message) => ({ file: 'source', rule: 'schema', message }))
+			messages.map((message) => ({ file: 'source', rule, message }))
 		)
+	let source
+	try {
+		source = readFileSync(positionals[0])
+	} catch (error) {
+		return refuse('file', [`it cannot be read (${error.code})`])
+	}
+	const problems = problemsOfSource(source, root)
+	if (problems.length > 0) return refuse('schema', problems)
 	for (const [path, content] of copyOf(source)) writeFileSync(join(root, path), content)
 	console.log(`${COPY}: sha256 ${sourceOf(source).sha256}`)
 	console.log('Now run "npm run gen", then "npm run check".')

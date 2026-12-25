@@ -49,6 +49,16 @@ export function settingsOf(page: UrlPage): UrlParam[] {
 	return page.params.filter(({ name }) => !own.includes(name))
 }
 
+/** What is listed twice: a page, or a tab of a page. The name of a parameter may come back, in another tab. */
+export function repeatedIds({ pages }: StudioUrls): string[] {
+	const repeated = (items: { id: string }[]) =>
+		unique(items.map(({ id }) => id).filter((id, i, ids) => ids.indexOf(id) !== i))
+	return [
+		...repeated(pages),
+		...pages.flatMap(({ id, tabs = [] }) => repeated(tabs).map((tab) => `${id}/${tab}`))
+	]
+}
+
 /** A page opened for this generator reads this parameter: nothing it needs is contradicted. */
 export const isReadFor = ({ requires = {} }: UrlParam, { with: opened }: PageGenerator): boolean =>
 	Object.entries(requires).every(([name, values]) => {

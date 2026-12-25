@@ -105,56 +105,392 @@
       }
     },
     "studioUrls": {
-      "$comment": "Written by the site, which may add keys: only what is read here is checked.",
+      "description": "Written by the site and copied here as it is: a key that this schema does not name is refused, until it is added on purpose.",
       "type": "object",
+      "additionalProperties": false,
       "required": ["schema", "maxLength", "languages", "pages"],
       "properties": {
         "schema": {
           "const": "gripforge.studio-urls/1"
         },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "languages": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["default", "prefixed"],
+          "properties": {
+            "default": {
+              "$ref": "#/$defs/studioUrls/$defs/language"
+            },
+            "prefixed": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/language"
+              }
+            }
+          }
+        },
         "pages": {
           "type": "array",
           "minItems": 1,
           "items": {
-            "type": "object",
-            "required": ["id", "route", "params"],
-            "properties": {
-              "id": {
-                "type": "string"
+            "$ref": "#/$defs/studioUrls/$defs/page"
+          }
+        }
+      },
+      "$defs": {
+        "language": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z][A-Za-z0-9]*$"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*$"
+        },
+        "tag": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z][a-z0-9]*\\.[a-z][a-z0-9]*$"
+        },
+        "route": {
+          "$ref": "#/$defs/studios/properties/pages/items/properties/path",
+          "maxLength": 100
+        },
+        "effect": {
+          "$ref": "tool.schema.json#/$defs/texts",
+          "properties": {
+            "en": {
+              "maxLength": 200
+            },
+            "fr": {
+              "maxLength": 200
+            }
+          }
+        },
+        "page": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "route", "params"],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/studioUrls/$defs/id"
+            },
+            "route": {
+              "$ref": "#/$defs/studioUrls/$defs/route"
+            },
+            "tabs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/tab"
+              }
+            },
+            "embed": {
+              "$ref": "#/$defs/studioUrls/$defs/embed"
+            },
+            "generators": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/generator"
+              }
+            },
+            "params": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/param"
+              }
+            }
+          }
+        },
+        "tab": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "segment"],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/studioUrls/$defs/id"
+            },
+            "segment": {
+              "$ref": "#/$defs/studioUrls/$defs/id"
+            },
+            "only": {
+              "$ref": "#/$defs/studioUrls/$defs/id"
+            }
+          }
+        },
+        "embed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["route"],
+          "properties": {
+            "route": {
+              "$ref": "#/$defs/studioUrls/$defs/route"
+            },
+            "tabs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/id"
+              }
+            },
+            "params": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/param"
+              }
+            }
+          }
+        },
+        "generator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tag", "with"],
+          "properties": {
+            "tag": {
+              "$ref": "#/$defs/studioUrls/$defs/tag"
+            },
+            "with": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/studioUrls/$defs/name"
               },
-              "route": {
-                "type": "string"
+              "additionalProperties": {
+                "$ref": "#/$defs/studioUrls/$defs/value"
+              }
+            }
+          }
+        },
+        "param": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "type", "prepares", "effect"],
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/studioUrls/$defs/name"
+            },
+            "aliases": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/name"
+              }
+            },
+            "type": {
+              "enum": [
+                "choice",
+                "color",
+                "flag",
+                "name",
+                "names",
+                "number",
+                "numbers",
+                "pairs",
+                "record",
+                "sliders"
+              ]
+            },
+            "catalog": {
+              "$ref": "#/$defs/studioUrls/$defs/name"
+            },
+            "catalogOf": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/tag"
+              }
+            },
+            "tabs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/id"
+              }
+            },
+            "only": {
+              "$ref": "#/$defs/studioUrls/$defs/id"
+            },
+            "embed": {
+              "type": "boolean"
+            },
+            "requires": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/studioUrls/$defs/name"
               },
-              "tabs": {
+              "additionalProperties": {
                 "type": "array",
+                "uniqueItems": true,
                 "items": {
-                  "type": "object",
-                  "required": ["id", "segment"]
-                }
-              },
-              "embed": {
-                "type": "object",
-                "required": ["route"]
-              },
-              "generators": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": ["tag", "with"]
-                }
-              },
-              "params": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": ["name", "type", "prepares", "effect"],
-                  "properties": {
-                    "effect": {
-                      "$ref": "tool.schema.json#/$defs/texts"
-                    }
-                  }
+                  "$ref": "#/$defs/studioUrls/$defs/value"
                 }
               }
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/value"
+              }
+            },
+            "was": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/studioUrls/$defs/name"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/studioUrls/$defs/value"
+              }
+            },
+            "pattern": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "flags": {
+              "enum": ["", "i", "u", "iu"]
+            },
+            "counts": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "digits": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "repeat": {
+              "type": "boolean"
+            },
+            "none": {
+              "type": "boolean"
+            },
+            "sliders": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/studioUrls/$defs/name"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/studioUrls/$defs/slider"
+              },
+              "minProperties": 1
+            },
+            "prepares": {
+              "type": "boolean"
+            },
+            "effect": {
+              "$ref": "#/$defs/studioUrls/$defs/effect"
+            }
+          },
+          "dependentRequired": {
+            "catalog": ["catalogOf"],
+            "catalogOf": ["catalog"]
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "choice"
+                  }
+                }
+              },
+              "then": {
+                "required": ["values"]
+              }
+            },
+            {
+              "if": {
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "names"
+                  }
+                }
+              },
+              "then": {
+                "required": ["max"]
+              }
+            },
+            {
+              "if": {
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "numbers"
+                  }
+                }
+              },
+              "then": {
+                "required": ["counts"]
+              }
+            },
+            {
+              "if": {
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "sliders"
+                  }
+                }
+              },
+              "then": {
+                "required": ["sliders"]
+              }
+            }
+          ]
+        },
+        "slider": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min", "max"],
+          "properties": {
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "digits": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
             }
           }
         }

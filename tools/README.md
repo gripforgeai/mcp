@@ -22,7 +22,9 @@ npm run gen
 npm run check
 ```
 
-It refuses a file that does not follow `contract/schema/lists.schema.json`, whose version is fixed, and then writes nothing.
+It refuses a file that does not follow `contract/schema/lists.schema.json`, whose version is fixed, and then writes nothing. An
+unknown key is refused with its place: add it to that schema when it may be public. A file over 512 KiB is refused, and one that
+is not written as the site writes it (two spaces, one end of line), since that could hide a key given twice.
 The copy is the same, byte for byte. `studio-urls-source.json` keeps the fingerprints of the source: its SHA-256, and
 `gitBlob`, the name Git gives to that content. In the repository of the site, `git log --find-object=<gitBlob> -- <its path>` finds
 the version it comes from. `check-contract.mjs` refuses a copy that does not match them.
@@ -102,7 +104,9 @@ sans être dans les dépendances de `packages/mcp`.
 `copy-studio-urls.mjs` (`npm run copy:urls -- <fichier>`) recopie dans
 [contract/studio-urls.json](../contract/studio-urls.json) le fichier des adresses que le site écrit, donné en argument ; lancer
 ensuite `npm run gen`, puis `npm run check`. Il refuse un fichier qui ne suit pas `contract/schema/lists.schema.json`, version
-comprise, et n'écrit alors rien. La copie est identique à l'octet près. `studio-urls-source.json` garde les empreintes de la
+comprise, et n'écrit alors rien. Une clé inconnue est refusée avec sa place : l'ajouter à ce schéma quand elle peut être
+publique. Il refuse aussi plus de 512 Kio, et un fichier qui n'est pas écrit comme le site l'écrit (deux espaces, une fin de
+ligne), ce qui cacherait une clé en double. La copie est identique à l'octet près. `studio-urls-source.json` garde les empreintes de la
 source : son SHA-256, et `gitBlob`, le nom que Git donne à ce contenu ; dans le dépôt du site,
 `git log --find-object=<gitBlob> -- <son chemin>` retrouve la version d'où elle vient. `check-contract.mjs` refuse une copie qui n'y
 correspond pas.

@@ -147,9 +147,13 @@ test('a page of the addresses is a page of studios.json, at the same path', () =
 	])
 })
 
-test('the file of the addresses may grow on the site, but not lose what is read here', () => {
+test('the file of the addresses is refused with a key nobody expects, or without what is read here', () => {
 	const grown = listWith('studio-urls.json', ({ pages }) => (pages[0].later = true))
-	assert.deepEqual(messages({ files: grown }), [])
+	assert.deepEqual(messages({ files: grown }), [
+		'schema: /pages/0 must NOT have additional properties (later)'
+	])
+	const twice = listWith('studio-urls.json', ({ pages }) => pages.push(pages[0]))
+	assert.deepEqual(messages({ files: twice }), ['duplicate: "studio-3d" is listed twice'])
 	const broken = listWith('studio-urls.json', ({ pages }) => delete pages[0].params[0].effect)
 	assert.equal(findingsOf({ files: broken })[0].rule, 'schema')
 })
