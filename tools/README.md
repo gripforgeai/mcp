@@ -7,11 +7,11 @@ script that prints what is wrong and exits with 1.
 | -------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `check-public.mjs`   | `npm run guard:public`   | What is not in the allow list: hosts, repositories, environment variables, root files. Also secrets, e-mail and IP addresses, accounts of people, machine paths, paths that climb several folders, generated files in the wrong place, administration tools in the contract. |
 | `check-readme.mjs`   | `npm run guard:readme`   | A folder without `README.md`, a README without its French part, a missing entry document, a broken link.                                                                                                                                                                     |
-| `check-repo.mjs`     | `npm run guard:repo`     | A dependency or an action that is not pinned, a missing lock file, an install script (one of a dependency too, unless `.npmrc` turns them off), a secret or a wide permission in a workflow, another way to publish than a `v*` tag.                                         |
+| `check-repo.mjs`     | `npm run guard:repo`     | A dependency or an action that is not pinned, a missing lock file, an install script (one of a dependency too, unless `.npmrc` turns them off), a secret or a wide permission in a workflow, another way to publish than `publish.yml` started by hand.                      |
 | `check-pack.mjs`     | `npm run guard:pack`     | A package whose files differ from `pack-files.json`, or whose copies (licence, manifest) differ from their originals. Build first.                                                                                                                                           |
 | `check-contract.mjs` | `npm run guard:contract` | A rule of the [contract](../contract/README.md) that is broken. The rules live in [packages/contract](../packages/contract/README.md). Build first.                                                                                                                          |
 | `gen.mjs`            | `npm run guard:gen`      | With `--check`: a generated file that is missing, out of date or no longer produced. Build first. Without it, `npm run gen` writes them: see [gen/](gen/README.md).                                                                                                          |
-| `check-release.mjs`  | `publish.yml` only       | A tag that does not match the version of the package and of `server.json`, a private package, a contract that does not record this version, or instructions that still wait for a tool.                                                                                      |
+| `check-release.mjs`  | `publish.yml`, and `zip` | A version that is not ready, or that npm cannot receive: see below.                                                                                                                                                                                                          |
 
 `bundle.mjs`, the end of `npm run build`, writes `packages/mcp/bin/`: the program in one file, with the code of
 the packages that are not on npm, and a copy of `generated/manifest.json`. It stops when a public package is used
@@ -23,9 +23,17 @@ without being in the dependencies of `packages/mcp`.
   Node.js, the manifest, the pages of [packages/mcp/zip](../packages/mcp/zip/README.md), and the licences;
 - `latest.json`: the version, the commit, its date, and the size and SHA-256 of the ZIP.
 
-`npm run zip -- --tag v1.2.3` gives the version of the package, and stops if the tag is another one. Without a tag, the
+`npm run zip -- --tag v1.2.3` gives the version of the package, and stops when that version is not ready. Without a tag, the
 version is dated: `1.2.3-dev.<date and time of the commit, UTC>.<commit>`. The same commit gives the same bytes: the
 dates come from the commit or are fixed, and changes that are not committed are refused.
+
+`check-release.mjs` keeps two lists apart:
+
+- **every version**, for the ZIP as for npm: a version `X.Y.Z`, the same in the tag, the package and `server.json`,
+  recorded in `contract/released.json`, and no tool still waited for;
+- **npm only**: a package that is not `private`, and whose internal packages are bundled.
+
+`publish.yml` asks for both, `npm run zip -- --tag` for the first one only.
 
 The MCP SDK carries a copy of other packages, that no lock file mentions. `lib/licences.mjs` finds them by the marks
 left in its files, and stops when one is not installed here: `ajv-formats` and `content-type` are in the
@@ -68,8 +76,8 @@ sans être dans les dépendances de `packages/mcp`.
 `zip.mjs`, derrière `npm run zip`, écrit `dist/zip/` et ne publie rien : `gripforge-mcp-<version>.zip`, le même
 programme avec **toutes** ses dépendances, qui ne demande que Node.js, avec le manifeste, les pages de
 [packages/mcp/zip](../packages/mcp/zip/README.md) et les licences ; et `latest.json`, qui porte la version, le commit,
-sa date, la taille et le SHA-256 du ZIP. `npm run zip -- --tag v1.2.3` donne la version du paquet, et s'arrête si le tag
-en est une autre. Sans tag, la version est datée : `1.2.3-dev.<date et heure du commit, UTC>.<commit>`. Le même commit
+sa date, la taille et le SHA-256 du ZIP. `npm run zip -- --tag v1.2.3` donne la version du paquet, et s'arrête si cette
+version n'est pas prête. Sans tag, la version est datée : `1.2.3-dev.<date et heure du commit, UTC>.<commit>`. Le même commit
 donne les mêmes octets : les dates viennent du commit ou sont fixes, et un changement non commité est refusé.
 Le SDK MCP contient une copie d'autres paquets, absents du fichier de verrouillage. `lib/licences.mjs` les trouve aux
 marques laissées dans ses fichiers, et s'arrête si l'un n'est pas installé ici : `ajv-formats` et `content-type` sont
@@ -90,12 +98,15 @@ Ce que chaque contrôle refuse :
 - `check-readme.mjs` (`npm run guard:readme`) : un dossier sans `README.md`, un README sans sa partie française, un document
   d'entrée absent, un lien cassé ;
 - `check-repo.mjs` (`npm run guard:repo`) : une dépendance ou une action sans version exacte, un fichier de verrouillage
-  absent, un script d'installation, un secret ou une permission large dans un workflow, une publication sans tag `v*` ;
+  absent, un script d'installation, un secret ou une permission large dans un workflow, une autre
+  publication que `publish.yml` lancé à la main ;
 - `check-pack.mjs` (`npm run guard:pack`) : un paquet dont les fichiers diffèrent de `pack-files.json`, ou dont les copies
   (licence, manifeste) diffèrent de leurs originaux ;
 - `check-contract.mjs` (`npm run guard:contract`) : une règle du [contrat](../contract/README.md) qui n'est pas suivie ;
-- `check-release.mjs` (`publish.yml` seulement) : un tag qui ne correspond pas à la version du paquet et de `server.json`, un
-  paquet privé, un contrat qui n'enregistre pas cette version, ou des instructions qui attendent encore un outil.
+- `check-release.mjs` (`publish.yml`, et `npm run zip -- --tag` pour la première liste) :
+  - pour toute version, ZIP ou npm : une version qui n'est pas `X.Y.Z`, ou qui diffère entre le tag, le paquet et
+    `server.json`, un contrat qui ne l'enregistre pas, un outil encore attendu ;
+  - pour npm seulement : un paquet `private`, un paquet interne qui n'est pas embarqué.
 
 Les contrôles du contrat, des fichiers générés et du paquet demandent une compilation d'abord. Les scripts lisent les
 fichiers que Git suit ou ajouterait ; `--root <dossier>` vérifie un autre dépôt.

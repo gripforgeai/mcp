@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
@@ -30,10 +38,62 @@ test('a build without a tag has a dated version, after the last one', () => {
 	assert.equal(version('1.0.9'), '1.0.10-dev.202601020304.abcdef0')
 })
 
-test('a tag must be the version of the package', () => {
-	const version = (tag) => versionOf({ packageVersion: '1.2.3', commit, date, tag })
-	assert.equal(version('v1.2.3'), '1.2.3')
-	for (const tag of ['v1.2.4', '1.2.3', '']) assert.throws(() => version(tag), /must be v1\.2\.3/)
+/** A small repository that is ready for version 1.2.3, except for what `changes` replaces. */
+function ready(t, changes = {}) {
+	const json = {
+		'packages/mcp/package.json': { version: '1.2.3', private: true },
+		'server.json': { version: '1.2.3', packages: [{ version: '1.2.3' }] },
+		'contract/released.json': { version: '1.2.3', tools: [] },
+		'tools/contract-awaited.json': [],
+		'generated/manifest.json': { tools: [] },
+		...changes
+	}
+	return folder(t, {
+		'packages/mcp/dist/bin.js': "console.log('program')\n",
+		'packages/mcp/zip/README.md': 'read me',
+		'packages/mcp/zip/README.fr.md': 'lisez-moi',
+		LICENSE: 'licence',
+		...Object.fromEntries(
+			Object.entries(json).map(([path, value]) => [path, JSON.stringify(value)])
+		)
+	})
+}
+
+test('a tag gives the version of the package, even one that npm would refuse', async (t) => {
+	const path = ready(t)
+	const { file, latest } = await writeZip(path, { commit, date, tag: 'v1.2.3' })
+	assert.equal(file, 'gripforge-mcp-1.2.3.zip')
+	assert.equal(latest.version, '1.2.3')
+	assert.equal(latest.build, '1.2.3')
+	assert.deepEqual(readdirSync(join(path, 'dist/zip')).sort(), [file, 'latest.json'])
+})
+
+test('a tag is refused when a file does not follow, and nothing is written', async (t) => {
+	const late = { version: '1.2.2', packages: [{ version: '1.2.2' }] }
+	const preview = '1.2.3-dev.0'
+	for (const [changes, tag, message] of [
+		[{}, 'v1.2.4', /the tag must be v1\.2\.3/],
+		[{}, '1.2.3', /the tag must be v1\.2\.3/],
+		[{}, '', /the tag must be v1\.2\.3/],
+		[{ 'server.json': late }, 'v1.2.3', /server\.json: every version must be 1\.2\.3/],
+		[{ 'contract/released.json': { version: null } }, 'v1.2.3', /contract\/released\.json/],
+		[{ 'tools/contract-awaited.json': ['asset_get'] }, 'v1.2.3', /contract-awaited\.json/],
+		[
+			{ 'packages/mcp/package.json': { version: preview } },
+			`v${preview}`,
+			/is not a release version/
+		]
+	]) {
+		const path = ready(t, changes)
+		await assert.rejects(writeZip(path, { commit, date, tag }), message)
+		assert.equal(existsSync(join(path, 'dist')), false)
+	}
+})
+
+test('a build without a tag does not ask for a version that is ready', async (t) => {
+	const path = ready(t, { 'contract/released.json': { version: null } })
+	const { latest } = await writeZip(path, { commit, date })
+	assert.equal(latest.version, '1.2.4-dev.202601020304.abcdef0')
 })
 
 test('the ZIP holds the expected files, and latest.json describes it', async (t) => {

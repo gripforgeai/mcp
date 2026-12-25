@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { zipSync } from 'fflate'
 import { buildProgram } from './bundle.mjs'
+import { checkVersion, readRelease } from './check-release.mjs'
 import { licencesText } from './lib/licences.mjs'
 import { isMain } from './lib/report.mjs'
 import { rootFromArgs } from './lib/tree.mjs'
@@ -25,21 +26,23 @@ const COPIES = {
 }
 
 /**
- * The version of a build. With a tag, the one of the package, which must be the same. Without, a dated one:
- * `<next version>-dev.<date and time of the commit, UTC>.<commit>`.
- * @param {{ packageVersion: string, commit: string, date: Date, tag?: string }} options
+ * The version of a build without a tag: `<next version>-dev.<date and time of the commit, UTC>.<commit>`.
+ * @param {{ packageVersion: string, commit: string, date: Date }} options
  */
-export function versionOf({ packageVersion, commit, date, tag }) {
-	if (tag !== undefined) {
-		if (tag !== `v${packageVersion}`)
-			throw new Error(`the tag must be v${packageVersion}, the version of packages/mcp`)
-		return packageVersion
-	}
+export function versionOf({ packageVersion, commit, date }) {
 	const [, major, minor, patch, preview] = /^(\d+)\.(\d+)\.(\d+)(-)?/.exec(packageVersion)
 	// After 1.2.3 comes a build of 1.2.4; 1.2.3-dev.0 is already on its way to 1.2.3.
 	const next = `${major}.${minor}.${preview ? patch : Number(patch) + 1}`
 	const minutes = date.toISOString().replace(/\D/g, '').slice(0, 12)
 	return `${next}-dev.${minutes}.${commit.slice(0, 7)}`
+}
+
+/** Refuses a tag when the repository is not ready for this version. npm has its own conditions, not asked here. */
+function requireReady(root, tag) {
+	const findings = checkVersion(readRelease(root, tag))
+	if (findings.length === 0) return
+	const list = findings.map(({ file, message }) => `${file}: ${message}`)
+	throw new Error(`no ZIP for the tag "${tag}":\n${list.join('\n')}`)
 }
 
 /** The program and what goes with it, by name in the folder of the ZIP. */
@@ -73,7 +76,8 @@ export async function writeZip(root, { commit, date, tag, out = join(root, 'dist
 	const { version: packageVersion } = JSON.parse(
 		readFileSync(join(root, 'packages/mcp/package.json'), 'utf8')
 	)
-	const version = versionOf({ packageVersion, commit, date, tag })
+	if (tag !== undefined) requireReady(root, tag)
+	const version = tag === undefined ? versionOf({ packageVersion, commit, date }) : packageVersion
 	const files = await filesOf(root)
 	const zip = zipSync(
 		Object.fromEntries(

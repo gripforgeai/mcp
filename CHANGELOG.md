@@ -33,7 +33,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: `asset.hud_image` and `asset.vfx_invalid`, when a file sent cannot become a HUD or a visual effect.
 - Fixed: `job_list` gives the jobs of the account of the key, not those of the whole space. Titles are in the language of the
   request. The examples of `generation_start`, `upload_finish` and `asset_upload` show the whole job.
-- Changed: a version is published by a `v*` tag only. A push to a branch no longer publishes.
+- Changed: a maintainer publishes to npm by hand, from a `v*` tag. Neither a push nor a tag publishes any more.
 - Changed: Node.js 22.13 or later will be required.
 
 ## 0.1.168
