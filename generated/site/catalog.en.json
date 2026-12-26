@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:22cc21da95b6959751037908feda4b892a56d8e8ab4782e3dd1205015e008fd8",
+  "fingerprint": "sha256:18cd4c69896321112e3bc914c2f45e48df2482a9ea99a61d615726978295feff",
   "language": "en",
   "categories": [
     {
@@ -3613,6 +3613,1131 @@
                     }
                   }
                 },
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "element_add",
+          "title": "Put an animation or a texture on a model",
+          "description": "Import an animation or a texture into a 3D model, from an asset of the user: the clips of an animation go onto a rigged model, fitted to its bones; a texture goes onto one material. Makes a new version, which does not become the current one. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. Returns a job of kind import; read it with job_get.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "write",
+          "cost": "free",
+          "long": "job",
+          "arguments": [
+            {
+              "name": "asset_id",
+              "type": "string",
+              "required": true,
+              "description": "3D model of the space of this key that receives the element."
+            },
+            {
+              "name": "version",
+              "type": "integer",
+              "required": false,
+              "description": "Version of the model to start from. Left out: the latest ready one."
+            },
+            {
+              "name": "from_asset_id",
+              "type": "string",
+              "required": true,
+              "description": "Animation or texture of the space of this key to put on the model."
+            },
+            {
+              "name": "from_version",
+              "type": "integer",
+              "required": false,
+              "description": "Version of it that is read. Left out: its current one."
+            },
+            {
+              "name": "clips",
+              "type": "string[]",
+              "required": false,
+              "description": "With an animation: only these clips of it, by the names of element_list. Left out: all of them."
+            },
+            {
+              "name": "material",
+              "type": "string",
+              "required": false,
+              "description": "With a texture, required: the material of the model that receives it, by its name in element_list."
+            },
+            {
+              "name": "notes",
+              "type": "string",
+              "required": false,
+              "description": "What this version changes."
+            }
+          ],
+          "result": [
+            {
+              "name": "job",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.id",
+              "type": "string",
+              "required": true,
+              "description": "Pass it as job_id."
+            },
+            {
+              "name": "job.kind",
+              "type": "\"generation\" | \"import\" | \"studio\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.status",
+              "type": "\"queued\" | \"running\" | \"waiting_user\" | \"succeeded\" | \"failed\" | \"cancelled\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.progress",
+              "type": "number | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.title",
+              "type": "string | null",
+              "required": false,
+              "description": "Name for the user, in the language of the request."
+            },
+            {
+              "name": "job.cost",
+              "type": "number | null",
+              "required": false,
+              "description": "Cost in credits. Null when the account sees no cost."
+            },
+            {
+              "name": "job.charged",
+              "type": "number | null",
+              "required": false,
+              "description": "Credits really charged. Nothing is charged for a failure."
+            },
+            {
+              "name": "job.poll_after_s",
+              "type": "number | null",
+              "required": false,
+              "description": "Seconds to wait before job_get. Null when the job is over."
+            },
+            {
+              "name": "job.result",
+              "type": "object | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].asset_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].version",
+              "type": "integer | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].category",
+              "type": "string",
+              "required": true,
+              "description": "3d, texture, sky, hud, animation…"
+            },
+            {
+              "name": "job.result.assets[].studio_url",
+              "type": "string | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].proposal",
+              "type": "boolean",
+              "required": false,
+              "description": "True for a generated image that is not kept yet."
+            },
+            {
+              "name": "job.result.values",
+              "type": "object",
+              "required": false,
+              "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import."
+            },
+            {
+              "name": "job.error",
+              "type": "object | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.error.code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.error.message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.error.how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.error.url",
+              "type": "string | null",
+              "required": false,
+              "description": "Page to give to the user."
+            },
+            {
+              "name": "job.error.fields",
+              "type": "object | null",
+              "required": false,
+              "description": "Messages by path of the faulty argument. Example of a path: /params/type."
+            },
+            {
+              "name": "job.error.fields.*",
+              "type": "string[]",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.error.retry_after_s",
+              "type": "number | null",
+              "required": false,
+              "description": "Seconds to wait before calling again."
+            },
+            {
+              "name": "job.studio_url",
+              "type": "string | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.next",
+              "type": "object | null",
+              "required": false,
+              "description": "The next call, ready to send."
+            },
+            {
+              "name": "job.next.tool",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.next.args",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "asset.not_found",
+              "how_to_fix": "There is no such asset in the space of this key. Read its asset_id with asset_search, then call again."
+            },
+            {
+              "code": "asset.version_not_found",
+              "how_to_fix": "This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search."
+            },
+            {
+              "code": "asset.version_not_ready",
+              "how_to_fix": "This version is still being prepared, or its preparation failed. Read its status with asset_get, then use a version that is ready."
+            },
+            {
+              "code": "asset.element_not_found",
+              "how_to_fix": "Nothing was made: this version has no clip, material or map of that name. Read the exact names with element_list, then call again."
+            },
+            {
+              "code": "asset.element_source",
+              "how_to_fix": "Nothing was made: asset_id must be a 3D model, and from_asset_id an animation or a texture of this space with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add."
+            },
+            {
+              "code": "asset.not_rigged",
+              "how_to_fix": "Nothing was made: this model has no skeleton, so no clip can move it. If the user agrees, make one with the generator model3d.autorig, then call again: the latest ready version is taken."
+            },
+            {
+              "code": "asset.clips_incompatible",
+              "how_to_fix": "Nothing was made: too few bones of these clips exist on this model. Compare the bones of both with element_list and tell the user; another animation may fit, or they fit this one by hand with studio_open, tab animation."
+            },
+            {
+              "code": "asset.material_no_uv",
+              "how_to_fix": "Nothing was made: this material has no UV, so no image can be put on it. Tell the user, and offer another material from element_list."
+            },
+            {
+              "code": "disk_usage.over",
+              "how_to_fix": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again."
+            },
+            {
+              "code": "disk_usage.quota_exceeded",
+              "how_to_fix": "There is not enough storage left for this file. Ask the user to free space or to get more, then call again."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Wait {retry_after_s} seconds, then call again with the same arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+            }
+          ],
+          "examples": [
+            {
+              "id": "animation",
+              "title": "Every clip of an animation onto a rigged model",
+              "input": {
+                "asset_id": "$fixture.rigged3d",
+                "from_asset_id": "$fixture.animation"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "some-clips",
+              "title": "Only two clips, from a version of the animation",
+              "input": {
+                "asset_id": "$fixture.rigged3d",
+                "from_asset_id": "$fixture.animation",
+                "from_version": 1,
+                "clips": [
+                  "walk",
+                  "run"
+                ],
+                "notes": "Walk and run added"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "texture",
+              "title": "A texture onto one material",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "from_asset_id": "$fixture.texture",
+                "material": "$fixture.materialName"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "element_extract",
+          "title": "Extract an element of a model",
+          "description": "Export clips or a material out of a 3D model or an animation: clips become a new animation asset (bones and movements, without the model), a material a new texture asset with its maps as files. Give clips or material, by the names of element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Licenses follow the model.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "write",
+          "cost": "free",
+          "long": "job",
+          "arguments": [
+            {
+              "name": "asset_id",
+              "type": "string",
+              "required": true,
+              "description": "3D model or animation of the space of this key, from asset_search."
+            },
+            {
+              "name": "version",
+              "type": "integer",
+              "required": false,
+              "description": "Version read. Left out: the current one."
+            },
+            {
+              "name": "clips",
+              "type": "string[]",
+              "required": false,
+              "description": "Names of clips: together they become one new animation asset. Give either clips or material."
+            },
+            {
+              "name": "material",
+              "type": "string",
+              "required": false,
+              "description": "Name of a material: it becomes a new texture asset. Give either clips or material."
+            },
+            {
+              "name": "map",
+              "type": "string",
+              "required": false,
+              "description": "With material: only this map of it. Left out: every map it has."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "description": "Name of the new asset. Left out: made from the model and the element."
+            }
+          ],
+          "result": [
+            {
+              "name": "job",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.id",
+              "type": "string",
+              "required": true,
+              "description": "Pass it as job_id."
+            },
+            {
+              "name": "job.kind",
+              "type": "\"generation\" | \"import\" | \"studio\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.status",
+              "type": "\"queued\" | \"running\" | \"waiting_user\" | \"succeeded\" | \"failed\" | \"cancelled\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.progress",
+              "type": "number | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.title",
+              "type": "string | null",
+              "required": false,
+              "description": "Name for the user, in the language of the request."
+            },
+            {
+              "name": "job.cost",
+              "type": "number | null",
+              "required": false,
+              "description": "Cost in credits. Null when the account sees no cost."
+            },
+            {
+              "name": "job.charged",
+              "type": "number | null",
+              "required": false,
+              "description": "Credits really charged. Nothing is charged for a failure."
+            },
+            {
+              "name": "job.poll_after_s",
+              "type": "number | null",
+              "required": false,
+              "description": "Seconds to wait before job_get. Null when the job is over."
+            },
+            {
+              "name": "job.result",
+              "type": "object | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].asset_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].version",
+              "type": "integer | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].category",
+              "type": "string",
+              "required": true,
+              "description": "3d, texture, sky, hud, animation…"
+            },
+            {
+              "name": "job.result.assets[].studio_url",
+              "type": "string | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].proposal",
+              "type": "boolean",
+              "required": false,
+              "description": "True for a generated image that is not kept yet."
+            },
+            {
+              "name": "job.result.values",
+              "type": "object",
+              "required": false,
+              "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import."
+            },
+            {
+              "name": "job.error",
+              "type": "object | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.error.code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.error.message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.error.how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.error.url",
+              "type": "string | null",
+              "required": false,
+              "description": "Page to give to the user."
+            },
+            {
+              "name": "job.error.fields",
+              "type": "object | null",
+              "required": false,
+              "description": "Messages by path of the faulty argument. Example of a path: /params/type."
+            },
+            {
+              "name": "job.error.fields.*",
+              "type": "string[]",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.error.retry_after_s",
+              "type": "number | null",
+              "required": false,
+              "description": "Seconds to wait before calling again."
+            },
+            {
+              "name": "job.studio_url",
+              "type": "string | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.next",
+              "type": "object | null",
+              "required": false,
+              "description": "The next call, ready to send."
+            },
+            {
+              "name": "job.next.tool",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.next.args",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "asset.not_found",
+              "how_to_fix": "There is no such asset in the space of this key. Read its asset_id with asset_search, then call again."
+            },
+            {
+              "code": "asset.version_not_found",
+              "how_to_fix": "This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search."
+            },
+            {
+              "code": "asset.version_not_ready",
+              "how_to_fix": "This version is still being prepared, or its preparation failed. Read its status with asset_get, then use a version that is ready."
+            },
+            {
+              "code": "asset.element_not_found",
+              "how_to_fix": "Nothing was made: this version has no clip, material or map of that name. Read the exact names with element_list, then call again."
+            },
+            {
+              "code": "disk_usage.over",
+              "how_to_fix": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again."
+            },
+            {
+              "code": "disk_usage.quota_exceeded",
+              "how_to_fix": "There is not enough storage left for this file. Ask the user to free space or to get more, then call again."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Wait {retry_after_s} seconds, then call again with the same arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+            }
+          ],
+          "examples": [
+            {
+              "id": "clips",
+              "title": "Two clips of a model as a new animation",
+              "input": {
+                "asset_id": "$fixture.rigged3d",
+                "clips": [
+                  "walk",
+                  "run"
+                ],
+                "name": "Walk and run"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "material",
+              "title": "A material of a version as a new texture",
+              "input": {
+                "asset_id": "$fixture.rigged3d",
+                "version": 1,
+                "material": "$fixture.materialName"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "one-map",
+              "title": "Only the normal map of a material",
+              "input": {
+                "asset_id": "$fixture.rigged3d",
+                "material": "$fixture.materialName",
+                "map": "normal"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "element_list",
+          "title": "List the elements of a model",
+          "description": "Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. They are all in its main GLB file: asset_get lists the files, this tool what that file holds. To export clips or a material as an asset to download: element_extract. To import an animation or a texture into a model: element_add.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "read",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "asset_id",
+              "type": "string",
+              "required": true,
+              "description": "3D model or animation of the space of this key, from asset_search."
+            },
+            {
+              "name": "version",
+              "type": "integer",
+              "required": false,
+              "description": "Version read. Left out: the current one."
+            }
+          ],
+          "result": [
+            {
+              "name": "asset",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "asset.asset_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "asset.version",
+              "type": "integer | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "asset.name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "asset.category",
+              "type": "string",
+              "required": true,
+              "description": "3d, texture, sky, hud, animation…"
+            },
+            {
+              "name": "asset.studio_url",
+              "type": "string | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "asset.proposal",
+              "type": "boolean",
+              "required": false,
+              "description": "True for a generated image that is not kept yet."
+            },
+            {
+              "name": "clips",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "clips[].name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "clips[].duration_s",
+              "type": "number",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "clips[].loop",
+              "type": "boolean",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "clips[].root_motion",
+              "type": "boolean",
+              "required": true,
+              "description": "true: the body moves forward, not on the spot."
+            },
+            {
+              "name": "clips[].kind",
+              "type": "string | null",
+              "required": true,
+              "description": "idle, walk, run, attack, hit, death, jump, reload, crouch… Null: not recognised."
+            },
+            {
+              "name": "skeleton",
+              "type": "object | null",
+              "required": true,
+              "description": "Null without bones. bones: their names, as the file names them."
+            },
+            {
+              "name": "skeleton.rig",
+              "type": "string | null",
+              "required": true,
+              "description": "humanoid, quadruped, bird or custom. Null: not known."
+            },
+            {
+              "name": "skeleton.bones",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "materials",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "materials[].name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "materials[].maps",
+              "type": "string[]",
+              "required": true,
+              "description": "Images it has: color, normal, orm, occlusion, emissive… Empty: a plain colour."
+            },
+            {
+              "name": "lods",
+              "type": "object[]",
+              "required": true,
+              "description": "Levels of detail in the file, 0 first. Empty: none."
+            },
+            {
+              "name": "lods[].level",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "lods[].triangles",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "grip",
+              "type": "boolean",
+              "required": true,
+              "description": "true: the file says where a hand holds it."
+            },
+            {
+              "name": "face_shapes",
+              "type": "integer",
+              "required": true,
+              "description": "Number of face shapes. 0: no face to animate."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "asset.not_found",
+              "how_to_fix": "There is no such asset in the space of this key. Read its asset_id with asset_search, then call again."
+            },
+            {
+              "code": "asset.version_not_found",
+              "how_to_fix": "This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search."
+            },
+            {
+              "code": "asset.version_not_ready",
+              "how_to_fix": "This version is still being prepared, or its preparation failed. Read its status with asset_get, then use a version that is ready."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Wait {retry_after_s} seconds, then call again with the same arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key."
+            }
+          ],
+          "examples": [
+            {
+              "id": "rigged-model",
+              "title": "A rigged model and what it holds",
+              "input": {
+                "asset_id": "$fixture.rigged3d"
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.rigged3d",
+                  "version": "$any",
+                  "name": "$any",
+                  "category": "3d",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "clips": [
+                  {
+                    "name": "walk",
+                    "duration_s": "$any",
+                    "loop": true,
+                    "root_motion": "$any",
+                    "kind": "walk"
+                  }
+                ],
+                "skeleton": {
+                  "rig": "humanoid",
+                  "bones": "$any"
+                },
+                "materials": [
+                  {
+                    "name": "$any",
+                    "maps": "$any"
+                  }
+                ],
+                "lods": "$any",
+                "grip": "$any",
+                "face_shapes": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "bare-model",
+              "title": "A model with neither skeleton nor clip",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "version": 1
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.asset3d",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "3d",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "clips": [],
+                "skeleton": null,
+                "materials": "$any",
+                "lods": [],
+                "grip": false,
+                "face_shapes": 0,
                 "warnings": []
               }
             }

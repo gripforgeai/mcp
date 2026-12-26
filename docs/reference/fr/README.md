@@ -25,6 +25,9 @@ Les outils de la version 1.0.0-dev.0 du contrat, par catégorie.
 | [asset_search](asset_search.md) | Chercher des assets | Disponible |
 | [asset_update](asset_update.md) | Modifier ou garder un asset | Disponible |
 | [asset_upload](asset_upload.md) | Envoyer des fichiers | Disponible |
+| [element_add](element_add.md) | Poser une animation ou une texture sur un modèle | Prévu |
+| [element_extract](element_extract.md) | Extraire un élément d'un modèle | Prévu |
+| [element_list](element_list.md) | Lister les éléments d'un modèle | Prévu |
 | [upload_finish](upload_finish.md) | Terminer un envoi | Disponible |
 | [upload_start](upload_start.md) | Commencer un envoi | Disponible |
 
