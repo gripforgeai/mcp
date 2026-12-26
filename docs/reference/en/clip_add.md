@@ -1,12 +1,12 @@
-# element_add
+# clip_add
 
 [Tools reference](README.md) / [My assets and community](assets.md)
 
-**Put an animation or a texture on a model**
+**Put an animation on a model**
 
 > **Planned.** This tool is not available yet.
 
-Import an animation or a texture into a 3D model, from an asset of the user: the clips of an animation go onto a rigged model, fitted to its bones; a texture goes onto one material. Makes a new version, which does not become the current one. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. Returns a job of kind import; read it with job_get.
+Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. What the model cannot play comes as warnings. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. Returns a job of kind import; read it with job_get.
 
 |  |  |
 | --- | --- |
@@ -17,18 +17,18 @@ Import an animation or a texture into a 3D model, from an asset of the user: the
 | Effect | Writes |
 | Called twice with the same arguments | Acts twice |
 | Since version | 1.0.0 |
-| Page of the site | 3D model studio |
+| Page of the site | 3D model studio, Animation studio |
 
 ## Arguments
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `asset_id` | `string` | yes | 3D model of the space of this key that receives the element. |
+| `asset_id` | `string` | yes | 3D model of the space of this key that receives them. |
 | `version` | `integer` | no | Version of the model to start from. Left out: the latest ready one. |
-| `from_asset_id` | `string` | yes | Animation or texture of the space of this key to put on the model. |
+| `from_asset_id` | `string` | yes | Animation of the space of this key whose clips are added. |
 | `from_version` | `integer` | no | Version of it that is read. Left out: its current one. |
-| `clips` | `string[]` | no | With an animation: only these clips of it, by the names of element_list. Left out: all of them. |
-| `material` | `string` | no | With a texture, required: the material of the model that receives it, by its name in element_list. |
+| `clips` | `string[]` | no | Only these clips of it, by the names of element_list. Left out: all of them. |
+| `same_name` | `"replace" \| "keep_both"` | no | A clip of the model that has the same name: replace takes its place, keep_both numbers the new one. Left out: replace. |
 | `notes` | `string` | no | What this version changes. |
 
 ## Result
@@ -78,11 +78,10 @@ Import an animation or a texture into a 3D model, from an asset of the user: the
 | `asset.not_found` | There is no such asset in the space of this key. Read its asset_id with asset_search, then call again. |
 | `asset.version_not_found` | This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search. |
 | `asset.version_not_ready` | This version is still being prepared, or its preparation failed. Read its status with asset_get, then use a version that is ready. |
-| `asset.element_not_found` | Nothing was made: this version has no clip, material or map of that name. Read the exact names with element_list, then call again. |
-| `asset.element_source` | Nothing was made: asset_id must be a 3D model, and from_asset_id an animation or a texture of this space with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. |
-| `asset.not_rigged` | Nothing was made: this model has no skeleton, so no clip can move it. If the user agrees, make one with the generator model3d.autorig, then call again: the latest ready version is taken. |
-| `asset.clips_incompatible` | Nothing was made: too few bones of these clips exist on this model. Compare the bones of both with element_list and tell the user; another animation may fit, or they fit this one by hand with studio_open, tab animation. |
-| `asset.material_no_uv` | Nothing was made: this material has no UV, so no image can be put on it. Tell the user, and offer another material from element_list. |
+| `asset.element_source` | Nothing was made: an asset given is not of the kind that this tool takes. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. |
+| `asset.element_not_found` | Nothing was made: the version read has no clip, material or map of that name. Read the exact names with element_list, then call again. |
+| `asset.not_rigged` | Nothing was made: this model has neither a skeleton nor face shapes, so no clip can move it. If the user agrees, make a skeleton with the generator model3d.autorig, then call again: the latest ready version is taken. |
+| `asset.clips_incompatible` | Nothing was made: no bone and no face shape of these clips is on this model. Compare both with element_list and tell the user; another animation may fit. No tool renames bones: an animation is stored under the GripForge names when it is imported. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `disk_usage.quota_exceeded` | There is not enough storage left for this file. Ask the user to free space or to get more, then call again. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
@@ -99,7 +98,7 @@ Call:
 
 ```json
 {
-  "name": "element_add",
+  "name": "clip_add",
   "arguments": {
     "asset_id": "$fixture.rigged3d",
     "from_asset_id": "$fixture.animation"
@@ -136,66 +135,24 @@ Result:
 
 `$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
 
-### Only two clips, from a version of the animation
+### Only two clips, from a version of the animation, beside those of the same name
 
 Call:
 
 ```json
 {
-  "name": "element_add",
+  "name": "clip_add",
   "arguments": {
     "asset_id": "$fixture.rigged3d",
+    "version": 1,
     "from_asset_id": "$fixture.animation",
     "from_version": 1,
     "clips": [
       "walk",
       "run"
     ],
+    "same_name": "keep_both",
     "notes": "Walk and run added"
-  }
-}
-```
-
-Result:
-
-```json
-{
-  "job": {
-    "id": "$any",
-    "kind": "import",
-    "status": "running",
-    "progress": null,
-    "title": "$any",
-    "cost": 0,
-    "charged": 0,
-    "poll_after_s": 10,
-    "result": null,
-    "error": null,
-    "studio_url": null,
-    "next": {
-      "tool": "job_get",
-      "args": {
-        "job_id": "$any"
-      }
-    }
-  },
-  "warnings": []
-}
-```
-
-`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
-
-### A texture onto one material
-
-Call:
-
-```json
-{
-  "name": "element_add",
-  "arguments": {
-    "asset_id": "$fixture.asset3d",
-    "from_asset_id": "$fixture.texture",
-    "material": "$fixture.materialName"
   }
 }
 ```

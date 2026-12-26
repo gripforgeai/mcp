@@ -1,0 +1,151 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "material_extract",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "studio-3d",
+      "action": "extract a material, or one of its images, as a new texture"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "job",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Extract a material as a texture",
+    "fr": "Extraire un matériau en texture"
+  },
+  "description": {
+    "en": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. The new asset has the licenses of the model.",
+    "fr": "Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, lu dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Le nouvel asset a les licences du modèle."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset_id", "material"],
+    "properties": {
+      "asset_id": {
+        "type": "string",
+        "description": "3D model of the space of this key, from asset_search.",
+        "x-fr": "Modèle 3D de l'espace de cette clé, lu dans asset_search."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version read. Left out: the current one.",
+        "x-fr": "Version lue. Absent : la version courante."
+      },
+      "material": {
+        "type": "string",
+        "description": "Name of the material, from element_list. One without any image becomes a plain colour.",
+        "x-fr": "Nom du matériau, lu dans element_list. Sans aucune image, il devient une couleur unie."
+      },
+      "map": {
+        "type": "string",
+        "enum": ["color", "normal", "orm", "occlusion", "emissive"],
+        "description": "Only this map of it, which becomes the color of the new texture. Left out: every map it has.",
+        "x-fr": "Cette seule carte, qui devient la couleur de la nouvelle texture. Absent : toutes ses cartes."
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "Name of the new asset. Left out: made from the model and the element.",
+        "x-fr": "Nom du nouvel asset. Absent : tiré du modèle et de l'élément."
+      }
+    }
+  },
+  "output": {
+    "$ref": "../../shapes/job.schema.json#/$defs/jobResult"
+  },
+  "errors": [
+    "validation.failed",
+    "asset.not_found",
+    "asset.version_not_found",
+    "asset.version_not_ready",
+    "asset.element_source",
+    "asset.element_not_found",
+    "disk_usage.over",
+    "disk_usage.quota_exceeded",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "material",
+      "given": "minimal",
+      "title": {
+        "en": "A material of a model as a new texture",
+        "fr": "Un matériau d'un modèle en une nouvelle texture"
+      },
+      "input": {
+        "asset_id": "$fixture.rigged3d",
+        "material": "$fixture.materialName",
+        "name": "Worn leather"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "one-map",
+      "given": "minimal",
+      "title": {
+        "en": "Only the normal map of a material, in a version",
+        "fr": "La seule carte normale d'un matériau, dans une version"
+      },
+      "input": {
+        "asset_id": "$fixture.rigged3d",
+        "version": 1,
+        "material": "$fixture.materialName",
+        "map": "normal"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+        },
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "clip_extract",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "studio-3d",
+      "action": "extract the ticked clips as a new animation"
+    },
+    {
+      "page": "studio-animation",
+      "action": "extract the ticked clips as a new animation"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "job",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Extract clips as an animation",
+    "fr": "Extraire des clips en animation"
+  },
+  "description": {
+    "en": "Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the file. The new asset has the licenses of the model.",
+    "fr": "Exporte des clips d'un modèle 3D ou d'une animation en un nouvel asset animation : os, mouvements et expressions du visage, sans le modèle. Donner leurs noms, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite le fichier. Le nouvel asset a les licences du modèle."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset_id", "clips"],
+    "properties": {
+      "asset_id": {
+        "type": "string",
+        "description": "3D model or animation of the space of this key, from asset_search.",
+        "x-fr": "Modèle 3D ou animation de l'espace de cette clé, lu dans asset_search."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version read. Left out: the current one.",
+        "x-fr": "Version lue. Absent : la version courante."
+      },
+      "clips": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        },
+        "description": "Names of clips: together they become one new animation asset.",
+        "x-fr": "Noms de clips : ensemble, ils deviennent un seul nouvel asset animation."
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "Name of the new asset. Left out: made from the model and the element.",
+        "x-fr": "Nom du nouvel asset. Absent : tiré du modèle et de l'élément."
+      }
+    }
+  },
+  "output": {
+    "$ref": "../../shapes/job.schema.json#/$defs/jobResult"
+  },
+  "errors": [
+    "validation.failed",
+    "asset.not_found",
+    "asset.version_not_found",
+    "asset.version_not_ready",
+    "asset.element_source",
+    "asset.element_not_found",
+    "disk_usage.over",
+    "disk_usage.quota_exceeded",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "clips",
+      "given": "minimal",
+      "title": {
+        "en": "Two clips of a model as a new animation",
+        "fr": "Deux clips d'un modèle en une nouvelle animation"
+      },
+      "input": {
+        "asset_id": "$fixture.rigged3d",
+        "clips": ["walk", "run"],
+        "name": "Walk and run"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "one-version",
+      "given": "minimal",
+      "title": {
+        "en": "One clip of a version of an animation",
+        "fr": "Un clip d'une version d'une animation"
+      },
+      "input": {
+        "asset_id": "$fixture.animation",
+        "version": 1,
+        "clips": ["walk"]
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+        },
+        "warnings": []
+      }
+    }
+  ]
+}

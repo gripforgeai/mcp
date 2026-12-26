@@ -12,8 +12,10 @@
 | [asset_search](asset_search.md) | Chercher des assets | Disponible |
 | [asset_update](asset_update.md) | Modifier ou garder un asset | Disponible |
 | [asset_upload](asset_upload.md) | Envoyer des fichiers | Disponible |
-| [element_add](element_add.md) | Poser une animation ou une texture sur un modèle | Prévu |
-| [element_extract](element_extract.md) | Extraire un élément d'un modèle | Prévu |
+| [clip_add](clip_add.md) | Poser une animation sur un modèle | Prévu |
+| [clip_extract](clip_extract.md) | Extraire des clips en animation | Prévu |
 | [element_list](element_list.md) | Lister les éléments d'un modèle | Prévu |
+| [material_extract](material_extract.md) | Extraire un matériau en texture | Prévu |
+| [material_update](material_update.md) | Poser une texture sur un matériau | Prévu |
 | [upload_finish](upload_finish.md) | Terminer un envoi | Disponible |
 | [upload_start](upload_start.md) | Commencer un envoi | Disponible |

@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Éléments d'un modèle 3D ou d'une animation : clips, squelette et os, matériaux et leurs cartes, niveaux de LOD, prise en main, formes du visage. Tous sont dans son fichier GLB principal : asset_get liste les fichiers, cet outil ce que ce fichier contient. Exporter des clips ou un matériau en asset à télécharger : element_extract. Importer une animation ou une texture dans un modèle : element_add.
+Éléments d'un modèle 3D ou d'une animation : clips, squelette et os, matériaux et leurs cartes, niveaux de LOD, prise en main, formes du visage. asset_get liste ses fichiers, cet outil ce que contient le GLB principal. Exporter des clips : clip_extract ; un matériau : material_extract. Importer une animation dans un modèle : clip_add ; une texture sur un matériau : material_update.
 
 |  |  |
 | --- | --- |
@@ -42,7 +42,7 @@
 | `clips[].loop` | `boolean` | oui |  |
 | `clips[].root_motion` | `boolean` | oui | true : le corps avance, il ne reste pas sur place. |
 | `clips[].kind` | `string \| null` | oui | idle, walk, run, attack, hit, death, jump, reload, crouch… Null : non reconnu. |
-| `skeleton` | `object \| null` | oui | Null sans os. bones : leurs noms, tels que le fichier les nomme. |
+| `skeleton` | `object \| null` | oui | Null sans os. bones : les noms GripForge posés à l'import (biped-gripforge-v1 pour un humanoïde) ; un rig custom garde les siens. |
 | `skeleton.rig` | `string \| null` | oui | humanoid, quadruped, bird ou custom. Null : inconnu. |
 | `skeleton.bones` | `string[]` | oui |  |
 | `materials` | `object[]` | oui |  |
@@ -66,6 +66,7 @@
 | `asset.not_found` | Cet asset n'existe pas dans l'espace de cette clé. Lire son asset_id avec asset_search, puis rappeler. |
 | `asset.version_not_found` | Cette version n'existe pas, ou n'est plus publiée. Lire les versions avec asset_get, ou un community_id actuel avec asset_search. |
 | `asset.version_not_ready` | Cette version est encore en préparation, ou sa préparation a échoué. Lire son état avec asset_get, puis utiliser une version prête. |
+| `asset.element_source` | Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add. |
 | `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |

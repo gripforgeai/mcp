@@ -1,12 +1,12 @@
-# element_extract
+# clip_extract
 
 [Référence des outils](README.md) / [Mes assets et communauté](assets.md)
 
-**Extraire un élément d'un modèle**
+**Extraire des clips en animation**
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Exporte des clips ou un matériau d'un modèle 3D ou d'une animation : les clips deviennent un nouvel asset animation (os et mouvements, sans le modèle), un matériau un nouvel asset texture, ses cartes en fichiers. Donner clips ou material, par les noms d'element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre les fichiers. Les licences suivent le modèle.
+Exporte des clips d'un modèle 3D ou d'une animation en un nouvel asset animation : os, mouvements et expressions du visage, sans le modèle. Donner leurs noms, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite le fichier. Le nouvel asset a les licences du modèle.
 
 |  |  |
 | --- | --- |
@@ -17,7 +17,7 @@ Exporte des clips ou un matériau d'un modèle 3D ou d'une animation : les clips
 | Effet | Écrit |
 | Appelé deux fois avec les mêmes arguments | Agit deux fois |
 | Depuis la version | 1.0.0 |
-| Page du site | Studio Modèle 3D |
+| Page du site | Studio Modèle 3D, Studio Animation |
 
 ## Arguments
 
@@ -25,9 +25,7 @@ Exporte des clips ou un matériau d'un modèle 3D ou d'une animation : les clips
 | --- | --- | --- | --- |
 | `asset_id` | `string` | oui | Modèle 3D ou animation de l'espace de cette clé, lu dans asset_search. |
 | `version` | `integer` | non | Version lue. Absent : la version courante. |
-| `clips` | `string[]` | non | Noms de clips : ensemble, ils deviennent un seul nouvel asset animation. Donner clips ou material, pas les deux. |
-| `material` | `string` | non | Nom d'un matériau : il devient un nouvel asset texture. Donner clips ou material, pas les deux. |
-| `map` | `string` | non | Avec material : cette seule carte. Absent : toutes ses cartes. |
+| `clips` | `string[]` | oui | Noms de clips : ensemble, ils deviennent un seul nouvel asset animation. |
 | `name` | `string` | non | Nom du nouvel asset. Absent : tiré du modèle et de l'élément. |
 
 ## Résultat
@@ -77,7 +75,8 @@ Exporte des clips ou un matériau d'un modèle 3D ou d'une animation : les clips
 | `asset.not_found` | Cet asset n'existe pas dans l'espace de cette clé. Lire son asset_id avec asset_search, puis rappeler. |
 | `asset.version_not_found` | Cette version n'existe pas, ou n'est plus publiée. Lire les versions avec asset_get, ou un community_id actuel avec asset_search. |
 | `asset.version_not_ready` | Cette version est encore en préparation, ou sa préparation a échoué. Lire son état avec asset_get, puis utiliser une version prête. |
-| `asset.element_not_found` | Rien n'a été créé : cette version n'a aucun clip, matériau ou carte de ce nom. Lire les noms exacts avec element_list, puis rappeler. |
+| `asset.element_source` | Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add. |
+| `asset.element_not_found` | Rien n'a été créé : la version lue n'a aucun clip, matériau ou carte de ce nom. Lire les noms exacts avec element_list, puis rappeler. |
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
 | `disk_usage.quota_exceeded` | Il ne reste pas assez de stockage pour ce fichier. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
 | `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
@@ -94,7 +93,7 @@ Appel :
 
 ```json
 {
-  "name": "element_extract",
+  "name": "clip_extract",
   "arguments": {
     "asset_id": "$fixture.rigged3d",
     "clips": [
@@ -135,61 +134,19 @@ Résultat :
 
 `$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
 
-### Un matériau d'une version en une nouvelle texture
+### Un clip d'une version d'une animation
 
 Appel :
 
 ```json
 {
-  "name": "element_extract",
+  "name": "clip_extract",
   "arguments": {
-    "asset_id": "$fixture.rigged3d",
+    "asset_id": "$fixture.animation",
     "version": 1,
-    "material": "$fixture.materialName"
-  }
-}
-```
-
-Résultat :
-
-```json
-{
-  "job": {
-    "id": "$any",
-    "kind": "import",
-    "status": "running",
-    "progress": null,
-    "title": "$any",
-    "cost": 0,
-    "charged": 0,
-    "poll_after_s": 10,
-    "result": null,
-    "error": null,
-    "studio_url": null,
-    "next": {
-      "tool": "job_get",
-      "args": {
-        "job_id": "$any"
-      }
-    }
-  },
-  "warnings": []
-}
-```
-
-`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
-
-### La seule carte normale d'un matériau
-
-Appel :
-
-```json
-{
-  "name": "element_extract",
-  "arguments": {
-    "asset_id": "$fixture.rigged3d",
-    "material": "$fixture.materialName",
-    "map": "normal"
+    "clips": [
+      "walk"
+    ]
   }
 }
 ```

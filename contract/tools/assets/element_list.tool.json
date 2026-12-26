@@ -33,8 +33,8 @@
     "fr": "Lister les éléments d'un modèle"
   },
   "description": {
-    "en": "Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. They are all in its main GLB file: asset_get lists the files, this tool what that file holds. To export clips or a material as an asset to download: element_extract. To import an animation or a texture into a model: element_add.",
-    "fr": "Éléments d'un modèle 3D ou d'une animation : clips, squelette et os, matériaux et leurs cartes, niveaux de LOD, prise en main, formes du visage. Tous sont dans son fichier GLB principal : asset_get liste les fichiers, cet outil ce que ce fichier contient. Exporter des clips ou un matériau en asset à télécharger : element_extract. Importer une animation ou une texture dans un modèle : element_add."
+    "en": "Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. They are all in its main GLB file: asset_get lists the files, this tool what that file holds. Export clips: clip_extract; a material: material_extract. Import an animation into a model: clip_add; a texture onto a material: material_update.",
+    "fr": "Éléments d'un modèle 3D ou d'une animation : clips, squelette et os, matériaux et leurs cartes, niveaux de LOD, prise en main, formes du visage. asset_get liste ses fichiers, cet outil ce que contient le GLB principal. Exporter des clips : clip_extract ; un matériau : material_extract. Importer une animation dans un modèle : clip_add ; une texture sur un matériau : material_update."
   },
   "input": {
     "type": "object",
@@ -118,8 +118,8 @@
             }
           }
         },
-        "description": "Null without bones. bones: their names, as the file names them.",
-        "x-fr": "Null sans os. bones : leurs noms, tels que le fichier les nomme."
+        "description": "Null without bones. bones: the GripForge names set at import (biped-gripforge-v1 for a humanoid); a custom rig keeps its own.",
+        "x-fr": "Null sans os. bones : les noms GripForge posés à l'import (biped-gripforge-v1 pour un humanoïde) ; un rig custom garde les siens."
       },
       "materials": {
         "type": "array",
@@ -183,6 +183,7 @@
     "asset.not_found",
     "asset.version_not_found",
     "asset.version_not_ready",
+    "asset.element_source",
     "auth.scope",
     "http.forbidden",
     "rate.limited",

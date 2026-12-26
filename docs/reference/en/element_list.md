@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. They are all in its main GLB file: asset_get lists the files, this tool what that file holds. To export clips or a material as an asset to download: element_extract. To import an animation or a texture into a model: element_add.
+Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. They are all in its main GLB file: asset_get lists the files, this tool what that file holds. Export clips: clip_extract; a material: material_extract. Import an animation into a model: clip_add; a texture onto a material: material_update.
 
 |  |  |
 | --- | --- |
@@ -42,7 +42,7 @@ Elements inside a 3D model or an animation: clips, skeleton and bones, materials
 | `clips[].loop` | `boolean` | yes |  |
 | `clips[].root_motion` | `boolean` | yes | true: the body moves forward, not on the spot. |
 | `clips[].kind` | `string \| null` | yes | idle, walk, run, attack, hit, death, jump, reload, crouch… Null: not recognised. |
-| `skeleton` | `object \| null` | yes | Null without bones. bones: their names, as the file names them. |
+| `skeleton` | `object \| null` | yes | Null without bones. bones: the GripForge names set at import (biped-gripforge-v1 for a humanoid); a custom rig keeps its own. |
 | `skeleton.rig` | `string \| null` | yes | humanoid, quadruped, bird or custom. Null: not known. |
 | `skeleton.bones` | `string[]` | yes |  |
 | `materials` | `object[]` | yes |  |
@@ -66,6 +66,7 @@ Elements inside a 3D model or an animation: clips, skeleton and bones, materials
 | `asset.not_found` | There is no such asset in the space of this key. Read its asset_id with asset_search, then call again. |
 | `asset.version_not_found` | This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search. |
 | `asset.version_not_ready` | This version is still being prepared, or its preparation failed. Read its status with asset_get, then use a version that is ready. |
+| `asset.element_source` | Nothing was made: an asset given is not of the kind that this tool takes. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |

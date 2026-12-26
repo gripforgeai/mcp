@@ -431,29 +431,29 @@
     {
       "code": "asset.element_not_found",
       "how_to_fix": {
-        "en": "Nothing was made: this version has no clip, material or map of that name. Read the exact names with element_list, then call again.",
-        "fr": "Rien n'a été créé : cette version n'a aucun clip, matériau ou carte de ce nom. Lire les noms exacts avec element_list, puis rappeler."
+        "en": "Nothing was made: the version read has no clip, material or map of that name. Read the exact names with element_list, then call again.",
+        "fr": "Rien n'a été créé : la version lue n'a aucun clip, matériau ou carte de ce nom. Lire les noms exacts avec element_list, puis rappeler."
       }
     },
     {
       "code": "asset.element_source",
       "how_to_fix": {
-        "en": "Nothing was made: asset_id must be a 3D model, and from_asset_id an animation or a texture of this space with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add.",
-        "fr": "Rien n'a été créé : asset_id doit être un modèle 3D, et from_asset_id une animation ou une texture de cet espace qui a une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add."
+        "en": "Nothing was made: an asset given is not of the kind that this tool takes. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add.",
+        "fr": "Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add."
       }
     },
     {
       "code": "asset.not_rigged",
       "how_to_fix": {
-        "en": "Nothing was made: this model has no skeleton, so no clip can move it. If the user agrees, make one with the generator model3d.autorig, then call again: the latest ready version is taken.",
-        "fr": "Rien n'a été créé : ce modèle n'a pas de squelette, aucun clip ne peut donc le faire bouger. Si l'utilisateur est d'accord, en créer un avec le générateur model3d.autorig, puis rappeler : la dernière version prête est prise."
+        "en": "Nothing was made: this model has neither a skeleton nor face shapes, so no clip can move it. If the user agrees, make a skeleton with the generator model3d.autorig, then call again: the latest ready version is taken.",
+        "fr": "Rien n'a été créé : ce modèle n'a ni squelette ni formes du visage, aucun clip ne peut donc le faire bouger. Si l'utilisateur est d'accord, créer un squelette avec le générateur model3d.autorig, puis rappeler : la dernière version prête est prise."
       }
     },
     {
       "code": "asset.clips_incompatible",
       "how_to_fix": {
-        "en": "Nothing was made: too few bones of these clips exist on this model. Compare the bones of both with element_list and tell the user; another animation may fit, or they fit this one by hand with studio_open, tab animation.",
-        "fr": "Rien n'a été créé : trop peu d'os de ces clips existent sur ce modèle. Comparer les os des deux avec element_list et le dire à l'utilisateur ; une autre animation peut convenir, ou il ajuste celle-ci à la main par studio_open, onglet animation."
+        "en": "Nothing was made: no bone and no face shape of these clips is on this model. Compare both with element_list and tell the user; another animation may fit. No tool renames bones: an animation is stored under the GripForge names when it is imported.",
+        "fr": "Rien n'a été créé : aucun os ni aucune forme du visage de ces clips n'est sur ce modèle. Comparer les deux avec element_list et le dire à l'utilisateur ; une autre animation peut convenir. Aucun outil ne renomme les os : une animation est rangée sous les noms GripForge à son import."
       }
     },
     {

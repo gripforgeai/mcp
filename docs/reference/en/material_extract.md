@@ -1,12 +1,12 @@
-# element_extract
+# material_extract
 
 [Tools reference](README.md) / [My assets and community](assets.md)
 
-**Extract an element of a model**
+**Extract a material as a texture**
 
 > **Planned.** This tool is not available yet.
 
-Export clips or a material out of a 3D model or an animation: clips become a new animation asset (bones and movements, without the model), a material a new texture asset with its maps as files. Give clips or material, by the names of element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Licenses follow the model.
+Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. The new asset has the licenses of the model.
 
 |  |  |
 | --- | --- |
@@ -23,11 +23,10 @@ Export clips or a material out of a 3D model or an animation: clips become a new
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `asset_id` | `string` | yes | 3D model or animation of the space of this key, from asset_search. |
+| `asset_id` | `string` | yes | 3D model of the space of this key, from asset_search. |
 | `version` | `integer` | no | Version read. Left out: the current one. |
-| `clips` | `string[]` | no | Names of clips: together they become one new animation asset. Give either clips or material. |
-| `material` | `string` | no | Name of a material: it becomes a new texture asset. Give either clips or material. |
-| `map` | `string` | no | With material: only this map of it. Left out: every map it has. |
+| `material` | `string` | yes | Name of the material, from element_list. One without any image becomes a plain colour. |
+| `map` | `"color" \| "normal" \| "orm" \| "occlusion" \| "emissive"` | no | Only this map of it, which becomes the color of the new texture. Left out: every map it has. |
 | `name` | `string` | no | Name of the new asset. Left out: made from the model and the element. |
 
 ## Result
@@ -77,7 +76,8 @@ Export clips or a material out of a 3D model or an animation: clips become a new
 | `asset.not_found` | There is no such asset in the space of this key. Read its asset_id with asset_search, then call again. |
 | `asset.version_not_found` | This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search. |
 | `asset.version_not_ready` | This version is still being prepared, or its preparation failed. Read its status with asset_get, then use a version that is ready. |
-| `asset.element_not_found` | Nothing was made: this version has no clip, material or map of that name. Read the exact names with element_list, then call again. |
+| `asset.element_source` | Nothing was made: an asset given is not of the kind that this tool takes. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. |
+| `asset.element_not_found` | Nothing was made: the version read has no clip, material or map of that name. Read the exact names with element_list, then call again. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `disk_usage.quota_exceeded` | There is not enough storage left for this file. Ask the user to free space or to get more, then call again. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
@@ -88,20 +88,17 @@ Export clips or a material out of a 3D model or an animation: clips become a new
 
 ## Examples
 
-### Two clips of a model as a new animation
+### A material of a model as a new texture
 
 Call:
 
 ```json
 {
-  "name": "element_extract",
+  "name": "material_extract",
   "arguments": {
     "asset_id": "$fixture.rigged3d",
-    "clips": [
-      "walk",
-      "run"
-    ],
-    "name": "Walk and run"
+    "material": "$fixture.materialName",
+    "name": "Worn leather"
   }
 }
 ```
@@ -135,59 +132,16 @@ Result:
 
 `$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
 
-### A material of a version as a new texture
+### Only the normal map of a material, in a version
 
 Call:
 
 ```json
 {
-  "name": "element_extract",
+  "name": "material_extract",
   "arguments": {
     "asset_id": "$fixture.rigged3d",
     "version": 1,
-    "material": "$fixture.materialName"
-  }
-}
-```
-
-Result:
-
-```json
-{
-  "job": {
-    "id": "$any",
-    "kind": "import",
-    "status": "running",
-    "progress": null,
-    "title": "$any",
-    "cost": 0,
-    "charged": 0,
-    "poll_after_s": 10,
-    "result": null,
-    "error": null,
-    "studio_url": null,
-    "next": {
-      "tool": "job_get",
-      "args": {
-        "job_id": "$any"
-      }
-    }
-  },
-  "warnings": []
-}
-```
-
-`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
-
-### Only the normal map of a material
-
-Call:
-
-```json
-{
-  "name": "element_extract",
-  "arguments": {
-    "asset_id": "$fixture.rigged3d",
     "material": "$fixture.materialName",
     "map": "normal"
   }

@@ -1,12 +1,12 @@
-# element_add
+# material_extract
 
 [Référence des outils](README.md) / [Mes assets et communauté](assets.md)
 
-**Poser une animation ou une texture sur un modèle**
+**Extraire un matériau en texture**
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Importe une animation ou une texture dans un modèle 3D, depuis un asset de l'utilisateur : les clips d'une animation vont sur un modèle riggé, ajustés à ses os ; une texture va sur un matériau. Crée une nouvelle version, qui ne devient pas la courante. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add. Rend un travail de type import : job_get.
+Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, lu dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Le nouvel asset a les licences du modèle.
 
 |  |  |
 | --- | --- |
@@ -23,13 +23,11 @@ Importe une animation ou une texture dans un modèle 3D, depuis un asset de l'ut
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `asset_id` | `string` | oui | Modèle 3D de l'espace de cette clé qui reçoit l'élément. |
-| `version` | `integer` | non | Version du modèle dont partir. Absent : la dernière prête. |
-| `from_asset_id` | `string` | oui | Animation ou texture de l'espace de cette clé à poser sur le modèle. |
-| `from_version` | `integer` | non | Sa version lue. Absent : sa version courante. |
-| `clips` | `string[]` | non | Avec une animation : ces seuls clips, par les noms d'element_list. Absent : tous. |
-| `material` | `string` | non | Avec une texture, obligatoire : le matériau du modèle qui la reçoit, par son nom dans element_list. |
-| `notes` | `string` | non | Ce que cette version change. |
+| `asset_id` | `string` | oui | Modèle 3D de l'espace de cette clé, lu dans asset_search. |
+| `version` | `integer` | non | Version lue. Absent : la version courante. |
+| `material` | `string` | oui | Nom du matériau, lu dans element_list. Sans aucune image, il devient une couleur unie. |
+| `map` | `"color" \| "normal" \| "orm" \| "occlusion" \| "emissive"` | non | Cette seule carte, qui devient la couleur de la nouvelle texture. Absent : toutes ses cartes. |
+| `name` | `string` | non | Nom du nouvel asset. Absent : tiré du modèle et de l'élément. |
 
 ## Résultat
 
@@ -78,11 +76,8 @@ Importe une animation ou une texture dans un modèle 3D, depuis un asset de l'ut
 | `asset.not_found` | Cet asset n'existe pas dans l'espace de cette clé. Lire son asset_id avec asset_search, puis rappeler. |
 | `asset.version_not_found` | Cette version n'existe pas, ou n'est plus publiée. Lire les versions avec asset_get, ou un community_id actuel avec asset_search. |
 | `asset.version_not_ready` | Cette version est encore en préparation, ou sa préparation a échoué. Lire son état avec asset_get, puis utiliser une version prête. |
-| `asset.element_not_found` | Rien n'a été créé : cette version n'a aucun clip, matériau ou carte de ce nom. Lire les noms exacts avec element_list, puis rappeler. |
-| `asset.element_source` | Rien n'a été créé : asset_id doit être un modèle 3D, et from_asset_id une animation ou une texture de cet espace qui a une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add. |
-| `asset.not_rigged` | Rien n'a été créé : ce modèle n'a pas de squelette, aucun clip ne peut donc le faire bouger. Si l'utilisateur est d'accord, en créer un avec le générateur model3d.autorig, puis rappeler : la dernière version prête est prise. |
-| `asset.clips_incompatible` | Rien n'a été créé : trop peu d'os de ces clips existent sur ce modèle. Comparer les os des deux avec element_list et le dire à l'utilisateur ; une autre animation peut convenir, ou il ajuste celle-ci à la main par studio_open, onglet animation. |
-| `asset.material_no_uv` | Rien n'a été créé : ce matériau n'a pas de dépliage (UV), aucune image ne peut donc y être posée. Le dire à l'utilisateur, et proposer un autre matériau lu dans element_list. |
+| `asset.element_source` | Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add. |
+| `asset.element_not_found` | Rien n'a été créé : la version lue n'a aucun clip, matériau ou carte de ce nom. Lire les noms exacts avec element_list, puis rappeler. |
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
 | `disk_usage.quota_exceeded` | Il ne reste pas assez de stockage pour ce fichier. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
 | `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
@@ -93,16 +88,17 @@ Importe une animation ou une texture dans un modèle 3D, depuis un asset de l'ut
 
 ## Exemples
 
-### Tous les clips d'une animation sur un modèle riggé
+### Un matériau d'un modèle en une nouvelle texture
 
 Appel :
 
 ```json
 {
-  "name": "element_add",
+  "name": "material_extract",
   "arguments": {
     "asset_id": "$fixture.rigged3d",
-    "from_asset_id": "$fixture.animation"
+    "material": "$fixture.materialName",
+    "name": "Worn leather"
   }
 }
 ```
@@ -136,66 +132,18 @@ Résultat :
 
 `$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
 
-### Deux clips seulement, pris dans une version de l'animation
+### La seule carte normale d'un matériau, dans une version
 
 Appel :
 
 ```json
 {
-  "name": "element_add",
+  "name": "material_extract",
   "arguments": {
     "asset_id": "$fixture.rigged3d",
-    "from_asset_id": "$fixture.animation",
-    "from_version": 1,
-    "clips": [
-      "walk",
-      "run"
-    ],
-    "notes": "Walk and run added"
-  }
-}
-```
-
-Résultat :
-
-```json
-{
-  "job": {
-    "id": "$any",
-    "kind": "import",
-    "status": "running",
-    "progress": null,
-    "title": "$any",
-    "cost": 0,
-    "charged": 0,
-    "poll_after_s": 10,
-    "result": null,
-    "error": null,
-    "studio_url": null,
-    "next": {
-      "tool": "job_get",
-      "args": {
-        "job_id": "$any"
-      }
-    }
-  },
-  "warnings": []
-}
-```
-
-`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
-
-### Une texture sur un matériau
-
-Appel :
-
-```json
-{
-  "name": "element_add",
-  "arguments": {
-    "asset_id": "$fixture.asset3d",
-    "from_asset_id": "$fixture.texture",
-    "material": "$fixture.materialName"
+    "version": 1,
+    "material": "$fixture.materialName",
+    "map": "normal"
   }
 }
 ```

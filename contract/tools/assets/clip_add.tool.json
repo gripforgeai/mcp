@@ -1,7 +1,7 @@
 {
   "$schema": "../../schema/tool.schema.json",
   "schema": "gripforge.mcp-tool/1",
-  "name": "element_add",
+  "name": "clip_add",
   "category": "assets",
   "since": "1.0.0",
   "availability": "planned",
@@ -9,7 +9,11 @@
   "reflects": [
     {
       "page": "studio-3d",
-      "action": "put an animation of the library on a rigged model, put a texture of the library on a material, save as a new version"
+      "action": "try an animation of the library on the model, then add it to the model"
+    },
+    {
+      "page": "studio-animation",
+      "action": "add a face take to the model"
     }
   ],
   "access": {
@@ -25,12 +29,12 @@
     "openWorldHint": false
   },
   "title": {
-    "en": "Put an animation or a texture on a model",
-    "fr": "Poser une animation ou une texture sur un modèle"
+    "en": "Put an animation on a model",
+    "fr": "Poser une animation sur un modèle"
   },
   "description": {
-    "en": "Import an animation or a texture into a 3D model, from an asset of the user: the clips of an animation go onto a rigged model, fitted to its bones; a texture goes onto one material. Makes a new version, which does not become the current one. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. Returns a job of kind import; read it with job_get.",
-    "fr": "Importe une animation ou une texture dans un modèle 3D, depuis un asset de l'utilisateur : les clips d'une animation vont sur un modèle riggé, ajustés à ses os ; une texture va sur un matériau. Crée une nouvelle version, qui ne devient pas la courante. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add. Rend un travail de type import : job_get."
+    "en": "Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. What the model cannot play comes as warnings. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. Returns a job of kind import; read it with job_get.",
+    "fr": "Importe une animation dans un modèle 3D : les clips d'une animation de l'utilisateur, corps ou visage, s'y ajoutent, les os appariés par leur nom. Crée une nouvelle version, qui ne devient pas la courante. Ce que le modèle ne joue pas vient en avertissements. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add. Rend un travail import : job_get."
   },
   "input": {
     "type": "object",
@@ -39,8 +43,8 @@
     "properties": {
       "asset_id": {
         "type": "string",
-        "description": "3D model of the space of this key that receives the element.",
-        "x-fr": "Modèle 3D de l'espace de cette clé qui reçoit l'élément."
+        "description": "3D model of the space of this key that receives them.",
+        "x-fr": "Modèle 3D de l'espace de cette clé qui les reçoit."
       },
       "version": {
         "type": "integer",
@@ -50,8 +54,8 @@
       },
       "from_asset_id": {
         "type": "string",
-        "description": "Animation or texture of the space of this key to put on the model.",
-        "x-fr": "Animation ou texture de l'espace de cette clé à poser sur le modèle."
+        "description": "Animation of the space of this key whose clips are added.",
+        "x-fr": "Animation de l'espace de cette clé dont les clips sont ajoutés."
       },
       "from_version": {
         "type": "integer",
@@ -67,13 +71,14 @@
         "items": {
           "type": "string"
         },
-        "description": "With an animation: only these clips of it, by the names of element_list. Left out: all of them.",
-        "x-fr": "Avec une animation : ces seuls clips, par les noms d'element_list. Absent : tous."
+        "description": "Only these clips of it, by the names of element_list. Left out: all of them.",
+        "x-fr": "Ces seuls clips, par les noms d'element_list. Absent : tous."
       },
-      "material": {
+      "same_name": {
         "type": "string",
-        "description": "With a texture, required: the material of the model that receives it, by its name in element_list.",
-        "x-fr": "Avec une texture, obligatoire : le matériau du modèle qui la reçoit, par son nom dans element_list."
+        "enum": ["replace", "keep_both"],
+        "description": "A clip of the model that has the same name: replace takes its place, keep_both numbers the new one. Left out: replace.",
+        "x-fr": "Un clip du modèle qui porte le même nom : replace prend sa place, keep_both numérote le nouveau. Absent : replace."
       },
       "notes": {
         "$ref": "../../shapes/upload.schema.json#/$defs/notes"
@@ -88,11 +93,10 @@
     "asset.not_found",
     "asset.version_not_found",
     "asset.version_not_ready",
-    "asset.element_not_found",
     "asset.element_source",
+    "asset.element_not_found",
     "asset.not_rigged",
     "asset.clips_incompatible",
-    "asset.material_no_uv",
     "disk_usage.over",
     "disk_usage.quota_exceeded",
     "auth.scope",
@@ -126,12 +130,7 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": {
-            "tool": "job_get",
-            "args": {
-              "job_id": "$any"
-            }
-          }
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
         },
         "warnings": []
       }
@@ -140,14 +139,16 @@
       "id": "some-clips",
       "given": "minimal",
       "title": {
-        "en": "Only two clips, from a version of the animation",
-        "fr": "Deux clips seulement, pris dans une version de l'animation"
+        "en": "Only two clips, from a version of the animation, beside those of the same name",
+        "fr": "Deux clips seulement, pris dans une version de l'animation, à côté de ceux du même nom"
       },
       "input": {
         "asset_id": "$fixture.rigged3d",
+        "version": 1,
         "from_asset_id": "$fixture.animation",
         "from_version": 1,
         "clips": ["walk", "run"],
+        "same_name": "keep_both",
         "notes": "Walk and run added"
       },
       "output": {
@@ -163,47 +164,7 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": {
-            "tool": "job_get",
-            "args": {
-              "job_id": "$any"
-            }
-          }
-        },
-        "warnings": []
-      }
-    },
-    {
-      "id": "texture",
-      "given": "minimal",
-      "title": {
-        "en": "A texture onto one material",
-        "fr": "Une texture sur un matériau"
-      },
-      "input": {
-        "asset_id": "$fixture.asset3d",
-        "from_asset_id": "$fixture.texture",
-        "material": "$fixture.materialName"
-      },
-      "output": {
-        "job": {
-          "id": "$any",
-          "kind": "import",
-          "status": "running",
-          "progress": null,
-          "title": "$any",
-          "cost": 0,
-          "charged": 0,
-          "poll_after_s": 10,
-          "result": null,
-          "error": null,
-          "studio_url": null,
-          "next": {
-            "tool": "job_get",
-            "args": {
-              "job_id": "$any"
-            }
-          }
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
         },
         "warnings": []
       }
