@@ -26,6 +26,7 @@ const relay = createRelay({
 	key: () => key,
 	sheets: data.tools,
 	studioOrigins: data.studioOrigins.map((origin) => new URL(origin, location.href).origin),
+	addressParams: data.addressParams,
 	texts,
 	onTools(names) {
 		listed = new Set(names)

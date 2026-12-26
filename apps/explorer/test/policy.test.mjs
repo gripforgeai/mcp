@@ -1,7 +1,7 @@
 // What the page lets through, without a browser: the closed list of requests, and what is played.
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { sheetsOf } from '../build.mjs'
+import { settingsOf, sheetsOf } from '../build.mjs'
 import { judge, messagesOf, playOf, RELAYED_METHODS } from '../src/host/policy.js'
 import { fakeBackend } from './root.mjs'
 
@@ -27,6 +27,46 @@ test('a tool is played when it is hosted, free, and reads or opens a page', () =
 	assert.equal(playOf(tool({ cost: 'quoted' })), null)
 	assert.equal(playOf(tool({ cost: 'quoted', output: { properties: { opened: {} } } })), null)
 	assert.equal(playOf({}), null)
+})
+
+test('a tool is left to the agent when the settings name it, or a need it answers', () => {
+	const quote = tool({ name: 'cost_before', reflects: [{ page: 'create' }, { need: 'quote' }] })
+	assert.equal(playOf(quote), 'read')
+	assert.equal(playOf(quote, { needs: ['quote'] }), null)
+	assert.equal(playOf(quote, { needs: ['other'], tools: [] }), 'read')
+	assert.equal(playOf(quote, { tools: ['cost_before'] }), null)
+	assert.equal(
+		playOf(tool({ name: 'reader', reflects: [{ need: 'lib' }] }), { needs: ['quote'] }),
+		'read'
+	)
+})
+
+test('no quote in the explorer: a tool that says what a generation costs is shown, and left to the agent', async () => {
+	const { readManifest } = await fakeBackend()
+	const manifest = readManifest()
+	const { notPlayed } = settingsOf()
+	// The settings name a need of the contract, not a tool; the list of tools is empty.
+	assert.deepEqual(notPlayed, { needs: ['quote'], tools: [] })
+	const sheets = sheetsOf(manifest)
+	const quoting = manifest.tools.filter(
+		(entry) => entry.runs === 'hosted' && entry.reflects?.some(({ need }) => need === 'quote')
+	)
+	for (const entry of quoting) {
+		assert.equal(sheets[entry.name].play, null, entry.name)
+		assert.equal(sheetsOf(manifest, {})[entry.name].play, 'read', entry.name)
+		const verdict = judge(
+			{ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: entry.name } },
+			sheets,
+			texts
+		)
+		assert.equal(verdict.action, 'answer', entry.name)
+	}
+	// A name of the settings that the contract no longer has is of no use: the list goes back to empty.
+	for (const name of notPlayed.tools)
+		assert.ok(
+			manifest.tools.some((entry) => entry.name === name),
+			`${name} left the contract: take it out of explorer.json`
+		)
 })
 
 test('in the contract of the repository, nothing that spends, publishes or writes is played', async () => {

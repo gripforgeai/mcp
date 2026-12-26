@@ -22,16 +22,32 @@ export const RELAYED_METHODS = Object.freeze([
 ])
 
 /**
+ * What is left to the agent although the rule below would play it. `needs` names needs of the contract: a tool that
+ * answers one of them is not played. `tools` names tools, for what the contract gives no way to recognise.
+ * @typedef {{ needs?: readonly string[], tools?: readonly string[] }} NotPlayed
+ */
+
+/**
  * Whether the explorer plays a tool, from its declaration in the contract.
  *
  * A tool is played when the hosted server runs it, when it is free, and when it either only reads or gives back
- * the address of a page (`opened` in its result). Everything else is left to the agent: writing, publishing, spending.
+ * the address of a page (`opened` in its result). Everything else is left to the agent: writing, publishing, spending,
+ * and what the settings of the explorer leave out.
  *
- * @param {{ runs?: string, cost?: string, annotations?: { readOnlyHint?: boolean }, output?: { properties?: object } }} tool
+ * @param {{ name?: string, runs?: string, cost?: string, annotations?: { readOnlyHint?: boolean },
+ *   output?: { properties?: object }, reflects?: { need?: string }[] }} tool
+ * @param {NotPlayed} [notPlayed]
  * @returns {Play | null}
  */
-export function playOf(tool) {
+export function playOf(tool, notPlayed = {}) {
 	if (tool.runs !== 'hosted' || tool.cost !== 'free') return null
+	if (typeof tool.name === 'string' && notPlayed.tools?.includes(tool.name)) return null
+	if (
+		tool.reflects?.some(
+			({ need }) => typeof need === 'string' && notPlayed.needs?.includes(need)
+		)
+	)
+		return null
 	if (tool.output?.properties && Object.hasOwn(tool.output.properties, 'opened')) return 'open'
 	return tool.annotations?.readOnlyHint === true ? 'read' : null
 }
@@ -90,33 +106,52 @@ function refuse(id, code, message) {
 }
 
 /**
+ * A response body, part by part: one JSON text, or the events of an event stream. A part that is JSON is read; the
+ * other ones keep their text. Of an event, only its name and its data are kept.
+ *
+ * @param {string} body
+ * @param {string} contentType
+ * @returns {{ stream: boolean, parts: { event?: string, text: string, message?: RpcMessage }[] }}
+ */
+export function partsOf(body, contentType) {
+	const stream = /event-stream/i.test(contentType)
+	/** @type {{ event?: string, text: string, message?: RpcMessage }[]} */
+	const parts = stream
+		? body
+				.split(/(?:\r\n|\r|\n){2,}/)
+				.map((event) => {
+					const lines = event.split(/\r\n|\r|\n/)
+					const field = (name) =>
+						lines
+							.filter((line) => line.startsWith(`${name}:`))
+							.map((line) => line.slice(name.length + 1).replace(/^ /, ''))
+					const [named] = field('event')
+					return {
+						...(named && /^[\w.-]{1,64}$/.test(named) ? { event: named } : {}),
+						text: field('data').join('\n')
+					}
+				})
+				.filter(({ text }) => text)
+		: body
+			? [{ text: body }]
+			: []
+	for (const part of parts) {
+		try {
+			const parsed = JSON.parse(part.text)
+			if (parsed && typeof parsed === 'object') part.message = parsed
+		} catch {
+			// Not JSON: nothing to read in it.
+		}
+	}
+	return { stream, parts }
+}
+
+/**
  * The JSON-RPC messages of a response body: one JSON object, or the `data:` lines of an event stream.
  *
  * @param {string} body
  * @param {string} contentType
  * @returns {RpcMessage[]}
  */
-export function messagesOf(body, contentType) {
-	const texts = /event-stream/i.test(contentType)
-		? body
-				.split(/\r?\n\r?\n/)
-				.map((event) =>
-					event
-						.split(/\r?\n/)
-						.filter((line) => line.startsWith('data:'))
-						.map((line) => line.slice(5).replace(/^ /, ''))
-						.join('\n')
-				)
-				.filter(Boolean)
-		: [body]
-	const messages = []
-	for (const text of texts) {
-		try {
-			const parsed = JSON.parse(text)
-			if (parsed && typeof parsed === 'object') messages.push(parsed)
-		} catch {
-			// Not JSON: nothing to read in it.
-		}
-	}
-	return messages
-}
+export const messagesOf = (body, contentType) =>
+	partsOf(body, contentType).parts.flatMap(({ message }) => (message ? [message] : []))

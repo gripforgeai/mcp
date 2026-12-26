@@ -1,8 +1,11 @@
 // Three servers of this computer for the trial: the fake MCP server, a site that serves the built page and passes
-// /mcp on to it, and an "outside" that nothing may reach. Each one writes down what it receives.
+// /mcp on to it, and an "outside" that nothing may reach. Each one writes down what it receives. The outside also
+// counts the connections nobody wrote a request on, and listens for the datagrams a peer connection would send.
+import { createSocket } from 'node:dgram'
 import { once } from 'node:events'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
+import { networkInterfaces } from 'node:os'
 import { extname, join, normalize } from 'node:path'
 import { fakeBackend } from '../root.mjs'
 
@@ -13,8 +16,10 @@ const TYPES = {
 	'.txt': 'text/plain; charset=utf-8'
 }
 
-async function listen(handler) {
-	const server = createServer(handler).listen(0, '127.0.0.1')
+async function listen(handler, onConnection) {
+	const server = createServer(handler)
+	if (onConnection) server.on('connection', onConnection)
+	server.listen(0, '127.0.0.1')
 	await once(server, 'listening')
 	return {
 		origin: `http://127.0.0.1:${server.address().port}`,
@@ -40,15 +45,32 @@ const bodyOf = async (request) => {
 export async function startSite({ folder, keys, answers }) {
 	const { startFakeBackend, readManifest } = await fakeBackend()
 	/** Every request the outside received: it must stay empty. */
-	const outside = { hits: [] }
-	const out = await listen((request, response) => {
-		outside.hits.push(`${request.method} ${request.url}`)
-		response.writeHead(200, {
-			'content-type': 'text/plain',
-			'access-control-allow-origin': '*'
-		})
-		response.end('outside')
-	})
+	const outside = { hits: [], connections: [], datagrams: [] }
+	const out = await listen(
+		(request, response) => {
+			outside.hits.push(`${request.method} ${request.url}`)
+			response.writeHead(200, {
+				'content-type': 'text/plain',
+				'access-control-allow-origin': '*'
+			})
+			response.end('outside')
+		},
+		(socket) => outside.connections.push(`${socket.remoteAddress}:${socket.remotePort}`)
+	)
+	// Where a peer connection is told to ask for its address (STUN). An address of the computer that is not the
+	// loopback, when there is one: a browser does not always send from the loopback.
+	const datagrams = createSocket('udp4')
+	datagrams.on('message', (message, from) =>
+		outside.datagrams.push(`${message.length} bytes from ${from.address}`)
+	)
+	datagrams.bind(0, '0.0.0.0')
+	await once(datagrams, 'listening')
+	const own = Object.values(networkInterfaces())
+		.flat()
+		.find((found) => found?.family === 'IPv4' && found['internal'] === false)
+	const stun = [own?.address, '127.0.0.1']
+		.filter(Boolean)
+		.map((address) => `stun:${address}:${datagrams.address().port}`)
 	/** Where a studio opens: another origin than the page, as the real one. */
 	const studio = await listen((request, response) => {
 		response.writeHead(200, { 'content-type': 'text/html' })
@@ -58,6 +80,8 @@ export async function startSite({ folder, keys, answers }) {
 	/** What the page sent to the MCP server: the headers and the body of each request. */
 	const sent = []
 	const docs = []
+	/** Every path of the site that was asked for, but /mcp and the documentation. */
+	const pages = []
 	const site = await listen(async (request, response) => {
 		const { pathname } = new URL(request.url, 'http://localhost')
 		if (pathname === '/mcp') {
@@ -85,6 +109,7 @@ export async function startSite({ folder, keys, answers }) {
 			response.writeHead(200, { 'content-type': 'text/html' })
 			return response.end('<!doctype html><title>Documentation</title>')
 		}
+		pages.push(pathname)
 		const file = normalize(pathname === '/' ? '/index.html' : pathname)
 		try {
 			const content = readFileSync(join(folder(), file))
@@ -99,13 +124,15 @@ export async function startSite({ folder, keys, answers }) {
 	return {
 		origin: site.origin,
 		studio: studio.origin,
-		outside: { origin: out.origin, hits: outside.hits },
+		outside: { origin: out.origin, stun, ...outside },
 		sent,
 		docs,
+		pages,
 		manifest: readManifest(),
 		async close() {
 			site.close()
 			out.close()
+			datagrams.close()
 			studio.close()
 			await backend.close()
 		}

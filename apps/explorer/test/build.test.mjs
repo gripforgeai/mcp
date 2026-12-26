@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { build, framePolicy, hostPolicy, repositoryRoot } from '../build.mjs'
+import { temporaryFolder } from './temporary.mjs'
 
 const here = join(import.meta.dirname, '..')
 const root = repositoryRoot()
@@ -15,7 +15,7 @@ const pinned = json(join(here, 'vendor.json'))
 const THIRD_PARTY = pinned.package
 
 function built(t, options = {}) {
-	const out = mkdtempSync(join(tmpdir(), 'gfx-build-'))
+	const out = temporaryFolder('gfx-build-')
 	t.after(() => rmSync(out, { recursive: true, force: true }))
 	const result = build({ out, ...options })
 	const read = (file) => readFileSync(join(out, file), 'utf8')
@@ -25,10 +25,26 @@ function built(t, options = {}) {
 test('the third-party tool is declared in this folder only, at an exact version, with its hash', () => {
 	const own = json(join(here, 'package.json'))
 	assert.deepEqual(own.dependencies, { [THIRD_PARTY]: pinned.version })
-	assert.equal(own.devDependencies, undefined)
+	// What the tests import is declared too, at the version the repository uses: not left to what the tool brings.
+	const client = '@modelcontextprotocol/client'
+	const main = json(join(root, 'package.json'))
+	assert.deepEqual(own.devDependencies, {
+		[client]: { ...main.devDependencies, ...main.dependencies }[client]
+	})
+	assert.match(own.devDependencies[client], /^\d+\.\d+\.\d+$/)
+	const imported = new Set()
+	for (const file of readdirSync(join(here, 'test'), { recursive: true }).map(String))
+		if (/\.mjs$/.test(file))
+			for (const [, name] of readFileSync(join(here, 'test', file), 'utf8').matchAll(
+				/from '((?:@[\w.-]+\/)?[a-z][\w.-]*)'/g
+			))
+				if (!name.startsWith('node:')) imported.add(name)
+	assert.deepEqual([...imported], [client])
 	assert.match(pinned.version, /^\d+\.\d+\.\d+$/)
 	const lock = json(join(here, 'package-lock.json'))
 	assert.equal(lock.lockfileVersion, 3)
+	assert.deepEqual(lock.packages[''].devDependencies, own.devDependencies)
+	assert.equal(lock.packages[`node_modules/${client}`].version, own.devDependencies[client])
 	const entry = lock.packages[`node_modules/${THIRD_PARTY}`]
 	assert.equal(entry.version, pinned.version)
 	assert.match(entry.integrity, /^sha512-/)
@@ -65,6 +81,7 @@ test('only the page of the frame holds the third-party tool, and no code of this
 	assert.deepEqual(files, [
 		'frame.html',
 		'host',
+		'host/clean.js',
 		'host/data.js',
 		'host/host.css',
 		'host/main.js',
@@ -209,4 +226,30 @@ test('the colours are a sheet apart, which only sets what the tool reads', () =>
 	for (const name of new Set(set))
 		assert.ok(read.includes(`${name}:`), `${name} is not a property of the tool`)
 	assert.doesNotMatch(sheet, /url\(|@import|expression\(/)
+})
+
+test('the tests write under TMPDIR, and nowhere by themselves', () => {
+	for (const file of readdirSync(join(here, 'test'), { recursive: true }).map(String)) {
+		if (!/\.mjs$/.test(file) || file === 'temporary.mjs') continue
+		assert.doesNotMatch(
+			readFileSync(join(here, 'test', file), 'utf8'),
+			/\btmpdir\(|mk[d]temp|['"`]\/tmp\b/,
+			`${file} chooses its own temporary folder`
+		)
+	}
+	// A folder TMPDIR names is used even when nobody made it yet.
+	const base = temporaryFolder('gfx-tmp-')
+	const parent = join(base, 'not', 'made', 'yet')
+	const made = execFileSync(
+		process.execPath,
+		[
+			'--input-type=module',
+			'-e',
+			`import { temporaryFolder } from ${JSON.stringify(new URL('./temporary.mjs', import.meta.url).href)}
+			process.stdout.write(temporaryFolder('gfx-here-'))`
+		],
+		{ env: { ...process.env, TMPDIR: parent }, encoding: 'utf8' }
+	)
+	assert.ok(made.startsWith(join(parent, 'gfx-here-')), made)
+	rmSync(base, { recursive: true, force: true })
 })

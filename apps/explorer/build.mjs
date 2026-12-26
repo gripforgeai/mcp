@@ -44,15 +44,16 @@ const blankPlaceholders = (value) =>
  * Its texts and its schema are not copied: the frame reads them on the server.
  *
  * @param {{ tools: any[] }} manifest
+ * @param {import('./src/host/policy.js').NotPlayed} [notPlayed] what the settings leave to the agent
  */
-export function sheetsOf(manifest) {
+export function sheetsOf(manifest, notPlayed = settingsOf().notPlayed) {
 	return Object.fromEntries(
 		manifest.tools
 			.filter((tool) => tool.runs === 'hosted')
 			.map((tool) => [
 				tool.name,
 				{
-					play: playOf(tool),
+					play: playOf(tool, notPlayed),
 					examples: (tool.examples ?? []).map((example) => ({
 						label: example.title,
 						args: blankPlaceholders(example.input ?? {})
@@ -60,6 +61,31 @@ export function sheetsOf(manifest) {
 				}
 			])
 	)
+}
+
+/** The settings of this folder: explorer.json. */
+export const settingsOf = () => JSON.parse(read(join(here, 'explorer.json')))
+
+/**
+ * The names of the address parameters the contract documents, with their other spellings. The frame reads an address
+ * with these parameters as the server wrote it; any other parameter hides the whole query (src/host/clean.js).
+ *
+ * @param {{ studioUrls?: unknown, ownParams?: Record<string, string[]> }} manifest
+ * @returns {string[]}
+ */
+export function addressParamsOf(manifest) {
+	const names = new Set(Object.values(manifest.ownParams ?? {}).flat())
+	const visit = (value) => {
+		if (Array.isArray(value)) return value.forEach(visit)
+		if (!value || typeof value !== 'object') return
+		if (Array.isArray(value.params))
+			for (const param of value.params)
+				if (typeof param?.name === 'string')
+					for (const name of [param.name, ...(param.aliases ?? [])]) names.add(name)
+		Object.values(value).forEach(visit)
+	}
+	visit(manifest.studioUrls)
+	return [...names].filter((name) => typeof name === 'string').sort()
 }
 
 /** `'self'` for an address of the page itself, the origin of the server otherwise. */
@@ -172,12 +198,13 @@ const hostHtml = (server) => `<!doctype html>
  * @param {string} [options.server] address of the MCP server, absolute, or a path of the site that serves the page
  * @param {string} [options.docs] address under which each tool has its documentation page
  * @param {string[]} [options.studioOrigins] origins where an opened studio may be
+ * @param {import('./src/host/policy.js').NotPlayed} [options.notPlayed] in place of the one of explorer.json
  * @param {{ tools: any[], version: string }} [options.manifest]
  * @param {object} [options.pinned] in place of vendor.json, for its test
  * @returns {{ out: string, server: string, framePolicy: string, hostPolicy: string }}
  */
 export function build(options = {}) {
-	const settings = JSON.parse(read(join(here, 'explorer.json')))
+	const settings = settingsOf()
 	const out = options.out ?? join(here, 'dist')
 	const server = options.server ?? settings.server
 	const manifest =
@@ -219,7 +246,15 @@ export function build(options = {}) {
 	rmSync(out, { recursive: true, force: true })
 	mkdirSync(join(out, 'host'), { recursive: true })
 	mkdirSync(join(out, 'licences'))
-	for (const file of ['main.js', 'relay.js', 'policy.js', 'studio.js', 'texts.js', 'host.css'])
+	for (const file of [
+		'main.js',
+		'relay.js',
+		'policy.js',
+		'clean.js',
+		'studio.js',
+		'texts.js',
+		'host.css'
+	])
 		cpSync(join(here, 'src/host', file), join(out, 'host', file))
 	const data = {
 		version: manifest.version,
@@ -227,7 +262,8 @@ export function build(options = {}) {
 		docs: options.docs ?? settings.docs,
 		studioOrigins: options.studioOrigins ?? settings.studioOrigins,
 		colors: settings.colors,
-		tools: sheetsOf(manifest)
+		addressParams: addressParamsOf(manifest),
+		tools: sheetsOf(manifest, options.notPlayed ?? settings.notPlayed)
 	}
 	writeFileSync(
 		join(out, 'host/data.js'),

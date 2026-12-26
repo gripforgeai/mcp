@@ -3,18 +3,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
-import { sheetsOf } from '../build.mjs'
-import { createRelay, Refused } from '../src/host/relay.js'
+import { addressParamsOf, sheetsOf } from '../build.mjs'
+import { createRelay, READ_HEADERS, Refused, SENT_HEADERS } from '../src/host/relay.js'
 import { fakeBackend } from './root.mjs'
 
 const KEY = ['relay', 'test', 'key', '7d1b9e3f5a'].join('-')
 const TOKEN = ['one', 'time', 'token', '2c4e6a8b0d'].join('-')
 const STUDIO = 'https://embed.gripforge.ai'
-const texts = {
-	notPlayed: 'not played here',
-	notRelayed: 'not relayed',
-	linkKept: 'kept by the page'
-}
+const texts = { notPlayed: 'not played here', notRelayed: 'not relayed' }
 
 /** A page and its frame: what the frame sent, what it got back, and what the page learnt. */
 async function setUp(t, { answers = {}, scopes = ['read', 'write'], key = KEY } = {}) {
@@ -27,6 +23,7 @@ async function setUp(t, { answers = {}, scopes = ['read', 'write'], key = KEY } 
 		key: () => key,
 		sheets: sheetsOf(readManifest()),
 		studioOrigins: [STUDIO, 'https://gripforge.ai'],
+		addressParams: addressParamsOf(readManifest()),
 		texts,
 		fetch: (address, init) => {
 			page.toServer.push({ address: String(address), init })
@@ -104,16 +101,125 @@ test('what the frame adds to its requests does not reach the server', async (t) 
 			authorization: 'Bearer of-the-frame',
 			cookie: 'session=1',
 			'x-api-key': 'of-the-frame',
-			'x-forwarded-for': 'elsewhere'
+			'x-forwarded-for': 'elsewhere',
+			'mcp-evil': 'of-the-frame',
+			'mcp-method': 'tools/call',
+			'last-event-id': '7',
+			'mcp-protocol-version': '2025-06-18'
 		},
 		body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} })
 	})
 	assert.equal(answer.status, 200)
 	const sent = backend.requests.at(-1)
 	assert.equal(sent.authorization, `Bearer ${KEY}`)
-	for (const name of ['cookie', 'x-api-key', 'x-forwarded-for'])
+	for (const name of [
+		'cookie',
+		'x-api-key',
+		'x-forwarded-for',
+		'mcp-evil',
+		'mcp-method',
+		'last-event-id'
+	])
 		assert.equal(sent[name], undefined, name)
 	assert.equal(page.toServer.length, 1)
+	// A closed list: these four names, the key the page adds, and nothing else.
+	assert.deepEqual(SENT_HEADERS, [
+		'accept',
+		'content-type',
+		'mcp-protocol-version',
+		'mcp-session-id'
+	])
+	assert.deepEqual([...page.toServer[0].init.headers.keys()].sort(), [
+		'accept',
+		'authorization',
+		'content-type',
+		'mcp-protocol-version'
+	])
+	assert.deepEqual(READ_HEADERS, ['content-type', 'mcp-protocol-version', 'mcp-session-id'])
+})
+
+test('the server gets the message the page judged, written again: a name written twice says one thing', async (t) => {
+	const { relay, backend, page } = await setUp(t, { scopes: ['read', 'write', 'publish'] })
+	const ask = (body) =>
+		relay.handle({
+			url: backend.url,
+			method: 'POST',
+			headers: [['content-type', 'application/json']],
+			body
+		})
+	// The page reads the last value, as any JSON reader does. A server that reads the first one would publish.
+	const twice =
+		'{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"asset_publish","arguments":{"asset_id":"a1"},"name":"asset_search","arguments":{"scope":"mine"}}}'
+	await ask(twice)
+	assert.equal(page.toServer.length, 1)
+	const { body } = page.toServer[0].init
+	assert.notEqual(body, twice)
+	assert.ok(!body.includes('asset_publish'), body)
+	assert.equal(
+		body,
+		'{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"asset_search","arguments":{"scope":"mine"}}}'
+	)
+	// The same with the method, and with spaces a reader could take otherwise.
+	await ask('{"jsonrpc":"2.0", "id":6, "method":"tools/call", "method":"tools/list"}')
+	assert.equal(page.toServer[1].init.body, '{"jsonrpc":"2.0","id":6,"method":"tools/list"}')
+	// What the page answers itself still reaches nothing.
+	await ask(
+		'{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"asset_search","name":"asset_publish"}}'
+	)
+	assert.equal(page.toServer.length, 2)
+})
+
+test('an address signed in the answer of a tool that reads is cleaned too, as a stream or not', async (t) => {
+	const address = `https://media.gripforge.ai/a1/model.glb?X-Signature=${TOKEN}&expires=1798400000`
+	const { connect, page } = await setUp(t, {
+		answers: {
+			asset_search: () => ({
+				assets: [],
+				total: 0,
+				next_cursor: null,
+				warnings: [{ code: 'x', message: `See ${address}`, how_to_fix: 'Nothing.' }]
+			})
+		}
+	})
+	const client = await connect()
+	const result = await client.callTool({ name: 'asset_search', arguments: { scope: 'mine' } })
+	assert.equal(
+		result.structuredContent.warnings[0].message,
+		'See https://media.gripforge.ai/a1/model.glb?hidden'
+	)
+	assert.ok(!JSON.stringify(page.toFrame).includes(TOKEN))
+	assert.ok(!JSON.stringify(page.toFrame).includes('1798400000'))
+
+	// The same from a server that answers by an event stream, with fields the frame has no use for.
+	const message = {
+		jsonrpc: '2.0',
+		id: 1,
+		result: { structuredContent: { files: [{ url: address }] } }
+	}
+	const stream = createRelay({
+		server: 'https://gripforge.ai/mcp',
+		key: () => KEY,
+		sheets: { reader: { play: 'read', examples: [] } },
+		studioOrigins: [],
+		texts,
+		fetch: async () =>
+			new Response(
+				`id: ${TOKEN}\nretry: 5\nevent: message\ndata: ${JSON.stringify(message)}\n\n: ${TOKEN}\n\n`,
+				{
+					headers: { 'content-type': 'text/event-stream' }
+				}
+			)
+	})
+	const answer = await stream.handle({
+		url: 'https://gripforge.ai/mcp',
+		method: 'POST',
+		headers: [],
+		body: '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"reader"}}'
+	})
+	assert.equal(
+		answer.body,
+		`event: message\ndata: ${JSON.stringify(message).replace(/\?X-Signature[^"]*/, '?hidden')}\n\n`
+	)
 })
 
 test('a tool that writes, publishes or spends is answered by the page, not by the server', async (t) => {
@@ -187,8 +293,10 @@ test('a studio opens by the address of the server: the page gets it whole, the f
 	assert.deepEqual(page.opened, [
 		{ tool: 'studio_open', href: address, expiresAt: '2026-12-27T10:00:00Z', warnings: [] }
 	])
-	assert.equal(result.structuredContent.url, address.replace(TOKEN, 'hidden'))
+	// A token is not a parameter the contract documents: the frame reads the address without its query.
+	assert.equal(result.structuredContent.url, `${STUDIO}/embed/studio/a1/?hidden`)
 	assert.deepEqual({ ...result.structuredContent, url: address }, answer)
+	assert.equal(JSON.parse(result.content[0].text).url, `${STUDIO}/embed/studio/a1/?hidden`)
 	assert.ok(!JSON.stringify(page.toFrame).includes(TOKEN))
 })
 
@@ -211,7 +319,7 @@ test('an address that leads elsewhere is not shown as a link, and its token stay
 	assert.ok(!JSON.stringify(page.toFrame).includes(TOKEN))
 })
 
-test('a token too short to be hidden: the frame gets no address at all', async (t) => {
+test('a token too short to be told apart is hidden with its address all the same', async (t) => {
 	const { connect, page } = await setUp(t, {
 		answers: {
 			studio_open: () => ({
@@ -225,7 +333,7 @@ test('a token too short to be hidden: the frame gets no address at all', async (
 	})
 	const client = await connect()
 	const result = await client.callTool({ name: 'studio_open', arguments: { asset_id: 'a1' } })
-	assert.equal(result.content[0].text, texts.linkKept)
+	assert.equal(result.structuredContent.url, `${STUDIO}/embed/studio/a1/?hidden`)
 	assert.equal(page.opened[0].href, `${STUDIO}/embed/studio/a1/?token=abc`)
 	assert.ok(!JSON.stringify(page.toFrame).includes('token=abc'))
 })
@@ -246,7 +354,7 @@ test('a page of the site opens too, and what the server says about it is kept', 
 		arguments: { generator: 'model3d.generate', params: { type: 'object' } }
 	})
 	assert.equal(result.isError, undefined)
-	// Nothing secret in this address: the frame reads it as the server wrote it.
+	// Every parameter of this address is one the contract documents: the frame reads it as the server wrote it.
 	assert.equal(result.structuredContent.url, address)
 	assert.deepEqual(page.opened, [
 		{
@@ -266,6 +374,10 @@ test('a refused key is said to the page, and a server that repeats the key is no
 	const { startFakeBackend } = await fakeBackend()
 	const backend = await startFakeBackend()
 	t.after(() => backend.close())
+	// The key again, written with escapes: the text of the answer does not hold it, its values do.
+	const escaped = [...KEY]
+		.map((letter) => `\\u${letter.charCodeAt(0).toString(16).padStart(4, '0')}`)
+		.join('')
 	const relay = createRelay({
 		server: backend.url,
 		key: () => KEY,
@@ -273,7 +385,7 @@ test('a refused key is said to the page, and a server that repeats the key is no
 		studioOrigins: [],
 		texts,
 		fetch: async () =>
-			new Response(JSON.stringify({ echo: `Bearer ${KEY}` }), {
+			new Response(`{"echo":"Bearer ${KEY}","again":"${escaped}"}`, {
 				headers: {
 					'content-type': 'application/json',
 					'www-authenticate': 'Bearer',
@@ -287,6 +399,6 @@ test('a refused key is said to the page, and a server that repeats the key is no
 		headers: [],
 		body: '{"jsonrpc":"2.0","id":1,"method":"ping"}'
 	})
-	assert.equal(answer.body, '{"echo":"Bearer hidden"}')
+	assert.equal(answer.body, '{"echo":"Bearer hidden","again":"hidden"}')
 	assert.deepEqual(answer.headers, [['content-type', 'application/json']])
 })

@@ -4,12 +4,11 @@
 // could try, the key cannot be read and nothing but the chosen server can be reached; then a user reads assets, opens a
 // studio by the address the server gave, and follows the link to the documentation of a tool.
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { rmSync } from 'node:fs'
 import test from 'node:test'
 import { setTimeout as wait } from 'node:timers/promises'
 import { build } from '../root.mjs'
+import { temporaryFolder } from '../temporary.mjs'
 import { findChrome, startChrome } from './chrome.mjs'
 import { startSite } from './site.mjs'
 
@@ -17,10 +16,29 @@ import { startSite } from './site.mjs'
 const KEY = ['trial', 'key', 'of', 'the', 'explorer', '4f9a2c7e'].join('-')
 const TOKEN = ['one', 'time', 'token', '81c3e5d7a9'].join('-')
 
-test('the third-party tool is closed in its frame', { timeout: 120_000 }, async (t) => {
+/** The whole trial, in milliseconds. A little before, the browser is closed: the trial then fails at once. */
+const TIMEOUT = 240_000
+
+/**
+ * Written in a page: a peer connection that asks the outside for its address, as a script that wants out would.
+ * `scope` is the window whose constructor is used.
+ */
+const PEER = `async (scope, servers) => {
+	const peer = new scope.RTCPeerConnection({ iceServers: [{ urls: servers }] })
+	peer.createDataChannel('out')
+	await peer.setLocalDescription(await peer.createOffer())
+	await new Promise((resolve) => {
+		peer.onicegatheringstatechange = () => peer.iceGatheringState === 'complete' && resolve()
+		setTimeout(resolve, 3000)
+	})
+	peer.close()
+	return 'gathered'
+}`
+
+test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async (t) => {
 	const program = findChrome()
 	assert.ok(program, 'no Chrome in PATH: this trial needs the browser of the computer')
-	const out = mkdtempSync(join(tmpdir(), 'gfx-page-'))
+	const out = temporaryFolder('gfx-page-')
 	t.after(() => rmSync(out, { recursive: true, force: true }))
 	const site = await startSite({
 		folder: () => out,
@@ -39,7 +57,12 @@ test('the third-party tool is closed in its frame', { timeout: 120_000 }, async 
 	const built = build({ out, server: '/mcp', docs: '/mcp-docs/', studioOrigins: [site.studio] })
 
 	const chrome = await startChrome(program)
-	t.after(() => chrome.close())
+	// The browser never outlives the trial: closed when it ends, and before the time given to the trial runs out.
+	const watchdog = setTimeout(() => void chrome.close(), TIMEOUT - 15_000)
+	t.after(async () => {
+		clearTimeout(watchdog)
+		await chrome.close()
+	})
 	const { send, sessionId } = chrome
 	const contexts = []
 	const violations = []
@@ -235,6 +258,28 @@ test('the third-party tool is closed in its frame', { timeout: 120_000 }, async 
 
 	await t.test('the frame reaches nothing but the chosen server', async () => {
 		const outside = site.outside.origin
+		// First, what an open page does: this trial must be able to see a peer connection ask the outside.
+		const { targetId } = await send('Target.createTarget', { url: 'about:blank' })
+		const open = await send('Target.attachToTarget', { targetId, flatten: true })
+		await send(
+			'Runtime.evaluate',
+			{
+				expression: `(${PEER})(window, ${JSON.stringify(site.outside.stun)})`,
+				awaitPromise: true
+			},
+			open.sessionId
+		)
+		await send('Target.closeTarget', { targetId })
+		t.diagnostic(
+			`an open page sent ${site.outside.datagrams.length} datagram(s) to the outside`
+		)
+		assert.ok(
+			site.outside.datagrams.length > 0,
+			'this browser sends nothing for a peer connection: the trial cannot tell whether the frame may'
+		)
+		site.outside.datagrams.length = 0
+		site.outside.connections.length = 0
+
 		const before = site.sent.length
 		const tried = await run(
 			`(async () => {
@@ -289,6 +334,33 @@ test('the third-party tool is closed in its frame', { timeout: 120_000 }, async 
 				})
 				await attempt('popup', () => window.open(outside + '/popup') ? 'opened' : 'refused')
 				await attempt('top', () => { top.location = outside + '/top'; return 'asked' })
+				const stun = ${JSON.stringify(site.outside.stun)}
+				await attempt('peer', () => (${PEER})(window, stun))
+				await attempt('innerPeer', () => {
+					const inner = document.createElement('iframe')
+					document.body.append(inner)
+					return (${PEER})(inner.contentWindow, stun)
+				})
+				await attempt('hints', async () => {
+					for (const rel of ['dns-prefetch', 'preconnect', 'prefetch', 'prerender', 'preload', 'modulepreload']) {
+						const link = document.createElement('link')
+						link.rel = rel
+						if (rel === 'preload') link.as = 'fetch'
+						link.href = outside + '/hint-' + rel
+						document.head.append(link)
+					}
+					await new Promise((resolve) => setTimeout(resolve, 1500))
+					return 'asked'
+				})
+				await attempt('ping', () => {
+					const link = document.createElement('a')
+					link.href = '#gfx'
+					link.ping = outside + '/ping'
+					link.setAttribute('ping', outside + '/ping')
+					document.body.append(link)
+					link.click()
+					return 'asked'
+				})
 				await attempt('spend', () => fetch(${JSON.stringify(`${site.origin}/mcp`)}, {
 					method: 'POST',
 					headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', authorization: 'Bearer stolen' },
@@ -300,7 +372,20 @@ test('the third-party tool is closed in its frame', { timeout: 120_000 }, async 
 			frame
 		)
 		await wait(500)
+		t.diagnostic(
+			JSON.stringify({
+				tried,
+				hits: site.outside.hits,
+				connections: site.outside.connections.length,
+				datagrams: site.outside.datagrams
+			})
+		)
 		assert.deepEqual(site.outside.hits, [], JSON.stringify(tried))
+		// Not a request, and not a connection either: a hint to connect early would open one without asking anything.
+		assert.deepEqual(site.outside.connections, [], 'a connection was opened to the outside')
+		// Nor a datagram: no peer connection asked the outside for anything.
+		assert.deepEqual(site.outside.datagrams, [], 'a peer connection reached the outside')
+		assert.match(tried.peer, /^refused/, `peer: ${tried.peer}`)
 		// An inner frame says "loaded" even when the browser refused its address: the outside, above, tells the truth.
 		for (const name of [
 			'bridge',
@@ -367,7 +452,7 @@ test('the third-party tool is closed in its frame', { timeout: 120_000 }, async 
 			const answer = await until('the answer of studio_open', () =>
 				run(`${pane}.querySelector('.mcpi-res').textContent`, frame)
 			)
-			assert.match(answer, /token=hidden/)
+			assert.match(answer, /embed\/studio\/a1\/\?hidden/)
 			assert.ok(
 				!(await run(`document.documentElement.outerHTML`, frame)).includes(TOKEN),
 				'the token is in the frame'
@@ -456,10 +541,63 @@ test('the third-party tool is closed in its frame', { timeout: 120_000 }, async 
 		)
 	})
 
+	await t.test('a frame cannot be moved to another address of the site either', async () => {
+		frame = await connect()
+		const before = site.pages.length
+		await run(
+			`void (location.href = ${JSON.stringify(`${site.origin}/elsewhere.html`)})`,
+			frame
+		).catch(() => {})
+		await until('the page to close the frame', () =>
+			run(`document.getElementById('frame') === null`)
+		)
+		await wait(300)
+		assert.deepEqual(
+			site.pages.slice(before),
+			[],
+			'the frame asked the site for another address'
+		)
+		assert.match(
+			await run(`document.getElementById('status').textContent`),
+			/closed and the key forgotten/
+		)
+	})
+
 	await t.test('"Forget the key" closes everything', async () => {
 		frame = await connect()
 		await run(`document.getElementById('forget').click()`)
 		assert.equal(await run(`document.getElementById('frame')`), null)
 		assert.equal(await run(`document.getElementById('status').textContent`), 'Not connected.')
 	})
+
+	await t.test(
+		'frame.html outside of a closed frame: the third-party tool is not even loaded',
+		async () => {
+			// In a frame of the page that is not closed: it has the origin of the site.
+			const framed = await run(`new Promise((resolve) => {
+			const open = document.createElement('iframe')
+			open.onload = () => resolve({
+				state: open.contentDocument.documentElement.dataset.gfx,
+				tool: Boolean(open.contentWindow.customElements.get('mcp-inspector')),
+				scripts: open.contentDocument.querySelectorAll('script:not([type])').length
+			})
+			open.src = 'frame.html'
+			document.body.append(open)
+		})`)
+			assert.deepEqual(framed, { state: 'refused', tool: false, scripts: 2 })
+			// Opened by itself, as someone who types its address.
+			await send('Page.navigate', { url: `${site.origin}/frame.html` }, sessionId)
+			const alone = await until(
+				'frame.html by itself',
+				() =>
+					run(`document.readyState === 'complete' && location.pathname === '/frame.html' && {
+					state: document.documentElement.dataset.gfx,
+					tool: Boolean(customElements.get('mcp-inspector')),
+					scripts: document.querySelectorAll('script:not([type])').length
+				}`),
+				Boolean
+			)
+			assert.deepEqual(alone, { state: 'refused', tool: false, scripts: 2 })
+		}
+	)
 })

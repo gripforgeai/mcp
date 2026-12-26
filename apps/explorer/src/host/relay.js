@@ -1,7 +1,8 @@
 // The only place that talks to the MCP server, and the only one that holds the key.
 // The frame asks; this decides, adds the key, sends, and gives back an answer the frame may read.
-import { judge, messagesOf } from './policy.js'
-import { hide, HIDDEN, secretsOf, studioLink } from './studio.js'
+import { createCleaner } from './clean.js'
+import { judge, partsOf } from './policy.js'
+import { studioLink } from './studio.js'
 
 /** @typedef {import('./policy.js').ToolSheets} ToolSheets */
 /** @typedef {{ url: string, method: string, headers: [string, string][], body: string | null }} FrameRequest */
@@ -12,14 +13,16 @@ import { hide, HIDDEN, secretsOf, studioLink } from './studio.js'
  */
 /**
  * `server` is the only address a request may reach. `key` gives the key at the moment of a request: it is never kept
- * here. `studioOrigins` says where an opened page may be. `onTools` gets the tools the server listed, and `onStatus` the
- * HTTP status of each of its answers.
+ * here. `studioOrigins` says where an opened page may be. `addressParams` names the parameters of an address the
+ * contract documents: the frame reads them, and no other. `onTools` gets the tools the server listed, and `onStatus`
+ * the HTTP status of each of its answers.
  * @typedef {{
  *   server: string,
  *   key: () => string,
  *   sheets: ToolSheets,
  *   studioOrigins: readonly string[],
- *   texts: { notPlayed: string, notRelayed: string, linkKept: string },
+ *   addressParams?: readonly string[],
+ *   texts: { notPlayed: string, notRelayed: string },
  *   fetch?: typeof fetch,
  *   onTools?: (names: string[]) => void,
  *   onOpened?: (opened: Opened) => void,
@@ -27,10 +30,22 @@ import { hide, HIDDEN, secretsOf, studioLink } from './studio.js'
  * }} RelayOptions
  */
 
-/** Headers of the frame that go to the server. Never `authorization` nor `cookie`: the page writes the key itself. */
-const isSentHeader = (name) => /^(?:accept|content-type|last-event-id|mcp-[a-z-]+)$/.test(name)
+/**
+ * Headers of the frame that go to the server: these four, and no other. Never `authorization` nor `cookie`: the page
+ * writes the key itself.
+ */
+export const SENT_HEADERS = Object.freeze([
+	'accept',
+	'content-type',
+	'mcp-protocol-version',
+	'mcp-session-id'
+])
 /** Headers of the server that go back to the frame. Not `www-authenticate`: signing in is not the business of the frame. */
-const isReadHeader = (name) => /^(?:content-type|mcp-[a-z-]+)$/.test(name)
+export const READ_HEADERS = Object.freeze([
+	'content-type',
+	'mcp-protocol-version',
+	'mcp-session-id'
+])
 
 const json = (status, message) => ({
 	status,
@@ -71,6 +86,8 @@ export function createRelay(options) {
 
 		/** @type {import('./policy.js').Verdict} */
 		let verdict = { action: 'relay' }
+		/** @type {string | undefined} */
+		let sent
 		if (method === 'POST') {
 			let message
 			try {
@@ -80,17 +97,20 @@ export function createRelay(options) {
 			}
 			verdict = judge(message, sheets, texts)
 			if (verdict.action === 'answer') return json(verdict.status, verdict.message)
+			// The server gets the message that was judged, written again: never the text of the frame, which could
+			// say something else to a server that reads it another way (a name written twice, for one).
+			sent = JSON.stringify(message)
 		}
 
 		const key = options.key()
 		const headers = new Headers()
 		for (const [name, value] of request.headers)
-			if (isSentHeader(name.toLowerCase())) headers.set(name, value)
+			if (SENT_HEADERS.includes(String(name).toLowerCase())) headers.set(name, value)
 		if (key) headers.set('authorization', `Bearer ${key}`)
 		const response = await send(server, {
 			method,
 			headers,
-			body: method === 'POST' ? request.body : undefined,
+			body: sent,
 			credentials: 'omit',
 			redirect: 'error',
 			referrerPolicy: 'no-referrer',
@@ -98,62 +118,47 @@ export function createRelay(options) {
 		})
 		options.onStatus?.(response.status)
 		const contentType = response.headers.get('content-type') ?? ''
-		let body = await response.text()
-		// A server that would repeat the key in an answer: the frame does not get it.
-		if (key) body = body.split(key).join(HIDDEN)
-
-		if (verdict.lists && response.ok) {
-			const names = messagesOf(body, contentType).flatMap((message) => {
-				const tools = /** @type {any} */ (message.result)?.tools
-				return Array.isArray(tools) ? tools.map((tool) => String(tool?.name)) : []
-			})
-			options.onTools?.(names)
-		}
-		if (verdict.play === 'open' && response.ok) {
-			const kept = keepLinks(verdict.tool, body, contentType)
-			if (kept === null) return json(200, withheld(request.body))
-			body = kept
-		}
+		const { stream, parts } = partsOf(await response.text(), contentType)
+		// The frame reads what the page wrote again from each message: without the key, wherever a server would
+		// repeat it, and without the secret parts of any address, whatever the tool.
+		const cleaner = createCleaner({ key, params: options.addressParams })
+		const shown = parts.map((part) => {
+			if (!part.message) return { ...part, text: cleaner.text(part.text) }
+			if (response.ok) learn(verdict, part.message)
+			return { ...part, text: JSON.stringify(cleaner.message(part.message)) }
+		})
+		const body = stream
+			? shown
+					.map(({ event, text }) =>
+						[
+							...(event ? [`event: ${event}`] : []),
+							...text.split(/\r\n|\r|\n/).map((line) => `data: ${line}`),
+							'',
+							''
+						].join('\n')
+					)
+					.join('')
+			: (shown[0]?.text ?? '')
 		/** @type {[string, string][]} */
 		const read = []
 		for (const [name, value] of response.headers)
-			if (isReadHeader(name.toLowerCase())) read.push([name, value])
+			if (READ_HEADERS.includes(name.toLowerCase())) read.push([name, value])
 		return { status: response.status, headers: read, body }
 	}
 
-	/** Gives each opened address to the page, and takes its secrets out of what the frame reads. */
-	function keepLinks(tool, body, contentType) {
-		let shown = body
-		for (const message of messagesOf(body, contentType)) {
-			const result = /** @type {any} */ (message.result)?.structuredContent
-			if (!result || typeof result.url !== 'string') continue
+	/** What the page learns from a message of the server, before the frame reads its cleaned copy. */
+	function learn(verdict, message) {
+		const result = /** @type {any} */ (message.result)
+		if (verdict.lists && Array.isArray(result?.tools))
+			options.onTools?.(result.tools.map((tool) => String(tool?.name)))
+		const opened = result?.structuredContent
+		if (verdict.play === 'open' && opened && typeof opened.url === 'string')
 			options.onOpened?.({
-				tool,
-				href: studioLink(result.url, studioOrigins)?.href ?? null,
-				expiresAt: typeof result.expires_at === 'string' ? result.expires_at : null,
-				warnings: Array.isArray(result.warnings) ? result.warnings : []
+				tool: verdict.tool,
+				href: studioLink(opened.url, studioOrigins)?.href ?? null,
+				expiresAt: typeof opened.expires_at === 'string' ? opened.expires_at : null,
+				warnings: Array.isArray(opened.warnings) ? opened.warnings : []
 			})
-			const secrets = secretsOf(result.url)
-			const hidden = secrets && hide(shown, secrets)
-			if (typeof hidden !== 'string') return null
-			shown = hidden
-		}
-		return shown
-	}
-
-	/** The answer given in place of one whose secret could not be hidden. */
-	function withheld(body) {
-		let id = null
-		try {
-			id = JSON.parse(body ?? '').id ?? null
-		} catch {
-			// No id to answer to.
-		}
-		return {
-			jsonrpc: '2.0',
-			id,
-			result: { isError: true, content: [{ type: 'text', text: texts.linkKept }] }
-		}
 	}
 
 	return { handle }

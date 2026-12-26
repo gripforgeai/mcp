@@ -29,8 +29,6 @@ export const TEXTS = {
 		notPlayed:
 			'The explorer does not run this tool: it only reads, and opens studios. Ask your agent to run it.',
 		notRelayed: 'The explorer does not pass this request on.',
-		linkKept:
-			'The page keeps the address of this studio: open it with the button above the tools.',
 		documentation: 'Documentation',
 		agentOnly: 'Run by your agent, not here.',
 		third: 'The list and the forms are drawn by mcp-inspector-web (MIT licence), in a closed frame.',
@@ -61,8 +59,6 @@ export const TEXTS = {
 		notPlayed:
 			"L'explorateur ne lance pas cet outil : il lit, et il ouvre des studios. Demande à ton agent de le lancer.",
 		notRelayed: "L'explorateur ne transmet pas cette demande.",
-		linkKept:
-			"La page garde l'adresse de ce studio : ouvre-le par le bouton au-dessus des outils.",
 		documentation: 'Documentation',
 		agentOnly: 'Lancé par ton agent, pas ici.',
 		third: 'La liste et les formulaires sont dessinés par mcp-inspector-web (licence MIT), dans un cadre fermé.',
