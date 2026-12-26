@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:74a6d8212c67d328bec75875fb476c0810f618069fcf40a0122b37d726e235f1",
+  "fingerprint": "sha256:e81f1a970725200c48fe7cad21c29e64e5123ae41107716a73f6fc55c366c453",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate makes a new asset. The user puts an animation on a rigged model by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks an image, then model3d.generate.\n- Visual effect: vfx.generate makes a new asset. LOD, finish, weapon grip, face: processes of generator_list. All still being completed: tell the user that they may fail.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face): studio_open, if listed. opened says window or link. When it gives no job, look with asset_get. For the user to create on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the exact schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, never block.\nMore: doc_search.",
   "categories": [
@@ -21,7 +21,9 @@
         "upload",
         "element",
         "clip",
-        "material"
+        "material",
+        "project",
+        "pack"
       ],
       "title": {
         "en": "My assets and community",
@@ -3639,8 +3641,8 @@
     {
       "code": "tool.outcome_unknown",
       "how_to_fix": {
-        "en": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice.",
-        "fr": "L'action a pu avoir lieu : débit, asset créé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+        "en": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice.",
+        "fr": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
       }
     },
     {
@@ -3805,8 +3807,99 @@
     {
       "code": "asset.pack_route",
       "how_to_fix": {
-        "en": "A pack is made on the site from assets, not from a file. Use the category that fits the file.",
-        "fr": "Un pack se fait sur le site à partir d'assets, pas d'un fichier. Utiliser la catégorie qui convient au fichier."
+        "en": "A pack is made from assets, not from a file: pack_save. For a file, use the category that fits it.",
+        "fr": "Un pack se fait à partir d'assets, pas d'un fichier : pack_save. Pour un fichier, utiliser la catégorie qui lui convient."
+      }
+    },
+    {
+      "code": "asset.asset_project_not_found",
+      "how_to_fix": {
+        "en": "There is no such project in the space of this key. Read its project_id with project_list, then call again.",
+        "fr": "Ce projet n'existe pas dans l'espace de cette clé. Lire son project_id avec project_list, puis rappeler."
+      }
+    },
+    {
+      "code": "asset.not_a_pack",
+      "how_to_fix": {
+        "en": "Nothing was written: pack_id is not a pack. Find the pack with asset_search and category pack, or leave pack_id out to create one.",
+        "fr": "Rien n'a été écrit : pack_id n'est pas un pack. Trouver le pack avec asset_search et la catégorie pack, ou omettre pack_id pour en créer un."
+      }
+    },
+    {
+      "code": "asset.pack_changed",
+      "how_to_fix": {
+        "en": "Nothing was written: the pack has a version later than the one given in base_version_id, so its content is no longer the one read. Read the pack again with asset_get and the number of the latest version of versions, apply the change to these pack_items, then call again with the pack_version_id read.",
+        "fr": "Rien n'a été écrit : le pack a une version plus récente que celle donnée dans base_version_id, son contenu n'est donc plus celui qui a été lu. Relire le pack avec asset_get et le numéro de la dernière version de versions, refaire le changement sur ces pack_items, puis rappeler avec le pack_version_id lu."
+      }
+    },
+    {
+      "code": "asset.pack_project_mismatch",
+      "how_to_fix": {
+        "en": "Nothing was written: the items of a pack are all in one same project, and none is in no project. asset_get gives the project_id of each. Sort them into one project with project_save, after a clear yes from the user if they leave another one; an asset that is used elsewhere is copied into the project with asset_add instead, which takes storage.",
+        "fr": "Rien n'a été écrit : les éléments d'un pack sont tous dans un même projet, et aucun n'est sans projet. asset_get donne le project_id de chacun. Les ranger dans un seul projet avec project_save, après un oui clair de l'utilisateur s'ils en quittent un autre ; un asset qui sert ailleurs se copie plutôt dans le projet avec asset_add, ce qui prend du stockage."
+      }
+    },
+    {
+      "code": "asset.pack_version_invalid",
+      "how_to_fix": {
+        "en": "Nothing was written: the version given for an item does not exist or is not ready; \"fields\" says which item. Read its versions with asset_get, or give null for the latest ready one.",
+        "fr": "Rien n'a été écrit : la version donnée pour un élément n'existe pas ou n'est pas prête ; « fields » dit quel élément. Lire ses versions avec asset_get, ou donner null pour la dernière prête."
+      }
+    },
+    {
+      "code": "asset.pack_nested",
+      "how_to_fix": {
+        "en": "Nothing was written: a pack is not added to a pack; \"fields\" says which item. Take it out of items, or list the assets that it holds instead.",
+        "fr": "Rien n'a été écrit : un pack ne s'ajoute pas à un pack ; « fields » dit quel élément. Le retirer de items, ou lister à sa place les assets qu'il contient."
+      }
+    },
+    {
+      "code": "asset.pack_item_not_found",
+      "how_to_fix": {
+        "en": "Nothing was written: an item is not an asset of the space of this key; \"fields\" says which one. Take it out of items, or copy it first with asset_add when it is a published asset.",
+        "fr": "Rien n'a été écrit : un élément n'est pas un asset de l'espace de cette clé ; « fields » dit lequel. Le retirer de items, ou le copier d'abord avec asset_add si c'est un asset publié."
+      }
+    },
+    {
+      "code": "asset.pack_copy",
+      "how_to_fix": {
+        "en": "Nothing was copied. A pack of the user is not copied: pack_save with the same items makes a second pack. A community pack takes no project_id: call again without it, then move the pack and its items together with project_save.",
+        "fr": "Rien n'a été copié. Un pack de l'utilisateur ne se copie pas : pack_save avec les mêmes éléments fait un second pack. Un pack de la communauté ne prend pas de project_id : rappeler sans lui, puis déplacer ensemble le pack et ses éléments avec project_save."
+      }
+    },
+    {
+      "code": "asset.pack_blocked",
+      "how_to_fix": {
+        "en": "Tell the user that these packs can no longer be changed, since their items are no longer all in their project: {packs}. To undo, call project_save again with what moved gave. Otherwise sort the pack and all its items into one project.",
+        "fr": "Dire à l'utilisateur que ces packs ne se modifient plus, car leurs éléments ne sont plus tous dans leur projet : {packs}. Pour annuler, rappeler project_save avec ce que moved a rendu. Sinon, ranger le pack et tous ses éléments dans un même projet."
+      }
+    },
+    {
+      "code": "asset.pack_version_old",
+      "how_to_fix": {
+        "en": "This is not the latest version of the pack: it has a later one, which is not current. Before pack_save, read the latest version: asset_get with its number, the highest of versions. Tell the user that the pack shows an older content until asset_update makes the latest one current.",
+        "fr": "Ce n'est pas la dernière version du pack : il en a une plus récente, qui n'est pas la courante. Avant pack_save, lire la dernière version : asset_get avec son numéro, le plus haut de versions. Dire à l'utilisateur que le pack montre un contenu plus ancien tant qu'asset_update n'a pas rendu courante la dernière."
+      }
+    },
+    {
+      "code": "asset.pack_items_unpublished",
+      "how_to_fix": {
+        "en": "Tell the user that {count} items of this pack are not published: once the pack is published, nobody else sees them. asset_get says which ones (published false). Publishing them is a separate yes for each, with asset_publish.",
+        "fr": "Dire à l'utilisateur que {count} éléments de ce pack ne sont pas publiés : une fois le pack publié, personne d'autre ne les voit. asset_get dit lesquels (published false). Les publier demande un oui à part pour chacun, avec asset_publish."
+      }
+    },
+    {
+      "code": "asset.pack_items_private",
+      "how_to_fix": {
+        "en": "Tell the user that {count} items of this pack have the license gripforge-only, which keeps them private: they cannot be published until asset_update gives them the licenses that the user chooses.",
+        "fr": "Dire à l'utilisateur que {count} éléments de ce pack ont la licence gripforge-only, qui les garde privés : ils ne peuvent pas être publiés tant qu'asset_update ne leur donne pas les licences que l'utilisateur choisit."
+      }
+    },
+    {
+      "code": "asset.pack_items_dropped",
+      "how_to_fix": {
+        "en": "Tell the user that {count} items of the version before are no longer in the pack: their assets were deleted, so they could not be listed again.",
+        "fr": "Dire à l'utilisateur que {count} éléments de la version d'avant ne sont plus dans le pack : leurs assets ont été supprimés, ils ne pouvaient donc pas être listés à nouveau."
       }
     },
     {
@@ -5373,6 +5466,31 @@
       "description": "Pass it as cursor to read on. Null on the last page.",
       "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
     },
+    "project/project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project_id",
+        "name",
+        "theme_asset_id"
+      ],
+      "properties": {
+        "project_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "theme_asset_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space.",
+          "x-fr": "Thème de HUD des aperçus des HUD du projet. Null : aucun, ou celui d'un autre espace."
+        }
+      }
+    },
     "spend/confirmation": {
       "type": "object",
       "additionalProperties": false,
@@ -6858,11 +6976,15 @@
       "reflects": [
         {
           "page": "community-asset",
-          "action": "add to my assets"
+          "action": "add to my assets, add to my project"
         },
         {
           "page": "community",
-          "action": "add to my assets"
+          "action": "add to my assets, add to my project"
+        },
+        {
+          "page": "assets",
+          "action": "copy an asset"
         }
       ],
       "access": {
@@ -6878,30 +7000,38 @@
         "openWorldHint": false
       },
       "title": {
-        "en": "Add a community asset",
-        "fr": "Ajouter un asset de la communauté"
+        "en": "Copy an asset into My assets",
+        "fr": "Copier un asset dans Mes assets"
       },
       "description": {
-        "en": "Add an asset of the community to the assets of the user: a free copy, with its files, that can then be changed. It takes storage. Each call makes a new copy. A pack comes with the assets it holds.",
-        "fr": "Ajoute un asset de la communauté aux assets de l'utilisateur : une copie gratuite, avec ses fichiers, qui peut ensuite être modifiée. Elle prend du stockage. Chaque appel fait une nouvelle copie. Un pack arrive avec les assets qu'il contient."
+        "en": "Copy an asset into the assets of the user: one of the community, or one of their own (asset_id). A free copy with its files, that can then be changed. It takes storage, and each call makes a new copy. The description, the images and the publication are not copied. project_id sorts the copy into a project. A community pack comes with the assets it holds, in a project of its own.",
+        "fr": "Copie un asset dans ceux de l'utilisateur : un asset de la communauté, ou l'un des siens (asset_id). Copie gratuite, avec ses fichiers, modifiable ensuite. Elle prend du stockage, et chaque appel en fait une nouvelle. Ni la description, ni les images, ni la publication ne sont copiées. project_id range la copie dans un projet. Un pack de la communauté arrive avec ses assets, dans un projet à lui."
       },
       "input": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "community_id"
-        ],
+        "required": [],
         "properties": {
           "community_id": {
             "type": "string",
-            "description": "Published version, from asset_search with scope community.",
-            "x-fr": "Version publiée, lue dans asset_search avec scope community."
+            "description": "Published version, from asset_search with scope community. Give either community_id or asset_id.",
+            "x-fr": "Version publiée, lue dans asset_search avec scope community. Donner community_id ou asset_id, pas les deux."
+          },
+          "asset_id": {
+            "type": "string",
+            "description": "Asset of the space of this key to copy, with its ready versions. Not a pack. Give either community_id or asset_id.",
+            "x-fr": "Asset de l'espace de cette clé à copier, avec ses versions prêtes. Pas un pack. Donner community_id ou asset_id, pas les deux."
+          },
+          "project_id": {
+            "type": "string",
+            "description": "Project that takes the copy, from project_list. Left out: no project. Not with a community pack.",
+            "x-fr": "Projet qui reçoit la copie, lu dans project_list. Absent : aucun projet. Pas avec un pack de la communauté."
           },
           "name": {
             "type": "string",
             "maxLength": 120,
-            "description": "Name of the copy. Left out: the same name.",
-            "x-fr": "Nom de la copie. Absent : le même nom."
+            "description": "Name of the copy. Left out: the same name. Not with asset_id.",
+            "x-fr": "Nom de la copie. Absent : le même nom. Pas avec asset_id."
           }
         }
       },
@@ -6955,6 +7085,14 @@
             "description": "The copy.",
             "x-fr": "La copie."
           },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Project of the copy. Null: none.",
+            "x-fr": "Projet de la copie. Null : aucun."
+          },
           "warnings": {
             "type": "array",
             "items": {
@@ -6996,6 +7134,9 @@
       "errors": [
         "validation.failed",
         "asset.version_not_found",
+        "asset.not_found",
+        "asset.asset_project_not_found",
+        "asset.pack_copy",
         "disk_usage.over",
         "disk_usage.quota_exceeded",
         "auth.scope",
@@ -7024,7 +7165,56 @@
               "studio_url": "$any",
               "proposal": false
             },
+            "project_id": null,
             "warnings": []
+          }
+        },
+        {
+          "id": "add-to-project",
+          "given": "minimal",
+          "title": {
+            "en": "Add a published texture to a project",
+            "fr": "Ajouter une texture publiée à un projet"
+          },
+          "input": {
+            "community_id": "$fixture.communityTexture",
+            "project_id": "$fixture.project"
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$any",
+              "version": 1,
+              "name": "$any",
+              "category": "texture",
+              "studio_url": "$any",
+              "proposal": false
+            },
+            "project_id": "$fixture.project",
+            "warnings": []
+          }
+        },
+        {
+          "id": "copy-mine",
+          "given": "minimal",
+          "title": {
+            "en": "Copy one of my models into a project",
+            "fr": "Copier un de mes modèles dans un projet"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "project_id": "$fixture.project"
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$any",
+              "version": "$any",
+              "name": "$any",
+              "category": "3d",
+              "studio_url": "$any",
+              "proposal": false
+            },
+            "project_id": "$fixture.project",
+            "warnings": "$any"
           }
         }
       ]
@@ -7981,6 +8171,14 @@
             "description": "Published version that was read. Null for an asset of the user.",
             "x-fr": "Version publiée lue. Null pour un asset de l'utilisateur."
           },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Project of \"My assets\" it is sorted into. Null: none, or a published asset.",
+            "x-fr": "Projet de « Mes assets » où il est rangé. Null : aucun, ou un asset publié."
+          },
           "description": {
             "type": [
               "string",
@@ -8181,6 +8379,14 @@
             "description": "Files of the version read, with these roles if any were given.",
             "x-fr": "Fichiers de la version lue, de ces rôles s'il en a été donné."
           },
+          "pack_version_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Only for a pack of the user: id of the version whose content was read. It is the base_version_id of pack_save.",
+            "x-fr": "Seulement pour un pack de l'utilisateur : id de la version dont le contenu a été lu. C'est le base_version_id de pack_save."
+          },
           "pack_items": {
             "type": "array",
             "items": {
@@ -8235,6 +8441,20 @@
                   "items": {
                     "type": "string"
                   }
+                },
+                "latest_version": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "description": "Its latest ready version: higher than version, the item can be updated. Null in another space.",
+                  "x-fr": "Sa dernière version prête : plus haute que version, l'élément peut être mis à jour. Null dans un autre espace."
+                },
+                "published": {
+                  "type": "boolean",
+                  "description": "false: once the pack is published, nobody else sees this item.",
+                  "x-fr": "false : une fois le pack publié, personne d'autre ne voit cet élément."
                 }
               }
             },
@@ -8311,6 +8531,7 @@
               "proposal": false
             },
             "community_id": null,
+            "project_id": "$any",
             "description": null,
             "kind": "$any",
             "tags": [],
@@ -8424,6 +8645,7 @@
               "proposal": false
             },
             "community_id": null,
+            "project_id": "$any",
             "description": null,
             "kind": "$any",
             "tags": [],
@@ -8481,12 +8703,14 @@
               "proposal": false
             },
             "community_id": null,
+            "project_id": "$any",
             "description": null,
             "kind": null,
             "tags": [],
             "licenses": "$any",
             "versions": "$any",
             "files": [],
+            "pack_version_id": "$any",
             "pack_items": [
               {
                 "asset_id": "$any",
@@ -8496,10 +8720,12 @@
                 "category": "3d",
                 "licenses": [
                   "gripforge-only"
-                ]
+                ],
+                "latest_version": "$any",
+                "published": "$any"
               }
             ],
-            "warnings": []
+            "warnings": "$any"
           }
         }
       ]
@@ -8536,8 +8762,8 @@
         "fr": "Publier ou retirer un asset"
       },
       "description": {
-        "en": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before publishing, get a clear yes from the user for this asset and this version. For an imported file, also ask them to confirm the right to share it. Its licenses are in asset_get: gripforge-only keeps it private; asset_update sets those the user chose. Copies already added stay after a withdrawal.",
-        "fr": "Publie une version d'un asset dans la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version. Fichier importé : lui faire confirmer le droit de le partager. Licences dans asset_get : gripforge-only le garde privé ; asset_update pose celles choisies par l'utilisateur. Les copies déjà faites restent après un retrait."
+        "en": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before, get a clear yes from the user for this asset and this version, its licenses told (asset_get; asset_update sets those the user chose). Imported file: have them confirm the right to share it. Pack: first tell them the items nobody else will see (published false). Copies stay after withdrawal.",
+        "fr": "Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version, licences dites (asset_get ; asset_update pose celles choisies). Fichier importé : faire confirmer le droit de partage. Pack : dire d'abord les éléments que nul autre ne verra (published false). Les copies restent après retrait."
       },
       "input": {
         "type": "object",
@@ -8757,7 +8983,7 @@
       "reflects": [
         {
           "page": "assets",
-          "action": "search, filters and order"
+          "action": "search, filters, projects and order"
         },
         {
           "page": "community",
@@ -8855,17 +9081,27 @@
             "description": "true: only the images proposed by a generation and not kept yet. Only with scope mine.",
             "x-fr": "true : seulement les images proposées par une génération et pas encore gardées. Seulement avec scope mine."
           },
+          "project_id": {
+            "type": "string",
+            "description": "Only the assets of this project, from project_list. \"none\": those in no project. Only with scope mine.",
+            "x-fr": "Seulement les assets de ce projet, lu dans project_list. « none » : ceux sans projet. Seulement avec scope mine."
+          },
           "order": {
             "type": "string",
             "enum": [
               "recent",
+              "oldest",
               "updated",
               "name",
+              "name_desc",
+              "kind",
+              "size",
+              "status",
               "popular"
             ],
             "default": "recent",
-            "description": "updated and name: scope mine. popular: scope community, the most added first.",
-            "x-fr": "updated et name : scope mine. popular : scope community, les plus ajoutés en premier."
+            "description": "popular: scope community, the most added first. recent: both. The others: scope mine; size, the largest first.",
+            "x-fr": "popular : scope community, les plus ajoutés en premier. recent : les deux. Les autres : scope mine ; size, les plus lourds en premier."
           },
           "response_format": {
             "type": "string",
@@ -8952,6 +9188,14 @@
                     "string",
                     "null"
                   ]
+                },
+                "project_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Project of \"My assets\" it is sorted into. Null: none. Only with scope mine.",
+                  "x-fr": "Projet de « Mes assets » où il est rangé. Null : aucun. Seulement avec scope mine."
                 },
                 "tags": {
                   "type": "array",
@@ -9043,6 +9287,7 @@
       "errors": [
         "validation.failed",
         "asset.category_not_found",
+        "asset.asset_project_not_found",
         "auth.scope",
         "http.forbidden",
         "rate.limited",
@@ -9070,7 +9315,8 @@
                 "kind": "$any",
                 "status": "ready",
                 "proposal": false,
-                "studio_url": "$any"
+                "studio_url": "$any",
+                "project_id": "$any"
               }
             ],
             "total": "$any",
@@ -9134,11 +9380,47 @@
                 "kind": null,
                 "status": "ready",
                 "proposal": true,
-                "studio_url": null
+                "studio_url": null,
+                "project_id": "$any"
               }
             ],
             "total": "$any",
             "next_cursor": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "in-project",
+          "given": "minimal",
+          "title": {
+            "en": "The assets of a project, the largest first",
+            "fr": "Les assets d'un projet, les plus lourds en premier"
+          },
+          "input": {
+            "project_id": "$fixture.project",
+            "order": "size"
+          },
+          "output": {
+            "assets": "$any",
+            "total": "$any",
+            "next_cursor": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "no-project",
+          "given": "minimal",
+          "title": {
+            "en": "The assets that are in no project",
+            "fr": "Les assets qui ne sont dans aucun projet"
+          },
+          "input": {
+            "project_id": "none"
+          },
+          "output": {
+            "assets": "$any",
+            "total": "$any",
+            "next_cursor": "$any",
             "warnings": []
           }
         }
@@ -9181,8 +9463,8 @@
         "fr": "Modifier ou garder un asset"
       },
       "description": {
-        "en": "Change the name, description, tags, category, main type (kind), licenses or current version of an asset, or a version's note. model3d.autorig takes the kinds humanoid, mob, creature; the face tab of the studio, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts it. keep saves a proposed image. Images, packs: on the site.",
-        "fr": "Modifie nom, description, tags, catégorie, type (kind), licences ou version courante d'un asset, ou la note d'une version. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit, si l'utilisateur l'accepte. keep garde une image proposée. Images, packs : sur le site."
+        "en": "Change name, description, tags, category, main type (kind), licenses or current version of an asset, or a version's note. model3d.autorig takes kinds humanoid, mob, creature; the studio's face tab, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Images: on the site. Pack content: pack_save.",
+        "fr": "Modifie nom, description, tags, catégorie, type (kind), licences, version courante d'un asset, ou une note de version. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit, si l'utilisateur accepte. keep garde l'image proposée. Images : sur le site. Pack : pack_save."
       },
       "input": {
         "type": "object",
@@ -12828,6 +13110,1050 @@
               }
             },
             "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "pack_save",
+      "category": "assets",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "assets",
+          "action": "create a pack from assets of a project; change a pack: add, take off, reorder, update an item or all of them"
+        }
+      ],
+      "access": {
+        "scope": "write"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Create a pack or replace its content",
+        "fr": "Créer un pack ou remplacer son contenu"
+      },
+      "description": {
+        "en": "Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one same project (project_save sorts them), and no pack. To change a pack, read its latest version with asset_get and give back the pack_version_id read: a pack changed since is refused. The version written to an existing pack is not current: asset_update makes it so, if the user accepts.",
+        "fr": "Crée un pack, ou remplace son contenu : items est la nouvelle liste, dans l'ordre. Un pack prend des assets d'un même projet (project_save les range), et aucun pack. Pour le changer, lire sa dernière version par asset_get et rendre le pack_version_id lu : un pack changé depuis est refusé. La version écrite d'un pack existant n'est pas courante : asset_update la choisit, si l'utilisateur accepte."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "pack_id": {
+            "type": "string",
+            "description": "asset_id of the pack to change, with base_version_id. Left out: a new pack, which needs name.",
+            "x-fr": "asset_id du pack à changer, avec base_version_id. Absent : un nouveau pack, qui demande name."
+          },
+          "base_version_id": {
+            "type": "string",
+            "description": "With pack_id: the pack_version_id of the asset_get answer that items come from, or of the last pack_save. It must be the latest version of the pack.",
+            "x-fr": "Avec pack_id : le pack_version_id de la réponse d'asset_get d'où vient items, ou du dernier pack_save. Ce doit être la dernière version du pack."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Name of the new pack. Not with pack_id: asset_update renames.",
+            "x-fr": "Nom du nouveau pack. Pas avec pack_id : asset_update renomme."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "asset_id",
+                "version"
+              ],
+              "properties": {
+                "asset_id": {
+                  "type": "string",
+                  "description": "Asset of the space of this key. Not a pack, unless the pack already holds it.",
+                  "x-fr": "Asset de l'espace de cette clé. Pas un pack, sauf si le pack le contient déjà."
+                },
+                "version": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "description": "Ready version that the pack shows. null: the latest ready one. Give the number read in pack_items to leave an item as it is.",
+                  "x-fr": "Version prête que le pack montre. null : la dernière prête. Donner le numéro lu dans pack_items pour laisser un élément tel quel."
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 200,
+            "description": "The whole content, in order: what is left out leaves the pack.",
+            "x-fr": "Tout le contenu, dans l'ordre : ce qui est absent quitte le pack."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset",
+          "pack_version_id",
+          "is_current",
+          "project_id",
+          "warnings"
+        ],
+        "properties": {
+          "asset": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_id",
+              "name",
+              "category"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "name": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string",
+                "description": "3d, texture, sky, hud, animation…",
+                "x-fr": "3d, texture, sky, hud, animation…"
+              },
+              "studio_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "proposal": {
+                "type": "boolean",
+                "description": "True for a generated image that is not kept yet.",
+                "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+              }
+            },
+            "description": "The pack, with the version written.",
+            "x-fr": "Le pack, avec la version écrite."
+          },
+          "pack_version_id": {
+            "type": "string",
+            "description": "Id of the version written: the base_version_id of the next change.",
+            "x-fr": "Id de la version écrite : le base_version_id du prochain changement."
+          },
+          "is_current": {
+            "type": "boolean",
+            "description": "false: the pack still shows its content of before, until asset_update gets current_version.",
+            "x-fr": "false : le pack montre encore son contenu d'avant, jusqu'à ce qu'asset_update reçoive current_version."
+          },
+          "project_id": {
+            "type": "string",
+            "description": "Project of the pack: the one of its items.",
+            "x-fr": "Projet du pack : celui de ses éléments."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais.",
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+              }
+            }
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "asset.not_found",
+        "asset.not_a_pack",
+        "asset.pack_changed",
+        "asset.pack_project_mismatch",
+        "asset.pack_version_invalid",
+        "asset.pack_nested",
+        "asset.pack_item_not_found",
+        "auth.scope",
+        "http.forbidden",
+        "rate.limited",
+        "tool.unavailable",
+        "tool.outcome_unknown"
+      ],
+      "examples": [
+        {
+          "id": "create",
+          "given": "minimal",
+          "title": {
+            "en": "Create a pack from two assets of one project",
+            "fr": "Créer un pack avec deux assets d'un même projet"
+          },
+          "input": {
+            "name": "Castle walls",
+            "items": [
+              {
+                "asset_id": "$fixture.asset3d",
+                "version": null
+              },
+              {
+                "asset_id": "$fixture.texture",
+                "version": 1
+              }
+            ]
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$any",
+              "version": 1,
+              "name": "Castle walls",
+              "category": "pack",
+              "studio_url": "$any",
+              "proposal": false
+            },
+            "pack_version_id": "$any",
+            "is_current": true,
+            "project_id": "$fixture.project",
+            "warnings": "$any"
+          }
+        },
+        {
+          "id": "update-item",
+          "given": "minimal",
+          "title": {
+            "en": "Bring one item to its latest version, and leave the other as it is",
+            "fr": "Mettre un élément à sa dernière version, et laisser l'autre tel quel"
+          },
+          "input": {
+            "pack_id": "$fixture.pack",
+            "base_version_id": "$fixture.packVersion",
+            "items": [
+              {
+                "asset_id": "$fixture.asset3d",
+                "version": null
+              },
+              {
+                "asset_id": "$fixture.texture",
+                "version": 1
+              }
+            ]
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$fixture.pack",
+              "version": 2,
+              "name": "$any",
+              "category": "pack",
+              "studio_url": "$any",
+              "proposal": false
+            },
+            "pack_version_id": "$any",
+            "is_current": false,
+            "project_id": "$fixture.project",
+            "warnings": "$any"
+          }
+        },
+        {
+          "id": "reorder",
+          "given": "minimal",
+          "title": {
+            "en": "Reorder the items, at the versions they have",
+            "fr": "Réordonner les éléments, aux versions qu'ils ont"
+          },
+          "input": {
+            "pack_id": "$fixture.pack",
+            "base_version_id": "$fixture.packVersion",
+            "items": [
+              {
+                "asset_id": "$fixture.texture",
+                "version": 1
+              },
+              {
+                "asset_id": "$fixture.asset3d",
+                "version": 1
+              }
+            ]
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$fixture.pack",
+              "version": "$any",
+              "name": "$any",
+              "category": "pack",
+              "studio_url": "$any",
+              "proposal": false
+            },
+            "pack_version_id": "$any",
+            "is_current": false,
+            "project_id": "$fixture.project",
+            "warnings": "$any"
+          }
+        }
+      ]
+    },
+    {
+      "name": "project_delete",
+      "category": "assets",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "assets",
+          "action": "delete a project, whose assets stay"
+        }
+      ],
+      "access": {
+        "scope": "delete"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Delete a project of My assets",
+        "fr": "Supprimer un projet de Mes assets"
+      },
+      "description": {
+        "en": "Delete for good a project of \"My assets\". Its assets are not deleted: they stay, in no project. Two steps. Without confirm, nothing is deleted: the answer lists the assets that leave the project, and the packs that can no longer be changed until they are sorted again. Show it, get a clear yes from the user, then call again with the confirm it gave.",
+        "fr": "Supprime définitivement un projet de « Mes assets ». Ses assets ne sont pas supprimés : ils restent, sans projet. Deux temps. Sans confirm, rien n'est supprimé : la réponse liste les assets qui quittent le projet, et les packs qui ne se modifient plus tant qu'ils ne sont pas rangés à nouveau. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "project_id"
+        ],
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "Project of the space of this key, from project_list.",
+            "x-fr": "Projet de l'espace de cette clé, lu dans project_list."
+          },
+          "confirm": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Left out: a preview. To delete: the confirm of the preview that the user accepted. An empty one is refused.",
+            "x-fr": "Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté. Vide : refusé."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "deleted",
+          "project",
+          "released",
+          "released_total",
+          "blocked_packs",
+          "confirm",
+          "warnings"
+        ],
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "description": "false: a preview, nothing was deleted. true: the project is gone for good.",
+            "x-fr": "false : un aperçu, rien n'a été supprimé. true : le projet est supprimé définitivement."
+          },
+          "project": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "project_id",
+              "name",
+              "theme_asset_id"
+            ],
+            "properties": {
+              "project_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "theme_asset_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space.",
+                "x-fr": "Thème de HUD des aperçus des HUD du projet. Null : aucun, ou celui d'un autre espace."
+              }
+            }
+          },
+          "released": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "asset_id",
+                "name"
+              ],
+              "properties": {
+                "asset_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            },
+            "maxItems": 50,
+            "description": "Assets that leave the project and stay, in no project: the first 50. asset_search with project_id lists them all.",
+            "x-fr": "Assets qui quittent le projet et restent, sans projet : les 50 premiers. asset_search avec project_id les liste tous."
+          },
+          "released_total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "blocked_packs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "asset_id",
+                "name"
+              ],
+              "properties": {
+                "asset_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Packs that can no longer be changed afterwards, until project_save sorts them and their items into one project. Tell the user before they say yes.",
+            "x-fr": "Packs qui ne se modifient plus ensuite, tant que project_save ne les range pas, avec leurs éléments, dans un même projet. À dire avant le oui."
+          },
+          "confirm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Preview: what to send back to delete exactly this. Null once it is done.",
+            "x-fr": "Aperçu : ce qu'il faut renvoyer pour supprimer exactement cela. Null une fois que c'est fait."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais.",
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+              }
+            }
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "asset.asset_project_not_found",
+        "asset.delete_changed",
+        "auth.scope",
+        "http.forbidden",
+        "rate.limited",
+        "tool.unavailable",
+        "tool.outcome_unknown"
+      ],
+      "examples": [
+        {
+          "id": "preview",
+          "given": "minimal",
+          "title": {
+            "en": "Preview: what deleting a project would change",
+            "fr": "Aperçu : ce que changerait la suppression d'un projet"
+          },
+          "input": {
+            "project_id": "$fixture.project"
+          },
+          "output": {
+            "deleted": false,
+            "project": {
+              "project_id": "$fixture.project",
+              "name": "$any",
+              "theme_asset_id": "$any"
+            },
+            "released": "$any",
+            "released_total": "$any",
+            "blocked_packs": "$any",
+            "confirm": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "confirmed",
+          "given": "minimal",
+          "title": {
+            "en": "Delete it, once the user has said yes to that preview",
+            "fr": "Le supprimer, une fois que l'utilisateur a dit oui à cet aperçu"
+          },
+          "input": {
+            "project_id": "$fixture.project",
+            "confirm": "$fixture.projectConfirm"
+          },
+          "output": {
+            "deleted": true,
+            "project": {
+              "project_id": "$fixture.project",
+              "name": "$any",
+              "theme_asset_id": "$any"
+            },
+            "released": "$any",
+            "released_total": "$any",
+            "blocked_packs": "$any",
+            "confirm": null,
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "project_list",
+      "category": "assets",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "assets",
+          "action": "see the projects that sort the assets"
+        }
+      ],
+      "access": {
+        "scope": "read"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "List the projects of My assets",
+        "fr": "Lister les projets de Mes assets"
+      },
+      "description": {
+        "en": "List the projects of \"My assets\": the folders in which the user sorts assets. They are not games. A pack only holds assets of one same project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets.",
+        "fr": "Liste les projets de « Mes assets » : les dossiers où l'utilisateur range ses assets. Ce ne sont pas des jeux. Un pack ne réunit que des assets d'un même projet : lire ceci avant pack_save. asset_search avec project_id liste les assets d'un projet ; project_save en crée un ou déplace des assets."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "description": "next_cursor of the previous page. Leave out for the first one.",
+            "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "projects",
+          "total",
+          "next_cursor",
+          "warnings"
+        ],
+        "properties": {
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "project_id",
+                "name",
+                "theme_asset_id"
+              ],
+              "properties": {
+                "project_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "theme_asset_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space.",
+                  "x-fr": "Thème de HUD des aperçus des HUD du projet. Null : aucun, ou celui d'un autre espace."
+                }
+              }
+            },
+            "maxItems": 50,
+            "description": "In the order of the site.",
+            "x-fr": "Dans l'ordre du site."
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass it as cursor to read on. Null on the last page.",
+            "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais.",
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+              }
+            }
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "auth.scope",
+        "http.forbidden",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "my-projects",
+          "given": "minimal",
+          "title": {
+            "en": "The projects of the space",
+            "fr": "Les projets de l'espace"
+          },
+          "input": {},
+          "output": {
+            "projects": [
+              {
+                "project_id": "$fixture.project",
+                "name": "$any",
+                "theme_asset_id": null
+              }
+            ],
+            "total": "$any",
+            "next_cursor": null,
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "project_save",
+      "category": "assets",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "assets",
+          "action": "create a project, rename it, choose its theme, move assets into a project or out of it"
+        }
+      ],
+      "access": {
+        "scope": "write"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Create or change a project of My assets",
+        "fr": "Créer ou modifier un projet de Mes assets"
+      },
+      "description": {
+        "en": "Create a project of \"My assets\", or change one: its name, its theme, the assets sorted into it. Not a game. An asset is in one project or none: asset_ids moves them, and moved says where each was, to put them back. Before taking assets out of a project, get a clear yes from the user: a pack can no longer be changed once its items are not all in its project.",
+        "fr": "Crée un projet de « Mes assets », ou en modifie un : son nom, son thème, les assets qui y sont rangés. Pas un jeu. Un asset est dans un projet ou aucun : asset_ids les déplace, et moved dit où était chacun, pour les remettre. Avant de sortir des assets d'un projet, obtenir un oui clair de l'utilisateur : un pack ne se modifie plus si ses éléments ne sont plus tous dans son projet."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "description": "Project to change, from project_list. Left out: a new project, which needs name. \"none\": takes asset_ids out of their projects, with no other argument.",
+            "x-fr": "Projet à modifier, lu dans project_list. Absent : un nouveau projet, qui demande name. « none » : sort asset_ids de leurs projets, sans autre argument."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Name of the new project, or new name.",
+            "x-fr": "Nom du nouveau projet, ou nouveau nom."
+          },
+          "theme_asset_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "HUD theme of the space of this key, which previews the HUDs of the project. null removes it.",
+            "x-fr": "Thème de HUD de l'espace de cette clé, pour les aperçus des HUD du projet. null le retire."
+          },
+          "asset_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 500,
+            "description": "Assets of the space of this key to move into the project. All are checked before anything is written.",
+            "x-fr": "Assets de l'espace de cette clé à ranger dans le projet. Tous sont vérifiés avant toute écriture."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "project",
+          "moved",
+          "warnings"
+        ],
+        "properties": {
+          "project": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "project_id",
+                  "name",
+                  "theme_asset_id"
+                ],
+                "properties": {
+                  "project_id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "theme_asset_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space.",
+                    "x-fr": "Thème de HUD des aperçus des HUD du projet. Null : aucun, ou celui d'un autre espace."
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The project as it is now. Null with project_id none.",
+            "x-fr": "Le projet tel qu'il est maintenant. Null avec project_id none."
+          },
+          "moved": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from_project_id",
+                "asset_ids"
+              ],
+              "properties": {
+                "from_project_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Null: they were in no project.",
+                  "x-fr": "Null : ils n'étaient dans aucun projet."
+                },
+                "asset_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "description": "Where the assets moved were, one entry per place: call again with each to put them back. Empty when none moved.",
+            "x-fr": "Où étaient les assets déplacés, une entrée par endroit : rappeler avec chacune pour les remettre. Vide si aucun n'a bougé."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais.",
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+              }
+            }
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "asset.not_found",
+        "asset.asset_project_not_found",
+        "auth.scope",
+        "http.forbidden",
+        "rate.limited",
+        "tool.unavailable",
+        "tool.outcome_unknown"
+      ],
+      "examples": [
+        {
+          "id": "create",
+          "given": "minimal",
+          "title": {
+            "en": "Create a project and sort two assets into it",
+            "fr": "Créer un projet et y ranger deux assets"
+          },
+          "input": {
+            "name": "Castle",
+            "asset_ids": [
+              "$fixture.asset3d",
+              "$fixture.texture"
+            ]
+          },
+          "output": {
+            "project": {
+              "project_id": "$any",
+              "name": "Castle",
+              "theme_asset_id": null
+            },
+            "moved": [
+              {
+                "from_project_id": null,
+                "asset_ids": [
+                  "$fixture.asset3d",
+                  "$fixture.texture"
+                ]
+              }
+            ],
+            "warnings": []
+          }
+        },
+        {
+          "id": "rename",
+          "given": "minimal",
+          "title": {
+            "en": "Rename a project",
+            "fr": "Renommer un projet"
+          },
+          "input": {
+            "project_id": "$fixture.project",
+            "name": "Castle, winter"
+          },
+          "output": {
+            "project": {
+              "project_id": "$fixture.project",
+              "name": "Castle, winter",
+              "theme_asset_id": "$any"
+            },
+            "moved": [],
+            "warnings": []
+          }
+        },
+        {
+          "id": "theme",
+          "given": "minimal",
+          "title": {
+            "en": "Choose the theme that previews the HUDs of a project",
+            "fr": "Choisir le thème des aperçus des HUD d'un projet"
+          },
+          "input": {
+            "project_id": "$fixture.project",
+            "theme_asset_id": "$fixture.theme"
+          },
+          "output": {
+            "project": {
+              "project_id": "$fixture.project",
+              "name": "$any",
+              "theme_asset_id": "$fixture.theme"
+            },
+            "moved": [],
+            "warnings": []
+          }
+        },
+        {
+          "id": "sort",
+          "given": "minimal",
+          "title": {
+            "en": "Move an asset into a project",
+            "fr": "Ranger un asset dans un projet"
+          },
+          "input": {
+            "project_id": "$fixture.project",
+            "asset_ids": [
+              "$fixture.asset3d"
+            ]
+          },
+          "output": {
+            "project": {
+              "project_id": "$fixture.project",
+              "name": "$any",
+              "theme_asset_id": "$any"
+            },
+            "moved": "$any",
+            "warnings": "$any"
+          }
+        },
+        {
+          "id": "take-out",
+          "given": "minimal",
+          "title": {
+            "en": "Take an asset out of its project, once the user has said yes",
+            "fr": "Sortir un asset de son projet, une fois que l'utilisateur a dit oui"
+          },
+          "input": {
+            "project_id": "none",
+            "asset_ids": [
+              "$fixture.asset3d"
+            ]
+          },
+          "output": {
+            "project": null,
+            "moved": "$any",
+            "warnings": "$any"
           }
         }
       ]

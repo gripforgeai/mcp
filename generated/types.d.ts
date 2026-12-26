@@ -102,6 +102,12 @@ export interface Shapes {
 	'page/cursor': string
 	/** Pass it as cursor to read on. Null on the last page. */
 	'page/nextCursor': string | null
+	'project/project': {
+		project_id: string
+		name: string
+		/** HUD theme that previews the HUDs of the project. Null: none, or one of another space. */
+		theme_asset_id: string | null
+	}
 	'spend/confirmation': {
 		/** credits: purchased credits. included: a creation given by the subscription or bought in a pack. */
 		pays: "credits" | "included"
@@ -270,17 +276,23 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Add an asset of the community to the assets of the user: a free copy, with its files, that can then be changed. It takes storage. Each call makes a new copy. A pack comes with the assets it holds. */
+	/** Copy an asset into the assets of the user: one of the community, or one of their own (asset_id). A free copy with its files, that can then be changed. It takes storage, and each call makes a new copy. The description, the images and the publication are not copied. project_id sorts the copy into a project. A community pack comes with the assets it holds, in a project of its own. */
 	asset_add: {
 		input: {
-			/** Published version, from asset_search with scope community. */
-			community_id: string
-			/** Name of the copy. Left out: the same name. */
+			/** Published version, from asset_search with scope community. Give either community_id or asset_id. */
+			community_id?: string
+			/** Asset of the space of this key to copy, with its ready versions. Not a pack. Give either community_id or asset_id. */
+			asset_id?: string
+			/** Project that takes the copy, from project_list. Left out: no project. Not with a community pack. */
+			project_id?: string
+			/** Name of the copy. Left out: the same name. Not with asset_id. */
 			name?: string
 		}
 		output: {
 			/** The copy. */
 			asset: Shapes['asset/asset']
+			/** Project of the copy. Null: none. */
+			project_id?: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
 		}
@@ -393,6 +405,8 @@ export interface Tools {
 			asset: Shapes['asset/asset']
 			/** Published version that was read. Null for an asset of the user. */
 			community_id?: string | null
+			/** Project of "My assets" it is sorted into. Null: none, or a published asset. */
+			project_id?: string | null
 			description: string | null
 			kind: string | null
 			tags: string[]
@@ -440,6 +454,8 @@ export interface Tools {
 				/** ISO 8601. Afterwards, ask for another address. */
 				url_expires_at?: string | null
 			})[]
+			/** Only for a pack of the user: id of the version whose content was read. It is the base_version_id of pack_save. */
+			pack_version_id?: string | null
 			/** Only for a pack: its content, to read item by item with asset_id and version, or community_id. Both are null for a deleted asset. */
 			pack_items?: ({
 				/** Asset of this space. */
@@ -450,12 +466,16 @@ export interface Tools {
 				name: string | null
 				category: string | null
 				licenses: string[]
+				/** Its latest ready version: higher than version, the item can be updated. Null in another space. */
+				latest_version?: number | null
+				/** false: once the pack is published, nobody else sees this item. */
+				published?: boolean
 			})[]
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before publishing, get a clear yes from the user for this asset and this version. For an imported file, also ask them to confirm the right to share it. Its licenses are in asset_get: gripforge-only keeps it private; asset_update sets those the user chose. Copies already added stay after a withdrawal. */
+	/** Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before, get a clear yes from the user for this asset and this version, its licenses told (asset_get; asset_update sets those the user chose). Imported file: have them confirm the right to share it. Pack: first tell them the items nobody else will see (published false). Copies stay after withdrawal. */
 	asset_publish: {
 		input: {
 			/** Asset of the space of this key, from asset_search. */
@@ -496,8 +516,10 @@ export interface Tools {
 			license?: string
 			/** true: only the images proposed by a generation and not kept yet. Only with scope mine. */
 			proposals?: boolean
-			/** updated and name: scope mine. popular: scope community, the most added first. */
-			order?: "recent" | "updated" | "name" | "popular"
+			/** Only the assets of this project, from project_list. "none": those in no project. Only with scope mine. */
+			project_id?: string
+			/** popular: scope community, the most added first. recent: both. The others: scope mine; size, the largest first. */
+			order?: "recent" | "oldest" | "updated" | "name" | "name_desc" | "kind" | "size" | "status" | "popular"
 			/** detailed adds tags, size, preview, publisher and licenses. */
 			response_format?: "concise" | "detailed"
 			/** next_cursor of the previous page. Leave out for the first one. */
@@ -515,6 +537,8 @@ export interface Tools {
 				status?: "processing" | "ready" | "failed" | null
 				proposal?: boolean
 				studio_url?: string | null
+				/** Project of "My assets" it is sorted into. Null: none. Only with scope mine. */
+				project_id?: string | null
 				tags?: string[]
 				size_bytes?: number | null
 				/** Signed address, for a short time. */
@@ -529,7 +553,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Change the name, description, tags, category, main type (kind), licenses or current version of an asset, or a version's note. model3d.autorig takes the kinds humanoid, mob, creature; the face tab of the studio, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts it. keep saves a proposed image. Images, packs: on the site. */
+	/** Change name, description, tags, category, main type (kind), licenses or current version of an asset, or a version's note. model3d.autorig takes kinds humanoid, mob, creature; the studio's face tab, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Images: on the site. Pack content: pack_save. */
 	asset_update: {
 		input: {
 			/** Asset of the space of this key, from asset_search. What is left out does not change. */
@@ -722,6 +746,106 @@ export interface Tools {
 			notes?: string
 		}
 		output: Shapes['job/jobResult']
+	}
+	/** Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one same project (project_save sorts them), and no pack. To change a pack, read its latest version with asset_get and give back the pack_version_id read: a pack changed since is refused. The version written to an existing pack is not current: asset_update makes it so, if the user accepts. */
+	pack_save: {
+		input: {
+			/** asset_id of the pack to change, with base_version_id. Left out: a new pack, which needs name. */
+			pack_id?: string
+			/** With pack_id: the pack_version_id of the asset_get answer that items come from, or of the last pack_save. It must be the latest version of the pack. */
+			base_version_id?: string
+			/** Name of the new pack. Not with pack_id: asset_update renames. */
+			name?: string
+			/** The whole content, in order: what is left out leaves the pack. */
+			items: ({
+				/** Asset of the space of this key. Not a pack, unless the pack already holds it. */
+				asset_id: string
+				/** Ready version that the pack shows. null: the latest ready one. Give the number read in pack_items to leave an item as it is. */
+				version: number | null
+			})[]
+		}
+		output: {
+			/** The pack, with the version written. */
+			asset: Shapes['asset/asset']
+			/** Id of the version written: the base_version_id of the next change. */
+			pack_version_id: string
+			/** false: the pack still shows its content of before, until asset_update gets current_version. */
+			is_current: boolean
+			/** Project of the pack: the one of its items. */
+			project_id: string
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Delete for good a project of "My assets". Its assets are not deleted: they stay, in no project. Two steps. Without confirm, nothing is deleted: the answer lists the assets that leave the project, and the packs that can no longer be changed until they are sorted again. Show it, get a clear yes from the user, then call again with the confirm it gave. */
+	project_delete: {
+		input: {
+			/** Project of the space of this key, from project_list. */
+			project_id: string
+			/** Left out: a preview. To delete: the confirm of the preview that the user accepted. An empty one is refused. */
+			confirm?: string
+		}
+		output: {
+			/** false: a preview, nothing was deleted. true: the project is gone for good. */
+			deleted: boolean
+			project: Shapes['project/project']
+			/** Assets that leave the project and stay, in no project: the first 50. asset_search with project_id lists them all. */
+			released: {
+				asset_id: string
+				name: string
+			}[]
+			released_total: number
+			/** Packs that can no longer be changed afterwards, until project_save sorts them and their items into one project. Tell the user before they say yes. */
+			blocked_packs: {
+				asset_id: string
+				name: string
+			}[]
+			/** Preview: what to send back to delete exactly this. Null once it is done. */
+			confirm: string | null
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** List the projects of "My assets": the folders in which the user sorts assets. They are not games. A pack only holds assets of one same project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets. */
+	project_list: {
+		input: {
+			/** next_cursor of the previous page. Leave out for the first one. */
+			cursor?: string
+		}
+		output: {
+			/** In the order of the site. */
+			projects: Shapes['project/project'][]
+			total: number
+			/** Pass it as cursor to read on. Null on the last page. */
+			next_cursor: string | null
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Create a project of "My assets", or change one: its name, its theme, the assets sorted into it. Not a game. An asset is in one project or none: asset_ids moves them, and moved says where each was, to put them back. Before taking assets out of a project, get a clear yes from the user: a pack can no longer be changed once its items are not all in its project. */
+	project_save: {
+		input: {
+			/** Project to change, from project_list. Left out: a new project, which needs name. "none": takes asset_ids out of their projects, with no other argument. */
+			project_id?: string
+			/** Name of the new project, or new name. */
+			name?: string
+			/** HUD theme of the space of this key, which previews the HUDs of the project. null removes it. */
+			theme_asset_id?: string | null
+			/** Assets of the space of this key to move into the project. All are checked before anything is written. */
+			asset_ids?: string[]
+		}
+		output: {
+			/** The project as it is now. Null with project_id none. */
+			project: Shapes['project/project'] | null
+			/** Where the assets moved were, one entry per place: call again with each to put them back. Empty when none moved. */
+			moved: ({
+				/** Null: they were in no project. */
+				from_project_id: string | null
+				asset_ids: string[]
+			})[]
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
 	}
 	/** Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the other maps of a texture, the faces of a sky or the .blend of a model. analyze only looks at them and advises. To replace one map only: studio_open. Returns a job of kind import; read it with job_get. */
 	upload_finish: {

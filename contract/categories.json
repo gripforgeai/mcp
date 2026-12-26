@@ -4,7 +4,7 @@
     { "id": "space", "objects": ["account"], "title": { "en": "Space", "fr": "Espace" } },
     {
       "id": "assets",
-      "objects": ["asset", "upload", "element", "clip", "material"],
+      "objects": ["asset", "upload", "element", "clip", "material", "project", "pack"],
       "title": { "en": "My assets and community", "fr": "Mes assets et communauté" }
     },
     {

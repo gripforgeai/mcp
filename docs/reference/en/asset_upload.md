@@ -100,7 +100,7 @@ Upload files of this computer: a new asset (give category and name) or a new ver
 | `asset.category_not_found` | Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound. |
 | `asset.kind_category` | Use a main type of this category, or leave "kind" out. |
 | `asset.format_to_convert` | This category does not take this format. Send a file in a format given in the message, or choose the category that fits the file. |
-| `asset.pack_route` | A pack is made on the site from assets, not from a file. Use the category that fits the file. |
+| `asset.pack_route` | A pack is made from assets, not from a file: pack_save. For a file, use the category that fits it. |
 | `asset.hud_image` | Nothing was made: a HUD is a ZIP, not a picture. To keep this picture as a HUD concept, finish the same upload (or call asset_upload again) as a new asset, with category: image and tags: \["hud"\], and without asset_id. |
 | `asset.vfx_invalid` | Nothing was made. Correct in the file what the message lists, then send the corrected file as a new upload. |
 | `asset.conversion_unavailable` | Do not send the file again at once: files cannot be converted for the moment. Look first with job_list and asset_search whether the asset was made, tell the user, and try later. |
@@ -114,7 +114,7 @@ Upload files of this computer: a new asset (give category and name) or a new ver
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
-| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
+| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
 
 ## Examples
 

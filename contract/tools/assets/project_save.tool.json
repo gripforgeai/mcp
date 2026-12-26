@@ -1,0 +1,232 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "project_save",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "assets",
+      "action": "create a project, rename it, choose its theme, move assets into a project or out of it"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Create or change a project of My assets",
+    "fr": "Créer ou modifier un projet de Mes assets"
+  },
+  "description": {
+    "en": "Create a project of \"My assets\", or change one: its name, its theme, the assets sorted into it. Not a game. An asset is in one project or none: asset_ids moves them, and moved says where each was, to put them back. Before taking assets out of a project, get a clear yes from the user: a pack can no longer be changed once its items are not all in its project.",
+    "fr": "Crée un projet de « Mes assets », ou en modifie un : son nom, son thème, les assets qui y sont rangés. Pas un jeu. Un asset est dans un projet ou aucun : asset_ids les déplace, et moved dit où était chacun, pour les remettre. Avant de sortir des assets d'un projet, obtenir un oui clair de l'utilisateur : un pack ne se modifie plus si ses éléments ne sont plus tous dans son projet."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "project_id": {
+        "type": "string",
+        "description": "Project to change, from project_list. Left out: a new project, which needs name. \"none\": takes asset_ids out of their projects, with no other argument.",
+        "x-fr": "Projet à modifier, lu dans project_list. Absent : un nouveau projet, qui demande name. « none » : sort asset_ids de leurs projets, sans autre argument."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "description": "Name of the new project, or new name.",
+        "x-fr": "Nom du nouveau projet, ou nouveau nom."
+      },
+      "theme_asset_id": {
+        "type": ["string", "null"],
+        "description": "HUD theme of the space of this key, which previews the HUDs of the project. null removes it.",
+        "x-fr": "Thème de HUD de l'espace de cette clé, pour les aperçus des HUD du projet. null le retire."
+      },
+      "asset_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "maxItems": 500,
+        "description": "Assets of the space of this key to move into the project. All are checked before anything is written.",
+        "x-fr": "Assets de l'espace de cette clé à ranger dans le projet. Tous sont vérifiés avant toute écriture."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["project", "moved", "warnings"],
+    "properties": {
+      "project": {
+        "oneOf": [
+          {
+            "$ref": "../../shapes/project.schema.json#/$defs/project"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The project as it is now. Null with project_id none.",
+        "x-fr": "Le projet tel qu'il est maintenant. Null avec project_id none."
+      },
+      "moved": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from_project_id", "asset_ids"],
+          "properties": {
+            "from_project_id": {
+              "type": ["string", "null"],
+              "description": "Null: they were in no project.",
+              "x-fr": "Null : ils n'étaient dans aucun projet."
+            },
+            "asset_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "description": "Where the assets moved were, one entry per place: call again with each to put them back. Empty when none moved.",
+        "x-fr": "Où étaient les assets déplacés, une entrée par endroit : rappeler avec chacune pour les remettre. Vide si aucun n'a bougé."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "asset.not_found",
+    "asset.asset_project_not_found",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "create",
+      "given": "minimal",
+      "title": {
+        "en": "Create a project and sort two assets into it",
+        "fr": "Créer un projet et y ranger deux assets"
+      },
+      "input": {
+        "name": "Castle",
+        "asset_ids": ["$fixture.asset3d", "$fixture.texture"]
+      },
+      "output": {
+        "project": {
+          "project_id": "$any",
+          "name": "Castle",
+          "theme_asset_id": null
+        },
+        "moved": [
+          {
+            "from_project_id": null,
+            "asset_ids": ["$fixture.asset3d", "$fixture.texture"]
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "rename",
+      "given": "minimal",
+      "title": {
+        "en": "Rename a project",
+        "fr": "Renommer un projet"
+      },
+      "input": {
+        "project_id": "$fixture.project",
+        "name": "Castle, winter"
+      },
+      "output": {
+        "project": {
+          "project_id": "$fixture.project",
+          "name": "Castle, winter",
+          "theme_asset_id": "$any"
+        },
+        "moved": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "theme",
+      "given": "minimal",
+      "title": {
+        "en": "Choose the theme that previews the HUDs of a project",
+        "fr": "Choisir le thème des aperçus des HUD d'un projet"
+      },
+      "input": {
+        "project_id": "$fixture.project",
+        "theme_asset_id": "$fixture.theme"
+      },
+      "output": {
+        "project": {
+          "project_id": "$fixture.project",
+          "name": "$any",
+          "theme_asset_id": "$fixture.theme"
+        },
+        "moved": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "sort",
+      "given": "minimal",
+      "title": {
+        "en": "Move an asset into a project",
+        "fr": "Ranger un asset dans un projet"
+      },
+      "input": {
+        "project_id": "$fixture.project",
+        "asset_ids": ["$fixture.asset3d"]
+      },
+      "output": {
+        "project": {
+          "project_id": "$fixture.project",
+          "name": "$any",
+          "theme_asset_id": "$any"
+        },
+        "moved": "$any",
+        "warnings": "$any"
+      }
+    },
+    {
+      "id": "take-out",
+      "given": "minimal",
+      "title": {
+        "en": "Take an asset out of its project, once the user has said yes",
+        "fr": "Sortir un asset de son projet, une fois que l'utilisateur a dit oui"
+      },
+      "input": {
+        "project_id": "none",
+        "asset_ids": ["$fixture.asset3d"]
+      },
+      "output": {
+        "project": null,
+        "moved": "$any",
+        "warnings": "$any"
+      }
+    }
+  ]
+}

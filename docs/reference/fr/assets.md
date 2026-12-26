@@ -4,7 +4,7 @@
 
 | Outil | Usage | État |
 | --- | --- | --- |
-| [asset_add](asset_add.md) | Ajouter un asset de la communauté | Disponible |
+| [asset_add](asset_add.md) | Copier un asset dans Mes assets | Disponible |
 | [asset_delete](asset_delete.md) | Supprimer des versions d'un asset | Prévu |
 | [asset_download](asset_download.md) | Télécharger un asset | Disponible |
 | [asset_get](asset_get.md) | Lire un asset | Disponible |
@@ -17,5 +17,9 @@
 | [element_list](element_list.md) | Lister les éléments d'un modèle | Prévu |
 | [material_extract](material_extract.md) | Extraire un matériau en texture | Prévu |
 | [material_update](material_update.md) | Poser une texture sur un matériau | Prévu |
+| [pack_save](pack_save.md) | Créer un pack ou remplacer son contenu | Prévu |
+| [project_delete](project_delete.md) | Supprimer un projet de Mes assets | Prévu |
+| [project_list](project_list.md) | Lister les projets de Mes assets | Prévu |
+| [project_save](project_save.md) | Créer ou modifier un projet de Mes assets | Prévu |
 | [upload_finish](upload_finish.md) | Terminer un envoi | Disponible |
 | [upload_start](upload_start.md) | Commencer un envoi | Disponible |

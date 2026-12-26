@@ -104,8 +104,8 @@
     {
       "code": "tool.outcome_unknown",
       "how_to_fix": {
-        "en": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice.",
-        "fr": "L'action a pu avoir lieu : débit, asset créé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+        "en": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice.",
+        "fr": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
       }
     },
     {
@@ -270,8 +270,99 @@
     {
       "code": "asset.pack_route",
       "how_to_fix": {
-        "en": "A pack is made on the site from assets, not from a file. Use the category that fits the file.",
-        "fr": "Un pack se fait sur le site à partir d'assets, pas d'un fichier. Utiliser la catégorie qui convient au fichier."
+        "en": "A pack is made from assets, not from a file: pack_save. For a file, use the category that fits it.",
+        "fr": "Un pack se fait à partir d'assets, pas d'un fichier : pack_save. Pour un fichier, utiliser la catégorie qui lui convient."
+      }
+    },
+    {
+      "code": "asset.asset_project_not_found",
+      "how_to_fix": {
+        "en": "There is no such project in the space of this key. Read its project_id with project_list, then call again.",
+        "fr": "Ce projet n'existe pas dans l'espace de cette clé. Lire son project_id avec project_list, puis rappeler."
+      }
+    },
+    {
+      "code": "asset.not_a_pack",
+      "how_to_fix": {
+        "en": "Nothing was written: pack_id is not a pack. Find the pack with asset_search and category pack, or leave pack_id out to create one.",
+        "fr": "Rien n'a été écrit : pack_id n'est pas un pack. Trouver le pack avec asset_search et la catégorie pack, ou omettre pack_id pour en créer un."
+      }
+    },
+    {
+      "code": "asset.pack_changed",
+      "how_to_fix": {
+        "en": "Nothing was written: the pack has a version later than the one given in base_version_id, so its content is no longer the one read. Read the pack again with asset_get and the number of the latest version of versions, apply the change to these pack_items, then call again with the pack_version_id read.",
+        "fr": "Rien n'a été écrit : le pack a une version plus récente que celle donnée dans base_version_id, son contenu n'est donc plus celui qui a été lu. Relire le pack avec asset_get et le numéro de la dernière version de versions, refaire le changement sur ces pack_items, puis rappeler avec le pack_version_id lu."
+      }
+    },
+    {
+      "code": "asset.pack_project_mismatch",
+      "how_to_fix": {
+        "en": "Nothing was written: the items of a pack are all in one same project, and none is in no project. asset_get gives the project_id of each. Sort them into one project with project_save, after a clear yes from the user if they leave another one; an asset that is used elsewhere is copied into the project with asset_add instead, which takes storage.",
+        "fr": "Rien n'a été écrit : les éléments d'un pack sont tous dans un même projet, et aucun n'est sans projet. asset_get donne le project_id de chacun. Les ranger dans un seul projet avec project_save, après un oui clair de l'utilisateur s'ils en quittent un autre ; un asset qui sert ailleurs se copie plutôt dans le projet avec asset_add, ce qui prend du stockage."
+      }
+    },
+    {
+      "code": "asset.pack_version_invalid",
+      "how_to_fix": {
+        "en": "Nothing was written: the version given for an item does not exist or is not ready; \"fields\" says which item. Read its versions with asset_get, or give null for the latest ready one.",
+        "fr": "Rien n'a été écrit : la version donnée pour un élément n'existe pas ou n'est pas prête ; « fields » dit quel élément. Lire ses versions avec asset_get, ou donner null pour la dernière prête."
+      }
+    },
+    {
+      "code": "asset.pack_nested",
+      "how_to_fix": {
+        "en": "Nothing was written: a pack is not added to a pack; \"fields\" says which item. Take it out of items, or list the assets that it holds instead.",
+        "fr": "Rien n'a été écrit : un pack ne s'ajoute pas à un pack ; « fields » dit quel élément. Le retirer de items, ou lister à sa place les assets qu'il contient."
+      }
+    },
+    {
+      "code": "asset.pack_item_not_found",
+      "how_to_fix": {
+        "en": "Nothing was written: an item is not an asset of the space of this key; \"fields\" says which one. Take it out of items, or copy it first with asset_add when it is a published asset.",
+        "fr": "Rien n'a été écrit : un élément n'est pas un asset de l'espace de cette clé ; « fields » dit lequel. Le retirer de items, ou le copier d'abord avec asset_add si c'est un asset publié."
+      }
+    },
+    {
+      "code": "asset.pack_copy",
+      "how_to_fix": {
+        "en": "Nothing was copied. A pack of the user is not copied: pack_save with the same items makes a second pack. A community pack takes no project_id: call again without it, then move the pack and its items together with project_save.",
+        "fr": "Rien n'a été copié. Un pack de l'utilisateur ne se copie pas : pack_save avec les mêmes éléments fait un second pack. Un pack de la communauté ne prend pas de project_id : rappeler sans lui, puis déplacer ensemble le pack et ses éléments avec project_save."
+      }
+    },
+    {
+      "code": "asset.pack_blocked",
+      "how_to_fix": {
+        "en": "Tell the user that these packs can no longer be changed, since their items are no longer all in their project: {packs}. To undo, call project_save again with what moved gave. Otherwise sort the pack and all its items into one project.",
+        "fr": "Dire à l'utilisateur que ces packs ne se modifient plus, car leurs éléments ne sont plus tous dans leur projet : {packs}. Pour annuler, rappeler project_save avec ce que moved a rendu. Sinon, ranger le pack et tous ses éléments dans un même projet."
+      }
+    },
+    {
+      "code": "asset.pack_version_old",
+      "how_to_fix": {
+        "en": "This is not the latest version of the pack: it has a later one, which is not current. Before pack_save, read the latest version: asset_get with its number, the highest of versions. Tell the user that the pack shows an older content until asset_update makes the latest one current.",
+        "fr": "Ce n'est pas la dernière version du pack : il en a une plus récente, qui n'est pas la courante. Avant pack_save, lire la dernière version : asset_get avec son numéro, le plus haut de versions. Dire à l'utilisateur que le pack montre un contenu plus ancien tant qu'asset_update n'a pas rendu courante la dernière."
+      }
+    },
+    {
+      "code": "asset.pack_items_unpublished",
+      "how_to_fix": {
+        "en": "Tell the user that {count} items of this pack are not published: once the pack is published, nobody else sees them. asset_get says which ones (published false). Publishing them is a separate yes for each, with asset_publish.",
+        "fr": "Dire à l'utilisateur que {count} éléments de ce pack ne sont pas publiés : une fois le pack publié, personne d'autre ne les voit. asset_get dit lesquels (published false). Les publier demande un oui à part pour chacun, avec asset_publish."
+      }
+    },
+    {
+      "code": "asset.pack_items_private",
+      "how_to_fix": {
+        "en": "Tell the user that {count} items of this pack have the license gripforge-only, which keeps them private: they cannot be published until asset_update gives them the licenses that the user chooses.",
+        "fr": "Dire à l'utilisateur que {count} éléments de ce pack ont la licence gripforge-only, qui les garde privés : ils ne peuvent pas être publiés tant qu'asset_update ne leur donne pas les licences que l'utilisateur choisit."
+      }
+    },
+    {
+      "code": "asset.pack_items_dropped",
+      "how_to_fix": {
+        "en": "Tell the user that {count} items of the version before are no longer in the pack: their assets were deleted, so they could not be listed again.",
+        "fr": "Dire à l'utilisateur que {count} éléments de la version d'avant ne sont plus dans le pack : leurs assets ont été supprimés, ils ne pouvaient donc pas être listés à nouveau."
       }
     },
     {

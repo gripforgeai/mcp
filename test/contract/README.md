@@ -5,6 +5,8 @@
 - `whole.test.mjs`: sizes, names against each other, instructions, published tools.
 - `manifest.test.mjs`: the manifest, its order and its fingerprint.
 - `declared.test.mjs`: the tools this repository declares: names, scopes, tools always loaded, ways shown by examples.
+- `projects-packs.test.mjs`: the projects of "My assets" and the packs: sorting, the version a pack is written from, what a
+  published pack hides.
 - `texts.test.mjs`: what an agent reads first: the generators and the tools it names exist, what makes an asset is told from
   what processes one, no price, a clear yes before spending or publishing.
 - `studio-urls.test.mjs`: the addresses of the site, and the tools that open a page with them.
@@ -18,6 +20,8 @@ built by [support/contract.mjs](../support/README.md), with the real schemas and
 construit par [support/contract.mjs](../support/README.md), avec les vrais schémas et les vraies formes.
 `manifest.test.mjs` vérifie le manifeste, son ordre et son empreinte.
 `declared.test.mjs` vérifie les outils que le dépôt déclare.
+`projects-packs.test.mjs` vérifie les projets de « Mes assets » et les packs : le rangement, la version d'où un pack
+est écrit, ce qu'un pack publié cache.
 `texts.test.mjs` vérifie ce qu'un agent lit d'abord : les générateurs et les outils cités existent, ce qui
 crée un asset est distingué de ce qui en traite un, aucun prix, un oui clair avant de dépenser ou de publier.
 `studio-urls.test.mjs` vérifie les adresses du site et les outils qui ouvrent une page avec elles.

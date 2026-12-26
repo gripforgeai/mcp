@@ -6,9 +6,10 @@ Assets of the user and of the community. Available from version 1.0.0, which is 
   images proposed by a generation and not kept yet.
 - [asset_get](asset_get.tool.json): details, licenses, versions, files, content of a pack, temporary addresses on request.
 - [asset_update](asset_update.tool.json): name, description, tags, category, main type, licenses, current version, note
-  of a version. `keep` saves a proposed image. Images and the content of a pack are changed by the user, on the site.
+  of a version. `keep` saves a proposed image. Images are changed by the user, on the site; the content of a pack by `pack_save`.
 - [asset_publish](asset_publish.tool.json): publishes a version, or withdraws it.
-- [asset_add](asset_add.tool.json): copies a community asset into the assets of the user.
+- [asset_add](asset_add.tool.json): copies a community asset, or an asset of the user, into the assets of the user, and into a
+  project if one is given.
 - [upload_start](upload_start.tool.json), then [upload_finish](upload_finish.tool.json): sends files, which
   become a new asset or a new version. The bytes go straight to the addresses returned, never through a tool.
 - [asset_delete](asset_delete.tool.json), planned: deletes a version, the old versions, or the original file of a version.
@@ -16,6 +17,9 @@ Assets of the user and of the community. Available from version 1.0.0, which is 
   [clip_extract](clip_extract.tool.json) and [material_extract](material_extract.tool.json) take clips or a material out as a
   new asset, [clip_add](clip_add.tool.json) and [material_update](material_update.tool.json) put an animation or a texture
   in. See "Elements of a model" below.
+- [project_list](project_list.tool.json), [project_save](project_save.tool.json) and
+  [project_delete](project_delete.tool.json), planned: the projects of "My assets", which sort assets. See "Projects" below.
+- [pack_save](pack_save.tool.json), planned: creates a pack, or replaces its content. See "Packs" below.
 
 **Versions.** A new version, from a process or from a file, does not become the current one: `asset_get` keeps showing the files
 of the current one until `asset_update` changes it with `current_version`. A process starts from the latest version that is
@@ -32,9 +36,67 @@ the game takes it, `main` the ZIP it was made from. `textures: compressed` only 
 | cannot be made      | null                         | `asset.compressed_unavailable` | saves nothing, same code |
 | would gain nothing  | the normal file              | `asset.compressed_not_needed`  | saves the normal file    |
 
-**Packs.** A pack has no file: `pack_items` is its content. Each item is read by itself, with `asset_id` and `version`, or
-`community_id` when it belongs to another space. The items that this key may not see are counted by the warning
-`asset.pack_items_hidden`.
+**Projects.** A project of "My assets" is a folder that sorts assets. It is not a game, and it holds no file. An asset is in one
+project or in none: `asset_get` and `asset_search` give its `project_id`, and `asset_search` filters with `project_id`, or
+`"none"` for the assets that are in no project. All three tools are planned.
+
+| To                                  | Call                                                                       |
+| ----------------------------------- | -------------------------------------------------------------------------- |
+| see the projects                    | `project_list`                                                             |
+| see the assets of a project         | `asset_search` with `project_id`                                           |
+| create a project                    | `project_save` with `name`, and `asset_ids` to sort assets into it at once |
+| rename it, or choose its theme      | `project_save` with `project_id` and `name` or `theme_asset_id`            |
+| move assets into a project          | `project_save` with `project_id` and `asset_ids`                           |
+| take assets out of their project    | `project_save` with `project_id: "none"` and `asset_ids`                   |
+| copy an asset into a project        | `asset_add` with `project_id`                                              |
+| delete a project, whose assets stay | `project_delete`: a preview, then `confirm`, with a key that has `delete`  |
+
+- **Moving is undone by hand.** An asset has one place: moving it takes it out of where it was. `moved` says where each asset
+  was, so the same call with these values puts everything back. Every asset is checked before anything is written: an unknown
+  one leaves no empty project behind.
+- **A pack follows its items.** A pack only takes assets that are all in one same project, and none that is in no project. Once
+  an item has left, the pack can no longer be changed until it and all its items are in one project again: the warning
+  `asset.pack_blocked` names these packs. This is why an agent gets a clear yes from the user before it takes assets out of a
+  project.
+- **The theme** is the HUD theme that previews the HUDs of the project. It is an asset of the space of the key; one of another
+  space is shown as null.
+- **Deleting a project** deletes no asset: they stay, in no project. It needs the scope `delete` and works in two steps, like
+  `asset_delete`: without `confirm`, `released` and `blocked_packs` say what would change; with the `confirm` of that preview,
+  once the user has said yes, the project is deleted. If anything changed in between: `asset.delete_changed`.
+
+**Packs.** A pack is an asset of the category `pack` that shows other assets together. It has no file: `pack_items` is its
+content, one version of each asset, in order. Each item is read by itself, with `asset_id` and `version`, or `community_id`
+when it belongs to another space. The items that this key may not see are counted by the warning `asset.pack_items_hidden`.
+
+`pack_save`, planned, creates a pack or replaces its whole content: `items` is the new list, so adding, taking off, reordering
+and updating an item are the same call. Every item gives its `version`: the number read in `pack_items` leaves it as it is,
+`null` takes its latest ready version (`latest_version` says when there is one). The whole path:
+
+1. Sort the assets into one project: `project_list`, then `project_save`. An asset that already serves elsewhere is copied
+   into the project with `asset_add` instead.
+2. Create the pack: `pack_save` with `name` and `items`. Its first version is the current one.
+3. Change it: read it with `asset_get` **at its latest version** (the highest number of `versions`), change the list, and call
+   `pack_save` with `pack_id`, `items` and `base_version_id`, which is the `pack_version_id` that was read. Each `pack_save`
+   also returns the `pack_version_id` of what it wrote, for the next change.
+4. Make the new version current, once the user accepts it: `asset_update` with `current_version`. Until then the pack keeps
+   showing its content of before.
+5. Publish: `asset_publish`, after a clear yes.
+
+- **Nothing is overwritten.** `base_version_id` is the id of the content that was read, not a number: a number may be used again
+  after a deletion. If the pack has a later version, `pack_save` writes nothing and answers `asset.pack_changed`. `asset_get`
+  without `version` reads the current version, which may be older than the latest: the warning `asset.pack_version_old` says so.
+- **What a pack refuses.** Items of several projects, or of none: `asset.pack_project_mismatch`. A pack in a pack:
+  `asset.pack_nested`; one that the pack already held stays. An asset of another space: `asset.pack_item_not_found`, copy it
+  first with `asset_add`. A version that is not ready: `asset.pack_version_invalid`. `fields` names the item.
+- **What a published pack hides.** An item that is not published is seen by nobody else. `pack_items[].published` says which
+  ones, so the agent tells the user before the yes; `pack_save` and `asset_publish` also count them in the warning
+  `asset.pack_items_unpublished`, and `asset.pack_items_private` counts those that `gripforge-only` keeps private. An item
+  whose asset was deleted cannot be listed again: `asset.pack_items_dropped`.
+- **Old versions of a pack keep versions of assets.** A version of an asset that any version of a pack holds is in use:
+  `asset_delete` keeps it, and `used_by` names the pack.
+- A pack takes no storage: a storage over its limit does not stop `pack_save`. A pack is never made from a file
+  (`asset.pack_route`), and never copied: `asset_add` answers `asset.pack_copy` for a pack of the user, and for a community pack
+  given with `project_id`, which comes with its assets in a project of its own.
 
 **Import.** One `upload_start` per file, then one `upload_finish` for all of them: they become one asset, never several.
 `upload_id` is the main file, and `files` the others, each with what it is (`as`):
@@ -149,9 +211,11 @@ pas encore sortie.
   images proposées par une génération et pas encore gardées.
 - [asset_get](asset_get.tool.json) : fiche, licences, versions, fichiers, contenu d'un pack, adresses temporaires à la demande.
 - [asset_update](asset_update.tool.json) : nom, description, étiquettes, catégorie, type principal, licences, version
-  courante, note d'une version. `keep` enregistre une image proposée. Images et contenu d'un pack se changent sur le site, par l'utilisateur.
+  courante, note d'une version. `keep` enregistre une image proposée. Les images se changent sur le site, par l'utilisateur ; le
+  contenu d'un pack par `pack_save`.
 - [asset_publish](asset_publish.tool.json) : publie une version, ou la retire.
-- [asset_add](asset_add.tool.json) : copie un asset de la communauté dans ceux de l'utilisateur.
+- [asset_add](asset_add.tool.json) : copie un asset de la communauté, ou un asset de l'utilisateur, dans ceux de l'utilisateur,
+  et dans un projet s'il en est donné un.
 - [upload_start](upload_start.tool.json), puis [upload_finish](upload_finish.tool.json) : envoie des fichiers, qui
   deviennent un nouvel asset ou une nouvelle version. Les octets vont droit aux adresses rendues, jamais par un outil.
 - [asset_delete](asset_delete.tool.json), prévu : supprime une version, les anciennes versions, ou le fichier d'origine
@@ -160,6 +224,9 @@ pas encore sortie.
   [clip_extract](clip_extract.tool.json) et [material_extract](material_extract.tool.json) sortent des clips ou un matériau en
   un nouvel asset, [clip_add](clip_add.tool.json) et [material_update](material_update.tool.json) posent une animation ou une
   texture. Voir « Éléments d'un modèle » plus bas.
+- [project_list](project_list.tool.json), [project_save](project_save.tool.json) et
+  [project_delete](project_delete.tool.json), prévus : les projets de « Mes assets », qui rangent les assets. Voir « Projets ».
+- [pack_save](pack_save.tool.json), prévu : crée un pack, ou remplace son contenu. Voir « Packs ».
 
 **Versions.** Une nouvelle version, née d'un traitement ou d'un fichier, ne devient pas la courante : `asset_get` montre
 les fichiers de la courante jusqu'à ce qu'`asset_update` la change avec `current_version`. Un traitement part de la dernière
@@ -172,9 +239,64 @@ l'utilisateur. Copie prête : son adresse et sa taille. En préparation, ou impo
 `asset.compressed_preparing` ou `asset.compressed_unavailable`, et `asset_download` n'enregistre rien et rend ce même code.
 Sans gain possible : le fichier normal, avec `asset.compressed_not_needed`.
 
-**Packs.** Un pack n'a pas de fichier : `pack_items` est son contenu. Chaque élément se lit seul, avec `asset_id` et `version`,
-ou `community_id` s'il est à un autre espace. L'avertissement `asset.pack_items_hidden` compte ceux que cette clé ne peut pas
-voir.
+**Projets.** Un projet de « Mes assets » est un dossier qui range des assets. Ce n'est pas un jeu, et il n'a aucun fichier. Un
+asset est dans un projet ou dans aucun : `asset_get` et `asset_search` donnent son `project_id`, et `asset_search` filtre avec
+`project_id`, ou `"none"` pour les assets sans projet. Les trois outils sont prévus. Voir les projets : `project_list`. Voir
+les assets d'un projet : `asset_search` avec `project_id`. Créer un projet : `project_save` avec `name`, et `asset_ids` pour
+y ranger des assets du même coup. Le renommer ou choisir son thème : `project_save` avec `project_id` et `name` ou
+`theme_asset_id`. Ranger des assets : `project_save` avec `project_id` et `asset_ids`. Les sortir de leur projet :
+`project_save` avec `project_id: "none"` et `asset_ids`. Copier un asset dans un projet : `asset_add` avec `project_id`.
+Supprimer un projet, dont les assets restent : `project_delete`, un aperçu puis `confirm`, avec une clé qui a `delete`.
+
+- **Un déplacement s'annule à la main.** Un asset n'a qu'une place : le déplacer le sort de là où il était. `moved` dit où
+  était chaque asset : le même appel avec ces valeurs remet tout en place. Tous les assets sont vérifiés avant toute écriture :
+  un asset inconnu ne laisse aucun projet vide.
+- **Un pack suit ses éléments.** Un pack ne prend que des assets tous rangés dans un même projet, et aucun asset sans projet.
+  Dès qu'un élément est parti, le pack ne se modifie plus tant que lui et tous ses éléments ne sont pas à nouveau dans un seul
+  projet : l'avertissement `asset.pack_blocked` nomme ces packs. C'est pourquoi un agent obtient un oui clair de l'utilisateur
+  avant de sortir des assets d'un projet.
+- **Le thème** est le thème de HUD des aperçus des HUD du projet. C'est un asset de l'espace de la clé ; celui d'un autre
+  espace est rendu null.
+- **Supprimer un projet** ne supprime aucun asset : ils restent, sans projet. Il faut la portée `delete`, et deux temps, comme
+  pour `asset_delete` : sans `confirm`, `released` et `blocked_packs` disent ce qui changerait ; avec le `confirm` de cet
+  aperçu, après le oui de l'utilisateur, le projet est supprimé. Si quelque chose a changé entre-temps : `asset.delete_changed`.
+
+**Packs.** Un pack est un asset de la catégorie `pack`, qui présente d'autres assets ensemble. Il n'a pas de fichier :
+`pack_items` est son contenu, une version de chaque asset, dans l'ordre. Chaque élément se lit seul, avec `asset_id` et
+`version`, ou `community_id` s'il est à un autre espace. L'avertissement `asset.pack_items_hidden` compte ceux que cette clé ne
+peut pas voir.
+
+`pack_save`, prévu, crée un pack ou remplace tout son contenu : `items` est la nouvelle liste, donc ajouter, retirer,
+réordonner et mettre à jour un élément sont le même appel. Chaque élément donne sa `version` : le numéro lu dans `pack_items`
+le laisse tel quel, `null` prend sa dernière version prête (`latest_version` dit s'il y en a une). Le parcours complet :
+
+1. Ranger les assets dans un même projet : `project_list`, puis `project_save`. Un asset qui sert déjà ailleurs se copie plutôt
+   dans le projet, avec `asset_add`.
+2. Créer le pack : `pack_save` avec `name` et `items`. Sa première version est la courante.
+3. Le changer : le lire avec `asset_get` **à sa dernière version** (le plus haut numéro de `versions`), changer la liste, et
+   appeler `pack_save` avec `pack_id`, `items` et `base_version_id`, qui est le `pack_version_id` lu. Chaque `pack_save` rend
+   aussi le `pack_version_id` de ce qu'il a écrit, pour le changement suivant.
+4. Rendre la nouvelle version courante, quand l'utilisateur l'accepte : `asset_update` avec `current_version`. D'ici là, le
+   pack montre encore son contenu d'avant.
+5. Publier : `asset_publish`, après un oui clair.
+
+- **Rien n'est écrasé.** `base_version_id` est l'identifiant du contenu lu, pas un numéro : un numéro peut resservir après une
+  suppression. Si le pack a une version plus récente, `pack_save` n'écrit rien et rend `asset.pack_changed`. `asset_get` sans
+  `version` lit la version courante, qui peut être plus ancienne que la dernière : l'avertissement `asset.pack_version_old` le
+  dit.
+- **Ce qu'un pack refuse.** Des éléments de plusieurs projets, ou sans projet : `asset.pack_project_mismatch`. Un pack dans un
+  pack : `asset.pack_nested` ; celui que le pack contenait déjà reste. Un asset d'un autre espace :
+  `asset.pack_item_not_found`, le copier d'abord avec `asset_add`. Une version qui n'est pas prête :
+  `asset.pack_version_invalid`. `fields` nomme l'élément.
+- **Ce qu'un pack publié cache.** Un élément qui n'est pas publié n'est vu par personne d'autre. `pack_items[].published` dit
+  lesquels, pour que l'agent le dise à l'utilisateur avant son oui ; `pack_save` et `asset_publish` les comptent aussi dans
+  l'avertissement `asset.pack_items_unpublished`, et `asset.pack_items_private` compte ceux que `gripforge-only` garde privés.
+  Un élément dont l'asset a été supprimé ne peut pas être listé à nouveau : `asset.pack_items_dropped`.
+- **Les anciennes versions d'un pack retiennent des versions d'assets.** Une version d'asset que contient une version de pack,
+  même ancienne, est utilisée : `asset_delete` la garde, et `used_by` nomme le pack.
+- Un pack ne prend pas de stockage : un stockage dépassé n'arrête pas `pack_save`. Un pack ne se fait jamais à partir d'un
+  fichier (`asset.pack_route`), et ne se copie pas : `asset_add` rend `asset.pack_copy` pour un pack de l'utilisateur, et pour
+  un pack de la communauté donné avec `project_id`, qui arrive avec ses assets dans un projet à lui.
 
 **Import.** Un `upload_start` par fichier, puis un seul `upload_finish` pour tous : ils font un asset, jamais plusieurs.
 `upload_id` est le fichier principal, `files` les autres, chacun avec ce qu'il est (`as`) : pour un modèle, son `.blend` ;
