@@ -13,5 +13,7 @@ export default tseslint.config(
 			'no-var': 'error',
 			'prefer-const': 'error'
 		}
-	}
+	},
+	// The explorer is written for a browser: its page, and what it puts in the closed frame.
+	{ files: ['apps/explorer/src/**/*.js'], languageOptions: { globals: globals.browser } }
 )

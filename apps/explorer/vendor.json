@@ -1,0 +1,24 @@
+{
+  "package": "mcp-inspector-web",
+  "version": "0.1.4",
+  "licence": "MIT",
+  "files": {
+    "script": {
+      "file": "dist/mcp-inspector.js",
+      "sha512": "4ui1+vmJ4FPGCSMqY42hOtL47HHLomaHlLvf1UI0wH9gRtst2ATEvJkGKSZKKxX5nxjeyiMeGfd4LCRzZsG08Q=="
+    },
+    "style": {
+      "file": "dist/mcp-inspector.css",
+      "sha512": "XjekV5OmmL2iVqS5VkLNjlHHFQvSfPst/lNNHsCNj64CdzKTCKzy9rCi0etjBSErMSTlH61oSRQzfeLfkWt8/Q=="
+    },
+    "licence": {
+      "file": "LICENSE",
+      "sha512": "rP5vDHL4etFtWVHf1HbDcoAxMDnGGsEgtw9DhFExFBFTKSW13IQbGpUSeVXPnF7fOce9/A3QKe/X/4pZmqTDuw=="
+    },
+    "bundled": {
+      "file": "dist/THIRD-PARTY-LICENSES.txt",
+      "sha512": "oArCBPPS/oB8uWgpNZz1I/RDFrTtOyQURD+r/KOrNYClm1Pm9EHOWJz7xlFz+5Mjv4VaWoHmz/pZQmeStdz2rQ=="
+    }
+  },
+  "runtimeStyles": ["sha256-Lvo191G3W5JtC3/XZa3m6jrRxEOB2Ad+GeUvCVcNbWc="]
+}

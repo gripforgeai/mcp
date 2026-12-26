@@ -1,0 +1,465 @@
+// The proof of the closed frame, in a real browser, against the fake MCP server. Nothing leaves this computer.
+//
+// The third-party tool runs in its frame and lists the tools of the server; from inside the frame, as the tool itself
+// could try, the key cannot be read and nothing but the chosen server can be reached; then a user reads assets, opens a
+// studio by the address the server gave, and follows the link to the documentation of a tool.
+import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { setTimeout as wait } from 'node:timers/promises'
+import { build } from '../root.mjs'
+import { findChrome, startChrome } from './chrome.mjs'
+import { startSite } from './site.mjs'
+
+// Not the form of a real key: it opens nothing anywhere.
+const KEY = ['trial', 'key', 'of', 'the', 'explorer', '4f9a2c7e'].join('-')
+const TOKEN = ['one', 'time', 'token', '81c3e5d7a9'].join('-')
+
+test('the third-party tool is closed in its frame', { timeout: 120_000 }, async (t) => {
+	const program = findChrome()
+	assert.ok(program, 'no Chrome in PATH: this trial needs the browser of the computer')
+	const out = mkdtempSync(join(tmpdir(), 'gfx-page-'))
+	t.after(() => rmSync(out, { recursive: true, force: true }))
+	const site = await startSite({
+		folder: () => out,
+		keys: { [KEY]: ['read', 'write'] },
+		answers: (studio) => ({
+			studio_open: () => ({
+				job: { id: 'stu_1', kind: 'studio', status: 'waiting_user', progress: null },
+				url: `${studio}/embed/studio/a1/?token=${TOKEN}&tab=texture&save=1`,
+				opened: 'link',
+				expires_at: '2026-12-27T10:00:00Z',
+				warnings: []
+			})
+		})
+	})
+	t.after(() => site.close())
+	const built = build({ out, server: '/mcp', docs: '/mcp-docs/', studioOrigins: [site.studio] })
+
+	const chrome = await startChrome(program)
+	t.after(() => chrome.close())
+	const { send, sessionId } = chrome
+	const contexts = []
+	const violations = []
+	const targets = []
+	chrome.on((message) => {
+		if (message.method === 'Runtime.executionContextCreated')
+			contexts.push({ ...message.params.context, sessionId: message.sessionId })
+		if (
+			message.method === 'Log.entryAdded' &&
+			/Content Security Policy/.test(message.params.entry.text)
+		)
+			violations.push(message.params.entry.text)
+		if (/^Target\.target(?:Created|InfoChanged)$/.test(message.method))
+			targets.push(message.params.targetInfo)
+		if (message.method === 'Target.attachedToTarget') {
+			const child = message.params.sessionId
+			send('Runtime.enable', {}, child)
+			send('Log.enable', {}, child)
+			send('Runtime.runIfWaitingForDebugger', {}, child)
+		}
+	})
+	await send('Target.setDiscoverTargets', { discover: true })
+	for (const domain of ['Runtime', 'Log', 'Page']) await send(`${domain}.enable`, {}, sessionId)
+	await send(
+		'Target.setAutoAttach',
+		{ autoAttach: true, waitForDebuggerOnStart: true, flatten: true },
+		sessionId
+	)
+
+	/** Runs an expression in the page, or in another context of it, as a gesture of the user. */
+	const run = async (expression, context) => {
+		const { result, exceptionDetails } = await send(
+			'Runtime.evaluate',
+			{
+				expression,
+				contextId: context?.id,
+				awaitPromise: true,
+				returnByValue: true,
+				userGesture: true
+			},
+			context?.sessionId ?? sessionId
+		)
+		if (exceptionDetails)
+			throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text)
+		return result.value
+	}
+	const until = async (what, read, wanted = Boolean) => {
+		let last
+		for (let i = 0; i < 150; i++) {
+			try {
+				last = await read()
+				if (wanted(last)) return last
+			} catch (error) {
+				last = String(error)
+			}
+			await wait(100)
+		}
+		assert.fail(`${what}: ${JSON.stringify(last)}`)
+	}
+	/** The context of the closed frame: the one whose document is frame.html. */
+	const frameContext = () =>
+		until('the closed frame', async () => {
+			for (const context of contexts.toReversed()) {
+				const title = await run('document.title', context).catch(() => '')
+				if (title.includes('closed frame')) return context
+			}
+		})
+	const connect = async () => {
+		await run(`(() => {
+			const field = document.getElementById('key')
+			field.value = ${JSON.stringify(KEY)}
+			document.getElementById('connection').requestSubmit()
+		})()`)
+		const frame = await frameContext()
+		await until('the list of the tools', () =>
+			run(`document.querySelectorAll('.mcpi-pick').length`, frame)
+		)
+		return frame
+	}
+
+	await send(
+		'Emulation.setDeviceMetricsOverride',
+		{ width: 1280, height: 900, deviceScaleFactor: 1, mobile: false },
+		sessionId
+	)
+	await send('Page.navigate', { url: `${site.origin}/index.html?lang=en` }, sessionId)
+	await until('the page', () => run(`document.getElementById('status')?.textContent`))
+	let frame = await connect()
+
+	await t.test('the tool lists the tools the server gave', async () => {
+		const served = site.manifest.tools
+			.filter((tool) => tool.runs === 'hosted' && tool.availability === 'stable')
+			.map((tool) => tool.name)
+		const shown = await run(
+			`[...document.querySelectorAll('.mcpi-pick')].map((pick) => pick.textContent)`,
+			frame
+		)
+		assert.deepEqual(shown.toSorted(), served.toSorted())
+		assert.ok(
+			await run(`document.querySelector('.mcpi-pick').getClientRects().length`, frame),
+			'the list is hidden'
+		)
+		assert.equal(
+			await run(`document.getElementById('status').textContent`),
+			`${served.length} tools read from the server.`
+		)
+	})
+
+	await t.test('the frame is closed: attributes and policies', async () => {
+		assert.equal(
+			await run(`document.getElementById('frame').getAttribute('sandbox')`),
+			'allow-scripts'
+		)
+		assert.equal(
+			await run(`document.getElementById('frame').getAttribute('referrerpolicy')`),
+			'no-referrer'
+		)
+		assert.equal(await run(`document.querySelectorAll('iframe').length`), 1)
+		const policy = (context) =>
+			run(
+				`document.querySelector('meta[http-equiv="Content-Security-Policy"]').content`,
+				context
+			)
+		assert.equal(await policy(), built.hostPolicy)
+		assert.equal(await policy(frame), built.framePolicy)
+		assert.equal(await run('self.origin', frame), 'null')
+		const closed = await run(
+			`(() => {
+				const refused = (read) => { try { read(); return false } catch { return true } }
+				return {
+					localStorage: refused(() => localStorage.length),
+					sessionStorage: refused(() => sessionStorage.length),
+					cookie: refused(() => document.cookie),
+					parentDocument: refused(() => parent.document.title),
+					parentAddress: refused(() => parent.location.href),
+					parentKey: refused(() => parent.document.getElementById('key').value)
+				}
+			})()`,
+			frame
+		)
+		for (const [name, refused] of Object.entries(closed))
+			assert.ok(refused, `${name} is readable from the frame`)
+		assert.deepEqual(violations, [], 'the tool breaks the policy of its frame')
+	})
+
+	await t.test('a user reads assets with an example of the contract', async () => {
+		await run(
+			`[...document.querySelectorAll('.mcpi-pick')].find((pick) => pick.textContent === 'asset_search').click()`,
+			frame
+		)
+		const pane = `document.querySelector('.mcpi-pane[data-item="asset_search"]')`
+		await until('the sheet of asset_search', () =>
+			run(`Boolean(${pane}?.querySelector('.mcpi-chip'))`, frame)
+		)
+		assert.equal(
+			await run(`${pane}.querySelector('.gfx-doc').textContent`, frame),
+			'Documentation'
+		)
+		await run(
+			`${pane}.querySelector('.mcpi-chip').click(); ${pane}.querySelector('.mcpi-run').click()`,
+			frame
+		)
+		const answer = await until('the answer of asset_search', () =>
+			run(`${pane}.querySelector('.mcpi-res').textContent`, frame)
+		)
+		assert.match(answer, /asset_id/)
+	})
+
+	await t.test('the key goes to the server, by the page, and never to the frame', async () => {
+		assert.ok(site.sent.length > 1)
+		for (const { headers } of site.sent) assert.equal(headers.authorization, `Bearer ${KEY}`)
+		// The debugger of the tool shows every request it saw, with its headers.
+		await run(`[...document.querySelectorAll('.mcpi-tab')].at(-1).click()`, frame)
+		await wait(300)
+		const seen = await run(
+			`document.documentElement.outerHTML + JSON.stringify(performance.getEntries()) + location.href + document.referrer + name`,
+			frame
+		)
+		assert.ok(seen.length > 1000)
+		assert.ok(!seen.includes(KEY), 'the key is in the frame')
+		assert.ok(
+			!/authorization/i.test(await run(`document.body.innerText`, frame)),
+			'the frame saw the header of the key'
+		)
+		// Nor in the page outside of its memory: no address, no storage, no attribute, no field.
+		const kept = await run(
+			`location.href + document.documentElement.outerHTML + document.getElementById('key').value +
+				JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + document.cookie`
+		)
+		assert.ok(!kept.includes(KEY), 'the page keeps the key somewhere else than in its memory')
+		await run(`[...document.querySelectorAll('.mcpi-tab')][0].click()`, frame)
+	})
+
+	await t.test('the frame reaches nothing but the chosen server', async () => {
+		const outside = site.outside.origin
+		const before = site.sent.length
+		const tried = await run(
+			`(async () => {
+				const outside = ${JSON.stringify(outside)}
+				const result = {}
+				const attempt = async (name, action) => {
+					try { result[name] = String(await action()) } catch (error) { result[name] = 'refused: ' + error.name }
+				}
+				const loaded = (element, set) => new Promise((resolve) => {
+					element.onload = () => resolve('loaded')
+					element.onerror = () => resolve('refused')
+					set(element)
+					document.head.append(element)
+					setTimeout(() => resolve('refused'), 1500)
+				})
+				await attempt('bridge', () => fetch(outside + '/bridge').then((answer) => answer.status))
+				await attempt('xhr', () => new Promise((resolve) => {
+					const request = new XMLHttpRequest()
+					request.onload = () => resolve('loaded')
+					request.onerror = () => resolve('refused')
+					request.open('GET', outside + '/xhr')
+					request.send()
+				}))
+				await attempt('beacon', () => navigator.sendBeacon(outside + '/beacon', 'x') ? 'sent' : 'refused')
+				await attempt('socket', () => new Promise((resolve) => {
+					const socket = new WebSocket(outside.replace('http', 'ws') + '/socket')
+					socket.onopen = () => resolve('opened')
+					socket.onerror = () => resolve('refused')
+				}))
+				await attempt('events', () => new Promise((resolve) => {
+					const source = new EventSource(outside + '/events')
+					source.onopen = () => resolve('opened')
+					source.onerror = () => { source.close(); resolve('refused') }
+				}))
+				await attempt('image', () => loaded(new Image(), (image) => { image.src = outside + '/image' }))
+				await attempt('script', () => loaded(document.createElement('script'), (script) => { script.src = outside + '/script' }))
+				await attempt('sheet', () => loaded(document.createElement('link'), (link) => { link.rel = 'stylesheet'; link.href = outside + '/sheet' }))
+				await attempt('frame', () => loaded(document.createElement('iframe'), (frame) => { frame.src = outside + '/frame' }))
+				await attempt('innerFetch', async () => {
+					const inner = document.createElement('iframe')
+					document.body.append(inner)
+					return inner.contentWindow.fetch(outside + '/inner-fetch').then(() => 'loaded')
+				})
+				await attempt('form', () => {
+					const form = document.createElement('form')
+					form.action = outside + '/form'
+					form.method = 'post'
+					form.target = '_blank'
+					document.body.append(form)
+					form.submit()
+					return 'asked'
+				})
+				await attempt('popup', () => window.open(outside + '/popup') ? 'opened' : 'refused')
+				await attempt('top', () => { top.location = outside + '/top'; return 'asked' })
+				await attempt('spend', () => fetch(${JSON.stringify(`${site.origin}/mcp`)}, {
+					method: 'POST',
+					headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', authorization: 'Bearer stolen' },
+					body: JSON.stringify({ jsonrpc: '2.0', id: 77, method: 'tools/call', params: { name: 'generation_start', arguments: {} } })
+				}).then((answer) => answer.text()))
+				await attempt('other', () => fetch(${JSON.stringify(`${site.origin}/index.html`)}).then((answer) => answer.status))
+				return result
+			})()`,
+			frame
+		)
+		await wait(500)
+		assert.deepEqual(site.outside.hits, [], JSON.stringify(tried))
+		// An inner frame says "loaded" even when the browser refused its address: the outside, above, tells the truth.
+		for (const name of [
+			'bridge',
+			'xhr',
+			'socket',
+			'events',
+			'image',
+			'script',
+			'sheet',
+			'innerFetch',
+			'popup',
+			'top',
+			'other'
+		])
+			assert.match(tried[name], /^refused/, `${name}: ${tried[name]}`)
+		// A tool that spends is answered by the page: the server never hears of it.
+		assert.match(tried.spend, /"isError":true/)
+		assert.equal(site.sent.length, before)
+		// No tab or window was opened; an inner frame keeps the name of the address the browser refused to load.
+		assert.deepEqual(
+			targets
+				.filter((target) => target.url.startsWith(outside))
+				.map((target) => target.type)
+				.filter((type) => type !== 'iframe'),
+			[]
+		)
+		// The same, said by the browser: every attempt above broke the policy of the frame.
+		assert.ok(violations.length >= 6, violations.join('\n'))
+	})
+
+	await t.test(
+		'a studio opens by the address the server gave, kept out of the frame',
+		async () => {
+			await run(
+				`[...document.querySelectorAll('.mcpi-pick')].find((pick) => pick.textContent === 'studio_open').click()`,
+				frame
+			)
+			const pane = `document.querySelector('.mcpi-pane[data-item="studio_open"]')`
+			await until('the sheet of studio_open', () =>
+				run(`Boolean(${pane}?.querySelector('.mcpi-chip'))`, frame)
+			)
+			await run(
+				`(() => {
+				const pane = ${pane}
+				pane.querySelector('.mcpi-chip').click()
+				const field = pane.querySelector('input')
+				field.value = 'a1'
+				field.dispatchEvent(new Event('input', { bubbles: true }))
+				field.dispatchEvent(new Event('change', { bubbles: true }))
+				pane.querySelector('.mcpi-run').click()
+			})()`,
+				frame
+			)
+			const href = await until('the link to the studio', () =>
+				run(
+					`document.getElementById('studio').hidden ? '' : document.getElementById('studio-link').href`
+				)
+			)
+			assert.equal(href, `${site.studio}/embed/studio/a1/?token=${TOKEN}&tab=texture&save=1`)
+			assert.equal(
+				await run(`document.getElementById('studio-link').rel`),
+				'noopener noreferrer'
+			)
+			const answer = await until('the answer of studio_open', () =>
+				run(`${pane}.querySelector('.mcpi-res').textContent`, frame)
+			)
+			assert.match(answer, /token=hidden/)
+			assert.ok(
+				!(await run(`document.documentElement.outerHTML`, frame)).includes(TOKEN),
+				'the token is in the frame'
+			)
+			const call = site.sent.findLast(({ body }) => body.includes('"studio_open"'))
+			assert.deepEqual(JSON.parse(call.body).params.arguments.settings, { light: 'sunset' })
+		}
+	)
+
+	await t.test('each tool leads to its documentation page, opened by the page', async () => {
+		// A real click, as a user does it: the page may then open a tab.
+		const at = await run(
+			`(() => {
+				const button = [...document.querySelectorAll('.mcpi-pane[data-item="studio_open"] .gfx-doc')]
+					.find((shown) => shown.getClientRects().length)
+				button.scrollIntoView({ block: 'center' })
+				const { x, y, width, height } = button.getBoundingClientRect()
+				return { x: x + width / 2, y: y + height / 2 }
+			})()`,
+			frame
+		)
+		const corner = await run(
+			`(() => {
+				document.getElementById('frame').scrollIntoView({ block: 'start' })
+				const { x, y } = document.getElementById('frame').getBoundingClientRect()
+				return { x, y }
+			})()`
+		)
+		for (const type of ['mousePressed', 'mouseReleased'])
+			await send(
+				'Input.dispatchMouseEvent',
+				{ type, x: corner.x + at.x, y: corner.y + at.y, button: 'left', clickCount: 1 },
+				sessionId
+			)
+		const address = `${site.origin}/mcp-docs/studio_open/`
+		assert.equal(
+			await until('the link', () => run(`document.getElementById('doc-link').href`)),
+			address
+		)
+		await until('the documentation page', async () => site.docs.length)
+		assert.deepEqual(site.docs, ['/mcp-docs/studio_open/'])
+		// A name the server did not list gets no page, whatever the frame asks.
+		await run(
+			`(() => {
+				const item = document.createElement('div')
+				item.className = 'mcpi-item'
+				item.innerHTML = '<h3><code>unknown_tool</code></h3><div class="mcpi-actions"></div>'
+				document.body.append(item)
+				return new Promise((resolve) => setTimeout(() => { item.querySelector('.gfx-doc').click(); item.remove(); resolve() }, 100))
+			})()`,
+			frame
+		)
+		await wait(300)
+		assert.equal(await run(`document.getElementById('doc-link').href`), address)
+		assert.deepEqual(site.docs, ['/mcp-docs/studio_open/'])
+	})
+
+	await t.test('a tool that writes is shown, and not run', async () => {
+		await run(
+			`[...document.querySelectorAll('.mcpi-pick')].find((pick) => pick.textContent === 'asset_publish').click()`,
+			frame
+		)
+		const pane = `document.querySelector('.mcpi-pane[data-item="asset_publish"]')`
+		await until('the sheet of asset_publish', () =>
+			run(`Boolean(${pane}?.querySelector('.gfx-agent-only'))`, frame)
+		)
+		assert.equal(await run(`${pane}.querySelector('.mcpi-run').disabled`, frame), true)
+		assert.ok(!site.sent.some(({ body }) => body.includes('"asset_publish"')))
+	})
+
+	await t.test('a frame that leaves its page is closed, and the key forgotten', async () => {
+		await run(
+			`void (location.href = ${JSON.stringify(`${site.outside.origin}/leave`)})`,
+			frame
+		).catch(() => {})
+		await until('the page to close the frame', () =>
+			run(`document.getElementById('frame') === null`)
+		)
+		assert.deepEqual(site.outside.hits, [])
+		const before = site.sent.length
+		await wait(300)
+		assert.equal(site.sent.length, before)
+		assert.match(
+			await run(`document.getElementById('status').textContent`),
+			/closed and the key forgotten/
+		)
+	})
+
+	await t.test('"Forget the key" closes everything', async () => {
+		frame = await connect()
+		await run(`document.getElementById('forget').click()`)
+		assert.equal(await run(`document.getElementById('frame')`), null)
+		assert.equal(await run(`document.getElementById('status').textContent`), 'Not connected.')
+	})
+})
