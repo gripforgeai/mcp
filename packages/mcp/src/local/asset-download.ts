@@ -1,6 +1,6 @@
 // asset_download: asks asset_get for the signed addresses, then saves what they give.
 import { join } from 'node:path'
-import type { ToolOutput } from '#generated/types.js'
+import type { ToolInput, ToolOutput } from '#generated/types.js'
 import {
 	assertFree,
 	distinctNames,
@@ -11,13 +11,15 @@ import {
 	writeDraft
 } from './target.js'
 import { ask, LocalFailure, wrongArgument, type LocalContext, type LocalTool } from './tool.js'
-import { open, retried, TRANSFER_LIMITS } from './transfer.js'
+import { isExpired, open, retried, TRANSFER_LIMITS } from './transfer.js'
 
 type Details = ToolOutput<'asset_get'>
 type RemoteFile = Details['files'][number]
 type SavedFile = ToolOutput<'asset_download'>['files'][number]
 
 const NOT_DOWNLOADABLE = 'asset.file_not_downloadable'
+/** Why the server gives no address for the compressed copy that was asked for. */
+const NOT_COMPRESSED = ['asset.compressed_preparing', 'asset.compressed_unavailable']
 
 export function createAssetDownload({
 	hosted,
@@ -25,16 +27,16 @@ export function createAssetDownload({
 	limits = TRANSFER_LIMITS,
 	warningOf
 }: LocalContext): LocalTool<'asset_download'> {
-	return async ({ folder: path, roles, overwrite = false, ...target }, signal) => {
+	return async ({ folder: path, overwrite = false, roles, textures, ...asset }, signal) => {
+		const read = (input: ToolInput<'asset_get'>) =>
+			ask(hosted, 'asset_get', input, isUsable, signal)
 		const folder = await openFolder(path)
-		const details = await ask(
-			hosted,
-			'asset_get',
-			{ ...target, download_urls: true },
-			isUsable,
-			signal
-		)
-		const { chosen, missing } = choose(details.files, roles)
+		// With `roles`, the server gives no other address: each one counts as a download.
+		const target = { ...asset, ...(roles && { roles }), ...(textures && { textures }) }
+		const details = await read({ ...target, download_urls: true })
+		const wanted = withRoles(details.files, roles)
+		if (roles && wanted.length === 0) throw unknownRoles((await read(asset)).files)
+		const { chosen, missing } = choose(wanted, details.warnings)
 		const names = distinctNames(
 			chosen.map(({ name, role }) => {
 				const safe = safeName(name)
@@ -49,18 +51,38 @@ export function createAssetDownload({
 
 		const files = await withDrafts(folder, async (drafts) => {
 			// All of them first: a file that cannot be received leaves the folder as it was.
-			const received: { draft: string; sha256: string }[] = []
-			for (const [index, file] of chosen.entries()) {
+			const received: { file: RemoteFile; draft: string; sha256: string }[] = []
+			/** Files by id, each with the last address given for it. */
+			const given = new Map(chosen.map((file) => [file.file_id, file]))
+			const renew = async (left: RemoteFile[]) => {
+				const { version } = details.asset
+				const { files } = await read({
+					...target,
+					// Another version may have become the current one since.
+					...(asset.asset_id !== undefined && version && { version }),
+					roles: [...new Set(left.map(({ role }) => role))],
+					download_urls: true
+				})
+				for (const file of files) if (file.url) given.set(file.file_id, file)
+			}
+			for (const [index, { file_id }] of chosen.entries()) {
 				const draft = join(drafts, String(index))
-				const sha256 = await receive(file, draft, names[index]!, signal)
-				received.push({ draft, sha256 })
+				const get = async () => {
+					const file = given.get(file_id)!
+					const sha256 = await receive(file, draft, names[index]!, signal)
+					return { file, draft, sha256 }
+				}
+				received.push(
+					await get().catch(async (error: unknown) => {
+						if (!isExpired(error)) throw error
+						await renew(chosen.slice(index))
+						return get()
+					})
+				)
 			}
 			const saved: SavedFile[] = []
-			for (const [
-				index,
-				{ file_id, role, size_bytes, sha256: expected }
-			] of chosen.entries()) {
-				const { draft, sha256 } = received[index]!
+			for (const [index, { file, draft, sha256 }] of received.entries()) {
+				const { file_id, role, size_bytes, sha256: expected } = file
 				const place = await settle(draft, folder, names[index]!, overwrite)
 				const verified = expected !== null
 				saved.push({ file_id, role, path: place, size_bytes, sha256, verified })
@@ -88,17 +110,23 @@ export function createAssetDownload({
 const namesOf = (files: RemoteFile[]) =>
 	files.map(({ role, name }) => `${role}: ${name}`).join(', ')
 
-function choose(files: RemoteFile[], roles: string[] | undefined) {
-	const wanted = files.filter(({ role }) => !roles || roles.includes(role))
-	if (wanted.length === 0 && roles) {
-		const known = [...new Set(files.map(({ role }) => role))].join(', ')
-		throw wrongArgument(
-			'roles',
-			`no file has these roles; this version has: ${known || 'no file'}`
-		)
-	}
+const withRoles = (files: RemoteFile[], roles: string[] | undefined) =>
+	files.filter(({ role }) => !roles || roles.includes(role))
+
+function unknownRoles(files: RemoteFile[]) {
+	const known = [...new Set(files.map(({ role }) => role))].join(', ')
+	return wrongArgument(
+		'roles',
+		`no file has these roles; this version has: ${known || 'no file'}`
+	)
+}
+
+function choose(wanted: RemoteFile[], warnings: Details['warnings']) {
 	const chosen = wanted.filter(({ url }) => url)
 	const missing = wanted.filter(({ url }) => !url)
+	// The model is what was asked for: the other files alone would look like a success.
+	const reason = warnings.find(({ code }) => NOT_COMPRESSED.includes(code))
+	if (reason && missing.some(({ role }) => role === 'main')) throw new LocalFailure(reason)
 	if (chosen.length === 0)
 		throw new LocalFailure({
 			code: NOT_DOWNLOADABLE,

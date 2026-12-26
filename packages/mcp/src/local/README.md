@@ -20,6 +20,11 @@ text formats. An archive is not opened, and may hold anything.
 folder next to their place, checked (size, SHA-256), and moved once all of them are there. A program that is killed may
 leave that folder, `.gripforge-…`, which can be deleted.
 
+**What is asked for.** `roles` and `textures` go to `asset_get`, which gives an address to these files only: each one counts
+as a download. An address that the storage refuses with 403, as it does once it has expired, is asked for again, once
+per file, for the files that are left. The clock of the computer decides nothing. A compressed copy that is not there saves
+nothing: the other files alone would look like a success.
+
 **Going on after a failure.** A part or a file is tried three times. If a part still does not go through, the upload is kept
 in memory until the program stops: the next call with the same file only sends what is missing. The same goes for a
 refusal at the end, such as a wrong category. A lost answer of `upload_finish` is not a new import either: the next call
@@ -40,6 +45,10 @@ signées et réessaie, `tool.ts` porte ce qu'ils partagent.
 - **Ce qui est écrit.** Seulement dans le dossier donné. Un nom qui est un chemin est refusé. Les fichiers sont reçus dans
   un dossier caché à côté de leur place, vérifiés (taille, SHA-256), puis déplacés quand ils sont tous là. Un programme tué
   peut laisser ce dossier, `.gripforge-…`, qui peut être supprimé.
+- **Ce qui est demandé.** `roles` et `textures` vont à `asset_get`, qui ne donne une adresse qu'à ces fichiers : chacune compte
+  comme un téléchargement. Une adresse que le stockage refuse par un 403, comme il le fait quand elle a expiré, est redemandée,
+  une fois par fichier, pour les fichiers qui restent. L'horloge du poste ne décide de rien. Une copie compressée absente
+  n'enregistre rien : les autres fichiers seuls auraient l'air d'une réussite.
 - **Reprendre après un échec.** Une partie ou un fichier est essayé trois fois. Si une partie ne passe toujours pas, l'envoi
   est gardé en mémoire jusqu'à l'arrêt du programme : l'appel suivant avec le même fichier n'envoie que ce qui manque. De même
   après un refus à la fin, comme une mauvaise catégorie. Une réponse perdue d'`upload_finish` ne fait pas un second import :

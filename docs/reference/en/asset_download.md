@@ -26,7 +26,8 @@ Save the files of an asset in a folder of this computer. Give asset_id for an as
 | `community_id` | `string` | no | Published version, from asset_search. Give either asset_id or community_id. |
 | `version` | `integer` | no | Version to save, with asset_id. Left out: the current one. |
 | `folder` | `string` | yes | Absolute path of an existing folder. Nothing is written outside it. |
-| `roles` | `string[]` | no | Only the files with these roles, as asset_get gives them. Example: main. Left out: every file. |
+| `roles` | `string[]` | no | Only the files with these roles, as asset_get gives them. main: the asset itself. compiled: the HUD as the game takes it. Left out: every file. |
+| `textures` | `"normal" \| "compressed"` | no | compressed, with asset_id: the main GLB of a model with lighter textures (KTX2). The other files stay as they are. |
 | `overwrite` | `boolean` | no | true: replace the files of the same name. Get the agreement of the user first. |
 
 ## Result
@@ -60,6 +61,8 @@ Save the files of an asset in a folder of this computer. Give asset_id for an as
 | `asset.not_found` | There is no such asset in the space of this key. Read its asset_id with asset_search, then call again. |
 | `asset.version_not_found` | This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search. |
 | `asset.file_not_downloadable` | Read the status of the version with asset_get. While it is being prepared, wait; otherwise calling again would change nothing: tell the user which file is concerned, the page of the asset on https://gripforge.ai shows it. With roles, the other files can still be saved. |
+| `asset.compressed_preparing` | The compressed copy of this model is being made. Wait a minute, then call again with the same arguments. If it lasts, or the user cannot wait, take the normal model with textures: normal. |
+| `asset.compressed_unavailable` | The compressed copy of this model cannot be made for the moment. Do not ask for it again at once: take the normal model with textures: normal, and tell the user. |
 | `file.exists` | None of these files was replaced, but others of this asset may already be saved. Choose another folder, or get the agreement of the user to replace these files, then call again with overwrite: true. |
 | `file.write_failed` | Check that the disk has room left and that this folder can be written, or choose another folder, then call again. |
 | `transfer.failed` | The file was not used: no asset was made, and nothing was written on the computer. Check the internet connection, then call again with the same arguments. |
@@ -149,6 +152,52 @@ Result:
       "size_bytes": "$any",
       "sha256": "$any",
       "verified": true
+    }
+  ],
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### The model alone, with compressed textures
+
+Call:
+
+```json
+{
+  "name": "asset_download",
+  "arguments": {
+    "asset_id": "$fixture.asset3d",
+    "folder": "/projects/castle/assets",
+    "roles": [
+      "main"
+    ],
+    "textures": "compressed"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "asset": {
+    "asset_id": "$fixture.asset3d",
+    "version": 1,
+    "name": "$any",
+    "category": "3d",
+    "studio_url": "$any",
+    "proposal": false
+  },
+  "files": [
+    {
+      "file_id": "$any",
+      "role": "main",
+      "path": "/projects/castle/assets/well-ktx2.glb",
+      "size_bytes": "$any",
+      "sha256": "$any",
+      "verified": "$any"
     }
   ],
   "warnings": []

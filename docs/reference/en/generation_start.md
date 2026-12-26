@@ -23,7 +23,7 @@ Start a generation or an asset process listed by generator_list. May cost credit
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `generator` | `string` | yes | Generator id from generator_list. Example: model3d.generate. |
-| `params` | `object` | yes | Parameters of this generator. Their schema comes from generator_get. |
+| `params` | `object` | yes | Parameters of this generator: generator_get gives their schema. versionId takes a version_id of asset_get; left out: the latest ready version. |
 | `max_cost` | `number` | yes | Highest cost accepted, in credits: copy it from generation_quote. Nothing starts above it. A quoted cost is never charged above it, rounded down. |
 | `idempotency_key` | `string` | yes | Any unique string. Same key = same job, never charged twice. |
 

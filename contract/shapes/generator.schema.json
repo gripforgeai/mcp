@@ -69,8 +69,8 @@
     },
     "params": {
       "type": "object",
-      "description": "Parameters of this generator. Their schema comes from generator_get.",
-      "x-fr": "Paramètres de ce générateur. Leur schéma vient de generator_get."
+      "description": "Parameters of this generator: generator_get gives their schema. versionId takes a version_id of asset_get; left out: the latest ready version.",
+      "x-fr": "Paramètres de ce générateur : generator_get donne leur schéma. versionId prend un version_id d'asset_get ; absent : la dernière version prête."
     }
   }
 }

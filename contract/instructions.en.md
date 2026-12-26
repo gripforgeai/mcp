@@ -12,7 +12,7 @@ Rules:
 1. Spending and publishing each need a clear yes from the user, for that exact action. One yes covers one start or one publication. Before a start, show generation_quote, then call generation_start with its max_cost. If cost is null, the subscription pays and max_cost limits nothing: say so.
 2. Never change a payment setting: only the user does, on the site.
 3. Long work returns a job. Read it with job_get after poll_after_s seconds, not sooner.
-4. A process on an asset adds a version, which does not become the current one. Read it with its number, given by the job. Make it current with asset_update only if the user accepts it. By default, the next process starts from the latest ready version, even one that the user refused: then warn them before that start.
+4. A process on an asset adds a version, which does not become the current one. Read it with its number, given by the job. Make it current with asset_update only if the user accepts it. By default, the next process starts from the latest ready version, even one that the user refused: give versionId, or warn them first.
 5. Never guess parameters: generator_get gives the exact schema.
 6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, they never block.
 More: doc_search.

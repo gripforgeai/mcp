@@ -4,8 +4,8 @@
   "$defs": {
     "assetId": {
       "type": "string",
-      "description": "Asset that receives a new version. Left out: a new asset.",
-      "x-fr": "Asset qui reçoit une nouvelle version. Absent : un nouvel asset."
+      "description": "Asset that receives a new version, which does not become the current one. Left out: a new asset.",
+      "x-fr": "Asset qui reçoit une nouvelle version, qui ne devient pas la courante. Absent : un nouvel asset."
     },
     "category": {
       "type": "string",
