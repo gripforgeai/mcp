@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:18cd4c69896321112e3bc914c2f45e48df2482a9ea99a61d615726978295feff",
+  "fingerprint": "sha256:a19b28bf320bb0a4610836e461de36ab6fe73ae19b74ff6825c968920c00b07b",
   "language": "fr",
   "categories": [
     {
@@ -787,7 +787,7 @@
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments."
+              "description": "Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
             }
           ],
           "result": [
@@ -2166,6 +2166,10 @@
               "how_to_fix": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD."
             },
             {
+              "code": "asset.license_source",
+              "how_to_fix": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
+            },
+            {
               "code": "asset.hud_use_unpublished",
               "how_to_fix": "Ce HUD en utilise un autre qui n'est pas publié. Avec l'accord de l'utilisateur, publier d'abord celui que nomme le message, puis rappeler."
             },
@@ -2747,6 +2751,10 @@
             {
               "code": "asset.license_conflict",
               "how_to_fix": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD."
+            },
+            {
+              "code": "asset.license_source",
+              "how_to_fix": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
             },
             {
               "code": "disk_usage.over",
@@ -3529,6 +3537,59 @@
                   "status": "running",
                   "progress": null,
                   "title": "Old bricks",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "sky-faces",
+              "title": "Un ciel depuis ses six faces",
+              "input": {
+                "file_path": "/projects/castle/evening_px.png",
+                "files": [
+                  {
+                    "file_path": "/projects/castle/evening_nx.png",
+                    "as": "nx"
+                  },
+                  {
+                    "file_path": "/projects/castle/evening_py.png",
+                    "as": "py"
+                  },
+                  {
+                    "file_path": "/projects/castle/evening_ny.png",
+                    "as": "ny"
+                  },
+                  {
+                    "file_path": "/projects/castle/evening_pz.png",
+                    "as": "pz"
+                  },
+                  {
+                    "file_path": "/projects/castle/evening_nz.png",
+                    "as": "nz"
+                  }
+                ],
+                "category": "sky",
+                "name": "Evening"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "Evening",
                   "cost": 0,
                   "charged": 0,
                   "poll_after_s": 10,
@@ -5417,6 +5478,43 @@
                   "status": "running",
                   "progress": null,
                   "title": "Evening",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "model-source",
+              "title": "Un modèle avec sa source Blender",
+              "input": {
+                "upload_id": "$fixture.uploadModel",
+                "files": [
+                  {
+                    "upload_id": "$fixture.uploadBlend",
+                    "as": "blend"
+                  }
+                ],
+                "category": "3d",
+                "name": "Stone well"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "Stone well",
                   "cost": 0,
                   "charged": 0,
                   "poll_after_s": 10,

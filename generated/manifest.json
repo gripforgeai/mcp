@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:18cd4c69896321112e3bc914c2f45e48df2482a9ea99a61d615726978295feff",
+  "fingerprint": "sha256:a19b28bf320bb0a4610836e461de36ab6fe73ae19b74ff6825c968920c00b07b",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate makes a new asset. The user puts an animation on a rigged model by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks an image, then model3d.generate.\n- Visual effect: vfx.generate makes a new asset. LOD, finish, weapon grip, face: processes of generator_list. All still being completed: tell the user that they may fail.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face): studio_open, if listed. opened says window or link. When it gives no job, look with asset_get. For the user to create on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the exact schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, never block.\nMore: doc_search.",
   "categories": [
@@ -3878,6 +3878,13 @@
       }
     },
     {
+      "code": "asset.license_source",
+      "how_to_fix": {
+        "en": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. To publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off.",
+        "fr": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
+      }
+    },
+    {
       "code": "asset.hud_use_unpublished",
       "how_to_fix": {
         "en": "This HUD uses another one that is not published. With the agreement of the user, publish the one named in the message first, then call again.",
@@ -7096,8 +7103,9 @@
           },
           "confirm": {
             "type": "string",
-            "description": "Left out: a preview. To delete: the confirm of the preview that the user accepted, with the same arguments.",
-            "x-fr": "Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments."
+            "minLength": 1,
+            "description": "Left out: a preview. To delete: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused.",
+            "x-fr": "Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
           }
         }
       },
@@ -8674,6 +8682,7 @@
         "asset.license_private",
         "asset.license_invalid",
         "asset.license_conflict",
+        "asset.license_source",
         "asset.hud_use_unpublished",
         "asset.hud_use_unavailable",
         "auth.scope",
@@ -9372,6 +9381,7 @@
         "asset.kind_category",
         "asset.license_invalid",
         "asset.license_conflict",
+        "asset.license_source",
         "disk_usage.over",
         "auth.scope",
         "http.forbidden",
@@ -10279,6 +10289,63 @@
               "status": "running",
               "progress": null,
               "title": "Old bricks",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "sky-faces",
+          "given": "minimal",
+          "title": {
+            "en": "A sky from its six faces",
+            "fr": "Un ciel depuis ses six faces"
+          },
+          "input": {
+            "file_path": "/projects/castle/evening_px.png",
+            "files": [
+              {
+                "file_path": "/projects/castle/evening_nx.png",
+                "as": "nx"
+              },
+              {
+                "file_path": "/projects/castle/evening_py.png",
+                "as": "py"
+              },
+              {
+                "file_path": "/projects/castle/evening_ny.png",
+                "as": "ny"
+              },
+              {
+                "file_path": "/projects/castle/evening_pz.png",
+                "as": "pz"
+              },
+              {
+                "file_path": "/projects/castle/evening_nz.png",
+                "as": "nz"
+              }
+            ],
+            "category": "sky",
+            "name": "Evening"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "running",
+              "progress": null,
+              "title": "Evening",
               "cost": 0,
               "charged": 0,
               "poll_after_s": 10,
@@ -12595,6 +12662,47 @@
               "status": "running",
               "progress": null,
               "title": "Evening",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "model-source",
+          "given": "minimal",
+          "title": {
+            "en": "A model with its Blender source",
+            "fr": "Un modèle avec sa source Blender"
+          },
+          "input": {
+            "upload_id": "$fixture.uploadModel",
+            "files": [
+              {
+                "upload_id": "$fixture.uploadBlend",
+                "as": "blend"
+              }
+            ],
+            "category": "3d",
+            "name": "Stone well"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "running",
+              "progress": null,
+              "title": "Stone well",
               "cost": 0,
               "charged": 0,
               "poll_after_s": 10,

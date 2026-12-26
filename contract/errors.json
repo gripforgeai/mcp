@@ -345,6 +345,13 @@
       }
     },
     {
+      "code": "asset.license_source",
+      "how_to_fix": {
+        "en": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. To publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off.",
+        "fr": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
+      }
+    },
+    {
       "code": "asset.hud_use_unpublished",
       "how_to_fix": {
         "en": "This HUD uses another one that is not published. With the agreement of the user, publish the one named in the message first, then call again.",

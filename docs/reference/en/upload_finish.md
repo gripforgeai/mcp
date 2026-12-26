@@ -433,6 +433,56 @@ Result:
 
 `$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
 
+### A model with its Blender source
+
+Call:
+
+```json
+{
+  "name": "upload_finish",
+  "arguments": {
+    "upload_id": "$fixture.uploadModel",
+    "files": [
+      {
+        "upload_id": "$fixture.uploadBlend",
+        "as": "blend"
+      }
+    ],
+    "category": "3d",
+    "name": "Stone well"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "import",
+    "status": "running",
+    "progress": null,
+    "title": "Stone well",
+    "cost": 0,
+    "charged": 0,
+    "poll_after_s": 10,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
 ### A HUD that uses another one
 
 Call:

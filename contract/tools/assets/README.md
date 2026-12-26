@@ -58,7 +58,9 @@ An upload lives 24 hours from its start, an analysis included. After a cut, or o
 **Licenses.** They are codes, which add up, and each category has its own list. Without any, a new asset gets
 `gripforge-only`, which keeps it private. `asset_update` replaces the list with the codes that the user chose; once a version
 is published the change shows at once in the community, so the key also needs the scope `publish`. A code that the category
-does not take answers `asset.license_invalid`, whose message lists the codes it takes.
+does not take answers `asset.license_invalid`, whose message lists the codes it takes. An asset that holds content taken from
+other assets must have their licenses before it is published: `asset_publish` answers `asset.license_source` otherwise, and its
+message names the missing ones. `asset_update` answers the same when it would take off a license that a published version needs.
 
 **Elements of a model.** A 3D model is one GLB file: its clips, its skeleton, its materials and their images, its levels of
 detail, its grip and its face are inside, so `asset_get` does not list them. Three tools, planned, do what the 3D studio does:
@@ -87,7 +89,8 @@ ticked it. It works in two steps, and the first one deletes nothing:
 1. Without `confirm`: `removed` is what would go, `kept` what stays and why (`current`, `published`, `used`, `processing`,
    `busy`), `lost` what will no longer be possible, `freed_bytes` the space. The agent shows it to the user.
 2. With the `confirm` of that preview, once the user has said yes: the deletion. `confirm` stands for exactly what the
-   preview listed: if anything has changed since, the answer is `asset.delete_changed` and nothing is deleted.
+   preview listed: if anything has changed since, the answer is `asset.delete_changed` and nothing is deleted. An empty
+   `confirm` is not a preview: it is refused by `validation.failed`.
 
 | `target`       | What it deletes                                                                                |
 | -------------- | ---------------------------------------------------------------------------------------------- |
@@ -164,7 +167,10 @@ studio de texture (`studio_open`). Un envoi vit 24 heures, analyse comprise ; ap
 **Licences.** Des codes, qui se cumulent, et dont chaque catégorie a sa liste. Sans aucun, un nouvel asset reçoit
 `gripforge-only`, qui le garde privé. `asset_update` remplace la liste par les codes choisis par l'utilisateur ; dès qu'une
 version est publiée, le changement se voit aussitôt dans la communauté : la clé doit donc avoir aussi la portée `publish`. Un
-code que la catégorie ne prend pas rend `asset.license_invalid`, dont le message liste les codes permis.
+code que la catégorie ne prend pas rend `asset.license_invalid`, dont le message liste les codes permis. Un asset qui contient
+un contenu pris à d'autres assets doit porter leurs licences avant d'être publié : sinon `asset_publish` rend
+`asset.license_source`, dont le message nomme celles qui manquent. `asset_update` rend le même code s'il retirait une licence
+qu'exige une version publiée.
 
 **Éléments d'un modèle.** Un modèle 3D est un seul fichier GLB : ses clips, son squelette, ses matériaux et leurs images, ses
 niveaux de détail, sa prise et son visage sont dedans, `asset_get` ne les liste donc pas. Trois outils, prévus, font ce que fait
@@ -189,7 +195,8 @@ son propriétaire l'ait cochée. Deux temps, et le premier ne supprime rien. San
 `kept` ce qui reste et pourquoi (`current`, `published`, `used`, `processing`, `busy`), `lost` ce qui ne sera plus possible,
 `freed_bytes` la place libérée ; l'agent le montre à l'utilisateur. Avec le `confirm` de cet aperçu, après son oui : la
 suppression. `confirm` vaut pour exactement ce que l'aperçu listait : si quelque chose a changé, la réponse est
-`asset.delete_changed` et rien n'est supprimé. `target` vaut `version` (jamais la courante, une publiée, une utilisée ou une
+`asset.delete_changed` et rien n'est supprimé. Un `confirm` vide n'est pas un aperçu : il est refusé par `validation.failed`.
+`target` vaut `version` (jamais la courante, une publiée, une utilisée ou une
 en préparation), `old_versions` (toutes sauf les `keep_last` dernières, ou celles d'avant `before`), `original` (le seul
 fichier d'origine d'une version, même courante ou publiée) ou `asset` : rien n'est alors supprimé, `url` est la page où
 l'utilisateur supprime l'asset entier, avec l'avertissement `asset.delete_on_site`. La portée `delete` est demandée pour toute

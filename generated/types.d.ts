@@ -298,7 +298,7 @@ export interface Tools {
 			keep_last?: number
 			/** With old_versions: deletes the versions whose number is lower. Give either keep_last or before. */
 			before?: number
-			/** Left out: a preview. To delete: the confirm of the preview that the user accepted, with the same arguments. */
+			/** Left out: a preview. To delete: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused. */
 			confirm?: string
 		}
 		output: {

@@ -150,6 +150,7 @@
     "asset.kind_category",
     "asset.license_invalid",
     "asset.license_conflict",
+    "asset.license_source",
     "disk_usage.over",
     "auth.scope",
     "http.forbidden",
