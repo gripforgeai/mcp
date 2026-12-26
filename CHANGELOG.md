@@ -91,6 +91,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Changed: the ceiling of `tools/list` bears on the longest list that one client receives, hosted or local, not on every tool
   together. The ceiling goes from 60 to 76 KiB, and that of the descriptions from 8 to 9 KiB: the elements of a 3D model have
   one tool per gesture, five in all, instead of three tools with arguments that only go with some cases.
+- Changed: the ceilings go up again for the projects and the packs, which have one tool per gesture too: 28 hosted tools
+  instead of 24, 88 KiB for `tools/list` instead of 76, 11 KiB of descriptions instead of 9.
 
 ## 0.1.168
 
