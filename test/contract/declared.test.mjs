@@ -751,3 +751,45 @@ test('a key may have a scope that this list does not know yet', () => {
 	for (const text of [scopes.description, scopes['x-fr']])
 		assert.match(text, /read, write, spend, publish, delete\./)
 })
+
+test('an empty confirm is no preview: it is refused before anything is read', () => {
+	const { confirm } = tool('asset_delete').input.properties
+	assert.equal(confirm.minLength, 1)
+	assert.match(confirm.description, /An empty one is refused/)
+	assert.match(confirm['x-fr'], /Vide : refusé/)
+})
+
+test('a publication is refused while the asset lacks a license of what it holds, and a needed license stays', () => {
+	for (const name of ['asset_publish', 'asset_update'])
+		assert.ok(tool(name).errors.includes('asset.license_source'), name)
+	const { en, fr } = fix('asset.license_source')
+	assert.match(
+		en,
+		/^Nothing changed.*the message names.*asset_update \(licenses\).*publish again/s
+	)
+	assert.match(fr, /^Rien n'a changé.*le message.*asset_update \(licenses\).*publier de nouveau/s)
+	// The user chooses: an agent never adds a license by itself.
+	assert.match(en, /if the user agrees/)
+	assert.match(fr, /si l'utilisateur est d'accord/)
+})
+
+test('both ways to import show the same cases, whoever sends the bytes', () => {
+	const cases = (name) =>
+		tool(name)
+			.examples.map(({ id }) => id)
+			.sort()
+	assert.deepEqual(cases('asset_upload'), cases('upload_finish'))
+	for (const name of ['asset_upload', 'upload_finish']) {
+		const shown = Object.fromEntries(tool(name).examples.map(({ id, input }) => [id, input]))
+		assert.deepEqual(
+			shown['sky-faces'].files.map(({ as }) => as),
+			['nx', 'py', 'ny', 'pz', 'nz'],
+			name
+		)
+		assert.deepEqual(
+			shown['model-source'].files.map(({ as }) => as),
+			['blend'],
+			name
+		)
+	}
+})

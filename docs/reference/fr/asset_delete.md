@@ -28,7 +28,7 @@ Supprime définitivement une version d'un asset, ses anciennes versions, ou l'or
 | `version` | `integer` | non | Avec version ou original : le numéro de la version, lu dans asset_get. Jamais avec old_versions. |
 | `keep_last` | `integer` | non | Avec old_versions : garde ce nombre de versions parmi les plus récentes. Donner keep_last ou before, pas les deux. |
 | `before` | `integer` | non | Avec old_versions : supprime les versions de numéro inférieur. Donner keep_last ou before, pas les deux. |
-| `confirm` | `string` | non | Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. |
+| `confirm` | `string` | non | Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé. |
 
 ## Résultat
 

@@ -433,6 +433,56 @@ Résultat :
 
 `$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
 
+### Un modèle avec sa source Blender
+
+Appel :
+
+```json
+{
+  "name": "upload_finish",
+  "arguments": {
+    "upload_id": "$fixture.uploadModel",
+    "files": [
+      {
+        "upload_id": "$fixture.uploadBlend",
+        "as": "blend"
+      }
+    ],
+    "category": "3d",
+    "name": "Stone well"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "import",
+    "status": "running",
+    "progress": null,
+    "title": "Stone well",
+    "cost": 0,
+    "charged": 0,
+    "poll_after_s": 10,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
 ### Un HUD qui en utilise un autre
 
 Appel :

@@ -79,6 +79,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   uses it when addresses have expired, instead of sending the file again.
 - Added: an agent sets the licenses that the user chose, at the import of a new asset and with `asset_update`. Once a version is
   published, the key also needs the scope `publish`.
+- Added: the code `asset.license_source`: a publication is refused while the asset lacks a license of the content it holds, and
+  a license that a published version needs is not taken off.
 - Added: planned, `asset_delete` deletes a version, the old versions or the original file of a version, in two steps: a
   preview, then `confirm`. It needs a key with the new scope `delete`. A whole asset is still deleted on the site: the tool
   gives the link. Not served yet.

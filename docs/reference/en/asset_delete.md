@@ -28,7 +28,7 @@ Delete for good a version of an asset, its old versions, or the original file of
 | `version` | `integer` | no | With version or original: the number of the version, from asset_get. Never with old_versions. |
 | `keep_last` | `integer` | no | With old_versions: keeps this many of the latest versions. Give either keep_last or before. |
 | `before` | `integer` | no | With old_versions: deletes the versions whose number is lower. Give either keep_last or before. |
-| `confirm` | `string` | no | Left out: a preview. To delete: the confirm of the preview that the user accepted, with the same arguments. |
+| `confirm` | `string` | no | Left out: a preview. To delete: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused. |
 
 ## Result
 

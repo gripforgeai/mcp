@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:22cc21da95b6959751037908feda4b892a56d8e8ab4782e3dd1205015e008fd8",
+  "fingerprint": "sha256:0b9f5ecf102b116bd7127ec0b3e774d8282722694405625690a86ecc27dc13a9",
   "language": "en",
   "categories": [
     {
@@ -787,7 +787,7 @@
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Left out: a preview. To delete: the confirm of the preview that the user accepted, with the same arguments."
+              "description": "Left out: a preview. To delete: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused."
             }
           ],
           "result": [
@@ -2166,6 +2166,10 @@
               "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio."
             },
             {
+              "code": "asset.license_source",
+              "how_to_fix": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. To publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off."
+            },
+            {
               "code": "asset.hud_use_unpublished",
               "how_to_fix": "This HUD uses another one that is not published. With the agreement of the user, publish the one named in the message first, then call again."
             },
@@ -2747,6 +2751,10 @@
             {
               "code": "asset.license_conflict",
               "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio."
+            },
+            {
+              "code": "asset.license_source",
+              "how_to_fix": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. To publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off."
             },
             {
               "code": "disk_usage.over",
@@ -3546,6 +3554,59 @@
               }
             },
             {
+              "id": "sky-faces",
+              "title": "A sky from its six faces",
+              "input": {
+                "file_path": "/projects/castle/evening_px.png",
+                "files": [
+                  {
+                    "file_path": "/projects/castle/evening_nx.png",
+                    "as": "nx"
+                  },
+                  {
+                    "file_path": "/projects/castle/evening_py.png",
+                    "as": "py"
+                  },
+                  {
+                    "file_path": "/projects/castle/evening_ny.png",
+                    "as": "ny"
+                  },
+                  {
+                    "file_path": "/projects/castle/evening_pz.png",
+                    "as": "pz"
+                  },
+                  {
+                    "file_path": "/projects/castle/evening_nz.png",
+                    "as": "nz"
+                  }
+                ],
+                "category": "sky",
+                "name": "Evening"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "Evening",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
               "id": "model-source",
               "title": "A model with its Blender source",
               "input": {
@@ -4292,6 +4353,43 @@
                   "status": "running",
                   "progress": null,
                   "title": "Evening",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "model-source",
+              "title": "A model with its Blender source",
+              "input": {
+                "upload_id": "$fixture.uploadModel",
+                "files": [
+                  {
+                    "upload_id": "$fixture.uploadBlend",
+                    "as": "blend"
+                  }
+                ],
+                "category": "3d",
+                "name": "Stone well"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "Stone well",
                   "cost": 0,
                   "charged": 0,
                   "poll_after_s": 10,

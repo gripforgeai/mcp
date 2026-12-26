@@ -371,6 +371,72 @@ Result:
 
 `$any` stands for any value.
 
+### A sky from its six faces
+
+Call:
+
+```json
+{
+  "name": "asset_upload",
+  "arguments": {
+    "file_path": "/projects/castle/evening_px.png",
+    "files": [
+      {
+        "file_path": "/projects/castle/evening_nx.png",
+        "as": "nx"
+      },
+      {
+        "file_path": "/projects/castle/evening_py.png",
+        "as": "py"
+      },
+      {
+        "file_path": "/projects/castle/evening_ny.png",
+        "as": "ny"
+      },
+      {
+        "file_path": "/projects/castle/evening_pz.png",
+        "as": "pz"
+      },
+      {
+        "file_path": "/projects/castle/evening_nz.png",
+        "as": "nz"
+      }
+    ],
+    "category": "sky",
+    "name": "Evening"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "import",
+    "status": "running",
+    "progress": null,
+    "title": "Evening",
+    "cost": 0,
+    "charged": 0,
+    "poll_after_s": 10,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
+  },
+  "warnings": []
+}
+```
+
+`$any` stands for any value.
+
 ### A model with its Blender source
 
 Call:

@@ -94,6 +94,7 @@
     "asset.license_private",
     "asset.license_invalid",
     "asset.license_conflict",
+    "asset.license_source",
     "asset.hud_use_unpublished",
     "asset.hud_use_unavailable",
     "auth.scope",
