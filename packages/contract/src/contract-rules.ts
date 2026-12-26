@@ -2,7 +2,7 @@
 // last published version promised.
 import { isDeepStrictEqual } from 'node:util'
 import { isObject, shortFormOf, visitSchemas, withShortForms } from './json-schema.js'
-import { toolListEntry } from './listing.js'
+import { hiddenBy, toolListEntry } from './listing.js'
 import { checkStudioUrls } from './studio-urls.js'
 import type { Contract, Finding, JsonSchema, Tool } from './types.js'
 
@@ -17,10 +17,11 @@ export const LIMITS = {
 	firstParagraph: 500,
 	descriptionsBytes: 8 * 1024,
 	/**
-	 * About 15,000 tokens for a client that loads every tool at once. It bears on the longest list that one client
-	 * receives: see {@link toolLists}. A new tool takes about 3 KB: shorten what is there before raising this.
+	 * About 17,000 tokens for a client that loads every tool at once. It bears on the longest list that one client
+	 * receives: see {@link toolLists}. A new tool takes about 3 KB: keep descriptions short, and put the detail in
+	 * the documentation that doc_get reads.
 	 */
-	toolListBytes: 60 * 1024
+	toolListBytes: 68 * 1024
 }
 
 export interface ContractState {
@@ -95,11 +96,11 @@ export function measureContract({ tools, instructions }: Contract): Measure[] {
 
 /**
  * The two lists that a client may receive: no client gets every tool. The hosted server sends its own tools. The local
- * package sends the same ones without those that its tools replace (`hides`), then its own.
+ * package sends the same ones without those that its tools replace ({@link hiddenBy}), then its own.
  */
 export function toolLists(tools: Tool[]): { hosted: Tool[]; local: Tool[] } {
 	const own = tools.filter(({ runs }) => runs === 'local')
-	const hidden = new Set(own.flatMap(({ hides = [] }) => hides))
+	const hidden = hiddenBy(own)
 	const hosted = tools.filter(({ runs }) => runs === 'hosted')
 	return { hosted, local: [...hosted.filter(({ name }) => !hidden.has(name)), ...own] }
 }

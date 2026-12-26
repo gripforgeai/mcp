@@ -23,15 +23,16 @@ leave that folder, `.gripforge-…`, which can be deleted.
 
 **What is asked for.** `roles` and `textures` go to `asset_get`, which gives an address to these files only: each one counts
 as a download. An address that the storage refuses with 403, as it does once it has expired, is asked for again, once
-per file, for the files that are left. The clock of the computer decides nothing. A compressed copy that is not there saves
+per file, for the files that are left. For a download, the clock of the computer decides nothing. A compressed copy that is not there saves
 nothing: the other files alone would look like a success.
 
 **Going on after a failure.** A part or a file is tried three times. If a part still does not go through, the uploads are kept
 in memory until the program stops: the next call with the same files only sends what is missing, and none of the files
 that were already whole. The same goes for a refusal at the end, such as a wrong category. An address that the storage
 refuses with 403, as it does once it has expired, is asked for again once with `upload_start` and the `upload_id`: the server
-says which parts it misses, and only those are sent. Addresses whose date has passed are asked for again the same way before
-anything is sent; when the server no longer has the upload, another one starts. A lost answer of `upload_finish` is not a new
+says which parts it misses, and only those are sent. Addresses whose date has passed, read on the clock of this computer, are
+asked for again the same way before anything is sent: a wrong clock costs one more request, or one refusal that is then
+asked for again, never a file. When the server no longer has the upload, another one starts. A lost answer of `upload_finish` is not a new
 import either: the next call gives `upload.not_pending`.
 
 **An analysis, then the import.** With `analyze`, the uploads are kept after the answer: the call that follows, with the same
@@ -55,13 +56,14 @@ signées et réessaie, `tool.ts` porte ce qu'ils partagent.
   peut laisser ce dossier, `.gripforge-…`, qui peut être supprimé.
 - **Ce qui est demandé.** `roles` et `textures` vont à `asset_get`, qui ne donne une adresse qu'à ces fichiers : chacune compte
   comme un téléchargement. Une adresse que le stockage refuse par un 403, comme il le fait quand elle a expiré, est redemandée,
-  une fois par fichier, pour les fichiers qui restent. L'horloge du poste ne décide de rien. Une copie compressée absente
+  une fois par fichier, pour les fichiers qui restent. Pour un téléchargement, l'horloge du poste ne décide de rien. Une copie compressée absente
   n'enregistre rien : les autres fichiers seuls auraient l'air d'une réussite.
 - **Reprendre après un échec.** Une partie ou un fichier est essayé trois fois. Si une partie ne passe toujours pas, les envois
   sont gardés en mémoire jusqu'à l'arrêt du programme : l'appel suivant avec les mêmes fichiers n'envoie que ce qui manque, et
   aucun des fichiers déjà complets. De même après un refus à la fin, comme une mauvaise catégorie. Une adresse que le stockage
-  refuse par un 403, ou dont la date est passée, est redemandée par `upload_start` avec l'`upload_id` : le serveur dit quelles
-  parties lui manquent, et elles seules partent. Si le serveur n'a plus l'envoi, un autre commence. Une réponse perdue
+  refuse par un 403, ou dont la date est passée à l'horloge du poste, est redemandée par `upload_start` avec l'`upload_id` : le
+  serveur dit quelles parties lui manquent, et elles seules partent. Une horloge fausse coûte une demande de plus, ou un refus
+  redemandé ensuite, jamais un fichier. Si le serveur n'a plus l'envoi, un autre commence. Une réponse perdue
   d'`upload_finish` ne fait pas un second import : l'appel suivant rend `upload.not_pending`.
 - **Une analyse, puis l'import.** Avec `analyze`, les envois sont gardés après la réponse : l'appel suivant, avec les mêmes
   fichiers, ne renvoie aucun octet. Ils vivent 24 heures sur le serveur.

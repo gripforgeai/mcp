@@ -57,8 +57,9 @@ chaque clé qu'il peut contenir et la forme de sa valeur. Quand le site ajoute u
 d'abord là : ce dépôt est public, et ne prend que ce qu'il connaît. Les règles sont dans le tableau ci-dessus ; en bref : un nom
 `<objet>_<verbe>`, un besoin prouvé (`reflects`), les quatre annotations écrites, l'anglais et le français
 partout, 400 caractères au plus pour un outil et 160 pour un paramètre, au moins un exemple valide. Un outil
-payant (`confirmed`) demande la portée `spend` (`access.scope` vaut `read`, `write`, `spend`, `publish` ou `delete`), un argument `confirm` facultatif et rend `spendResult` : un travail, ou un coût à faire
-confirmer ; un outil long (`job`) rend `jobResult`, `spendResult`, ou `openResult` pour une page à ouvrir.
+payant (`confirmed`) demande la portée `spend`, un argument `confirm` facultatif et rend `spendResult` : un travail, ou un coût à
+faire confirmer ; un outil long (`job`) rend `jobResult`, `spendResult`, ou `openResult` pour une page à ouvrir. `access.scope` dit ce que la clé doit
+permettre : `read`, `write`, `spend`, `publish` ou `delete`.
 
 `input` et `output` sont du JSON Schema 2020-12. Un mot-clé inconnu est refusé, `format` compris : utiliser
 `pattern`. Un `$ref` mène à une forme, ou à une liste du site (`../../studio-urls.json#/$defs/`, puis

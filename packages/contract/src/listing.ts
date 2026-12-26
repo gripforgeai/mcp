@@ -14,6 +14,15 @@ export interface ToolListEntry {
 }
 
 /**
+ * The names that the local package takes out of what the hosted server lists: its own tools, and those that they
+ * replace (`hides`). The only place where this rule is written: the program lists with it, and the ceiling of
+ * `tools/list` is measured with it.
+ */
+export function hiddenBy(own: readonly Pick<ManifestTool, 'name' | 'hides'>[]): Set<string> {
+	return new Set(own.flatMap(({ name, hides = [] }) => [name, ...hides]))
+}
+
+/**
  * Takes a tool of the contract or of the manifest: both give the same entry.
  * Agents read English; the French texts are for the documentation, and are not sent.
  * What several tools repeat is sent in its short form, which names the tool that sends the whole one.

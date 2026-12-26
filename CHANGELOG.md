@@ -83,7 +83,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   preview, then `confirm`. It needs a key with the new scope `delete`. A whole asset is still deleted on the site: the tool
   gives the link. Not served yet.
 - Changed: the ceiling of `tools/list` bears on the longest list that one client receives, hosted or local, not on every tool
-  together. The ceiling itself has not moved.
+  together. The ceiling goes from 60 to 68 KiB.
 
 ## 0.1.168
 

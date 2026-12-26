@@ -73,6 +73,10 @@ ticked it. It works in two steps, and the first one deletes nothing:
 | `original`     | only the original file of a version, even a current or published one                           |
 | `asset`        | nothing: `url` is the page where the user deletes the whole asset, with `asset.delete_on_site` |
 
+The scope `delete` is asked for every `target`, `asset` included: a key without it gets `auth.scope`, not the link, and
+the user then deletes the asset from their assets on the site. The server, not the schema, refuses arguments that do not go together, such as
+`version` with `old_versions`, with `validation.failed`.
+
 A storage over its limit never stops a deletion: it is what frees space. After an answer that is lost
 (`tool.outcome_unknown`), read the versions again with `asset_get` instead of calling again: versions go one by one.
 
@@ -145,7 +149,10 @@ suppression. `confirm` vaut pour exactement ce que l'aperçu listait : si quelqu
 `asset.delete_changed` et rien n'est supprimé. `target` vaut `version` (jamais la courante, une publiée, une utilisée ou une
 en préparation), `old_versions` (toutes sauf les `keep_last` dernières, ou celles d'avant `before`), `original` (le seul
 fichier d'origine d'une version, même courante ou publiée) ou `asset` : rien n'est alors supprimé, `url` est la page où
-l'utilisateur supprime l'asset entier, avec l'avertissement `asset.delete_on_site`. Un stockage dépassé n'empêche jamais de
+l'utilisateur supprime l'asset entier, avec l'avertissement `asset.delete_on_site`. La portée `delete` est demandée pour toute
+`target`, `asset` comprise : une clé qui ne l'a pas reçoit `auth.scope`, pas le lien, et l'utilisateur supprime alors l'asset depuis
+ses assets, sur le site. C'est le serveur, pas le schéma, qui refuse les arguments qui ne vont pas ensemble (`version` avec
+`old_versions`), par `validation.failed`. Un stockage dépassé n'empêche jamais de
 supprimer. Après une réponse perdue (`tool.outcome_unknown`), relire les versions avec `asset_get` au lieu de rappeler.
 
 Deux outils tournent dans le paquet local, car le serveur hébergé n'atteint pas les fichiers d'un poste :

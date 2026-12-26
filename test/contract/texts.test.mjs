@@ -217,6 +217,12 @@ test('a new version is never said to replace the current one, nor to be where a 
 	}
 })
 
+test('the instructions say what GripForge does not make, in words that cannot be read otherwise', () => {
+	const first = instructions.split('\n', 1)[0]
+	assert.match(first, /It does not generate sounds, nor build or publish a game: say so/)
+	assert.match(instructions, /tell the user that they may fail/)
+})
+
 test('the instructions say to analyse before an import, and never to guess where a file comes from', () => {
 	assert.match(instructions, /Import: analyze first; never guess an origin or a license/)
 	for (const name of ['upload_finish', 'asset_upload']) {
