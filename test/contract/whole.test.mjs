@@ -82,7 +82,7 @@ const instructions = (text, changes = {}, state = {}) =>
 	messages({ tools: [readTool(changes)], files: { 'instructions.en.md': text } }, state)
 
 test('instructions: a stable tool may be named, and words that are not tools are ignored', () => {
-	assert.deepEqual(instructions('Call asset_get, then read max_cost and how_to_fix.'), [])
+	assert.deepEqual(instructions('Call asset_get, then read poll_after_s and how_to_fix.'), [])
 })
 
 test('instructions: the name of an argument or of a field of a result is not a tool', () => {

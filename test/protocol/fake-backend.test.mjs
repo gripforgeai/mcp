@@ -49,11 +49,15 @@ for (const revision of Object.keys(REVISIONS)) {
 }
 
 test('every example of the contract can be called', async (t) => {
-	const client = await connect(t, { planned: true })
+	const backend = await startFakeBackend({ planned: true })
+	t.after(() => backend.close())
+	const client = await connectClient(t, backend.url)
 	// With the list in hand, the client checks each structuredContent against its outputSchema.
 	await client.listTools()
 	for (const tool of hosted) {
 		for (const example of tool.examples) {
+			// The same arguments get another answer from another account.
+			backend.use(example.given)
 			const call = { name: tool.name, arguments: inputOf(tool, example) }
 			const { isError, structuredContent } = await client.callTool(call)
 			assert.ok(!isError, `${tool.name}, ${example.id}`)
@@ -66,6 +70,27 @@ test('every example of the contract can be called', async (t) => {
 			)
 		}
 	}
+})
+
+test('the same call is answered by the example of the test data that the account holds', async (t) => {
+	const account = (given, size) => ({ id: given, given, input: {}, output: { size } })
+	const tool = readTool({
+		input: { ...readTool().input, required: [] },
+		examples: [account('minimal', 1), account('subscriber', 2)].map((changes) => ({
+			...readTool().examples[0],
+			...changes
+		}))
+	})
+	const backend = await startFakeBackend({ manifest: manifestOf([tool]), given: 'subscriber' })
+	t.after(() => backend.close())
+	const client = await connectClient(t, backend.url)
+	const size = async () => (await client.callTool({ name: 'asset_get' })).structuredContent.size
+	assert.equal(await size(), 2)
+	backend.use('minimal')
+	assert.equal(await size(), 1)
+	// Data that no example has: the first one that fits, as before.
+	backend.use('pack')
+	assert.equal(await size(), 1)
 })
 
 // tools/list describes these parts in a short form, which would let each of these answers through.
@@ -118,7 +143,7 @@ test('an unknown tool and a call without example are protocol errors, not answer
 	const client = await connect(t, { manifest })
 	await assert.rejects(client.callTool({ name: 'nothing_get' }), /Unknown tool/)
 	await assert.rejects(
-		client.callTool({ name: 'job_start', arguments: { max_cost: 11 } }),
+		client.callTool({ name: 'job_start', arguments: { size: 11 } }),
 		/no example of job_start/
 	)
 })

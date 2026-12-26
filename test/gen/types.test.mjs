@@ -80,12 +80,15 @@ test('an unknown tool, a wrong value, a missing or an unknown argument does not 
 	const invalid = [
 		"export const a: ToolName = 'job_stop'",
 		"export const b: ToolInput<'job_start'> = {}",
-		"export const c: ToolInput<'job_start'> = { max_cost: '1' }",
-		"export const d: ToolInput<'job_start'> = { max_cost: 1, other: 1 }",
-		"export const e: ToolOutput<'job_start'> = { job: null, warnings: [] }"
+		"export const c: ToolInput<'job_start'> = { size: '1' }",
+		"export const d: ToolInput<'job_start'> = { size: 1, other: 1 }",
+		"export const e: ToolOutput<'job_start'> = { job: null, warnings: [] }",
+		"export const h: ToolInput<'job_start'> = { size: 1, confirm: true }"
 	]
 	const valid = [
-		"export const f: ToolInput<'job_start'> = { max_cost: 1 }",
+		"export const f: ToolInput<'job_start'> = { size: 1 }",
+		"export const i: ToolInput<'job_start'> = { size: 1, confirm: 'yes' }",
+		"export const j: ToolOutput<'job_start'> = { job: null, confirmation: null, warnings: [] }",
 		"export const g: ToolName = 'job_start'"
 	]
 	assert.deepEqual(refused(types, [...invalid, ...valid]), invalid)
@@ -172,8 +175,9 @@ test('a shared shape is named, and its description cannot close the comment', ()
 	const input = closed({ asset_id: parameter({ description }) })
 	const contract = contractOf({ tools: [readTool({ input }), spendingTool()] })
 	const types = typesOf(createManifest(contract, '1.0.0'))
-	assert.match(types, /output: Shapes\['job\/jobResult'\]/)
-	assert.match(types, /job: Shapes\['job\/job'\]/)
+	assert.match(types, /output: Shapes\['spend\/spendResult'\]/)
+	assert.match(types, /job: Shapes\['job\/job'\] \| null/)
+	assert.match(types, /confirmation: Shapes\['spend\/confirmation'\] \| null/)
 	const line = "export type Test = import('./types.js').Broken"
 	assert.deepEqual(refused(types, [line]), [line])
 })

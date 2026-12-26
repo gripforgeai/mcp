@@ -28,6 +28,34 @@ const localTool = (changes) =>
 const accepted = {
 	'a tool that reads': [readTool()],
 	'a tool that spends and returns a job': [spendingTool(), jobTool()],
+	'a tool that spends and announces a cost instead of a job': [
+		spendingTool({
+			examples: [
+				spendingTool().examples[0],
+				example({
+					id: 'announced',
+					input: { size: 10 },
+					output: {
+						job: null,
+						confirmation: {
+							pays: 'credits',
+							credits: 10,
+							units: null,
+							out_of_pack: [],
+							confirm: '$any'
+						},
+						warnings: []
+					}
+				}),
+				example({
+					id: 'confirmed',
+					input: { size: 10, confirm: 'yes-to-10' },
+					output: spendingTool().examples[0].output
+				})
+			]
+		}),
+		jobTool()
+	],
 	'a planned tool and a preview': [
 		readTool(),
 		spendingTool({ availability: 'planned' }),
@@ -132,20 +160,48 @@ const refused = {
 		/scope/,
 		[spendingTool({ access: { scope: 'write' } })]
 	],
-	'a paid tool without max_cost': [
+	'a paid tool without confirm': [
 		'schema',
-		/max_cost/,
+		/confirm/,
 		[
 			spendingTool({
 				input: input({}),
 				examples: [{ ...spendingTool().examples[0], input: {} }]
-			})
+			}),
+			jobTool()
 		]
 	],
-	'a paid tool where max_cost is optional': [
+	'a paid tool where confirm is required: the first call could not announce the cost': [
 		'schema',
 		/required/,
-		[spendingTool({ input: input(spendingTool().input.properties) })]
+		[
+			spendingTool({ input: input(spendingTool().input.properties, ['size', 'confirm']) }),
+			jobTool()
+		]
+	],
+	'a paid tool where confirm is not a string': [
+		'schema',
+		/confirm/,
+		[
+			spendingTool({
+				input: input(
+					{ ...spendingTool().input.properties, confirm: parameter({ type: 'boolean' }) },
+					['size']
+				)
+			}),
+			jobTool()
+		]
+	],
+	'a paid tool that returns a job without a cost to confirm': [
+		'schema',
+		/output/,
+		[
+			spendingTool({
+				output: shapeRef('job', 'jobResult'),
+				examples: [{ ...spendingTool().examples[0], output: jobTool().examples[0].output }]
+			}),
+			jobTool()
+		]
 	],
 	'a long tool that does not return a job': ['schema', /output/, [readTool({ long: 'job' })]],
 	'a hosted tool that hides another': ['schema', /runs/, [readTool({ hides: ['asset_get'] })]],

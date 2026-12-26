@@ -64,6 +64,12 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Changed: `asset_download` only asks for the addresses of the files it saves, and asks again for one that has expired.
 - Changed: `account_get` accepts a scope of the key that this version does not know.
 - Fixed: the studio page no longer freezes, at times, after the window has refused to open another one.
+- Removed: `generation_quote`, and `max_cost` in `generation_start`: there is no quote any more. `generation_start` starts at
+  once while the weekly usage of the subscription pays. When credits or an included creation would pay, it starts nothing and
+  announces the cost in `confirmation`; a second call with `confirm`, after the yes of the user, starts it.
+- Added: `account_get` says what pays (`pays`, `spend_first`), the included creations left out of how many (`units`) and the
+  threshold `alert_percent`. From 80 % of the weekly usage by default, the answers carry the warning `credits.quota_near`.
+- Added: planned, `account_update` chooses what pays first and sets that threshold. Only when the user asks. Not served yet.
 
 ## 0.1.168
 

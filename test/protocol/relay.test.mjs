@@ -103,7 +103,7 @@ test('errors of the hosted server keep their form', async (t) => {
 test('a key without the scope of the tool gives auth.scope', async (t) => {
 	const { url } = await backendFor(t)
 	const { client } = await connectProgram(t, { env: env(url), manifest })
-	const call = { name: 'job_start', arguments: { max_cost: 10 } }
+	const call = { name: 'job_start', arguments: { size: 10 } }
 	const error = errorOf(await client.callTool(call))
 	assert.equal(error.code, 'auth.scope')
 	assert.match(error.how_to_fix, /"spend" scope/)

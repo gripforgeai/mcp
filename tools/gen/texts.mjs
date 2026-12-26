@@ -23,11 +23,17 @@ export const TEXTS = {
 		runsOn: { hosted: 'On GripForge', local: 'On your machine, in the npm package' },
 		scope: 'Scope of the key',
 		cost: 'Cost',
-		costs: { free: 'Free', quoted: 'May cost credits, never more than `max_cost`' },
+		costs: {
+			free: 'Free',
+			confirmed:
+				'Nothing to confirm while the weekly usage of the subscription pays. When credits or an included creation would pay, the cost is announced and nothing starts before `confirm`'
+		},
 		answer: 'Answer',
 		answers: {
 			none: 'At once',
-			job: 'A job, at once. The work goes on after the answer.'
+			job: 'A job, at once. The work goes on after the answer.',
+			confirmed:
+				'A job, at once: the work goes on after the answer. Or a cost to confirm: nothing was started.'
 		},
 		effect: 'Effect',
 		effects: { read: 'Reads only', write: 'Writes', destroy: 'Deletes or stops something' },
@@ -122,12 +128,15 @@ export const TEXTS = {
 		cost: 'Coût',
 		costs: {
 			free: 'Gratuit',
-			quoted: 'Peut coûter des crédits, jamais plus que `max_cost`'
+			confirmed:
+				"Rien à confirmer tant que l'usage de la semaine de l'abonnement paie. Si des crédits ou une création incluse paieraient, le coût est annoncé et rien ne part avant `confirm`"
 		},
 		answer: 'Réponse',
 		answers: {
 			none: 'Tout de suite',
-			job: 'Un travail, tout de suite. Il continue après la réponse.'
+			job: 'Un travail, tout de suite. Il continue après la réponse.',
+			confirmed:
+				"Un travail, tout de suite : il continue après la réponse. Ou un coût à confirmer : rien n'a été lancé."
 		},
 		effect: 'Effet',
 		effects: {

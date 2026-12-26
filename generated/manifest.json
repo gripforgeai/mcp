@@ -1,8 +1,8 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:5d3a8b2282b4ac1e76797859f50a78279df773388125324bfdab13b63fe888d8",
+  "fingerprint": "sha256:43c665980046210d89dbf31dd453a6b26ab5c414a60ba4ad2789aef0c80fe63a",
   "version": "1.0.0-dev.0",
-  "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate makes a new animation asset. The user puts an animation on a rigged model by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks an image, then model3d.generate.\n- Visual effect: vfx.generate makes a new asset. LOD, finish, weapon grip, face: processes of generator_list. All still being completed: tell the user that they may fail.\n- By hand, by the user (paint, bones, face): studio_open, if listed. opened says window or link. When it gives no job, look with asset_get. To let the user start a creation on the site: generation_open.\n\nRules:\n1. Spending and publishing each need a clear yes from the user, for that exact action. One yes covers one start or one publication. Before a start, show generation_quote, then call generation_start with its max_cost. If cost is null, the subscription pays and max_cost limits nothing: say so.\n2. Never change a payment setting: only the user does, on the site.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds, not sooner.\n4. A process on an asset adds a version, which does not become the current one. Read it with its number, given by the job. Make it current with asset_update only if the user accepts it. By default, the next process starts from the latest ready version, even one that the user refused: give versionId, or warn them first.\n5. Never guess parameters: generator_get gives the exact schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, they never block.\nMore: doc_search.",
+  "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate makes a new animation asset. The user puts an animation on a rigged model by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks an image, then model3d.generate.\n- Visual effect: vfx.generate makes a new asset. LOD, finish, weapon grip, face: processes of generator_list. All still being completed: tell the user that they may fail.\n- By hand, by the user (paint, bones, face): studio_open, if listed. opened says window or link. When it gives no job, look with asset_get. To let the user start a creation on the site: generation_open.\n\nRules:\n1. Publishing needs a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds, not sooner.\n4. A process on an asset adds a version, which does not become the current one. Read it with its number, given by the job. Make it current with asset_update only if the user accepts it. By default, the next process starts from the latest ready version, even one that the user refused: give versionId, or warn them first.\n5. Never guess parameters: generator_get gives the exact schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, they never block.\nMore: doc_search.",
   "categories": [
     {
       "id": "space",
@@ -3483,10 +3483,10 @@
       }
     },
     {
-      "id": "quote",
+      "id": "cost",
       "title": {
-        "en": "Know what a generation costs before starting it.",
-        "fr": "Connaître le coût d'une génération avant de la lancer."
+        "en": "Know what a generation costs before it is paid.",
+        "fr": "Connaître le coût d'une génération avant qu'elle soit payée."
       }
     },
     {
@@ -3527,8 +3527,8 @@
     {
       "id": "compte",
       "title": {
-        "en": "Read the account, its space and its credits.",
-        "fr": "Lire le compte, son espace et ses crédits."
+        "en": "Read the account, its space, what pays and what is left.",
+        "fr": "Lire le compte, son espace, ce qui paie et ce qui reste."
       }
     }
   ],
@@ -3588,13 +3588,6 @@
       }
     },
     {
-      "code": "cost.over_max",
-      "how_to_fix": {
-        "en": "Nothing was started. Show the user the cost given in the message and get their agreement, then call again with max_cost: {max_cost}.",
-        "fr": "Rien n'a été lancé. Montrer à l'utilisateur le coût donné dans le message et obtenir son accord, puis rappeler avec max_cost : {max_cost}."
-      }
-    },
-    {
       "code": "rate.limited",
       "how_to_fix": {
         "en": "Wait {retry_after_s} seconds, then call again with the same arguments.",
@@ -3611,15 +3604,15 @@
     {
       "code": "job.failed",
       "how_to_fix": {
-        "en": "Do not start it again by yourself. Read \"message\" and \"charged\" in the job, tell the user, and change what the message names. Another attempt is a new generation: quote it and get their agreement.",
-        "fr": "Ne pas relancer de soi-même. Lire « message » et « charged » dans le travail, le dire à l'utilisateur, et changer ce que nomme le message. Un autre essai est une nouvelle génération : la chiffrer et obtenir son accord."
+        "en": "Do not start it again by yourself. Read \"message\" and \"charged\" in the job, tell the user, and change what the message names. Another attempt is a new generation: if it announces a cost, get their agreement again.",
+        "fr": "Ne pas relancer de soi-même. Lire « message » et « charged » dans le travail, le dire à l'utilisateur, et changer ce que nomme le message. Un autre essai est une nouvelle génération : si elle annonce un coût, obtenir de nouveau son accord."
       }
     },
     {
       "code": "job.lost",
       "how_to_fix": {
-        "en": "Do not start it again. GripForge has no news of this job, but it may still finish, make its asset and be charged, never above the max_cost accepted for a quoted cost. Tell the user, then read it again later with job_get, and look with asset_search. Another attempt is a new generation, which may be charged as well: quote it and get their agreement.",
-        "fr": "Ne pas relancer. GripForge n'a plus de nouvelles de ce travail, mais il peut encore finir, créer son asset et être débité, jamais au-delà du max_cost accepté pour un coût chiffré. Le dire à l'utilisateur, puis le relire plus tard avec job_get, et regarder avec asset_search. Un autre essai est une nouvelle génération, qui peut être débitée elle aussi : la chiffrer et obtenir son accord."
+        "en": "Do not start it again. GripForge has no news of this job, but it may still finish, make its asset and be charged, never above the cost that was announced and confirmed. Tell the user, then read it again later with job_get, and look with asset_search. Another attempt is a new generation, which may be charged as well: if it announces a cost, get their agreement again.",
+        "fr": "Ne pas relancer. GripForge n'a plus de nouvelles de ce travail, mais il peut encore finir, créer son asset et être débité, jamais au-delà du coût annoncé et confirmé. Le dire à l'utilisateur, puis le relire plus tard avec job_get, et regarder avec asset_search. Un autre essai est une nouvelle génération, qui peut être débitée elle aussi : si elle annonce un coût, obtenir de nouveau son accord."
       }
     },
     {
@@ -3681,6 +3674,13 @@
       "how_to_fix": {
         "en": "Nothing was started. Give the user the message and the link in \"url\" to unblock the account, then call again with the same arguments.",
         "fr": "Rien n'a été lancé. Donner à l'utilisateur le message et le lien de « url » pour débloquer le compte, puis rappeler avec les mêmes arguments."
+      }
+    },
+    {
+      "code": "credits.quota_near",
+      "how_to_fix": {
+        "en": "Nothing is blocked. Tell the user that {percent} % of the weekly usage of their subscription is used, never as a number of credits. Once it is used up, credits or included creations pay, and each start then waits for their yes.",
+        "fr": "Rien n'est bloqué. Dire à l'utilisateur que {percent} % de l'usage de la semaine de son abonnement est consommé, jamais en nombre de crédits. Une fois épuisé, des crédits ou des créations incluses paient, et chaque lancement attend alors son oui."
       }
     },
     {
@@ -5258,193 +5258,469 @@
       "description": "Pass it as cursor to read on. Null on the last page.",
       "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
     },
-    "quote/quote": {
+    "spend/confirmation": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "mode",
-        "cost",
-        "can_pay",
-        "max_cost"
+        "pays",
+        "credits",
+        "units",
+        "out_of_pack",
+        "confirm"
       ],
       "properties": {
-        "mode": {
+        "pays": {
           "type": "string",
           "enum": [
             "credits",
-            "subscriber"
+            "included"
           ],
-          "description": "How the account pays.",
-          "x-fr": "Comment le compte paie."
+          "description": "credits: purchased credits. included: a creation given by the subscription or bought in a pack.",
+          "x-fr": "credits : les crédits achetés. included : une création donnée par l'abonnement ou achetée dans un pack."
         },
-        "cost": {
+        "credits": {
           "type": [
             "number",
             "null"
           ],
           "minimum": 0,
-          "description": "Cost in credits. Null when the account sees no cost.",
-          "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+          "description": "Purchased credits it costs, never charged above: say \"N credits\". Null when an included creation pays.",
+          "x-fr": "Crédits achetés que cela coûte, jamais débité au-delà : dire « N crédits ». Null si une création incluse paie."
         },
-        "lines": {
+        "units": {
           "type": [
-            "array",
+            "object",
             "null"
           ],
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "key",
-              "credits"
-            ],
-            "properties": {
-              "key": {
-                "type": "string",
-                "description": "Identifier of the line, not a text for the user.",
-                "x-fr": "Identifiant de la ligne, pas un texte pour l'utilisateur."
-              },
-              "credits": {
-                "type": "number"
-              }
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "count",
+            "left",
+            "total"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "models, concepts (one per image), textures, animations, vfx, huds…",
+              "x-fr": "models, concepts (un par image), textures, animations, vfx, huds…"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How many it takes.",
+              "x-fr": "Combien cela en prend."
+            },
+            "left": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Left now, before this start.",
+              "x-fr": "Restantes maintenant, avant ce lancement."
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Out of how many.",
+              "x-fr": "Sur combien."
             }
           },
-          "description": "Detail of the cost.",
-          "x-fr": "Détail du coût."
+          "description": "Included creations it costs: say \"1 model, 4 of 5 left\". Null when credits pay.",
+          "x-fr": "Créations incluses que cela coûte : dire « 1 modèle, reste 4 sur 5 ». Null si les crédits paient."
         },
-        "can_pay": {
-          "type": "boolean"
+        "out_of_pack": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Options asked for that stop an included creation from paying.",
+          "x-fr": "Options demandées qui empêchent une création incluse de payer."
         },
-        "reason": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "Why the account cannot pay.",
-          "x-fr": "Pourquoi le compte ne peut pas payer."
-        },
-        "balance_after": {
-          "type": [
-            "number",
-            "null"
-          ],
-          "description": "Credits left afterwards.",
-          "x-fr": "Crédits restants ensuite."
-        },
-        "usage_percent": {
-          "type": [
-            "number",
-            "null"
-          ],
-          "minimum": 0,
-          "description": "Part of the subscription already used.",
-          "x-fr": "Part de l'abonnement déjà utilisée."
-        },
-        "max_cost": {
-          "type": "number",
-          "minimum": 0,
-          "description": "Value to pass to the tool that spends.",
-          "x-fr": "Valeur à passer à l'outil qui dépense."
+        "confirm": {
+          "type": "string",
+          "description": "After a clear yes of the user to this cost, call again with the same arguments and this value.",
+          "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
         }
       }
     },
-    "quote/quoteResult": {
+    "spend/spendResult": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "quote",
+        "job",
+        "confirmation",
         "warnings"
       ],
       "properties": {
-        "quote": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "mode",
-            "cost",
-            "can_pay",
-            "max_cost"
-          ],
-          "properties": {
-            "mode": {
-              "type": "string",
-              "enum": [
-                "credits",
-                "subscriber"
+        "job": {
+          "description": "The job started. Null: nothing was started, see confirmation.",
+          "x-fr": "Le travail lancé. Null : rien n'a été lancé, voir confirmation.",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "status",
+                "progress"
               ],
-              "description": "How the account pays.",
-              "x-fr": "Comment le compte paie."
-            },
-            "cost": {
-              "type": [
-                "number",
-                "null"
-              ],
-              "minimum": 0,
-              "description": "Cost in credits. Null when the account sees no cost.",
-              "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
-            },
-            "lines": {
-              "type": [
-                "array",
-                "null"
-              ],
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "key",
-                  "credits"
-                ],
-                "properties": {
-                  "key": {
-                    "type": "string",
-                    "description": "Identifier of the line, not a text for the user.",
-                    "x-fr": "Identifiant de la ligne, pas un texte pour l'utilisateur."
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^(?:gen|imp|stu)_.+$",
+                  "description": "Pass it as job_id.",
+                  "x-fr": "À passer dans job_id."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "generation",
+                    "import",
+                    "studio"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "queued",
+                    "running",
+                    "waiting_user",
+                    "succeeded",
+                    "failed",
+                    "cancelled"
+                  ]
+                },
+                "progress": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Name for the user, in the language of the request.",
+                  "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+                },
+                "cost": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Cost in credits. Null when the account sees no cost.",
+                  "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+                },
+                "charged": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Credits really charged. Nothing is charged for a failure.",
+                  "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+                },
+                "poll_after_s": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Seconds to wait before job_get. Null when the job is over.",
+                  "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                },
+                "result": {
+                  "x-short": {
+                    "whole_in": "job_get",
+                    "schema": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "The assets created, or the values made. Fields: see job_get.",
+                      "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+                    }
                   },
-                  "credits": {
-                    "type": "number"
-                  }
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "assets"
+                      ],
+                      "properties": {
+                        "assets": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "asset_id",
+                              "name",
+                              "category"
+                            ],
+                            "properties": {
+                              "asset_id": {
+                                "type": "string"
+                              },
+                              "version": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ],
+                                "minimum": 1
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "category": {
+                                "type": "string",
+                                "description": "3d, texture, sky, hud, animation…",
+                                "x-fr": "3d, texture, sky, hud, animation…"
+                              },
+                              "studio_url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "proposal": {
+                                "type": "boolean",
+                                "description": "True for a generated image that is not kept yet.",
+                                "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+                              }
+                            }
+                          }
+                        },
+                        "values": {
+                          "type": "object",
+                          "description": "What was made instead of an asset. Example: a HUD theme.",
+                          "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "error": {
+                  "x-short": {
+                    "whole_in": "job_get",
+                    "schema": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "code, message, how_to_fix. All the fields: see job_get.",
+                      "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+                    }
+                  },
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "code",
+                        "message",
+                        "how_to_fix"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "how_to_fix": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "Page to give to the user.",
+                          "x-fr": "Page à donner à l'utilisateur."
+                        },
+                        "fields": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "description": "Messages by path of the faulty argument. Example of a path: /params/type.",
+                          "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
+                          "propertyNames": {
+                            "pattern": "^/"
+                          }
+                        },
+                        "retry_after_s": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "description": "Seconds to wait before calling again.",
+                          "x-fr": "Secondes à attendre avant de rappeler."
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "studio_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "next": {
+                  "x-short": {
+                    "whole_in": "job_get",
+                    "schema": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "The next call, ready to send: tool and args, as in job_get.",
+                      "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+                    }
+                  },
+                  "description": "The next call, ready to send.",
+                  "x-fr": "L'appel suivant, prêt à envoyer.",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "tool",
+                        "args"
+                      ],
+                      "properties": {
+                        "tool": {
+                          "type": "string"
+                        },
+                        "args": {
+                          "type": "object"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
-              },
-              "description": "Detail of the cost.",
-              "x-fr": "Détail du coût."
+              }
             },
-            "can_pay": {
-              "type": "boolean"
-            },
-            "reason": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "description": "Why the account cannot pay.",
-              "x-fr": "Pourquoi le compte ne peut pas payer."
-            },
-            "balance_after": {
-              "type": [
-                "number",
-                "null"
-              ],
-              "description": "Credits left afterwards.",
-              "x-fr": "Crédits restants ensuite."
-            },
-            "usage_percent": {
-              "type": [
-                "number",
-                "null"
-              ],
-              "minimum": 0,
-              "description": "Part of the subscription already used.",
-              "x-fr": "Part de l'abonnement déjà utilisée."
-            },
-            "max_cost": {
-              "type": "number",
-              "minimum": 0,
-              "description": "Value to pass to the tool that spends.",
-              "x-fr": "Valeur à passer à l'outil qui dépense."
+            {
+              "type": "null"
             }
-          }
+          ]
+        },
+        "confirmation": {
+          "description": "A cost to announce to the user before anything starts. Null when the job was started.",
+          "x-fr": "Un coût à annoncer à l'utilisateur avant tout lancement. Null quand le travail a été lancé.",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pays",
+                "credits",
+                "units",
+                "out_of_pack",
+                "confirm"
+              ],
+              "properties": {
+                "pays": {
+                  "type": "string",
+                  "enum": [
+                    "credits",
+                    "included"
+                  ],
+                  "description": "credits: purchased credits. included: a creation given by the subscription or bought in a pack.",
+                  "x-fr": "credits : les crédits achetés. included : une création donnée par l'abonnement ou achetée dans un pack."
+                },
+                "credits": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "description": "Purchased credits it costs, never charged above: say \"N credits\". Null when an included creation pays.",
+                  "x-fr": "Crédits achetés que cela coûte, jamais débité au-delà : dire « N crédits ». Null si une création incluse paie."
+                },
+                "units": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "count",
+                    "left",
+                    "total"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "description": "models, concepts (one per image), textures, animations, vfx, huds…",
+                      "x-fr": "models, concepts (un par image), textures, animations, vfx, huds…"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "How many it takes.",
+                      "x-fr": "Combien cela en prend."
+                    },
+                    "left": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Left now, before this start.",
+                      "x-fr": "Restantes maintenant, avant ce lancement."
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Out of how many.",
+                      "x-fr": "Sur combien."
+                    }
+                  },
+                  "description": "Included creations it costs: say \"1 model, 4 of 5 left\". Null when credits pay.",
+                  "x-fr": "Créations incluses que cela coûte : dire « 1 modèle, reste 4 sur 5 ». Null si les crédits paient."
+                },
+                "out_of_pack": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Options asked for that stop an included creation from paying.",
+                  "x-fr": "Options demandées qui empêchent une création incluse de payer."
+                },
+                "confirm": {
+                  "type": "string",
+                  "description": "After a clear yes of the user to this cost, call again with the same arguments and this value.",
+                  "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "warnings": {
           "type": "array",
@@ -5601,7 +5877,7 @@
         },
         {
           "page": "usage",
-          "action": "credits, subscription and storage"
+          "action": "credits, subscription, included creations, what pays first and storage"
         },
         {
           "need": "compte"
@@ -5624,8 +5900,8 @@
         "fr": "Lire le compte"
       },
       "description": {
-        "en": "Account, space, credits, subscription usage and storage of the current key. Call it first: it says what the key may do, what blocks the account and where to buy credits.",
-        "fr": "Compte, espace, crédits, usage de l'abonnement et stockage de la clé actuelle. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits."
+        "en": "Account, space and storage of the current key, and what pays a generation: weekly usage of the subscription in percent, included creations left (X of Y), credits, what pays first. Call it first: it says what the key may do, what blocks the account and where to buy credits.",
+        "fr": "Compte, espace et stockage de la clé actuelle, et ce qui paie une génération : usage de la semaine de l'abonnement en pourcentage, créations incluses restantes (X sur Y), crédits, ce qui paie d'abord. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits."
       },
       "input": {
         "type": "object",
@@ -5720,8 +5996,14 @@
             "additionalProperties": false,
             "required": [
               "mode",
+              "pays",
+              "spend_first",
               "balance",
               "usage_percent",
+              "alert_percent",
+              "week_ends_at",
+              "units",
+              "month_ends_at",
               "blocked_reason",
               "buy_url"
             ],
@@ -5734,6 +6016,30 @@
                 ],
                 "description": "How the account pays.",
                 "x-fr": "Comment le compte paie."
+              },
+              "pays": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "quota",
+                  "included",
+                  "credits",
+                  null
+                ],
+                "description": "First reserve of spend_first that is not empty. quota: starts ask nothing. included only pays its own types. Null: nothing can pay.",
+                "x-fr": "Première réserve de spend_first qui n'est pas vide. quota : lancer ne demande rien. included ne paie que ses types. Null : rien ne peut payer."
+              },
+              "spend_first": {
+                "type": "string",
+                "enum": [
+                  "quota",
+                  "included",
+                  "credits"
+                ],
+                "description": "What pays first: quota is the weekly usage of the subscription, included the creations of units, credits the purchased credits.",
+                "x-fr": "Ce qui paie d'abord : quota, l'usage de la semaine de l'abonnement ; included, les créations de units ; credits, les crédits achetés."
               },
               "balance": {
                 "type": [
@@ -5749,8 +6055,71 @@
                   "null"
                 ],
                 "minimum": 0,
-                "description": "Part of the subscription already used. Null without a subscription.",
-                "x-fr": "Part de l'abonnement déjà utilisée. Null sans abonnement."
+                "description": "Part of the weekly usage of the subscription already used. Null without a subscription.",
+                "x-fr": "Part de l'usage de la semaine de l'abonnement déjà consommée. Null sans abonnement."
+              },
+              "alert_percent": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "description": "From this part of the weekly usage, the answers carry the warning credits.quota_near. 80 by default.",
+                "x-fr": "À partir de cette part de l'usage de la semaine, les réponses portent l'avertissement credits.quota_near. 80 par défaut."
+              },
+              "week_ends_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "When usage_percent starts again from 0 (ISO 8601). Null without a subscription.",
+                "x-fr": "Quand usage_percent repart de 0 (ISO 8601). Null sans abonnement."
+              },
+              "units": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "left",
+                    "total",
+                    "month_left"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "description": "models, concepts (one per image), textures, animations, vfx, huds…",
+                      "x-fr": "models, concepts (un par image), textures, animations, vfx, huds…"
+                    },
+                    "left": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Left now: say \"left of total\".",
+                      "x-fr": "Restantes maintenant : dire « left sur total »."
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Out of how many: those of the month, plus those bought once.",
+                      "x-fr": "Sur combien : celles du mois, plus celles achetées une fois."
+                    },
+                    "month_left": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Those of left that the subscription gave, lost at month_ends_at. The others do not expire.",
+                      "x-fr": "Celles de left données par l'abonnement, perdues à month_ends_at. Les autres n'expirent pas."
+                    }
+                  }
+                },
+                "description": "Included creations left, by type. Empty: none.",
+                "x-fr": "Créations incluses restantes, par type. Vide : aucune."
+              },
+              "month_ends_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Until when month_left can be used (ISO 8601). Null without a subscription.",
+                "x-fr": "Jusqu'à quand month_left est utilisable (ISO 8601). Null sans abonnement."
               },
               "blocked_reason": {
                 "type": [
@@ -5905,8 +6274,14 @@
             "other_workspaces": [],
             "credits": {
               "mode": "credits",
+              "pays": "credits",
+              "spend_first": "quota",
               "balance": "$any",
               "usage_percent": null,
+              "alert_percent": 80,
+              "week_ends_at": null,
+              "units": [],
+              "month_ends_at": null,
               "blocked_reason": null,
               "buy_url": "$any"
             },
@@ -5917,6 +6292,331 @@
               "state": "ok"
             },
             "client": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "subscriber",
+          "given": "subscriber",
+          "title": {
+            "en": "A subscriber: the weekly usage pays, read as a percentage",
+            "fr": "Un abonné : l'usage de la semaine paie, lu en pourcentage"
+          },
+          "input": {},
+          "output": {
+            "account": {
+              "email": "$any"
+            },
+            "key": {
+              "scopes": [
+                "read"
+              ]
+            },
+            "workspace": {
+              "workspace_id": "$any",
+              "name": "$any"
+            },
+            "other_workspaces": [],
+            "credits": {
+              "mode": "subscriber",
+              "pays": "quota",
+              "spend_first": "quota",
+              "balance": "$any",
+              "usage_percent": 40,
+              "alert_percent": 80,
+              "week_ends_at": "$any",
+              "units": [
+                {
+                  "kind": "models",
+                  "left": 9,
+                  "total": 10,
+                  "month_left": 9
+                },
+                {
+                  "kind": "concepts",
+                  "left": 30,
+                  "total": 30,
+                  "month_left": 30
+                }
+              ],
+              "month_ends_at": "$any",
+              "blocked_reason": null,
+              "buy_url": "$any"
+            },
+            "disk": {
+              "used_bytes": 0,
+              "quota_bytes": "$any",
+              "percent": 0,
+              "state": "ok"
+            },
+            "client": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "near-the-limit",
+          "given": "subscriber-near-limit",
+          "title": {
+            "en": "A subscriber close to the weekly limit: the warning says so",
+            "fr": "Un abonné proche de la limite de la semaine : l'avertissement le dit"
+          },
+          "input": {},
+          "output": {
+            "account": {
+              "email": "$any"
+            },
+            "key": {
+              "scopes": [
+                "read"
+              ]
+            },
+            "workspace": {
+              "workspace_id": "$any",
+              "name": "$any"
+            },
+            "other_workspaces": [],
+            "credits": {
+              "mode": "subscriber",
+              "pays": "quota",
+              "spend_first": "quota",
+              "balance": "$any",
+              "usage_percent": 85,
+              "alert_percent": 80,
+              "week_ends_at": "$any",
+              "units": [],
+              "month_ends_at": "$any",
+              "blocked_reason": null,
+              "buy_url": "$any"
+            },
+            "disk": {
+              "used_bytes": 0,
+              "quota_bytes": "$any",
+              "percent": 0,
+              "state": "ok"
+            },
+            "client": null,
+            "warnings": [
+              {
+                "code": "credits.quota_near",
+                "message": "$any",
+                "how_to_fix": "$any"
+              }
+            ]
+          }
+        },
+        {
+          "id": "without-subscription",
+          "given": "pack",
+          "title": {
+            "en": "Without a subscription: creations bought once pay first, then credits",
+            "fr": "Sans abonnement : les créations achetées une fois paient d'abord, puis les crédits"
+          },
+          "input": {},
+          "output": {
+            "account": {
+              "email": "$any"
+            },
+            "key": {
+              "scopes": [
+                "read"
+              ]
+            },
+            "workspace": {
+              "workspace_id": "$any",
+              "name": "$any"
+            },
+            "other_workspaces": [],
+            "credits": {
+              "mode": "credits",
+              "pays": "included",
+              "spend_first": "included",
+              "balance": 120,
+              "usage_percent": null,
+              "alert_percent": 80,
+              "week_ends_at": null,
+              "units": [
+                {
+                  "kind": "models",
+                  "left": 5,
+                  "total": 5,
+                  "month_left": 0
+                }
+              ],
+              "month_ends_at": null,
+              "blocked_reason": null,
+              "buy_url": "$any"
+            },
+            "disk": {
+              "used_bytes": 0,
+              "quota_bytes": "$any",
+              "percent": 0,
+              "state": "ok"
+            },
+            "client": null,
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "account_update",
+      "category": "space",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "usage",
+          "action": "choose what pays first, and when to be warned"
+        }
+      ],
+      "access": {
+        "scope": "spend"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Choose what pays first",
+        "fr": "Choisir ce qui paie d'abord"
+      },
+      "description": {
+        "en": "Change what pays a generation first (subscription usage, included creations or credits), or the part of the weekly usage from which a warning is given. Only when the user explicitly asks; never to work around an empty reserve. It applies to the whole account, in every space. A generation already started keeps its setting. Nothing is bought or charged.",
+        "fr": "Changer ce qui paie d'abord une génération (usage de l'abonnement, créations incluses ou crédits), ou la part de l'usage de la semaine à partir de laquelle un avertissement est donné. Seulement quand l'utilisateur le demande explicitement ; jamais pour contourner une réserve vide. Vaut pour tout le compte. Une génération déjà lancée garde son réglage. Rien n'est acheté ni débité."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "minProperties": 1,
+        "properties": {
+          "spend_first": {
+            "type": "string",
+            "enum": [
+              "quota",
+              "included",
+              "credits"
+            ],
+            "description": "Order. quota: weekly usage, included creations, credits. included: creations, usage, credits. credits: credits, usage, creations.",
+            "x-fr": "Ordre. quota : usage de la semaine, créations incluses, crédits. included : créations, usage, crédits. credits : crédits, usage, créations."
+          },
+          "alert_percent": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Part of the weekly usage, in percent, from which the answers warn that the limit is near. 80 by default.",
+            "x-fr": "Part de l'usage de la semaine, en pourcentage, à partir de laquelle les réponses préviennent que la limite approche. 80 par défaut."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "spend_first",
+          "alert_percent",
+          "warnings"
+        ],
+        "properties": {
+          "spend_first": {
+            "type": "string",
+            "enum": [
+              "quota",
+              "included",
+              "credits"
+            ],
+            "description": "The order now in place. account_get gives what is left.",
+            "x-fr": "L'ordre désormais en place. account_get donne ce qui reste."
+          },
+          "alert_percent": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "The warning threshold now in place.",
+            "x-fr": "Le seuil d'avertissement désormais en place."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais.",
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+              }
+            }
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "auth.scope",
+        "http.forbidden",
+        "rate.limited",
+        "tool.unavailable",
+        "tool.outcome_unknown"
+      ],
+      "examples": [
+        {
+          "id": "included-first",
+          "given": "pack",
+          "title": {
+            "en": "The user asked that included creations pay first",
+            "fr": "L'utilisateur a demandé que les créations incluses paient d'abord"
+          },
+          "input": {
+            "spend_first": "included"
+          },
+          "output": {
+            "spend_first": "included",
+            "alert_percent": 80,
+            "warnings": []
+          }
+        },
+        {
+          "id": "warn-earlier",
+          "given": "subscriber",
+          "title": {
+            "en": "The user asked to be warned from 60 % of the weekly usage",
+            "fr": "L'utilisateur a demandé à être prévenu dès 60 % de l'usage de la semaine"
+          },
+          "input": {
+            "alert_percent": 60
+          },
+          "output": {
+            "spend_first": "quota",
+            "alert_percent": 60,
             "warnings": []
           }
         }
@@ -9385,8 +10085,8 @@
         "fr": "Ouvrir une page Créer"
       },
       "description": {
-        "en": "Open the page of the site that creates a model, a texture, a sky, an animation, a HUD or a HUD theme, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_quote.",
-        "fr": "Ouvre la page du site qui crée un modèle, une texture, un ciel, une animation, un HUD ou un thème de HUD, ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance lui-même. Un texte n'est jamais mis dans l'adresse : un avertissement nomme ce qui reste à saisir. Pour lancer soi-même, prendre generation_quote."
+        "en": "Open the page of the site that creates a model, a texture, a sky, an animation, a HUD or a HUD theme, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_start.",
+        "fr": "Ouvre la page du site qui crée un modèle, une texture, un ciel, une animation, un HUD ou un thème de HUD, ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance lui-même. Un texte n'est jamais mis dans l'adresse : un avertissement nomme ce qui reste à saisir. Pour lancer soi-même, prendre generation_start."
       },
       "input": {
         "type": "object",
@@ -9586,279 +10286,6 @@
       ]
     },
     {
-      "name": "generation_quote",
-      "category": "create",
-      "since": "1.0.0",
-      "availability": "stable",
-      "runs": "hosted",
-      "reflects": [
-        {
-          "page": "create",
-          "action": "total on the start button"
-        },
-        {
-          "page": "create-texture",
-          "action": "total on the start button"
-        },
-        {
-          "page": "create-animation",
-          "action": "total on the start button"
-        },
-        {
-          "page": "create-hud",
-          "action": "total on the start button"
-        },
-        {
-          "need": "quote"
-        }
-      ],
-      "access": {
-        "scope": "read"
-      },
-      "cost": "free",
-      "long": "none",
-      "always_load": false,
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      },
-      "title": {
-        "en": "Quote a generation",
-        "fr": "Chiffrer une génération"
-      },
-      "description": {
-        "en": "Cost of a generation before starting it, and whether the account can pay. Nothing is started and nothing is charged. Show the result to the user, get their agreement, then call generation_start with the same params and the max_cost given here.",
-        "fr": "Coût d'une génération avant de la lancer, et si le compte peut payer. Rien n'est lancé ni débité. Montrer le résultat à l'utilisateur, obtenir son accord, puis appeler generation_start avec les mêmes params et le max_cost donné ici."
-      },
-      "input": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "generator",
-          "params"
-        ],
-        "properties": {
-          "generator": {
-            "type": "string",
-            "maxLength": 80,
-            "description": "Generator id from generator_list. Example: model3d.generate.",
-            "x-fr": "Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate."
-          },
-          "params": {
-            "type": "object",
-            "description": "Parameters of this generator: generator_get gives their schema. versionId takes a version_id of asset_get; left out: the latest ready version.",
-            "x-fr": "Paramètres de ce générateur : generator_get donne leur schéma. versionId prend un version_id d'asset_get ; absent : la dernière version prête."
-          }
-        }
-      },
-      "output": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "quote",
-          "warnings"
-        ],
-        "properties": {
-          "quote": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "mode",
-              "cost",
-              "can_pay",
-              "max_cost"
-            ],
-            "properties": {
-              "mode": {
-                "type": "string",
-                "enum": [
-                  "credits",
-                  "subscriber"
-                ],
-                "description": "How the account pays.",
-                "x-fr": "Comment le compte paie."
-              },
-              "cost": {
-                "type": [
-                  "number",
-                  "null"
-                ],
-                "minimum": 0,
-                "description": "Cost in credits. Null when the account sees no cost.",
-                "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
-              },
-              "lines": {
-                "type": [
-                  "array",
-                  "null"
-                ],
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "key",
-                    "credits"
-                  ],
-                  "properties": {
-                    "key": {
-                      "type": "string",
-                      "description": "Identifier of the line, not a text for the user.",
-                      "x-fr": "Identifiant de la ligne, pas un texte pour l'utilisateur."
-                    },
-                    "credits": {
-                      "type": "number"
-                    }
-                  }
-                },
-                "description": "Detail of the cost.",
-                "x-fr": "Détail du coût."
-              },
-              "can_pay": {
-                "type": "boolean"
-              },
-              "reason": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "description": "Why the account cannot pay.",
-                "x-fr": "Pourquoi le compte ne peut pas payer."
-              },
-              "balance_after": {
-                "type": [
-                  "number",
-                  "null"
-                ],
-                "description": "Credits left afterwards.",
-                "x-fr": "Crédits restants ensuite."
-              },
-              "usage_percent": {
-                "type": [
-                  "number",
-                  "null"
-                ],
-                "minimum": 0,
-                "description": "Part of the subscription already used.",
-                "x-fr": "Part de l'abonnement déjà utilisée."
-              },
-              "max_cost": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Value to pass to the tool that spends.",
-                "x-fr": "Valeur à passer à l'outil qui dépense."
-              }
-            }
-          },
-          "warnings": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "code",
-                "message",
-                "how_to_fix"
-              ],
-              "properties": {
-                "code": {
-                  "type": "string"
-                },
-                "message": {
-                  "type": "string"
-                },
-                "how_to_fix": {
-                  "type": "string"
-                }
-              }
-            },
-            "description": "Advice. Never blocks.",
-            "x-fr": "Conseils. Ne bloquent jamais.",
-            "x-short": {
-              "whole_in": "job_get",
-              "schema": {
-                "type": "array",
-                "items": {
-                  "type": "object"
-                },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
-              }
-            }
-          }
-        }
-      },
-      "errors": [
-        "validation.failed",
-        "generation.unknown_option",
-        "generation.invalid_params",
-        "generation.option_inactive",
-        "auth.scope",
-        "http.forbidden",
-        "rate.limited",
-        "tool.unavailable"
-      ],
-      "examples": [
-        {
-          "id": "stone-well",
-          "given": "minimal",
-          "title": {
-            "en": "A 3D model from an image",
-            "fr": "Un modèle 3D depuis une image"
-          },
-          "input": {
-            "generator": "model3d.generate",
-            "params": {
-              "image": "$fixture.concept",
-              "type": "object",
-              "profil": "standard"
-            }
-          },
-          "output": {
-            "quote": {
-              "mode": "credits",
-              "cost": 10,
-              "lines": "$any",
-              "can_pay": true,
-              "reason": null,
-              "balance_after": "$any",
-              "usage_percent": null,
-              "max_cost": 10
-            },
-            "warnings": "$any"
-          }
-        },
-        {
-          "id": "free",
-          "given": "minimal",
-          "title": {
-            "en": "A free process",
-            "fr": "Un traitement gratuit"
-          },
-          "input": {
-            "generator": "model3d.etalon",
-            "params": {
-              "assetId": "$fixture.asset3d"
-            }
-          },
-          "output": {
-            "quote": {
-              "mode": "credits",
-              "cost": 0,
-              "lines": [],
-              "can_pay": true,
-              "reason": null,
-              "balance_after": "$any",
-              "usage_percent": null,
-              "max_cost": 0
-            },
-            "warnings": []
-          }
-        }
-      ]
-    },
-    {
       "name": "generation_start",
       "category": "create",
       "since": "1.0.0",
@@ -9902,13 +10329,16 @@
           "action": "request tab"
         },
         {
+          "need": "cost"
+        },
+        {
           "need": "gen"
         }
       ],
       "access": {
         "scope": "spend"
       },
-      "cost": "quoted",
+      "cost": "confirmed",
       "long": "job",
       "always_load": false,
       "annotations": {
@@ -9922,8 +10352,8 @@
         "fr": "Lancer une génération"
       },
       "description": {
-        "en": "Start a generation or an asset process listed by generator_list. May cost credits: show generation_quote first, get a clear yes from the user for this start, then pass its max_cost. One yes covers one start. Returns a job at once; read it with job_get. A process adds a version to the asset, which does not become the current one.",
-        "fr": "Lance une génération ou un traitement d'asset, lu dans generator_list. Peut coûter des crédits : montrer d'abord generation_quote, obtenir un oui clair de l'utilisateur pour ce lancement, puis passer son max_cost. Un oui vaut un lancement. Rend un travail tout de suite ; le lire avec job_get. Un traitement ajoute une version à l'asset, qui ne devient pas la version courante."
+        "en": "Start a generation or an asset process of generator_list. It starts at once when it costs nothing or when the weekly usage of the subscription pays: do not ask. If credits or an included creation would pay, nothing starts: say the cost of confirmation, get a clear yes from the user, then call again with confirm. Read the job with job_get. A process adds a version, not the current one.",
+        "fr": "Lance une génération ou un traitement de generator_list. Part aussitôt si cela ne coûte rien ou si l'usage de la semaine de l'abonnement paie : ne rien demander. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût de confirmation, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Lire le travail avec job_get. Un traitement ajoute une version, non courante."
       },
       "input": {
         "type": "object",
@@ -9931,7 +10361,6 @@
         "required": [
           "generator",
           "params",
-          "max_cost",
           "idempotency_key"
         ],
         "properties": {
@@ -9946,18 +10375,19 @@
             "description": "Parameters of this generator: generator_get gives their schema. versionId takes a version_id of asset_get; left out: the latest ready version.",
             "x-fr": "Paramètres de ce générateur : generator_get donne leur schéma. versionId prend un version_id d'asset_get ; absent : la dernière version prête."
           },
-          "max_cost": {
-            "type": "number",
-            "minimum": 0,
-            "description": "Highest cost accepted, in credits: copy it from generation_quote. Nothing starts above it. A quoted cost is never charged above it, rounded down.",
-            "x-fr": "Coût maximal, en crédits : recopier celui de generation_quote. Rien ne démarre au-dessus. Un coût chiffré n'est jamais débité au-delà, arrondi vers le bas."
+          "confirm": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Only after an answer that has confirmation, and a clear yes of the user to that cost: its confirm value. One yes covers one start.",
+            "x-fr": "Seulement après une réponse qui porte confirmation, et un oui clair de l'utilisateur à ce coût : sa valeur confirm. Un oui vaut un lancement."
           },
           "idempotency_key": {
             "type": "string",
             "minLength": 8,
             "maxLength": 64,
-            "description": "Any unique string. Same key = same job, never charged twice.",
-            "x-fr": "Une chaîne unique. Même clé = même travail, jamais débité deux fois."
+            "description": "Any unique string, the same in the call that confirms. Same key = same job, never charged twice.",
+            "x-fr": "Une chaîne unique, la même dans l'appel qui confirme. Même clé = même travail, jamais débité deux fois."
           }
         }
       },
@@ -9966,277 +10396,380 @@
         "additionalProperties": false,
         "required": [
           "job",
+          "confirmation",
           "warnings"
         ],
         "properties": {
           "job": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "id",
-              "kind",
-              "status",
-              "progress"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "pattern": "^(?:gen|imp|stu)_.+$",
-                "description": "Pass it as job_id.",
-                "x-fr": "À passer dans job_id."
-              },
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "generation",
-                  "import",
-                  "studio"
-                ]
-              },
-              "status": {
-                "type": "string",
-                "enum": [
-                  "queued",
-                  "running",
-                  "waiting_user",
-                  "succeeded",
-                  "failed",
-                  "cancelled"
-                ]
-              },
-              "progress": {
-                "type": [
-                  "number",
-                  "null"
+            "description": "The job started. Null: nothing was started, see confirmation.",
+            "x-fr": "Le travail lancé. Null : rien n'a été lancé, voir confirmation.",
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "status",
+                  "progress"
                 ],
-                "minimum": 0,
-                "maximum": 100
-              },
-              "title": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "description": "Name for the user, in the language of the request.",
-                "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
-              },
-              "cost": {
-                "type": [
-                  "number",
-                  "null"
-                ],
-                "minimum": 0,
-                "description": "Cost in credits. Null when the account sees no cost.",
-                "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
-              },
-              "charged": {
-                "type": [
-                  "number",
-                  "null"
-                ],
-                "minimum": 0,
-                "description": "Credits really charged. Nothing is charged for a failure.",
-                "x-fr": "Crédits réellement débités. Un échec ne débite rien."
-              },
-              "poll_after_s": {
-                "type": [
-                  "number",
-                  "null"
-                ],
-                "minimum": 0,
-                "description": "Seconds to wait before job_get. Null when the job is over.",
-                "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
-              },
-              "result": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "The assets created, or the values made. Fields: see job_get.",
-                    "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
-                  }
-                },
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "assets"
-                    ],
-                    "properties": {
-                      "assets": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "additionalProperties": false,
-                          "required": [
-                            "asset_id",
-                            "name",
-                            "category"
-                          ],
-                          "properties": {
-                            "asset_id": {
-                              "type": "string"
-                            },
-                            "version": {
-                              "type": [
-                                "integer",
-                                "null"
-                              ],
-                              "minimum": 1
-                            },
-                            "name": {
-                              "type": "string"
-                            },
-                            "category": {
-                              "type": "string",
-                              "description": "3d, texture, sky, hud, animation…",
-                              "x-fr": "3d, texture, sky, hud, animation…"
-                            },
-                            "studio_url": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "proposal": {
-                              "type": "boolean",
-                              "description": "True for a generated image that is not kept yet.",
-                              "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
-                            }
-                          }
-                        }
-                      },
-                      "values": {
-                        "type": "object",
-                        "description": "What was made instead of an asset. Example: a HUD theme.",
-                        "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
-                      }
-                    }
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?:gen|imp|stu)_.+$",
+                    "description": "Pass it as job_id.",
+                    "x-fr": "À passer dans job_id."
                   },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "error": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "generation",
+                      "import",
+                      "studio"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "running",
+                      "waiting_user",
+                      "succeeded",
+                      "failed",
+                      "cancelled"
+                    ]
+                  },
+                  "progress": {
                     "type": [
-                      "object",
+                      "number",
                       "null"
                     ],
-                    "description": "code, message, how_to_fix. All the fields: see job_get.",
-                    "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
-                  }
-                },
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "code",
-                      "message",
-                      "how_to_fix"
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
                     ],
-                    "properties": {
-                      "code": {
-                        "type": "string"
-                      },
-                      "message": {
-                        "type": "string"
-                      },
-                      "how_to_fix": {
-                        "type": "string"
-                      },
-                      "url": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "description": "Page to give to the user.",
-                        "x-fr": "Page à donner à l'utilisateur."
-                      },
-                      "fields": {
+                    "description": "Name for the user, in the language of the request.",
+                    "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+                  },
+                  "cost": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Cost in credits. Null when the account sees no cost.",
+                    "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+                  },
+                  "charged": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Credits really charged. Nothing is charged for a failure.",
+                    "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+                  },
+                  "poll_after_s": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Seconds to wait before job_get. Null when the job is over.",
+                    "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                  },
+                  "result": {
+                    "x-short": {
+                      "whole_in": "job_get",
+                      "schema": {
                         "type": [
                           "object",
                           "null"
                         ],
-                        "additionalProperties": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
+                        "description": "The assets created, or the values made. Fields: see job_get.",
+                        "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+                      }
+                    },
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "assets"
+                        ],
+                        "properties": {
+                          "assets": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "asset_id",
+                                "name",
+                                "category"
+                              ],
+                              "properties": {
+                                "asset_id": {
+                                  "type": "string"
+                                },
+                                "version": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ],
+                                  "minimum": 1
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "category": {
+                                  "type": "string",
+                                  "description": "3d, texture, sky, hud, animation…",
+                                  "x-fr": "3d, texture, sky, hud, animation…"
+                                },
+                                "studio_url": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "proposal": {
+                                  "type": "boolean",
+                                  "description": "True for a generated image that is not kept yet.",
+                                  "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+                                }
+                              }
+                            }
+                          },
+                          "values": {
+                            "type": "object",
+                            "description": "What was made instead of an asset. Example: a HUD theme.",
+                            "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
                           }
-                        },
-                        "description": "Messages by path of the faulty argument. Example of a path: /params/type.",
-                        "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
-                        "propertyNames": {
-                          "pattern": "^/"
                         }
                       },
-                      "retry_after_s": {
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "error": {
+                    "x-short": {
+                      "whole_in": "job_get",
+                      "schema": {
                         "type": [
-                          "number",
+                          "object",
                           "null"
                         ],
-                        "minimum": 0,
-                        "description": "Seconds to wait before calling again.",
-                        "x-fr": "Secondes à attendre avant de rappeler."
+                        "description": "code, message, how_to_fix. All the fields: see job_get.",
+                        "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
                       }
-                    }
+                    },
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "code",
+                          "message",
+                          "how_to_fix"
+                        ],
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "how_to_fix": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Page to give to the user.",
+                            "x-fr": "Page à donner à l'utilisateur."
+                          },
+                          "fields": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "additionalProperties": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "description": "Messages by path of the faulty argument. Example of a path: /params/type.",
+                            "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
+                            "propertyNames": {
+                              "pattern": "^/"
+                            }
+                          },
+                          "retry_after_s": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "minimum": 0,
+                            "description": "Seconds to wait before calling again.",
+                            "x-fr": "Secondes à attendre avant de rappeler."
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
-                  {
-                    "type": "null"
+                  "studio_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "next": {
+                    "x-short": {
+                      "whole_in": "job_get",
+                      "schema": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "description": "The next call, ready to send: tool and args, as in job_get.",
+                        "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+                      }
+                    },
+                    "description": "The next call, ready to send.",
+                    "x-fr": "L'appel suivant, prêt à envoyer.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "tool",
+                          "args"
+                        ],
+                        "properties": {
+                          "tool": {
+                            "type": "string"
+                          },
+                          "args": {
+                            "type": "object"
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
-                ]
+                }
               },
-              "studio_url": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "next": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confirmation": {
+            "description": "A cost to announce to the user before anything starts. Null when the job was started.",
+            "x-fr": "Un coût à annoncer à l'utilisateur avant tout lancement. Null quand le travail a été lancé.",
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "pays",
+                  "credits",
+                  "units",
+                  "out_of_pack",
+                  "confirm"
+                ],
+                "properties": {
+                  "pays": {
+                    "type": "string",
+                    "enum": [
+                      "credits",
+                      "included"
+                    ],
+                    "description": "credits: purchased credits. included: a creation given by the subscription or bought in a pack.",
+                    "x-fr": "credits : les crédits achetés. included : une création donnée par l'abonnement ou achetée dans un pack."
+                  },
+                  "credits": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Purchased credits it costs, never charged above: say \"N credits\". Null when an included creation pays.",
+                    "x-fr": "Crédits achetés que cela coûte, jamais débité au-delà : dire « N crédits ». Null si une création incluse paie."
+                  },
+                  "units": {
                     "type": [
                       "object",
                       "null"
                     ],
-                    "description": "The next call, ready to send: tool and args, as in job_get.",
-                    "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
-                  }
-                },
-                "description": "The next call, ready to send.",
-                "x-fr": "L'appel suivant, prêt à envoyer.",
-                "anyOf": [
-                  {
-                    "type": "object",
                     "additionalProperties": false,
                     "required": [
-                      "tool",
-                      "args"
+                      "kind",
+                      "count",
+                      "left",
+                      "total"
                     ],
                     "properties": {
-                      "tool": {
-                        "type": "string"
+                      "kind": {
+                        "type": "string",
+                        "description": "models, concepts (one per image), textures, animations, vfx, huds…",
+                        "x-fr": "models, concepts (un par image), textures, animations, vfx, huds…"
                       },
-                      "args": {
-                        "type": "object"
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "How many it takes.",
+                        "x-fr": "Combien cela en prend."
+                      },
+                      "left": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Left now, before this start.",
+                        "x-fr": "Restantes maintenant, avant ce lancement."
+                      },
+                      "total": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Out of how many.",
+                        "x-fr": "Sur combien."
                       }
-                    }
+                    },
+                    "description": "Included creations it costs: say \"1 model, 4 of 5 left\". Null when credits pay.",
+                    "x-fr": "Créations incluses que cela coûte : dire « 1 modèle, reste 4 sur 5 ». Null si les crédits paient."
                   },
-                  {
-                    "type": "null"
+                  "out_of_pack": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Options asked for that stop an included creation from paying.",
+                    "x-fr": "Options demandées qui empêchent une création incluse de payer."
+                  },
+                  "confirm": {
+                    "type": "string",
+                    "description": "After a clear yes of the user to this cost, call again with the same arguments and this value.",
+                    "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
                   }
-                ]
+                }
+              },
+              {
+                "type": "null"
               }
-            }
+            ]
           },
           "warnings": {
             "type": "array",
@@ -10282,7 +10815,6 @@
         "generation.invalid_params",
         "generation.option_inactive",
         "generation.category_unavailable",
-        "cost.over_max",
         "credits.cannot_pay",
         "disk_usage.over",
         "auth.scope",
@@ -10296,15 +10828,14 @@
           "id": "game-format",
           "given": "minimal",
           "title": {
-            "en": "Put a model in game format (free)",
-            "fr": "Mettre un modèle au format jeu (gratuit)"
+            "en": "Put a model in game format: free, it starts at once",
+            "fr": "Mettre un modèle au format jeu : gratuit, il part tout de suite"
           },
           "input": {
             "generator": "model3d.etalon",
             "params": {
               "assetId": "$fixture.asset3d"
             },
-            "max_cost": 0,
             "idempotency_key": "doc-etalon-1"
           },
           "output": {
@@ -10327,15 +10858,16 @@
                 }
               }
             },
+            "confirmation": null,
             "warnings": []
           }
         },
         {
-          "id": "stone-well",
-          "given": "minimal",
+          "id": "usage-pays",
+          "given": "subscriber",
           "title": {
-            "en": "A 3D model from a concept image",
-            "fr": "Un modèle 3D depuis une image de concept"
+            "en": "A subscriber: the weekly usage pays, it starts at once",
+            "fr": "Un abonné : l'usage de la semaine paie, il part tout de suite"
           },
           "input": {
             "generator": "model3d.generate",
@@ -10344,7 +10876,75 @@
               "type": "object",
               "profil": "standard"
             },
-            "max_cost": 10,
+            "idempotency_key": "doc-well-usage-1"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "generation",
+              "status": "queued",
+              "progress": 0,
+              "title": "$any",
+              "cost": null,
+              "charged": 0,
+              "poll_after_s": 20,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "confirmation": null,
+            "warnings": "$any"
+          }
+        },
+        {
+          "id": "credits-announced",
+          "given": "minimal",
+          "title": {
+            "en": "Credits would pay: the cost is announced, nothing starts",
+            "fr": "Des crédits paieraient : le coût est annoncé, rien ne part"
+          },
+          "input": {
+            "generator": "model3d.generate",
+            "params": {
+              "image": "$fixture.concept",
+              "type": "object",
+              "profil": "standard"
+            },
+            "idempotency_key": "doc-well-1"
+          },
+          "output": {
+            "job": null,
+            "confirmation": {
+              "pays": "credits",
+              "credits": 10,
+              "units": null,
+              "out_of_pack": [],
+              "confirm": "$any"
+            },
+            "warnings": "$any"
+          }
+        },
+        {
+          "id": "credits-confirmed",
+          "given": "minimal",
+          "title": {
+            "en": "The user said yes to 10 credits: the same call, with confirm",
+            "fr": "L'utilisateur a dit oui à 10 crédits : le même appel, avec confirm"
+          },
+          "input": {
+            "generator": "model3d.generate",
+            "params": {
+              "image": "$fixture.concept",
+              "type": "object",
+              "profil": "standard"
+            },
+            "confirm": "$fixture.confirmCredits",
             "idempotency_key": "doc-well-1"
           },
           "output": {
@@ -10366,6 +10966,73 @@
                   "job_id": "$any"
                 }
               }
+            },
+            "confirmation": null,
+            "warnings": "$any"
+          }
+        },
+        {
+          "id": "model-announced",
+          "given": "pack",
+          "title": {
+            "en": "A model bought in a pack would pay: 1 model, 5 of 5 left",
+            "fr": "Un modèle acheté dans un pack paierait : 1 modèle, reste 5 sur 5"
+          },
+          "input": {
+            "generator": "model3d.generate",
+            "params": {
+              "image": "$fixture.concept",
+              "type": "object",
+              "profil": "standard"
+            },
+            "idempotency_key": "doc-well-pack-1"
+          },
+          "output": {
+            "job": null,
+            "confirmation": {
+              "pays": "included",
+              "credits": null,
+              "units": {
+                "kind": "models",
+                "count": 1,
+                "left": 5,
+                "total": 5
+              },
+              "out_of_pack": [],
+              "confirm": "$any"
+            },
+            "warnings": "$any"
+          }
+        },
+        {
+          "id": "option-out-of-pack",
+          "given": "pack",
+          "title": {
+            "en": "An option that the pack does not cover: credits would pay",
+            "fr": "Une option que le pack ne couvre pas : des crédits paieraient"
+          },
+          "input": {
+            "generator": "model3d.generate",
+            "params": {
+              "image": "$fixture.concept",
+              "type": "object",
+              "profil": "standard",
+              "options": [
+                "finesse=ultra"
+              ]
+            },
+            "idempotency_key": "doc-well-pack-2"
+          },
+          "output": {
+            "job": null,
+            "confirmation": {
+              "pays": "credits",
+              "credits": 13,
+              "units": null,
+              "out_of_pack": [
+                "finesse=ultra"
+              ],
+              "confirm": "$any"
             },
             "warnings": "$any"
           }
@@ -10416,8 +11083,8 @@
         "fr": "Lire un générateur"
       },
       "description": {
-        "en": "Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and the rules between them. Also what the site recommends for each type. Read it before generation_quote or generation_start: never guess a parameter.",
-        "fr": "Paramètres exacts d'un générateur, en JSON Schema : valeurs, défauts, limites et règles entre eux. Aussi ce que le site conseille pour chaque type. À lire avant generation_quote ou generation_start : ne jamais deviner un paramètre."
+        "en": "Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and the rules between them. Also what the site recommends for each type. Read it before generation_start: never guess a parameter.",
+        "fr": "Paramètres exacts d'un générateur, en JSON Schema : valeurs, défauts, limites et règles entre eux. Aussi ce que le site conseille pour chaque type. À lire avant generation_start : ne jamais deviner un paramètre."
       },
       "input": {
         "type": "object",

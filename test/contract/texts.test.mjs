@@ -76,7 +76,7 @@ const unknownGenerators = (text) =>
 	generatorsIn(text).filter((generator) => !GENERATORS.includes(generator))
 
 /** Words of the instructions that are written like a tool, and are fields. */
-const FIELDS = ['max_cost', 'poll_after_s', 'how_to_fix']
+const FIELDS = ['poll_after_s', 'how_to_fix']
 const toolsIn = (text) =>
 	(text.match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? []).filter((word) => !FIELDS.includes(word))
 const unknownTools = (text) => toolsIn(text).filter((name) => !tool(name))
@@ -131,7 +131,7 @@ test('every generator named in the instructions or in a description exists', () 
 test('every tool named in the instructions is declared', () => {
 	assert.ok(toolsIn(instructions).includes('generator_list'))
 	assert.deepEqual(unknownTools(instructions), [])
-	assert.deepEqual(unknownTools('asset_find, asset_open, asset_search, with max_cost'), [
+	assert.deepEqual(unknownTools('asset_find, asset_open, asset_search, with how_to_fix'), [
 		'asset_find',
 		'asset_open'
 	])
@@ -165,7 +165,7 @@ test('studio_open tells that a link may open without signing in', () => {
 	assert.match(description.fr, /s'ouvrent sans connexion/)
 })
 
-// The quote is the only one that knows a price, and prices change without a new version of the texts.
+// Only an answer of GripForge knows a price: prices change without a new version of the texts.
 const PRICE = /\bfree\b|\bgratuit|\d+(?:[.,]\d+)?\s*(?:credits?|crédits?|€|\$)|[€$]\s*\d/i
 
 test('no price, nor "free", is written in the instructions or where a generation is described', () => {
@@ -178,14 +178,25 @@ test('no price, nor "free", is written in the instructions or where a generation
 				assert.doesNotMatch(text, PRICE, name)
 })
 
-test('spending and publishing each ask for a clear yes, and nothing changes a payment by itself', () => {
-	assert.match(instructions, /Spending and publishing each need a clear yes/)
-	assert.match(instructions, /Never change a payment setting/)
-	for (const { name, access, description } of tools) {
-		if (!['spend', 'publish'].includes(access.scope)) continue
+test('the weekly usage asks nothing; a cost to confirm and a publication each ask for a clear yes', () => {
+	assert.match(instructions, /Publishing needs a clear yes from the user, each time/)
+	assert.match(instructions, /weekly usage of the subscription pays: ask nothing/)
+	assert.match(
+		instructions,
+		/returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm/
+	)
+	assert.match(instructions, /One yes, one start/)
+	assert.match(instructions, /Never buy\./)
+	for (const name of ['generation_start', 'asset_publish']) {
+		const { description } = tool(name)
 		assert.match(description.en, /a clear yes from the user/, name)
 		assert.match(description.fr, /un oui clair de l'utilisateur/, name)
 	}
+	const { description } = tool('generation_start')
+	assert.match(description.en, /weekly usage of the subscription pays: do not ask/)
+	assert.match(description.fr, /usage de la semaine de l'abonnement paie : ne rien demander/)
+	assert.match(description.en, /nothing starts.*confirmation.*call again with confirm/)
+	assert.match(description.fr, /rien ne part.*confirmation.*rappeler avec confirm/)
 })
 
 test('a new version is never said to replace the current one, nor to be where a process starts by default', () => {
