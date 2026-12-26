@@ -4,7 +4,7 @@
 
 **Start an upload**
 
-Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which makes it an asset or a new version. Models, textures, images, sounds, HUD archives.
+Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which imports it; several files: one upload_start each. After a cut, or once the addresses have expired, upload_id alone returns the missing parts, with new addresses. An upload lives 24 hours. Models, textures, images, sounds, HUD archives.
 
 |  |  |
 | --- | --- |
@@ -21,17 +21,18 @@ Upload a file, first step: returns the addresses where to send its bytes with PU
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `file_name` | `string` | yes | Name with its extension, without folder. |
-| `content_type` | `string` | yes | Real type of the file. Example: model/gltf-binary, image/png. |
-| `size_bytes` | `integer` | yes | Exact size of the file. |
+| `file_name` | `string` | no | New upload: name with its extension, without folder. Goes with content_type and size_bytes. |
+| `content_type` | `string` | no | Real type of the file. Example: model/gltf-binary, image/png. |
+| `size_bytes` | `integer` | no | Exact size of the file. |
+| `upload_id` | `string` | no | Upload to go on with, alone: no other argument. It must be one of this account, not finished yet. |
 
 ## Result
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `upload_id` | `string` | yes | Pass it to upload_finish. |
-| `parts` | `object[]` | yes | One part: PUT the whole file with the header Content-Type. Several: PUT each slice without header. |
-| `parts[].number` | `integer` | yes |  |
+| `parts` | `object[]` | yes | One part in all: PUT the whole file with the header Content-Type. Several: PUT each slice without header. With upload_id: only the missing ones. |
+| `parts[].number` | `integer` | yes | Place of the part in the file. |
 | `parts[].url` | `string` | yes |  |
 | `part_size_bytes` | `integer` | yes | Part n starts at (n - 1) x part_size_bytes. The last one may be shorter. |
 | `expires_at` | `string` | yes | When the addresses stop working (ISO 8601). |
@@ -47,13 +48,15 @@ Upload a file, first step: returns the addresses where to send its bytes with PU
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
 | `upload.type_refused` | This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package. |
 | `upload.too_large` | The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package. |
+| `upload.not_pending` | This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again. |
+| `upload.not_found` | Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `disk_usage.quota_exceeded` | There is not enough storage left for this file. Ask the user to free space or to get more, then call again. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
-| `tool.outcome_unknown` | The action may have taken place, been charged, or made an asset. Do not call again before you know: look with job_list, asset_search and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
+| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
 
 ## Examples
 
@@ -132,3 +135,39 @@ Result:
 ```
 
 `$any` stands for any value.
+
+### Go on after a cut: the two parts still missing
+
+Call:
+
+```json
+{
+  "name": "upload_start",
+  "arguments": {
+    "upload_id": "$fixture.cutUpload"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "upload_id": "$fixture.cutUpload",
+  "parts": [
+    {
+      "number": 2,
+      "url": "$any"
+    },
+    {
+      "number": 3,
+      "url": "$any"
+    }
+  ],
+  "part_size_bytes": 8388608,
+  "expires_at": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.

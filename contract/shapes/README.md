@@ -13,7 +13,7 @@ the tool is served.
 | [asset](asset.schema.json)         | `asset`: an asset, named the same way everywhere                                                          |
 | [open](open.schema.json)           | `openResult`: a page to open for the user, and a job when GripForge can follow what they do there         |
 | [generator](generator.schema.json) | `generator`: what a list and a page say of a generator. `id` and `params`: the arguments that ask for one |
-| [upload](upload.schema.json)       | The arguments that say what an uploaded file becomes, the same in the two packages                        |
+| [upload](upload.schema.json)       | The arguments that say what uploaded files become, and what each one is, the same in the two packages     |
 | [page](page.schema.json)           | `cursor` and `nextCursor`: reading a long list page by page                                               |
 
 In an error, `fields` goes from the path of a value in the arguments (`/params/type`) to its messages.
@@ -21,7 +21,7 @@ In an error, `fields` goes from the path of a value in the arguments (`/params/t
 `spendResult` always has `job` and `confirmation`, and one of them is null: a tool that may spend either starts, or announces
 what it would cost and waits for a second call. See [create](../tools/create/README.md).
 A finished job has `result.assets`, empty when nothing was created, and `result.values` for a generator that
-only gives values. `values` is an open object: its content belongs to the generator, not to the shape.
+only gives values, or for the analysis of files before an import. `values` is an open object: its content belongs to the generator, not to the shape.
 
 In `tools/list`, only `job_get` sends `result`, `error` and `next` of a job, and `warnings`, with all their fields. The
 other tools send a short form that refers to it: see `x-short` in [schema/](../schema/README.md). The answers are the same.
@@ -31,9 +31,9 @@ other tools send a short form that refers to it: see `x-short` in [schema/](../s
 suite par chaque outil long, `errorResult` par un outil qui échoue, `warnings` accompagne une réussite sans
 jamais bloquer, `spendResult` rend le travail lancé, ou `confirmation` : un coût à annoncer d'abord, rien n'étant
 lancé. `openResult` est une page à ouvrir pour l'utilisateur ; son `job` est null pour une page normale du site, que rien ne peut suivre.
-`generator` décrit un générateur et les deux arguments qui en demandent un, `upload` les arguments qui disent ce que devient un fichier envoyé.
+`generator` décrit un générateur et les deux arguments qui en demandent un, `upload` les arguments qui disent ce que deviennent des fichiers envoyés, et ce qu'est chacun.
 Dans une erreur, `fields` va du chemin d'une valeur dans les arguments (`/params/type`) à ses messages. Un travail terminé a `result.assets`, vide quand rien n'a
-été créé, et `result.values` pour un générateur qui ne rend que des valeurs : un objet ouvert, dont le contenu
+été créé, et `result.values` pour un générateur qui ne rend que des valeurs, ou pour l'analyse de fichiers avant un import : un objet ouvert, dont le contenu
 appartient au générateur et non à la forme. Dans `tools/list`, seul `job_get` envoie tous les champs de
 `result`, `error` et `next` d'un travail, et de `warnings` ; les autres outils envoient une forme courte qui y renvoie, voir
 `x-short` dans [schema/](../schema/README.md). Les réponses ne changent pas.

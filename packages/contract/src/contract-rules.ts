@@ -17,8 +17,8 @@ export const LIMITS = {
 	firstParagraph: 500,
 	descriptionsBytes: 8 * 1024,
 	/**
-	 * About 15,000 tokens for a client that loads every tool at once. Every tool of the first version is
-	 * counted. A new one takes about 3 KB: shorten what is there before raising this.
+	 * About 15,000 tokens for a client that loads every tool at once. It bears on the longest list that one client
+	 * receives: see {@link toolLists}. A new tool takes about 3 KB: shorten what is there before raising this.
 	 */
 	toolListBytes: 60 * 1024
 }
@@ -58,6 +58,7 @@ export interface Measure {
 export function measureContract({ tools, instructions }: Contract): Measure[] {
 	const entries = tools.map(toolListEntry)
 	const bytes = (value: string) => Buffer.byteLength(value)
+	const listBytes = (list: Tool[]) => bytes(JSON.stringify({ tools: list.map(toolListEntry) }))
 	const count = (condition: (tool: Tool) => boolean) => tools.filter(condition).length
 	const measures: [string, string, number, number][] = [
 		['tools', 'tools', tools.length, LIMITS.tools],
@@ -78,7 +79,7 @@ export function measureContract({ tools, instructions }: Contract): Measure[] {
 		[
 			'tools',
 			'bytes in tools/list',
-			bytes(JSON.stringify({ tools: entries })),
+			Math.max(...Object.values(toolLists(tools)).map(listBytes)),
 			LIMITS.toolListBytes
 		],
 		[INSTRUCTIONS, 'characters', [...instructions].length, LIMITS.instructions],
@@ -90,6 +91,17 @@ export function measureContract({ tools, instructions }: Contract): Measure[] {
 		]
 	]
 	return measures.map(([file, what, value, limit]) => ({ file, what, value, limit }))
+}
+
+/**
+ * The two lists that a client may receive: no client gets every tool. The hosted server sends its own tools. The local
+ * package sends the same ones without those that its tools replace (`hides`), then its own.
+ */
+export function toolLists(tools: Tool[]): { hosted: Tool[]; local: Tool[] } {
+	const own = tools.filter(({ runs }) => runs === 'local')
+	const hidden = new Set(own.flatMap(({ hides = [] }) => hides))
+	const hosted = tools.filter(({ runs }) => runs === 'hosted')
+	return { hosted, local: [...hosted.filter(({ name }) => !hidden.has(name)), ...own] }
 }
 
 function checkBudget(contract: Contract): Finding[] {

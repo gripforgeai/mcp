@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { checkPairs, LIMITS } from '@gripforgeai/mcp-contract'
+import { checkPairs, LIMITS, toolLists } from '@gripforgeai/mcp-contract'
 import { findingsOf, listWith, parameter, readTool, rulesOf } from '#support/contract.mjs'
 
 const letters = (index) => `x${String.fromCharCode(97 + Math.floor(index / 26), 97 + (index % 26))}`
@@ -49,18 +49,38 @@ test('budget: tool descriptions stay under 8 KB together, counted in bytes', () 
 	])
 })
 
+/** A tool with `count` more arguments, each as long as it may be. */
+const input = (keyword, count = 40) => {
+	const { properties, ...rest } = readTool().input
+	const base = { ...properties.asset_id, 'x-fr': 'é'.repeat(160) }
+	const extra = Array.from({ length: count }, (_, i) => [`p${i}`, { ...base, ...keyword }])
+	return { input: { ...rest, properties: { ...properties, ...Object.fromEntries(extra) } } }
+}
+
 test('budget: the whole tools/list stays under 60 KB, French texts not counted', () => {
-	const input = (keyword) => {
-		const { properties, ...rest } = readTool().input
-		const base = { ...properties.asset_id, 'x-fr': 'é'.repeat(160) }
-		const extra = Array.from({ length: 40 }, (_, i) => [`p${i}`, { ...base, ...keyword }])
-		return { input: { ...rest, properties: { ...properties, ...Object.fromEntries(extra) } } }
-	}
 	assert.deepEqual(messages(many(15, input({}))), [])
 	assert.match(
 		messages(many(15, input({ description: 'e'.repeat(160) })))[0],
 		/^\d+ bytes in tools\/list, 61440 at most$/
 	)
+})
+
+test('budget: the ceiling bears on the longest list that one client receives, not on every tool together', () => {
+	const options = many(14, input({ description: 'e'.repeat(160) }, 20))
+	const hosted = options.tools.slice(0, 12)
+	const local = options.tools.slice(12)
+	for (const tool of local) tool.runs = 'local'
+	// The 12 hosted tools pass alone. With two tools of its own, the local package lists 14 of them: too long.
+	assert.deepEqual(messages({ ...options, tools: hosted }), [])
+	assert.match(messages(options)[0], /^\d+ bytes in tools\/list, 61440 at most$/)
+	// Each one replaces a hosted tool: no client receives more than 12 tools.
+	local.forEach((tool, index) => (tool.hides = [hosted[index].name]))
+	assert.deepEqual(messages(options), [])
+	assert.deepEqual(
+		toolLists(options.tools).local.map(({ name }) => name),
+		[...hosted.slice(2), ...local].map(({ name }) => name)
+	)
+	assert.deepEqual(toolLists(options.tools).hosted, hosted)
 })
 
 test('names: two names made of the same words in another order are refused', () => {

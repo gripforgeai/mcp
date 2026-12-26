@@ -9,7 +9,7 @@
   "reflects": [
     {
       "page": "asset-edit",
-      "action": "name, description, tags, category and main type"
+      "action": "name, description, tags, category, main type and licenses"
     },
     {
       "page": "asset",
@@ -37,8 +37,8 @@
     "fr": "Modifier ou garder un asset"
   },
   "description": {
-    "en": "Change the name, description, tags, category, main type (kind) or current version of an asset, or a version's note. model3d.autorig takes the kinds humanoid, mob, creature; the face tab of the studio, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts it. keep saves a proposed image. Licenses, images, packs: on the site.",
-    "fr": "Modifie nom, description, tags, catégorie, type (kind) ou version courante d'un asset, ou la note d'une version. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit, si l'utilisateur l'accepte. keep garde une image proposée. Licences, images, packs : sur le site."
+    "en": "Change the name, description, tags, category, main type (kind), licenses or current version of an asset, or a version's note. model3d.autorig takes the kinds humanoid, mob, creature; the face tab of the studio, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts it. keep saves a proposed image. Images, packs: on the site.",
+    "fr": "Modifie nom, description, tags, catégorie, type (kind), licences ou version courante d'un asset, ou la note d'une version. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit, si l'utilisateur l'accepte. keep garde une image proposée. Images, packs : sur le site."
   },
   "input": {
     "type": "object",
@@ -82,6 +82,16 @@
         "type": ["string", "null"],
         "description": "New main type inside the category. Example: humanoid. null removes it.",
         "x-fr": "Nouveau type principal dans la catégorie. Exemple : humanoid. null le retire."
+      },
+      "licenses": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "maxItems": 10,
+        "description": "License codes chosen by the user, which replace the list. If a version is published, the key also needs the publish scope.",
+        "x-fr": "Codes des licences choisies par l'utilisateur, qui remplacent la liste. Si une version est publiée, la clé doit aussi avoir la portée publish."
       },
       "current_version": {
         "type": "integer",
@@ -139,6 +149,7 @@
     "asset.category_not_found",
     "asset.kind_category",
     "asset.license_invalid",
+    "asset.license_conflict",
     "disk_usage.over",
     "auth.scope",
     "http.forbidden",
@@ -209,6 +220,31 @@
         "asset_id": "$fixture.asset3d",
         "notes": "Lighter roof",
         "notes_version": 1
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "$any",
+          "category": "3d",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "description": null,
+        "tags": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "licenses",
+      "given": "minimal",
+      "title": {
+        "en": "Set the licenses that the user chose",
+        "fr": "Poser les licences choisies par l'utilisateur"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "licenses": ["cc-by-4.0"]
       },
       "output": {
         "asset": {

@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:43c665980046210d89dbf31dd453a6b26ab5c414a60ba4ad2789aef0c80fe63a",
+  "fingerprint": "sha256:5c71136e30d9b27595b00c028cc47b30f1ae2d9ffccc2ca8c2a73cbb95f200f3",
   "language": "en",
   "categories": [
     {
@@ -42,7 +42,7 @@
               "name": "key.scopes",
               "type": "string[]",
               "required": true,
-              "description": "What this key may do: read, write, spend, publish. Any other value: newer than this list."
+              "description": "What this key may do: read, write, spend, publish, delete. Any other value: newer than this list."
             },
             {
               "name": "workspace",
@@ -555,7 +555,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place, been charged, or made an asset. Do not call again before you know: look with job_list, asset_search and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -718,7 +718,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place, been charged, or made an asset. Do not call again before you know: look with job_list, asset_search and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -738,6 +738,395 @@
                   "proposal": false
                 },
                 "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "asset_delete",
+          "title": "Delete versions of an asset",
+          "description": "Delete for good a version of an asset, its old versions, or the original file of a version. Two steps. Without confirm, nothing is deleted: the answer lists what would go, what stays and why, and what will no longer be possible. Show it, get a clear yes from the user, then call again with the confirm it gave. Never the current, published or used version. A whole asset: target asset gives the link.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "delete",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "asset_id",
+              "type": "string",
+              "required": true,
+              "description": "Asset of the space of this key, from asset_search."
+            },
+            {
+              "name": "target",
+              "type": "\"version\" | \"old_versions\" | \"original\" | \"asset\"",
+              "required": true,
+              "description": "version: one version. old_versions: several, with keep_last or before. original: only the original file of a version. asset: nothing is deleted, see url."
+            },
+            {
+              "name": "version",
+              "type": "integer",
+              "required": false,
+              "description": "With version or original: the number of the version, from asset_get. Never with old_versions."
+            },
+            {
+              "name": "keep_last",
+              "type": "integer",
+              "required": false,
+              "description": "With old_versions: keeps this many of the latest versions. Give either keep_last or before."
+            },
+            {
+              "name": "before",
+              "type": "integer",
+              "required": false,
+              "description": "With old_versions: deletes the versions whose number is lower. Give either keep_last or before."
+            },
+            {
+              "name": "confirm",
+              "type": "string",
+              "required": false,
+              "description": "Left out: a preview. To delete: the confirm of the preview that the user accepted, with the same arguments."
+            }
+          ],
+          "result": [
+            {
+              "name": "deleted",
+              "type": "boolean",
+              "required": true,
+              "description": "false: a preview, nothing was deleted. true: removed is gone for good."
+            },
+            {
+              "name": "removed",
+              "type": "object[]",
+              "required": true,
+              "description": "What is deleted, or would be: a whole version, or only its original file."
+            },
+            {
+              "name": "removed[].version",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "removed[].version_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "removed[].size_bytes",
+              "type": "integer",
+              "required": true,
+              "description": "Space it frees."
+            },
+            {
+              "name": "removed[].notes",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "removed[].files",
+              "type": "string[]",
+              "required": true,
+              "description": "Names of the files deleted."
+            },
+            {
+              "name": "kept",
+              "type": "object[]",
+              "required": true,
+              "description": "The versions that stay, and why."
+            },
+            {
+              "name": "kept[].version",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "kept[].reasons",
+              "type": "string[]",
+              "required": true,
+              "description": "current, published, used, processing, busy (a work reads it), not_targeted. Any other value: newer than this list."
+            },
+            {
+              "name": "kept[].used_by",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "kept[].used_by[].kind",
+              "type": "string",
+              "required": true,
+              "description": "pack, hud…"
+            },
+            {
+              "name": "kept[].used_by[].name",
+              "type": "string | null",
+              "required": true,
+              "description": "Null when it is in another space."
+            },
+            {
+              "name": "lost",
+              "type": "string[]",
+              "required": true,
+              "description": "What will no longer be possible afterwards, in sentences: tell them to the user before they say yes."
+            },
+            {
+              "name": "freed_bytes",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirm",
+              "type": "string | null",
+              "required": true,
+              "description": "Preview: what to send back to delete exactly this. Null when nothing can be deleted, or once it is done."
+            },
+            {
+              "name": "url",
+              "type": "string | null",
+              "required": true,
+              "description": "With target asset: the page where the user deletes the whole asset. Null otherwise."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "asset.not_found",
+              "how_to_fix": "There is no such asset in the space of this key. Read its asset_id with asset_search, then call again."
+            },
+            {
+              "code": "asset.version_not_found",
+              "how_to_fix": "This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search."
+            },
+            {
+              "code": "asset.version_current",
+              "how_to_fix": "Nothing was deleted: this is the current version. If the user wants it gone, make another ready version current with asset_update (current_version), then read a new preview."
+            },
+            {
+              "code": "asset.version_published",
+              "how_to_fix": "Nothing was deleted: this version is published. With the agreement of the user, withdraw it with asset_publish, then read a new preview. Copies already added to other spaces stay."
+            },
+            {
+              "code": "asset.version_in_use",
+              "how_to_fix": "Nothing was deleted: a pack or a HUD uses this version. The preview names them in kept (used_by). Tell the user: they change what uses it first, on the site."
+            },
+            {
+              "code": "asset.version_processing",
+              "how_to_fix": "Nothing was deleted: this version is still being prepared, or a generation is reading it. Follow the work with job_list, then read a new preview once it has ended."
+            },
+            {
+              "code": "asset.original_not_found",
+              "how_to_fix": "Nothing was deleted: this version has no original file, or it was already deleted (original_removed in asset_get). There is nothing to free here."
+            },
+            {
+              "code": "asset.original_busy",
+              "how_to_fix": "Nothing was deleted: a work is reading this original. Follow it with job_list, then read a new preview once it has ended."
+            },
+            {
+              "code": "asset.original_only_file",
+              "how_to_fix": "Nothing was deleted: the original is the only file of this version, which would be left empty. To free its space, delete the version itself (target version), if the user agrees."
+            },
+            {
+              "code": "asset.delete_changed",
+              "how_to_fix": "Nothing was deleted: what would be deleted is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Wait {retry_after_s} seconds, then call again with the same arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+            }
+          ],
+          "examples": [
+            {
+              "id": "preview-version",
+              "title": "Preview: what deleting one version would remove",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "target": "version",
+                "version": 2
+              },
+              "output": {
+                "deleted": false,
+                "removed": [
+                  {
+                    "version": 2,
+                    "version_id": "$any",
+                    "size_bytes": "$any",
+                    "notes": "$any",
+                    "files": "$any"
+                  }
+                ],
+                "kept": [],
+                "lost": "$any",
+                "freed_bytes": "$any",
+                "confirm": "$any",
+                "url": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "confirmed-version",
+              "title": "Delete it, once the user has said yes to that preview",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "target": "version",
+                "version": 2,
+                "confirm": "$fixture.deleteConfirm"
+              },
+              "output": {
+                "deleted": true,
+                "removed": [
+                  {
+                    "version": 2,
+                    "version_id": "$any",
+                    "size_bytes": "$any",
+                    "notes": "$any",
+                    "files": "$any"
+                  }
+                ],
+                "kept": [],
+                "lost": "$any",
+                "freed_bytes": "$any",
+                "confirm": null,
+                "url": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "preview-old-versions",
+              "title": "Preview: keep the two latest versions",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "target": "old_versions",
+                "keep_last": 2
+              },
+              "output": {
+                "deleted": false,
+                "removed": "$any",
+                "kept": "$any",
+                "lost": "$any",
+                "freed_bytes": "$any",
+                "confirm": "$any",
+                "url": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "preview-before",
+              "title": "Preview: the versions before the third one",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "target": "old_versions",
+                "before": 3
+              },
+              "output": {
+                "deleted": false,
+                "removed": "$any",
+                "kept": "$any",
+                "lost": "$any",
+                "freed_bytes": "$any",
+                "confirm": "$any",
+                "url": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "preview-original",
+              "title": "Preview: only the original file of a version, even a published one",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "target": "original",
+                "version": 1
+              },
+              "output": {
+                "deleted": false,
+                "removed": [
+                  {
+                    "version": 1,
+                    "version_id": "$any",
+                    "size_bytes": "$any",
+                    "notes": "$any",
+                    "files": "$any"
+                  }
+                ],
+                "kept": [],
+                "lost": "$any",
+                "freed_bytes": "$any",
+                "confirm": "$any",
+                "url": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "whole-asset",
+              "title": "A whole asset: the link to give to the user",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "target": "asset"
+              },
+              "output": {
+                "deleted": false,
+                "removed": [],
+                "kept": [],
+                "lost": [],
+                "freed_bytes": 0,
+                "confirm": null,
+                "url": "$any",
+                "warnings": [
+                  {
+                    "code": "asset.delete_on_site",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  }
+                ]
               }
             }
           ]
@@ -1634,7 +2023,7 @@
         {
           "name": "asset_publish",
           "title": "Publish or withdraw an asset",
-          "description": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before publishing, get a clear yes from the user for this asset and this version. For an imported file, also ask them to confirm the right to share it. A new asset uploaded by a tool has the license gripforge-only, unless changed on the site: tell them. Copies already added stay after a withdrawal.",
+          "description": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before publishing, get a clear yes from the user for this asset and this version. For an imported file, also ask them to confirm the right to share it. Its licenses are in asset_get: gripforge-only keeps it private; asset_update sets those the user chose. Copies already added stay after a withdrawal.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1766,11 +2155,15 @@
             },
             {
               "code": "asset.license_private",
-              "how_to_fix": "The license of this asset keeps it private. Tell the user: only they can choose another license, in the page of the asset."
+              "how_to_fix": "The license of this asset keeps it private. Tell the user. If they choose licenses that allow sharing, set them with asset_update (licenses), then publish again."
+            },
+            {
+              "code": "asset.license_invalid",
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes. Let the user choose among them, then set them with asset_update (licenses), or at the import."
             },
             {
               "code": "asset.license_conflict",
-              "how_to_fix": "The licenses of this HUD and of the HUDs it uses cannot be combined: the message names both. Tell the user: only they can change a license, or replace the HUD used, on the site."
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio."
             },
             {
               "code": "asset.hud_use_unpublished",
@@ -1798,7 +2191,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place, been charged, or made an asset. Do not call again before you know: look with job_list, asset_search and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -2167,7 +2560,7 @@
         {
           "name": "asset_update",
           "title": "Change or keep an asset",
-          "description": "Change the name, description, tags, category, main type (kind) or current version of an asset, or a version's note. model3d.autorig takes the kinds humanoid, mob, creature; the face tab of the studio, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts it. keep saves a proposed image. Licenses, images, packs: on the site.",
+          "description": "Change the name, description, tags, category, main type (kind), licenses or current version of an asset, or a version's note. model3d.autorig takes the kinds humanoid, mob, creature; the face tab of the studio, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts it. keep saves a proposed image. Images, packs: on the site.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -2210,6 +2603,12 @@
               "type": "string | null",
               "required": false,
               "description": "New main type inside the category. Example: humanoid. null removes it."
+            },
+            {
+              "name": "licenses",
+              "type": "string[]",
+              "required": false,
+              "description": "License codes chosen by the user, which replace the list. If a version is published, the key also needs the publish scope."
             },
             {
               "name": "current_version",
@@ -2343,7 +2742,11 @@
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "A license of this asset does not exist in the category asked for. Tell the user: only they can choose another license, in the page of the asset."
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes. Let the user choose among them, then set them with asset_update (licenses), or at the import."
+            },
+            {
+              "code": "asset.license_conflict",
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio."
             },
             {
               "code": "disk_usage.over",
@@ -2367,7 +2770,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place, been charged, or made an asset. Do not call again before you know: look with job_list, asset_search and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -2443,6 +2846,29 @@
               }
             },
             {
+              "id": "licenses",
+              "title": "Set the licenses that the user chose",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "licenses": [
+                  "cc-by-4.0"
+                ]
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.asset3d",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "3d",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "description": null,
+                "tags": "$any",
+                "warnings": []
+              }
+            },
+            {
               "id": "keep-image",
               "title": "Keep a proposed image",
               "input": {
@@ -2472,8 +2898,8 @@
         },
         {
           "name": "asset_upload",
-          "title": "Upload a file",
-          "description": "Upload a file of this computer: it becomes a new asset (give category and name) or a new version (give asset_id). One file per call: for the separate maps of a texture or the six faces of a sky, send the user to the Import page. Returns a job of kind import; read it with job_get. After a failed transfer, call again with the same file: what was already sent is kept.",
+          "title": "Upload files",
+          "description": "Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the other maps of a texture, the faces of a sky or the .blend of a model. analyze only looks at them and advises; the next call sends nothing twice. Returns a job of kind import; read it with job_get.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "local",
@@ -2485,7 +2911,31 @@
               "name": "file_path",
               "type": "string",
               "required": true,
-              "description": "Absolute path of the file. Its extension gives its type. A link is refused."
+              "description": "Absolute path of the main file: the model, the color of a texture, the face px of a sky, or the ZIP. A link is refused."
+            },
+            {
+              "name": "files",
+              "type": "object[]",
+              "required": false,
+              "description": "The other files of the same asset, each with file_path or path, and as. They become one asset, never several."
+            },
+            {
+              "name": "files[].file_path",
+              "type": "string",
+              "required": false,
+              "description": "Absolute path of another file."
+            },
+            {
+              "name": "files[].path",
+              "type": "string",
+              "required": false,
+              "description": "Instead of a file: path of an image inside the main file, a ZIP of maps. Then every map is given this way, color included."
+            },
+            {
+              "name": "files[].as",
+              "type": "\"color\" | \"normal\" | \"height\" | \"roughness\" | \"gloss\" | \"metallic\" | \"occlusion\" | \"opacity\" | \"emissive\" | \"orm\" | \"px\" | \"nx\" | \"py\" | \"ny\" | \"pz\" | \"nz\" | \"blend\"",
+              "required": false,
+              "description": "What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze."
             },
             {
               "name": "asset_id",
@@ -2522,6 +2972,72 @@
               "type": "string",
               "required": false,
               "description": "What this version changes."
+            },
+            {
+              "name": "normal_format",
+              "type": "\"opengl\" | \"directx\"",
+              "required": false,
+              "description": "Convention of the normal map sent. Needed when there is one: ask the user rather than guess."
+            },
+            {
+              "name": "uses",
+              "type": "string[]",
+              "required": false,
+              "description": "HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: those of the version before."
+            },
+            {
+              "name": "analyze",
+              "type": "boolean",
+              "required": false,
+              "description": "true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files."
+            },
+            {
+              "name": "analysis_id",
+              "type": "string",
+              "required": false,
+              "description": "New asset only: id of the job of the analysis of these files. What it measured is kept."
+            },
+            {
+              "name": "origin",
+              "type": "object",
+              "required": false,
+              "description": "New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it."
+            },
+            {
+              "name": "origin.author",
+              "type": "string",
+              "required": false,
+              "description": "Who made it."
+            },
+            {
+              "name": "origin.license",
+              "type": "string",
+              "required": false,
+              "description": "License of the file as received. Example: CC-BY-4.0."
+            },
+            {
+              "name": "origin.copyright",
+              "type": "string",
+              "required": false,
+              "description": "Copyright notice."
+            },
+            {
+              "name": "origin.ai_made",
+              "type": "\"yes\" | \"no\" | \"unknown\"",
+              "required": false,
+              "description": "Made by an AI."
+            },
+            {
+              "name": "origin.ai_tool",
+              "type": "string",
+              "required": false,
+              "description": "AI or software that made it."
+            },
+            {
+              "name": "licenses",
+              "type": "string[]",
+              "required": false,
+              "description": "New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private."
             }
           ],
           "result": [
@@ -2631,7 +3147,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "What was made instead of an asset. Example: a HUD theme."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import."
             },
             {
               "name": "job.error",
@@ -2800,6 +3316,18 @@
               "how_to_fix": "Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double."
             },
             {
+              "code": "asset.analysis_unavailable",
+              "how_to_fix": "Nothing was made: files cannot be analysed for the moment. The uploads are kept. Import them without analysis: call again without analyze, and say yourself what each file is."
+            },
+            {
+              "code": "asset.license_invalid",
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes. Let the user choose among them, then set them with asset_update (licenses), or at the import."
+            },
+            {
+              "code": "asset.license_conflict",
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio."
+            },
+            {
               "code": "disk_usage.over",
               "how_to_fix": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again."
             },
@@ -2825,7 +3353,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place, been charged, or made an asset. Do not call again before you know: look with job_list, asset_search and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -2890,13 +3418,210 @@
                 },
                 "warnings": []
               }
+            },
+            {
+              "id": "analyze",
+              "title": "Look at the files before importing them",
+              "input": {
+                "file_path": "/projects/castle/bricks_color.png",
+                "files": [
+                  {
+                    "file_path": "/projects/castle/bricks_normal.png"
+                  }
+                ],
+                "analyze": true
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "texture-maps",
+              "title": "A texture from separate maps, with its origin and its licenses",
+              "input": {
+                "file_path": "/projects/castle/bricks_color.png",
+                "files": [
+                  {
+                    "file_path": "/projects/castle/bricks_normal.png",
+                    "as": "normal"
+                  },
+                  {
+                    "file_path": "/projects/castle/bricks_roughness.png",
+                    "as": "roughness"
+                  }
+                ],
+                "normal_format": "opengl",
+                "category": "texture",
+                "name": "Old bricks",
+                "analysis_id": "$fixture.analysis",
+                "origin": {
+                  "license": "CC-BY-4.0",
+                  "ai_made": "no"
+                },
+                "licenses": [
+                  "cc-by-4.0"
+                ]
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "Old bricks",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "texture-zip",
+              "title": "A texture from a ZIP of maps",
+              "input": {
+                "file_path": "/projects/castle/bricks.zip",
+                "files": [
+                  {
+                    "path": "bricks_color.png",
+                    "as": "color"
+                  },
+                  {
+                    "path": "bricks_orm.png",
+                    "as": "orm"
+                  }
+                ],
+                "category": "texture",
+                "name": "Old bricks"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "Old bricks",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "model-source",
+              "title": "A model with its Blender source",
+              "input": {
+                "file_path": "/projects/castle/well.glb",
+                "files": [
+                  {
+                    "file_path": "/projects/castle/well.blend",
+                    "as": "blend"
+                  }
+                ],
+                "category": "3d",
+                "name": "Stone well"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "Stone well",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "hud-uses",
+              "title": "A HUD that uses another one",
+              "input": {
+                "file_path": "/projects/castle/inventory.zip",
+                "category": "hud",
+                "name": "Inventory",
+                "uses": [
+                  "$fixture.hudVersion"
+                ]
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "Inventory",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
             }
           ]
         },
         {
           "name": "upload_finish",
           "title": "Finish an upload",
-          "description": "Finish an upload once every part is sent: makes a new asset (give category and name) or a new version (give asset_id). One file per call: for the separate maps of a texture or the six faces of a sky, send the user to the Import page. A new version of a HUD keeps the HUDs it uses. Returns a job of kind import; read it with job_get.",
+          "description": "Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the other maps of a texture, the faces of a sky or the .blend of a model. analyze only looks at them and advises. To replace one map only: studio_open. Returns a job of kind import; read it with job_get.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -2908,7 +3633,31 @@
               "name": "upload_id",
               "type": "string",
               "required": true,
-              "description": "From upload_start."
+              "description": "Main file, from upload_start: the model, the color of a texture, the face px of a sky, or the ZIP."
+            },
+            {
+              "name": "files",
+              "type": "object[]",
+              "required": false,
+              "description": "The other files of the same asset, each with upload_id or path, and as. They become one asset, never several."
+            },
+            {
+              "name": "files[].upload_id",
+              "type": "string",
+              "required": false,
+              "description": "Another file sent, from upload_start."
+            },
+            {
+              "name": "files[].path",
+              "type": "string",
+              "required": false,
+              "description": "Instead of a file: path of an image inside the main file, a ZIP of maps. Then every map is given this way, color included."
+            },
+            {
+              "name": "files[].as",
+              "type": "\"color\" | \"normal\" | \"height\" | \"roughness\" | \"gloss\" | \"metallic\" | \"occlusion\" | \"opacity\" | \"emissive\" | \"orm\" | \"px\" | \"nx\" | \"py\" | \"ny\" | \"pz\" | \"nz\" | \"blend\"",
+              "required": false,
+              "description": "What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze."
             },
             {
               "name": "asset_id",
@@ -2945,6 +3694,72 @@
               "type": "string",
               "required": false,
               "description": "What this version changes."
+            },
+            {
+              "name": "normal_format",
+              "type": "\"opengl\" | \"directx\"",
+              "required": false,
+              "description": "Convention of the normal map sent. Needed when there is one: ask the user rather than guess."
+            },
+            {
+              "name": "uses",
+              "type": "string[]",
+              "required": false,
+              "description": "HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: those of the version before."
+            },
+            {
+              "name": "analyze",
+              "type": "boolean",
+              "required": false,
+              "description": "true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files."
+            },
+            {
+              "name": "analysis_id",
+              "type": "string",
+              "required": false,
+              "description": "New asset only: id of the job of the analysis of these files. What it measured is kept."
+            },
+            {
+              "name": "origin",
+              "type": "object",
+              "required": false,
+              "description": "New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it."
+            },
+            {
+              "name": "origin.author",
+              "type": "string",
+              "required": false,
+              "description": "Who made it."
+            },
+            {
+              "name": "origin.license",
+              "type": "string",
+              "required": false,
+              "description": "License of the file as received. Example: CC-BY-4.0."
+            },
+            {
+              "name": "origin.copyright",
+              "type": "string",
+              "required": false,
+              "description": "Copyright notice."
+            },
+            {
+              "name": "origin.ai_made",
+              "type": "\"yes\" | \"no\" | \"unknown\"",
+              "required": false,
+              "description": "Made by an AI."
+            },
+            {
+              "name": "origin.ai_tool",
+              "type": "string",
+              "required": false,
+              "description": "AI or software that made it."
+            },
+            {
+              "name": "licenses",
+              "type": "string[]",
+              "required": false,
+              "description": "New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private."
             }
           ],
           "result": [
@@ -3054,7 +3869,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "What was made instead of an asset. Example: a HUD theme."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import."
             },
             {
               "name": "job.error",
@@ -3211,6 +4026,18 @@
               "how_to_fix": "Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double."
             },
             {
+              "code": "asset.analysis_unavailable",
+              "how_to_fix": "Nothing was made: files cannot be analysed for the moment. The uploads are kept. Import them without analysis: call again without analyze, and say yourself what each file is."
+            },
+            {
+              "code": "asset.license_invalid",
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes. Let the user choose among them, then set them with asset_update (licenses), or at the import."
+            },
+            {
+              "code": "asset.license_conflict",
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio."
+            },
+            {
               "code": "disk_usage.over",
               "how_to_fix": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again."
             },
@@ -3236,7 +4063,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place, been charged, or made an asset. Do not call again before you know: look with job_list, asset_search and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -3301,13 +4128,226 @@
                 },
                 "warnings": []
               }
+            },
+            {
+              "id": "analyze",
+              "title": "Look at the files before importing them",
+              "input": {
+                "upload_id": "$fixture.uploadColor",
+                "files": [
+                  {
+                    "upload_id": "$fixture.uploadNormal"
+                  }
+                ],
+                "analyze": true
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "texture-maps",
+              "title": "A texture from separate maps, with its origin and its licenses",
+              "input": {
+                "upload_id": "$fixture.uploadColor",
+                "files": [
+                  {
+                    "upload_id": "$fixture.uploadNormal",
+                    "as": "normal"
+                  },
+                  {
+                    "upload_id": "$fixture.uploadRoughness",
+                    "as": "roughness"
+                  }
+                ],
+                "normal_format": "opengl",
+                "category": "texture",
+                "name": "Old bricks",
+                "analysis_id": "$fixture.analysis",
+                "origin": {
+                  "license": "CC-BY-4.0",
+                  "ai_made": "no"
+                },
+                "licenses": [
+                  "cc-by-4.0"
+                ]
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "Old bricks",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "texture-zip",
+              "title": "A texture from a ZIP of maps",
+              "input": {
+                "upload_id": "$fixture.uploadZip",
+                "files": [
+                  {
+                    "path": "bricks_color.png",
+                    "as": "color"
+                  },
+                  {
+                    "path": "bricks_orm.png",
+                    "as": "orm"
+                  }
+                ],
+                "category": "texture",
+                "name": "Old bricks"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "Old bricks",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "sky-faces",
+              "title": "A sky from its six faces",
+              "input": {
+                "upload_id": "$fixture.uploadPx",
+                "files": [
+                  {
+                    "upload_id": "$fixture.uploadNx",
+                    "as": "nx"
+                  },
+                  {
+                    "upload_id": "$fixture.uploadPy",
+                    "as": "py"
+                  },
+                  {
+                    "upload_id": "$fixture.uploadNy",
+                    "as": "ny"
+                  },
+                  {
+                    "upload_id": "$fixture.uploadPz",
+                    "as": "pz"
+                  },
+                  {
+                    "upload_id": "$fixture.uploadNz",
+                    "as": "nz"
+                  }
+                ],
+                "category": "sky",
+                "name": "Evening"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "Evening",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "hud-uses",
+              "title": "A HUD that uses another one",
+              "input": {
+                "upload_id": "$fixture.uploadHud",
+                "category": "hud",
+                "name": "Inventory",
+                "uses": [
+                  "$fixture.hudVersion"
+                ]
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "import",
+                  "status": "running",
+                  "progress": null,
+                  "title": "Inventory",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "warnings": []
+              }
             }
           ]
         },
         {
           "name": "upload_start",
           "title": "Start an upload",
-          "description": "Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which makes it an asset or a new version. Models, textures, images, sounds, HUD archives.",
+          "description": "Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which imports it; several files: one upload_start each. After a cut, or once the addresses have expired, upload_id alone returns the missing parts, with new addresses. An upload lives 24 hours. Models, textures, images, sounds, HUD archives.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -3318,20 +4358,26 @@
             {
               "name": "file_name",
               "type": "string",
-              "required": true,
-              "description": "Name with its extension, without folder."
+              "required": false,
+              "description": "New upload: name with its extension, without folder. Goes with content_type and size_bytes."
             },
             {
               "name": "content_type",
               "type": "string",
-              "required": true,
+              "required": false,
               "description": "Real type of the file. Example: model/gltf-binary, image/png."
             },
             {
               "name": "size_bytes",
               "type": "integer",
-              "required": true,
+              "required": false,
               "description": "Exact size of the file."
+            },
+            {
+              "name": "upload_id",
+              "type": "string",
+              "required": false,
+              "description": "Upload to go on with, alone: no other argument. It must be one of this account, not finished yet."
             }
           ],
           "result": [
@@ -3345,13 +4391,13 @@
               "name": "parts",
               "type": "object[]",
               "required": true,
-              "description": "One part: PUT the whole file with the header Content-Type. Several: PUT each slice without header."
+              "description": "One part in all: PUT the whole file with the header Content-Type. Several: PUT each slice without header. With upload_id: only the missing ones."
             },
             {
               "name": "parts[].number",
               "type": "integer",
               "required": true,
-              "description": ""
+              "description": "Place of the part in the file."
             },
             {
               "name": "parts[].url",
@@ -3410,6 +4456,14 @@
               "how_to_fix": "The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package."
             },
             {
+              "code": "upload.not_pending",
+              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again."
+            },
+            {
+              "code": "upload.not_found",
+              "how_to_fix": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package."
+            },
+            {
               "code": "disk_usage.over",
               "how_to_fix": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again."
             },
@@ -3435,7 +4489,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place, been charged, or made an asset. Do not call again before you know: look with job_list, asset_search and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -3475,6 +4529,29 @@
                     "number": 1,
                     "url": "$any"
                   },
+                  {
+                    "number": 2,
+                    "url": "$any"
+                  },
+                  {
+                    "number": 3,
+                    "url": "$any"
+                  }
+                ],
+                "part_size_bytes": 8388608,
+                "expires_at": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "resume",
+              "title": "Go on after a cut: the two parts still missing",
+              "input": {
+                "upload_id": "$fixture.cutUpload"
+              },
+              "output": {
+                "upload_id": "$fixture.cutUpload",
+                "parts": [
                   {
                     "number": 2,
                     "url": "$any"
@@ -3829,7 +4906,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "What was made instead of an asset. Example: a HUD theme."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import."
             },
             {
               "name": "job.error",
@@ -4035,7 +5112,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place, been charged, or made an asset. Do not call again before you know: look with job_list, asset_search and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -4912,7 +5989,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "What was made instead of an asset. Example: a HUD theme."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import."
             },
             {
               "name": "job.error",
@@ -5245,7 +6322,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "What was made instead of an asset. Example: a HUD theme."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import."
             },
             {
               "name": "job.error",
@@ -5675,7 +6752,7 @@
               "name": "jobs[].result.values",
               "type": "object",
               "required": false,
-              "description": "What was made instead of an asset. Example: a HUD theme."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import."
             },
             {
               "name": "jobs[].error",

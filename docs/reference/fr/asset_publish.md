@@ -4,7 +4,7 @@
 
 **Publier ou retirer un asset**
 
-Publie une version d'un asset dans la communauté, où chacun peut la voir et l'ajouter, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version. Fichier importé : lui faire confirmer le droit de le partager. Un nouvel asset envoyé par un outil a la licence gripforge-only, sauf changement sur le site : le lui dire. Les copies déjà ajoutées restent après un retrait.
+Publie une version d'un asset dans la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version. Fichier importé : lui faire confirmer le droit de le partager. Licences dans asset_get : gripforge-only le garde privé ; asset_update pose celles choisies par l'utilisateur. Les copies déjà faites restent après un retrait.
 
 |  |  |
 | --- | --- |
@@ -53,15 +53,16 @@ Publie une version d'un asset dans la communauté, où chacun peut la voir et l'
 | `asset.not_found` | Cet asset n'existe pas dans l'espace de cette clé. Lire son asset_id avec asset_search, puis rappeler. |
 | `asset.version_not_found` | Cette version n'existe pas, ou n'est plus publiée. Lire les versions avec asset_get, ou un community_id actuel avec asset_search. |
 | `asset.version_not_ready` | Cette version est encore en préparation, ou sa préparation a échoué. Lire son état avec asset_get, puis utiliser une version prête. |
-| `asset.license_private` | La licence de cet asset le garde privé. Le dire à l'utilisateur : lui seul peut choisir une autre licence, dans la page de l'asset. |
-| `asset.license_conflict` | Les licences de ce HUD et des HUD qu'il utilise ne peuvent pas être cumulées : le message nomme les deux. Le dire à l'utilisateur : lui seul peut changer une licence, ou remplacer le HUD utilisé, sur le site. |
+| `asset.license_private` | La licence de cet asset le garde privé. Le dire à l'utilisateur. S'il choisit des licences qui permettent le partage, les poser avec asset_update (licenses), puis publier de nouveau. |
+| `asset.license_invalid` | Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import. |
+| `asset.license_conflict` | Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD. |
 | `asset.hud_use_unpublished` | Ce HUD en utilise un autre qui n'est pas publié. Avec l'accord de l'utilisateur, publier d'abord celui que nomme le message, puis rappeler. |
 | `asset.hud_use_unavailable` | Ce HUD en utilise un autre qui n'est plus publié. L'utilisateur doit le remplacer dans le studio HUD, puis publier la nouvelle version. |
 | `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
 | `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
-| `tool.outcome_unknown` | L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
+| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
 
 ## Exemples
 

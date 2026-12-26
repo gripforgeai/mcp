@@ -6,6 +6,7 @@ import {
 	LIMITS,
 	loadContract,
 	measureContract,
+	toolLists,
 	problemsOf,
 	toolListEntry
 } from '@gripforgeai/mcp-contract'
@@ -48,7 +49,10 @@ test('tools/list: the short forms free 8 KB, under a ceiling that did not move',
 	const measured = measureContract(loadContract(CONTRACT)).find(
 		({ what }) => what === 'bytes in tools/list'
 	)
-	assert.deepEqual([measured.value, measured.limit], [after, 60 * 1024])
+	// The ceiling bears on the longest list that one client receives: see whole.test.mjs.
+	const lists = Object.values(toolLists(tools)).map((list) => bytes(list.map(toolListEntry)))
+	assert.deepEqual([measured.value, measured.limit], [Math.max(...lists), 60 * 1024])
+	assert.ok(measured.value < after)
 	assert.equal(LIMITS.toolListBytes, 60 * 1024)
 	assert.ok(before - after >= 8 * 1024, `${before} bytes before, ${after} after`)
 	for (const name of Object.keys(JOBS)) {

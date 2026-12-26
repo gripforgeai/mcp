@@ -178,8 +178,11 @@ test('no price, nor "free", is written in the instructions or where a generation
 				assert.doesNotMatch(text, PRICE, name)
 })
 
-test('the weekly usage asks nothing; a cost to confirm and a publication each ask for a clear yes', () => {
-	assert.match(instructions, /Publishing needs a clear yes from the user, each time/)
+test('the weekly usage asks nothing; a cost to confirm, a publication and a deletion each ask for a clear yes', () => {
+	assert.match(
+		instructions,
+		/Publishing and deleting each need a clear yes from the user, each time/
+	)
 	assert.match(instructions, /weekly usage of the subscription pays: ask nothing/)
 	assert.match(
 		instructions,
@@ -187,7 +190,7 @@ test('the weekly usage asks nothing; a cost to confirm and a publication each as
 	)
 	assert.match(instructions, /One yes, one start/)
 	assert.match(instructions, /Never buy\./)
-	for (const name of ['generation_start', 'asset_publish']) {
+	for (const name of ['generation_start', 'asset_publish', 'asset_delete']) {
 		const { description } = tool(name)
 		assert.match(description.en, /a clear yes from the user/, name)
 		assert.match(description.fr, /un oui clair de l'utilisateur/, name)
@@ -211,6 +214,15 @@ test('a new version is never said to replace the current one, nor to be where a 
 		const { asset_id } = tool(name).input.properties
 		assert.match(asset_id.description, /does not become the current one/, name)
 		assert.match(asset_id['x-fr'], /ne devient pas la courante/, name)
+	}
+})
+
+test('the instructions say to analyse before an import, and never to guess where a file comes from', () => {
+	assert.match(instructions, /Import: analyze first; never guess an origin or a license/)
+	for (const name of ['upload_finish', 'asset_upload']) {
+		const { origin } = tool(name).input.properties
+		assert.match(origin.description, /as the user says\. Never invent it/, name)
+		assert.match(origin['x-fr'], /selon l'utilisateur\. Ne jamais l'inventer/, name)
 	}
 })
 

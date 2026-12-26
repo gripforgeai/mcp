@@ -4,7 +4,7 @@
 
 **Modifier ou garder un asset**
 
-Modifie nom, description, tags, catégorie, type (kind) ou version courante d'un asset, ou la note d'une version. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit, si l'utilisateur l'accepte. keep garde une image proposée. Licences, images, packs : sur le site.
+Modifie nom, description, tags, catégorie, type (kind), licences ou version courante d'un asset, ou la note d'une version. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit, si l'utilisateur l'accepte. keep garde une image proposée. Images, packs : sur le site.
 
 |  |  |
 | --- | --- |
@@ -27,6 +27,7 @@ Modifie nom, description, tags, catégorie, type (kind) ou version courante d'un
 | `tags` | `string[]` | non | Remplace toute la liste. Avec keep : ajoutées à la liste, et il en faut au moins une. |
 | `category` | `string` | non | Range l'asset dans cette catégorie, sauf pack. Le type doit lui convenir : donner aussi kind, ou null. |
 | `kind` | `string \| null` | non | Nouveau type principal dans la catégorie. Exemple : humanoid. null le retire. |
+| `licenses` | `string[]` | non | Codes des licences choisies par l'utilisateur, qui remplacent la liste. Si une version est publiée, la clé doit aussi avoir la portée publish. |
 | `current_version` | `integer` | non | Version montrée et utilisée par défaut. Elle doit être prête. |
 | `notes` | `string \| null` | non | Nouvelle note de la version notes_version, publiée ou non. null la retire. |
 | `notes_version` | `integer` | non | Version dont la note change. Va avec notes. |
@@ -60,13 +61,14 @@ Modifie nom, description, tags, catégorie, type (kind) ou version courante d'un
 | `asset.version_not_ready` | Cette version est encore en préparation, ou sa préparation a échoué. Lire son état avec asset_get, puis utiliser une version prête. |
 | `asset.category_not_found` | Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound. |
 | `asset.kind_category` | Utiliser un type principal de cette catégorie, ou ne pas donner « kind ». |
-| `asset.license_invalid` | Une licence de cet asset n'existe pas dans la catégorie demandée. Le dire à l'utilisateur : lui seul peut choisir une autre licence, dans la page de l'asset. |
+| `asset.license_invalid` | Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import. |
+| `asset.license_conflict` | Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD. |
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
 | `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
 | `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
-| `tool.outcome_unknown` | L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
+| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
 
 ## Exemples
 
@@ -156,6 +158,42 @@ Appel :
     "asset_id": "$fixture.asset3d",
     "notes": "Lighter roof",
     "notes_version": 1
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "asset": {
+    "asset_id": "$fixture.asset3d",
+    "version": 1,
+    "name": "$any",
+    "category": "3d",
+    "studio_url": "$any",
+    "proposal": false
+  },
+  "description": null,
+  "tags": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Poser les licences choisies par l'utilisateur
+
+Appel :
+
+```json
+{
+  "name": "asset_update",
+  "arguments": {
+    "asset_id": "$fixture.asset3d",
+    "licenses": [
+      "cc-by-4.0"
+    ]
   }
 }
 ```

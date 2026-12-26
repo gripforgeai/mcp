@@ -18,6 +18,7 @@ const HOSTED = {
 	space: ['account_get', 'account_update'],
 	assets: [
 		'asset_add',
+		'asset_delete',
 		'asset_get',
 		'asset_publish',
 		'asset_search',
@@ -32,7 +33,7 @@ const HOSTED = {
 	docs: ['doc_get', 'doc_search']
 }
 
-test('the tools are declared in their category, and one is still planned', () => {
+test('the tools are declared in their category, and two are still planned', () => {
 	for (const [id, names] of Object.entries(HOSTED))
 		assert.deepEqual(
 			namesWhere(({ category, runs }) => category === id && runs === 'hosted'),
@@ -45,7 +46,7 @@ test('the tools are declared in their category, and one is still planned', () =>
 	assert.equal(tools.length, Object.values(HOSTED).flat().length + LOCAL.length)
 	assert.deepEqual(
 		namesWhere(({ availability }) => availability !== 'stable'),
-		['account_update']
+		['account_update', 'asset_delete']
 	)
 })
 
@@ -56,10 +57,11 @@ test('three doors are always loaded: assets, generators and documentation', () =
 	)
 })
 
-test('a key needs more than reading only for what writes, publishes or spends', () => {
+test('a key needs more than reading only for what writes, publishes, spends or deletes', () => {
 	const withScope = (scope) => namesWhere(({ access }) => access.scope === scope)
 	assert.deepEqual(withScope('spend'), ['account_update', 'generation_start'])
 	assert.deepEqual(withScope('publish'), ['asset_publish'])
+	assert.deepEqual(withScope('delete'), ['asset_delete'])
 	assert.deepEqual(withScope('write'), [
 		'asset_add',
 		'asset_update',
@@ -93,15 +95,28 @@ test('a text that names a tool names a declared one', () => {
 	assert.deepEqual([...new Set(unknown)], [])
 })
 
+/** What an import takes beyond one file: each has an example in both tools. */
+const IMPORT_WAYS = [
+	'files',
+	'normal_format',
+	'uses',
+	'analyze',
+	'analysis_id',
+	'origin',
+	'licenses'
+]
+
 test('every way to call a tool that is described with conditions has an example', () => {
 	const inputs = (name) => tool(name).examples.map(({ input }) => Object.keys(input))
 	const shows = (name, argument) => inputs(name).some((keys) => keys.includes(argument))
 	for (const [name, ...ways] of [
 		['asset_search', 'scope', 'proposals'],
 		['asset_get', 'asset_id', 'community_id', 'roles', 'textures'],
-		['asset_update', 'name', 'keep', 'kind', 'notes'],
-		['upload_finish', 'asset_id', 'category'],
-		['asset_upload', 'asset_id', 'category'],
+		['asset_update', 'name', 'keep', 'kind', 'notes', 'licenses'],
+		['asset_delete', 'version', 'keep_last', 'before', 'confirm'],
+		['upload_start', 'file_name', 'upload_id'],
+		['upload_finish', 'asset_id', 'category', ...IMPORT_WAYS],
+		['asset_upload', 'asset_id', 'category', ...IMPORT_WAYS],
 		['asset_download', 'asset_id', 'community_id', 'roles', 'textures'],
 		['generator_list', 'asset_id'],
 		['generation_open', 'params', 'asset_id', 'job_id'],
@@ -476,10 +491,19 @@ test('the examples of studio_open are what the hosted server answers, not the lo
 test('asset_upload takes what upload_finish takes, and gives the same job', () => {
 	const [upload, finish] = [tool('asset_upload'), tool('upload_finish')]
 	assert.deepEqual(upload.hides, ['upload_start', 'upload_finish'])
-	const { file_path, ...shared } = upload.input.properties
-	const { upload_id, ...expected } = finish.input.properties
+	const { file_path, files: localFiles, ...shared } = upload.input.properties
+	const { upload_id, files: sentFiles, ...expected } = finish.input.properties
 	assert.ok(file_path && upload_id)
 	assert.deepEqual(shared, expected)
+	// The other files are named the same way: a path of the computer on one side, an upload on the other.
+	const { file_path: local, ...localItem } = localFiles.items.properties
+	const { upload_id: sent, ...sentItem } = sentFiles.items.properties
+	assert.ok(local && sent)
+	assert.deepEqual(localItem, sentItem)
+	assert.deepEqual(
+		{ ...localFiles, items: null },
+		{ ...sentFiles, items: null, ...texts(localFiles) }
+	)
 	assert.deepEqual(upload.output, finish.output)
 	for (const code of finish.errors) assert.ok(upload.errors.includes(code), code)
 })
@@ -514,17 +538,216 @@ test('a file may be compressed, or a map, and a pack shows its content', () => {
 		assert.match(fix('asset.pack_items_hidden')[language], /\{count\}/)
 })
 
-test('asset_update changes the note of a version, and never a license', () => {
-	const { notes, notes_version, ...others } = tool('asset_update').input.properties
+test('asset_update changes the note of a version', () => {
+	const { notes, notes_version } = tool('asset_update').input.properties
 	assert.deepEqual(notes.type, ['string', 'null'])
 	assert.equal(notes.maxLength, tool('upload_finish').input.properties.notes.maxLength)
 	assert.equal(notes_version.type, 'integer')
-	assert.ok(!('licenses' in others))
+})
+
+test('an agent sets the licenses that the user chose, and needs the right to publish once the asset is published', () => {
+	const { licenses } = tool('asset_update').input.properties
+	assert.deepEqual([licenses.type, licenses.minItems, licenses.maxItems], ['array', 1, 10])
+	assert.match(licenses.description, /chosen by the user.*published.*publish scope/)
+	assert.match(licenses['x-fr'], /choisies par l'utilisateur.*publiée.*portée publish/)
+	for (const name of ['upload_finish', 'asset_upload']) {
+		const atImport = tool(name).input.properties.licenses
+		assert.match(
+			atImport.description,
+			/^New asset only: license codes chosen by the user/,
+			name
+		)
+		assert.match(atImport.description, /gripforge-only/, name)
+	}
+	// Nothing says any more that a license is changed on the site only.
+	const said = JSON.stringify([
+		tool('asset_update').description,
+		tool('asset_publish').description,
+		...['private', 'invalid', 'conflict'].map((name) => fix(`asset.license_${name}`))
+	])
+	assert.doesNotMatch(
+		said,
+		/only they can|lui seul peut|unless changed on the site|Licenses, images/
+	)
+	assert.match(tool('asset_publish').description.en, /asset_update sets those the user chose/)
+	assert.match(fix('asset.license_invalid').en, /the message lists the codes/)
+	for (const name of ['asset_update', 'upload_finish', 'asset_upload', 'asset_publish'])
+		assert.ok(tool(name).errors.includes('asset.license_invalid'), name)
+})
+
+/** The texts of a schema, to compare two of them apart from their words. */
+function texts({ description, 'x-fr': french }) {
+	return { description, 'x-fr': french }
+}
+
+test('an import takes several files, says what each one is, and where they come from', () => {
+	for (const [name, main] of [
+		['upload_finish', 'upload_id'],
+		['asset_upload', 'file_path']
+	]) {
+		const { files, normal_format, uses, origin, analysis_id } = tool(name).input.properties
+		const item = files.items.properties
+		assert.deepEqual(Object.keys(item), [main, 'path', 'as'], name)
+		assert.deepEqual(item.as.enum, [
+			...['color', 'normal', 'height', 'roughness', 'gloss', 'metallic', 'occlusion'],
+			...['opacity', 'emissive', 'orm', 'px', 'nx', 'py', 'ny', 'pz', 'nz', 'blend']
+		])
+		// With the main file: the 20 files that an asset may receive at once.
+		assert.equal(files.maxItems, 19, name)
+		assert.deepEqual(normal_format.enum, ['opengl', 'directx'])
+		assert.equal(uses.maxItems, 20)
+		assert.deepEqual(Object.keys(origin.properties), [
+			...['author', 'license', 'copyright', 'ai_made', 'ai_tool']
+		])
+		assert.deepEqual(origin.properties.ai_made.enum, ['yes', 'no', 'unknown'])
+		for (const field of [origin, analysis_id, tool(name).input.properties.licenses])
+			assert.match(field.description, /^New asset only/, name)
+		// Nothing sends the user to the Import page any more, and one map alone stays a gesture of the studio.
+		const { en, fr } = tool(name).description
+		assert.doesNotMatch(`${en} ${fr}`, /Import page|page Importer|One file per call/, name)
+		assert.match(en, /does not become the current one/, name)
+		assert.match(fr, /ne devient pas la courante/, name)
+	}
+	assert.match(tool('upload_finish').description.en, /To replace one map only: studio_open/)
+})
+
+test('an analysis makes no asset: it is a job that gives advice, and has its own refusal', () => {
+	for (const name of ['upload_finish', 'asset_upload']) {
+		const { analyze } = tool(name).input.properties
+		assert.equal(analyze.type, 'boolean')
+		assert.match(
+			analyze.description,
+			/No asset is made.*result\.values.*call again without it/s
+		)
+		const shown = tool(name).examples.find(({ input }) => input.analyze)
+		// What each file is may be left to the analysis: that is what it is for.
+		assert.ok(
+			shown.input.files.every((file) => !('as' in file)),
+			name
+		)
+		assert.equal(shown.output.job.kind, 'import')
+		assert.ok(tool(name).errors.includes('asset.analysis_unavailable'), name)
+	}
+	assert.match(
+		fix('asset.analysis_unavailable').en,
+		/^Nothing was made.*call again without analyze/s
+	)
+	assert.match(fix('asset.analysis_unavailable').fr, /^Rien n'a été créé.*rappeler sans analyze/s)
+	const { values } = contract.shapes['job/job'].properties.result.anyOf[0].properties
+	assert.match(values.description, /made or found.*analysis/)
+	assert.match(values['x-fr'], /fait ou trouvé.*analyse/)
+})
+
+test('upload_start goes on with an upload: its id alone, and only the parts that are missing', () => {
+	const { input, output, examples, errors, description } = tool('upload_start')
+	assert.deepEqual(input.required, [])
+	assert.match(input.properties.upload_id.description, /alone: no other argument/)
+	assert.ok(!('minItems' in output.properties.parts))
+	const resumed = examples.find(({ input: given }) => 'upload_id' in given)
+	assert.deepEqual(Object.keys(resumed.input), ['upload_id'])
+	assert.equal(resumed.output.upload_id, resumed.input.upload_id)
+	assert.deepEqual(
+		resumed.output.parts.map(({ number }) => number),
+		[2, 3]
+	)
+	for (const code of ['upload.not_found', 'upload.not_pending'])
+		assert.ok(errors.includes(code), code)
+	assert.match(description.en, /upload_id alone returns the missing parts.*24 hours/)
+	assert.match(description.fr, /upload_id seul rend les parties manquantes.*24 heures/)
+})
+
+const DELETE_CODES = [
+	'asset.version_current',
+	'asset.version_published',
+	'asset.version_in_use',
+	'asset.version_processing',
+	'asset.original_not_found',
+	'asset.original_busy',
+	'asset.original_only_file',
+	'asset.delete_changed'
+]
+
+const usedByOf = (name) => tool(name).output.properties.versions.items.properties.used_by.items
+
+test('asset_delete deletes in two steps: a preview, then the confirm that this preview gave', () => {
+	const { access, annotations, input, output, examples, description } = tool('asset_delete')
+	assert.equal(access.scope, 'delete')
+	assert.deepEqual(
+		[annotations.readOnlyHint, annotations.destructiveHint, annotations.idempotentHint],
+		[false, true, false]
+	)
+	assert.deepEqual(input.required, ['asset_id', 'target'])
+	assert.deepEqual(input.properties.confirm.type, 'string')
+	assert.match(input.properties.confirm.description, /^Left out: a preview/)
+	for (const text of [description.en, description.fr])
+		assert.match(text, /a clear yes from the user|un oui clair de l'utilisateur/)
+	assert.match(description.en, /Without confirm, nothing is deleted/)
+	assert.match(description.fr, /Sans confirm, rien n'est supprimé/)
+	assert.deepEqual(output.required, [
+		...['deleted', 'removed', 'kept', 'lost', 'freed_bytes', 'confirm', 'url', 'warnings']
+	])
+	const previews = examples.filter(({ input: given }) => !('confirm' in given))
+	const done = examples.filter(({ input: given }) => 'confirm' in given)
+	assert.ok(previews.length > 0 && done.length > 0)
+	// A preview never deletes, and what deletes gives no confirm to use again.
+	for (const { id, output: shown } of previews) assert.equal(shown.deleted, false, id)
+	for (const { id, output: shown } of done)
+		assert.deepEqual([shown.deleted, shown.confirm], [true, null], id)
+	// A version is named by its id, which is never used again, as well as by its number.
+	const { removed, kept } = output.properties
+	assert.ok(removed.items.required.includes('version_id'))
+	assert.deepEqual(kept.items.properties.used_by.items, usedByOf('asset_get'))
+	assert.match(kept.items.properties.reasons.description, /current, published, used, processing/)
+})
+
+test('asset_delete takes a version, the old versions or an original, and sends a whole asset to the site', () => {
+	const { input, examples } = tool('asset_delete')
+	assert.deepEqual(input.properties.target.enum, ['version', 'old_versions', 'original', 'asset'])
+	assert.deepEqual([...new Set(examples.map(({ input: given }) => given.target))].sort(), [
+		'asset',
+		'old_versions',
+		'original',
+		'version'
+	])
+	for (const name of ['keep_last', 'before'])
+		assert.match(input.properties[name].description, /Give either keep_last or before/)
+	assert.match(input.properties.version.description, /Never with old_versions/)
+	const [whole] = examples.filter(({ input: given }) => given.target === 'asset')
+	assert.deepEqual(
+		[whole.output.deleted, whole.output.removed, whole.output.confirm],
+		[false, [], null]
+	)
+	assert.equal(whole.output.url, '$any')
+	assert.deepEqual(
+		whole.output.warnings.map(({ code }) => code),
+		['asset.delete_on_site']
+	)
+	assert.match(fix('asset.delete_on_site').en, /^Nothing was deleted.*by the user only.*"url"/s)
+	// No way round: nothing else of the contract deletes an asset.
+	assert.deepEqual(
+		namesWhere(({ annotations }) => annotations.destructiveHint),
+		['asset_delete']
+	)
+})
+
+test('a refused deletion says that nothing was deleted, and what to do', () => {
+	const { errors } = tool('asset_delete')
+	for (const code of DELETE_CODES) {
+		assert.ok(errors.includes(code), code)
+		assert.match(fix(code).en, /^Nothing was deleted/, code)
+		assert.match(fix(code).fr, /^Rien n'a été supprimé/, code)
+	}
+	assert.match(fix('asset.delete_changed').en, /Call again without confirm.*new clear yes/s)
+	// Deleting is what frees space: a storage over its limit never stops it.
+	assert.ok(!errors.some((code) => code.startsWith('disk_usage.')))
+	// Deleted version by version: after an answer that is lost, the agent reads again, and does not call again.
+	assert.ok(errors.includes('tool.outcome_unknown'))
+	assert.match(fix('tool.outcome_unknown').en, /deleted versions.*Do not call again.*asset_get/s)
 })
 
 test('a key may have a scope that this list does not know yet', () => {
 	const { scopes } = tool('account_get').output.properties.key.properties
 	assert.deepEqual(scopes.items, { type: 'string' })
 	for (const text of [scopes.description, scopes['x-fr']])
-		assert.match(text, /read, write, spend, publish\./)
+		assert.match(text, /read, write, spend, publish, delete\./)
 })
