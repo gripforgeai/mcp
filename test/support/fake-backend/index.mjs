@@ -18,6 +18,7 @@ import {
 	ProtocolErrorCode,
 	Server
 } from '@modelcontextprotocol/server'
+import { answerChecker } from '#support/answers.mjs'
 import { fillPlaceholders, inputOf, matchInput } from './examples.mjs'
 
 /** @typedef {import('@gripforgeai/mcp-contract').Manifest} Manifest */
@@ -80,11 +81,9 @@ function fakeServer({ manifest = readManifest(), planned = false, failures = {},
 	)
 	const tools = served.map(toolListEntry)
 	const validators = new Map(
-		tools.map(({ name, inputSchema, outputSchema }) => [
-			name,
-			{ input: validator.compile(inputSchema), output: validator.compile(outputSchema) }
-		])
+		tools.map(({ name, inputSchema }) => [name, validator.compile(inputSchema)])
 	)
+	const checkAnswer = answerChecker(manifest)
 	const checkError = validator.compile(manifest.shapes['error/errorResult'])
 
 	/** An error of the contract is a normal result, marked `isError`. */
@@ -100,7 +99,8 @@ function fakeServer({ manifest = readManifest(), planned = false, failures = {},
 			),
 			...fields
 		}
-		assertValid(checkError, { error }, code)
+		const problems = problemsOf(checkError, { error })
+		if (problems.length > 0) throw new Error(`Fake backend: ${code}: ${problems.join('; ')}`)
 		return {
 			isError: true,
 			content: [{ type: 'text', text: `${error.message} ${error.how_to_fix}` }],
@@ -109,7 +109,7 @@ function fakeServer({ manifest = readManifest(), planned = false, failures = {},
 	}
 
 	function result(name, output, what = 'answer') {
-		assertValid(validators.get(name).output, output, `${name}, ${what}`)
+		checkAnswer(name, output, what)
 		return {
 			content: [{ type: 'text', text: JSON.stringify(output) }],
 			structuredContent: output
@@ -124,8 +124,7 @@ function fakeServer({ manifest = readManifest(), planned = false, failures = {},
 
 		if (scopes && !scopes.includes(tool.access.scope))
 			return failure(tool, { code: 'auth.scope' })
-		const validate = validators.get(name)
-		const problems = problemsOf(validate.input, input)
+		const problems = problemsOf(validators.get(name), input)
 		if (problems.length > 0)
 			return failure(tool, { code: 'validation.failed', fields: problemsByPath(problems) })
 		if (failures[name]) return failure(tool, failures[name])
@@ -157,9 +156,4 @@ function fakeServer({ manifest = readManifest(), planned = false, failures = {},
 		server.setRequestHandler('tools/call', ({ params }) => call(params, authInfo?.scopes))
 		return server
 	}
-}
-
-function assertValid(validate, value, what) {
-	const problems = problemsOf(validate, value)
-	if (problems.length > 0) throw new Error(`Fake backend: ${what}: ${problems.join('; ')}`)
 }

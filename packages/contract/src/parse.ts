@@ -1,5 +1,5 @@
 import { createValidator, problemsOf, type Validator } from './validator.js'
-import { resolveRefs, visitSchemas } from './json-schema.js'
+import { isObject, resolveRefs, SHORT_KEYWORD, shortFormOf, visitSchemas } from './json-schema.js'
 import { openableSchemas, repeatedIds } from './studio-urls.js'
 import { checkTool } from './tool-rules.js'
 import type { Contract, Finding, JsonSchema, Tool, ToolDeclaration } from './types.js'
@@ -80,6 +80,15 @@ export function parseContract(files: ContractFiles): {
 	for (const tool of contract.tools) {
 		for (const part of [tool.input, tool.output])
 			checkFields(part, (message) => add(tool.file, 'languages', message))
+		visitSchemas(tool.input, (schema) => {
+			if (shortFormOf(schema))
+				add(
+					tool.file,
+					'short-form',
+					`no ${SHORT_KEYWORD} in the arguments: a call needs them all`
+				)
+		})
+		checkShortForms(tool.output, (message) => add(tool.file, 'short-form', message))
 		checkTool(tool, contract, validator, (rule, message) => add(tool.file, rule, message))
 	}
 	return { contract: findings.length > 0 ? null : contract, findings }
@@ -198,5 +207,21 @@ function checkFields(schema: JsonSchema, add: (message: string) => void) {
 			else if ([...text].length > FIELD_DESCRIPTION)
 				add(`${key} is over ${FIELD_DESCRIPTION} characters: "${text.slice(0, 30)}…"`)
 		}
+	})
+}
+
+/** An agent that reads a short form must know which tool gives the whole one. */
+function checkShortForms(output: JsonSchema, add: (message: string) => void) {
+	visitSchemas(output, (node) => {
+		const short = shortFormOf(node)
+		// Its form is checked where the schema is compiled.
+		if (!short || !isObject(short.schema)) return
+		const { whole_in, schema } = short
+		checkFields(schema, add)
+		if (!String(schema.description).includes(whole_in))
+			add(`the description of ${SHORT_KEYWORD} must name ${whole_in}`)
+		visitSchemas(schema, ({ $ref }) => {
+			if ($ref !== undefined) add(`no $ref in ${SHORT_KEYWORD}: ${String($ref)}`)
+		})
 	})
 }

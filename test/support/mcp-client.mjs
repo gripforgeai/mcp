@@ -17,6 +17,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
+import { answerChecker } from './answers.mjs'
+import { readManifest } from './fake-backend/index.mjs'
 
 /** The two generations of the protocol: clients in use speak one or the other. */
 export const REVISIONS = {
@@ -76,11 +78,12 @@ export function fakeScreen() {
 
 /**
  * Starts a program, by default the one of packages/mcp/bin as npm installs it, with its declared dependencies
- * and nothing else, and connects a client to it. Both are stopped at the end of the test.
+ * and nothing else, and connects a client to it. Both are stopped at the end of the test. A result that is not
+ * an error is refused when it is not in the whole form that the manifest gives it.
  * @param {import('node:test').TestContext} t
  * @param {object} options
  * @param {Record<string, string>} [options.env] variables given to the program
- * @param {object} [options.manifest] replaces the one of the package
+ * @param {object} [options.manifest] replaces the one of the package; with `program`, the one it was given
  * @param {string} [options.program] path of another program
  * @param {keyof typeof REVISIONS} [options.revision]
  * @returns {Promise<{ client: Client, journal: () => string }>} `journal`: its standard error so far
@@ -99,6 +102,13 @@ export async function connectProgram(
 	let journal = ''
 	transport.stderr.on('data', (chunk) => (journal += chunk))
 	const client = newClient(revision)
+	const checkAnswer = answerChecker(manifest ?? readManifest())
+	const callTool = client.callTool.bind(client)
+	client.callTool = async (call, ...options) => {
+		const result = await callTool(call, ...options)
+		if (!result.isError) checkAnswer(call.name, result.structuredContent)
+		return result
+	}
 	await client.connect(transport)
 	t.after(() => client.close())
 	return { client, journal: () => journal }

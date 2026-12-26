@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createValidator, problemsOf, toolListEntry } from '@gripforgeai/mcp-contract'
+import { toolListEntry } from '@gripforgeai/mcp-contract'
+import { answerChecker } from '#support/answers.mjs'
 import { manifestOf, readTool, spendingTool } from '#support/contract.mjs'
 import { fillPlaceholders, inputOf } from '#support/fake-backend/examples.mjs'
 import { readManifest, startFakeBackend } from '#support/fake-backend/index.mjs'
@@ -28,9 +29,7 @@ for (const revision of Object.keys(REVISIONS)) {
 		await client.listTools()
 		const result = await client.callTool({ name: 'account_get' })
 		assert.ok(!result.isError)
-		const { outputSchema } = toolListEntry(hosted.find(({ name }) => name === 'account_get'))
-		const validate = createValidator().compile(outputSchema)
-		assert.deepEqual(problemsOf(validate, result.structuredContent), [])
+		answerChecker(manifest)('account_get', result.structuredContent)
 		assert.deepEqual(result.structuredContent.key, { scopes: ['read'] })
 		assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent)
 	})
@@ -68,6 +67,21 @@ test('every example of the contract can be called', async (t) => {
 		}
 	}
 })
+
+// tools/list describes these parts in a short form, which would let each of these answers through.
+const JOB = { id: 'gen_1', kind: 'generation', status: 'running', progress: 50 }
+for (const [name, { job, warnings = [] }, problem] of [
+	['a result', { job: { status: 'succeeded', result: { asset: 'a' } } }, /\/result/],
+	['an error', { job: { status: 'failed', error: { code: 'job.failed' } } }, /\/error/],
+	['a next call', { job: { next: { outil: 'job_get' } } }, /\/next/],
+	['a warning', { warnings: [{ code: 'a.b', message: 'A.' }] }, /\/warnings\/0 .*how_to_fix/]
+])
+	test(`${name} that is not in the form of the contract is not served`, async (t) => {
+		const list = { jobs: [{ ...JOB, ...job }], next_cursor: null, warnings }
+		const client = await connect(t, { answers: { job_list: () => list } })
+		await client.listTools()
+		await assert.rejects(client.callTool({ name: 'job_list' }), problem)
+	})
 
 test('arguments outside the schema give validation.failed, with the faulty paths', async (t) => {
 	const client = await connect(t, { manifest: manifestOf([readTool()]) })

@@ -54,6 +54,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   tells, page by page, the parameters that the server fills (`ownParams`).
 - Changed: a maintainer publishes to npm by hand, from a `v*` tag. Neither a push nor a tag publishes any more.
 - Changed: Node.js 22.13 or later will be required.
+- Changed: the list of the tools is about 8 KB shorter. Only `job_get` describes a job and the warnings in full; the other tools
+  refer to it. The answers do not change.
 - Fixed: the studio page no longer freezes, at times, after the window has refused to open another one.
 
 ## 0.1.168
