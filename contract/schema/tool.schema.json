@@ -100,7 +100,7 @@
       "properties": {
         "scope": {
           "type": "string",
-          "enum": ["read", "write", "spend", "publish"]
+          "enum": ["read", "write", "spend", "publish", "delete"]
         }
       }
     },

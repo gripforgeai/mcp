@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "What an uploaded file becomes.",
+  "title": "What uploaded files become.",
   "$defs": {
     "assetId": {
       "type": "string",
@@ -39,6 +39,111 @@
       "maxLength": 2000,
       "description": "What this version changes.",
       "x-fr": "Ce que cette version change."
+    },
+    "fileAs": {
+      "type": "string",
+      "enum": [
+        "color",
+        "normal",
+        "height",
+        "roughness",
+        "gloss",
+        "metallic",
+        "occlusion",
+        "opacity",
+        "emissive",
+        "orm",
+        "px",
+        "nx",
+        "py",
+        "ny",
+        "pz",
+        "nz",
+        "blend"
+      ],
+      "description": "What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze.",
+      "x-fr": "Ce que c'est : une carte de texture, une face de ciel, ou blend, la source Blender d'un modèle. Nécessaire, sauf avec analyze."
+    },
+    "zipPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "Instead of a file: path of an image inside the main file, a ZIP of maps. Then every map is given this way, color included.",
+      "x-fr": "À la place d'un fichier : chemin d'une image dans le fichier principal, un ZIP de cartes. Toutes les cartes se donnent alors ainsi, couleur comprise."
+    },
+    "normalFormat": {
+      "type": "string",
+      "enum": ["opengl", "directx"],
+      "description": "Convention of the normal map sent. Needed when there is one: ask the user rather than guess.",
+      "x-fr": "Convention de la carte normale envoyée. Nécessaire s'il y en a une : demander à l'utilisateur plutôt que deviner."
+    },
+    "uses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "description": "HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: those of the version before.",
+      "x-fr": "HUD seulement : version_id de chaque HUD qu'il utilise, lu dans une analyse ou asset_get. Absent : ceux de la version d'avant."
+    },
+    "analyze": {
+      "type": "boolean",
+      "description": "true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files.",
+      "x-fr": "true : regarde seulement les fichiers. Aucun asset n'est créé : le travail donne ses conseils dans result.values. Rappeler ensuite sans lui, mêmes fichiers."
+    },
+    "analysisId": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "New asset only: id of the job of the analysis of these files. What it measured is kept.",
+      "x-fr": "Nouvel asset seulement : id du travail d'analyse de ces fichiers. Ce qu'elle a mesuré est gardé."
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Who made it.",
+          "x-fr": "Qui l'a fait."
+        },
+        "license": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "License of the file as received. Example: CC-BY-4.0.",
+          "x-fr": "Licence du fichier tel qu'il a été reçu. Exemple : CC-BY-4.0."
+        },
+        "copyright": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Copyright notice.",
+          "x-fr": "Mention de copyright."
+        },
+        "ai_made": {
+          "type": "string",
+          "enum": ["yes", "no", "unknown"],
+          "description": "Made by an AI.",
+          "x-fr": "Fait par une IA."
+        },
+        "ai_tool": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "AI or software that made it.",
+          "x-fr": "IA ou logiciel qui l'a fait."
+        }
+      },
+      "description": "New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it.",
+      "x-fr": "Nouvel asset seulement : d'où vient le fichier, selon l'utilisateur. Ne jamais l'inventer : une analyse peut le suggérer."
+    },
+    "licenses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 10,
+      "description": "New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private.",
+      "x-fr": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Exemple : cc-by-4.0. Absent : gripforge-only, qui le garde privé."
     }
   }
 }

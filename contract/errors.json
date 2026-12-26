@@ -104,8 +104,8 @@
     {
       "code": "tool.outcome_unknown",
       "how_to_fix": {
-        "en": "The action may have taken place, been charged, or made an asset. Do not call again before you know: look with job_list, asset_search and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice.",
-        "fr": "L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+        "en": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice.",
+        "fr": "L'action a pu avoir lieu : débit, asset créé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
       }
     },
     {
@@ -317,24 +317,38 @@
       }
     },
     {
+      "code": "asset.analysis_unavailable",
+      "how_to_fix": {
+        "en": "Nothing was made: files cannot be analysed for the moment. The uploads are kept. Import them without analysis: call again without analyze, and say yourself what each file is.",
+        "fr": "Rien n'a été créé : l'analyse des fichiers est indisponible pour le moment. Les envois sont gardés. Les importer sans analyse : rappeler sans analyze, et dire soi-même ce qu'est chaque fichier."
+      }
+    },
+    {
       "code": "asset.license_private",
       "how_to_fix": {
-        "en": "The license of this asset keeps it private. Tell the user: only they can choose another license, in the page of the asset.",
-        "fr": "La licence de cet asset le garde privé. Le dire à l'utilisateur : lui seul peut choisir une autre licence, dans la page de l'asset."
+        "en": "The license of this asset keeps it private. Tell the user. If they choose licenses that allow sharing, set them with asset_update (licenses), then publish again.",
+        "fr": "La licence de cet asset le garde privé. Le dire à l'utilisateur. S'il choisit des licences qui permettent le partage, les poser avec asset_update (licenses), puis publier de nouveau."
       }
     },
     {
       "code": "asset.license_invalid",
       "how_to_fix": {
-        "en": "A license of this asset does not exist in the category asked for. Tell the user: only they can choose another license, in the page of the asset.",
-        "fr": "Une licence de cet asset n'existe pas dans la catégorie demandée. Le dire à l'utilisateur : lui seul peut choisir une autre licence, dans la page de l'asset."
+        "en": "A license code does not exist for this category: the message lists the codes it takes. Let the user choose among them, then set them with asset_update (licenses), or at the import.",
+        "fr": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
       }
     },
     {
       "code": "asset.license_conflict",
       "how_to_fix": {
-        "en": "The licenses of this HUD and of the HUDs it uses cannot be combined: the message names both. Tell the user: only they can change a license, or replace the HUD used, on the site.",
-        "fr": "Les licences de ce HUD et des HUD qu'il utilise ne peuvent pas être cumulées : le message nomme les deux. Le dire à l'utilisateur : lui seul peut changer une licence, ou remplacer le HUD utilisé, sur le site."
+        "en": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio.",
+        "fr": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD."
+      }
+    },
+    {
+      "code": "asset.license_source",
+      "how_to_fix": {
+        "en": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. To publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off.",
+        "fr": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
       }
     },
     {
@@ -349,6 +363,69 @@
       "how_to_fix": {
         "en": "This HUD uses another one that is no longer published. The user must replace it in the HUD studio, then publish the new version.",
         "fr": "Ce HUD en utilise un autre qui n'est plus publié. L'utilisateur doit le remplacer dans le studio HUD, puis publier la nouvelle version."
+      }
+    },
+    {
+      "code": "asset.version_current",
+      "how_to_fix": {
+        "en": "Nothing was deleted: this is the current version. If the user wants it gone, make another ready version current with asset_update (current_version), then read a new preview.",
+        "fr": "Rien n'a été supprimé : c'est la version courante. Si l'utilisateur veut la supprimer, rendre courante une autre version prête avec asset_update (current_version), puis relire un aperçu."
+      }
+    },
+    {
+      "code": "asset.version_published",
+      "how_to_fix": {
+        "en": "Nothing was deleted: this version is published. With the agreement of the user, withdraw it with asset_publish, then read a new preview. Copies already added to other spaces stay.",
+        "fr": "Rien n'a été supprimé : cette version est publiée. Avec l'accord de l'utilisateur, la retirer avec asset_publish, puis relire un aperçu. Les copies déjà ajoutées ailleurs restent."
+      }
+    },
+    {
+      "code": "asset.version_in_use",
+      "how_to_fix": {
+        "en": "Nothing was deleted: a pack or a HUD uses this version. The preview names them in kept (used_by). Tell the user: they change what uses it first, on the site.",
+        "fr": "Rien n'a été supprimé : un pack ou un HUD utilise cette version. L'aperçu les nomme dans kept (used_by). Le dire à l'utilisateur : il change d'abord ce qui l'utilise, sur le site."
+      }
+    },
+    {
+      "code": "asset.version_processing",
+      "how_to_fix": {
+        "en": "Nothing was deleted: this version is still being prepared, or a generation is reading it. Follow the work with job_list, then read a new preview once it has ended.",
+        "fr": "Rien n'a été supprimé : cette version est encore en préparation, ou une génération la lit. Suivre le travail avec job_list, puis relire un aperçu quand il est terminé."
+      }
+    },
+    {
+      "code": "asset.original_not_found",
+      "how_to_fix": {
+        "en": "Nothing was deleted: this version has no original file, or it was already deleted (original_removed in asset_get). There is nothing to free here.",
+        "fr": "Rien n'a été supprimé : cette version n'a pas de fichier d'origine, ou il est déjà supprimé (original_removed dans asset_get). Il n'y a rien à libérer ici."
+      }
+    },
+    {
+      "code": "asset.original_busy",
+      "how_to_fix": {
+        "en": "Nothing was deleted: a work is reading this original. Follow it with job_list, then read a new preview once it has ended.",
+        "fr": "Rien n'a été supprimé : un travail lit ce fichier d'origine. Le suivre avec job_list, puis relire un aperçu quand il est terminé."
+      }
+    },
+    {
+      "code": "asset.original_only_file",
+      "how_to_fix": {
+        "en": "Nothing was deleted: the original is the only file of this version, which would be left empty. To free its space, delete the version itself (target version), if the user agrees.",
+        "fr": "Rien n'a été supprimé : le fichier d'origine est le seul fichier de cette version, qui resterait vide. Pour libérer sa place, supprimer la version elle-même (target version), si l'utilisateur est d'accord."
+      }
+    },
+    {
+      "code": "asset.delete_changed",
+      "how_to_fix": {
+        "en": "Nothing was deleted: what would be deleted is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes.",
+        "fr": "Rien n'a été supprimé : ce qui serait supprimé n'est plus ce que l'utilisateur a accepté. Rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
+      }
+    },
+    {
+      "code": "asset.delete_on_site",
+      "how_to_fix": {
+        "en": "Nothing was deleted: a whole asset is deleted by the user only, on the site. Give them the link in \"url\". A tool deletes versions and originals, not the asset.",
+        "fr": "Rien n'a été supprimé : un asset entier se supprime sur le site, par l'utilisateur seulement. Lui donner le lien de « url ». Un outil supprime des versions et des originaux, pas l'asset."
       }
     },
     {

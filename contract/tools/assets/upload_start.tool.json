@@ -9,7 +9,7 @@
   "reflects": [
     {
       "page": "asset-import",
-      "action": "choose a file"
+      "action": "choose a file, go on after a cut"
     }
   ],
   "access": {
@@ -29,20 +29,20 @@
     "fr": "Commencer un envoi"
   },
   "description": {
-    "en": "Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which makes it an asset or a new version. Models, textures, images, sounds, HUD archives.",
-    "fr": "Envoyer un fichier, première étape : rend les adresses où envoyer ses octets avec PUT, sans aucune clé. Envoyer toutes les parties, puis appeler upload_finish, qui en fait un asset ou une nouvelle version. Modèles, textures, images, sons, archives de HUD."
+    "en": "Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which imports it; several files: one upload_start each. After a cut, or once the addresses have expired, upload_id alone returns the missing parts, with new addresses. An upload lives 24 hours. Models, textures, images, sounds, HUD archives.",
+    "fr": "Envoyer un fichier, première étape : rend les adresses où envoyer ses octets avec PUT, sans aucune clé. Envoyer toutes les parties, puis appeler upload_finish, qui l'importe ; plusieurs fichiers : un upload_start chacun. Après une coupure, ou des adresses expirées, upload_id seul rend les parties manquantes, avec de nouvelles adresses. Un envoi vit 24 heures. Modèles, textures, images, sons, HUD."
   },
   "input": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["file_name", "content_type", "size_bytes"],
+    "required": [],
     "properties": {
       "file_name": {
         "type": "string",
         "minLength": 1,
         "maxLength": 255,
-        "description": "Name with its extension, without folder.",
-        "x-fr": "Nom avec son extension, sans dossier."
+        "description": "New upload: name with its extension, without folder. Goes with content_type and size_bytes.",
+        "x-fr": "Nouvel envoi : nom avec son extension, sans dossier. Va avec content_type et size_bytes."
       },
       "content_type": {
         "type": "string",
@@ -56,6 +56,11 @@
         "minimum": 1,
         "description": "Exact size of the file.",
         "x-fr": "Taille exacte du fichier."
+      },
+      "upload_id": {
+        "type": "string",
+        "description": "Upload to go on with, alone: no other argument. It must be one of this account, not finished yet.",
+        "x-fr": "Envoi à reprendre, seul : aucun autre argument. Il doit être de ce compte, et pas encore terminé."
       }
     }
   },
@@ -78,16 +83,17 @@
           "properties": {
             "number": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 1,
+              "description": "Place of the part in the file.",
+              "x-fr": "Place de la partie dans le fichier."
             },
             "url": {
               "type": "string"
             }
           }
         },
-        "minItems": 1,
-        "description": "One part: PUT the whole file with the header Content-Type. Several: PUT each slice without header.",
-        "x-fr": "Une partie : PUT du fichier entier avec l'en-tête Content-Type. Plusieurs : PUT de chaque tranche sans en-tête."
+        "description": "One part in all: PUT the whole file with the header Content-Type. Several: PUT each slice without header. With upload_id: only the missing ones.",
+        "x-fr": "Une seule partie en tout : PUT du fichier entier avec l'en-tête Content-Type. Plusieurs : PUT de chaque tranche sans en-tête. Avec upload_id : les manquantes."
       },
       "part_size_bytes": {
         "type": "integer",
@@ -109,6 +115,8 @@
     "validation.failed",
     "upload.type_refused",
     "upload.too_large",
+    "upload.not_pending",
+    "upload.not_found",
     "disk_usage.over",
     "disk_usage.quota_exceeded",
     "auth.scope",
@@ -162,6 +170,33 @@
             "number": 1,
             "url": "$any"
           },
+          {
+            "number": 2,
+            "url": "$any"
+          },
+          {
+            "number": 3,
+            "url": "$any"
+          }
+        ],
+        "part_size_bytes": 8388608,
+        "expires_at": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "resume",
+      "given": "minimal",
+      "title": {
+        "en": "Go on after a cut: the two parts still missing",
+        "fr": "Reprendre après une coupure : les deux parties qui manquent"
+      },
+      "input": {
+        "upload_id": "$fixture.cutUpload"
+      },
+      "output": {
+        "upload_id": "$fixture.cutUpload",
+        "parts": [
           {
             "number": 2,
             "url": "$any"

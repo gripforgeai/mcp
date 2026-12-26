@@ -66,7 +66,7 @@ export interface Shapes {
 		poll_after_s?: number | null
 		result?: {
 			assets: Shapes['asset/asset'][]
-			/** What was made instead of an asset. Example: a HUD theme. */
+			/** What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import. */
 			values?: Record<string, unknown>
 		} | null
 		error?: Shapes['error/error'] | null
@@ -131,18 +131,45 @@ export interface Shapes {
 		/** Advice. Never blocks. */
 		warnings: Shapes['warning/warnings']
 	}
+	/** New asset only: id of the job of the analysis of these files. What it measured is kept. */
+	'upload/analysisId': string
+	/** true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files. */
+	'upload/analyze': boolean
 	/** Asset that receives a new version, which does not become the current one. Left out: a new asset. */
 	'upload/assetId': string
 	/** Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound. */
 	'upload/category': string
+	/** What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze. */
+	'upload/fileAs': "color" | "normal" | "height" | "roughness" | "gloss" | "metallic" | "occlusion" | "opacity" | "emissive" | "orm" | "px" | "nx" | "py" | "ny" | "pz" | "nz" | "blend"
 	/** New asset only: main type inside the category. Example: humanoid. */
 	'upload/kind': string
+	/** New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private. */
+	'upload/licenses': string[]
 	/** Needed for a new asset. */
 	'upload/name': string
+	/** Convention of the normal map sent. Needed when there is one: ask the user rather than guess. */
+	'upload/normalFormat': "opengl" | "directx"
 	/** What this version changes. */
 	'upload/notes': string
+	/** New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it. */
+	'upload/origin': {
+		/** Who made it. */
+		author?: string
+		/** License of the file as received. Example: CC-BY-4.0. */
+		license?: string
+		/** Copyright notice. */
+		copyright?: string
+		/** Made by an AI. */
+		ai_made?: "yes" | "no" | "unknown"
+		/** AI or software that made it. */
+		ai_tool?: string
+	}
 	/** New asset only. */
 	'upload/tags': string[]
+	/** HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: those of the version before. */
+	'upload/uses': string[]
+	/** Instead of a file: path of an image inside the main file, a ZIP of maps. Then every map is given this way, color included. */
+	'upload/zipPath': string
 	'warning/warning': {
 		code: string
 		message: string
@@ -162,7 +189,7 @@ export interface Tools {
 				email: string
 			}
 			key: {
-				/** What this key may do: read, write, spend, publish. Any other value: newer than this list. */
+				/** What this key may do: read, write, spend, publish, delete. Any other value: newer than this list. */
 				scopes: string[]
 			}
 			/** The space of the key. Every tool works in it. */
@@ -254,6 +281,58 @@ export interface Tools {
 		output: {
 			/** The copy. */
 			asset: Shapes['asset/asset']
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Delete for good a version of an asset, its old versions, or the original file of a version. Two steps. Without confirm, nothing is deleted: the answer lists what would go, what stays and why, and what will no longer be possible. Show it, get a clear yes from the user, then call again with the confirm it gave. Never the current, published or used version. A whole asset: target asset gives the link. */
+	asset_delete: {
+		input: {
+			/** Asset of the space of this key, from asset_search. */
+			asset_id: string
+			/** version: one version. old_versions: several, with keep_last or before. original: only the original file of a version. asset: nothing is deleted, see url. */
+			target: "version" | "old_versions" | "original" | "asset"
+			/** With version or original: the number of the version, from asset_get. Never with old_versions. */
+			version?: number
+			/** With old_versions: keeps this many of the latest versions. Give either keep_last or before. */
+			keep_last?: number
+			/** With old_versions: deletes the versions whose number is lower. Give either keep_last or before. */
+			before?: number
+			/** Left out: a preview. To delete: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused. */
+			confirm?: string
+		}
+		output: {
+			/** false: a preview, nothing was deleted. true: removed is gone for good. */
+			deleted: boolean
+			/** What is deleted, or would be: a whole version, or only its original file. */
+			removed: ({
+				version: number
+				version_id: string
+				/** Space it frees. */
+				size_bytes: number
+				notes: string | null
+				/** Names of the files deleted. */
+				files: string[]
+			})[]
+			/** The versions that stay, and why. */
+			kept: ({
+				version: number
+				/** current, published, used, processing, busy (a work reads it), not_targeted. Any other value: newer than this list. */
+				reasons: string[]
+				used_by: ({
+					/** pack, hud… */
+					kind: string
+					/** Null when it is in another space. */
+					name: string | null
+				})[]
+			})[]
+			/** What will no longer be possible afterwards, in sentences: tell them to the user before they say yes. */
+			lost: string[]
+			freed_bytes: number
+			/** Preview: what to send back to delete exactly this. Null when nothing can be deleted, or once it is done. */
+			confirm: string | null
+			/** With target asset: the page where the user deletes the whole asset. Null otherwise. */
+			url: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
 		}
@@ -376,7 +455,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before publishing, get a clear yes from the user for this asset and this version. For an imported file, also ask them to confirm the right to share it. A new asset uploaded by a tool has the license gripforge-only, unless changed on the site: tell them. Copies already added stay after a withdrawal. */
+	/** Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before publishing, get a clear yes from the user for this asset and this version. For an imported file, also ask them to confirm the right to share it. Its licenses are in asset_get: gripforge-only keeps it private; asset_update sets those the user chose. Copies already added stay after a withdrawal. */
 	asset_publish: {
 		input: {
 			/** Asset of the space of this key, from asset_search. */
@@ -450,7 +529,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Change the name, description, tags, category, main type (kind) or current version of an asset, or a version's note. model3d.autorig takes the kinds humanoid, mob, creature; the face tab of the studio, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts it. keep saves a proposed image. Licenses, images, packs: on the site. */
+	/** Change the name, description, tags, category, main type (kind), licenses or current version of an asset, or a version's note. model3d.autorig takes the kinds humanoid, mob, creature; the face tab of the studio, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts it. keep saves a proposed image. Images, packs: on the site. */
 	asset_update: {
 		input: {
 			/** Asset of the space of this key, from asset_search. What is left out does not change. */
@@ -465,6 +544,8 @@ export interface Tools {
 			category?: string
 			/** New main type inside the category. Example: humanoid. null removes it. */
 			kind?: string | null
+			/** License codes chosen by the user, which replace the list. If a version is published, the key also needs the publish scope. */
+			licenses?: Shapes['upload/licenses']
 			/** Version shown and used by default. It must be ready. */
 			current_version?: number
 			/** New note of the version notes_version, published or not. null removes it. */
@@ -482,11 +563,20 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Upload a file of this computer: it becomes a new asset (give category and name) or a new version (give asset_id). One file per call: for the separate maps of a texture or the six faces of a sky, send the user to the Import page. Returns a job of kind import; read it with job_get. After a failed transfer, call again with the same file: what was already sent is kept. */
+	/** Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the other maps of a texture, the faces of a sky or the .blend of a model. analyze only looks at them and advises; the next call sends nothing twice. Returns a job of kind import; read it with job_get. */
 	asset_upload: {
 		input: {
-			/** Absolute path of the file. Its extension gives its type. A link is refused. */
+			/** Absolute path of the main file: the model, the color of a texture, the face px of a sky, or the ZIP. A link is refused. */
 			file_path: string
+			/** The other files of the same asset, each with file_path or path, and as. They become one asset, never several. */
+			files?: ({
+				/** Absolute path of another file. */
+				file_path?: string
+				/** Instead of a file: path of an image inside the main file, a ZIP of maps. Then every map is given this way, color included. */
+				path?: string
+				/** What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze. */
+				as?: "color" | "normal" | "height" | "roughness" | "gloss" | "metallic" | "occlusion" | "opacity" | "emissive" | "orm" | "px" | "nx" | "py" | "ny" | "pz" | "nz" | "blend"
+			})[]
 			/** Asset that receives a new version, which does not become the current one. Left out: a new asset. */
 			asset_id?: string
 			/** Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound. */
@@ -499,14 +589,35 @@ export interface Tools {
 			tags?: Shapes['upload/tags']
 			/** What this version changes. */
 			notes?: string
+			/** Convention of the normal map sent. Needed when there is one: ask the user rather than guess. */
+			normal_format?: "opengl" | "directx"
+			/** HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: those of the version before. */
+			uses?: Shapes['upload/uses']
+			/** true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files. */
+			analyze?: boolean
+			/** New asset only: id of the job of the analysis of these files. What it measured is kept. */
+			analysis_id?: string
+			/** New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it. */
+			origin?: Shapes['upload/origin']
+			/** New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private. */
+			licenses?: Shapes['upload/licenses']
 		}
 		output: Shapes['job/jobResult']
 	}
-	/** Finish an upload once every part is sent: makes a new asset (give category and name) or a new version (give asset_id). One file per call: for the separate maps of a texture or the six faces of a sky, send the user to the Import page. A new version of a HUD keeps the HUDs it uses. Returns a job of kind import; read it with job_get. */
+	/** Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the other maps of a texture, the faces of a sky or the .blend of a model. analyze only looks at them and advises. To replace one map only: studio_open. Returns a job of kind import; read it with job_get. */
 	upload_finish: {
 		input: {
-			/** From upload_start. */
+			/** Main file, from upload_start: the model, the color of a texture, the face px of a sky, or the ZIP. */
 			upload_id: string
+			/** The other files of the same asset, each with upload_id or path, and as. They become one asset, never several. */
+			files?: ({
+				/** Another file sent, from upload_start. */
+				upload_id?: string
+				/** Instead of a file: path of an image inside the main file, a ZIP of maps. Then every map is given this way, color included. */
+				path?: string
+				/** What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze. */
+				as?: "color" | "normal" | "height" | "roughness" | "gloss" | "metallic" | "occlusion" | "opacity" | "emissive" | "orm" | "px" | "nx" | "py" | "ny" | "pz" | "nz" | "blend"
+			})[]
 			/** Asset that receives a new version, which does not become the current one. Left out: a new asset. */
 			asset_id?: string
 			/** Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound. */
@@ -519,24 +630,39 @@ export interface Tools {
 			tags?: Shapes['upload/tags']
 			/** What this version changes. */
 			notes?: string
+			/** Convention of the normal map sent. Needed when there is one: ask the user rather than guess. */
+			normal_format?: "opengl" | "directx"
+			/** HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: those of the version before. */
+			uses?: Shapes['upload/uses']
+			/** true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files. */
+			analyze?: boolean
+			/** New asset only: id of the job of the analysis of these files. What it measured is kept. */
+			analysis_id?: string
+			/** New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it. */
+			origin?: Shapes['upload/origin']
+			/** New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private. */
+			licenses?: Shapes['upload/licenses']
 		}
 		output: Shapes['job/jobResult']
 	}
-	/** Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which makes it an asset or a new version. Models, textures, images, sounds, HUD archives. */
+	/** Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which imports it; several files: one upload_start each. After a cut, or once the addresses have expired, upload_id alone returns the missing parts, with new addresses. An upload lives 24 hours. Models, textures, images, sounds, HUD archives. */
 	upload_start: {
 		input: {
-			/** Name with its extension, without folder. */
-			file_name: string
+			/** New upload: name with its extension, without folder. Goes with content_type and size_bytes. */
+			file_name?: string
 			/** Real type of the file. Example: model/gltf-binary, image/png. */
-			content_type: string
+			content_type?: string
 			/** Exact size of the file. */
-			size_bytes: number
+			size_bytes?: number
+			/** Upload to go on with, alone: no other argument. It must be one of this account, not finished yet. */
+			upload_id?: string
 		}
 		output: {
 			/** Pass it to upload_finish. */
 			upload_id: string
-			/** One part: PUT the whole file with the header Content-Type. Several: PUT each slice without header. */
+			/** One part in all: PUT the whole file with the header Content-Type. Several: PUT each slice without header. With upload_id: only the missing ones. */
 			parts: {
+				/** Place of the part in the file. */
 				number: number
 				url: string
 			}[]

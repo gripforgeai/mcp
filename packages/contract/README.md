@@ -26,7 +26,10 @@ const list = contract.tools.map(toolListEntry)
   server fills by itself, which the manifest holds in `ownParams`.
   `latestOnlyTabs(page)` gives the tabs that ignore a version. For a generator of a creation page, `isReadFor` tells whether a
   parameter is read, and `startsOf` whether the page can start from an asset or show a job again.
-- `measureContract(contract)` returns every size that has a ceiling, with that ceiling.
+- `measureContract(contract)` returns every size that has a ceiling, with that ceiling. The size of `tools/list` is that of
+  the longest list one client receives: `toolLists(tools)` gives the two of them, the one of the hosted server and the one of
+  the local package, which leaves out the hosted tools that its own replace. `hiddenBy(own)` names what it leaves out: the
+  program lists with the same function.
 
 The only dependency is `ajv`, which validates JSON Schema.
 
@@ -41,6 +44,8 @@ lève une `ContractError` qui liste tous les problèmes. `toolListEntry(outil)` 
 `openableNames` donne les onglets, réglages et générateurs que `studio_open` et `generation_open` listent ; `tabsOf`
 les onglets d'une page, `settingsOf` ses réglages, `ownParamsOf` les paramètres que le serveur remplit seul, rangés dans
 `ownParams` du manifeste.
-`measureContract` rend chaque taille plafonnée et son plafond. `checkContract` rend tous les problèmes,
+`measureContract` rend chaque taille plafonnée et son plafond ; celle de `tools/list` est celle de la plus longue liste qu'un
+client reçoit, parmi les deux que donne `toolLists` : celle du serveur hébergé, et celle du paquet local, sans les outils
+hébergés que les siens remplacent (`hiddenBy`, que le programme utilise aussi pour lister). `checkContract` rend tous les problèmes,
 règles d'ensemble comprises (tailles, instructions, outils publiés). Seule dépendance : `ajv`, qui valide le
 JSON Schema.

@@ -46,7 +46,7 @@ Jobs of the account of this key, in its space, latest first: generations, import
 | `jobs[].result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
 | `jobs[].result.assets[].studio_url` | `string \| null` | no |  |
 | `jobs[].result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `jobs[].result.values` | `object` | no | What was made instead of an asset. Example: a HUD theme. |
+| `jobs[].result.values` | `object` | no | What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import. |
 | `jobs[].error` | `object \| null` | no |  |
 | `jobs[].error.code` | `string` | yes |  |
 | `jobs[].error.message` | `string` | yes |  |

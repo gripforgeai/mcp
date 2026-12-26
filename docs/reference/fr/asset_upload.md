@@ -2,9 +2,9 @@
 
 [Référence des outils](README.md) / [Mes assets et communauté](assets.md)
 
-**Envoyer un fichier**
+**Envoyer des fichiers**
 
-Envoyer un fichier de ce poste : il devient un asset (donner category et name) ou une nouvelle version (donner asset_id). Un fichier par appel : pour les cartes séparées d'une texture ou les six faces d'un ciel, envoyer l'utilisateur à la page Importer. Rend un travail de type import ; le lire avec job_get. Après un transfert raté, rappeler avec le même fichier : ce qui est envoyé est gardé.
+Envoie des fichiers de ce poste : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. file_path est le fichier principal ; files ajoute les autres cartes d'une texture, les faces d'un ciel ou le .blend d'un modèle. analyze les regarde seulement, et conseille ; l'appel suivant ne renvoie rien. Rend un travail import, à lire avec job_get.
 
 |  |  |
 | --- | --- |
@@ -22,13 +22,28 @@ Envoyer un fichier de ce poste : il devient un asset (donner category et name) o
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `file_path` | `string` | oui | Chemin absolu du fichier. Son extension donne son type. Un lien est refusé. |
+| `file_path` | `string` | oui | Chemin absolu du fichier principal : le modèle, la couleur d'une texture, la face px d'un ciel, ou le ZIP. Un lien est refusé. |
+| `files` | `object[]` | non | Les autres fichiers du même asset, chacun avec file_path ou path, et as. Ils font un seul asset, jamais plusieurs. |
+| `files[].file_path` | `string` | non | Chemin absolu d'un autre fichier. |
+| `files[].path` | `string` | non | À la place d'un fichier : chemin d'une image dans le fichier principal, un ZIP de cartes. Toutes les cartes se donnent alors ainsi, couleur comprise. |
+| `files[].as` | `"color" \| "normal" \| "height" \| "roughness" \| "gloss" \| "metallic" \| "occlusion" \| "opacity" \| "emissive" \| "orm" \| "px" \| "nx" \| "py" \| "ny" \| "pz" \| "nz" \| "blend"` | non | Ce que c'est : une carte de texture, une face de ciel, ou blend, la source Blender d'un modèle. Nécessaire, sauf avec analyze. |
 | `asset_id` | `string` | non | Asset qui reçoit une nouvelle version, qui ne devient pas la courante. Absent : un nouvel asset. |
 | `category` | `string` | non | Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, image, sound. |
 | `name` | `string` | non | Nécessaire pour un nouvel asset. |
 | `kind` | `string` | non | Nouvel asset seulement : type principal dans la catégorie. Exemple : humanoid. |
 | `tags` | `string[]` | non | Nouvel asset seulement. |
 | `notes` | `string` | non | Ce que cette version change. |
+| `normal_format` | `"opengl" \| "directx"` | non | Convention de la carte normale envoyée. Nécessaire s'il y en a une : demander à l'utilisateur plutôt que deviner. |
+| `uses` | `string[]` | non | HUD seulement : version_id de chaque HUD qu'il utilise, lu dans une analyse ou asset_get. Absent : ceux de la version d'avant. |
+| `analyze` | `boolean` | non | true : regarde seulement les fichiers. Aucun asset n'est créé : le travail donne ses conseils dans result.values. Rappeler ensuite sans lui, mêmes fichiers. |
+| `analysis_id` | `string` | non | Nouvel asset seulement : id du travail d'analyse de ces fichiers. Ce qu'elle a mesuré est gardé. |
+| `origin` | `object` | non | Nouvel asset seulement : d'où vient le fichier, selon l'utilisateur. Ne jamais l'inventer : une analyse peut le suggérer. |
+| `origin.author` | `string` | non | Qui l'a fait. |
+| `origin.license` | `string` | non | Licence du fichier tel qu'il a été reçu. Exemple : CC-BY-4.0. |
+| `origin.copyright` | `string` | non | Mention de copyright. |
+| `origin.ai_made` | `"yes" \| "no" \| "unknown"` | non | Fait par une IA. |
+| `origin.ai_tool` | `string` | non | IA ou logiciel qui l'a fait. |
+| `licenses` | `string[]` | non | Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Exemple : cc-by-4.0. Absent : gripforge-only, qui le garde privé. |
 
 ## Résultat
 
@@ -51,7 +66,7 @@ Envoyer un fichier de ce poste : il devient un asset (donner category et name) o
 | `job.result.assets[].category` | `string` | oui | 3d, texture, sky, hud, animation… |
 | `job.result.assets[].studio_url` | `string \| null` | non |  |
 | `job.result.assets[].proposal` | `boolean` | non | Vrai pour une image générée qui n'est pas encore gardée. |
-| `job.result.values` | `object` | non | Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD. |
+| `job.result.values` | `object` | non | Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import. |
 | `job.error` | `object \| null` | non |  |
 | `job.error.code` | `string` | oui |  |
 | `job.error.message` | `string` | oui |  |
@@ -90,13 +105,16 @@ Envoyer un fichier de ce poste : il devient un asset (donner category et name) o
 | `asset.vfx_invalid` | Rien n'a été créé. Corriger dans le fichier ce que liste le message, puis envoyer le fichier corrigé dans un nouvel envoi. |
 | `asset.conversion_unavailable` | Ne pas renvoyer le fichier tout de suite : la conversion est indisponible pour le moment. Regarder d'abord avec job_list et asset_search si l'asset a été créé, le dire à l'utilisateur, et réessayer plus tard. |
 | `asset.conversion_failed` | Ne pas renvoyer le fichier de soi-même. L'asset est peut-être là, avec une version en échec : regarder avec asset_search. Dire à l'utilisateur ce que dit le message. Pour réessayer plus tard, ou avec un fichier corrigé, donner l'asset_id de cet asset : il reçoit une nouvelle version, pas un double. |
+| `asset.analysis_unavailable` | Rien n'a été créé : l'analyse des fichiers est indisponible pour le moment. Les envois sont gardés. Les importer sans analyse : rappeler sans analyze, et dire soi-même ce qu'est chaque fichier. |
+| `asset.license_invalid` | Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import. |
+| `asset.license_conflict` | Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD. |
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
 | `disk_usage.quota_exceeded` | Il ne reste pas assez de stockage pour ce fichier. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
 | `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
 | `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
-| `tool.outcome_unknown` | L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
+| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
 
 ## Exemples
 
@@ -169,6 +187,334 @@ Résultat :
     "status": "running",
     "progress": null,
     "title": "$any",
+    "cost": 0,
+    "charged": 0,
+    "poll_after_s": 10,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Regarder les fichiers avant de les importer
+
+Appel :
+
+```json
+{
+  "name": "asset_upload",
+  "arguments": {
+    "file_path": "/projects/castle/bricks_color.png",
+    "files": [
+      {
+        "file_path": "/projects/castle/bricks_normal.png"
+      }
+    ],
+    "analyze": true
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "import",
+    "status": "running",
+    "progress": null,
+    "title": "$any",
+    "cost": 0,
+    "charged": 0,
+    "poll_after_s": 10,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
+  },
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.
+
+### Une texture en cartes séparées, avec son origine et ses licences
+
+Appel :
+
+```json
+{
+  "name": "asset_upload",
+  "arguments": {
+    "file_path": "/projects/castle/bricks_color.png",
+    "files": [
+      {
+        "file_path": "/projects/castle/bricks_normal.png",
+        "as": "normal"
+      },
+      {
+        "file_path": "/projects/castle/bricks_roughness.png",
+        "as": "roughness"
+      }
+    ],
+    "normal_format": "opengl",
+    "category": "texture",
+    "name": "Old bricks",
+    "analysis_id": "$fixture.analysis",
+    "origin": {
+      "license": "CC-BY-4.0",
+      "ai_made": "no"
+    },
+    "licenses": [
+      "cc-by-4.0"
+    ]
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "import",
+    "status": "running",
+    "progress": null,
+    "title": "Old bricks",
+    "cost": 0,
+    "charged": 0,
+    "poll_after_s": 10,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Une texture depuis un ZIP de cartes
+
+Appel :
+
+```json
+{
+  "name": "asset_upload",
+  "arguments": {
+    "file_path": "/projects/castle/bricks.zip",
+    "files": [
+      {
+        "path": "bricks_color.png",
+        "as": "color"
+      },
+      {
+        "path": "bricks_orm.png",
+        "as": "orm"
+      }
+    ],
+    "category": "texture",
+    "name": "Old bricks"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "import",
+    "status": "running",
+    "progress": null,
+    "title": "Old bricks",
+    "cost": 0,
+    "charged": 0,
+    "poll_after_s": 10,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
+  },
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.
+
+### Un ciel depuis ses six faces
+
+Appel :
+
+```json
+{
+  "name": "asset_upload",
+  "arguments": {
+    "file_path": "/projects/castle/evening_px.png",
+    "files": [
+      {
+        "file_path": "/projects/castle/evening_nx.png",
+        "as": "nx"
+      },
+      {
+        "file_path": "/projects/castle/evening_py.png",
+        "as": "py"
+      },
+      {
+        "file_path": "/projects/castle/evening_ny.png",
+        "as": "ny"
+      },
+      {
+        "file_path": "/projects/castle/evening_pz.png",
+        "as": "pz"
+      },
+      {
+        "file_path": "/projects/castle/evening_nz.png",
+        "as": "nz"
+      }
+    ],
+    "category": "sky",
+    "name": "Evening"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "import",
+    "status": "running",
+    "progress": null,
+    "title": "Evening",
+    "cost": 0,
+    "charged": 0,
+    "poll_after_s": 10,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
+  },
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.
+
+### Un modèle avec sa source Blender
+
+Appel :
+
+```json
+{
+  "name": "asset_upload",
+  "arguments": {
+    "file_path": "/projects/castle/well.glb",
+    "files": [
+      {
+        "file_path": "/projects/castle/well.blend",
+        "as": "blend"
+      }
+    ],
+    "category": "3d",
+    "name": "Stone well"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "import",
+    "status": "running",
+    "progress": null,
+    "title": "Stone well",
+    "cost": 0,
+    "charged": 0,
+    "poll_after_s": 10,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
+  },
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.
+
+### Un HUD qui en utilise un autre
+
+Appel :
+
+```json
+{
+  "name": "asset_upload",
+  "arguments": {
+    "file_path": "/projects/castle/inventory.zip",
+    "category": "hud",
+    "name": "Inventory",
+    "uses": [
+      "$fixture.hudVersion"
+    ]
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "import",
+    "status": "running",
+    "progress": null,
+    "title": "Inventory",
     "cost": 0,
     "charged": 0,
     "poll_after_s": 10,

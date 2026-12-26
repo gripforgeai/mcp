@@ -1,8 +1,8 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:43c665980046210d89dbf31dd453a6b26ab5c414a60ba4ad2789aef0c80fe63a",
+  "fingerprint": "sha256:0b9f5ecf102b116bd7127ec0b3e774d8282722694405625690a86ecc27dc13a9",
   "version": "1.0.0-dev.0",
-  "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate makes a new animation asset. The user puts an animation on a rigged model by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks an image, then model3d.generate.\n- Visual effect: vfx.generate makes a new asset. LOD, finish, weapon grip, face: processes of generator_list. All still being completed: tell the user that they may fail.\n- By hand, by the user (paint, bones, face): studio_open, if listed. opened says window or link. When it gives no job, look with asset_get. To let the user start a creation on the site: generation_open.\n\nRules:\n1. Publishing needs a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds, not sooner.\n4. A process on an asset adds a version, which does not become the current one. Read it with its number, given by the job. Make it current with asset_update only if the user accepts it. By default, the next process starts from the latest ready version, even one that the user refused: give versionId, or warn them first.\n5. Never guess parameters: generator_get gives the exact schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, they never block.\nMore: doc_search.",
+  "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate makes a new asset. The user puts an animation on a rigged model by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks an image, then model3d.generate.\n- Visual effect: vfx.generate makes a new asset. LOD, finish, weapon grip, face: processes of generator_list. All still being completed: tell the user that they may fail.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face): studio_open, if listed. opened says window or link. When it gives no job, look with asset_get. For the user to create on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the exact schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, never block.\nMore: doc_search.",
   "categories": [
     {
       "id": "space",
@@ -3636,8 +3636,8 @@
     {
       "code": "tool.outcome_unknown",
       "how_to_fix": {
-        "en": "The action may have taken place, been charged, or made an asset. Do not call again before you know: look with job_list, asset_search and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice.",
-        "fr": "L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+        "en": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice.",
+        "fr": "L'action a pu avoir lieu : débit, asset créé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
       }
     },
     {
@@ -3849,24 +3849,38 @@
       }
     },
     {
+      "code": "asset.analysis_unavailable",
+      "how_to_fix": {
+        "en": "Nothing was made: files cannot be analysed for the moment. The uploads are kept. Import them without analysis: call again without analyze, and say yourself what each file is.",
+        "fr": "Rien n'a été créé : l'analyse des fichiers est indisponible pour le moment. Les envois sont gardés. Les importer sans analyse : rappeler sans analyze, et dire soi-même ce qu'est chaque fichier."
+      }
+    },
+    {
       "code": "asset.license_private",
       "how_to_fix": {
-        "en": "The license of this asset keeps it private. Tell the user: only they can choose another license, in the page of the asset.",
-        "fr": "La licence de cet asset le garde privé. Le dire à l'utilisateur : lui seul peut choisir une autre licence, dans la page de l'asset."
+        "en": "The license of this asset keeps it private. Tell the user. If they choose licenses that allow sharing, set them with asset_update (licenses), then publish again.",
+        "fr": "La licence de cet asset le garde privé. Le dire à l'utilisateur. S'il choisit des licences qui permettent le partage, les poser avec asset_update (licenses), puis publier de nouveau."
       }
     },
     {
       "code": "asset.license_invalid",
       "how_to_fix": {
-        "en": "A license of this asset does not exist in the category asked for. Tell the user: only they can choose another license, in the page of the asset.",
-        "fr": "Une licence de cet asset n'existe pas dans la catégorie demandée. Le dire à l'utilisateur : lui seul peut choisir une autre licence, dans la page de l'asset."
+        "en": "A license code does not exist for this category: the message lists the codes it takes. Let the user choose among them, then set them with asset_update (licenses), or at the import.",
+        "fr": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
       }
     },
     {
       "code": "asset.license_conflict",
       "how_to_fix": {
-        "en": "The licenses of this HUD and of the HUDs it uses cannot be combined: the message names both. Tell the user: only they can change a license, or replace the HUD used, on the site.",
-        "fr": "Les licences de ce HUD et des HUD qu'il utilise ne peuvent pas être cumulées : le message nomme les deux. Le dire à l'utilisateur : lui seul peut changer une licence, ou remplacer le HUD utilisé, sur le site."
+        "en": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio.",
+        "fr": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD."
+      }
+    },
+    {
+      "code": "asset.license_source",
+      "how_to_fix": {
+        "en": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. To publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off.",
+        "fr": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
       }
     },
     {
@@ -3881,6 +3895,69 @@
       "how_to_fix": {
         "en": "This HUD uses another one that is no longer published. The user must replace it in the HUD studio, then publish the new version.",
         "fr": "Ce HUD en utilise un autre qui n'est plus publié. L'utilisateur doit le remplacer dans le studio HUD, puis publier la nouvelle version."
+      }
+    },
+    {
+      "code": "asset.version_current",
+      "how_to_fix": {
+        "en": "Nothing was deleted: this is the current version. If the user wants it gone, make another ready version current with asset_update (current_version), then read a new preview.",
+        "fr": "Rien n'a été supprimé : c'est la version courante. Si l'utilisateur veut la supprimer, rendre courante une autre version prête avec asset_update (current_version), puis relire un aperçu."
+      }
+    },
+    {
+      "code": "asset.version_published",
+      "how_to_fix": {
+        "en": "Nothing was deleted: this version is published. With the agreement of the user, withdraw it with asset_publish, then read a new preview. Copies already added to other spaces stay.",
+        "fr": "Rien n'a été supprimé : cette version est publiée. Avec l'accord de l'utilisateur, la retirer avec asset_publish, puis relire un aperçu. Les copies déjà ajoutées ailleurs restent."
+      }
+    },
+    {
+      "code": "asset.version_in_use",
+      "how_to_fix": {
+        "en": "Nothing was deleted: a pack or a HUD uses this version. The preview names them in kept (used_by). Tell the user: they change what uses it first, on the site.",
+        "fr": "Rien n'a été supprimé : un pack ou un HUD utilise cette version. L'aperçu les nomme dans kept (used_by). Le dire à l'utilisateur : il change d'abord ce qui l'utilise, sur le site."
+      }
+    },
+    {
+      "code": "asset.version_processing",
+      "how_to_fix": {
+        "en": "Nothing was deleted: this version is still being prepared, or a generation is reading it. Follow the work with job_list, then read a new preview once it has ended.",
+        "fr": "Rien n'a été supprimé : cette version est encore en préparation, ou une génération la lit. Suivre le travail avec job_list, puis relire un aperçu quand il est terminé."
+      }
+    },
+    {
+      "code": "asset.original_not_found",
+      "how_to_fix": {
+        "en": "Nothing was deleted: this version has no original file, or it was already deleted (original_removed in asset_get). There is nothing to free here.",
+        "fr": "Rien n'a été supprimé : cette version n'a pas de fichier d'origine, ou il est déjà supprimé (original_removed dans asset_get). Il n'y a rien à libérer ici."
+      }
+    },
+    {
+      "code": "asset.original_busy",
+      "how_to_fix": {
+        "en": "Nothing was deleted: a work is reading this original. Follow it with job_list, then read a new preview once it has ended.",
+        "fr": "Rien n'a été supprimé : un travail lit ce fichier d'origine. Le suivre avec job_list, puis relire un aperçu quand il est terminé."
+      }
+    },
+    {
+      "code": "asset.original_only_file",
+      "how_to_fix": {
+        "en": "Nothing was deleted: the original is the only file of this version, which would be left empty. To free its space, delete the version itself (target version), if the user agrees.",
+        "fr": "Rien n'a été supprimé : le fichier d'origine est le seul fichier de cette version, qui resterait vide. Pour libérer sa place, supprimer la version elle-même (target version), si l'utilisateur est d'accord."
+      }
+    },
+    {
+      "code": "asset.delete_changed",
+      "how_to_fix": {
+        "en": "Nothing was deleted: what would be deleted is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes.",
+        "fr": "Rien n'a été supprimé : ce qui serait supprimé n'est plus ce que l'utilisateur a accepté. Rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
+      }
+    },
+    {
+      "code": "asset.delete_on_site",
+      "how_to_fix": {
+        "en": "Nothing was deleted: a whole asset is deleted by the user only, on the site. Give them the link in \"url\". A tool deletes versions and originals, not the asset.",
+        "fr": "Rien n'a été supprimé : un asset entier se supprime sur le site, par l'utilisateur seulement. Lui donner le lien de « url ». Un outil supprime des versions et des originaux, pas l'asset."
       }
     },
     {
@@ -4441,8 +4518,8 @@
                 },
                 "values": {
                   "type": "object",
-                  "description": "What was made instead of an asset. Example: a HUD theme.",
-                  "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
+                  "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import.",
+                  "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import."
                 }
               }
             },
@@ -4718,8 +4795,8 @@
                     },
                     "values": {
                       "type": "object",
-                      "description": "What was made instead of an asset. Example: a HUD theme.",
-                      "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
+                      "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import.",
+                      "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import."
                     }
                   }
                 },
@@ -5038,8 +5115,8 @@
                         },
                         "values": {
                           "type": "object",
-                          "description": "What was made instead of an asset. Example: a HUD theme.",
-                          "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
+                          "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import.",
+                          "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import."
                         }
                       }
                     },
@@ -5498,8 +5575,8 @@
                         },
                         "values": {
                           "type": "object",
-                          "description": "What was made instead of an asset. Example: a HUD theme.",
-                          "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
+                          "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import.",
+                          "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import."
                         }
                       }
                     },
@@ -5760,6 +5837,17 @@
         }
       }
     },
+    "upload/analysisId": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "New asset only: id of the job of the analysis of these files. What it measured is kept.",
+      "x-fr": "Nouvel asset seulement : id du travail d'analyse de ces fichiers. Ce qu'elle a mesuré est gardé."
+    },
+    "upload/analyze": {
+      "type": "boolean",
+      "description": "true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files.",
+      "x-fr": "true : regarde seulement les fichiers. Aucun asset n'est créé : le travail donne ses conseils dans result.values. Rappeler ensuite sans lui, mêmes fichiers."
+    },
     "upload/assetId": {
       "type": "string",
       "description": "Asset that receives a new version, which does not become the current one. Left out: a new asset.",
@@ -5770,10 +5858,44 @@
       "description": "Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound.",
       "x-fr": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, image, sound."
     },
+    "upload/fileAs": {
+      "type": "string",
+      "enum": [
+        "color",
+        "normal",
+        "height",
+        "roughness",
+        "gloss",
+        "metallic",
+        "occlusion",
+        "opacity",
+        "emissive",
+        "orm",
+        "px",
+        "nx",
+        "py",
+        "ny",
+        "pz",
+        "nz",
+        "blend"
+      ],
+      "description": "What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze.",
+      "x-fr": "Ce que c'est : une carte de texture, une face de ciel, ou blend, la source Blender d'un modèle. Nécessaire, sauf avec analyze."
+    },
     "upload/kind": {
       "type": "string",
       "description": "New asset only: main type inside the category. Example: humanoid.",
       "x-fr": "Nouvel asset seulement : type principal dans la catégorie. Exemple : humanoid."
+    },
+    "upload/licenses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 10,
+      "description": "New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private.",
+      "x-fr": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Exemple : cc-by-4.0. Absent : gripforge-only, qui le garde privé."
     },
     "upload/name": {
       "type": "string",
@@ -5782,11 +5904,62 @@
       "description": "Needed for a new asset.",
       "x-fr": "Nécessaire pour un nouvel asset."
     },
+    "upload/normalFormat": {
+      "type": "string",
+      "enum": [
+        "opengl",
+        "directx"
+      ],
+      "description": "Convention of the normal map sent. Needed when there is one: ask the user rather than guess.",
+      "x-fr": "Convention de la carte normale envoyée. Nécessaire s'il y en a une : demander à l'utilisateur plutôt que deviner."
+    },
     "upload/notes": {
       "type": "string",
       "maxLength": 2000,
       "description": "What this version changes.",
       "x-fr": "Ce que cette version change."
+    },
+    "upload/origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Who made it.",
+          "x-fr": "Qui l'a fait."
+        },
+        "license": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "License of the file as received. Example: CC-BY-4.0.",
+          "x-fr": "Licence du fichier tel qu'il a été reçu. Exemple : CC-BY-4.0."
+        },
+        "copyright": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Copyright notice.",
+          "x-fr": "Mention de copyright."
+        },
+        "ai_made": {
+          "type": "string",
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ],
+          "description": "Made by an AI.",
+          "x-fr": "Fait par une IA."
+        },
+        "ai_tool": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "AI or software that made it.",
+          "x-fr": "IA ou logiciel qui l'a fait."
+        }
+      },
+      "description": "New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it.",
+      "x-fr": "Nouvel asset seulement : d'où vient le fichier, selon l'utilisateur. Ne jamais l'inventer : une analyse peut le suggérer."
     },
     "upload/tags": {
       "type": "array",
@@ -5797,6 +5970,22 @@
       "maxItems": 30,
       "description": "New asset only.",
       "x-fr": "Nouvel asset seulement."
+    },
+    "upload/uses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "description": "HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: those of the version before.",
+      "x-fr": "HUD seulement : version_id de chaque HUD qu'il utilise, lu dans une analyse ou asset_get. Absent : ceux de la version d'avant."
+    },
+    "upload/zipPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "Instead of a file: path of an image inside the main file, a ZIP of maps. Then every map is given this way, color included.",
+      "x-fr": "À la place d'un fichier : chemin d'une image dans le fichier principal, un ZIP de cartes. Toutes les cartes se donnent alors ainsi, couleur comprise."
     },
     "warning/warning": {
       "type": "object",
@@ -5947,8 +6136,8 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "What this key may do: read, write, spend, publish. Any other value: newer than this list.",
-                "x-fr": "Ce que cette clé permet : read, write, spend, publish. Toute autre valeur : plus récente que cette liste."
+                "description": "What this key may do: read, write, spend, publish, delete. Any other value: newer than this list.",
+                "x-fr": "Ce que cette clé permet : read, write, spend, publish, delete. Toute autre valeur : plus récente que cette liste."
               }
             }
           },
@@ -6798,6 +6987,461 @@
               "proposal": false
             },
             "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset_delete",
+      "category": "assets",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "asset",
+          "action": "delete a version, clean up the old versions, delete the original file of a version"
+        }
+      ],
+      "access": {
+        "scope": "delete"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Delete versions of an asset",
+        "fr": "Supprimer des versions d'un asset"
+      },
+      "description": {
+        "en": "Delete for good a version of an asset, its old versions, or the original file of a version. Two steps. Without confirm, nothing is deleted: the answer lists what would go, what stays and why, and what will no longer be possible. Show it, get a clear yes from the user, then call again with the confirm it gave. Never the current, published or used version. A whole asset: target asset gives the link.",
+        "fr": "Supprime définitivement une version d'un asset, ses anciennes versions, ou l'original d'une version. Sans confirm, rien n'est supprimé : la réponse liste ce qui partirait, ce qui reste et pourquoi, et ce qui sera perdu. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Jamais la version courante, publiée ou utilisée. Asset entier : target asset donne le lien."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "target"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "description": "Asset of the space of this key, from asset_search.",
+            "x-fr": "Asset de l'espace de cette clé, lu dans asset_search."
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "version",
+              "old_versions",
+              "original",
+              "asset"
+            ],
+            "description": "version: one version. old_versions: several, with keep_last or before. original: only the original file of a version. asset: nothing is deleted, see url.",
+            "x-fr": "version : une version. old_versions : plusieurs, avec keep_last ou before. original : le fichier d'origine seul. asset : rien n'est supprimé, voir url."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "With version or original: the number of the version, from asset_get. Never with old_versions.",
+            "x-fr": "Avec version ou original : le numéro de la version, lu dans asset_get. Jamais avec old_versions."
+          },
+          "keep_last": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "With old_versions: keeps this many of the latest versions. Give either keep_last or before.",
+            "x-fr": "Avec old_versions : garde ce nombre de versions parmi les plus récentes. Donner keep_last ou before, pas les deux."
+          },
+          "before": {
+            "type": "integer",
+            "minimum": 2,
+            "description": "With old_versions: deletes the versions whose number is lower. Give either keep_last or before.",
+            "x-fr": "Avec old_versions : supprime les versions de numéro inférieur. Donner keep_last ou before, pas les deux."
+          },
+          "confirm": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Left out: a preview. To delete: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused.",
+            "x-fr": "Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "deleted",
+          "removed",
+          "kept",
+          "lost",
+          "freed_bytes",
+          "confirm",
+          "url",
+          "warnings"
+        ],
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "description": "false: a preview, nothing was deleted. true: removed is gone for good.",
+            "x-fr": "false : un aperçu, rien n'a été supprimé. true : removed est supprimé définitivement."
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "version",
+                "version_id",
+                "size_bytes",
+                "notes",
+                "files"
+              ],
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "version_id": {
+                  "type": "string"
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Space it frees.",
+                  "x-fr": "Place qu'elle libère."
+                },
+                "notes": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "files": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Names of the files deleted.",
+                  "x-fr": "Noms des fichiers supprimés."
+                }
+              }
+            },
+            "description": "What is deleted, or would be: a whole version, or only its original file.",
+            "x-fr": "Ce qui est supprimé, ou le serait : une version entière, ou seulement son fichier d'origine."
+          },
+          "kept": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "version",
+                "reasons",
+                "used_by"
+              ],
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "current, published, used, processing, busy (a work reads it), not_targeted. Any other value: newer than this list.",
+                  "x-fr": "current, published, used, processing, busy (un travail la lit), not_targeted. Toute autre valeur : plus récente que cette liste."
+                },
+                "used_by": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "name"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "description": "pack, hud…",
+                        "x-fr": "pack, hud…"
+                      },
+                      "name": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Null when it is in another space.",
+                        "x-fr": "Null s'il est dans un autre espace."
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "description": "The versions that stay, and why.",
+            "x-fr": "Les versions qui restent, et pourquoi."
+          },
+          "lost": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What will no longer be possible afterwards, in sentences: tell them to the user before they say yes.",
+            "x-fr": "Ce qui ne sera plus possible ensuite, en phrases : les dire à l'utilisateur avant son oui."
+          },
+          "freed_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "confirm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Preview: what to send back to delete exactly this. Null when nothing can be deleted, or once it is done.",
+            "x-fr": "Aperçu : ce qu'il faut renvoyer pour supprimer exactement cela. Null si rien ne peut être supprimé, ou une fois que c'est fait."
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "With target asset: the page where the user deletes the whole asset. Null otherwise.",
+            "x-fr": "Avec target asset : la page où l'utilisateur supprime l'asset entier. Null sinon."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais.",
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+              }
+            }
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "asset.not_found",
+        "asset.version_not_found",
+        "asset.version_current",
+        "asset.version_published",
+        "asset.version_in_use",
+        "asset.version_processing",
+        "asset.original_not_found",
+        "asset.original_busy",
+        "asset.original_only_file",
+        "asset.delete_changed",
+        "auth.scope",
+        "http.forbidden",
+        "rate.limited",
+        "tool.unavailable",
+        "tool.outcome_unknown"
+      ],
+      "examples": [
+        {
+          "id": "preview-version",
+          "given": "minimal",
+          "title": {
+            "en": "Preview: what deleting one version would remove",
+            "fr": "Aperçu : ce que supprimerait la suppression d'une version"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "target": "version",
+            "version": 2
+          },
+          "output": {
+            "deleted": false,
+            "removed": [
+              {
+                "version": 2,
+                "version_id": "$any",
+                "size_bytes": "$any",
+                "notes": "$any",
+                "files": "$any"
+              }
+            ],
+            "kept": [],
+            "lost": "$any",
+            "freed_bytes": "$any",
+            "confirm": "$any",
+            "url": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "confirmed-version",
+          "given": "minimal",
+          "title": {
+            "en": "Delete it, once the user has said yes to that preview",
+            "fr": "La supprimer, une fois que l'utilisateur a dit oui à cet aperçu"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "target": "version",
+            "version": 2,
+            "confirm": "$fixture.deleteConfirm"
+          },
+          "output": {
+            "deleted": true,
+            "removed": [
+              {
+                "version": 2,
+                "version_id": "$any",
+                "size_bytes": "$any",
+                "notes": "$any",
+                "files": "$any"
+              }
+            ],
+            "kept": [],
+            "lost": "$any",
+            "freed_bytes": "$any",
+            "confirm": null,
+            "url": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "preview-old-versions",
+          "given": "minimal",
+          "title": {
+            "en": "Preview: keep the two latest versions",
+            "fr": "Aperçu : garder les deux dernières versions"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "target": "old_versions",
+            "keep_last": 2
+          },
+          "output": {
+            "deleted": false,
+            "removed": "$any",
+            "kept": "$any",
+            "lost": "$any",
+            "freed_bytes": "$any",
+            "confirm": "$any",
+            "url": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "preview-before",
+          "given": "minimal",
+          "title": {
+            "en": "Preview: the versions before the third one",
+            "fr": "Aperçu : les versions d'avant la troisième"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "target": "old_versions",
+            "before": 3
+          },
+          "output": {
+            "deleted": false,
+            "removed": "$any",
+            "kept": "$any",
+            "lost": "$any",
+            "freed_bytes": "$any",
+            "confirm": "$any",
+            "url": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "preview-original",
+          "given": "minimal",
+          "title": {
+            "en": "Preview: only the original file of a version, even a published one",
+            "fr": "Aperçu : seulement le fichier d'origine d'une version, même publiée"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "target": "original",
+            "version": 1
+          },
+          "output": {
+            "deleted": false,
+            "removed": [
+              {
+                "version": 1,
+                "version_id": "$any",
+                "size_bytes": "$any",
+                "notes": "$any",
+                "files": "$any"
+              }
+            ],
+            "kept": [],
+            "lost": "$any",
+            "freed_bytes": "$any",
+            "confirm": "$any",
+            "url": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "whole-asset",
+          "given": "minimal",
+          "title": {
+            "en": "A whole asset: the link to give to the user",
+            "fr": "Un asset entier : le lien à donner à l'utilisateur"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "target": "asset"
+          },
+          "output": {
+            "deleted": false,
+            "removed": [],
+            "kept": [],
+            "lost": [],
+            "freed_bytes": 0,
+            "confirm": null,
+            "url": "$any",
+            "warnings": [
+              {
+                "code": "asset.delete_on_site",
+                "message": "$any",
+                "how_to_fix": "$any"
+              }
+            ]
           }
         }
       ]
@@ -7854,8 +8498,8 @@
         "fr": "Publier ou retirer un asset"
       },
       "description": {
-        "en": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before publishing, get a clear yes from the user for this asset and this version. For an imported file, also ask them to confirm the right to share it. A new asset uploaded by a tool has the license gripforge-only, unless changed on the site: tell them. Copies already added stay after a withdrawal.",
-        "fr": "Publie une version d'un asset dans la communauté, où chacun peut la voir et l'ajouter, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version. Fichier importé : lui faire confirmer le droit de le partager. Un nouvel asset envoyé par un outil a la licence gripforge-only, sauf changement sur le site : le lui dire. Les copies déjà ajoutées restent après un retrait."
+        "en": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before publishing, get a clear yes from the user for this asset and this version. For an imported file, also ask them to confirm the right to share it. Its licenses are in asset_get: gripforge-only keeps it private; asset_update sets those the user chose. Copies already added stay after a withdrawal.",
+        "fr": "Publie une version d'un asset dans la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version. Fichier importé : lui faire confirmer le droit de le partager. Licences dans asset_get : gripforge-only le garde privé ; asset_update pose celles choisies par l'utilisateur. Les copies déjà faites restent après un retrait."
       },
       "input": {
         "type": "object",
@@ -8000,7 +8644,9 @@
         "asset.version_not_found",
         "asset.version_not_ready",
         "asset.license_private",
+        "asset.license_invalid",
         "asset.license_conflict",
+        "asset.license_source",
         "asset.hud_use_unpublished",
         "asset.hud_use_unavailable",
         "auth.scope",
@@ -8469,7 +9115,7 @@
       "reflects": [
         {
           "page": "asset-edit",
-          "action": "name, description, tags, category and main type"
+          "action": "name, description, tags, category, main type and licenses"
         },
         {
           "page": "asset",
@@ -8497,8 +9143,8 @@
         "fr": "Modifier ou garder un asset"
       },
       "description": {
-        "en": "Change the name, description, tags, category, main type (kind) or current version of an asset, or a version's note. model3d.autorig takes the kinds humanoid, mob, creature; the face tab of the studio, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts it. keep saves a proposed image. Licenses, images, packs: on the site.",
-        "fr": "Modifie nom, description, tags, catégorie, type (kind) ou version courante d'un asset, ou la note d'une version. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit, si l'utilisateur l'accepte. keep garde une image proposée. Licences, images, packs : sur le site."
+        "en": "Change the name, description, tags, category, main type (kind), licenses or current version of an asset, or a version's note. model3d.autorig takes the kinds humanoid, mob, creature; the face tab of the studio, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts it. keep saves a proposed image. Images, packs: on the site.",
+        "fr": "Modifie nom, description, tags, catégorie, type (kind), licences ou version courante d'un asset, ou la note d'une version. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit, si l'utilisateur l'accepte. keep garde une image proposée. Images, packs : sur le site."
       },
       "input": {
         "type": "object",
@@ -8550,6 +9196,16 @@
             ],
             "description": "New main type inside the category. Example: humanoid. null removes it.",
             "x-fr": "Nouveau type principal dans la catégorie. Exemple : humanoid. null le retire."
+          },
+          "licenses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "License codes chosen by the user, which replace the list. If a version is published, the key also needs the publish scope.",
+            "x-fr": "Codes des licences choisies par l'utilisateur, qui remplacent la liste. Si une version est publiée, la clé doit aussi avoir la portée publish."
           },
           "current_version": {
             "type": "integer",
@@ -8688,6 +9344,8 @@
         "asset.category_not_found",
         "asset.kind_category",
         "asset.license_invalid",
+        "asset.license_conflict",
+        "asset.license_source",
         "disk_usage.over",
         "auth.scope",
         "http.forbidden",
@@ -8780,6 +9438,33 @@
           }
         },
         {
+          "id": "licenses",
+          "given": "minimal",
+          "title": {
+            "en": "Set the licenses that the user chose",
+            "fr": "Poser les licences choisies par l'utilisateur"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "licenses": [
+              "cc-by-4.0"
+            ]
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$fixture.asset3d",
+              "version": 1,
+              "name": "$any",
+              "category": "3d",
+              "studio_url": "$any",
+              "proposal": false
+            },
+            "description": null,
+            "tags": "$any",
+            "warnings": []
+          }
+        },
+        {
           "id": "keep-image",
           "given": "minimal",
           "title": {
@@ -8820,7 +9505,7 @@
       "reflects": [
         {
           "page": "asset-import",
-          "action": "choose a file, then import it"
+          "action": "choose files, analyse them, say what each one is, their origin and licenses, then import"
         }
       ],
       "access": {
@@ -8840,12 +9525,12 @@
         "upload_finish"
       ],
       "title": {
-        "en": "Upload a file",
-        "fr": "Envoyer un fichier"
+        "en": "Upload files",
+        "fr": "Envoyer des fichiers"
       },
       "description": {
-        "en": "Upload a file of this computer: it becomes a new asset (give category and name) or a new version (give asset_id). One file per call: for the separate maps of a texture or the six faces of a sky, send the user to the Import page. Returns a job of kind import; read it with job_get. After a failed transfer, call again with the same file: what was already sent is kept.",
-        "fr": "Envoyer un fichier de ce poste : il devient un asset (donner category et name) ou une nouvelle version (donner asset_id). Un fichier par appel : pour les cartes séparées d'une texture ou les six faces d'un ciel, envoyer l'utilisateur à la page Importer. Rend un travail de type import ; le lire avec job_get. Après un transfert raté, rappeler avec le même fichier : ce qui est envoyé est gardé."
+        "en": "Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the other maps of a texture, the faces of a sky or the .blend of a model. analyze only looks at them and advises; the next call sends nothing twice. Returns a job of kind import; read it with job_get.",
+        "fr": "Envoie des fichiers de ce poste : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. file_path est le fichier principal ; files ajoute les autres cartes d'une texture, les faces d'un ciel ou le .blend d'un modèle. analyze les regarde seulement, et conseille ; l'appel suivant ne renvoie rien. Rend un travail import, à lire avec job_get."
       },
       "input": {
         "type": "object",
@@ -8857,8 +9542,58 @@
           "file_path": {
             "type": "string",
             "minLength": 1,
-            "description": "Absolute path of the file. Its extension gives its type. A link is refused.",
-            "x-fr": "Chemin absolu du fichier. Son extension donne son type. Un lien est refusé."
+            "description": "Absolute path of the main file: the model, the color of a texture, the face px of a sky, or the ZIP. A link is refused.",
+            "x-fr": "Chemin absolu du fichier principal : le modèle, la couleur d'une texture, la face px d'un ciel, ou le ZIP. Un lien est refusé."
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "file_path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Absolute path of another file.",
+                  "x-fr": "Chemin absolu d'un autre fichier."
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "description": "Instead of a file: path of an image inside the main file, a ZIP of maps. Then every map is given this way, color included.",
+                  "x-fr": "À la place d'un fichier : chemin d'une image dans le fichier principal, un ZIP de cartes. Toutes les cartes se donnent alors ainsi, couleur comprise."
+                },
+                "as": {
+                  "type": "string",
+                  "enum": [
+                    "color",
+                    "normal",
+                    "height",
+                    "roughness",
+                    "gloss",
+                    "metallic",
+                    "occlusion",
+                    "opacity",
+                    "emissive",
+                    "orm",
+                    "px",
+                    "nx",
+                    "py",
+                    "ny",
+                    "pz",
+                    "nz",
+                    "blend"
+                  ],
+                  "description": "What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze.",
+                  "x-fr": "Ce que c'est : une carte de texture, une face de ciel, ou blend, la source Blender d'un modèle. Nécessaire, sauf avec analyze."
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 19,
+            "description": "The other files of the same asset, each with file_path or path, and as. They become one asset, never several.",
+            "x-fr": "Les autres fichiers du même asset, chacun avec file_path ou path, et as. Ils font un seul asset, jamais plusieurs."
           },
           "asset_id": {
             "type": "string",
@@ -8897,6 +9632,87 @@
             "maxLength": 2000,
             "description": "What this version changes.",
             "x-fr": "Ce que cette version change."
+          },
+          "normal_format": {
+            "type": "string",
+            "enum": [
+              "opengl",
+              "directx"
+            ],
+            "description": "Convention of the normal map sent. Needed when there is one: ask the user rather than guess.",
+            "x-fr": "Convention de la carte normale envoyée. Nécessaire s'il y en a une : demander à l'utilisateur plutôt que deviner."
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "description": "HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: those of the version before.",
+            "x-fr": "HUD seulement : version_id de chaque HUD qu'il utilise, lu dans une analyse ou asset_get. Absent : ceux de la version d'avant."
+          },
+          "analyze": {
+            "type": "boolean",
+            "description": "true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files.",
+            "x-fr": "true : regarde seulement les fichiers. Aucun asset n'est créé : le travail donne ses conseils dans result.values. Rappeler ensuite sans lui, mêmes fichiers."
+          },
+          "analysis_id": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "New asset only: id of the job of the analysis of these files. What it measured is kept.",
+            "x-fr": "Nouvel asset seulement : id du travail d'analyse de ces fichiers. Ce qu'elle a mesuré est gardé."
+          },
+          "origin": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "author": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Who made it.",
+                "x-fr": "Qui l'a fait."
+              },
+              "license": {
+                "type": "string",
+                "maxLength": 100,
+                "description": "License of the file as received. Example: CC-BY-4.0.",
+                "x-fr": "Licence du fichier tel qu'il a été reçu. Exemple : CC-BY-4.0."
+              },
+              "copyright": {
+                "type": "string",
+                "maxLength": 300,
+                "description": "Copyright notice.",
+                "x-fr": "Mention de copyright."
+              },
+              "ai_made": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unknown"
+                ],
+                "description": "Made by an AI.",
+                "x-fr": "Fait par une IA."
+              },
+              "ai_tool": {
+                "type": "string",
+                "maxLength": 100,
+                "description": "AI or software that made it.",
+                "x-fr": "IA ou logiciel qui l'a fait."
+              }
+            },
+            "description": "New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it.",
+            "x-fr": "Nouvel asset seulement : d'où vient le fichier, selon l'utilisateur. Ne jamais l'inventer : une analyse peut le suggérer."
+          },
+          "licenses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private.",
+            "x-fr": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Exemple : cc-by-4.0. Absent : gripforge-only, qui le garde privé."
           }
         }
       },
@@ -9051,8 +9867,8 @@
                       },
                       "values": {
                         "type": "object",
-                        "description": "What was made instead of an asset. Example: a HUD theme.",
-                        "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
+                        "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import.",
+                        "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import."
                       }
                     }
                   },
@@ -9233,6 +10049,9 @@
         "asset.vfx_invalid",
         "asset.conversion_unavailable",
         "asset.conversion_failed",
+        "asset.analysis_unavailable",
+        "asset.license_invalid",
+        "asset.license_conflict",
         "disk_usage.over",
         "disk_usage.quota_exceeded",
         "auth.scope",
@@ -9311,6 +10130,280 @@
             },
             "warnings": []
           }
+        },
+        {
+          "id": "analyze",
+          "given": "minimal",
+          "title": {
+            "en": "Look at the files before importing them",
+            "fr": "Regarder les fichiers avant de les importer"
+          },
+          "input": {
+            "file_path": "/projects/castle/bricks_color.png",
+            "files": [
+              {
+                "file_path": "/projects/castle/bricks_normal.png"
+              }
+            ],
+            "analyze": true
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "running",
+              "progress": null,
+              "title": "$any",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "texture-maps",
+          "given": "minimal",
+          "title": {
+            "en": "A texture from separate maps, with its origin and its licenses",
+            "fr": "Une texture en cartes séparées, avec son origine et ses licences"
+          },
+          "input": {
+            "file_path": "/projects/castle/bricks_color.png",
+            "files": [
+              {
+                "file_path": "/projects/castle/bricks_normal.png",
+                "as": "normal"
+              },
+              {
+                "file_path": "/projects/castle/bricks_roughness.png",
+                "as": "roughness"
+              }
+            ],
+            "normal_format": "opengl",
+            "category": "texture",
+            "name": "Old bricks",
+            "analysis_id": "$fixture.analysis",
+            "origin": {
+              "license": "CC-BY-4.0",
+              "ai_made": "no"
+            },
+            "licenses": [
+              "cc-by-4.0"
+            ]
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "running",
+              "progress": null,
+              "title": "Old bricks",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "texture-zip",
+          "given": "minimal",
+          "title": {
+            "en": "A texture from a ZIP of maps",
+            "fr": "Une texture depuis un ZIP de cartes"
+          },
+          "input": {
+            "file_path": "/projects/castle/bricks.zip",
+            "files": [
+              {
+                "path": "bricks_color.png",
+                "as": "color"
+              },
+              {
+                "path": "bricks_orm.png",
+                "as": "orm"
+              }
+            ],
+            "category": "texture",
+            "name": "Old bricks"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "running",
+              "progress": null,
+              "title": "Old bricks",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "sky-faces",
+          "given": "minimal",
+          "title": {
+            "en": "A sky from its six faces",
+            "fr": "Un ciel depuis ses six faces"
+          },
+          "input": {
+            "file_path": "/projects/castle/evening_px.png",
+            "files": [
+              {
+                "file_path": "/projects/castle/evening_nx.png",
+                "as": "nx"
+              },
+              {
+                "file_path": "/projects/castle/evening_py.png",
+                "as": "py"
+              },
+              {
+                "file_path": "/projects/castle/evening_ny.png",
+                "as": "ny"
+              },
+              {
+                "file_path": "/projects/castle/evening_pz.png",
+                "as": "pz"
+              },
+              {
+                "file_path": "/projects/castle/evening_nz.png",
+                "as": "nz"
+              }
+            ],
+            "category": "sky",
+            "name": "Evening"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "running",
+              "progress": null,
+              "title": "Evening",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "model-source",
+          "given": "minimal",
+          "title": {
+            "en": "A model with its Blender source",
+            "fr": "Un modèle avec sa source Blender"
+          },
+          "input": {
+            "file_path": "/projects/castle/well.glb",
+            "files": [
+              {
+                "file_path": "/projects/castle/well.blend",
+                "as": "blend"
+              }
+            ],
+            "category": "3d",
+            "name": "Stone well"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "running",
+              "progress": null,
+              "title": "Stone well",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "hud-uses",
+          "given": "minimal",
+          "title": {
+            "en": "A HUD that uses another one",
+            "fr": "Un HUD qui en utilise un autre"
+          },
+          "input": {
+            "file_path": "/projects/castle/inventory.zip",
+            "category": "hud",
+            "name": "Inventory",
+            "uses": [
+              "$fixture.hudVersion"
+            ]
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "running",
+              "progress": null,
+              "title": "Inventory",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "warnings": []
+          }
         }
       ]
     },
@@ -9323,7 +10416,7 @@
       "reflects": [
         {
           "page": "asset-import",
-          "action": "import"
+          "action": "analyse the files, say what each one is, their origin and licenses, then import"
         },
         {
           "page": "studio-3d",
@@ -9347,8 +10440,8 @@
         "fr": "Terminer un envoi"
       },
       "description": {
-        "en": "Finish an upload once every part is sent: makes a new asset (give category and name) or a new version (give asset_id). One file per call: for the separate maps of a texture or the six faces of a sky, send the user to the Import page. A new version of a HUD keeps the HUDs it uses. Returns a job of kind import; read it with job_get.",
-        "fr": "Termine un envoi une fois toutes les parties envoyées : crée un asset (donner category et name) ou une nouvelle version (donner asset_id). Un fichier par appel : pour les cartes séparées d'une texture ou les six faces d'un ciel, envoyer l'utilisateur à la page Importer. Une nouvelle version d'un HUD garde les HUD qu'il utilise. Rend un travail de type import ; le lire avec job_get."
+        "en": "Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the other maps of a texture, the faces of a sky or the .blend of a model. analyze only looks at them and advises. To replace one map only: studio_open. Returns a job of kind import; read it with job_get.",
+        "fr": "Importe les fichiers envoyés : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. upload_id est le fichier principal ; files ajoute les autres cartes d'une texture, les faces d'un ciel ou le .blend d'un modèle. analyze les regarde seulement, et conseille. Remplacer une seule carte : studio_open. Rend un travail import, à lire avec job_get."
       },
       "input": {
         "type": "object",
@@ -9359,8 +10452,57 @@
         "properties": {
           "upload_id": {
             "type": "string",
-            "description": "From upload_start.",
-            "x-fr": "Rendu par upload_start."
+            "description": "Main file, from upload_start: the model, the color of a texture, the face px of a sky, or the ZIP.",
+            "x-fr": "Fichier principal, rendu par upload_start : le modèle, la couleur d'une texture, la face px d'un ciel, ou le ZIP."
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "upload_id": {
+                  "type": "string",
+                  "description": "Another file sent, from upload_start.",
+                  "x-fr": "Un autre fichier envoyé, rendu par upload_start."
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "description": "Instead of a file: path of an image inside the main file, a ZIP of maps. Then every map is given this way, color included.",
+                  "x-fr": "À la place d'un fichier : chemin d'une image dans le fichier principal, un ZIP de cartes. Toutes les cartes se donnent alors ainsi, couleur comprise."
+                },
+                "as": {
+                  "type": "string",
+                  "enum": [
+                    "color",
+                    "normal",
+                    "height",
+                    "roughness",
+                    "gloss",
+                    "metallic",
+                    "occlusion",
+                    "opacity",
+                    "emissive",
+                    "orm",
+                    "px",
+                    "nx",
+                    "py",
+                    "ny",
+                    "pz",
+                    "nz",
+                    "blend"
+                  ],
+                  "description": "What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze.",
+                  "x-fr": "Ce que c'est : une carte de texture, une face de ciel, ou blend, la source Blender d'un modèle. Nécessaire, sauf avec analyze."
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 19,
+            "description": "The other files of the same asset, each with upload_id or path, and as. They become one asset, never several.",
+            "x-fr": "Les autres fichiers du même asset, chacun avec upload_id ou path, et as. Ils font un seul asset, jamais plusieurs."
           },
           "asset_id": {
             "type": "string",
@@ -9399,6 +10541,87 @@
             "maxLength": 2000,
             "description": "What this version changes.",
             "x-fr": "Ce que cette version change."
+          },
+          "normal_format": {
+            "type": "string",
+            "enum": [
+              "opengl",
+              "directx"
+            ],
+            "description": "Convention of the normal map sent. Needed when there is one: ask the user rather than guess.",
+            "x-fr": "Convention de la carte normale envoyée. Nécessaire s'il y en a une : demander à l'utilisateur plutôt que deviner."
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "description": "HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: those of the version before.",
+            "x-fr": "HUD seulement : version_id de chaque HUD qu'il utilise, lu dans une analyse ou asset_get. Absent : ceux de la version d'avant."
+          },
+          "analyze": {
+            "type": "boolean",
+            "description": "true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files.",
+            "x-fr": "true : regarde seulement les fichiers. Aucun asset n'est créé : le travail donne ses conseils dans result.values. Rappeler ensuite sans lui, mêmes fichiers."
+          },
+          "analysis_id": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "New asset only: id of the job of the analysis of these files. What it measured is kept.",
+            "x-fr": "Nouvel asset seulement : id du travail d'analyse de ces fichiers. Ce qu'elle a mesuré est gardé."
+          },
+          "origin": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "author": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Who made it.",
+                "x-fr": "Qui l'a fait."
+              },
+              "license": {
+                "type": "string",
+                "maxLength": 100,
+                "description": "License of the file as received. Example: CC-BY-4.0.",
+                "x-fr": "Licence du fichier tel qu'il a été reçu. Exemple : CC-BY-4.0."
+              },
+              "copyright": {
+                "type": "string",
+                "maxLength": 300,
+                "description": "Copyright notice.",
+                "x-fr": "Mention de copyright."
+              },
+              "ai_made": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unknown"
+                ],
+                "description": "Made by an AI.",
+                "x-fr": "Fait par une IA."
+              },
+              "ai_tool": {
+                "type": "string",
+                "maxLength": 100,
+                "description": "AI or software that made it.",
+                "x-fr": "IA ou logiciel qui l'a fait."
+              }
+            },
+            "description": "New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it.",
+            "x-fr": "Nouvel asset seulement : d'où vient le fichier, selon l'utilisateur. Ne jamais l'inventer : une analyse peut le suggérer."
+          },
+          "licenses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private.",
+            "x-fr": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Exemple : cc-by-4.0. Absent : gripforge-only, qui le garde privé."
           }
         }
       },
@@ -9553,8 +10776,8 @@
                       },
                       "values": {
                         "type": "object",
-                        "description": "What was made instead of an asset. Example: a HUD theme.",
-                        "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
+                        "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import.",
+                        "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import."
                       }
                     }
                   },
@@ -9732,6 +10955,9 @@
         "asset.vfx_invalid",
         "asset.conversion_unavailable",
         "asset.conversion_failed",
+        "asset.analysis_unavailable",
+        "asset.license_invalid",
+        "asset.license_conflict",
         "disk_usage.over",
         "disk_usage.quota_exceeded",
         "auth.scope",
@@ -9810,6 +11036,280 @@
             },
             "warnings": []
           }
+        },
+        {
+          "id": "analyze",
+          "given": "minimal",
+          "title": {
+            "en": "Look at the files before importing them",
+            "fr": "Regarder les fichiers avant de les importer"
+          },
+          "input": {
+            "upload_id": "$fixture.uploadColor",
+            "files": [
+              {
+                "upload_id": "$fixture.uploadNormal"
+              }
+            ],
+            "analyze": true
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "running",
+              "progress": null,
+              "title": "$any",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "texture-maps",
+          "given": "minimal",
+          "title": {
+            "en": "A texture from separate maps, with its origin and its licenses",
+            "fr": "Une texture en cartes séparées, avec son origine et ses licences"
+          },
+          "input": {
+            "upload_id": "$fixture.uploadColor",
+            "files": [
+              {
+                "upload_id": "$fixture.uploadNormal",
+                "as": "normal"
+              },
+              {
+                "upload_id": "$fixture.uploadRoughness",
+                "as": "roughness"
+              }
+            ],
+            "normal_format": "opengl",
+            "category": "texture",
+            "name": "Old bricks",
+            "analysis_id": "$fixture.analysis",
+            "origin": {
+              "license": "CC-BY-4.0",
+              "ai_made": "no"
+            },
+            "licenses": [
+              "cc-by-4.0"
+            ]
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "running",
+              "progress": null,
+              "title": "Old bricks",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "texture-zip",
+          "given": "minimal",
+          "title": {
+            "en": "A texture from a ZIP of maps",
+            "fr": "Une texture depuis un ZIP de cartes"
+          },
+          "input": {
+            "upload_id": "$fixture.uploadZip",
+            "files": [
+              {
+                "path": "bricks_color.png",
+                "as": "color"
+              },
+              {
+                "path": "bricks_orm.png",
+                "as": "orm"
+              }
+            ],
+            "category": "texture",
+            "name": "Old bricks"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "running",
+              "progress": null,
+              "title": "Old bricks",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "sky-faces",
+          "given": "minimal",
+          "title": {
+            "en": "A sky from its six faces",
+            "fr": "Un ciel depuis ses six faces"
+          },
+          "input": {
+            "upload_id": "$fixture.uploadPx",
+            "files": [
+              {
+                "upload_id": "$fixture.uploadNx",
+                "as": "nx"
+              },
+              {
+                "upload_id": "$fixture.uploadPy",
+                "as": "py"
+              },
+              {
+                "upload_id": "$fixture.uploadNy",
+                "as": "ny"
+              },
+              {
+                "upload_id": "$fixture.uploadPz",
+                "as": "pz"
+              },
+              {
+                "upload_id": "$fixture.uploadNz",
+                "as": "nz"
+              }
+            ],
+            "category": "sky",
+            "name": "Evening"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "running",
+              "progress": null,
+              "title": "Evening",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "model-source",
+          "given": "minimal",
+          "title": {
+            "en": "A model with its Blender source",
+            "fr": "Un modèle avec sa source Blender"
+          },
+          "input": {
+            "upload_id": "$fixture.uploadModel",
+            "files": [
+              {
+                "upload_id": "$fixture.uploadBlend",
+                "as": "blend"
+              }
+            ],
+            "category": "3d",
+            "name": "Stone well"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "running",
+              "progress": null,
+              "title": "Stone well",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "hud-uses",
+          "given": "minimal",
+          "title": {
+            "en": "A HUD that uses another one",
+            "fr": "Un HUD qui en utilise un autre"
+          },
+          "input": {
+            "upload_id": "$fixture.uploadHud",
+            "category": "hud",
+            "name": "Inventory",
+            "uses": [
+              "$fixture.hudVersion"
+            ]
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "import",
+              "status": "running",
+              "progress": null,
+              "title": "Inventory",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": 10,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "warnings": []
+          }
         }
       ]
     },
@@ -9822,7 +11322,7 @@
       "reflects": [
         {
           "page": "asset-import",
-          "action": "choose a file"
+          "action": "choose a file, go on after a cut"
         }
       ],
       "access": {
@@ -9842,24 +11342,20 @@
         "fr": "Commencer un envoi"
       },
       "description": {
-        "en": "Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which makes it an asset or a new version. Models, textures, images, sounds, HUD archives.",
-        "fr": "Envoyer un fichier, première étape : rend les adresses où envoyer ses octets avec PUT, sans aucune clé. Envoyer toutes les parties, puis appeler upload_finish, qui en fait un asset ou une nouvelle version. Modèles, textures, images, sons, archives de HUD."
+        "en": "Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which imports it; several files: one upload_start each. After a cut, or once the addresses have expired, upload_id alone returns the missing parts, with new addresses. An upload lives 24 hours. Models, textures, images, sounds, HUD archives.",
+        "fr": "Envoyer un fichier, première étape : rend les adresses où envoyer ses octets avec PUT, sans aucune clé. Envoyer toutes les parties, puis appeler upload_finish, qui l'importe ; plusieurs fichiers : un upload_start chacun. Après une coupure, ou des adresses expirées, upload_id seul rend les parties manquantes, avec de nouvelles adresses. Un envoi vit 24 heures. Modèles, textures, images, sons, HUD."
       },
       "input": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "file_name",
-          "content_type",
-          "size_bytes"
-        ],
+        "required": [],
         "properties": {
           "file_name": {
             "type": "string",
             "minLength": 1,
             "maxLength": 255,
-            "description": "Name with its extension, without folder.",
-            "x-fr": "Nom avec son extension, sans dossier."
+            "description": "New upload: name with its extension, without folder. Goes with content_type and size_bytes.",
+            "x-fr": "Nouvel envoi : nom avec son extension, sans dossier. Va avec content_type et size_bytes."
           },
           "content_type": {
             "type": "string",
@@ -9873,6 +11369,11 @@
             "minimum": 1,
             "description": "Exact size of the file.",
             "x-fr": "Taille exacte du fichier."
+          },
+          "upload_id": {
+            "type": "string",
+            "description": "Upload to go on with, alone: no other argument. It must be one of this account, not finished yet.",
+            "x-fr": "Envoi à reprendre, seul : aucun autre argument. Il doit être de ce compte, et pas encore terminé."
           }
         }
       },
@@ -9904,16 +11405,17 @@
               "properties": {
                 "number": {
                   "type": "integer",
-                  "minimum": 1
+                  "minimum": 1,
+                  "description": "Place of the part in the file.",
+                  "x-fr": "Place de la partie dans le fichier."
                 },
                 "url": {
                   "type": "string"
                 }
               }
             },
-            "minItems": 1,
-            "description": "One part: PUT the whole file with the header Content-Type. Several: PUT each slice without header.",
-            "x-fr": "Une partie : PUT du fichier entier avec l'en-tête Content-Type. Plusieurs : PUT de chaque tranche sans en-tête."
+            "description": "One part in all: PUT the whole file with the header Content-Type. Several: PUT each slice without header. With upload_id: only the missing ones.",
+            "x-fr": "Une seule partie en tout : PUT du fichier entier avec l'en-tête Content-Type. Plusieurs : PUT de chaque tranche sans en-tête. Avec upload_id : les manquantes."
           },
           "part_size_bytes": {
             "type": "integer",
@@ -9968,6 +11470,8 @@
         "validation.failed",
         "upload.type_refused",
         "upload.too_large",
+        "upload.not_pending",
+        "upload.not_found",
         "disk_usage.over",
         "disk_usage.quota_exceeded",
         "auth.scope",
@@ -10021,6 +11525,33 @@
                 "number": 1,
                 "url": "$any"
               },
+              {
+                "number": 2,
+                "url": "$any"
+              },
+              {
+                "number": 3,
+                "url": "$any"
+              }
+            ],
+            "part_size_bytes": 8388608,
+            "expires_at": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "resume",
+          "given": "minimal",
+          "title": {
+            "en": "Go on after a cut: the two parts still missing",
+            "fr": "Reprendre après une coupure : les deux parties qui manquent"
+          },
+          "input": {
+            "upload_id": "$fixture.cutUpload"
+          },
+          "output": {
+            "upload_id": "$fixture.cutUpload",
+            "parts": [
               {
                 "number": 2,
                 "url": "$any"
@@ -10547,8 +12078,8 @@
                           },
                           "values": {
                             "type": "object",
-                            "description": "What was made instead of an asset. Example: a HUD theme.",
-                            "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
+                            "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import.",
+                            "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import."
                           }
                         }
                       },
@@ -12078,8 +13609,8 @@
                           },
                           "values": {
                             "type": "object",
-                            "description": "What was made instead of an asset. Example: a HUD theme.",
-                            "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
+                            "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import.",
+                            "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import."
                           }
                         }
                       },
@@ -12544,8 +14075,8 @@
                       },
                       "values": {
                         "type": "object",
-                        "description": "What was made instead of an asset. Example: a HUD theme.",
-                        "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
+                        "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import.",
+                        "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import."
                       }
                     }
                   },
@@ -13128,8 +14659,8 @@
                         },
                         "values": {
                           "type": "object",
-                          "description": "What was made instead of an asset. Example: a HUD theme.",
-                          "x-fr": "Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD."
+                          "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import.",
+                          "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import."
                         }
                       }
                     },

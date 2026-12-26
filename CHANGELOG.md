@@ -70,6 +70,22 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: `account_get` says what pays (`pays`, `spend_first`), the included creations left out of how many (`units`) and the
   threshold `alert_percent`. From 80 % of the weekly usage by default, the answers carry the warning `credits.quota_near`.
 - Added: planned, `account_update` chooses what pays first and sets that threshold. Only when the user asks. Not served yet.
+- Added: an import takes several files at once: the separate maps of a texture, a ZIP of maps, the six faces of a sky, a model
+  with its `.blend`, the HUDs that a HUD uses. `files` says what each one is, in `upload_finish` and in `asset_upload`, which
+  no longer send the user to the Import page.
+- Added: `analyze` looks at the files before an import and advises, without making an asset; `origin` says where a file comes
+  from, as the user states it. In `asset_upload`, the import that follows an analysis sends nothing again.
+- Added: `upload_start` goes on with an upload from its `upload_id`: the parts still missing, with new addresses. `asset_upload`
+  uses it when addresses have expired, instead of sending the file again.
+- Added: an agent sets the licenses that the user chose, at the import of a new asset and with `asset_update`. Once a version is
+  published, the key also needs the scope `publish`.
+- Added: the code `asset.license_source`: a publication is refused while the asset lacks a license of the content it holds, and
+  a license that a published version needs is not taken off.
+- Added: planned, `asset_delete` deletes a version, the old versions or the original file of a version, in two steps: a
+  preview, then `confirm`. It needs a key with the new scope `delete`. A whole asset is still deleted on the site: the tool
+  gives the link. Not served yet.
+- Changed: the ceiling of `tools/list` bears on the longest list that one client receives, hosted or local, not on every tool
+  together. The ceiling goes from 60 to 68 KiB.
 
 ## 0.1.168
 
