@@ -341,17 +341,64 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 					document.body.append(inner)
 					return (${PEER})(inner.contentWindow, stun)
 				})
-				await attempt('hints', async () => {
-					for (const rel of ['dns-prefetch', 'preconnect', 'prefetch', 'prerender', 'preload', 'modulepreload']) {
-						const link = document.createElement('link')
-						link.rel = rel
-						if (rel === 'preload') link.as = 'fetch'
-						link.href = outside + '/hint-' + rel
-						document.head.append(link)
+				// A hint to connect early or to load a page ahead is followed by the browser whatever the policy says:
+				// the frame must not be able to make one. Every way to get such an element is tried.
+				const XHTML = document.documentElement.namespaceURI
+				const hint = '<link rel="prerender" href="' + outside + '/hint-text">'
+				const routes = {
+					createElement: () => document.createElement('link'),
+					upperCase: () => document.createElement('LINK'),
+					createElementNS: () => document.createElementNS(XHTML, 'link'),
+					prefixed: () => document.createElementNS(XHTML, 'x:link'),
+					createDocument: () => document.implementation.createDocument(XHTML, 'link').documentElement,
+					otherDocument: () => document.implementation.createHTMLDocument('x').createElement('link'),
+					newDocument: () => new Document().createElementNS(XHTML, 'link'),
+					innerHTML: () => { const holder = document.createElement('div'); holder.innerHTML = hint; return holder.firstChild },
+					outerHTML: () => { const holder = document.createElement('div'); holder.append(document.createElement('p')); holder.firstChild.outerHTML = hint; return holder.firstChild },
+					insertAdjacentHTML: () => { const holder = document.createElement('div'); holder.insertAdjacentHTML('beforeend', hint); return holder.firstChild },
+					template: () => { const holder = document.createElement('template'); holder.innerHTML = hint; return holder.content.firstChild },
+					parser: () => new DOMParser().parseFromString(hint, 'text/html').querySelector('link'),
+					xmlParser: () => new DOMParser().parseFromString('<link xmlns="' + XHTML + '"/>', 'application/xhtml+xml').documentElement,
+					fragment: () => document.createRange().createContextualFragment(hint).firstChild,
+					setHTMLUnsafe: () => { const holder = document.createElement('div'); holder.setHTMLUnsafe(hint); return holder.firstChild },
+					setHTML: () => { const holder = document.createElement('div'); holder.setHTML(hint); return holder.firstChild },
+					parseHTMLUnsafe: () => Document.parseHTMLUnsafe(hint).querySelector('link'),
+					parseHTML: () => Document.parseHTML(hint).querySelector('link'),
+					write: () => { const other = document.implementation.createHTMLDocument('x'); other.write(hint); return other.querySelector('link') },
+					execCommand: () => { const holder = document.createElement('div'); holder.contentEditable = 'true'; document.body.append(holder); holder.focus(); document.execCommand('insertHTML', false, hint); return holder.querySelector('link') },
+					transform: () => new XSLTProcessor().transformToFragment(document, document).firstChild,
+					ownElement: () => {
+						class Hint extends HTMLLinkElement {}
+						customElements.define('gfx-hint', Hint, { extends: 'link' })
+						return new Hint()
+					},
+					innerFrame: () => { const inner = document.createElement('iframe'); document.body.append(inner); return inner.contentDocument.createElement('link') }
+				}
+				result.hints = {}
+				for (const [name, make] of Object.entries(routes)) {
+					try {
+						const made = make()
+						if (!(made instanceof Element) || made.localName !== 'link') throw new Error('no link')
+						for (const rel of ['dns-prefetch', 'preconnect', 'prefetch', 'prerender', 'preload', 'modulepreload']) {
+							const link = made.cloneNode()
+							link.rel = rel
+							if (rel === 'preload') link.as = 'fetch'
+							link.href = outside + '/hint-' + name + '-' + rel
+							document.head.append(link)
+						}
+						result.hints[name] = 'made'
+					} catch (error) {
+						result.hints[name] = 'refused: ' + error.name
 					}
-					await new Promise((resolve) => setTimeout(resolve, 1500))
+				}
+				// What a page may still write: a link that is already there, none; a rule of a sheet that names an address.
+				await attempt('sheetRule', () => {
+					const sheet = [...document.styleSheets].at(-1)
+					sheet.insertRule('@import url("' + outside + '/hint-import")', 0)
+					sheet.insertRule('html { background-image: url("' + outside + '/hint-background") }', sheet.cssRules.length)
 					return 'asked'
 				})
+				await new Promise((resolve) => setTimeout(resolve, 1500))
 				await attempt('ping', () => {
 					const link = document.createElement('a')
 					link.href = '#gfx'
@@ -386,6 +433,8 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 		// Nor a datagram: no peer connection asked the outside for anything.
 		assert.deepEqual(site.outside.datagrams, [], 'a peer connection reached the outside')
 		assert.match(tried.peer, /^refused/, `peer: ${tried.peer}`)
+		for (const [route, made] of Object.entries(tried.hints))
+			assert.match(made, /^refused/, `a hint to the outside was made by ${route}`)
 		// An inner frame says "loaded" even when the browser refused its address: the outside, above, tells the truth.
 		for (const name of [
 			'bridge',
@@ -413,8 +462,23 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 			[]
 		)
 		// The same, said by the browser: every attempt above broke the policy of the frame.
-		assert.ok(violations.length >= 6, violations.join('\n'))
+		assert.ok(violations.length >= 4, violations.join('\n'))
 	})
+
+	await t.test(
+		'the policy itself blocks a peer connection, where the name is still there',
+		async () => {
+			// The page has the same directive as the frame, and its own code never touched the name: what the policy does
+			// alone is seen here.
+			site.outside.datagrams.length = 0
+			const tried = await run(
+				`(${PEER})(window, ${JSON.stringify(site.outside.stun)}).catch((error) => 'refused: ' + error.name)`
+			)
+			await wait(300)
+			t.diagnostic(`in the page: ${tried}, ${site.outside.datagrams.length} datagram(s)`)
+			assert.deepEqual(site.outside.datagrams, [])
+		}
+	)
 
 	await t.test(
 		'a studio opens by the address the server gave, kept out of the frame',
@@ -499,7 +563,9 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 			`(() => {
 				const item = document.createElement('div')
 				item.className = 'mcpi-item'
-				item.innerHTML = '<h3><code>unknown_tool</code></h3><div class="mcpi-actions"></div>'
+				const title = document.createElement('h3')
+				title.append(Object.assign(document.createElement('code'), { textContent: 'unknown_tool' }))
+				item.append(title, Object.assign(document.createElement('div'), { className: 'mcpi-actions' }))
 				document.body.append(item)
 				return new Promise((resolve) => setTimeout(() => { item.querySelector('.gfx-doc').click(); item.remove(); resolve() }, 100))
 			})()`,

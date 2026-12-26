@@ -3,7 +3,8 @@
 //
 //   index.html    the page: key, relay, links. Its policy names the only server it may reach.
 //   host/         its scripts and its sheet, as they are in src/host, and data.js, written here from the contract.
-//   frame.html    the closed frame, in one file: the third-party tool, the bridge and the colours, each named by its hash.
+//   frame.html    the closed frame, in one file: the bridge and the colours, and the third-party tool as a text the
+//                 bridge turns into a script once it has checked where it runs. Each script is named by its hash.
 //   licences/     the licence of the third-party tool and the ones of what it bundles.
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -92,7 +93,10 @@ export function addressParamsOf(manifest) {
 const sourceOf = (address) =>
 	/^[a-z][a-z0-9+.-]*:/i.test(address) ? new URL(address).origin : "'self'"
 
-/** The policy of the page: its own files, one server, one frame of its own. */
+/**
+ * The policy of the page: its own files, one server, one frame of its own. `'self'` cannot name one file: the page
+ * adds a second policy when it starts, with the exact address of frame.html (src/host/main.js).
+ */
 export const hostPolicy = (server) =>
 	[
 		"default-src 'none'",
@@ -101,10 +105,14 @@ export const hostPolicy = (server) =>
 		`connect-src ${sourceOf(server)}`,
 		"frame-src 'self'",
 		"base-uri 'none'",
-		"form-action 'none'"
+		"form-action 'none'",
+		"webrtc 'block'"
 	].join('; ')
 
-/** The policy of the closed frame: the scripts and sheets written in it, by hash, and nothing from anywhere. */
+/**
+ * The policy of the closed frame: the scripts and sheets written in it, by hash, and nothing from anywhere. No peer
+ * connection, and no text turned into HTML or into a script but by the one policy the bridge makes (src/frame/bridge.js).
+ */
 export const framePolicy = ({ scripts, styles, runtimeStyles = [] }) =>
 	[
 		"default-src 'none'",
@@ -115,7 +123,10 @@ export const framePolicy = ({ scripts, styles, runtimeStyles = [] }) =>
 		"frame-src 'none'",
 		"worker-src 'none'",
 		"base-uri 'none'",
-		"form-action 'none'"
+		"form-action 'none'",
+		"webrtc 'block'",
+		"require-trusted-types-for 'script'",
+		'trusted-types gfx'
 	].join('; ')
 
 const escapeAttribute = (text) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
@@ -130,6 +141,7 @@ function frameHtml({ vendorJs, vendorCss, bridge, sheets, overrides, policy }) {
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${escapeAttribute(policy)}">
+<meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -138,9 +150,9 @@ function frameHtml({ vendorJs, vendorCss, bridge, sheets, overrides, policy }) {
 <style>${overrides}</style>
 </head>
 <body>
-<script>${bridge}</script>
+<script type="text/plain" id="gfx-tool">${vendorJs}</script>
 <script>${sheets}</script>
-<script>${vendorJs}</script>
+<script>${bridge}</script>
 </body>
 </html>
 `

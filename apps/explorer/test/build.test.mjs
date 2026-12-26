@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
+import vm from 'node:vm'
 import { build, framePolicy, hostPolicy, repositoryRoot } from '../build.mjs'
 import { temporaryFolder } from './temporary.mjs'
 
@@ -130,6 +131,12 @@ test('the frame is drawn closed, and its page names every script and sheet by it
 	assert.deepEqual(directives['default-src'], ["'none'"])
 	for (const name of ['connect-src', 'frame-src', 'worker-src', 'base-uri', 'form-action'])
 		assert.deepEqual(directives[name], ["'none'"], name)
+	// No peer connection: `connect-src` does not cover them.
+	assert.deepEqual(directives.webrtc, ["'block'"])
+	// No text becomes HTML, and one policy only may make a script of a text: the one of the bridge.
+	assert.deepEqual(directives['require-trusted-types-for'], ["'script'"])
+	assert.deepEqual(directives['trusted-types'], ['gfx'])
+	assert.match(frame, /<meta http-equiv="x-dns-prefetch-control" content="off">/)
 	assert.deepEqual(directives['img-src'], ['data:'])
 	for (const name of ['script-src', 'style-src'])
 		for (const source of directives[name])
@@ -137,29 +144,180 @@ test('the frame is drawn closed, and its page names every script and sheet by it
 	assert.doesNotMatch(policy, /unsafe|\*|https?:|'self'|blob:/)
 
 	const hash = (text) => `'sha256-${createHash('sha256').update(text).digest('base64')}'`
-	const scripts = [...frame.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, text]) => text)
-	const styles = [...frame.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(([, text]) => text)
-	assert.equal(scripts.length, 3)
-	assert.deepEqual(scripts.map(hash), directives['script-src'])
+	// The third-party tool is there as a text, which no browser runs.
+	const texts = [
+		...frame.matchAll(/<script type="text\/plain" id="gfx-tool">([\s\S]*?)<\/script>/g)
+	]
+	assert.equal(texts.length, 1)
+	const [[block, tool]] = texts
+	assert.ok(tool.startsWith(`/*! ${THIRD_PARTY}`))
+	const around = frame.replace(block, () => '')
+	const scripts = [...around.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, text]) => text)
+	const styles = [...around.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(([, text]) => text)
+	// Two scripts run when the page loads, both written in this folder.
+	assert.deepEqual(scripts, [
+		readFileSync(join(here, 'src/frame/sheets.js'), 'utf8'),
+		readFileSync(join(here, 'src/frame/bridge.js'), 'utf8')
+	])
+	assert.equal(around.match(/<script/g).length, 2)
+	// The policy names the three of them: the tool becomes a script only by the hand of the bridge.
+	assert.deepEqual([scripts[1], scripts[0], tool].map(hash), directives['script-src'])
 	assert.deepEqual(
 		[...styles.map(hash), ...pinned.runtimeStyles.map((value) => `'${value}'`)],
 		directives['style-src']
 	)
 	// Around them, the page itself loads nothing.
-	const shell = frame.replace(/<(script|style)>[\s\S]*?<\/\1>/g, '')
+	const shell = around.replace(/<(script|style)>[\s\S]*?<\/\1>/g, '')
 	assert.ok(shell.length < 2000)
 	assert.doesNotMatch(shell, /\ssrc=|<link|<img|<iframe|<object|<embed|\son\w+=/i)
-	// Its own scripts come first, and the bridge refuses to start outside of a closed frame.
-	assert.equal(scripts[0], readFileSync(join(here, 'src/frame/bridge.js'), 'utf8'))
-	assert.match(scripts[0], /self\.origin !== 'null' \|\| window\.parent === window/)
-	assert.ok(scripts[2].startsWith(`/*! ${THIRD_PARTY}`))
+})
+
+/** Runs the bridge as a browser would, in a page that is or is not a closed frame. */
+function runBridge({ origin, framed }) {
+	const written = []
+	const posted = []
+	const tool = 'the text of the tool'
+	const element = (name) => ({ name, textContent: '', dataset: {}, style: {} })
+	class Document {
+		createElement(name) {
+			return element(String(name))
+		}
+		createElementNS(space, name) {
+			return element(String(name))
+		}
+	}
+	const root = element('html')
+	const window = { postMessage() {} }
+	const document = Object.assign(new Document(), {
+		documentElement: root,
+		getElementById: (id) => (id === 'gfx-tool' ? { textContent: tool } : null),
+		body: {
+			// When the tool starts, what it may make is already decided.
+			append: (...added) =>
+				written.push(...added.map((one) => ({ ...one, closed: !makes('link') })))
+		}
+	})
+	const makes = (name, how = 'createElement') => {
+		try {
+			return Boolean(
+				how === 'createElement' ? document[how](name) : document[how]('space', name)
+			)
+		} catch {
+			return false
+		}
+	}
+	const context = {
+		self: { origin },
+		window,
+		document,
+		Document,
+		addEventListener() {},
+		RTCPeerConnection: function () {},
+		webkitRTCPeerConnection: function () {},
+		XSLTProcessor: function () {}
+	}
+	window.parent = framed ? { postMessage: (message) => posted.push(message) } : window
+	vm.runInNewContext(readFileSync(join(here, 'src/frame/bridge.js'), 'utf8'), context)
+	return { root, written, posted, tool, context, makes }
+}
+
+test('the bridge writes the script of the third-party tool only after it checked where it runs', () => {
+	// Opened by itself, or in a frame that has an origin: the tool stays a text, and nothing is said to anyone.
+	for (const where of [
+		{ origin: 'https://gripforge.ai', framed: false },
+		{ origin: 'https://gripforge.ai', framed: true },
+		{ origin: 'null', framed: false }
+	]) {
+		const { root, written, posted, context } = runBridge(where)
+		assert.equal(root.dataset.gfx, 'refused', JSON.stringify(where))
+		assert.equal(written.length, 0, JSON.stringify(where))
+		assert.equal(posted.length, 0)
+		assert.equal(context.fetch, undefined)
+	}
+	// In a closed frame: the network is taken away first, then the tool is written, then the page is told.
+	const { root, written, posted, tool, context } = runBridge({ origin: 'null', framed: true })
+	assert.equal(root.dataset.gfx, undefined)
+	assert.deepEqual(
+		written.map(({ name, textContent, closed }) => [name, textContent, closed]),
+		[['script', tool, true]]
+	)
+	assert.equal(JSON.stringify(posted), '[{"type":"gfx:ready"}]')
+	assert.equal(typeof context.fetch, 'function')
+	const bridge = readFileSync(join(here, 'src/frame/bridge.js'), 'utf8')
+	assert.ok(bridge.indexOf('globalThis.fetch =') < bridge.indexOf("getElementById('gfx-tool')"))
+})
+
+test('in the closed frame, no peer connection, and no element that asks the outside by its presence', () => {
+	const { context, makes } = runBridge({ origin: 'null', framed: true })
+	for (const name of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'XSLTProcessor']) {
+		assert.equal(context[name], undefined, name)
+		assert.throws(
+			() => vm.runInContext(`'use strict'; ${name} = 1`, context),
+			/read only/,
+			name
+		)
+	}
+	// A hint to connect, a frame, an object, a script: none is made, whatever the way its name is written.
+	for (const name of [
+		'link',
+		'LINK',
+		' link',
+		'meta',
+		'base',
+		'script',
+		'iframe',
+		'frame',
+		'object',
+		'embed'
+	])
+		assert.equal(makes(name), false, name)
+	for (const name of ['link', 'x:link', 'X:LINK', 'svg:script'])
+		assert.equal(makes(name, 'createElementNS'), false, name)
+	// A name that says something else the second time it is read.
+	let read = 0
+	assert.equal(makes({ toString: () => (read++ ? 'link' : 'div') }), true)
+	assert.equal(read, 1)
+	// What a tool draws its screen with stays.
+	for (const name of ['div', 'button', 'a', 'style', 'mcp-inspector', 'linked', 'link-like'])
+		assert.equal(makes(name), true, name)
+	assert.equal(makes('svg:path', 'createElementNS'), true)
+	assert.throws(() =>
+		vm.runInContext(`'use strict'; Document.prototype.createElement = 1`, context)
+	)
+	// Outside of a closed frame nothing is touched: nothing runs there.
+	assert.equal(runBridge({ origin: 'https://gripforge.ai', framed: false }).makes('link'), true)
+	// The policy of the frame refuses every text given as HTML, and lets one policy make one script: the bridge.
+	const bridge = readFileSync(join(here, 'src/frame/bridge.js'), 'utf8')
+	assert.equal(bridge.match(/createPolicy\(/g).length, 1)
+	assert.match(
+		bridge,
+		/createPolicy\('gfx', \{\s+createScript: \(asked\) => \(asked === text \? asked : refuse\(\)\)/
+	)
+	assert.doesNotMatch(bridge, /createHTML|createScriptURL|innerHTML|insertAdjacentHTML/)
+	for (const file of ['src/frame/sheets.js', 'src/frame/bridge.js'])
+		assert.doesNotMatch(
+			readFileSync(join(here, file), 'utf8'),
+			/innerHTML|outerHTML|insertAdjacentHTML|document\.write/
+		)
 })
 
 test('the page may reach one server, and draw one frame of its own', (t) => {
 	const { read, hostPolicy: policy } = built(t)
 	assert.equal(
 		policy,
-		"default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://gripforge.ai; frame-src 'self'; base-uri 'none'; form-action 'none'"
+		"default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://gripforge.ai; frame-src 'self'; base-uri 'none'; form-action 'none'; webrtc 'block'"
+	)
+	// `'self'` cannot name one file: the page adds a policy with the exact address of the frame, before it draws it.
+	const main = read('host/main.js')
+	assert.match(main, /const frameAddress = [^\n]*new URL\('frame\.html', location\.href\)/)
+	assert.match(
+		main,
+		/httpEquiv: 'Content-Security-Policy',\s+content: `frame-src \$\{frameAddress\b/
+	)
+	assert.match(main, /created\.src = frameAddress\n/)
+	assert.ok(
+		main.indexOf("httpEquiv: 'Content-Security-Policy'") <
+			main.indexOf("createElement('iframe')")
 	)
 	assert.ok(read('index.html').includes(`content="${policy}"`))
 	assert.doesNotMatch(read('index.html'), /<script>|\son\w+=|style=/)

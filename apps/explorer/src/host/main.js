@@ -9,6 +9,20 @@ const lang = langOf(location.search, navigator.languages)
 const texts = TEXTS[lang]
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id))
 const server = new URL(data.server, location.href).href
+/** The only address the frame may hold: frame.html, next to this page. */
+const frameAddress = Object.assign(new URL('frame.html', location.href), {
+	search: '',
+	hash: ''
+}).href
+
+// The policy written in the page says "a frame of this site". This second one, which only adds to the first, names the
+// file: the frame cannot be moved to another address of the site either.
+document.head.append(
+	Object.assign(document.createElement('meta'), {
+		httpEquiv: 'Content-Security-Policy',
+		content: `frame-src ${frameAddress.replace(/[;,]/g, encodeURIComponent)}`
+	})
+)
 
 /** The key. It lives in this variable and nowhere else: no storage, no address, no attribute. */
 let key = ''
@@ -133,7 +147,7 @@ function connect(typed) {
 		// One load is the frame itself. A second one means it went somewhere else.
 		if (++loads > 1 && frame === created) forget(texts.left)
 	})
-	created.src = 'frame.html'
+	created.src = frameAddress
 	$('tools').append(created)
 }
 
