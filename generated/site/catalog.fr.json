@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:e81f1a970725200c48fe7cad21c29e64e5123ae41107716a73f6fc55c366c453",
+  "fingerprint": "sha256:f3b47e89eb48bc553b7920036bff6829271dcbf58500d6169b3c777d17b68ce9",
   "language": "fr",
   "categories": [
     {
@@ -1012,7 +1012,7 @@
             },
             {
               "code": "asset.version_in_use",
-              "how_to_fix": "Rien n'a été supprimé : un pack ou un HUD utilise cette version. L'aperçu les nomme dans kept (used_by). Le dire à l'utilisateur : il change d'abord ce qui l'utilise, sur le site."
+              "how_to_fix": "Rien n'a été supprimé : un pack ou un HUD utilise cette version. L'aperçu les nomme dans kept (used_by). Le dire à l'utilisateur. Un pack : pack_save écrit son contenu sans cette version, ou avec une autre, puis asset_delete retire les versions du pack qui la contiennent encore. Un HUD : l'utilisateur le change d'abord, sur le site."
             },
             {
               "code": "asset.version_processing",
@@ -6540,6 +6540,34 @@
                 "project": null,
                 "moved": "$any",
                 "warnings": "$any"
+              }
+            },
+            {
+              "id": "take-out-of-pack",
+              "title": "Sortir l'élément d'un pack du projet du pack, une fois que l'utilisateur a dit oui : le pack est bloqué",
+              "input": {
+                "project_id": "none",
+                "asset_ids": [
+                  "$fixture.packItem"
+                ]
+              },
+              "output": {
+                "project": null,
+                "moved": [
+                  {
+                    "from_project_id": "$fixture.project",
+                    "asset_ids": [
+                      "$fixture.packItem"
+                    ]
+                  }
+                ],
+                "warnings": [
+                  {
+                    "code": "asset.pack_blocked",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  }
+                ]
               }
             }
           ]

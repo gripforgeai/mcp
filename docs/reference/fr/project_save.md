@@ -219,3 +219,44 @@ Résultat :
 ```
 
 `$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Sortir l'élément d'un pack du projet du pack, une fois que l'utilisateur a dit oui : le pack est bloqué
+
+Appel :
+
+```json
+{
+  "name": "project_save",
+  "arguments": {
+    "project_id": "none",
+    "asset_ids": [
+      "$fixture.packItem"
+    ]
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "project": null,
+  "moved": [
+    {
+      "from_project_id": "$fixture.project",
+      "asset_ids": [
+        "$fixture.packItem"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "code": "asset.pack_blocked",
+      "message": "$any",
+      "how_to_fix": "$any"
+    }
+  ]
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.

@@ -92,13 +92,31 @@ test('project_save creates, renames, sets the theme and sorts assets, and says w
 	assert.ok(shown.some((given) => given.project_id !== 'none' && 'asset_ids' in given))
 })
 
-test('moving an asset may block a pack: the warning names the packs', () => {
+test('moving an asset may block a pack: the warning names the packs, and an example of project_save shows it', () => {
 	const blocked = fix('asset.pack_blocked')
 	assert.match(blocked.en, /\{packs\}/)
 	assert.match(blocked.fr, /\{packs\}/)
 	assert.match(blocked.en, /project_save/)
-	const [moved] = tool('project_save').examples.filter(({ output }) => output.moved.length > 0)
-	assert.ok(moved)
+	const { examples } = tool('project_save')
+	// "$any" is a text: only a list that is written out shows where the assets were.
+	const shown = examples.filter(({ output }) => Array.isArray(output.moved))
+	assert.ok(shown.some(({ output }) => output.moved.length > 0))
+	for (const { id, output } of shown)
+		for (const { from_project_id: from, asset_ids: ids } of output.moved) {
+			assert.ok(from === null || typeof from === 'string', id)
+			assert.ok(Array.isArray(ids) && ids.length > 0, id)
+		}
+	// The item of a pack that leaves the project of the pack: the answer says where it was, and names the code.
+	const [left] = examples.filter(({ id }) => id === 'take-out-of-pack')
+	assert.deepEqual(left.input, { project_id: 'none', asset_ids: ['$fixture.packItem'] })
+	assert.deepEqual(left.output.moved, [
+		{ from_project_id: '$fixture.project', asset_ids: ['$fixture.packItem'] }
+	])
+	assert.deepEqual(
+		left.output.warnings.map(({ code }) => code),
+		['asset.pack_blocked']
+	)
+	for (const text of [left.title.en, left.title.fr]) assert.match(text, /said yes|a dit oui/)
 })
 
 test('project_delete deletes in two steps, needs the scope delete, and never deletes an asset', () => {
@@ -274,6 +292,20 @@ test('no text sends an agent to the site for the content of a pack any more', ()
 	assert.match(fix('asset.pack_route').en, /pack_save/)
 	assert.doesNotMatch(fix('asset.pack_route').en, /on the site/)
 	assert.doesNotMatch(fix('asset.pack_route').fr, /sur le site/)
+})
+
+test('a version that a pack holds is freed with pack_save, not on the site', () => {
+	const { en, fr } = fix('asset.version_in_use')
+	assert.match(en, /^Nothing was deleted/)
+	assert.match(fr, /^Rien n'a été supprimé/)
+	assert.match(en, /A pack: pack_save.*asset_delete/s)
+	assert.match(fr, /Un pack : pack_save.*asset_delete/s)
+	// Only what no tool changes is left to the site.
+	assert.match(en, /A HUD: [^.]*on the site\.$/)
+	assert.match(fr, /Un HUD : [^.]*sur le site\.$/)
+	assert.doesNotMatch(en, /what uses it first, on the site/)
+	assert.doesNotMatch(fr, /ce qui l'utilise, sur le site/)
+	assert.ok(tool('asset_delete').errors.includes('asset.version_in_use'))
 })
 
 test('after a lost answer, projects and packs are read again before anything is called again', () => {

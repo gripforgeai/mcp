@@ -219,3 +219,44 @@ Result:
 ```
 
 `$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Take the item of a pack out of the project of the pack, once the user has said yes: the pack is blocked
+
+Call:
+
+```json
+{
+  "name": "project_save",
+  "arguments": {
+    "project_id": "none",
+    "asset_ids": [
+      "$fixture.packItem"
+    ]
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "project": null,
+  "moved": [
+    {
+      "from_project_id": "$fixture.project",
+      "asset_ids": [
+        "$fixture.packItem"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "code": "asset.pack_blocked",
+      "message": "$any",
+      "how_to_fix": "$any"
+    }
+  ]
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.

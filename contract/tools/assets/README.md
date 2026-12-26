@@ -21,6 +21,19 @@ Assets of the user and of the community. Available from version 1.0.0, which is 
   [project_delete](project_delete.tool.json), planned: the projects of "My assets", which sort assets. See "Projects" below.
 - [pack_save](pack_save.tool.json), planned: creates a pack, or replaces its content. See "Packs" below.
 
+**Ahead of the server.** Projects and packs also add arguments and results to tools that are declared stable. They are
+planned like the four tools above, and no mark says so in the reference, which has one state per tool. Until the server
+answers them, do not count on:
+
+| Tool            | Not served yet                                                                                           |
+| --------------- | -------------------------------------------------------------------------------------------------------- |
+| `asset_search`  | `project_id`, the orders `oldest`, `name_desc`, `kind`, `size`, `status`, and `project_id` of each asset |
+| `asset_get`     | `project_id`, `pack_version_id`, `latest_version` and `published` of each item of `pack_items`           |
+| `asset_add`     | `asset_id` and `project_id`: `community_id` is still required, and the copy is in no project             |
+| `asset_publish` | the warnings `asset.pack_items_unpublished` and `asset.pack_items_private`                               |
+
+A line leaves this table in the pull request that follows the server.
+
 **Versions.** A new version, from a process or from a file, does not become the current one: `asset_get` keeps showing the files
 of the current one until `asset_update` changes it with `current_version`. A process starts from the latest version that is
 ready, unless `versionId` gives it the `version_id` of another one. A number may be used again after the last version was
@@ -56,8 +69,8 @@ project or in none: `asset_get` and `asset_search` give its `project_id`, and `a
   one leaves no empty project behind.
 - **A pack follows its items.** A pack only takes assets that are all in one same project, and none that is in no project. Once
   an item has left, the pack can no longer be changed until it and all its items are in one project again: the warning
-  `asset.pack_blocked` names these packs. This is why an agent gets a clear yes from the user before it takes assets out of a
-  project.
+  `asset.pack_blocked` names these packs, as the example `take-out-of-pack` of `project_save` shows. This is why an agent gets
+  a clear yes from the user before it takes assets out of a project.
 - **The theme** is the HUD theme that previews the HUDs of the project. It is an asset of the space of the key; one of another
   space is shown as null.
 - **Deleting a project** deletes no asset: they stay, in no project. It needs the scope `delete` and works in two steps, like
@@ -85,6 +98,10 @@ and updating an item are the same call. Every item gives its `version`: the numb
 - **Nothing is overwritten.** `base_version_id` is the id of the content that was read, not a number: a number may be used again
   after a deletion. If the pack has a later version, `pack_save` writes nothing and answers `asset.pack_changed`. `asset_get`
   without `version` reads the current version, which may be older than the latest: the warning `asset.pack_version_old` says so.
+  The examples of a tool only show calls that succeed, so this refusal has none: its code and what to do are in
+  [errors.json](../../errors.json).
+- **What goes together.** `pack_id` comes with `base_version_id`, and `name` only without `pack_id`. The schema only requires
+  `items`: the server refuses any other mix with `validation.failed`, and writes nothing.
 - **What a pack refuses.** Items of several projects, or of none: `asset.pack_project_mismatch`. A pack in a pack:
   `asset.pack_nested`; one that the pack already held stays. An asset of another space: `asset.pack_item_not_found`, copy it
   first with `asset_add`. A version that is not ready: `asset.pack_version_invalid`. `fields` names the item.
@@ -93,7 +110,8 @@ and updating an item are the same call. Every item gives its `version`: the numb
   `asset.pack_items_unpublished`, and `asset.pack_items_private` counts those that `gripforge-only` keeps private. An item
   whose asset was deleted cannot be listed again: `asset.pack_items_dropped`.
 - **Old versions of a pack keep versions of assets.** A version of an asset that any version of a pack holds is in use:
-  `asset_delete` keeps it, and `used_by` names the pack.
+  `asset_delete` keeps it (`asset.version_in_use`), and `used_by` names the pack. To free it: `pack_save` writes the pack
+  without that version, or with another one, then `asset_delete`, on the pack, takes off its versions that still hold it.
 - A pack takes no storage: a storage over its limit does not stop `pack_save`. A pack is never made from a file
   (`asset.pack_route`), and never copied: `asset_add` answers `asset.pack_copy` for a pack of the user, and for a community pack
   given with `project_id`, which comes with its assets in a project of its own.
@@ -202,7 +220,8 @@ does deleting.
 
 `asset_id` is an asset of the space of the key. `community_id` is one published version, whoever owns it.
 Some arguments only work together or with one `scope`: their description says so, since many clients refuse a
-condition at the top of an input schema. A wrong mix answers `validation.failed`.
+condition at the top of an input schema. A wrong mix answers `validation.failed`: `asset_add` with both `community_id` and
+`asset_id`, or with neither; `project_save` with `"none"` and anything else than `asset_ids`, or with neither `project_id` nor `name`.
 
 **Français.** Les assets de l'utilisateur et de la communauté. Disponibles à partir de la version 1.0.0, qui n'est
 pas encore sortie.
@@ -227,6 +246,15 @@ pas encore sortie.
 - [project_list](project_list.tool.json), [project_save](project_save.tool.json) et
   [project_delete](project_delete.tool.json), prévus : les projets de « Mes assets », qui rangent les assets. Voir « Projets ».
 - [pack_save](pack_save.tool.json), prévu : crée un pack, ou remplace son contenu. Voir « Packs ».
+
+**En avance sur le serveur.** Les projets et les packs ajoutent aussi des arguments et des résultats à des outils déclarés
+stables. Ils sont prévus, comme les quatre outils ci-dessus, et rien ne le marque dans la référence, qui n'a qu'un état par
+outil. Tant que le serveur n'y répond pas, ne pas compter sur : pour `asset_search`, `project_id`, les tris `oldest`,
+`name_desc`, `kind`, `size`, `status`, et le `project_id` de chaque asset ; pour `asset_get`, `project_id`,
+`pack_version_id`, `latest_version` et `published` de chaque élément de `pack_items` ; pour `asset_add`, `asset_id` et
+`project_id` : `community_id` reste obligatoire, et la copie est sans projet ; pour `asset_publish`, les avertissements
+`asset.pack_items_unpublished` et `asset.pack_items_private`. Une ligne quitte cette liste dans la demande de fusion qui suit
+le serveur.
 
 **Versions.** Une nouvelle version, née d'un traitement ou d'un fichier, ne devient pas la courante : `asset_get` montre
 les fichiers de la courante jusqu'à ce qu'`asset_update` la change avec `current_version`. Un traitement part de la dernière
@@ -253,8 +281,8 @@ Supprimer un projet, dont les assets restent : `project_delete`, un aperçu puis
   un asset inconnu ne laisse aucun projet vide.
 - **Un pack suit ses éléments.** Un pack ne prend que des assets tous rangés dans un même projet, et aucun asset sans projet.
   Dès qu'un élément est parti, le pack ne se modifie plus tant que lui et tous ses éléments ne sont pas à nouveau dans un seul
-  projet : l'avertissement `asset.pack_blocked` nomme ces packs. C'est pourquoi un agent obtient un oui clair de l'utilisateur
-  avant de sortir des assets d'un projet.
+  projet : l'avertissement `asset.pack_blocked` nomme ces packs, comme le montre l'exemple `take-out-of-pack` de
+  `project_save`. C'est pourquoi un agent obtient un oui clair de l'utilisateur avant de sortir des assets d'un projet.
 - **Le thème** est le thème de HUD des aperçus des HUD du projet. C'est un asset de l'espace de la clé ; celui d'un autre
   espace est rendu null.
 - **Supprimer un projet** ne supprime aucun asset : ils restent, sans projet. Il faut la portée `delete`, et deux temps, comme
@@ -283,7 +311,10 @@ le laisse tel quel, `null` prend sa dernière version prête (`latest_version` d
 - **Rien n'est écrasé.** `base_version_id` est l'identifiant du contenu lu, pas un numéro : un numéro peut resservir après une
   suppression. Si le pack a une version plus récente, `pack_save` n'écrit rien et rend `asset.pack_changed`. `asset_get` sans
   `version` lit la version courante, qui peut être plus ancienne que la dernière : l'avertissement `asset.pack_version_old` le
-  dit.
+  dit. Les exemples d'un outil ne montrent que des appels réussis : ce refus n'en a donc pas, son code et la marche à suivre
+  sont dans [errors.json](../../errors.json).
+- **Ce qui va ensemble.** `pack_id` vient avec `base_version_id`, et `name` seulement sans `pack_id`. Le schéma n'exige
+  qu'`items` : le serveur refuse tout autre mélange par `validation.failed`, et n'écrit rien.
 - **Ce qu'un pack refuse.** Des éléments de plusieurs projets, ou sans projet : `asset.pack_project_mismatch`. Un pack dans un
   pack : `asset.pack_nested` ; celui que le pack contenait déjà reste. Un asset d'un autre espace :
   `asset.pack_item_not_found`, le copier d'abord avec `asset_add`. Une version qui n'est pas prête :
@@ -293,7 +324,9 @@ le laisse tel quel, `null` prend sa dernière version prête (`latest_version` d
   l'avertissement `asset.pack_items_unpublished`, et `asset.pack_items_private` compte ceux que `gripforge-only` garde privés.
   Un élément dont l'asset a été supprimé ne peut pas être listé à nouveau : `asset.pack_items_dropped`.
 - **Les anciennes versions d'un pack retiennent des versions d'assets.** Une version d'asset que contient une version de pack,
-  même ancienne, est utilisée : `asset_delete` la garde, et `used_by` nomme le pack.
+  même ancienne, est utilisée : `asset_delete` la garde (`asset.version_in_use`), et `used_by` nomme le pack. Pour la
+  libérer : `pack_save` écrit le pack sans cette version, ou avec une autre, puis `asset_delete`, sur le pack, retire ses
+  versions qui la contiennent encore.
 - Un pack ne prend pas de stockage : un stockage dépassé n'arrête pas `pack_save`. Un pack ne se fait jamais à partir d'un
   fichier (`asset.pack_route`), et ne se copie pas : `asset_add` rend `asset.pack_copy` pour un pack de l'utilisateur, et pour
   un pack de la communauté donné avec `project_id`, qui arrive avec ses assets dans un projet à lui.
@@ -383,4 +416,5 @@ supprimer aussi.
 `asset_id` est un asset de l'espace de la clé. `community_id` est une version publiée, quel que soit son
 propriétaire. Certains arguments ne vont qu'ensemble ou avec un seul `scope` : leur description le dit, car
 beaucoup de clients refusent une condition en tête d'un schéma d'entrée. Un mauvais mélange rend
-`validation.failed`.
+`validation.failed` : `asset_add` avec `community_id` et `asset_id` ensemble, ou sans aucun des deux ; `project_save` avec
+`"none"` et autre chose qu'`asset_ids`, ou sans `project_id` ni `name`.

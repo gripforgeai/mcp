@@ -227,6 +227,34 @@
         "moved": "$any",
         "warnings": "$any"
       }
+    },
+    {
+      "id": "take-out-of-pack",
+      "given": "minimal",
+      "title": {
+        "en": "Take the item of a pack out of the project of the pack, once the user has said yes: the pack is blocked",
+        "fr": "Sortir l'élément d'un pack du projet du pack, une fois que l'utilisateur a dit oui : le pack est bloqué"
+      },
+      "input": {
+        "project_id": "none",
+        "asset_ids": ["$fixture.packItem"]
+      },
+      "output": {
+        "project": null,
+        "moved": [
+          {
+            "from_project_id": "$fixture.project",
+            "asset_ids": ["$fixture.packItem"]
+          }
+        ],
+        "warnings": [
+          {
+            "code": "asset.pack_blocked",
+            "message": "$any",
+            "how_to_fix": "$any"
+          }
+        ]
+      }
     }
   ]
 }
