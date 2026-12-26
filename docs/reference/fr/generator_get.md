@@ -4,7 +4,7 @@
 
 **Lire un générateur**
 
-Paramètres exacts d'un générateur, en JSON Schema : valeurs, défauts, limites et règles entre eux. Aussi ce que le site conseille pour chaque type. À lire avant generation_quote ou generation_start : ne jamais deviner un paramètre.
+Paramètres exacts d'un générateur, en JSON Schema : valeurs, défauts, limites et règles entre eux. Aussi ce que le site conseille pour chaque type. À lire avant generation_start : ne jamais deviner un paramètre.
 
 |  |  |
 | --- | --- |

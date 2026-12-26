@@ -44,8 +44,8 @@
     "fr": "Lire un générateur"
   },
   "description": {
-    "en": "Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and the rules between them. Also what the site recommends for each type. Read it before generation_quote or generation_start: never guess a parameter.",
-    "fr": "Paramètres exacts d'un générateur, en JSON Schema : valeurs, défauts, limites et règles entre eux. Aussi ce que le site conseille pour chaque type. À lire avant generation_quote ou generation_start : ne jamais deviner un paramètre."
+    "en": "Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and the rules between them. Also what the site recommends for each type. Read it before generation_start: never guess a parameter.",
+    "fr": "Paramètres exacts d'un générateur, en JSON Schema : valeurs, défauts, limites et règles entre eux. Aussi ce que le site conseille pour chaque type. À lire avant generation_start : ne jamais deviner un paramètre."
   },
   "input": {
     "type": "object",

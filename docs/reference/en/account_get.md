@@ -4,7 +4,7 @@
 
 **Read the account**
 
-Account, space, credits, subscription usage and storage of the current key. Call it first: it says what the key may do, what blocks the account and where to buy credits.
+Account, space and storage of the current key, and what pays a generation: weekly usage of the subscription in percent, included creations left (X of Y), credits, what pays first. Call it first: it says what the key may do, what blocks the account and where to buy credits.
 
 |  |  |
 | --- | --- |
@@ -15,7 +15,7 @@ Account, space, credits, subscription usage and storage of the current key. Call
 | Effect | Reads only |
 | Since version | 1.0.0 |
 | Page of the site | Home, Account, Team, Usage |
-| Need it answers | Read the account, its space and its credits. |
+| Need it answers | Read the account, its space, what pays and what is left. |
 
 ## Arguments
 
@@ -37,8 +37,18 @@ None.
 | `other_workspaces[].name` | `string` | yes |  |
 | `credits` | `object` | yes |  |
 | `credits.mode` | `"credits" \| "subscriber"` | yes | How the account pays. |
+| `credits.pays` | `"quota" \| "included" \| "credits" \| null` | yes | First reserve of spend_first that is not empty. quota: starts ask nothing. included only pays its own types. Null: nothing can pay. |
+| `credits.spend_first` | `"quota" \| "included" \| "credits"` | yes | What pays first: quota is the weekly usage of the subscription, included the creations of units, credits the purchased credits. |
 | `credits.balance` | `number \| null` | yes | Purchased credits left. Null when the account does not show them. |
-| `credits.usage_percent` | `number \| null` | yes | Part of the subscription already used. Null without a subscription. |
+| `credits.usage_percent` | `number \| null` | yes | Part of the weekly usage of the subscription already used. Null without a subscription. |
+| `credits.alert_percent` | `integer` | yes | From this part of the weekly usage, the answers carry the warning credits.quota_near. 80 by default. |
+| `credits.week_ends_at` | `string \| null` | yes | When usage_percent starts again from 0 (ISO 8601). Null without a subscription. |
+| `credits.units` | `object[]` | yes | Included creations left, by type. Empty: none. |
+| `credits.units[].kind` | `string` | yes | models, concepts (one per image), textures, animations, vfx, huds… |
+| `credits.units[].left` | `integer` | yes | Left now: say "left of total". |
+| `credits.units[].total` | `integer` | yes | Out of how many: those of the month, plus those bought once. |
+| `credits.units[].month_left` | `integer` | yes | Those of left that the subscription gave, lost at month_ends_at. The others do not expire. |
+| `credits.month_ends_at` | `string \| null` | yes | Until when month_left can be used (ISO 8601). Null without a subscription. |
 | `credits.blocked_reason` | `"disk_quota_exceeded" \| "payment_overdue" \| "email_unverified" \| null` | yes | Why the account can only read, if it does. |
 | `credits.buy_url` | `string` | yes | Usage page of the account, for the user: it leads to the offers and to credits. |
 | `disk` | `object` | yes |  |
@@ -97,8 +107,202 @@ Result:
   "other_workspaces": [],
   "credits": {
     "mode": "credits",
+    "pays": "credits",
+    "spend_first": "quota",
     "balance": "$any",
     "usage_percent": null,
+    "alert_percent": 80,
+    "week_ends_at": null,
+    "units": [],
+    "month_ends_at": null,
+    "blocked_reason": null,
+    "buy_url": "$any"
+  },
+  "disk": {
+    "used_bytes": 0,
+    "quota_bytes": "$any",
+    "percent": 0,
+    "state": "ok"
+  },
+  "client": null,
+  "warnings": []
+}
+```
+
+`$any` stands for any value.
+
+### A subscriber: the weekly usage pays, read as a percentage
+
+Call:
+
+```json
+{
+  "name": "account_get",
+  "arguments": {}
+}
+```
+
+Result:
+
+```json
+{
+  "account": {
+    "email": "$any"
+  },
+  "key": {
+    "scopes": [
+      "read"
+    ]
+  },
+  "workspace": {
+    "workspace_id": "$any",
+    "name": "$any"
+  },
+  "other_workspaces": [],
+  "credits": {
+    "mode": "subscriber",
+    "pays": "quota",
+    "spend_first": "quota",
+    "balance": "$any",
+    "usage_percent": 40,
+    "alert_percent": 80,
+    "week_ends_at": "$any",
+    "units": [
+      {
+        "kind": "models",
+        "left": 9,
+        "total": 10,
+        "month_left": 9
+      },
+      {
+        "kind": "concepts",
+        "left": 30,
+        "total": 30,
+        "month_left": 30
+      }
+    ],
+    "month_ends_at": "$any",
+    "blocked_reason": null,
+    "buy_url": "$any"
+  },
+  "disk": {
+    "used_bytes": 0,
+    "quota_bytes": "$any",
+    "percent": 0,
+    "state": "ok"
+  },
+  "client": null,
+  "warnings": []
+}
+```
+
+`$any` stands for any value.
+
+### A subscriber close to the weekly limit: the warning says so
+
+Call:
+
+```json
+{
+  "name": "account_get",
+  "arguments": {}
+}
+```
+
+Result:
+
+```json
+{
+  "account": {
+    "email": "$any"
+  },
+  "key": {
+    "scopes": [
+      "read"
+    ]
+  },
+  "workspace": {
+    "workspace_id": "$any",
+    "name": "$any"
+  },
+  "other_workspaces": [],
+  "credits": {
+    "mode": "subscriber",
+    "pays": "quota",
+    "spend_first": "quota",
+    "balance": "$any",
+    "usage_percent": 85,
+    "alert_percent": 80,
+    "week_ends_at": "$any",
+    "units": [],
+    "month_ends_at": "$any",
+    "blocked_reason": null,
+    "buy_url": "$any"
+  },
+  "disk": {
+    "used_bytes": 0,
+    "quota_bytes": "$any",
+    "percent": 0,
+    "state": "ok"
+  },
+  "client": null,
+  "warnings": [
+    {
+      "code": "credits.quota_near",
+      "message": "$any",
+      "how_to_fix": "$any"
+    }
+  ]
+}
+```
+
+`$any` stands for any value.
+
+### Without a subscription: creations bought once pay first, then credits
+
+Call:
+
+```json
+{
+  "name": "account_get",
+  "arguments": {}
+}
+```
+
+Result:
+
+```json
+{
+  "account": {
+    "email": "$any"
+  },
+  "key": {
+    "scopes": [
+      "read"
+    ]
+  },
+  "workspace": {
+    "workspace_id": "$any",
+    "name": "$any"
+  },
+  "other_workspaces": [],
+  "credits": {
+    "mode": "credits",
+    "pays": "included",
+    "spend_first": "included",
+    "balance": 120,
+    "usage_percent": null,
+    "alert_percent": 80,
+    "week_ends_at": null,
+    "units": [
+      {
+        "kind": "models",
+        "left": 5,
+        "total": 5,
+        "month_left": 0
+      }
+    ],
+    "month_ends_at": null,
     "blocked_reason": null,
     "buy_url": "$any"
   },

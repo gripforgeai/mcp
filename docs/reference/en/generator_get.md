@@ -4,7 +4,7 @@
 
 **Read a generator**
 
-Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and the rules between them. Also what the site recommends for each type. Read it before generation_quote or generation_start: never guess a parameter.
+Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and the rules between them. Also what the site recommends for each type. Read it before generation_start: never guess a parameter.
 
 |  |  |
 | --- | --- |

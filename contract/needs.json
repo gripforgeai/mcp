@@ -30,10 +30,10 @@
       }
     },
     {
-      "id": "quote",
+      "id": "cost",
       "title": {
-        "en": "Know what a generation costs before starting it.",
-        "fr": "Connaître le coût d'une génération avant de la lancer."
+        "en": "Know what a generation costs before it is paid.",
+        "fr": "Connaître le coût d'une génération avant qu'elle soit payée."
       }
     },
     {
@@ -74,8 +74,8 @@
     {
       "id": "compte",
       "title": {
-        "en": "Read the account, its space and its credits.",
-        "fr": "Lire le compte, son espace et ses crédits."
+        "en": "Read the account, its space, what pays and what is left.",
+        "fr": "Lire le compte, son espace, ce qui paie et ce qui reste."
       }
     }
   ]

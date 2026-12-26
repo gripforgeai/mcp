@@ -194,13 +194,13 @@ export function readTool(changes = {}) {
 	}
 }
 
-/** A valid tool that spends credits and returns a job. */
+/** A valid tool that may spend: it returns a job, or a cost to confirm first. */
 export function spendingTool(changes = {}) {
 	return readTool({
 		name: 'job_start',
 		category: 'jobs',
 		access: { scope: 'spend' },
-		cost: 'quoted',
+		cost: 'confirmed',
 		long: 'job',
 		annotations: {
 			readOnlyHint: false,
@@ -211,28 +211,24 @@ export function spendingTool(changes = {}) {
 		input: {
 			type: 'object',
 			additionalProperties: false,
-			required: ['max_cost'],
-			properties: { max_cost: parameter({ type: 'number', minimum: 0 }) }
+			required: ['size'],
+			properties: {
+				size: parameter({ type: 'number', minimum: 0 }),
+				confirm: parameter()
+			}
 		},
-		output: shapeRef('job', 'jobResult'),
+		output: shapeRef('spend', 'spendResult'),
 		examples: [
 			example({
-				input: { max_cost: 10 },
-				output: {
-					job: {
-						id: '$any',
-						kind: 'generation',
-						status: 'queued',
-						progress: 0,
-						cost: 10
-					},
-					warnings: []
-				}
+				input: { size: 10 },
+				output: { job: STARTED_JOB, confirmation: null, warnings: [] }
 			})
 		],
 		...changes
 	})
 }
+
+const STARTED_JOB = { id: '$any', kind: 'generation', status: 'queued', progress: 0, cost: 10 }
 
 /** A valid `job_get`: the short forms of the real shapes send to it for the whole ones. */
 export const jobTool = (changes = {}) =>
@@ -240,7 +236,7 @@ export const jobTool = (changes = {}) =>
 		name: 'job_get',
 		category: 'jobs',
 		output: shapeRef('job', 'jobResult'),
-		examples: [example({ output: spendingTool().examples[0].output })],
+		examples: [example({ output: { job: STARTED_JOB, warnings: [] } })],
 		...changes
 	})
 

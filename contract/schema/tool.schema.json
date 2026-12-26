@@ -106,7 +106,7 @@
     },
     "cost": {
       "type": "string",
-      "enum": ["free", "quoted"]
+      "enum": ["free", "confirmed"]
     },
     "long": {
       "type": "string",
@@ -263,7 +263,7 @@
         "required": ["cost"],
         "properties": {
           "cost": {
-            "const": "quoted"
+            "const": "confirmed"
           }
         }
       },
@@ -279,25 +279,34 @@
           "input": {
             "properties": {
               "required": {
-                "contains": {
-                  "const": "max_cost"
+                "not": {
+                  "contains": {
+                    "const": "confirm"
+                  }
                 }
               },
               "properties": {
-                "required": ["max_cost"],
+                "required": ["confirm"],
                 "properties": {
-                  "max_cost": {
+                  "confirm": {
                     "required": ["type"],
                     "properties": {
                       "type": {
-                        "const": "number"
+                        "const": "string"
                       }
                     }
                   }
                 }
               }
-            },
-            "required": ["required"]
+            }
+          },
+          "output": {
+            "required": ["$ref"],
+            "properties": {
+              "$ref": {
+                "const": "../../shapes/spend.schema.json#/$defs/spendResult"
+              }
+            }
           }
         }
       }
@@ -319,7 +328,8 @@
               "$ref": {
                 "enum": [
                   "../../shapes/job.schema.json#/$defs/jobResult",
-                  "../../shapes/open.schema.json#/$defs/openResult"
+                  "../../shapes/open.schema.json#/$defs/openResult",
+                  "../../shapes/spend.schema.json#/$defs/spendResult"
                 ]
               }
             }

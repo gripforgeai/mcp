@@ -4,19 +4,19 @@
 
 **Lancer une génération**
 
-Lance une génération ou un traitement d'asset, lu dans generator_list. Peut coûter des crédits : montrer d'abord generation_quote, obtenir un oui clair de l'utilisateur pour ce lancement, puis passer son max_cost. Un oui vaut un lancement. Rend un travail tout de suite ; le lire avec job_get. Un traitement ajoute une version à l'asset, qui ne devient pas la version courante.
+Lance une génération ou un traitement de generator_list. Part aussitôt si cela ne coûte rien ou si l'usage de la semaine de l'abonnement paie : ne rien demander. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût de confirmation, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Lire le travail avec job_get. Un traitement ajoute une version, non courante.
 
 |  |  |
 | --- | --- |
 | Lieu d'exécution | Chez GripForge |
 | Portée de la clé | `spend` |
-| Coût | Peut coûter des crédits, jamais plus que `max_cost` |
-| Réponse | Un travail, tout de suite. Il continue après la réponse. |
+| Coût | Rien à confirmer tant que l'usage de la semaine de l'abonnement paie. Si des crédits ou une création incluse paieraient, le coût est annoncé et rien ne part avant `confirm` |
+| Réponse | Un travail, tout de suite : il continue après la réponse. Ou un coût à confirmer : rien n'a été lancé. |
 | Effet | Écrit |
 | Appelé deux fois avec les mêmes arguments | Même effet qu'une fois |
 | Depuis la version | 1.0.0 |
 | Page du site | Créer un modèle 3D, Créer une texture ou un ciel, Créer une animation, Créer un HUD, Studio Modèle 3D, Studio Texture et ciel, Studio Animation, Studio HUD, Studio Thème de HUD |
-| Besoin auquel il répond | Lancer une génération et la suivre. |
+| Besoin auquel il répond | Connaître le coût d'une génération avant qu'elle soit payée. Lancer une génération et la suivre. |
 
 ## Arguments
 
@@ -24,14 +24,14 @@ Lance une génération ou un traitement d'asset, lu dans generator_list. Peut co
 | --- | --- | --- | --- |
 | `generator` | `string` | oui | Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate. |
 | `params` | `object` | oui | Paramètres de ce générateur : generator_get donne leur schéma. versionId prend un version_id d'asset_get ; absent : la dernière version prête. |
-| `max_cost` | `number` | oui | Coût maximal, en crédits : recopier celui de generation_quote. Rien ne démarre au-dessus. Un coût chiffré n'est jamais débité au-delà, arrondi vers le bas. |
-| `idempotency_key` | `string` | oui | Une chaîne unique. Même clé = même travail, jamais débité deux fois. |
+| `confirm` | `string` | non | Seulement après une réponse qui porte confirmation, et un oui clair de l'utilisateur à ce coût : sa valeur confirm. Un oui vaut un lancement. |
+| `idempotency_key` | `string` | oui | Une chaîne unique, la même dans l'appel qui confirme. Même clé = même travail, jamais débité deux fois. |
 
 ## Résultat
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `job` | `object` | oui |  |
+| `job` | `object \| null` | oui | Le travail lancé. Null : rien n'a été lancé, voir confirmation. |
 | `job.id` | `string` | oui | À passer dans job_id. |
 | `job.kind` | `"generation" \| "import" \| "studio"` | oui |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | oui |  |
@@ -61,6 +61,16 @@ Lance une génération ou un traitement d'asset, lu dans generator_list. Peut co
 | `job.next` | `object \| null` | non | L'appel suivant, prêt à envoyer. |
 | `job.next.tool` | `string` | oui |  |
 | `job.next.args` | `object` | oui |  |
+| `confirmation` | `object \| null` | oui | Un coût à annoncer à l'utilisateur avant tout lancement. Null quand le travail a été lancé. |
+| `confirmation.pays` | `"credits" \| "included"` | oui | credits : les crédits achetés. included : une création donnée par l'abonnement ou achetée dans un pack. |
+| `confirmation.credits` | `number \| null` | oui | Crédits achetés que cela coûte, jamais débité au-delà : dire « N crédits ». Null si une création incluse paie. |
+| `confirmation.units` | `object \| null` | oui | Créations incluses que cela coûte : dire « 1 modèle, reste 4 sur 5 ». Null si les crédits paient. |
+| `confirmation.units.kind` | `string` | oui | models, concepts (un par image), textures, animations, vfx, huds… |
+| `confirmation.units.count` | `integer` | oui | Combien cela en prend. |
+| `confirmation.units.left` | `integer` | oui | Restantes maintenant, avant ce lancement. |
+| `confirmation.units.total` | `integer` | oui | Sur combien. |
+| `confirmation.out_of_pack` | `string[]` | oui | Options demandées qui empêchent une création incluse de payer. |
+| `confirmation.confirm` | `string` | oui | Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
 | `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |
@@ -75,7 +85,6 @@ Lance une génération ou un traitement d'asset, lu dans generator_list. Peut co
 | `generation.invalid_params` | Corriger les paramètres listés dans « fields », chacun par son chemin (exemple : /params/type). generator_get donne le schéma exact de ce générateur. |
 | `generation.option_inactive` | Ce générateur n'est pas disponible pour le moment. En choisir un autre avec generator_list. |
 | `generation.category_unavailable` | Rien n'a été lancé : la catégorie qui doit recevoir le résultat n'est pas disponible pour le moment. Le dire à l'utilisateur, et réessayer plus tard. |
-| `cost.over_max` | Rien n'a été lancé. Montrer à l'utilisateur le coût donné dans le message et obtenir son accord, puis rappeler avec max_cost : {max_cost}. |
 | `credits.cannot_pay` | Rien n'a été lancé. Donner à l'utilisateur le message et le lien de « url » pour débloquer le compte, puis rappeler avec les mêmes arguments. |
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
 | `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
@@ -86,7 +95,7 @@ Lance une génération ou un traitement d'asset, lu dans generator_list. Peut co
 
 ## Exemples
 
-### Mettre un modèle au format jeu (gratuit)
+### Mettre un modèle au format jeu : gratuit, il part tout de suite
 
 Appel :
 
@@ -98,7 +107,6 @@ Appel :
     "params": {
       "assetId": "$fixture.asset3d"
     },
-    "max_cost": 0,
     "idempotency_key": "doc-etalon-1"
   }
 }
@@ -127,13 +135,14 @@ Résultat :
       }
     }
   },
+  "confirmation": null,
   "warnings": []
 }
 ```
 
 `$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
 
-### Un modèle 3D depuis une image de concept
+### Un abonné : l'usage de la semaine paie, il part tout de suite
 
 Appel :
 
@@ -147,7 +156,93 @@ Appel :
       "type": "object",
       "profil": "standard"
     },
-    "max_cost": 10,
+    "idempotency_key": "doc-well-usage-1"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "generation",
+    "status": "queued",
+    "progress": 0,
+    "title": "$any",
+    "cost": null,
+    "charged": 0,
+    "poll_after_s": 20,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
+  },
+  "confirmation": null,
+  "warnings": "$any"
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Des crédits paieraient : le coût est annoncé, rien ne part
+
+Appel :
+
+```json
+{
+  "name": "generation_start",
+  "arguments": {
+    "generator": "model3d.generate",
+    "params": {
+      "image": "$fixture.concept",
+      "type": "object",
+      "profil": "standard"
+    },
+    "idempotency_key": "doc-well-1"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": null,
+  "confirmation": {
+    "pays": "credits",
+    "credits": 10,
+    "units": null,
+    "out_of_pack": [],
+    "confirm": "$any"
+  },
+  "warnings": "$any"
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### L'utilisateur a dit oui à 10 crédits : le même appel, avec confirm
+
+Appel :
+
+```json
+{
+  "name": "generation_start",
+  "arguments": {
+    "generator": "model3d.generate",
+    "params": {
+      "image": "$fixture.concept",
+      "type": "object",
+      "profil": "standard"
+    },
+    "confirm": "$fixture.confirmCredits",
     "idempotency_key": "doc-well-1"
   }
 }
@@ -175,6 +270,91 @@ Résultat :
         "job_id": "$any"
       }
     }
+  },
+  "confirmation": null,
+  "warnings": "$any"
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Un modèle acheté dans un pack paierait : 1 modèle, reste 5 sur 5
+
+Appel :
+
+```json
+{
+  "name": "generation_start",
+  "arguments": {
+    "generator": "model3d.generate",
+    "params": {
+      "image": "$fixture.concept",
+      "type": "object",
+      "profil": "standard"
+    },
+    "idempotency_key": "doc-well-pack-1"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": null,
+  "confirmation": {
+    "pays": "included",
+    "credits": null,
+    "units": {
+      "kind": "models",
+      "count": 1,
+      "left": 5,
+      "total": 5
+    },
+    "out_of_pack": [],
+    "confirm": "$any"
+  },
+  "warnings": "$any"
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Une option que le pack ne couvre pas : des crédits paieraient
+
+Appel :
+
+```json
+{
+  "name": "generation_start",
+  "arguments": {
+    "generator": "model3d.generate",
+    "params": {
+      "image": "$fixture.concept",
+      "type": "object",
+      "profil": "standard",
+      "options": [
+        "finesse=ultra"
+      ]
+    },
+    "idempotency_key": "doc-well-pack-2"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": null,
+  "confirmation": {
+    "pays": "credits",
+    "credits": 13,
+    "units": null,
+    "out_of_pack": [
+      "finesse=ultra"
+    ],
+    "confirm": "$any"
   },
   "warnings": "$any"
 }

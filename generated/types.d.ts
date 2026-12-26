@@ -102,29 +102,32 @@ export interface Shapes {
 	'page/cursor': string
 	/** Pass it as cursor to read on. Null on the last page. */
 	'page/nextCursor': string | null
-	'quote/quote': {
-		/** How the account pays. */
-		mode: "credits" | "subscriber"
-		/** Cost in credits. Null when the account sees no cost. */
-		cost: number | null
-		/** Detail of the cost. */
-		lines?: {
-			/** Identifier of the line, not a text for the user. */
-			key: string
-			credits: number
-		}[] | null
-		can_pay: boolean
-		/** Why the account cannot pay. */
-		reason?: string | null
-		/** Credits left afterwards. */
-		balance_after?: number | null
-		/** Part of the subscription already used. */
-		usage_percent?: number | null
-		/** Value to pass to the tool that spends. */
-		max_cost: number
+	'spend/confirmation': {
+		/** credits: purchased credits. included: a creation given by the subscription or bought in a pack. */
+		pays: "credits" | "included"
+		/** Purchased credits it costs, never charged above: say "N credits". Null when an included creation pays. */
+		credits: number | null
+		/** Included creations it costs: say "1 model, 4 of 5 left". Null when credits pay. */
+		units: {
+			/** models, concepts (one per image), textures, animations, vfx, huds… */
+			kind: string
+			/** How many it takes. */
+			count: number
+			/** Left now, before this start. */
+			left: number
+			/** Out of how many. */
+			total: number
+		} | null
+		/** Options asked for that stop an included creation from paying. */
+		out_of_pack: string[]
+		/** After a clear yes of the user to this cost, call again with the same arguments and this value. */
+		confirm: string
 	}
-	'quote/quoteResult': {
-		quote: Shapes['quote/quote']
+	'spend/spendResult': {
+		/** The job started. Null: nothing was started, see confirmation. */
+		job: Shapes['job/job'] | null
+		/** A cost to announce to the user before anything starts. Null when the job was started. */
+		confirmation: Shapes['spend/confirmation'] | null
 		/** Advice. Never blocks. */
 		warnings: Shapes['warning/warnings']
 	}
@@ -151,7 +154,7 @@ export interface Shapes {
 
 /** Every declared tool, the planned ones included. */
 export interface Tools {
-	/** Account, space, credits, subscription usage and storage of the current key. Call it first: it says what the key may do, what blocks the account and where to buy credits. */
+	/** Account, space and storage of the current key, and what pays a generation: weekly usage of the subscription in percent, included creations left (X of Y), credits, what pays first. Call it first: it says what the key may do, what blocks the account and where to buy credits. */
 	account_get: {
 		input: Record<string, never>
 		output: {
@@ -175,10 +178,31 @@ export interface Tools {
 			credits: {
 				/** How the account pays. */
 				mode: "credits" | "subscriber"
+				/** First reserve of spend_first that is not empty. quota: starts ask nothing. included only pays its own types. Null: nothing can pay. */
+				pays: "quota" | "included" | "credits" | null
+				/** What pays first: quota is the weekly usage of the subscription, included the creations of units, credits the purchased credits. */
+				spend_first: "quota" | "included" | "credits"
 				/** Purchased credits left. Null when the account does not show them. */
 				balance: number | null
-				/** Part of the subscription already used. Null without a subscription. */
+				/** Part of the weekly usage of the subscription already used. Null without a subscription. */
 				usage_percent: number | null
+				/** From this part of the weekly usage, the answers carry the warning credits.quota_near. 80 by default. */
+				alert_percent: number
+				/** When usage_percent starts again from 0 (ISO 8601). Null without a subscription. */
+				week_ends_at: string | null
+				/** Included creations left, by type. Empty: none. */
+				units: {
+					/** models, concepts (one per image), textures, animations, vfx, huds… */
+					kind: string
+					/** Left now: say "left of total". */
+					left: number
+					/** Out of how many: those of the month, plus those bought once. */
+					total: number
+					/** Those of left that the subscription gave, lost at month_ends_at. The others do not expire. */
+					month_left: number
+				}[]
+				/** Until when month_left can be used (ISO 8601). Null without a subscription. */
+				month_ends_at: string | null
 				/** Why the account can only read, if it does. */
 				blocked_reason: "disk_quota_exceeded" | "payment_overdue" | "email_unverified" | null
 				/** Usage page of the account, for the user: it leads to the offers and to credits. */
@@ -198,6 +222,23 @@ export interface Tools {
 				latest: string
 				outdated: boolean
 			} | null
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Change what pays a generation first (subscription usage, included creations or credits), or the part of the weekly usage from which a warning is given. Only when the user explicitly asks; never to work around an empty reserve. It applies to the whole account, in every space. A generation already started keeps its setting. Nothing is bought or charged. */
+	account_update: {
+		input: {
+			/** Order. quota: weekly usage, included creations, credits. included: creations, usage, credits. credits: credits, usage, creations. */
+			spend_first?: "quota" | "included" | "credits"
+			/** Part of the weekly usage, in percent, from which the answers warn that the limit is near. 80 by default. */
+			alert_percent?: number
+		}
+		output: {
+			/** The order now in place. account_get gives what is left. */
+			spend_first: "quota" | "included" | "credits"
+			/** The warning threshold now in place. */
+			alert_percent: number
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
 		}
@@ -507,7 +548,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Open the page of the site that creates a model, a texture, a sky, an animation, a HUD or a HUD theme, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_quote. */
+	/** Open the page of the site that creates a model, a texture, a sky, an animation, a HUD or a HUD theme, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_start. */
 	generation_open: {
 		input: {
 			/** Generator whose page is opened. */
@@ -528,31 +569,21 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Cost of a generation before starting it, and whether the account can pay. Nothing is started and nothing is charged. Show the result to the user, get their agreement, then call generation_start with the same params and the max_cost given here. */
-	generation_quote: {
-		input: {
-			/** Generator id from generator_list. Example: model3d.generate. */
-			generator: string
-			/** Parameters of this generator: generator_get gives their schema. versionId takes a version_id of asset_get; left out: the latest ready version. */
-			params: Record<string, unknown>
-		}
-		output: Shapes['quote/quoteResult']
-	}
-	/** Start a generation or an asset process listed by generator_list. May cost credits: show generation_quote first, get a clear yes from the user for this start, then pass its max_cost. One yes covers one start. Returns a job at once; read it with job_get. A process adds a version to the asset, which does not become the current one. */
+	/** Start a generation or an asset process of generator_list. It starts at once when it costs nothing or when the weekly usage of the subscription pays: do not ask. If credits or an included creation would pay, nothing starts: say the cost of confirmation, get a clear yes from the user, then call again with confirm. Read the job with job_get. A process adds a version, not the current one. */
 	generation_start: {
 		input: {
 			/** Generator id from generator_list. Example: model3d.generate. */
 			generator: string
 			/** Parameters of this generator: generator_get gives their schema. versionId takes a version_id of asset_get; left out: the latest ready version. */
 			params: Record<string, unknown>
-			/** Highest cost accepted, in credits: copy it from generation_quote. Nothing starts above it. A quoted cost is never charged above it, rounded down. */
-			max_cost: number
-			/** Any unique string. Same key = same job, never charged twice. */
+			/** Only after an answer that has confirmation, and a clear yes of the user to that cost: its confirm value. One yes covers one start. */
+			confirm?: string
+			/** Any unique string, the same in the call that confirms. Same key = same job, never charged twice. */
 			idempotency_key: string
 		}
-		output: Shapes['job/jobResult']
+		output: Shapes['spend/spendResult']
 	}
-	/** Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and the rules between them. Also what the site recommends for each type. Read it before generation_quote or generation_start: never guess a parameter. */
+	/** Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and the rules between them. Also what the site recommends for each type. Read it before generation_start: never guess a parameter. */
 	generator_get: {
 		input: {
 			/** Generator id from generator_list. Example: model3d.generate. */

@@ -35,10 +35,13 @@ export const readManifest = () =>
  * @param {Record<string, (input: any) => any>} [options.answers] by tool, what gives its result in place of an
  * example, or `{ error }`; the result is checked as an example is
  * @param {Record<string, string[]>} [options.keys] scopes by key; without it, no key is asked for
- * @returns {Promise<{ url: string, requests: import('node:http').IncomingHttpHeaders[], close: () => Promise<void> }>}
+ * @param {string} [options.given] the test data that the account holds, see `use`
+ * @returns {Promise<{ url: string, requests: import('node:http').IncomingHttpHeaders[], use: (given: string) => void, close: () => Promise<void> }>}
  */
 export async function startFakeBackend(options = {}) {
-	const mcp = createMcpHandler(fakeServer(options))
+	// The same arguments get another answer from another account: a subscriber, an account with a pack.
+	const data = { given: options.given }
+	const mcp = createMcpHandler(fakeServer(options, data))
 	const handle = toNodeHandler(mcp)
 	const requests = []
 	const http = createServer((request, response) => {
@@ -57,6 +60,10 @@ export async function startFakeBackend(options = {}) {
 	return {
 		url: `http://127.0.0.1:${http.address().port}/mcp`,
 		requests,
+		/** Chooses the test data, as `given` names them in an example, for the calls that follow. */
+		use(given) {
+			data.given = given
+		},
 		async close() {
 			await mcp.close()
 			http.closeAllConnections()
@@ -74,7 +81,10 @@ function refuse(response, code) {
 	response.end(JSON.stringify({ code, message: `Fake backend: ${code}.` }))
 }
 
-function fakeServer({ manifest = readManifest(), planned = false, failures = {}, answers = {} }) {
+function fakeServer(
+	{ manifest = readManifest(), planned = false, failures = {}, answers = {} },
+	data = {}
+) {
 	const validator = createValidator()
 	const served = manifest.tools.filter(
 		({ runs, availability }) => runs === 'hosted' && (planned || availability !== 'planned')
@@ -133,11 +143,15 @@ function fakeServer({ manifest = readManifest(), planned = false, failures = {},
 			return output.error ? failure(tool, output.error) : result(name, output)
 		}
 
-		// Two examples may only differ by their test data: the arguments made for one of them choose it.
-		const chosen = tool.examples.find((example) =>
+		// Two examples may only differ by their test data: the arguments made for one of them choose it, then
+		// the data that the account holds.
+		const held = ({ given }) => given === data.given
+		const same = tool.examples.filter((example) =>
 			isDeepStrictEqual(inputOf(tool, example), input)
 		)
-		for (const example of chosen ? [chosen] : tool.examples) {
+		const chosen = same.find(held) ?? same[0]
+		const others = [...tool.examples.filter(held), ...tool.examples]
+		for (const example of chosen ? [chosen] : others) {
 			const fixtures = matchInput(example.input, input)
 			if (!fixtures) continue
 			const output = fillPlaceholders(example.output, tool.output, fixtures)

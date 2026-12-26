@@ -9,7 +9,7 @@ After any change here, `npm run gen` writes the files that come from it: see
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | [tools/](tools/README.md)                | One file per tool.                                                                                            |
 | [schema/](schema/README.md)              | The form of a tool file and of the lists below.                                                               |
-| [shapes/](shapes/README.md)              | Results that several tools share: job, error, warning, quote, asset, page.                                    |
+| [shapes/](shapes/README.md)              | Results that several tools share: job, error, warning, spend, asset, page.                                    |
 | [categories.json](categories.json)       | The 7 categories and the objects each one may name, in the order of the menu of the site.                     |
 | [verbs.json](verbs.json)                 | The 14 verbs, and the annotations each one imposes.                                                           |
 | [studios.json](studios.json)             | The pages of the site that a tool may mirror. It never says whether a page is shown.                          |

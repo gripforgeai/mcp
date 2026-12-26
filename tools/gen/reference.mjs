@@ -130,7 +130,7 @@ function factTable(tool, { language, t, manifest }) {
 			[t.runs, t.runsOn[tool.runs]],
 			[t.scope, `\`${tool.access.scope}\``],
 			[t.cost, t.costs[tool.cost]],
-			[t.answer, t.answers[tool.long]],
+			[t.answer, t.answers[tool.cost === 'confirmed' ? 'confirmed' : tool.long]],
 			[t.effect, t.effects[effect]],
 			!annotations.readOnlyHint && [t.repeat, t.repeats[annotations.idempotentHint]],
 			[t.since, tool.since],
