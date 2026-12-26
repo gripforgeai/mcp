@@ -45,6 +45,7 @@ the reference, marked as such.
 | [packages/core](packages/core/README.md)           | Code shared by the programs: settings, the only HTTP client, errors.                                                       |
 | [packages/mcp](packages/mcp/README.md)             | The only package meant for npm: the program an agent starts.                                                               |
 | [apps/studio-window](apps/studio-window/README.md) | The program that opens a studio page in its own window. In Rust, built alone.                                              |
+| [apps/explorer](apps/explorer/README.md)           | The page that shows the tools to a person. It holds a third-party tool in a closed frame, and installs alone.              |
 | [tools](tools/README.md)                           | Checks. One file per check, `gen`, `bundle`, which writes what npm gets, and `zip`, the program with all its dependencies. |
 | [test](test/README.md)                             | Tests of the packages and of the checks.                                                                                   |
 
@@ -71,6 +72,13 @@ the reference, marked as such.
 [apps/studio-window](apps/studio-window/README.md) is in Rust and `npm run check` does not build it. From its folder,
 run `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` and `cargo test --locked`. An address
 holds a token: it goes through the pipe to the browser, and never in an argument, a message or a variable.
+
+## Change the explorer
+
+[apps/explorer](apps/explorer/README.md) is not a workspace: run `npm ci` in its folder too, then `npm run explorer:test`
+and `npm run explorer:trial` from the root. Its third-party tool stays in that folder, in its closed frame: never import
+it elsewhere, never give the frame the key or a token, and never widen its `sandbox` or its policy without the trial
+that proves it is still closed.
 
 ## Add a tool
 

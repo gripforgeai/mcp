@@ -29,6 +29,9 @@ npm run check
 `npm run check` does not build the studio window. From its folder: `cargo fmt --check`, `cargo clippy --locked
 --all-targets -- -D warnings`, `cargo test --locked`.
 
+`npm run check` does not test the [explorer](apps/explorer/README.md) either: run `npm ci` in `apps/explorer`, then
+`npm run explorer:test` and `npm run explorer:trial` from the root.
+
 ## Propose a change
 
 1. During the rebuild, start a `feat/<topic>` branch from `merge/clean_mcp` and open a **draft** pull

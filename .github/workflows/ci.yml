@@ -65,6 +65,34 @@ jobs:
       - name: Test
         run: npm test
 
+  explorer:
+    name: Explorer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      # Its own folder and its own lock file: the third-party tool is installed nowhere else.
+      - name: Install the explorer
+        working-directory: apps/explorer
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Build, types and tests
+        run: npm run explorer:test
+
+      # The Chrome of the runner, on pages of the runner. It writes nowhere and deploys nothing.
+      - name: Closed frame, with a real browser
+        run: xvfb-run -a npm run explorer:trial
+
   studio-window:
     name: Studio window (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
