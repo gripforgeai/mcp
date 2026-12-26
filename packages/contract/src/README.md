@@ -11,7 +11,7 @@ Source of the package, compiled to `dist/`. `index.ts` is the only entry point.
 | `studio-urls.ts`    | What the addresses of the site accept, and the lists the tools take from it    |
 | `listing.ts`        | A tool as `tools/list` sends it                                                |
 | `manifest.ts`       | The whole contract as one object, its order and its fingerprint                |
-| `json-schema.ts`    | Walks through a JSON Schema, replaces references, accepts placeholders         |
+| `json-schema.ts`    | Walks through a JSON Schema, replaces references, short forms, placeholders    |
 | `validator.ts`      | The JSON Schema validator and its messages                                     |
 | `types.ts`          | Types of the contract                                                          |
 

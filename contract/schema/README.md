@@ -34,6 +34,12 @@ What `tool.schema.json` says:
 `pattern`. A `$ref` leads to a shape, or to a list of the site (`../../studio-urls.json#/$defs/`, then `tab`, `settingName` or
 `generator`), and may only add a description, in both languages.
 
+A result that many tools repeat makes the list heavy. In an `output` or a shape, `x-short` gives its short form,
+`{ "whole_in": "job_get", "schema": { … } }`. `tools/list` sends `schema` in its place, except in the tool `whole_in`,
+which sends the whole form. The types, the reference and the check of the examples keep the whole form everywhere. The
+short form has a description in both languages, which names `whole_in`, holds no `$ref`, and refuses nothing that the whole
+form accepts. A shape that has one cannot be described again by the `$ref` that uses it.
+
 Inside `input` and `output`, a description that is not required (an item of a list, an alternative) follows
 the same limits when it is there: both languages, 160 characters at most each.
 
@@ -56,7 +62,11 @@ payant (`quoted`) demande la portée `spend` et `max_cost` ; un outil long (`job
 `pattern`. Un `$ref` mène à une forme, ou à une liste du site (`../../studio-urls.json#/$defs/`, puis
 `tab`, `settingName` ou `generator`), et ne peut ajouter qu'une description, dans les deux langues. Dans
 `input` et `output`, une description facultative (élément de liste, alternative) suit les mêmes limites
-quand elle est là : deux langues, 160 caractères au plus chacune. `deprecated.since` est la version en
+quand elle est là : deux langues, 160 caractères au plus chacune. `x-short`, dans un `output` ou une forme, donne la
+forme courte d'un résultat que beaucoup d'outils répètent : `tools/list` l'envoie à la place, sauf dans l'outil
+`whole_in`, qui garde la forme complète. Les types, la référence et le contrôle des exemples gardent la forme complète
+partout. La forme courte est décrite dans les deux langues, nomme `whole_in`, n'a pas de `$ref` et ne refuse rien de ce que
+la forme complète accepte ; le `$ref` qui mène à une telle forme ne peut pas la décrire autrement. `deprecated.since` est la version en
 préparation. Dans un exemple, `$fixture.nom` remplace une valeur des données de test et `$any`, en sortie
 seulement, n'importe quelle valeur. Une liste est comparée en entier : quand sa longueur dépend de ce que contient le
 site (pages trouvées, réglages conseillés), écrire `$any` pour la liste. La référence montre la forme de ses éléments,
