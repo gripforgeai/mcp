@@ -82,6 +82,9 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: planned, `asset_delete` deletes a version, the old versions or the original file of a version, in two steps: a
   preview, then `confirm`. It needs a key with the new scope `delete`. A whole asset is still deleted on the site: the tool
   gives the link. Not served yet.
+- Added: planned, `element_list`, `element_extract` and `element_add` reach the elements inside a 3D model: its clips, its
+  skeleton, its materials and their maps, its levels of detail. Clips or a material are exported as a new asset; an animation or
+  a texture of the user is imported into a model, as a new version. Not served yet.
 - Changed: the ceiling of `tools/list` bears on the longest list that one client receives, hosted or local, not on every tool
   together. The ceiling goes from 60 to 68 KiB.
 

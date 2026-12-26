@@ -422,6 +422,41 @@
       }
     },
     {
+      "code": "asset.element_not_found",
+      "how_to_fix": {
+        "en": "Nothing was made: this version has no clip, material or map of that name. Read the exact names with element_list, then call again.",
+        "fr": "Rien n'a été créé : cette version n'a aucun clip, matériau ou carte de ce nom. Lire les noms exacts avec element_list, puis rappeler."
+      }
+    },
+    {
+      "code": "asset.element_source",
+      "how_to_fix": {
+        "en": "Nothing was made: asset_id must be a 3D model, and from_asset_id an animation or a texture of this space with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add.",
+        "fr": "Rien n'a été créé : asset_id doit être un modèle 3D, et from_asset_id une animation ou une texture de cet espace qui a une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add."
+      }
+    },
+    {
+      "code": "asset.not_rigged",
+      "how_to_fix": {
+        "en": "Nothing was made: this model has no skeleton, so no clip can move it. If the user agrees, make one with the generator model3d.autorig, then call again: the latest ready version is taken.",
+        "fr": "Rien n'a été créé : ce modèle n'a pas de squelette, aucun clip ne peut donc le faire bouger. Si l'utilisateur est d'accord, en créer un avec le générateur model3d.autorig, puis rappeler : la dernière version prête est prise."
+      }
+    },
+    {
+      "code": "asset.clips_incompatible",
+      "how_to_fix": {
+        "en": "Nothing was made: too few bones of these clips exist on this model. Compare the bones of both with element_list and tell the user; another animation may fit, or they fit this one by hand with studio_open, tab animation.",
+        "fr": "Rien n'a été créé : trop peu d'os de ces clips existent sur ce modèle. Comparer les os des deux avec element_list et le dire à l'utilisateur ; une autre animation peut convenir, ou il ajuste celle-ci à la main par studio_open, onglet animation."
+      }
+    },
+    {
+      "code": "asset.material_no_uv",
+      "how_to_fix": {
+        "en": "Nothing was made: this material has no UV, so no image can be put on it. Tell the user, and offer another material from element_list.",
+        "fr": "Rien n'a été créé : ce matériau n'a pas de dépliage (UV), aucune image ne peut donc y être posée. Le dire à l'utilisateur, et proposer un autre matériau lu dans element_list."
+      }
+    },
+    {
       "code": "upload.type_refused",
       "how_to_fix": {
         "en": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package.",

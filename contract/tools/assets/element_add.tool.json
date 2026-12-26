@@ -1,0 +1,212 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "element_add",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "studio-3d",
+      "action": "put an animation of the library on a rigged model, put a texture of the library on a material, save as a new version"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "job",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Put an animation or a texture on a model",
+    "fr": "Poser une animation ou une texture sur un modèle"
+  },
+  "description": {
+    "en": "Import an animation or a texture into a 3D model, from an asset of the user: the clips of an animation go onto a rigged model, fitted to its bones; a texture goes onto one material. Makes a new version, which does not become the current one. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. Returns a job of kind import; read it with job_get.",
+    "fr": "Importe une animation ou une texture dans un modèle 3D, depuis un asset de l'utilisateur : les clips d'une animation vont sur un modèle riggé, ajustés à ses os ; une texture va sur un matériau. Crée une nouvelle version, qui ne devient pas la courante. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add. Rend un travail de type import : job_get."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset_id", "from_asset_id"],
+    "properties": {
+      "asset_id": {
+        "type": "string",
+        "description": "3D model of the space of this key that receives the element.",
+        "x-fr": "Modèle 3D de l'espace de cette clé qui reçoit l'élément."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version of the model to start from. Left out: the latest ready one.",
+        "x-fr": "Version du modèle dont partir. Absent : la dernière prête."
+      },
+      "from_asset_id": {
+        "type": "string",
+        "description": "Animation or texture of the space of this key to put on the model.",
+        "x-fr": "Animation ou texture de l'espace de cette clé à poser sur le modèle."
+      },
+      "from_version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version of it that is read. Left out: its current one.",
+        "x-fr": "Sa version lue. Absent : sa version courante."
+      },
+      "clips": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        },
+        "description": "With an animation: only these clips of it, by the names of element_list. Left out: all of them.",
+        "x-fr": "Avec une animation : ces seuls clips, par les noms d'element_list. Absent : tous."
+      },
+      "material": {
+        "type": "string",
+        "description": "With a texture, required: the material of the model that receives it, by its name in element_list.",
+        "x-fr": "Avec une texture, obligatoire : le matériau du modèle qui la reçoit, par son nom dans element_list."
+      },
+      "notes": {
+        "$ref": "../../shapes/upload.schema.json#/$defs/notes"
+      }
+    }
+  },
+  "output": {
+    "$ref": "../../shapes/job.schema.json#/$defs/jobResult"
+  },
+  "errors": [
+    "validation.failed",
+    "asset.not_found",
+    "asset.version_not_found",
+    "asset.version_not_ready",
+    "asset.element_not_found",
+    "asset.element_source",
+    "asset.not_rigged",
+    "asset.clips_incompatible",
+    "asset.material_no_uv",
+    "disk_usage.over",
+    "disk_usage.quota_exceeded",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "animation",
+      "given": "minimal",
+      "title": {
+        "en": "Every clip of an animation onto a rigged model",
+        "fr": "Tous les clips d'une animation sur un modèle riggé"
+      },
+      "input": {
+        "asset_id": "$fixture.rigged3d",
+        "from_asset_id": "$fixture.animation"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "some-clips",
+      "given": "minimal",
+      "title": {
+        "en": "Only two clips, from a version of the animation",
+        "fr": "Deux clips seulement, pris dans une version de l'animation"
+      },
+      "input": {
+        "asset_id": "$fixture.rigged3d",
+        "from_asset_id": "$fixture.animation",
+        "from_version": 1,
+        "clips": ["walk", "run"],
+        "notes": "Walk and run added"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "texture",
+      "given": "minimal",
+      "title": {
+        "en": "A texture onto one material",
+        "fr": "Une texture sur un matériau"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "from_asset_id": "$fixture.texture",
+        "material": "$fixture.materialName"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
+        },
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -12,6 +12,8 @@ Assets of the user and of the community. Available from version 1.0.0, which is 
 - [upload_start](upload_start.tool.json), then [upload_finish](upload_finish.tool.json): sends files, which
   become a new asset or a new version. The bytes go straight to the addresses returned, never through a tool.
 - [asset_delete](asset_delete.tool.json), planned: deletes a version, the old versions, or the original file of a version.
+- [element_list](element_list.tool.json), [element_extract](element_extract.tool.json) and
+  [element_add](element_add.tool.json), planned: the elements inside a 3D model. See "Elements of a model" below.
 
 **Versions.** A new version, from a process or from a file, does not become the current one: `asset_get` keeps showing the files
 of the current one until `asset_update` changes it with `current_version`. A process starts from the latest version that is
@@ -57,6 +59,27 @@ An upload lives 24 hours from its start, an analysis included. After a cut, or o
 `gripforge-only`, which keeps it private. `asset_update` replaces the list with the codes that the user chose; once a version
 is published the change shows at once in the community, so the key also needs the scope `publish`. A code that the category
 does not take answers `asset.license_invalid`, whose message lists the codes it takes.
+
+**Elements of a model.** A 3D model is one GLB file: its clips, its skeleton, its materials and their images, its levels of
+detail, its grip and its face are inside, so `asset_get` does not list them. Three tools, planned, do what the 3D studio does:
+
+| To                                            | Call                                                                              |
+| --------------------------------------------- | --------------------------------------------------------------------------------- |
+| see what a version holds                      | `element_list`: clips, skeleton and bones, materials and maps, LOD, grip, face    |
+| export clips                                  | `element_extract` with `clips`: a new animation asset, then `asset_download`      |
+| export a material, or one map of it           | `element_extract` with `material`, and `map`: a new texture asset, one file a map |
+| import an animation into a model              | `asset_upload` (category `animation`), then `element_add` with its `asset_id`     |
+| import a texture onto a material              | `asset_upload` (category `texture`), then `element_add` with `material`           |
+| export the whole model, with lighter textures | `asset_download`, with `textures: compressed`                                     |
+
+- An extraction makes a new asset and leaves the model as it is. It takes storage, and the new asset has the licenses of the
+  model. The animation holds the bones and the movements, never the model that wore them.
+- `element_add` makes a new version of the model, which does not become the current one. The clips are fitted to the bones
+  of the model; a model without a skeleton answers `asset.not_rigged`, and clips whose bones are not on it
+  `asset.clips_incompatible`. A texture needs a material that has UV: `asset.material_no_uv` otherwise.
+- The bones keep the names that the file gives them: no tool renames or translates them.
+- The skeleton itself, the levels of detail, the grip and the face are made by generators (`generator_list`): these tools
+  read them, and they travel with the model. To change one map by hand, or to fit an animation by eye: `studio_open`.
 
 **Deleting.** [asset_delete](asset_delete.tool.json) needs a key with the scope `delete`, which no key has unless its owner
 ticked it. It works in two steps, and the first one deletes nothing:
@@ -108,6 +131,8 @@ pas encore sortie.
   deviennent un nouvel asset ou une nouvelle version. Les octets vont droit aux adresses rendues, jamais par un outil.
 - [asset_delete](asset_delete.tool.json), prévu : supprime une version, les anciennes versions, ou le fichier d'origine
   d'une version.
+- [element_list](element_list.tool.json), [element_extract](element_extract.tool.json) et
+  [element_add](element_add.tool.json), prévus : les éléments d'un modèle 3D. Voir « Éléments d'un modèle » plus bas.
 
 **Versions.** Une nouvelle version, née d'un traitement ou d'un fichier, ne devient pas la courante : `asset_get` montre
 les fichiers de la courante jusqu'à ce qu'`asset_update` la change avec `current_version`. Un traitement part de la dernière
@@ -140,6 +165,24 @@ studio de texture (`studio_open`). Un envoi vit 24 heures, analyse comprise ; ap
 `gripforge-only`, qui le garde privé. `asset_update` remplace la liste par les codes choisis par l'utilisateur ; dès qu'une
 version est publiée, le changement se voit aussitôt dans la communauté : la clé doit donc avoir aussi la portée `publish`. Un
 code que la catégorie ne prend pas rend `asset.license_invalid`, dont le message liste les codes permis.
+
+**Éléments d'un modèle.** Un modèle 3D est un seul fichier GLB : ses clips, son squelette, ses matériaux et leurs images, ses
+niveaux de détail, sa prise et son visage sont dedans, `asset_get` ne les liste donc pas. Trois outils, prévus, font ce que fait
+le studio 3D. Voir ce qu'une version contient : `element_list`. Exporter des clips : `element_extract` avec `clips`, qui crée un
+asset animation, puis `asset_download`. Exporter un matériau, ou une seule de ses cartes : `element_extract` avec `material`, et
+`map`, qui crée un asset texture, un fichier par carte. Importer une animation ou une texture : `asset_upload` (catégorie
+`animation` ou `texture`), puis `element_add` avec son `asset_id`, et `material` pour une texture. Exporter le modèle entier, aux
+textures allégées : `asset_download` avec `textures: compressed`.
+
+- Une extraction crée un asset et laisse le modèle tel quel. Elle prend du stockage, et le nouvel asset a les licences du
+  modèle. L'animation porte les os et les mouvements, jamais le modèle qui les portait.
+- `element_add` crée une nouvelle version du modèle, qui ne devient pas la courante. Les clips sont ajustés aux os du modèle ;
+  un modèle sans squelette rend `asset.not_rigged`, des clips dont les os n'y sont pas `asset.clips_incompatible`. Une texture
+  demande un matériau déplié (UV) : sinon `asset.material_no_uv`.
+- Les os gardent les noms que le fichier leur donne : aucun outil ne les renomme ni ne les traduit.
+- Le squelette lui-même, les niveaux de détail, la prise et le visage sont faits par des générateurs (`generator_list`) : ces
+  outils les lisent, et ils voyagent avec le modèle. Changer une carte à la main, ou ajuster une animation à l'œil :
+  `studio_open`.
 
 **Supprimer.** [asset_delete](asset_delete.tool.json) demande une clé qui a la portée `delete`, qu'aucune clé n'a sans que
 son propriétaire l'ait cochée. Deux temps, et le premier ne supprime rien. Sans `confirm` : `removed` est ce qui partirait,

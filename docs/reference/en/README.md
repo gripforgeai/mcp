@@ -25,6 +25,9 @@ The tools of version 1.0.0-dev.0 of the contract, by category.
 | [asset_search](asset_search.md) | Search assets | Available |
 | [asset_update](asset_update.md) | Change or keep an asset | Available |
 | [asset_upload](asset_upload.md) | Upload files | Available |
+| [element_add](element_add.md) | Put an animation or a texture on a model | Planned |
+| [element_extract](element_extract.md) | Extract an element of a model | Planned |
+| [element_list](element_list.md) | List the elements of a model | Planned |
 | [upload_finish](upload_finish.md) | Finish an upload | Available |
 | [upload_start](upload_start.md) | Start an upload | Available |
 
