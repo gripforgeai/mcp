@@ -22,7 +22,7 @@ Cost of a generation before starting it, and whether the account can pay. Nothin
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `generator` | `string` | yes | Generator id from generator_list. Example: model3d.generate. |
-| `params` | `object` | yes | Parameters of this generator. Their schema comes from generator_get. |
+| `params` | `object` | yes | Parameters of this generator: generator_get gives their schema. versionId takes a version_id of asset_get; left out: the latest ready version. |
 
 ## Result
 

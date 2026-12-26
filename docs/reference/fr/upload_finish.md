@@ -22,7 +22,7 @@ Termine un envoi une fois toutes les parties envoyées : crée un asset (donner 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `upload_id` | `string` | oui | Rendu par upload_start. |
-| `asset_id` | `string` | non | Asset qui reçoit une nouvelle version. Absent : un nouvel asset. |
+| `asset_id` | `string` | non | Asset qui reçoit une nouvelle version, qui ne devient pas la courante. Absent : un nouvel asset. |
 | `category` | `string` | non | Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, image, sound. |
 | `name` | `string` | non | Nécessaire pour un nouvel asset. |
 | `kind` | `string` | non | Nouvel asset seulement : type principal dans la catégorie. Exemple : humanoid. |

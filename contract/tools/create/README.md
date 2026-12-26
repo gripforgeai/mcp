@@ -25,8 +25,8 @@ that the first succeeded, with its own quote: the cost of each step stays agreed
 are never written here. A wrong parameter gives `generation.invalid_params`, with one entry of `fields` per
 parameter: `/params/type`.
 
-Some generators take a `versionId`, the internal identifier of a version. `asset_get` only gives version numbers, which are
-not accepted there. Left out, the generator starts from the latest version that is ready, which may not be the current one.
+A generator that starts from an asset takes a `versionId`: the `version_id` that `asset_get` gives, not the number. Left out,
+it starts from the latest version that is ready, which may not be the current one.
 
 A new generator adds no tool: its parameters are read with `generator_get`, and are not copied in this repository.
 
@@ -60,9 +60,8 @@ Un appel lance un seul générateur. Pour en enchaîner plusieurs (un modèle, p
 ne sont jamais écrites ici. Un paramètre faux rend `generation.invalid_params`, avec une entrée de `fields` par
 paramètre : `/params/type`.
 
-Certains générateurs prennent un `versionId`, l'identifiant interne d'une version. `asset_get` ne donne que des numéros de
-version, qui n'y sont pas acceptés. Absent, le générateur part de la dernière version prête, qui n'est pas forcément la
-version courante.
+Un générateur qui part d'un asset prend un `versionId` : le `version_id` que donne `asset_get`, pas le numéro. Absent, il part
+de la dernière version prête, qui n'est pas forcément la version courante.
 
 Un nouveau générateur n'ajoute aucun outil : ses paramètres se lisent avec `generator_get` et ne sont pas
 recopiés dans ce dépôt.

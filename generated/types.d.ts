@@ -48,7 +48,7 @@ export interface Shapes {
 	}
 	/** Generator id from generator_list. Example: model3d.generate. */
 	'generator/id': string
-	/** Parameters of this generator. Their schema comes from generator_get. */
+	/** Parameters of this generator: generator_get gives their schema. versionId takes a version_id of asset_get; left out: the latest ready version. */
 	'generator/params': Record<string, unknown>
 	'job/job': {
 		/** Pass it as job_id. */
@@ -128,7 +128,7 @@ export interface Shapes {
 		/** Advice. Never blocks. */
 		warnings: Shapes['warning/warnings']
 	}
-	/** Asset that receives a new version. Left out: a new asset. */
+	/** Asset that receives a new version, which does not become the current one. Left out: a new asset. */
 	'upload/assetId': string
 	/** Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound. */
 	'upload/category': string
@@ -159,8 +159,8 @@ export interface Tools {
 				email: string
 			}
 			key: {
-				/** What this key may do. */
-				scopes: ("read" | "write" | "spend" | "publish")[]
+				/** What this key may do: read, write, spend, publish. Any other value: newer than this list. */
+				scopes: string[]
 			}
 			/** The space of the key. Every tool works in it. */
 			workspace: {
@@ -228,8 +228,10 @@ export interface Tools {
 			version?: number
 			/** Absolute path of an existing folder. Nothing is written outside it. */
 			folder: string
-			/** Only the files with these roles, as asset_get gives them. Example: main. Left out: every file. */
+			/** Only the files with these roles, as asset_get gives them. main: the asset itself. compiled: the HUD as the game takes it. Left out: every file. */
 			roles?: string[]
+			/** compressed, with asset_id: the main GLB of a model with lighter textures (KTX2). The other files stay as they are. */
+			textures?: "normal" | "compressed"
 			/** true: replace the files of the same name. Get the agreement of the user first. */
 			overwrite?: boolean
 		}
@@ -251,7 +253,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Asset details: description, tags, kind, versions, files, and the link of its studio. Give asset_id for an asset of the user, or community_id for a published one. Without version, the files are those of the current one: after a process, give the number of the new version. licenses comes with community_id only. download_urls adds a temporary address to each file that may be downloaded. */
+	/** Asset details: description, tags, kind, licenses, versions, files, link of its studio, items of a pack. Give asset_id for an asset of the user, or community_id for a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id. */
 	asset_get: {
 		input: {
 			/** Asset of the space of this key. Give either asset_id or community_id. */
@@ -260,8 +262,12 @@ export interface Tools {
 			community_id?: string
 			/** Version whose files are listed, with asset_id. Left out: the current one. */
 			version?: number
-			/** true: give an address to each file. */
+			/** true: give a temporary address to each file listed. Each one counts as a download: choose with roles. */
 			download_urls?: boolean
+			/** Only the files with these roles. Example: main. Left out: every file. */
+			roles?: string[]
+			/** compressed, with asset_id and download_urls: the main GLB of a model with lighter textures (KTX2). The other files stay as they are. */
+			textures?: "normal" | "compressed"
 		}
 		output: {
 			asset: Shapes['asset/asset']
@@ -272,29 +278,58 @@ export interface Tools {
 			tags: string[]
 			/** Space that published it. */
 			published_by?: string | null
+			/** Codes of its licenses. Example: cc0. */
 			licenses?: string[]
-			/** The 20 last ones, latest first. Only the one read, for a published asset. */
+			/** The 50 last ones, latest first. Only the one read, for a published asset. */
 			versions: ({
 				version: number
+				/** Id of the version: what versionId takes in the params of a generator. */
+				version_id: string
 				status: "processing" | "ready" | "failed"
 				is_current: boolean
 				is_published: boolean
 				notes?: string | null
 				created_at: string
+				/** All its files. */
+				size_bytes?: number
+				/** What uses this version. Only for an asset of the user. */
+				used_by?: ({
+					/** pack, hud… */
+					kind: string
+					/** Null when it is in another space. */
+					name: string | null
+				})[]
+				/** true: the user deleted the file it was made from. */
+				original_removed?: boolean
+				/** Why it failed. */
+				error?: string | null
 			})[]
-			/** Files of the version read. */
+			/** Files of the version read, with these roles if any were given. */
 			files: ({
 				file_id: string
 				name: string
-				/** main: the asset itself. Others: original, preview, thumbnail, texture, lod… */
+				/** main: the asset itself. compiled: the HUD as the game takes it. Others: original, preview, thumbnail, texture, lod… */
 				role: string
+				/** Map of a texture (color, normal, roughness, orm…) or face of a sky (px, nx…) that it holds. */
+				map?: string | null
 				content_type: string
 				size_bytes: number
 				sha256: string | null
-				/** Send no key to it. Null when this file cannot be downloaded, or while its version is being prepared. */
+				/** Send no key to it. Null when this file cannot be downloaded, or while it is being prepared. Compressed: name, size_bytes and sha256 are its own. */
 				url?: string | null
-				/** ISO 8601. */
+				/** ISO 8601. Afterwards, ask for another address. */
 				url_expires_at?: string | null
+			})[]
+			/** Only for a pack: its content, to read item by item with asset_id and version, or community_id. Both are null for a deleted asset. */
+			pack_items?: ({
+				/** Asset of this space. */
+				asset_id: string | null
+				/** Published version of another space. */
+				community_id: string | null
+				version: number | null
+				name: string | null
+				category: string | null
+				licenses: string[]
 			})[]
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -374,10 +409,10 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Change the name, description, tags, category, main type (kind) or current version of an asset. model3d.autorig takes the kinds humanoid, mob and creature; the face tab of the studio needs a character (kind humanoid, or tag character). A new version becomes current with current_version, if the user accepts it. keep saves a proposed image. Fields left out stay. Licenses, images, packs: on the site. */
+	/** Change the name, description, tags, category, main type (kind) or current version of an asset, or a version's note. model3d.autorig takes the kinds humanoid, mob, creature; the face tab of the studio, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts it. keep saves a proposed image. Licenses, images, packs: on the site. */
 	asset_update: {
 		input: {
-			/** Asset of the space of this key, from asset_search. */
+			/** Asset of the space of this key, from asset_search. What is left out does not change. */
 			asset_id: string
 			/** New name. */
 			name?: string
@@ -391,6 +426,10 @@ export interface Tools {
 			kind?: string | null
 			/** Version shown and used by default. It must be ready. */
 			current_version?: number
+			/** New note of the version notes_version, published or not. null removes it. */
+			notes?: string | null
+			/** Version whose note changes. Goes with notes. */
+			notes_version?: number
 			/** Saves a proposed image. Needs tags that say its use (example: 3d, humanoid); name is optional; no other argument. */
 			keep?: true
 		}
@@ -407,7 +446,7 @@ export interface Tools {
 		input: {
 			/** Absolute path of the file. Its extension gives its type. A link is refused. */
 			file_path: string
-			/** Asset that receives a new version. Left out: a new asset. */
+			/** Asset that receives a new version, which does not become the current one. Left out: a new asset. */
 			asset_id?: string
 			/** Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound. */
 			category?: string
@@ -427,7 +466,7 @@ export interface Tools {
 		input: {
 			/** From upload_start. */
 			upload_id: string
-			/** Asset that receives a new version. Left out: a new asset. */
+			/** Asset that receives a new version, which does not become the current one. Left out: a new asset. */
 			asset_id?: string
 			/** Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound. */
 			category?: string
@@ -494,7 +533,7 @@ export interface Tools {
 		input: {
 			/** Generator id from generator_list. Example: model3d.generate. */
 			generator: string
-			/** Parameters of this generator. Their schema comes from generator_get. */
+			/** Parameters of this generator: generator_get gives their schema. versionId takes a version_id of asset_get; left out: the latest ready version. */
 			params: Record<string, unknown>
 		}
 		output: Shapes['quote/quoteResult']
@@ -504,7 +543,7 @@ export interface Tools {
 		input: {
 			/** Generator id from generator_list. Example: model3d.generate. */
 			generator: string
-			/** Parameters of this generator. Their schema comes from generator_get. */
+			/** Parameters of this generator: generator_get gives their schema. versionId takes a version_id of asset_get; left out: the latest ready version. */
 			params: Record<string, unknown>
 			/** Highest cost accepted, in credits: copy it from generation_quote. Nothing starts above it. A quoted cost is never charged above it, rounded down. */
 			max_cost: number

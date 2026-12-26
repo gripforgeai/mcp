@@ -39,8 +39,8 @@
     "fr": "Lire un asset"
   },
   "description": {
-    "en": "Asset details: description, tags, kind, versions, files, and the link of its studio. Give asset_id for an asset of the user, or community_id for a published one. Without version, the files are those of the current one: after a process, give the number of the new version. licenses comes with community_id only. download_urls adds a temporary address to each file that may be downloaded.",
-    "fr": "Fiche d'un asset : description, étiquettes, type, versions, fichiers, lien du studio. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. Sans version, les fichiers sont ceux de la courante : après un traitement, donner le numéro de la nouvelle. licenses ne vient qu'avec community_id. download_urls ajoute une adresse temporaire à chaque fichier téléchargeable."
+    "en": "Asset details: description, tags, kind, licenses, versions, files, link of its studio, items of a pack. Give asset_id for an asset of the user, or community_id for a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id.",
+    "fr": "Fiche d'un asset : description, étiquettes, type, licences, versions, fichiers, lien du studio, contenu d'un pack. Donner asset_id (asset de l'utilisateur) ou community_id (asset publié). Fichiers de la version courante. Un traitement ajoute une version non courante : donner son numéro pour la lire. Le traitement suivant part de la dernière version prête, sauf s'il reçoit un version_id."
   },
   "input": {
     "type": "object",
@@ -66,8 +66,24 @@
       "download_urls": {
         "type": "boolean",
         "default": false,
-        "description": "true: give an address to each file.",
-        "x-fr": "true : donner une adresse à chaque fichier."
+        "description": "true: give a temporary address to each file listed. Each one counts as a download: choose with roles.",
+        "x-fr": "true : donner une adresse temporaire à chaque fichier listé. Chacune compte comme un téléchargement : choisir avec roles."
+      },
+      "roles": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "description": "Only the files with these roles. Example: main. Left out: every file.",
+        "x-fr": "Seulement les fichiers de ces rôles. Exemple : main. Absent : tous les fichiers."
+      },
+      "textures": {
+        "type": "string",
+        "enum": ["normal", "compressed"],
+        "default": "normal",
+        "description": "compressed, with asset_id and download_urls: the main GLB of a model with lighter textures (KTX2). The other files stay as they are.",
+        "x-fr": "compressed, avec asset_id et download_urls : le GLB principal d'un modèle, aux textures allégées (KTX2). Les autres fichiers ne changent pas."
       }
     }
   },
@@ -105,18 +121,32 @@
         "type": "array",
         "items": {
           "type": "string"
-        }
+        },
+        "description": "Codes of its licenses. Example: cc0.",
+        "x-fr": "Codes de ses licences. Exemple : cc0."
       },
       "versions": {
         "type": "array",
         "items": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["version", "status", "is_current", "is_published", "created_at"],
+          "required": [
+            "version",
+            "version_id",
+            "status",
+            "is_current",
+            "is_published",
+            "created_at"
+          ],
           "properties": {
             "version": {
               "type": "integer",
               "minimum": 1
+            },
+            "version_id": {
+              "type": "string",
+              "description": "Id of the version: what versionId takes in the params of a generator.",
+              "x-fr": "Id de la version : ce que prend versionId dans les params d'un générateur."
             },
             "status": {
               "type": "string",
@@ -133,12 +163,50 @@
             },
             "created_at": {
               "type": "string"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "All its files.",
+              "x-fr": "Tous ses fichiers."
+            },
+            "used_by": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind", "name"],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "description": "pack, hud…",
+                    "x-fr": "pack, hud…"
+                  },
+                  "name": {
+                    "type": ["string", "null"],
+                    "description": "Null when it is in another space.",
+                    "x-fr": "Null s'il est dans un autre espace."
+                  }
+                }
+              },
+              "description": "What uses this version. Only for an asset of the user.",
+              "x-fr": "Ce qui utilise cette version. Seulement pour un asset de l'utilisateur."
+            },
+            "original_removed": {
+              "type": "boolean",
+              "description": "true: the user deleted the file it was made from.",
+              "x-fr": "true : l'utilisateur a supprimé le fichier d'origine."
+            },
+            "error": {
+              "type": ["string", "null"],
+              "description": "Why it failed.",
+              "x-fr": "Pourquoi elle a échoué."
             }
           }
         },
-        "maxItems": 20,
-        "description": "The 20 last ones, latest first. Only the one read, for a published asset.",
-        "x-fr": "Les 20 dernières, la plus récente en premier. Seulement celle lue, pour un asset publié."
+        "maxItems": 50,
+        "description": "The 50 last ones, latest first. Only the one read, for a published asset.",
+        "x-fr": "Les 50 dernières, la plus récente en premier. Seulement celle lue, pour un asset publié."
       },
       "files": {
         "type": "array",
@@ -155,8 +223,13 @@
             },
             "role": {
               "type": "string",
-              "description": "main: the asset itself. Others: original, preview, thumbnail, texture, lod…",
-              "x-fr": "main : l'asset lui-même. Autres : original, preview, thumbnail, texture, lod…"
+              "description": "main: the asset itself. compiled: the HUD as the game takes it. Others: original, preview, thumbnail, texture, lod…",
+              "x-fr": "main : l'asset lui-même. compiled : le HUD prêt pour le jeu. Autres : original, preview, thumbnail, texture, lod…"
+            },
+            "map": {
+              "type": ["string", "null"],
+              "description": "Map of a texture (color, normal, roughness, orm…) or face of a sky (px, nx…) that it holds.",
+              "x-fr": "Carte d'une texture (color, normal, roughness, orm…) ou face d'un ciel (px, nx…) qu'il porte."
             },
             "content_type": {
               "type": "string"
@@ -170,18 +243,56 @@
             },
             "url": {
               "type": ["string", "null"],
-              "description": "Send no key to it. Null when this file cannot be downloaded, or while its version is being prepared.",
-              "x-fr": "Ne pas y envoyer la clé. Null quand ce fichier ne se télécharge pas, ou tant que sa version est en préparation."
+              "description": "Send no key to it. Null when this file cannot be downloaded, or while it is being prepared. Compressed: name, size_bytes and sha256 are its own.",
+              "x-fr": "Ne pas y envoyer la clé. Null si ce fichier ne se télécharge pas, ou est en préparation. Compressé : name, size_bytes et sha256 sont les siens."
             },
             "url_expires_at": {
               "type": ["string", "null"],
-              "description": "ISO 8601.",
-              "x-fr": "ISO 8601."
+              "description": "ISO 8601. Afterwards, ask for another address.",
+              "x-fr": "ISO 8601. Ensuite, redemander une adresse."
             }
           }
         },
-        "description": "Files of the version read.",
-        "x-fr": "Fichiers de la version lue."
+        "description": "Files of the version read, with these roles if any were given.",
+        "x-fr": "Fichiers de la version lue, de ces rôles s'il en a été donné."
+      },
+      "pack_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["asset_id", "community_id", "version", "name", "category", "licenses"],
+          "properties": {
+            "asset_id": {
+              "type": ["string", "null"],
+              "description": "Asset of this space.",
+              "x-fr": "Asset de cet espace."
+            },
+            "community_id": {
+              "type": ["string", "null"],
+              "description": "Published version of another space.",
+              "x-fr": "Version publiée d'un autre espace."
+            },
+            "version": {
+              "type": ["integer", "null"],
+              "minimum": 1
+            },
+            "name": {
+              "type": ["string", "null"]
+            },
+            "category": {
+              "type": ["string", "null"]
+            },
+            "licenses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "description": "Only for a pack: its content, to read item by item with asset_id and version, or community_id. Both are null for a deleted asset.",
+        "x-fr": "Seulement pour un pack : son contenu, à lire un par un avec asset_id et version, ou community_id. Les deux sont null pour un asset supprimé."
       },
       "warnings": {
         "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
@@ -223,14 +334,20 @@
         "description": null,
         "kind": "$any",
         "tags": [],
+        "licenses": ["gripforge-only"],
         "versions": [
           {
             "version": 1,
+            "version_id": "$any",
             "status": "ready",
             "is_current": true,
             "is_published": false,
             "notes": null,
-            "created_at": "$any"
+            "created_at": "$any",
+            "size_bytes": "$any",
+            "used_by": [],
+            "original_removed": false,
+            "error": null
           }
         ],
         "files": [
@@ -238,6 +355,7 @@
             "file_id": "$any",
             "name": "$any",
             "role": "main",
+            "map": null,
             "content_type": "model/gltf-binary",
             "size_bytes": "$any",
             "sha256": "$any",
@@ -275,6 +393,7 @@
         "versions": [
           {
             "version": 1,
+            "version_id": "$fixture.communityTexture",
             "status": "ready",
             "is_current": true,
             "is_published": true,
@@ -287,9 +406,107 @@
             "file_id": "$any",
             "name": "$any",
             "role": "main",
+            "map": "$any",
             "content_type": "$any",
             "size_bytes": "$any",
             "sha256": "$any"
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compressed",
+      "given": "minimal",
+      "title": {
+        "en": "The model alone, with compressed textures",
+        "fr": "Le modèle seul, aux textures compressées"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "download_urls": true,
+        "roles": ["main"],
+        "textures": "compressed"
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "$any",
+          "category": "3d",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "community_id": null,
+        "description": null,
+        "kind": "$any",
+        "tags": [],
+        "licenses": ["gripforge-only"],
+        "versions": [
+          {
+            "version": 1,
+            "version_id": "$any",
+            "status": "ready",
+            "is_current": true,
+            "is_published": false,
+            "notes": null,
+            "created_at": "$any",
+            "size_bytes": "$any",
+            "used_by": [],
+            "original_removed": false,
+            "error": null
+          }
+        ],
+        "files": [
+          {
+            "file_id": "$any",
+            "name": "$any",
+            "role": "main",
+            "map": null,
+            "content_type": "model/gltf-binary",
+            "size_bytes": "$any",
+            "sha256": "$any",
+            "url": "$any",
+            "url_expires_at": "$any"
+          }
+        ],
+        "warnings": "$any"
+      }
+    },
+    {
+      "id": "pack",
+      "given": "minimal",
+      "title": {
+        "en": "What a pack contains",
+        "fr": "Ce que contient un pack"
+      },
+      "input": {
+        "asset_id": "$fixture.pack"
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.pack",
+          "version": 1,
+          "name": "$any",
+          "category": "pack",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "community_id": null,
+        "description": null,
+        "kind": null,
+        "tags": [],
+        "licenses": "$any",
+        "versions": "$any",
+        "files": [],
+        "pack_items": [
+          {
+            "asset_id": "$any",
+            "community_id": null,
+            "version": 1,
+            "name": "$any",
+            "category": "3d",
+            "licenses": ["gripforge-only"]
           }
         ],
         "warnings": []

@@ -52,7 +52,8 @@ async function setUp(t, { storage: options, ...backendOptions } = {}) {
 	})
 	t.after(() => backend.close())
 	const { client, journal } = await connectProgram(t, { env: env(backend.url), manifest })
-	// With the list in hand, the client checks each result against the outputSchema.
+	// With the list in hand, the client checks each result against the outputSchema, and connectProgram against the
+	// whole form.
 	await client.listTools()
 	const call = (name, input) => client.callTool({ name, arguments: input })
 	return { storage, backend, client, journal, folder: folderFor(t), call }
@@ -373,14 +374,23 @@ const details = (files) => () => ({
 
 async function setUpDownload(t, filesOf, options) {
 	const files = []
+	/** Arguments of each call of asset_get. */
+	const asked = []
 	const set = await setUp(t, {
 		...options,
-		answers: { asset_get: (input) => details(files)(input) }
+		answers: {
+			asset_get(input) {
+				asked.push(input)
+				const { roles } = input
+				const listed = files.filter(({ role }) => !roles || roles.includes(role))
+				return { ...details(listed)(), ...options?.answer?.(input, listed) }
+			}
+		}
 	})
 	files.push(...filesOf(set.storage))
 	const download = (input = {}) =>
 		set.call('asset_download', { asset_id: 'a', folder: set.folder, ...input })
-	return { ...set, download, files }
+	return { ...set, download, files, asked }
 }
 
 test('asset_download saves the files, checked, and nothing else', async (t) => {
@@ -407,17 +417,132 @@ test('asset_download saves the files, checked, and nothing else', async (t) => {
 })
 
 test('asset_download can choose the files by their role', async (t) => {
-	const { folder, download } = await setUpDownload(t, (storage) => [
+	const { folder, download, asked } = await setUpDownload(t, (storage) => [
 		storage.file('well.glb', 'model'),
 		storage.file('well.png', 'image', { role: 'preview' }),
 		storage.file('source.blend', 'source', { role: 'original', url: null })
 	])
 	outputOf(await download({ roles: ['main'] }))
 	assert.deepEqual(readdirSync(folder), ['well.glb'])
+	// Each address counts as a download: only those of these files are asked for.
+	assert.deepEqual(asked, [{ asset_id: 'a', roles: ['main'], download_urls: true }])
 	const { fields } = errorOf(await download({ roles: ['lod'] }))
 	assert.match(fields['/roles'][0], /has: main, preview, original$/)
+	// The roles that exist are read without any address.
+	assert.deepEqual(asked.at(-1), { asset_id: 'a' })
 	const reserved = errorOf(await download({ roles: ['original'] }))
 	assert.equal(reserved.code, 'asset.file_not_downloadable')
+})
+
+const advice = (code) => ({ code, message: `Said by the server: ${code}`, how_to_fix: 'Do this.' })
+
+test('asset_download can save the compressed copy of a model, with its own size and fingerprint', async (t) => {
+	const { folder, download, asked } = await setUpDownload(t, (storage) => [
+		storage.file('well-ktx2.glb', 'light', { sha256: null }),
+		storage.file('well.png', 'image', { role: 'preview' })
+	])
+	const { files, warnings } = outputOf(await download({ textures: 'compressed' }))
+	assert.deepEqual(asked, [{ asset_id: 'a', textures: 'compressed', download_urls: true }])
+	const [{ path, size_bytes, sha256: hash, verified }] = files
+	assert.deepEqual(
+		[path, size_bytes, hash, verified],
+		[join(folder, 'well-ktx2.glb'), 5, sha256('light'), false]
+	)
+	assert.equal(files[1].verified, true)
+	assert.deepEqual(warnings, [])
+})
+
+test('a compressed copy that is not there saves nothing, and says what the server says', async (t) => {
+	let state
+	const { storage, folder, download } = await setUpDownload(
+		t,
+		(storage) => [
+			storage.file('well.glb', 'model', { url: null }),
+			storage.file('well.png', 'image', { role: 'preview' })
+		],
+		{ answer: () => ({ warnings: [advice(state)] }) }
+	)
+	for (state of ['asset.compressed_preparing', 'asset.compressed_unavailable'])
+		for (const roles of [undefined, ['main']]) {
+			const error = errorOf(
+				await download({ textures: 'compressed', ...(roles && { roles }) })
+			)
+			assert.deepEqual(error, advice(state))
+		}
+	assert.equal(storage.requests.length, 0)
+	assert.deepEqual(readdirSync(folder), [])
+	// Without its model, nothing is missing.
+	outputOf(await download({ textures: 'compressed', roles: ['preview'] }))
+	assert.deepEqual(readdirSync(folder), ['well.png'])
+})
+
+test('without a compressed copy to make, the normal model is saved, with the advice', async (t) => {
+	const code = 'asset.compressed_not_needed'
+	const { folder, download } = await setUpDownload(
+		t,
+		(storage) => [storage.file('well.glb', 'model')],
+		{ answer: () => ({ warnings: [advice(code)] }) }
+	)
+	const { warnings } = outputOf(await download({ textures: 'compressed' }))
+	assert.deepEqual(warnings, [advice(code)])
+	assert.equal(readFileSync(join(folder, 'well.glb'), 'utf8'), 'model')
+})
+
+test('an address that has expired is asked for again, for the files that are left only', async (t) => {
+	const expired = ['/files/2', '/files/3']
+	const { storage, folder, download, asked } = await setUpDownload(
+		t,
+		(storage) => [
+			storage.file('a.glb', 'first'),
+			storage.file('b.glb', 'second', { role: 'lod' }),
+			storage.file('c.png', 'third', { role: 'preview' })
+		],
+		{
+			storage: {
+				disturb: ({ path }, response) =>
+					expired.includes(path) && (response.writeHead(403).end(), true)
+			},
+			// The second time, the server gives other addresses, here those of the same content stored again.
+			answer: (_input, listed) =>
+				asked.length > 1 && {
+					files: listed.map((file) => ({ ...file, url: renewed.get(file.file_id) }))
+				}
+		}
+	)
+	const renewed = new Map([
+		['2', storage.file('b.glb', 'second').url],
+		['3', storage.file('c.png', 'third').url]
+	])
+	const { files: saved } = outputOf(await download({ textures: 'normal' }))
+	assert.deepEqual(
+		saved.map(({ file_id, path }) => [file_id, path]),
+		[
+			['1', join(folder, 'a.glb')],
+			['2', join(folder, 'b.glb')],
+			['3', join(folder, 'c.png')]
+		]
+	)
+	assert.equal(readFileSync(join(folder, 'c.png'), 'utf8'), 'third')
+	// The version is the one read first: another one may have become the current one since.
+	const left = { version: 2, roles: ['lod', 'preview'] }
+	assert.deepEqual(asked.slice(1), [
+		{ asset_id: 'a', textures: 'normal', ...left, download_urls: true }
+	])
+})
+
+test('an address refused twice stops there, and leaves the folder as it was', async (t) => {
+	const { folder, download, asked, storage } = await setUpDownload(
+		t,
+		(storage) => [storage.file('a.glb', 'first')],
+		{ storage: { disturb: (_request, response) => (response.writeHead(403).end(), true) } }
+	)
+	const error = errorOf(await download({ asset_id: undefined, community_id: 'c' }))
+	assert.equal(error.code, 'transfer.failed')
+	assert.match(error.message, /a\.glb: HTTP 403/)
+	assert.equal(storage.requests.length, 2)
+	// A published version is named by itself, without a number.
+	assert.deepEqual(asked[1], { community_id: 'c', roles: ['main'], download_urls: true })
+	assert.deepEqual(readdirSync(folder), [])
 })
 
 test('a file that is already there is replaced only when asked', async (t) => {

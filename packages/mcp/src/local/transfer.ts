@@ -18,7 +18,9 @@ export const TRANSFER_LIMITS: TransferLimits = { attempts: 3, pause: 500, part: 
 export class TransferFailure extends LocalFailure {
 	constructor(
 		detail: string,
-		readonly isAddressRefused: boolean
+		readonly isAddressRefused: boolean,
+		/** What the storage answered last, if it answered. */
+		readonly status?: number
 	) {
 		super({ code: 'transfer.failed', detail })
 	}
@@ -28,7 +30,8 @@ export class TransferFailure extends LocalFailure {
 export class TransferError extends Error {
 	constructor(
 		readonly detail: string,
-		readonly mayPass: boolean
+		readonly mayPass: boolean,
+		readonly status?: number
 	) {
 		super(detail)
 	}
@@ -36,6 +39,10 @@ export class TransferError extends Error {
 
 /** An address that has expired, or that is refused, stays so: another one is needed. */
 const MAY_PASS = new Set([408, 425, 429])
+
+/** How a storage refuses a signed address, also once it has expired. */
+export const isExpired = (error: unknown) =>
+	error instanceof TransferFailure && error.status === 403
 
 /** Sends the request and refuses any answer but a success. A redirect is not followed. */
 export async function open(
@@ -47,7 +54,7 @@ export async function open(
 	if (response.ok) return response
 	await response.body?.cancel()
 	const { status } = response
-	throw new TransferError(`HTTP ${status}`, status >= 500 || MAY_PASS.has(status))
+	throw new TransferError(`HTTP ${status}`, status >= 500 || MAY_PASS.has(status), status)
 }
 
 /** Runs `once` until it works. Gives up with a `TransferFailure`. */
@@ -68,7 +75,7 @@ export async function retried<T>(
 			const isRefused = isUnsafe || known?.mayPass === false
 			if (isRefused || attempt >= attempts) {
 				const reason = isUnsafe ? 'address refused' : (known?.detail ?? 'connection lost')
-				throw new TransferFailure(`${what}: ${reason}`, isRefused)
+				throw new TransferFailure(`${what}: ${reason}`, isRefused, known?.status)
 			}
 			await setTimeout(pause * 2 ** (attempt - 1), undefined, { signal })
 		}

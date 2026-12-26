@@ -23,7 +23,7 @@ Lance une génération ou un traitement d'asset, lu dans generator_list. Peut co
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `generator` | `string` | oui | Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate. |
-| `params` | `object` | oui | Paramètres de ce générateur. Leur schéma vient de generator_get. |
+| `params` | `object` | oui | Paramètres de ce générateur : generator_get donne leur schéma. versionId prend un version_id d'asset_get ; absent : la dernière version prête. |
 | `max_cost` | `number` | oui | Coût maximal, en crédits : recopier celui de generation_quote. Rien ne démarre au-dessus. Un coût chiffré n'est jamais débité au-delà, arrondi vers le bas. |
 | `idempotency_key` | `string` | oui | Une chaîne unique. Même clé = même travail, jamais débité deux fois. |
 

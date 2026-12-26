@@ -4,7 +4,7 @@
 
 **Change or keep an asset**
 
-Change the name, description, tags, category, main type (kind) or current version of an asset. model3d.autorig takes the kinds humanoid, mob and creature; the face tab of the studio needs a character (kind humanoid, or tag character). A new version becomes current with current_version, if the user accepts it. keep saves a proposed image. Fields left out stay. Licenses, images, packs: on the site.
+Change the name, description, tags, category, main type (kind) or current version of an asset, or a version's note. model3d.autorig takes the kinds humanoid, mob, creature; the face tab of the studio, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts it. keep saves a proposed image. Licenses, images, packs: on the site.
 
 |  |  |
 | --- | --- |
@@ -21,13 +21,15 @@ Change the name, description, tags, category, main type (kind) or current versio
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `asset_id` | `string` | yes | Asset of the space of this key, from asset_search. |
+| `asset_id` | `string` | yes | Asset of the space of this key, from asset_search. What is left out does not change. |
 | `name` | `string` | no | New name. |
 | `description` | `string \| null` | no | New description, in the language of the account. null removes it. |
 | `tags` | `string[]` | no | Replaces the whole list. With keep: added to it, and at least one is needed. |
 | `category` | `string` | no | Moves the asset to this category, except pack. The kind must suit it: give kind too, or null. |
 | `kind` | `string \| null` | no | New main type inside the category. Example: humanoid. null removes it. |
 | `current_version` | `integer` | no | Version shown and used by default. It must be ready. |
+| `notes` | `string \| null` | no | New note of the version notes_version, published or not. null removes it. |
+| `notes_version` | `integer` | no | Version whose note changes. Goes with notes. |
 | `keep` | `true` | no | Saves a proposed image. Needs tags that say its use (example: 3d, humanoid); name is optional; no other argument. |
 
 ## Result
@@ -119,6 +121,41 @@ Call:
   "arguments": {
     "asset_id": "$fixture.asset3d",
     "kind": "humanoid"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "asset": {
+    "asset_id": "$fixture.asset3d",
+    "version": 1,
+    "name": "$any",
+    "category": "3d",
+    "studio_url": "$any",
+    "proposal": false
+  },
+  "description": null,
+  "tags": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Change the note of a version
+
+Call:
+
+```json
+{
+  "name": "asset_update",
+  "arguments": {
+    "asset_id": "$fixture.asset3d",
+    "notes": "Lighter roof",
+    "notes_version": 1
   }
 }
 ```
