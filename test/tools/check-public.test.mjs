@@ -211,6 +211,15 @@ test('the lock file only names the public registry', () => {
 		rulesOf('package-lock.json', lock(join('https:/', '/npm.example', '.org/a.tgz'))),
 		['host']
 	)
+	// A program that installs alone has its own lock file: same rule.
+	assert.deepEqual(
+		rulesOf('apps/a/package-lock.json', lock('https://registry.npmjs.org/a/-/a-1.0.0.tgz')),
+		[]
+	)
+	assert.deepEqual(
+		rulesOf('apps/a/package-lock.json', lock(join('https:/', '/npm.example', '.org/a.tgz'))),
+		['host']
+	)
 })
 
 test('the lock file of Rust only names its public registry', () => {

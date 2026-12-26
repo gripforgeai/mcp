@@ -38,6 +38,38 @@ test('a clean project passes', () => {
 	assert.deepEqual(run({ manifest: { dependencies: { a: '1.2.3', b: '1.0.0-dev.0' } } }), [])
 })
 
+test('a program that installs alone has its own lock file, checked as the one of the root', () => {
+	const manifest = { workspaces: ['packages/a'] }
+	const own = JSON.stringify({ dependencies: { b: '1.0.0' } })
+	const lock = (entry) =>
+		JSON.stringify({ lockfileVersion: 3, packages: { 'node_modules/b': entry } })
+	const app = (files) => run({ manifest, more: { 'packages/a/package.json': own, ...files } })
+	assert.deepEqual(app({}), [])
+	assert.deepEqual(app({ 'apps/b/package.json': own }), ['lock'])
+	assert.deepEqual(
+		app({
+			'apps/b/package.json': own,
+			'apps/b/package-lock.json': lock({ integrity: 'sha512-x' })
+		}),
+		[]
+	)
+	assert.deepEqual(app({ 'apps/b/package.json': own, 'apps/b/package-lock.json': lock({}) }), [
+		'lock'
+	])
+	const withScript = lock({ integrity: 'sha512-x', hasInstallScript: true })
+	assert.deepEqual(app({ 'apps/b/package.json': own, 'apps/b/package-lock.json': withScript }), [
+		'install-script'
+	])
+	assert.deepEqual(
+		app({
+			'apps/b/package.json': own,
+			'apps/b/package-lock.json': withScript,
+			'apps/b/.npmrc': 'ignore-scripts=true\n'
+		}),
+		[]
+	)
+})
+
 test('publishing is started by hand and by nothing else', () => {
 	for (const on of [
 		{ push: { tags: ['v*'] } },

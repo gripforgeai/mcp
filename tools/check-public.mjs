@@ -305,7 +305,7 @@ export function checkPublic(files, allow) {
 		...checkPath(file, allow),
 		...(!file.text
 			? []
-			: file.path === 'package-lock.json'
+			: posix.basename(file.path) === 'package-lock.json'
 				? checkLock(file)
 				: posix.basename(file.path) === 'Cargo.lock'
 					? checkCargoLock(file)
