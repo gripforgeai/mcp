@@ -109,6 +109,14 @@ export async function startSite({ folder, keys, answers }) {
 			response.writeHead(200, { 'content-type': 'text/html' })
 			return response.end('<!doctype html><title>Documentation</title>')
 		}
+		if (pathname === '/policy-probe') {
+			// An empty page whose policy comes as a header: the trial measures what that policy does alone.
+			response.writeHead(200, {
+				'content-type': 'text/html',
+				'content-security-policy': "webrtc 'block'"
+			})
+			return response.end('<!doctype html><title>Probe</title>')
+		}
 		pages.push(pathname)
 		const file = normalize(pathname === '/' ? '/index.html' : pathname)
 		try {

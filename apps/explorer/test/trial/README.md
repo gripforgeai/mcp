@@ -13,7 +13,8 @@ opens no window. Everything stays on the computer: the fake MCP server, a site t
   popups, moving the page or the frame itself, peer connections (an open page is tried first, to know the trial can
   see one), the ping of a link; it cannot make a link that hints the browser to connect or to load ahead, by any of
   the ways tried; a call that spends is answered by the page;
-- the policy alone blocks a peer connection, tried in the page, where the name is still there;
+- what the policy alone does to a peer connection, written in a page and sent as a header: measured and printed, not
+  required, since the frame does not rely on it;
 - a studio opens by the address the server gave, which the frame reads without its token;
 - the documentation of a tool is opened by the page, for a tool the server listed only;
 - a frame that tries to leave is closed, and the key forgotten; the same for another address of the site itself;

@@ -466,17 +466,48 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 	})
 
 	await t.test(
-		'the policy itself blocks a peer connection, where the name is still there',
+		'what the policy alone does to a peer connection is measured, and not relied on',
 		async () => {
-			// The page has the same directive as the frame, and its own code never touched the name: what the policy does
-			// alone is seen here.
+			// The frame is closed to peer connections by its bridge, proved above. Its policy says `webrtc 'block'` too:
+			// this says whether the browser of the trial applies that directive, written in a page or sent as a header.
+			// A browser that does not apply it changes nothing to what is proved: the result is printed, not required.
+			const stun = JSON.stringify(site.outside.stun)
 			site.outside.datagrams.length = 0
-			const tried = await run(
-				`(${PEER})(window, ${JSON.stringify(site.outside.stun)}).catch((error) => 'refused: ' + error.name)`
+			const written = await run(
+				`(${PEER})(window, ${stun}).catch((error) => 'refused: ' + error.name)`
 			)
 			await wait(300)
-			t.diagnostic(`in the page: ${tried}, ${site.outside.datagrams.length} datagram(s)`)
-			assert.deepEqual(site.outside.datagrams, [])
+			const inPage = site.outside.datagrams.length
+			site.outside.datagrams.length = 0
+			const { targetId } = await send('Target.createTarget', {
+				url: `${site.origin}/policy-probe`
+			})
+			const probe = await send('Target.attachToTarget', { targetId, flatten: true })
+			const evaluate = async (expression) =>
+				(
+					await send(
+						'Runtime.evaluate',
+						{ expression, awaitPromise: true, returnByValue: true },
+						probe.sessionId
+					)
+				).result.value
+			await until('the probe', () =>
+				evaluate(
+					`location.pathname === '/policy-probe' && document.readyState === 'complete'`
+				)
+			)
+			const sent = await evaluate(
+				`(${PEER})(window, ${stun}).catch((error) => 'refused: ' + error.name)`
+			)
+			await wait(300)
+			const byHeader = site.outside.datagrams.length
+			await send('Target.closeTarget', { targetId })
+			site.outside.datagrams.length = 0
+			t.diagnostic(
+				`webrtc 'block' written in the page: ${written}, ${inPage} datagram(s) sent; ` +
+					`sent as a header: ${sent}, ${byHeader} datagram(s) sent`
+			)
+			assert.equal(await run(`document.getElementById('frame') !== null`), true)
 		}
 	)
 
