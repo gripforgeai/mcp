@@ -25,6 +25,7 @@ does: none or an unknown one gives HTTP 401 with `{ code, message }` (`auth.miss
 scope that is missing gives the error `auth.scope` as a result. Without this option, no key is asked for.
 `backend.requests` holds the headers of each request received.
 
+- Every result is checked against the whole form of the contract, not the short one that `tools/list` sends.
 - Arguments outside the schema give `validation.failed`. A tool of the computer gives `tool.local_only`.
 - Valid arguments that no example has are a protocol error: add an example, or fix the test.
 - It keeps nothing else between two calls. The text of its errors is its own, and it builds its answers without the code
@@ -36,7 +37,7 @@ une valeur acceptée par le schéma, `$fixture.nom` prend la valeur reçue. Quan
 arguments donnés par `inputOf` obtiennent le bon ; toute autre valeur obtient le premier qui convient. Options : `manifest` (un autre
 manifeste), `planned` (sert aussi les outils prévus, ce que le vrai serveur ne fait pas), `failures` (erreur
 à rendre à la place d'un exemple), `answers` (fonction qui donne le résultat d'un outil, ou `{ error }`, vérifié comme
-un exemple). Des arguments hors schéma rendent `validation.failed`, un outil du poste
+un exemple). Tout résultat est comparé à la forme complète du contrat, et non à la forme courte envoyée par `tools/list`. Des arguments hors schéma rendent `validation.failed`, un outil du poste
 `tool.local_only` ; des arguments valides sans exemple sont une erreur de protocole. `keys` donne
 les portées de chaque clé : sans clé ou avec une clé inconnue, HTTP 401 avec `{ code, message }`, avant MCP ; portée
 absente, erreur `auth.scope` comme résultat. Sans cette option, aucune clé n'est demandée. `backend.requests` garde

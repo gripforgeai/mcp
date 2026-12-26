@@ -32,12 +32,6 @@ const wholeEntry = (tool) => ({
 	outputSchema: without(['x-fr', 'x-short'], tool.output)
 })
 const bytes = (entries) => Buffer.byteLength(JSON.stringify({ tools: entries }))
-const shortForms = (value) =>
-	value && typeof value === 'object'
-		? Object.entries(value).flatMap(([key, item]) =>
-				key === 'x-short' ? [item] : shortForms(item)
-			)
-		: []
 
 /** Where each tool that repeats a job holds it. */
 const JOBS = {
@@ -97,18 +91,6 @@ test('tools/list: short warnings name their fields, in every tool but job_get', 
 
 test('tools/list: no keyword of the contract goes out', () => {
 	assert.doesNotMatch(JSON.stringify(tools.map(toolListEntry)), /"x-|whole_in/)
-})
-
-test('the tool that keeps the whole form exists, and has that form in its result', () => {
-	const forms = tools.flatMap((tool) => shortForms(tool.output))
-	assert.ok(forms.length > tools.length)
-	for (const form of forms) {
-		const own = shortForms(toolNamed(form.whole_in)?.output)
-		assert.ok(
-			own.some((other) => JSON.stringify(other) === JSON.stringify(form)),
-			JSON.stringify(form)
-		)
-	}
 })
 
 test('a complete answer passes the short form', () => {
@@ -262,6 +244,21 @@ const refused = {
 		})
 	]
 }
+
+test('x-short, refused: a tool that does not exist, or does not have the same whole form', () => {
+	const other = { name: 'job_get', category: 'jobs' }
+	const findings = (...tools) =>
+		findingsOf({ tools: [readTool(sizes(short())), ...tools] }).map(
+			({ file, rule, message }) => [file, rule, /job_get/.test(message)]
+		)
+	const refusal = [['tools/assets/asset_get.tool.json', 'short-form', true]]
+	assert.deepEqual(findings(), refusal)
+	assert.deepEqual(findings(readTool(other)), refusal)
+	const changed = sizes(short())
+	changed.output.properties.sizes.properties.width.type = 'number'
+	assert.deepEqual(findings(readTool({ ...other, ...changed })), [...refusal])
+	assert.deepEqual(findings(readTool({ ...other, ...sizes(short()) })), [])
+})
 
 for (const [name, [message, tool]] of Object.entries(refused)) {
 	test(`x-short, refused: ${name}`, () => {

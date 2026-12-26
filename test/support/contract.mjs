@@ -234,6 +234,16 @@ export function spendingTool(changes = {}) {
 	})
 }
 
+/** A valid `job_get`: the short forms of the real shapes send to it for the whole ones. */
+export const jobTool = (changes = {}) =>
+	readTool({
+		name: 'job_get',
+		category: 'jobs',
+		output: shapeRef('job', 'jobResult'),
+		examples: [example({ output: spendingTool().examples[0].output })],
+		...changes
+	})
+
 export const parameter = (changes = {}) => ({
 	type: 'string',
 	description: 'The asset.',
