@@ -1,7 +1,7 @@
 // Builds the static application in dist/ (or --out). It needs this folder installed and the contract of the repository,
 // and nothing else: no bundler, no network.
 //
-//   index.html    the page: key, relay, links. Its policy names the only server it may reach.
+//   index.html    the page: key, relay, links, and the addresses the frame only reads a handle of. Its policy names the only server it may reach.
 //   host/         its scripts and its sheet, as they are in src/host, and data.js, written here from the contract.
 //   frame.html    the closed frame, in one file: the bridge and the colours, and the third-party tool as a text the
 //                 bridge turns into a script once it has checked where it runs. Each script is named by its hash.
@@ -11,6 +11,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { ITEMS } from './src/host/clean.js'
 import { playOf } from './src/host/policy.js'
 
 const here = import.meta.dirname
@@ -41,10 +42,10 @@ const blankPlaceholders = (value) =>
 				: value
 
 /**
- * The sheet of each hosted tool of the contract: whether the explorer plays it, and its examples.
- * Its texts and its schema are not copied: the frame reads them on the server.
+ * The sheet of each hosted tool of the contract: whether the explorer plays it, its examples, and where its result
+ * holds an address. Its texts and its schema are not copied: the frame reads them on the server.
  *
- * @param {{ tools: any[] }} manifest
+ * @param {{ tools: any[], shapes?: Record<string, any> }} manifest
  * @param {import('./src/host/policy.js').NotPlayed} [notPlayed] what the settings leave to the agent
  */
 export function sheetsOf(manifest, notPlayed = settingsOf().notPlayed) {
@@ -55,6 +56,8 @@ export function sheetsOf(manifest, notPlayed = settingsOf().notPlayed) {
 				tool.name,
 				{
 					play: playOf(tool, notPlayed),
+					// A tool that fails answers with the error of the contract, which may give a page too.
+					addresses: addressMaskOf(tool.output, manifest.shapes?.['error/errorResult']),
 					examples: (tool.examples ?? []).map((example) => ({
 						label: example.title,
 						args: blankPlaceholders(example.input ?? {})
@@ -68,25 +71,42 @@ export function sheetsOf(manifest, notPlayed = settingsOf().notPlayed) {
 export const settingsOf = () => JSON.parse(read(join(here, 'explorer.json')))
 
 /**
- * The names of the address parameters the contract documents, with their other spellings. The frame reads an address
- * with these parameters as the server wrote it; any other parameter hides the whole query (src/host/clean.js).
- *
- * @param {{ studioUrls?: unknown, ownParams?: Record<string, string[]> }} manifest
- * @returns {string[]}
+ * How the contract declares an address in the result of a tool: a text named `url` or `…_url`, or one that has the
+ * format of an address (`uri`...).
  */
-export function addressParamsOf(manifest) {
-	const names = new Set(Object.values(manifest.ownParams ?? {}).flat())
-	const visit = (value) => {
-		if (Array.isArray(value)) return value.forEach(visit)
-		if (!value || typeof value !== 'object') return
-		if (Array.isArray(value.params))
-			for (const param of value.params)
-				if (typeof param?.name === 'string')
-					for (const name of [param.name, ...(param.aliases ?? [])]) names.add(name)
-		Object.values(value).forEach(visit)
+const isAddress = (name, property) =>
+	[property?.type].flat().includes('string') &&
+	(/(?:^|_)url$/.test(name) || /^(?:uri|iri|url)/.test(property.format ?? ''))
+
+/**
+ * Where these schemas declare an address: by name of property, and by `ITEMS` for the items of a list, through
+ * `anyOf`. The frame reads a handle in place of what is there, whatever it holds (src/host/clean.js).
+ *
+ * @param {...any} schemas
+ * @returns {import('./src/host/clean.js').Mask | null} null when they declare none
+ */
+export function addressMaskOf(...schemas) {
+	const open = (schema) =>
+		schema && typeof schema === 'object' ? [schema, ...(schema.anyOf ?? []).flatMap(open)] : []
+	const branches = schemas.flatMap(open)
+	if (!branches.length) return null
+	/** @type {Record<string, import('./src/host/clean.js').Mask>} */
+	const mask = {}
+	const declared = (name) =>
+		branches.flatMap(({ properties }) =>
+			properties && Object.hasOwn(properties, name) ? [properties[name]] : []
+		)
+	for (const name of new Set(
+		branches.flatMap(({ properties }) => Object.keys(properties ?? {}))
+	)) {
+		const inner = declared(name).some((property) => isAddress(name, property))
+			? true
+			: addressMaskOf(...declared(name))
+		if (inner) mask[name] = inner
 	}
-	visit(manifest.studioUrls)
-	return [...names].filter((name) => typeof name === 'string').sort()
+	const items = addressMaskOf(...branches.flatMap(({ items }) => (items ? [items] : [])))
+	if (items) mask[ITEMS] = items
+	return Object.keys(mask).length ? mask : null
 }
 
 /** `'self'` for an address of the page itself, the origin of the server otherwise. */
@@ -192,6 +212,11 @@ const hostHtml = (server) => `<!doctype html>
 <ul id="studio-warnings"></ul>
 <p><a id="studio-doc" target="_blank" rel="noopener noreferrer"></a></p>
 </aside>
+<aside id="links" hidden>
+<h2 data-text="links"></h2>
+<p class="mute" data-text="linksHelp"></p>
+<ul id="links-list"></ul>
+</aside>
 <aside id="doc" hidden>
 <p><a id="doc-link" target="_blank" rel="noopener noreferrer"></a></p>
 </aside>
@@ -274,7 +299,6 @@ export function build(options = {}) {
 		docs: options.docs ?? settings.docs,
 		studioOrigins: options.studioOrigins ?? settings.studioOrigins,
 		colors: settings.colors,
-		addressParams: addressParamsOf(manifest),
 		tools: sheetsOf(manifest, options.notPlayed ?? settings.notPlayed)
 	}
 	writeFileSync(

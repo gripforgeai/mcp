@@ -1,5 +1,6 @@
 // The page of the explorer. It holds the key, in memory only, and the relay; it draws the closed frame, and shows
-// what the frame may not hold: the address of an opened studio, and the link to the documentation of a tool.
+// what the frame may not hold: the address of an opened studio, the addresses of an answer, of which the frame reads
+// a handle, and the link to the documentation of a tool.
 // It stores nothing and writes nothing in the console.
 import data from './data.js'
 import { createRelay, Refused } from './relay.js'
@@ -40,7 +41,6 @@ const relay = createRelay({
 	key: () => key,
 	sheets: data.tools,
 	studioOrigins: data.studioOrigins.map((origin) => new URL(origin, location.href).origin),
-	addressParams: data.addressParams,
 	texts,
 	onTools(names) {
 		listed = new Set(names)
@@ -50,7 +50,8 @@ const relay = createRelay({
 		if (code === 401 || code === 403) status(texts.refusedKey)
 		else if (code >= 400) status(fill(texts.failed, { status: code }))
 	},
-	onOpened: showStudio
+	onOpened: showStudio,
+	onLinks: showLinks
 })
 
 /** The address of the documentation page of a tool, on the site. The frame only names the tool. */
@@ -83,6 +84,33 @@ function showStudio({ tool, href, expiresAt, warnings }) {
 	doc.href = docAddress(tool)
 	doc.textContent = fill(texts.docOf, { tool })
 	panel.hidden = false
+}
+
+/**
+ * The addresses of the last answer that had some. The frame read `link:1`; the page says where it leads, when it
+ * accepts to lead there.
+ * @param {import('./relay.js').Link[]} links
+ */
+function showLinks(links) {
+	$('links-list').replaceChildren(
+		...links.map(({ handle, href }) => {
+			const line = document.createElement('li')
+			line.append(Object.assign(document.createElement('code'), { textContent: handle }), ' ')
+			line.append(
+				href
+					? Object.assign(document.createElement('a'), {
+							href,
+							target: '_blank',
+							rel: 'noopener noreferrer',
+							// Where it leads, without what its query may carry.
+							textContent: new URL(href).host + new URL(href).pathname
+						})
+					: texts.linkRefused
+			)
+			return line
+		})
+	)
+	$('links').hidden = false
 }
 
 function showDoc(tool) {
@@ -125,6 +153,8 @@ function forget(reason = texts.idle) {
 	frame?.remove()
 	frame = null
 	$('studio').hidden = true
+	$('links').hidden = true
+	$('links-list').replaceChildren()
 	$('doc').hidden = true
 	$('forget').hidden = true
 	status(reason)

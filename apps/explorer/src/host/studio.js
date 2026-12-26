@@ -1,5 +1,5 @@
-// The address a tool gives back to open a studio or a page. The server writes it; the page checks where it leads
-// and shows it to the user. What the frame reads of it is the business of clean.js.
+// An address the server gave: the one of a studio or of a page a tool opens, or any other one of an answer. The page
+// checks where it leads before it shows it as a link. The frame reads a handle in its place: see clean.js.
 
 /**
  * Whether the page may show this address as a link: http(s) only, no user name, and an origin of the list.

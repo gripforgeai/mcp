@@ -4,8 +4,12 @@
 // It knows no key and no address but the one the page gives.
 ;(() => {
 	const root = document.documentElement
-	if (self.origin !== 'null' || window.parent === window) {
-		// Opened by itself, or in a frame that is not closed: nothing starts, and the tool stays a text.
+	// Who drew this frame, when the browser says it: the page must be of the site that serves this file.
+	const ancestors = globalThis.location?.ancestorOrigins
+	const stranger = Boolean(ancestors?.length) && ancestors[0] !== location.origin
+	if (self.origin !== 'null' || window.parent === window || stranger) {
+		// Opened by itself, in a frame that is not closed, or by a page of another site: nothing starts, and the tool
+		// stays a text.
 		root.dataset.gfx = 'refused'
 		return
 	}

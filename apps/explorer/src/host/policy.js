@@ -4,7 +4,11 @@
 // the closed list below. Nothing here names a tool: what may be played comes from the contract.
 
 /** @typedef {'read' | 'open'} Play read: reads only. open: free, gives back the address of a page. */
-/** @typedef {{ play: Play | null, examples: { label: { en: string, fr: string }, args: Record<string, unknown> }[] }} ToolSheet */
+/**
+ * `addresses` says where the result of the tool holds an address, as the contract declares it.
+ * @typedef {{ play: Play | null, examples: { label: { en: string, fr: string }, args: Record<string, unknown> }[],
+ *   addresses?: import('./clean.js').Mask | null }} ToolSheet
+ */
 /** @typedef {Record<string, ToolSheet>} ToolSheets by tool name */
 /** @typedef {{ jsonrpc?: string, id?: string | number | null, method?: string, params?: any, result?: unknown, error?: unknown }} RpcMessage */
 

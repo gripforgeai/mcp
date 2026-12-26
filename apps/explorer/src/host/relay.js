@@ -1,6 +1,6 @@
 // The only place that talks to the MCP server, and the only one that holds the key.
 // The frame asks; this decides, adds the key, sends, and gives back an answer the frame may read.
-import { createCleaner } from './clean.js'
+import { createCleaner, ITEMS } from './clean.js'
 import { judge, partsOf } from './policy.js'
 import { studioLink } from './studio.js'
 
@@ -12,20 +12,23 @@ import { studioLink } from './studio.js'
  * @typedef {{ tool: string, href: string | null, expiresAt: string | null, warnings: { code?: string, message?: string }[] }} Opened
  */
 /**
+ * An address the frame only read a handle of. `href` is the address, when the page accepts to open it.
+ * @typedef {{ handle: string, href: string | null }} Link
+ */
+/**
  * `server` is the only address a request may reach. `key` gives the key at the moment of a request: it is never kept
- * here. `studioOrigins` says where an opened page may be. `addressParams` names the parameters of an address the
- * contract documents: the frame reads them, and no other. `onTools` gets the tools the server listed, and `onStatus`
- * the HTTP status of each of its answers.
+ * here. `studioOrigins` says where the page accepts to lead. `onTools` gets the tools the server listed, `onStatus`
+ * the HTTP status of each of its answers, and `onLinks` the addresses of an answer, which the frame read as handles.
  * @typedef {{
  *   server: string,
  *   key: () => string,
  *   sheets: ToolSheets,
  *   studioOrigins: readonly string[],
- *   addressParams?: readonly string[],
  *   texts: { notPlayed: string, notRelayed: string },
  *   fetch?: typeof fetch,
  *   onTools?: (names: string[]) => void,
  *   onOpened?: (opened: Opened) => void,
+ *   onLinks?: (links: Link[]) => void,
  *   onStatus?: (status: number) => void
  * }} RelayOptions
  */
@@ -40,12 +43,44 @@ export const SENT_HEADERS = Object.freeze([
 	'mcp-protocol-version',
 	'mcp-session-id'
 ])
-/** Headers of the server that go back to the frame. Not `www-authenticate`: signing in is not the business of the frame. */
-export const READ_HEADERS = Object.freeze([
-	'content-type',
-	'mcp-protocol-version',
-	'mcp-session-id'
-])
+/** What the frame reads as the type of an answer: one of these texts, written here. */
+const CONTENT_TYPES = [
+	'application/json',
+	'application/json; charset=utf-8',
+	'text/event-stream',
+	'text/event-stream; charset=utf-8'
+]
+/**
+ * Headers of the server that go back to the frame, each with the only form it may have: a value of another form is
+ * left out. Not `www-authenticate`: signing in is not the business of the frame.
+ * @type {Readonly<Record<string, (value: string) => string | null>>}
+ */
+export const READ_HEADERS = Object.freeze({
+	'content-type': (value) => {
+		const written = value
+			.trim()
+			.toLowerCase()
+			.replace(/\s*;\s*/g, '; ')
+		return CONTENT_TYPES.find((type) => type === written) ?? null
+	},
+	'mcp-protocol-version': (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null),
+	'mcp-session-id': (value) => (/^[A-Za-z0-9._-]{1,128}$/.test(value) ? value : null)
+})
+
+/**
+ * A header of the server, as the frame may read it, or null: its name is one of the list, its value has the form
+ * expected, and it does not hold the key.
+ *
+ * @param {string} name
+ * @param {string} value
+ * @param {string} [key]
+ * @returns {string | null}
+ */
+export function readHeader(name, value, key = '') {
+	const lower = name.toLowerCase()
+	const read = Object.hasOwn(READ_HEADERS, lower) ? READ_HEADERS[lower](value) : null
+	return read !== null && !(key && read.includes(key)) ? read : null
+}
 
 const json = (status, message) => ({
 	status,
@@ -66,6 +101,8 @@ export function createRelay(options) {
 	const { sheets, studioOrigins, texts } = options
 	const send = options.fetch ?? ((...args) => globalThis.fetch(...args))
 	const server = new URL(options.server).href
+	/** Handles given so far: each one names one address of one answer. */
+	let handles = 0
 
 	/**
 	 * @param {FrameRequest} request
@@ -120,13 +157,34 @@ export function createRelay(options) {
 		const contentType = response.headers.get('content-type') ?? ''
 		const { stream, parts } = partsOf(await response.text(), contentType)
 		// The frame reads what the page wrote again from each message: without the key, wherever a server would
-		// repeat it, and without the secret parts of any address, whatever the tool.
-		const cleaner = createCleaner({ key, params: options.addressParams })
+		// repeat it, and with a handle in place of each address. The page keeps the addresses.
+		/** @type {Map<string, string>} */
+		const kept = new Map()
+		const cleaner = createCleaner({
+			key,
+			handle(address) {
+				if (!kept.has(address)) kept.set(address, `link:${++handles}`)
+				return /** @type {string} */ (kept.get(address))
+			}
+		})
+		// Where the contract declares an address in the result of this tool, as a value and as a text.
+		const declared =
+			verdict.tool && Object.hasOwn(sheets, verdict.tool) && sheets[verdict.tool].addresses
+		const mask = declared
+			? { result: { structuredContent: declared, content: { [ITEMS]: { text: declared } } } }
+			: undefined
 		const shown = parts.map((part) => {
 			if (!part.message) return { ...part, text: cleaner.text(part.text) }
 			if (response.ok) learn(verdict, part.message)
-			return { ...part, text: JSON.stringify(cleaner.message(part.message)) }
+			return { ...part, text: JSON.stringify(cleaner.message(part.message, mask)) }
 		})
+		if (kept.size)
+			options.onLinks?.(
+				[...kept].map(([address, handle]) => ({
+					handle,
+					href: studioLink(address, studioOrigins)?.href ?? null
+				}))
+			)
 		const body = stream
 			? shown
 					.map(({ event, text }) =>
@@ -141,8 +199,10 @@ export function createRelay(options) {
 			: (shown[0]?.text ?? '')
 		/** @type {[string, string][]} */
 		const read = []
-		for (const [name, value] of response.headers)
-			if (READ_HEADERS.includes(name.toLowerCase())) read.push([name, value])
+		for (const [name, value] of response.headers) {
+			const allowed = readHeader(name, value, key)
+			if (allowed !== null) read.push([name.toLowerCase(), allowed])
+		}
 		return { status: response.status, headers: read, body }
 	}
 

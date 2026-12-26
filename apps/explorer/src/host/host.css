@@ -123,6 +123,10 @@ aside ul {
 	color: var(--mute);
 	font-size: 0.85rem;
 }
+#links-list {
+	max-height: 6rem;
+	overflow: auto;
+}
 [hidden] {
 	display: none !important;
 }

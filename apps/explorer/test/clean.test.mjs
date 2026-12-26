@@ -1,98 +1,199 @@
-// What the frame may read of an answer: no key, and no secret part of an address, whatever form the server gave them.
+// What the frame may read of an answer: not the key, and no address. An address is known by where the contract
+// declares it, or by its `http(s)://` start: the frame reads a handle in its place, and the page keeps the address.
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { addressParamsOf } from '../build.mjs'
-import { createCleaner, maskAddress } from '../src/host/clean.js'
+import { addressMaskOf, sheetsOf } from '../build.mjs'
+import { createCleaner, ITEMS } from '../src/host/clean.js'
 import { fakeBackend } from './root.mjs'
 
-const KNOWN = new Set(['tab', 'save', 'version'])
 const KEY = ['clean', 'test', 'key', '5e7a9c1b3d'].join('-')
 const TOKEN = ['one', 'time', 'token', '6f8a0c2e4b'].join('-')
 
-test('an address keeps its query only when the contract documents every parameter of it', () => {
-	const kept = 'https://embed.gripforge.ai/embed/studio/a1/?tab=texture&save=1'
-	assert.equal(maskAddress(kept, KNOWN), kept)
-	assert.equal(
-		maskAddress('https://gripforge.ai/studios/3d/a1/mesh/', KNOWN),
-		'https://gripforge.ai/studios/3d/a1/mesh/'
-	)
-	// One parameter nobody documents is a doubt: a token, a signature, an expiry. The whole query goes.
-	for (const doubt of ['token', 'jwt', 't', 'access', 'sig', 'X-Amz-Signature', 'expires', 'k'])
-		assert.equal(
-			maskAddress(
-				`https://embed.gripforge.ai/embed/studio/a1/?tab=texture&${doubt}=${TOKEN}`,
-				KNOWN
-			),
-			'https://embed.gripforge.ai/embed/studio/a1/?hidden',
-			doubt
-		)
-	assert.equal(
-		maskAddress('https://gripforge.ai/x?tab=mesh#frag-ment', KNOWN),
-		'https://gripforge.ai/x?tab=mesh#hidden'
-	)
-	assert.equal(
-		maskAddress(['https:', '', `visitor:${TOKEN}@`].join('/') + 'gripforge.ai/x', KNOWN),
-		['https:', '', 'hidden@'].join('/') + 'gripforge.ai/x'
-	)
-	assert.equal(maskAddress('https://', KNOWN), 'hidden')
-})
-
-test('a token written in the path of an address is hidden too', () => {
-	const signed = ['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiJhMSJ9', 'c2lnbmF0dXJl'].join('.')
-	assert.equal(
-		maskAddress(`https://media.gripforge.ai/files/${signed}/model.glb`, KNOWN),
-		'https://media.gripforge.ai/files/hidden/model.glb'
-	)
-	assert.equal(
-		maskAddress(`https://media.gripforge.ai/s/${'a1B2'.repeat(12)}/model.glb`, KNOWN),
-		'https://media.gripforge.ai/s/hidden/model.glb'
-	)
-	// The id of an asset is not a token.
-	const id = '3f2b8c1e-4d5a-4f6b-8c7d-9e0f1a2b3c4d'
-	assert.equal(
-		maskAddress(`https://gripforge.ai/studios/3d/${id}/mesh/`, KNOWN),
-		`https://gripforge.ai/studios/3d/${id}/mesh/`
-	)
-})
-
-test('every address of an answer is cleaned, wherever it is written', () => {
-	const address = `https://media.gripforge.ai/a1/model.glb?X-Signature=${TOKEN}&expires=1798400000`
-	const cleaner = createCleaner({ key: KEY, params: KNOWN })
-	const answer = cleaner.message({
-		jsonrpc: '2.0',
-		id: 3,
-		result: {
-			structuredContent: {
-				asset: { files: [{ url: address, note: `Download at ${address}.` }] }
-			},
-			content: [
-				{
-					type: 'text',
-					text: JSON.stringify({ asset: { files: [{ url: address }] } }, null, 2)
-				}
-			],
-			signature: TOKEN
+/** A cleaner, and the addresses it kept: what the page holds, by handle. */
+function cleanerOf(key = KEY) {
+	/** @type {Map<string, string>} */
+	const kept = new Map()
+	const cleaner = createCleaner({
+		key,
+		handle(address) {
+			if (!kept.has(address)) kept.set(address, `link:${kept.size + 1}`)
+			return kept.get(address)
 		}
 	})
-	const written = JSON.stringify(answer)
-	assert.ok(!written.includes(TOKEN))
-	assert.ok(!written.includes('1798400000'))
-	assert.equal(
-		answer.result.structuredContent.asset.files[0].url,
-		'https://media.gripforge.ai/a1/model.glb?hidden'
-	)
-	assert.equal(
-		answer.result.structuredContent.asset.files[0].note,
-		'Download at https://media.gripforge.ai/a1/model.glb?hidden.'
-	)
-	// The text of the answer is JSON too: it is read, cleaned, and written again with its indent.
-	assert.deepEqual(JSON.parse(answer.result.content[0].text), {
-		asset: { files: [{ url: 'https://media.gripforge.ai/a1/model.glb?hidden' }] }
+	return { ...cleaner, kept }
+}
+
+/** Forms of an address no rule on texts could list: with a scheme or not, relative, cut, with a token anywhere. */
+const FORMS = [
+	`https://media.gripforge.ai/a1/model.glb?X-Signature=${TOKEN}&expires=1798400000`,
+	`http://media.gripforge.ai/t/${TOKEN}/model.glb`,
+	`/api/download/a1?token=${TOKEN}`,
+	`//cdn.example/f.glb?sig=${TOKEN}`,
+	`cdn.example/f.glb?sig=${TOKEN}`,
+	`download?sig=${TOKEN}`,
+	`callback#access_token=${TOKEN}`,
+	`#access_token=${TOKEN}`,
+	`/files/a1.glb;sig=${TOKEN}`,
+	`/t/${TOKEN}/a1.glb`,
+	`${TOKEN}.glb`,
+	`\\/api\\/download\\/a1?token=${TOKEN}`,
+	`data:text/plain,${TOKEN}`,
+	`a1 ${TOKEN}\nb2`,
+	TOKEN
+]
+
+test('a field the contract declares as an address reaches the frame as a handle, whatever it holds', () => {
+	const mask = { files: { [ITEMS]: { url: true } }, asset: { studio_url: true } }
+	for (const address of FORMS) {
+		const { message, kept } = cleanerOf()
+		const answer = message(
+			{
+				files: [{ url: address, name: 'model.glb' }, { url: null }],
+				asset: { studio_url: address }
+			},
+			mask
+		)
+		assert.deepEqual(
+			answer,
+			{
+				files: [{ url: 'link:1', name: 'model.glb' }, { url: null }],
+				asset: { studio_url: 'link:1' }
+			},
+			address
+		)
+		// The page keeps the address as the server wrote it, under the handle the frame read.
+		assert.deepEqual([...kept], [[address, 'link:1']])
+	}
+	// A declared address that is not a text is out of the contract: every text in it is a handle too.
+	const { message } = cleanerOf()
+	assert.deepEqual(message({ asset: { studio_url: { href: `/x?t=${TOKEN}`, n: 1 } } }, mask), {
+		asset: { studio_url: { href: 'link:1', n: 1 } }
 	})
-	assert.match(answer.result.content[0].text, /\n {2}"asset"/)
-	// What an address hid is hidden where the answer repeats it alone.
-	assert.equal(answer.result.signature, 'hidden')
-	assert.equal(answer.id, 3)
+})
+
+test('the same field is found in a text of the answer that is JSON, and written again', () => {
+	const address = `/api/download/a1?token=${TOKEN}`
+	const mask = { text: { files: { [ITEMS]: { url: true } } } }
+	const { message } = cleanerOf()
+	const answer = message({ text: JSON.stringify({ files: [{ url: address }] }, null, 2) }, mask)
+	assert.deepEqual(JSON.parse(answer.text), { files: [{ url: 'link:1' }] })
+	assert.match(answer.text, /\n {2}"files"/)
+	// A name written twice hides nothing: the text is read, then written again.
+	const twice = `{"files":[{"url":"/x?token=${TOKEN}","url":"/y"}]}`
+	assert.equal(cleanerOf().message({ text: twice }, mask).text, '{"files":[{"url":"link:1"}]}')
+})
+
+test('anywhere else, an address that starts with http(s):// is replaced whole by a handle', () => {
+	const address = `https://media.gripforge.ai/a1/model.glb?X-Signature=${TOKEN}&expires=1798400000#part`
+	const { message, text, kept } = cleanerOf()
+	const answer = message({
+		note: `Download at ${address}.`,
+		list: [
+			`(see ${address})`,
+			'HTTP://192.0.2.1/x',
+			`http:\\/\\/escaped.example\\/x?t=${TOKEN}`
+		],
+		[address]: 1,
+		inner: JSON.stringify({ deep: JSON.stringify({ deeper: address }) })
+	})
+	assert.deepEqual(answer, {
+		note: 'Download at link:1.',
+		list: ['(see link:1)', 'link:2', 'link:3'],
+		'link:1': 1,
+		inner: '{"deep":"{\\"deeper\\":\\"link:1\\"}"}'
+	})
+	assert.equal(kept.get(address), 'link:1')
+	assert.equal(text(`401 at ${address}, then ${address}`), '401 at link:1, then link:1')
+	// A text without such an address is not touched: no shape is guessed.
+	for (const plain of ['/studios/3d/a1/mesh/', 'a/b?c=d', 'see https: //x', 'data:text/plain,x'])
+		assert.equal(text(plain), plain)
+})
+
+test('whatever the server writes, no http(s) address and no declared address reaches the frame', () => {
+	const mask = { result: { structuredContent: { url: true, files: { [ITEMS]: { url: true } } } } }
+	const wrap = [
+		(address) => address,
+		(address) => `Get it at ${address}.`,
+		(address) => `<a href="${address}">x</a>`,
+		(address) => JSON.stringify({ a: [address] }),
+		(address) => `{"broken": "${address}`
+	]
+	for (const address of FORMS)
+		for (const [index, around] of wrap.entries()) {
+			const { message } = cleanerOf()
+			const answer = message(
+				{
+					result: {
+						structuredContent: {
+							url: address,
+							files: [{ url: address }],
+							note: around(address)
+						},
+						content: [{ type: 'text', text: around(address) }],
+						[around(address)]: 1
+					}
+				},
+				mask
+			)
+			const written = JSON.stringify(answer)
+			assert.doesNotMatch(written, /https?:[\\/]{2}/i, `${address} (${index})`)
+			assert.match(answer.result.structuredContent.url, /^link:\d+$/)
+			assert.match(answer.result.structuredContent.files[0].url, /^link:\d+$/)
+			assert.ok(!written.includes(KEY))
+		}
+})
+
+test('the contract says where the result of a tool holds an address', async () => {
+	const { readManifest } = await fakeBackend()
+	const manifest = readManifest()
+	const sheets = sheetsOf(manifest)
+	assert.equal(sheets.studio_open.addresses.url, true)
+	assert.equal(sheets.asset_search.addresses.assets[ITEMS].thumbnail_url, true)
+	assert.equal(sheets.asset_search.addresses.assets[ITEMS].studio_url, true)
+	// The error of the contract may give a page: declared for every tool.
+	for (const [name, sheet] of Object.entries(sheets))
+		assert.equal(sheet.addresses.error.url, true, name)
+	// Every text of a result whose name says "url" is declared, and nothing else is: a date is not an address.
+	const named = new Set()
+	const leaves = new Set()
+	const visit = (schema) => {
+		if (Array.isArray(schema)) return schema.forEach(visit)
+		if (!schema || typeof schema !== 'object') return
+		for (const [name, property] of Object.entries(schema.properties ?? {}))
+			if (/url|uri|href|link/i.test(name) && [property.type].flat().includes('string'))
+				named.add(name)
+		Object.values(schema).forEach(visit)
+	}
+	const collect = (mask) => {
+		for (const [name, inner] of Object.entries(mask ?? {}))
+			if (inner === true) leaves.add(name)
+			else collect(inner)
+	}
+	for (const tool of manifest.tools) {
+		visit(tool.output)
+		collect(addressMaskOf(tool.output))
+		assert.ok(!JSON.stringify(tool.output ?? {}).includes(`"${ITEMS}"`), tool.name)
+	}
+	assert.ok(leaves.size >= 3, [...leaves].join())
+	assert.deepEqual(
+		[...named].filter((name) => !leaves.has(name)),
+		['url_expires_at']
+	)
+	// A format says it too, and `anyOf` is read through.
+	assert.deepEqual(
+		addressMaskOf({
+			properties: {
+				page: { type: ['string', 'null'], format: 'uri' },
+				when: { type: 'string', format: 'date-time' },
+				job: {
+					anyOf: [{ type: 'null' }, { properties: { studio_url: { type: 'string' } } }]
+				},
+				url: { type: 'object', properties: { n: { type: 'number' } } }
+			}
+		}),
+		{ page: true, job: { studio_url: true } }
+	)
+	assert.equal(addressMaskOf(undefined), null)
 })
 
 test('the key is taken out after the answer is read: an escape does not hide it', () => {
@@ -106,88 +207,9 @@ test('the key is taken out after the answer is read: an escape does not hide it'
 	const cleaned = createCleaner({ key: KEY }).message(parsed)
 	assert.ok(!JSON.stringify(cleaned).includes(KEY))
 	assert.deepEqual(cleaned, { echo: 'Bearer hidden', inner: '{"again":"hidden"}', hidden: 1 })
-})
-
-test('a text that is JSON is written again: a name written twice hides nothing', () => {
-	const text = `{"url":"https://gripforge.ai/x?token=${TOKEN}","url":"https://gripforge.ai/y"}`
-	const cleaned = createCleaner({ params: KNOWN }).message({ result: { content: [{ text }] } })
-	assert.equal(cleaned.result.content[0].text, '{"url":"https://gripforge.ai/y"}')
-	// A plain text, and an address with escaped slashes: read as an address, or not kept at all.
-	const plain = createCleaner({ key: KEY, params: KNOWN }).text(
-		`401 for ${KEY} at https:\\/\\/gripforge.ai\\/x?token=${TOKEN}`
-	)
-	assert.ok(!plain.includes(KEY) && !plain.includes(TOKEN), plain)
-})
-
-test('the parameters the frame may read are the ones the contract documents', async () => {
-	const { readManifest } = await fakeBackend()
-	const params = addressParamsOf(readManifest())
-	for (const name of ['tab', 'onglet', 'save', 'close', 'version'])
-		assert.ok(params.includes(name), name)
-	for (const name of ['token', 'key', 'sig', 'signature', 'jwt', 'session', 'code'])
-		assert.ok(!params.includes(name), `${name} is not a parameter to show`)
-	assert.deepEqual(addressParamsOf({}), [])
-})
-
-test('an address without a scheme is cleaned as any other: relative, without a protocol, without slashes', () => {
-	const cleaner = () => createCleaner({ key: KEY, params: KNOWN })
-	for (const [written, shown] of [
-		[`/api/download/a1?token=${TOKEN}`, '/api/download/a1?hidden'],
-		[`//cdn.example/f.glb?sig=${TOKEN}`, '//cdn.example/f.glb?hidden'],
-		[`cdn.example/f.glb?sig=${TOKEN}`, 'cdn.example/f.glb?hidden'],
-		[`download?sig=${TOKEN}&expires=1798400000`, 'download?hidden'],
-		[`\\/api\\/download\\/a1?token=${TOKEN}`, '\\/api\\/download\\/a1?hidden'],
-		[`/files/a1.glb;sig=${TOKEN}`, '/files/a1.glb;hidden'],
-		[`/files/${'a1B2'.repeat(12)}/a1.glb`, '/files/hidden/a1.glb'],
-		// What the contract documents is still read.
-		['/embed/studio/a1/?tab=texture&save=1', '/embed/studio/a1/?tab=texture&save=1'],
-		['/studios/3d/a1/mesh/', '/studios/3d/a1/mesh/']
-	]) {
-		assert.equal(cleaner().text(written), shown, written)
-		assert.equal(cleaner().text(`Get it at ${written}.`), `Get it at ${shown}.`, written)
-		const answer = cleaner().message({ result: { files: [{ url: written }] } })
-		assert.equal(answer.result.files[0].url, shown, written)
-		assert.ok(!JSON.stringify(answer).includes(TOKEN), written)
-	}
-})
-
-test('an address written as the name of a property is cleaned too', () => {
-	const address = `https://media.gripforge.ai/a1/model.glb?sig=${TOKEN}`
-	const cleaned = createCleaner({ params: KNOWN }).message({
-		[address]: 1,
-		[`/api/download/a1?token=${TOKEN}`]: 2
-	})
-	assert.deepEqual(cleaned, {
-		'https://media.gripforge.ai/a1/model.glb?hidden': 1,
-		'/api/download/a1?hidden': 2
-	})
-})
-
-test('a documented parameter does not carry an address with a secret, nor a token', () => {
-	const inner = encodeURIComponent(`https://media.gripforge.ai/a1/model.glb?sig=${TOKEN}`)
-	assert.equal(
-		maskAddress(`https://gripforge.ai/open/?tab=${inner}`, KNOWN),
-		'https://gripforge.ai/open/?hidden'
-	)
-	assert.equal(
-		maskAddress(`https://gripforge.ai/open/?tab=${'a1B2'.repeat(12)}`, KNOWN),
-		'https://gripforge.ai/open/?hidden'
-	)
-	// An address without a secret in such a parameter is read.
-	const plain = `https://gripforge.ai/open/?tab=${encodeURIComponent('/studios/3d/a1/')}`
-	assert.equal(maskAddress(plain, KNOWN), plain)
-})
-
-test('a token cut by a sign an address does not hold leaves no end to read', () => {
-	const [start, end] = [TOKEN.slice(0, 9), TOKEN.slice(9)]
-	for (const cut of ["'", '{', '}', '|', '^'])
-		assert.equal(
-			createCleaner({ params: KNOWN }).text(
-				`See https://media.gripforge.ai/a1/model.glb?sig=${start}${cut}${end} now`
-			),
-			'See https://media.gripforge.ai/a1/model.glb?hidden now',
-			cut
-		)
+	// Written for an address too.
+	const odd = 'a key/with signs+1'
+	assert.equal(createCleaner({ key: odd }).text(`k=${encodeURIComponent(odd)}`), 'k=hidden')
 })
 
 test('the key written with escapes in a text that is not JSON does not come through', () => {
@@ -215,7 +237,7 @@ test('the key written with escapes in a text that is not JSON does not come thro
 		return false
 	}
 	assert.ok(holdsKey(`echo: {"k":"${escaped}"}`), 'the test reads an escaped key')
-	const cleaner = createCleaner({ key: KEY, params: KNOWN })
+	const cleaner = createCleaner({ key: KEY })
 	for (const text of [
 		`Bearer ${escaped} refused`,
 		`"${escaped}"`,

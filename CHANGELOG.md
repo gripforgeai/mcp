@@ -57,7 +57,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Fixed: the studio page no longer freezes, at times, after the window has refused to open another one.
 - Added: the explorer, a static page that shows the tools of the server to a person, with their forms and examples, links
   each one to its documentation page, and opens a studio by the address the server gives. It reads and opens; it does not
-  spend, publish or write. Nothing deploys it yet.
+  spend, publish or write. Nothing deploys it yet. Its third-party tool runs in a frame without network and never sees
+  the key; it reads a handle in place of each address of an answer, and the page keeps the address.
 
 ## 0.1.168
 

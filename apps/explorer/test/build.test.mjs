@@ -173,7 +173,7 @@ test('the frame is drawn closed, and its page names every script and sheet by it
 })
 
 /** Runs the bridge as a browser would, in a page that is or is not a closed frame. */
-function runBridge({ origin, framed }) {
+function runBridge({ origin, framed, location }) {
 	const written = []
 	const posted = []
 	const tool = 'the text of the tool'
@@ -207,6 +207,7 @@ function runBridge({ origin, framed }) {
 		}
 	}
 	const context = {
+		...(location ? { location } : {}),
 		self: { origin },
 		window,
 		document,
@@ -245,6 +246,29 @@ test('the bridge writes the script of the third-party tool only after it checked
 	assert.equal(typeof context.fetch, 'function')
 	const bridge = readFileSync(join(here, 'src/frame/bridge.js'), 'utf8')
 	assert.ok(bridge.indexOf('globalThis.fetch =') < bridge.indexOf("getElementById('gfx-tool')"))
+})
+
+test('the bridge starts nothing in a closed frame drawn by a page of another site', () => {
+	const site = 'https://gripforge.ai'
+	const drawnBy = (...ancestorOrigins) =>
+		runBridge({ origin: 'null', framed: true, location: { origin: site, ancestorOrigins } })
+	for (const parent of ['https://192.0.2.1', `${site}.invalid`, 'null']) {
+		const { root, written, posted, context } = drawnBy(parent, site)
+		assert.equal(root.dataset.gfx, 'refused', parent)
+		assert.equal(written.length, 0, parent)
+		assert.equal(posted.length, 0, parent)
+		assert.equal(context.fetch, undefined)
+	}
+	// Drawn by a page of its own site, it starts; and so does it in a browser that does not say who drew it.
+	for (const started of [
+		drawnBy(site),
+		drawnBy(site, 'https://192.0.2.1'),
+		drawnBy(),
+		runBridge({ origin: 'null', framed: true, location: { origin: site } })
+	]) {
+		assert.equal(started.root.dataset.gfx, undefined)
+		assert.equal(JSON.stringify(started.posted), '[{"type":"gfx:ready"}]')
+	}
 })
 
 test('in the closed frame, no peer connection, and no element that asks the outside by its presence', () => {

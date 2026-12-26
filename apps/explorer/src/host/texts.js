@@ -25,6 +25,9 @@ export const TEXTS = {
 		openStudio: 'Open the studio',
 		expires: 'Valid until {time}.',
 		linkRefused: 'The server gave an address that this page does not open.',
+		links: 'Addresses of the last answer',
+		linksHelp:
+			'The tool below reads a handle such as link:1 in place of each address. This page keeps the address, and shows it when it leads to GripForge.',
 		docOf: 'Documentation of {tool}',
 		notPlayed:
 			'The explorer does not run this tool: it only reads, and opens studios. Ask your agent to run it.',
@@ -55,6 +58,9 @@ export const TEXTS = {
 		openStudio: 'Ouvrir le studio',
 		expires: "Valable jusqu'à {time}.",
 		linkRefused: "Le serveur a donné une adresse que cette page n'ouvre pas.",
+		links: 'Adresses de la dernière réponse',
+		linksHelp:
+			"L'outil ci-dessous lit une poignée comme link:1 à la place de chaque adresse. Cette page garde l'adresse, et la montre quand elle mène chez GripForge.",
 		docOf: 'Documentation de {tool}',
 		notPlayed:
 			"L'explorateur ne lance pas cet outil : il lit, et il ouvre des studios. Demande à ton agent de le lancer.",

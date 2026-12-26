@@ -547,11 +547,15 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 			const answer = await until('the answer of studio_open', () =>
 				run(`${pane}.querySelector('.mcpi-res').textContent`, frame)
 			)
-			assert.match(answer, /embed\/studio\/a1\/\?hidden/)
-			assert.ok(
-				!(await run(`document.documentElement.outerHTML`, frame)).includes(TOKEN),
-				'the token is in the frame'
+			// The frame reads a handle; the page says where it leads.
+			assert.match(answer, /link:\d+/)
+			const inFrame = await run(`document.documentElement.outerHTML`, frame)
+			assert.ok(!inFrame.includes(TOKEN), 'the token is in the frame')
+			assert.ok(!inFrame.includes(site.studio), 'the address of the studio is in the frame')
+			const listed = await run(
+				`[...document.querySelectorAll('#links-list li')].map((line) => [line.querySelector('code').textContent, line.querySelector('a')?.href ?? null])`
 			)
+			assert.deepEqual(listed, [[/link:\d+/.exec(answer)[0], href]])
 			const call = site.sent.findLast(({ body }) => body.includes('"studio_open"'))
 			assert.deepEqual(JSON.parse(call.body).params.arguments.settings, { light: 'sunset' })
 		}
@@ -682,6 +686,37 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 			document.body.append(open)
 		})`)
 			assert.deepEqual(framed, { state: 'refused', tool: false, scripts: 2 })
+			// In a closed frame, drawn by a page of another site: the bridge reads who drew it, and says nothing.
+			// The same frame drawn by the site itself says it is ready: the trial can hear it.
+			const drawn = `new Promise((resolve) => {
+				const closed = document.createElement('iframe')
+				closed.setAttribute('sandbox', 'allow-scripts')
+				addEventListener('message', (event) => {
+					if (event.source === closed.contentWindow && event.data?.type === 'gfx:ready') resolve('ready')
+				})
+				closed.onload = () => setTimeout(() => resolve('silent'), 2000)
+				closed.src = ${JSON.stringify(`${site.origin}/frame.html`)}
+				document.body.append(closed)
+			})`
+			assert.equal(await run(drawn), 'ready')
+			const { targetId } = await send('Target.createTarget', { url: `${site.studio}/` })
+			const other = await send('Target.attachToTarget', { targetId, flatten: true })
+			const elsewhere = async (expression) => {
+				const { result, exceptionDetails } = await send(
+					'Runtime.evaluate',
+					{ expression, awaitPromise: true, returnByValue: true },
+					other.sessionId
+				)
+				if (exceptionDetails) throw new Error(exceptionDetails.text)
+				return result.value
+			}
+			await until('the page of another site', () =>
+				elsewhere(
+					`document.readyState === 'complete' && location.origin === ${JSON.stringify(site.studio)}`
+				)
+			)
+			assert.equal(await elsewhere(drawn), 'silent')
+			await send('Target.closeTarget', { targetId })
 			// Opened by itself, as someone who types its address.
 			await send('Page.navigate', { url: `${site.origin}/frame.html` }, sessionId)
 			const alone = await until(

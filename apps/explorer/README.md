@@ -6,18 +6,22 @@ it opens studios. It does not spend, publish, write or delete: those tools are s
 
 It does not explain the tools. Each one has its documentation page on the site, and the explorer links to it.
 
-The list and the forms are drawn by a third-party tool, [mcp-inspector-web](THIRD-PARTY.md). It is kept apart:
+The list and the forms are drawn by a third-party tool, [mcp-inspector-web](THIRD-PARTY.md). It is kept apart.
 
-| What                    | How                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| In this repository      | Declared in the `package.json` of this folder only, at an exact version, with its hash in the lock file of this folder. The folder is not a workspace. `build.mjs` checks its files against `vendor.json` before using them.                                                                                                                                                                                                                                                                                                                                                                                                    |
-| In the browser          | It runs in a frame with `sandbox="allow-scripts"` and nothing else: no origin, so no cookie, no storage and no session; no form, no popup, no download, no way to move the page.                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| Its network             | None. The page of the frame holds everything in one file, named by hash in a policy that starts from `default-src 'none'`. Its `fetch` is replaced by a message to the page. Two things a policy does not close in Chrome are closed by the bridge, before the tool runs. Peer connections: the policy says `webrtc 'block'`, and the bridge takes their names away. The hints of a page (`<link rel="preconnect">`, `prerender`...): the frame cannot make such an element, since its policy refuses every text given as HTML (trusted types) and the bridge refuses to create a link, a frame, an object or a script by name. |
-| The key                 | It stays in a variable of the page. The page writes it on the requests itself. The frame never receives it: each answer is read, cleaned value by value and written again, so a key the server would repeat, even with escapes, does not come through. Of an event stream, the frame reads the data of each event, and no name but `message`.                                                                                                                                                                                                                                                                                   |
-| What reaches the server | One address, written when the page is built and named in the policy of the page. The handshake, the lists, and the calls of the tools that are played, each one written again by the page from the message it judged, with four headers of the frame (`accept`, `content-type`, `mcp-protocol-version`, `mcp-session-id`) and no other. The page answers anything else itself, and the server never hears of it.                                                                                                                                                                                                                |
-| Addresses               | In every answer, whatever the tool, the frame reads an address with its query only when the contract documents each of its parameters. Any other parameter is a doubt (a token, a signature): the frame reads `?hidden`. A fragment, a user name and a token in the path are hidden too. An address is read as one with or without a scheme (`/download/a1?token=…`, `//host/file?sig=…`), as a value or as the name of a property. The address of an opened studio goes whole to the page, which checks where it leads and shows it as a link.                                                                                 |
-| Its look                | One sheet, [src/frame/overrides.css](src/frame/overrides.css), sets the colour properties the tool reads. No rule of the tool is copied.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| A frame that goes away  | The policy of the page only allows a frame of its own site, and the page adds a second policy with the exact address of `frame.html` before it draws the frame: the frame cannot load another address, of the site or not. If it loads anything again, the page closes it and forgets the key.                                                                                                                                                                                                                                                                                                                                  |
+**What protects.** The frame of the tool has no network, and it never sees the key. What the frame reads cannot leave
+it: in the trial, every way out that was tried gave 0 request, 0 connection and 0 datagram. Everything else below adds
+to that; nothing here promises that an answer of the server is cleaned of every secret it could hold.
+
+| What                    | How                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| In this repository      | Declared in the `package.json` of this folder only, at an exact version, with its hash in the lock file of this folder. The folder is not a workspace. `build.mjs` checks its files against `vendor.json` before using them.                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| In the browser          | It runs in a frame with `sandbox="allow-scripts"` and nothing else: no origin, so no cookie, no storage and no session; no form, no popup, no download, no way to move the page.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Its network             | None. The page of the frame holds everything in one file, named by hash in a policy that starts from `default-src 'none'`. Its `fetch` is replaced by a message to the page. Two things a policy does not close in Chrome are closed by the bridge, before the tool runs. Peer connections: the policy says `webrtc 'block'`, and the bridge takes their names away. The hints of a page (`<link rel="preconnect">`, `prerender`...): the frame cannot make such an element, since its policy refuses every text given as HTML (trusted types) and the bridge refuses to create a link, a frame, an object or a script by name.                                        |
+| The key                 | It stays in a variable of the page. The page writes it on the requests itself. The frame never receives it: each answer is read as JSON, cleaned value by value and written again, so a key the server would repeat, even with escapes, does not come through. Of an event stream, the frame reads the data of each event, and no name but `message`. Of the headers of an answer, it reads three, each in one form only: `content-type` (JSON or an event stream, written by the page), `mcp-protocol-version` (a date) and `mcp-session-id` (letters, digits, `.`, `_` and `-`, 128 at most); a value of another form, or one that holds the key, is left out.       |
+| What reaches the server | One address, written when the page is built and named in the policy of the page. The handshake, the lists, and the calls of the tools that are played, each one written again by the page from the message it judged, with four headers of the frame (`accept`, `content-type`, `mcp-protocol-version`, `mcp-session-id`) and no other. The page answers anything else itself, and the server never hears of it.                                                                                                                                                                                                                                                       |
+| Addresses               | The frame reads a handle (`link:1`) in place of an address, and the page keeps the address. In the result of a tool, an address is known by where it is: the fields the contract declares as one (a text named `url` or `…_url`, or with the format of an address) are replaced whole, whatever they hold. Anywhere else, one rule: a text that starts with `http://` or `https://` is replaced whole, up to the next space, quote or angle bracket. The page lists the addresses of the last answer next to their handles, and shows as a link the ones that lead to an origin it accepts (`--studio-origin`); the address of an opened studio is shown the same way. |
+| Its look                | One sheet, [src/frame/overrides.css](src/frame/overrides.css), sets the colour properties the tool reads. No rule of the tool is copied.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| A frame that goes away  | The policy of the page only allows a frame of its own site, and the page adds a second policy with the exact address of `frame.html` before it draws the frame: the frame cannot load another address, of the site or not. If it loads anything again, the page closes it and forgets the key.                                                                                                                                                                                                                                                                                                                                                                         |
 
 ## What is played
 
@@ -60,8 +64,10 @@ The defaults are in [explorer.json](explorer.json), with `notPlayed` (see above)
   opened by itself, or drawn in a frame that is not closed, has the origin of the site that serves it; what holds then
   is the page itself: the third-party tool is written in it as a text, and the bridge makes a script of it only after
   it checked that it runs in a frame without an origin. Outside of one, the tool is never loaded and nothing starts.
-- Another page may draw the frame in place of `index.html`. It then takes over the duties of
-  [src/host](src/host/README.md): the same attributes, the same relay, the key out of the frame.
+- Another page may draw the frame in place of `index.html`, from the same site: the bridge starts nothing when the
+  browser says that a page of another origin drew it (`location.ancestorOrigins`, which Chrome and Safari give and
+  Firefox does not). It then takes over the duties of [src/host](src/host/README.md): the same attributes, the same
+  relay, the key out of the frame.
 
 ## Test
 
@@ -86,15 +92,13 @@ See [test/](test/README.md). No test calls GripForge: the server is the fake one
   read it again when the tool or the browser changes.
 - The policy of the frame names `frame.html` by its path: a query after it is still the same file. The frame can ask
   the site that serves the explorer for that one file again, and nothing else.
-- The frame reads the path of an address, not its query, unless the contract documents every parameter: a download
-  address is shown by the server to the agent, not here.
-- Cleaning an answer is a reading of texts, with what that cannot know. A token is recognised by where it is written
-  (a query, a fragment, a user name, a parameter of a path) or by its shape in a path (a signed token, or 40 signs
-  and more): a short token written as a plain part of a path (`/t/<token>/file`) is read as a name. A token cut by a
-  space or a new line keeps its end. A parameter the contract documents is read, unless its value is a token by its
-  shape or holds an address with something to hide. The key is taken out as it is written, encoded for an address, or
-  behind JSON escapes at any depth; another encoding of it (base 64, another case) is not recognised. The server is
-  the one that must not repeat a key, and the frame has no way to send what it reads.
+- Outside of the fields the contract declares, an address is known by its `http://` or `https://` start only. An
+  address written without it in a free text (`/download/a1?token=…`, `cdn.example/file?sig=…`), or a token written
+  alone, is read by the frame as the server wrote it. The frame cannot send it anywhere.
+- A handle stands for a whole address: the frame shows `link:1`, not where it leads. The page shows it, for an origin
+  it accepts; an address that leads elsewhere, or that has no scheme, is kept and not shown.
+- The key is taken out as it is written, encoded for an address, or behind JSON escapes at any depth; another encoding
+  of it (base 64, another case) is not recognised. The server is the one that must not repeat a key.
 - The third-party tool has no French: the explorer replaces the texts its reduced screen shows, the others stay in
   English.
 - A studio opens in a new tab. Showing it in the page is the business of the site that hosts the explorer.
@@ -111,7 +115,12 @@ montrés, et laissés à l'agent.
 
 Elle n'explique pas les outils. Chacun a sa page de documentation sur le site, et l'explorateur y renvoie.
 
-La liste et les formulaires sont dessinés par un outil tiers, [mcp-inspector-web](THIRD-PARTY.md). Il est tenu à part :
+La liste et les formulaires sont dessinés par un outil tiers, [mcp-inspector-web](THIRD-PARTY.md). Il est tenu à part.
+
+**Ce qui protège.** Le cadre de l'outil n'a aucun réseau, et il ne voit jamais la clé. Ce que le cadre lit ne peut pas
+en sortir : dans l'essai, chaque sortie tentée a donné 0 requête, 0 connexion et 0 datagramme. Tout le reste
+ci-dessous s'y ajoute ; rien ici ne promet qu'une réponse du serveur est nettoyée de tout secret qu'elle pourrait
+porter.
 
 - **Dans le dépôt** : déclaré dans le seul `package.json` de ce dossier, à une version exacte, avec son empreinte dans
   le fichier de verrou de ce dossier, qui n'est pas un workspace. `build.mjs` contrôle ses fichiers contre
@@ -125,17 +134,22 @@ La liste et les formulaires sont dessinés par un outil tiers, [mcp-inspector-we
   fabriquer ni lien, ni cadre, ni objet, ni script : la politique refuse tout texte donné comme HTML, et le pont
   refuse leur création par nom).
 - **La clé** : elle reste dans une variable de la page, qui l'écrit elle-même sur les demandes. Le cadre ne la reçoit
-  jamais : chaque réponse est lue, nettoyée valeur par valeur puis réécrite, si bien qu'une clé que le serveur
-  répéterait, même échappée, ne passe pas. D'une réponse en flux, le cadre lit les données de chaque événement, et
-  aucun nom d'événement autre que `message`.
+  jamais : chaque réponse est lue comme du JSON, nettoyée valeur par valeur puis réécrite, si bien qu'une clé que le
+  serveur répéterait, même échappée, ne passe pas. D'une réponse en flux, le cadre lit les données de chaque événement,
+  et aucun nom d'événement autre que `message`. Des en-têtes d'une réponse, il en lit trois, chacun sous une seule
+  forme : `content-type` (JSON ou flux d'événements, écrit par la page), `mcp-protocol-version` (une date) et
+  `mcp-session-id` (lettres, chiffres, `.`, `_` et `-`, 128 au plus) ; une valeur d'une autre forme, ou qui porte
+  la clé, est écartée.
 - **Ce qui atteint le serveur** : une seule adresse, écrite à la construction et nommée dans la politique de la page.
   La poignée de main, les listes, et les appels des outils qui se jouent, chacun réécrit par la page à partir du
   message qu'elle a jugé, avec quatre en-têtes du cadre (`accept`, `content-type`, `mcp-protocol-version`,
   `mcp-session-id`) et aucun autre. La page répond elle-même à tout le reste.
-- **Les adresses** : dans toute réponse, quel que soit l'outil, le cadre lit une adresse avec sa requête seulement si
-  le contrat documente chacun de ses paramètres. Tout autre paramètre est un doute (jeton, signature) : le cadre lit
-  `?hidden`. Un fragment, un nom d'utilisateur et un jeton dans le chemin sont cachés aussi. Une adresse est lue comme telle avec ou sans schéma (`/download/a1?token=…`, `//hôte/fichier?sig=…`), en valeur comme en nom de propriété. L'adresse d'un studio
-  ouvert va entière à la page, qui vérifie où elle mène et la montre en lien.
+- **Les adresses** : le cadre lit une poignée (`link:1`) à la place d'une adresse, et la page garde l'adresse. Dans
+  le résultat d'un outil, une adresse se reconnaît à sa place : les champs que le contrat déclare comme tels (un texte
+  nommé `url` ou `…_url`, ou au format d'une adresse) sont remplacés entiers, quoi qu'ils portent. Partout ailleurs,
+  une seule règle : un texte qui commence par `http://` ou `https://` est remplacé entier, jusqu'au prochain espace, guillemet ou chevron.
+  La page liste les adresses de la dernière réponse à côté de leurs poignées, et montre en lien celles qui mènent à
+  une origine qu'elle accepte (`--studio-origin`) ; l'adresse d'un studio ouvert est montrée de la même façon.
 - **Son apparence** : une seule feuille, [src/frame/overrides.css](src/frame/overrides.css), pose les couleurs que
   l'outil lit. Aucune règle de l'outil n'est recopiée.
 - **Un cadre qui s'en va** : la politique de la page n'admet qu'un cadre de son propre site, et la page en ajoute une
@@ -161,8 +175,9 @@ le même site. Envoyer `Content-Security-Policy: frame-ancestors 'none'` avec `i
 second, un `frame.html` ouvert seul, ou dessiné dans un cadre qui n'est pas fermé, a l'origine du site qui le sert ; ce
 qui tient alors est la page elle-même : l'outil tiers y est écrit comme un texte, et le pont n'en fait un script
 qu'après avoir contrôlé qu'il tourne dans un cadre sans origine. Hors d'un tel cadre, l'outil n'est jamais chargé et
-rien ne démarre. Une autre page peut
-dessiner le cadre à la place d'`index.html` : elle reprend alors les devoirs de [src/host](src/host/README.md).
+rien ne démarre. Une autre page du même site peut dessiner le cadre à la place d'`index.html` : le pont ne démarre
+rien quand le navigateur dit qu'une page d'une autre origine l'a dessiné (`location.ancestorOrigins`, que Chrome et
+Safari donnent, pas Firefox). Elle reprend alors les devoirs de [src/host](src/host/README.md).
 
 **Tester.** Depuis la racine du dépôt, après `npm ci` à la racine et ici : `npm run explorer:test` (construction, types,
 tests de [test/](test/README.md)) et `npm run explorer:trial` (le cadre fermé dans le Chrome du poste, sans fenêtre).
@@ -175,8 +190,14 @@ Ce qui ferme les deux est le script du pont : il retire les noms des connexions 
 aucun moyen de fabriquer un lien ou un autre cadre (texte en HTML refusé par la politique, création par nom refusée par
 le pont) ; l'essai tente tous les moyens qu'il connaît. C'est une garde écrite ici, pas celle du
 navigateur : à relire quand l'outil ou le navigateur change. La politique du cadre nomme `frame.html` par son chemin : une requête après
-ce chemin reste le même fichier, que le cadre peut redemander au site qui sert l'explorateur, et rien d'autre. Le cadre
-lit le chemin d'une adresse, pas sa requête, sauf si le contrat en documente chaque paramètre. Nettoyer une réponse, c'est lire des textes, avec ce que cela ne peut pas savoir : un jeton se reconnaît à sa place (requête, fragment, nom d'utilisateur, paramètre d'un chemin) ou à sa forme dans un chemin (jeton signé, ou 40 signes et plus) ; un jeton court écrit comme une simple partie de chemin (`/t/<jeton>/fichier`) est lu comme un nom, et un jeton coupé par un espace ou un saut de ligne garde sa fin. Un paramètre que le contrat documente est lu, sauf si sa valeur a la forme d'un jeton ou porte une adresse qui a quelque chose à cacher. La clé est retirée telle qu'écrite, encodée pour une adresse, ou derrière des échappements JSON à toute profondeur ; un autre encodage (base 64, autre casse) n'est pas reconnu. C'est au serveur de ne pas répéter une clé, et le cadre n'a aucun moyen d'envoyer ce qu'il lit. L'outil tiers n'a pas de français : l'explorateur remplace les textes que
+ce chemin reste le même fichier, que le cadre peut redemander au site qui sert l'explorateur, et rien d'autre. Hors
+des champs que le contrat déclare, une adresse ne se reconnaît qu'à son début `http://` ou `https://` : une adresse
+écrite sans lui dans un texte libre (`/download/a1?token=…`, `cdn.example/fichier?sig=…`), ou un jeton écrit seul,
+est lu par le cadre tel que le serveur l'a écrit ; le cadre ne peut l'envoyer nulle part. Une poignée vaut pour une
+adresse entière : le cadre montre `link:1`, pas où elle mène ; la page le montre, pour une origine qu'elle accepte,
+et garde sans la montrer une adresse qui mène ailleurs ou qui n'a pas de schéma. La clé est retirée telle qu'écrite,
+encodée pour une adresse, ou derrière des échappements JSON à toute profondeur ; un autre encodage (base 64, autre
+casse) n'est pas reconnu : c'est au serveur de ne pas répéter une clé. L'outil tiers n'a pas de français : l'explorateur remplace les textes que
 son écran réduit montre, les autres restent en anglais. Un studio s'ouvre dans un nouvel onglet. Un exemple du contrat
 remplit un formulaire sans l'asset qu'il lui faut : copier d'abord un `asset_id` depuis une recherche. Monter la version
 de l'outil tiers est une décision : changer la version, relancer `npm install` ici, lire ses changements, mettre à jour

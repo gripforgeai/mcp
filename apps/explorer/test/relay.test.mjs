@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
-import { addressParamsOf, sheetsOf } from '../build.mjs'
-import { createRelay, READ_HEADERS, Refused, SENT_HEADERS } from '../src/host/relay.js'
+import { sheetsOf } from '../build.mjs'
+import { createRelay, READ_HEADERS, readHeader, Refused, SENT_HEADERS } from '../src/host/relay.js'
 import { fakeBackend } from './root.mjs'
 
 const KEY = ['relay', 'test', 'key', '7d1b9e3f5a'].join('-')
@@ -17,13 +17,12 @@ async function setUp(t, { answers = {}, scopes = ['read', 'write'], key = KEY } 
 	const { startFakeBackend, readManifest } = await fakeBackend()
 	const backend = await startFakeBackend({ keys: { [KEY]: scopes }, answers })
 	t.after(() => backend.close())
-	const page = { tools: null, opened: [], statuses: [], toFrame: [], toServer: [] }
+	const page = { tools: null, opened: [], links: [], statuses: [], toFrame: [], toServer: [] }
 	const relay = createRelay({
 		server: backend.url,
 		key: () => key,
 		sheets: sheetsOf(readManifest()),
 		studioOrigins: [STUDIO, 'https://gripforge.ai'],
-		addressParams: addressParamsOf(readManifest()),
 		texts,
 		fetch: (address, init) => {
 			page.toServer.push({ address: String(address), init })
@@ -31,6 +30,7 @@ async function setUp(t, { answers = {}, scopes = ['read', 'write'], key = KEY } 
 		},
 		onTools: (names) => (page.tools = names),
 		onOpened: (opened) => page.opened.push(opened),
+		onLinks: (links) => page.links.push(...links),
 		onStatus: (status) => page.statuses.push(status)
 	})
 	/** The `fetch` of the frame: a message to the page, as src/frame/bridge.js writes it. */
@@ -135,7 +135,70 @@ test('what the frame adds to its requests does not reach the server', async (t) 
 		'content-type',
 		'mcp-protocol-version'
 	])
-	assert.deepEqual(READ_HEADERS, ['content-type', 'mcp-protocol-version', 'mcp-session-id'])
+	assert.deepEqual(Object.keys(READ_HEADERS), [
+		'content-type',
+		'mcp-protocol-version',
+		'mcp-session-id'
+	])
+})
+
+test('a header of the server reaches the frame only in the form expected, and never with the key', async () => {
+	for (const [name, value, read] of [
+		['content-type', 'application/json', 'application/json'],
+		['Content-Type', 'Application/JSON;charset=UTF-8', 'application/json; charset=utf-8'],
+		['content-type', 'text/event-stream', 'text/event-stream'],
+		['content-type', 'text/event-stream; charset=utf-8', 'text/event-stream; charset=utf-8'],
+		['content-type', `application/json; note=${TOKEN}`, null],
+		['content-type', 'application/json; charset=utf-8; boundary=x', null],
+		['content-type', 'text/html', null],
+		['mcp-protocol-version', '2025-06-18', '2025-06-18'],
+		['mcp-protocol-version', `2025-06-18 ${TOKEN}`, null],
+		['mcp-protocol-version', 'draft', null],
+		[
+			'mcp-session-id',
+			'3f2b8c1e-4d5a-4f6b-8c7d-9e0f1a2b3c4d',
+			'3f2b8c1e-4d5a-4f6b-8c7d-9e0f1a2b3c4d'
+		],
+		['Mcp-Session-Id', 'a1.b2_c3-d4', 'a1.b2_c3-d4'],
+		['mcp-session-id', 'a'.repeat(128), 'a'.repeat(128)],
+		['mcp-session-id', 'a'.repeat(129), null],
+		['mcp-session-id', '', null],
+		['mcp-session-id', 'https://192.0.2.1/x', null],
+		['mcp-session-id', 'a b', null],
+		['mcp-session-id', 'a;b=c', null],
+		// The key has the form of a session: left out all the same.
+		['mcp-session-id', KEY, null],
+		['mcp-session-id', `s-${KEY}-1`, null],
+		['www-authenticate', 'Bearer', null],
+		['set-cookie', 'a=1', null],
+		['constructor', 'x', null]
+	])
+		assert.equal(readHeader(name, value, KEY), read, `${name}: ${value}`)
+
+	// The same through the relay: what has another form does not reach the frame.
+	const relay = createRelay({
+		server: 'https://gripforge.ai/mcp',
+		key: () => KEY,
+		sheets: {},
+		studioOrigins: [],
+		texts,
+		fetch: async () =>
+			new Response('{"jsonrpc":"2.0","id":1,"result":{}}', {
+				headers: {
+					'content-type': 'application/json;charset=UTF-8',
+					'mcp-protocol-version': `2025-06-18, ${TOKEN}`,
+					'mcp-session-id': KEY
+				}
+			})
+	})
+	const answer = await relay.handle({
+		url: 'https://gripforge.ai/mcp',
+		method: 'POST',
+		headers: [],
+		body: '{"jsonrpc":"2.0","id":1,"method":"ping"}'
+	})
+	assert.deepEqual(answer.headers, [['content-type', 'application/json; charset=utf-8']])
+	assert.equal(answer.body, '{"jsonrpc":"2.0","id":1,"result":{}}')
 })
 
 test('the server gets the message the page judged, written again: a name written twice says one thing', async (t) => {
@@ -169,7 +232,7 @@ test('the server gets the message the page judged, written again: a name written
 	assert.equal(page.toServer.length, 2)
 })
 
-test('an address signed in the answer of a tool that reads is cleaned too, as a stream or not', async (t) => {
+test('an address in the answer of a tool that reads is a handle for the frame, as a stream or not', async (t) => {
 	const address = `https://media.gripforge.ai/a1/model.glb?X-Signature=${TOKEN}&expires=1798400000`
 	const { connect, page } = await setUp(t, {
 		answers: {
@@ -183,12 +246,13 @@ test('an address signed in the answer of a tool that reads is cleaned too, as a 
 	})
 	const client = await connect()
 	const result = await client.callTool({ name: 'asset_search', arguments: { scope: 'mine' } })
-	assert.equal(
-		result.structuredContent.warnings[0].message,
-		'See https://media.gripforge.ai/a1/model.glb?hidden'
-	)
+	assert.match(result.structuredContent.warnings[0].message, /^See link:\d+$/)
 	assert.ok(!JSON.stringify(page.toFrame).includes(TOKEN))
-	assert.ok(!JSON.stringify(page.toFrame).includes('1798400000'))
+	assert.ok(!JSON.stringify(page.toFrame).includes('media.gripforge.ai'))
+	// The page keeps it, and does not open it: it leads to none of the origins it accepts.
+	assert.deepEqual(page.links, [
+		{ handle: result.structuredContent.warnings[0].message.slice(4), href: null }
+	])
 
 	// The same from a server that answers by an event stream, with fields the frame has no use for.
 	const message = {
@@ -218,7 +282,7 @@ test('an address signed in the answer of a tool that reads is cleaned too, as a 
 	})
 	assert.equal(
 		answer.body,
-		`event: message\ndata: ${JSON.stringify(message).replace(/\?X-Signature[^"]*/, '?hidden')}\n\n`
+		`event: message\ndata: ${JSON.stringify(message).replace(address, 'link:1')}\n\n`
 	)
 	// A server that repeats the key as the name of an event: the frame reads the data, not that name.
 	const named = createRelay({
@@ -294,7 +358,7 @@ test('the page reaches one address only', async (t) => {
 	assert.equal(backend.requests.length, 0)
 })
 
-test('a studio opens by the address of the server: the page gets it whole, the frame without its token', async (t) => {
+test('a studio opens by the address of the server: the page gets it whole, the frame a handle', async (t) => {
 	const address = `${STUDIO}/embed/studio/a1/?token=${TOKEN}&tab=texture&light=sunset&save=1`
 	const answer = {
 		job: { id: 'stu_1', kind: 'studio', status: 'waiting_user', progress: null },
@@ -312,14 +376,17 @@ test('a studio opens by the address of the server: the page gets it whole, the f
 	assert.deepEqual(page.opened, [
 		{ tool: 'studio_open', href: address, expiresAt: '2026-12-27T10:00:00Z', warnings: [] }
 	])
-	// A token is not a parameter the contract documents: the frame reads the address without its query.
-	assert.equal(result.structuredContent.url, `${STUDIO}/embed/studio/a1/?hidden`)
+	// The contract declares `url` as an address: the frame reads a handle, in the value and in the text.
+	const handle = result.structuredContent.url
+	assert.match(handle, /^link:\d+$/)
 	assert.deepEqual({ ...result.structuredContent, url: address }, answer)
-	assert.equal(JSON.parse(result.content[0].text).url, `${STUDIO}/embed/studio/a1/?hidden`)
+	assert.equal(JSON.parse(result.content[0].text).url, handle)
+	assert.deepEqual(page.links, [{ handle, href: address }])
 	assert.ok(!JSON.stringify(page.toFrame).includes(TOKEN))
+	assert.ok(!JSON.stringify(page.toFrame).includes(STUDIO))
 })
 
-test('an address that leads elsewhere is not shown as a link, and its token stays hidden', async (t) => {
+test('an address that leads elsewhere is not shown as a link, and the frame reads nothing of it', async (t) => {
 	const address = `https://192.0.2.1/embed/?token=${TOKEN}`
 	const { connect, page } = await setUp(t, {
 		answers: {
@@ -335,26 +402,45 @@ test('an address that leads elsewhere is not shown as a link, and its token stay
 	const client = await connect()
 	await client.callTool({ name: 'studio_open', arguments: { asset_id: 'a1' } })
 	assert.equal(page.opened[0].href, null)
+	assert.equal(page.links.length, 1)
+	assert.equal(page.links[0].href, null)
 	assert.ok(!JSON.stringify(page.toFrame).includes(TOKEN))
+	assert.ok(!JSON.stringify(page.toFrame).includes('192.0.2.1'))
 })
 
-test('a token too short to be told apart is hidden with its address all the same', async (t) => {
-	const { connect, page } = await setUp(t, {
-		answers: {
-			studio_open: () => ({
-				job: null,
-				url: `${STUDIO}/embed/studio/a1/?token=abc`,
-				opened: 'link',
-				expires_at: null,
-				warnings: []
-			})
-		}
-	})
-	const client = await connect()
-	const result = await client.callTool({ name: 'studio_open', arguments: { asset_id: 'a1' } })
-	assert.equal(result.structuredContent.url, `${STUDIO}/embed/studio/a1/?hidden`)
-	assert.equal(page.opened[0].href, `${STUDIO}/embed/studio/a1/?token=abc`)
-	assert.ok(!JSON.stringify(page.toFrame).includes('token=abc'))
+test('a declared address is a handle whatever its form: no scheme, a short token, a fragment', async (t) => {
+	for (const address of [
+		'/embed/studio/a1/?token=abc',
+		'//embed.gripforge.ai/embed/studio/a1/?t=abc',
+		'embed.gripforge.ai/t/abc/studio',
+		'callback#access_token=abc'
+	]) {
+		const { connect, page } = await setUp(t, {
+			answers: {
+				studio_open: () => ({
+					job: {
+						id: 'stu_1',
+						kind: 'studio',
+						status: 'waiting_user',
+						progress: null,
+						studio_url: address
+					},
+					url: address,
+					opened: 'link',
+					expires_at: null,
+					warnings: []
+				})
+			}
+		})
+		const client = await connect()
+		const result = await client.callTool({ name: 'studio_open', arguments: { asset_id: 'a1' } })
+		assert.match(result.structuredContent.url, /^link:\d+$/, address)
+		assert.equal(result.structuredContent.job.studio_url, result.structuredContent.url)
+		assert.equal(JSON.parse(result.content[0].text).url, result.structuredContent.url)
+		assert.ok(!JSON.stringify(page.toFrame).includes('abc'), address)
+		// Not an address the page can check: it is kept, and not opened.
+		assert.deepEqual(page.links, [{ handle: result.structuredContent.url, href: null }])
+	}
 })
 
 test('a page of the site opens too, and what the server says about it is kept', async (t) => {
@@ -373,8 +459,8 @@ test('a page of the site opens too, and what the server says about it is kept', 
 		arguments: { generator: 'model3d.generate', params: { type: 'object' } }
 	})
 	assert.equal(result.isError, undefined)
-	// Every parameter of this address is one the contract documents: the frame reads it as the server wrote it.
-	assert.equal(result.structuredContent.url, address)
+	assert.match(result.structuredContent.url, /^link:\d+$/)
+	assert.deepEqual(page.links, [{ handle: result.structuredContent.url, href: address }])
 	assert.deepEqual(page.opened, [
 		{
 			tool: 'generation_open',
