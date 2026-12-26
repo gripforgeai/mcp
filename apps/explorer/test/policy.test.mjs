@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { settingsOf, sheetsOf } from '../build.mjs'
-import { judge, messagesOf, playOf, RELAYED_METHODS } from '../src/host/policy.js'
+import { judge, messagesOf, partsOf, playOf, RELAYED_METHODS } from '../src/host/policy.js'
 import { fakeBackend } from './root.mjs'
 
 const texts = { notPlayed: 'not played', notRelayed: 'not relayed' }
@@ -170,4 +170,14 @@ test('the messages of an answer are read from JSON and from an event stream', ()
 		[{ id: 1, result: {} }, { id: 2 }]
 	)
 	assert.deepEqual(messagesOf('<html>', 'text/html'), [])
+})
+
+test('of an event, the name is kept only when it is the one of a message', () => {
+	const names = (body) => partsOf(body, 'text/event-stream').parts.map(({ event }) => event)
+	assert.deepEqual(names('event: message\ndata: {"id":1}\n\n'), ['message'])
+	// Any other name could carry what the server repeats: it is not passed on.
+	assert.deepEqual(
+		names('event: some-key-1f3a5c7e\ndata: {"id":1}\n\nevent: endpoint\ndata: x\n\n'),
+		[undefined, undefined]
+	)
 })

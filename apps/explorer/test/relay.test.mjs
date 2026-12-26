@@ -220,6 +220,25 @@ test('an address signed in the answer of a tool that reads is cleaned too, as a 
 		answer.body,
 		`event: message\ndata: ${JSON.stringify(message).replace(/\?X-Signature[^"]*/, '?hidden')}\n\n`
 	)
+	// A server that repeats the key as the name of an event: the frame reads the data, not that name.
+	const named = createRelay({
+		server: 'https://gripforge.ai/mcp',
+		key: () => KEY,
+		sheets: { reader: { play: 'read', examples: [] } },
+		studioOrigins: [],
+		texts,
+		fetch: async () =>
+			new Response(`event: ${KEY}\ndata: {"jsonrpc":"2.0","id":1,"result":{}}\n\n`, {
+				headers: { 'content-type': 'text/event-stream' }
+			})
+	})
+	const heard = await named.handle({
+		url: 'https://gripforge.ai/mcp',
+		method: 'POST',
+		headers: [],
+		body: '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"reader"}}'
+	})
+	assert.equal(heard.body, 'data: {"jsonrpc":"2.0","id":1,"result":{}}\n\n')
 })
 
 test('a tool that writes, publishes or spends is answered by the page, not by the server', async (t) => {

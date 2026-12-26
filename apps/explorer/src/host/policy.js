@@ -105,9 +105,12 @@ function refuse(id, code, message) {
 	}
 }
 
+/** Names of events passed on to the frame: a closed list. A server could repeat anything in another name. */
+export const EVENT_NAMES = Object.freeze(['message'])
+
 /**
  * A response body, part by part: one JSON text, or the events of an event stream. A part that is JSON is read; the
- * other ones keep their text. Of an event, only its name and its data are kept.
+ * other ones keep their text. Of an event, only its data is kept, and its name when it is one of the list.
  *
  * @param {string} body
  * @param {string} contentType
@@ -127,7 +130,7 @@ export function partsOf(body, contentType) {
 							.map((line) => line.slice(name.length + 1).replace(/^ /, ''))
 					const [named] = field('event')
 					return {
-						...(named && /^[\w.-]{1,64}$/.test(named) ? { event: named } : {}),
+						...(EVENT_NAMES.includes(named) ? { event: named } : {}),
 						text: field('data').join('\n')
 					}
 				})

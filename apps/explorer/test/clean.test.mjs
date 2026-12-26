@@ -128,3 +128,104 @@ test('the parameters the frame may read are the ones the contract documents', as
 		assert.ok(!params.includes(name), `${name} is not a parameter to show`)
 	assert.deepEqual(addressParamsOf({}), [])
 })
+
+test('an address without a scheme is cleaned as any other: relative, without a protocol, without slashes', () => {
+	const cleaner = () => createCleaner({ key: KEY, params: KNOWN })
+	for (const [written, shown] of [
+		[`/api/download/a1?token=${TOKEN}`, '/api/download/a1?hidden'],
+		[`//cdn.example/f.glb?sig=${TOKEN}`, '//cdn.example/f.glb?hidden'],
+		[`cdn.example/f.glb?sig=${TOKEN}`, 'cdn.example/f.glb?hidden'],
+		[`download?sig=${TOKEN}&expires=1798400000`, 'download?hidden'],
+		[`\\/api\\/download\\/a1?token=${TOKEN}`, '\\/api\\/download\\/a1?hidden'],
+		[`/files/a1.glb;sig=${TOKEN}`, '/files/a1.glb;hidden'],
+		[`/files/${'a1B2'.repeat(12)}/a1.glb`, '/files/hidden/a1.glb'],
+		// What the contract documents is still read.
+		['/embed/studio/a1/?tab=texture&save=1', '/embed/studio/a1/?tab=texture&save=1'],
+		['/studios/3d/a1/mesh/', '/studios/3d/a1/mesh/']
+	]) {
+		assert.equal(cleaner().text(written), shown, written)
+		assert.equal(cleaner().text(`Get it at ${written}.`), `Get it at ${shown}.`, written)
+		const answer = cleaner().message({ result: { files: [{ url: written }] } })
+		assert.equal(answer.result.files[0].url, shown, written)
+		assert.ok(!JSON.stringify(answer).includes(TOKEN), written)
+	}
+})
+
+test('an address written as the name of a property is cleaned too', () => {
+	const address = `https://media.gripforge.ai/a1/model.glb?sig=${TOKEN}`
+	const cleaned = createCleaner({ params: KNOWN }).message({
+		[address]: 1,
+		[`/api/download/a1?token=${TOKEN}`]: 2
+	})
+	assert.deepEqual(cleaned, {
+		'https://media.gripforge.ai/a1/model.glb?hidden': 1,
+		'/api/download/a1?hidden': 2
+	})
+})
+
+test('a documented parameter does not carry an address with a secret, nor a token', () => {
+	const inner = encodeURIComponent(`https://media.gripforge.ai/a1/model.glb?sig=${TOKEN}`)
+	assert.equal(
+		maskAddress(`https://gripforge.ai/open/?tab=${inner}`, KNOWN),
+		'https://gripforge.ai/open/?hidden'
+	)
+	assert.equal(
+		maskAddress(`https://gripforge.ai/open/?tab=${'a1B2'.repeat(12)}`, KNOWN),
+		'https://gripforge.ai/open/?hidden'
+	)
+	// An address without a secret in such a parameter is read.
+	const plain = `https://gripforge.ai/open/?tab=${encodeURIComponent('/studios/3d/a1/')}`
+	assert.equal(maskAddress(plain, KNOWN), plain)
+})
+
+test('a token cut by a sign an address does not hold leaves no end to read', () => {
+	const [start, end] = [TOKEN.slice(0, 9), TOKEN.slice(9)]
+	for (const cut of ["'", '{', '}', '|', '^'])
+		assert.equal(
+			createCleaner({ params: KNOWN }).text(
+				`See https://media.gripforge.ai/a1/model.glb?sig=${start}${cut}${end} now`
+			),
+			'See https://media.gripforge.ai/a1/model.glb?hidden now',
+			cut
+		)
+})
+
+test('the key written with escapes in a text that is not JSON does not come through', () => {
+	const escaped = [...KEY]
+		.map((letter) => `\\u${letter.charCodeAt(0).toString(16).padStart(4, '0')}`)
+		.join('')
+	const nest = (value, times) => (times ? JSON.stringify({ t: nest(value, times - 1) }) : value)
+	/** What a frame could do with what it reads: read every text as JSON again, whole or from its first bracket. */
+	const holdsKey = (value) => {
+		if (typeof value === 'string') {
+			if (value.includes(KEY)) return true
+			for (const text of [value, /[[{"].*[\]}"]/s.exec(value)?.[0]]) {
+				if (!text) continue
+				try {
+					const parsed = JSON.parse(text)
+					if (parsed !== value && holdsKey(parsed)) return true
+				} catch {
+					// Not JSON.
+				}
+			}
+			return false
+		}
+		if (value && typeof value === 'object')
+			return Object.entries(value).some(([name, item]) => holdsKey(name) || holdsKey(item))
+		return false
+	}
+	assert.ok(holdsKey(`echo: {"k":"${escaped}"}`), 'the test reads an escaped key')
+	const cleaner = createCleaner({ key: KEY, params: KNOWN })
+	for (const text of [
+		`Bearer ${escaped} refused`,
+		`"${escaped}"`,
+		`{"k":"${escaped}"`,
+		`echo: {"k":"${escaped}"}`,
+		...[6, 7, 9].map((times) => nest(`{"k":"${escaped}"}`, times))
+	]) {
+		assert.ok(!holdsKey(cleaner.text(text)), text.slice(0, 60))
+		assert.ok(!holdsKey(cleaner.message({ result: { text } })), text.slice(0, 60))
+	}
+	// A text with a backslash and no key stays as it is.
+	assert.equal(cleaner.text('an \\u0041 and a \\n are kept'), 'an \\u0041 and a \\n are kept')
+})
