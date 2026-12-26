@@ -15,13 +15,13 @@ export const LIMITS = {
 	instructions: 2000,
 	/** Some clients only show the beginning: the first paragraph must stand alone. */
 	firstParagraph: 500,
-	descriptionsBytes: 8 * 1024,
+	descriptionsBytes: 9 * 1024,
 	/**
-	 * About 17,000 tokens for a client that loads every tool at once. It bears on the longest list that one client
+	 * About 19,000 tokens for a client that loads every tool at once. It bears on the longest list that one client
 	 * receives: see {@link toolLists}. A new tool takes about 3 KB: keep descriptions short, and put the detail in
 	 * the documentation that doc_get reads.
 	 */
-	toolListBytes: 68 * 1024
+	toolListBytes: 76 * 1024
 }
 
 export interface ContractState {

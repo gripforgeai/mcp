@@ -88,7 +88,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   skeleton, its materials and their maps, its levels of detail. Clips or a material are exported as a new asset; an animation or
   a texture of the user is imported into a model, as a new version. Not served yet.
 - Changed: the ceiling of `tools/list` bears on the longest list that one client receives, hosted or local, not on every tool
-  together. The ceiling goes from 60 to 68 KiB.
+  together. The ceiling goes from 60 to 76 KiB, and that of the descriptions from 8 to 9 KiB: the elements of a 3D model have
+  one tool per gesture, five in all, instead of three tools with arguments that only go with some cases.
 
 ## 0.1.168
 
