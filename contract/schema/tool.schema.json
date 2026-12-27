@@ -242,7 +242,7 @@
           "given": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$",
-            "description": "Set of test data the example is played on."
+            "description": "Set of test data the example is played on, alone and from a new start: an example never sees what another wrote."
           },
           "title": {
             "$ref": "#/$defs/texts"

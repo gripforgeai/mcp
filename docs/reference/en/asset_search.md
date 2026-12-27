@@ -29,7 +29,8 @@ Find assets (3D models, textures, skies, animations, HUD, images, sounds) among 
 | `status` | `"processing" \| "ready" \| "failed"` | no | State of the last version. Only with scope mine. |
 | `license` | `string` | no | License code. Only with scope community. Example: cc0. |
 | `proposals` | `boolean` | no | true: only the images proposed by a generation and not kept yet. Only with scope mine. |
-| `order` | `"recent" \| "updated" \| "name" \| "popular"` | no | updated and name: scope mine. popular: scope community, the most added first. |
+| `project_id` | `string` | no | Only the assets of this project, from project_list. "none": those in no project. Only with scope mine. |
+| `order` | `"recent" \| "oldest" \| "updated" \| "name" \| "name_desc" \| "kind" \| "size" \| "status" \| "popular"` | no | popular: scope community, the most added first. recent: both. The others: scope mine; size, the largest first. |
 | `response_format` | `"concise" \| "detailed"` | no | detailed adds tags, size, preview, publisher and licenses. |
 | `cursor` | `string` | no | next_cursor of the previous page. Leave out for the first one. |
 
@@ -47,6 +48,7 @@ Find assets (3D models, textures, skies, animations, HUD, images, sounds) among 
 | `assets[].status` | `"processing" \| "ready" \| "failed" \| null` | no |  |
 | `assets[].proposal` | `boolean` | no |  |
 | `assets[].studio_url` | `string \| null` | no |  |
+| `assets[].project_id` | `string \| null` | no | Project of "My assets" it is sorted into. Null: none. Only with scope mine. |
 | `assets[].tags` | `string[]` | no |  |
 | `assets[].size_bytes` | `integer \| null` | no |  |
 | `assets[].thumbnail_url` | `string \| null` | no | Signed address, for a short time. |
@@ -65,6 +67,7 @@ Find assets (3D models, textures, skies, animations, HUD, images, sounds) among 
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
 | `asset.category_not_found` | Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound. |
+| `asset.asset_project_not_found` | There is no such project in the space of this key. Read its project_id with project_list, then call again. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
@@ -99,7 +102,8 @@ Result:
       "kind": "$any",
       "status": "ready",
       "proposal": false,
-      "studio_url": "$any"
+      "studio_url": "$any",
+      "project_id": "$any"
     }
   ],
   "total": "$any",
@@ -181,7 +185,8 @@ Result:
       "kind": null,
       "status": "ready",
       "proposal": true,
-      "studio_url": null
+      "studio_url": null,
+      "project_id": "$any"
     }
   ],
   "total": "$any",
@@ -191,3 +196,56 @@ Result:
 ```
 
 `$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### The assets of a project, the largest first
+
+Call:
+
+```json
+{
+  "name": "asset_search",
+  "arguments": {
+    "project_id": "$fixture.project",
+    "order": "size"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "assets": "$any",
+  "total": "$any",
+  "next_cursor": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### The assets that are in no project
+
+Call:
+
+```json
+{
+  "name": "asset_search",
+  "arguments": {
+    "project_id": "none"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "assets": "$any",
+  "total": "$any",
+  "next_cursor": "$any",
+  "warnings": []
+}
+```
+
+`$any` stands for any value.

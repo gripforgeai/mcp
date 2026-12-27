@@ -9,11 +9,15 @@
   "reflects": [
     {
       "page": "community-asset",
-      "action": "add to my assets"
+      "action": "add to my assets, add to my project"
     },
     {
       "page": "community",
-      "action": "add to my assets"
+      "action": "add to my assets, add to my project"
+    },
+    {
+      "page": "assets",
+      "action": "copy an asset"
     }
   ],
   "access": {
@@ -29,28 +33,38 @@
     "openWorldHint": false
   },
   "title": {
-    "en": "Add a community asset",
-    "fr": "Ajouter un asset de la communauté"
+    "en": "Copy an asset into My assets",
+    "fr": "Copier un asset dans Mes assets"
   },
   "description": {
-    "en": "Add an asset of the community to the assets of the user: a free copy, with its files, that can then be changed. It takes storage. Each call makes a new copy. A pack comes with the assets it holds.",
-    "fr": "Ajoute un asset de la communauté aux assets de l'utilisateur : une copie gratuite, avec ses fichiers, qui peut ensuite être modifiée. Elle prend du stockage. Chaque appel fait une nouvelle copie. Un pack arrive avec les assets qu'il contient."
+    "en": "Copy an asset into the assets of the user: one of the community, or one of their own (asset_id). A free copy with its files, that can then be changed. It takes storage, and each call makes a new copy. The description, the images and the publication are not copied. project_id sorts the copy into a project. A community pack comes with the assets it holds, in a project of its own.",
+    "fr": "Copie un asset dans ceux de l'utilisateur : un asset de la communauté, ou l'un des siens (asset_id). Copie gratuite, avec ses fichiers, modifiable ensuite. Elle prend du stockage, et chaque appel en fait une nouvelle. Ni la description, ni les images, ni la publication ne sont copiées. project_id range la copie dans un projet. Un pack de la communauté arrive avec ses assets, dans un projet à lui."
   },
   "input": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["community_id"],
+    "required": [],
     "properties": {
       "community_id": {
         "type": "string",
-        "description": "Published version, from asset_search with scope community.",
-        "x-fr": "Version publiée, lue dans asset_search avec scope community."
+        "description": "Published version, from asset_search with scope community. Give either community_id or asset_id.",
+        "x-fr": "Version publiée, lue dans asset_search avec scope community. Donner community_id ou asset_id, pas les deux."
+      },
+      "asset_id": {
+        "type": "string",
+        "description": "Asset of the space of this key to copy, with its ready versions. Not a pack. Give either community_id or asset_id.",
+        "x-fr": "Asset de l'espace de cette clé à copier, avec ses versions prêtes. Pas un pack. Donner community_id ou asset_id, pas les deux."
+      },
+      "project_id": {
+        "type": "string",
+        "description": "Project that takes the copy, from project_list. Left out: no project. Not with a community pack.",
+        "x-fr": "Projet qui reçoit la copie, lu dans project_list. Absent : aucun projet. Pas avec un pack de la communauté."
       },
       "name": {
         "type": "string",
         "maxLength": 120,
-        "description": "Name of the copy. Left out: the same name.",
-        "x-fr": "Nom de la copie. Absent : le même nom."
+        "description": "Name of the copy. Left out: the same name. Not with asset_id.",
+        "x-fr": "Nom de la copie. Absent : le même nom. Pas avec asset_id."
       }
     }
   },
@@ -64,6 +78,11 @@
         "description": "The copy.",
         "x-fr": "La copie."
       },
+      "project_id": {
+        "type": ["string", "null"],
+        "description": "Project of the copy. Null: none.",
+        "x-fr": "Projet de la copie. Null : aucun."
+      },
       "warnings": {
         "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
       }
@@ -72,6 +91,9 @@
   "errors": [
     "validation.failed",
     "asset.version_not_found",
+    "asset.not_found",
+    "asset.asset_project_not_found",
+    "asset.pack_copy",
     "disk_usage.over",
     "disk_usage.quota_exceeded",
     "auth.scope",
@@ -100,7 +122,56 @@
           "studio_url": "$any",
           "proposal": false
         },
+        "project_id": null,
         "warnings": []
+      }
+    },
+    {
+      "id": "add-to-project",
+      "given": "minimal",
+      "title": {
+        "en": "Add a published texture to a project",
+        "fr": "Ajouter une texture publiée à un projet"
+      },
+      "input": {
+        "community_id": "$fixture.communityTexture",
+        "project_id": "$fixture.project"
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$any",
+          "version": 1,
+          "name": "$any",
+          "category": "texture",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "project_id": "$fixture.project",
+        "warnings": []
+      }
+    },
+    {
+      "id": "copy-mine",
+      "given": "minimal",
+      "title": {
+        "en": "Copy one of my models into a project",
+        "fr": "Copier un de mes modèles dans un projet"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "project_id": "$fixture.project"
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$any",
+          "version": "$any",
+          "name": "$any",
+          "category": "3d",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "project_id": "$fixture.project",
+        "warnings": "$any"
       }
     }
   ]

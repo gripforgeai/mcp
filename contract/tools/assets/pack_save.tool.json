@@ -1,0 +1,238 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "pack_save",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "assets",
+      "action": "create a pack from assets of a project; change a pack: add, take off, reorder, update an item or all of them"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Create a pack or replace its content",
+    "fr": "Créer un pack ou remplacer son contenu"
+  },
+  "description": {
+    "en": "Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one same project (project_save sorts them), and no pack. To change a pack, read its latest version with asset_get and give back the pack_version_id read: a pack changed since is refused. The version written to an existing pack is not current: asset_update makes it so, if the user accepts.",
+    "fr": "Crée un pack, ou remplace son contenu : items est la nouvelle liste, dans l'ordre. Un pack prend des assets d'un même projet (project_save les range), et aucun pack. Pour le changer, lire sa dernière version par asset_get et rendre le pack_version_id lu : un pack changé depuis est refusé. La version écrite d'un pack existant n'est pas courante : asset_update la choisit, si l'utilisateur accepte."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["items"],
+    "properties": {
+      "pack_id": {
+        "type": "string",
+        "description": "asset_id of the pack to change, with base_version_id. Left out: a new pack, which needs name.",
+        "x-fr": "asset_id du pack à changer, avec base_version_id. Absent : un nouveau pack, qui demande name."
+      },
+      "base_version_id": {
+        "type": "string",
+        "description": "With pack_id: the pack_version_id of the asset_get answer that items come from, or of the last pack_save. It must be the latest version of the pack.",
+        "x-fr": "Avec pack_id : le pack_version_id de la réponse d'asset_get d'où vient items, ou du dernier pack_save. Ce doit être la dernière version du pack."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "description": "Name of the new pack. Not with pack_id: asset_update renames.",
+        "x-fr": "Nom du nouveau pack. Pas avec pack_id : asset_update renomme."
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["asset_id", "version"],
+          "properties": {
+            "asset_id": {
+              "type": "string",
+              "description": "Asset of the space of this key. Not a pack, unless the pack already holds it.",
+              "x-fr": "Asset de l'espace de cette clé. Pas un pack, sauf si le pack le contient déjà."
+            },
+            "version": {
+              "type": ["integer", "null"],
+              "minimum": 1,
+              "description": "Ready version that the pack shows. null: the latest ready one. Give the number read in pack_items to leave an item as it is.",
+              "x-fr": "Version prête que le pack montre. null : la dernière prête. Donner le numéro lu dans pack_items pour laisser un élément tel quel."
+            }
+          }
+        },
+        "minItems": 1,
+        "maxItems": 200,
+        "description": "The whole content, in order: what is left out leaves the pack.",
+        "x-fr": "Tout le contenu, dans l'ordre : ce qui est absent quitte le pack."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset", "pack_version_id", "is_current", "project_id", "warnings"],
+    "properties": {
+      "asset": {
+        "$ref": "../../shapes/asset.schema.json#/$defs/asset",
+        "description": "The pack, with the version written.",
+        "x-fr": "Le pack, avec la version écrite."
+      },
+      "pack_version_id": {
+        "type": "string",
+        "description": "Id of the version written: the base_version_id of the next change.",
+        "x-fr": "Id de la version écrite : le base_version_id du prochain changement."
+      },
+      "is_current": {
+        "type": "boolean",
+        "description": "false: the pack still shows its content of before, until asset_update gets current_version.",
+        "x-fr": "false : le pack montre encore son contenu d'avant, jusqu'à ce qu'asset_update reçoive current_version."
+      },
+      "project_id": {
+        "type": "string",
+        "description": "Project of the pack: the one of its items.",
+        "x-fr": "Projet du pack : celui de ses éléments."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "asset.not_found",
+    "asset.not_a_pack",
+    "asset.pack_changed",
+    "asset.pack_project_mismatch",
+    "asset.pack_version_invalid",
+    "asset.pack_nested",
+    "asset.pack_item_not_found",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "create",
+      "given": "project",
+      "title": {
+        "en": "Create a pack from two assets of one project",
+        "fr": "Créer un pack avec deux assets d'un même projet"
+      },
+      "input": {
+        "name": "Castle walls",
+        "items": [
+          {
+            "asset_id": "$fixture.asset3d",
+            "version": null
+          },
+          {
+            "asset_id": "$fixture.texture",
+            "version": 1
+          }
+        ]
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$any",
+          "version": 1,
+          "name": "Castle walls",
+          "category": "pack",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "pack_version_id": "$any",
+        "is_current": true,
+        "project_id": "$fixture.project",
+        "warnings": "$any"
+      }
+    },
+    {
+      "id": "update-item",
+      "given": "project",
+      "title": {
+        "en": "Bring one item to its latest version, and leave the other as it is",
+        "fr": "Mettre un élément à sa dernière version, et laisser l'autre tel quel"
+      },
+      "input": {
+        "pack_id": "$fixture.pack",
+        "base_version_id": "$fixture.packVersion",
+        "items": [
+          {
+            "asset_id": "$fixture.asset3d",
+            "version": null
+          },
+          {
+            "asset_id": "$fixture.texture",
+            "version": 1
+          }
+        ]
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.pack",
+          "version": 2,
+          "name": "$any",
+          "category": "pack",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "pack_version_id": "$any",
+        "is_current": false,
+        "project_id": "$fixture.project",
+        "warnings": "$any"
+      }
+    },
+    {
+      "id": "reorder",
+      "given": "project",
+      "title": {
+        "en": "Reorder the items, at the versions they have",
+        "fr": "Réordonner les éléments, aux versions qu'ils ont"
+      },
+      "input": {
+        "pack_id": "$fixture.pack",
+        "base_version_id": "$fixture.packVersion",
+        "items": [
+          {
+            "asset_id": "$fixture.texture",
+            "version": 1
+          },
+          {
+            "asset_id": "$fixture.asset3d",
+            "version": 1
+          }
+        ]
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.pack",
+          "version": "$any",
+          "name": "$any",
+          "category": "pack",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "pack_version_id": "$any",
+        "is_current": false,
+        "project_id": "$fixture.project",
+        "warnings": "$any"
+      }
+    }
+  ]
+}

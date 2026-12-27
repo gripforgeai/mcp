@@ -9,7 +9,7 @@
   "reflects": [
     {
       "page": "assets",
-      "action": "search, filters and order"
+      "action": "search, filters, projects and order"
     },
     {
       "page": "community",
@@ -100,12 +100,27 @@
         "description": "true: only the images proposed by a generation and not kept yet. Only with scope mine.",
         "x-fr": "true : seulement les images proposées par une génération et pas encore gardées. Seulement avec scope mine."
       },
+      "project_id": {
+        "type": "string",
+        "description": "Only the assets of this project, from project_list. \"none\": those in no project. Only with scope mine.",
+        "x-fr": "Seulement les assets de ce projet, lu dans project_list. « none » : ceux sans projet. Seulement avec scope mine."
+      },
       "order": {
         "type": "string",
-        "enum": ["recent", "updated", "name", "popular"],
+        "enum": [
+          "recent",
+          "oldest",
+          "updated",
+          "name",
+          "name_desc",
+          "kind",
+          "size",
+          "status",
+          "popular"
+        ],
         "default": "recent",
-        "description": "updated and name: scope mine. popular: scope community, the most added first.",
-        "x-fr": "updated et name : scope mine. popular : scope community, les plus ajoutés en premier."
+        "description": "popular: scope community, the most added first. recent: both. The others: scope mine; size, the largest first.",
+        "x-fr": "popular : scope community, les plus ajoutés en premier. recent : les deux. Les autres : scope mine ; size, les plus lourds en premier."
       },
       "response_format": {
         "type": "string",
@@ -162,6 +177,11 @@
             "studio_url": {
               "type": ["string", "null"]
             },
+            "project_id": {
+              "type": ["string", "null"],
+              "description": "Project of \"My assets\" it is sorted into. Null: none. Only with scope mine.",
+              "x-fr": "Projet de « Mes assets » où il est rangé. Null : aucun. Seulement avec scope mine."
+            },
             "tags": {
               "type": "array",
               "items": {
@@ -205,6 +225,7 @@
   "errors": [
     "validation.failed",
     "asset.category_not_found",
+    "asset.asset_project_not_found",
     "auth.scope",
     "http.forbidden",
     "rate.limited",
@@ -232,7 +253,8 @@
             "kind": "$any",
             "status": "ready",
             "proposal": false,
-            "studio_url": "$any"
+            "studio_url": "$any",
+            "project_id": "$any"
           }
         ],
         "total": "$any",
@@ -294,11 +316,47 @@
             "kind": null,
             "status": "ready",
             "proposal": true,
-            "studio_url": null
+            "studio_url": null,
+            "project_id": "$any"
           }
         ],
         "total": "$any",
         "next_cursor": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "in-project",
+      "given": "minimal",
+      "title": {
+        "en": "The assets of a project, the largest first",
+        "fr": "Les assets d'un projet, les plus lourds en premier"
+      },
+      "input": {
+        "project_id": "$fixture.project",
+        "order": "size"
+      },
+      "output": {
+        "assets": "$any",
+        "total": "$any",
+        "next_cursor": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "no-project",
+      "given": "minimal",
+      "title": {
+        "en": "The assets that are in no project",
+        "fr": "Les assets qui ne sont dans aucun projet"
+      },
+      "input": {
+        "project_id": "none"
+      },
+      "output": {
+        "assets": "$any",
+        "total": "$any",
+        "next_cursor": "$any",
         "warnings": []
       }
     }

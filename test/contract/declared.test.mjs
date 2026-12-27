@@ -28,6 +28,10 @@ const HOSTED = {
 		'element_list',
 		'material_extract',
 		'material_update',
+		'pack_save',
+		'project_delete',
+		'project_list',
+		'project_save',
 		'upload_finish',
 		'upload_start'
 	],
@@ -38,7 +42,7 @@ const HOSTED = {
 	docs: ['doc_get', 'doc_search']
 }
 
-test('the tools are declared in their category, and seven are still planned', () => {
+test('the tools are declared in their category, and eleven are still planned', () => {
 	for (const [id, names] of Object.entries(HOSTED))
 		assert.deepEqual(
 			namesWhere(({ category, runs }) => category === id && runs === 'hosted'),
@@ -53,7 +57,8 @@ test('the tools are declared in their category, and seven are still planned', ()
 		namesWhere(({ availability }) => availability !== 'stable'),
 		[
 			...['account_update', 'asset_delete', 'clip_add', 'clip_extract'],
-			...['element_list', 'material_extract', 'material_update']
+			...['element_list', 'material_extract', 'material_update', 'pack_save'],
+			...['project_delete', 'project_list', 'project_save']
 		]
 	)
 })
@@ -69,7 +74,7 @@ test('a key needs more than reading only for what writes, publishes, spends or d
 	const withScope = (scope) => namesWhere(({ access }) => access.scope === scope)
 	assert.deepEqual(withScope('spend'), ['account_update', 'generation_start'])
 	assert.deepEqual(withScope('publish'), ['asset_publish'])
-	assert.deepEqual(withScope('delete'), ['asset_delete'])
+	assert.deepEqual(withScope('delete'), ['asset_delete', 'project_delete'])
 	assert.deepEqual(withScope('write'), [
 		'asset_add',
 		'asset_update',
@@ -78,6 +83,8 @@ test('a key needs more than reading only for what writes, publishes, spends or d
 		'clip_extract',
 		'material_extract',
 		'material_update',
+		'pack_save',
+		'project_save',
 		'studio_open',
 		'upload_finish',
 		'upload_start'
@@ -743,10 +750,10 @@ test('asset_delete takes a version, the old versions or an original, and sends a
 		['asset.delete_on_site']
 	)
 	assert.match(fix('asset.delete_on_site').en, /^Nothing was deleted.*by the user only.*"url"/s)
-	// No way round: nothing else of the contract deletes an asset.
+	// No way round: nothing else of the contract deletes an asset. project_delete deletes a project, whose assets stay.
 	assert.deepEqual(
 		namesWhere(({ annotations }) => annotations.destructiveHint),
-		['asset_delete']
+		['asset_delete', 'project_delete']
 	)
 })
 

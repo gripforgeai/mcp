@@ -9,19 +9,19 @@ import type { Contract, Finding, JsonSchema, Tool } from './types.js'
 /** Everything an agent receives has a ceiling. Sizes in bytes are for the English texts sent. */
 export const LIMITS = {
 	tools: 30,
-	hosted: 24,
+	hosted: 28,
 	local: 4,
 	alwaysLoad: 3,
 	instructions: 2000,
 	/** Some clients only show the beginning: the first paragraph must stand alone. */
 	firstParagraph: 500,
-	descriptionsBytes: 9 * 1024,
+	descriptionsBytes: 11 * 1024,
 	/**
-	 * About 19,000 tokens for a client that loads every tool at once. It bears on the longest list that one client
+	 * About 22,000 tokens for a client that loads every tool at once. It bears on the longest list that one client
 	 * receives: see {@link toolLists}. A new tool takes about 3 KB: keep descriptions short, and put the detail in
 	 * the documentation that doc_get reads.
 	 */
-	toolListBytes: 76 * 1024
+	toolListBytes: 88 * 1024
 }
 
 export interface ContractState {

@@ -65,7 +65,7 @@ Delete for good a version of an asset, its old versions, or the original file of
 | `asset.version_not_found` | This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search. |
 | `asset.version_current` | Nothing was deleted: this is the current version. If the user wants it gone, make another ready version current with asset_update (current_version), then read a new preview. |
 | `asset.version_published` | Nothing was deleted: this version is published. With the agreement of the user, withdraw it with asset_publish, then read a new preview. Copies already added to other spaces stay. |
-| `asset.version_in_use` | Nothing was deleted: a pack or a HUD uses this version. The preview names them in kept (used_by). Tell the user: they change what uses it first, on the site. |
+| `asset.version_in_use` | Nothing was deleted: a pack or a HUD uses this version. The preview names them in kept (used_by). Tell the user. A pack: pack_save writes its content without this version, or with another one; once the user accepts, asset_update makes that new version of the pack the current one (current_version); then asset_delete, on the pack, takes off its versions that still hold it. A HUD: the user changes it first, on the site. |
 | `asset.version_processing` | Nothing was deleted: this version is still being prepared, or a generation is reading it. Follow the work with job_list, then read a new preview once it has ended. |
 | `asset.original_not_found` | Nothing was deleted: this version has no original file, or it was already deleted (original_removed in asset_get). There is nothing to free here. |
 | `asset.original_busy` | Nothing was deleted: a work is reading this original. Follow it with job_list, then read a new preview once it has ended. |
@@ -75,7 +75,7 @@ Delete for good a version of an asset, its old versions, or the original file of
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
-| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
+| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
 
 ## Examples
 

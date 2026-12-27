@@ -15,6 +15,7 @@ the tool is served.
 | [generator](generator.schema.json) | `generator`: what a list and a page say of a generator. `id` and `params`: the arguments that ask for one |
 | [upload](upload.schema.json)       | The arguments that say what uploaded files become, and what each one is, the same in the two packages     |
 | [page](page.schema.json)           | `cursor` and `nextCursor`: reading a long list page by page                                               |
+| [project](project.schema.json)     | `project`: a project of "My assets", a folder that sorts assets. Not a game                               |
 
 In an error, `fields` goes from the path of a value in the arguments (`/params/type`) to its messages.
 `openResult` always has `job`: null for a normal page of the site, that nothing can follow.
@@ -31,6 +32,7 @@ other tools send a short form that refers to it: see `x-short` in [schema/](../s
 suite par chaque outil long, `errorResult` par un outil qui échoue, `warnings` accompagne une réussite sans
 jamais bloquer, `spendResult` rend le travail lancé, ou `confirmation` : un coût à annoncer d'abord, rien n'étant
 lancé. `openResult` est une page à ouvrir pour l'utilisateur ; son `job` est null pour une page normale du site, que rien ne peut suivre.
+`project` est un projet de « Mes assets », un dossier qui range des assets, pas un jeu.
 `generator` décrit un générateur et les deux arguments qui en demandent un, `upload` les arguments qui disent ce que deviennent des fichiers envoyés, et ce qu'est chacun.
 Dans une erreur, `fields` va du chemin d'une valeur dans les arguments (`/params/type`) à ses messages. Un travail terminé a `result.assets`, vide quand rien n'a
 été créé, et `result.values` pour un générateur qui ne rend que des valeurs, ou pour l'analyse de fichiers avant un import : un objet ouvert, dont le contenu

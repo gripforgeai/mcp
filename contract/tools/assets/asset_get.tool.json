@@ -100,6 +100,11 @@
         "description": "Published version that was read. Null for an asset of the user.",
         "x-fr": "Version publiée lue. Null pour un asset de l'utilisateur."
       },
+      "project_id": {
+        "type": ["string", "null"],
+        "description": "Project of \"My assets\" it is sorted into. Null: none, or a published asset.",
+        "x-fr": "Projet de « Mes assets » où il est rangé. Null : aucun, ou un asset publié."
+      },
       "description": {
         "type": ["string", "null"]
       },
@@ -256,6 +261,11 @@
         "description": "Files of the version read, with these roles if any were given.",
         "x-fr": "Fichiers de la version lue, de ces rôles s'il en a été donné."
       },
+      "pack_version_id": {
+        "type": ["string", "null"],
+        "description": "Only for a pack of the user: id of the version whose content was read. It is the base_version_id of pack_save.",
+        "x-fr": "Seulement pour un pack de l'utilisateur : id de la version dont le contenu a été lu. C'est le base_version_id de pack_save."
+      },
       "pack_items": {
         "type": "array",
         "items": {
@@ -288,6 +298,17 @@
               "items": {
                 "type": "string"
               }
+            },
+            "latest_version": {
+              "type": ["integer", "null"],
+              "minimum": 1,
+              "description": "Its latest ready version: higher than version, the item can be updated. Null in another space.",
+              "x-fr": "Sa dernière version prête : plus haute que version, l'élément peut être mis à jour. Null dans un autre espace."
+            },
+            "published": {
+              "type": "boolean",
+              "description": "false: once the pack is published, nobody else sees this item.",
+              "x-fr": "false : une fois le pack publié, personne d'autre ne voit cet élément."
             }
           }
         },
@@ -331,6 +352,7 @@
           "proposal": false
         },
         "community_id": null,
+        "project_id": "$any",
         "description": null,
         "kind": "$any",
         "tags": [],
@@ -438,6 +460,7 @@
           "proposal": false
         },
         "community_id": null,
+        "project_id": "$any",
         "description": null,
         "kind": "$any",
         "tags": [],
@@ -493,12 +516,14 @@
           "proposal": false
         },
         "community_id": null,
+        "project_id": "$any",
         "description": null,
         "kind": null,
         "tags": [],
         "licenses": "$any",
         "versions": "$any",
         "files": [],
+        "pack_version_id": "$any",
         "pack_items": [
           {
             "asset_id": "$any",
@@ -506,10 +531,12 @@
             "version": 1,
             "name": "$any",
             "category": "3d",
-            "licenses": ["gripforge-only"]
+            "licenses": ["gripforge-only"],
+            "latest_version": "$any",
+            "published": "$any"
           }
         ],
-        "warnings": []
+        "warnings": "$any"
       }
     }
   ]
