@@ -4,7 +4,7 @@
 
 **Terminer un envoi**
 
-Importe les fichiers envoyés : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. upload_id est le fichier principal ; files ajoute les autres cartes d'une texture, les faces d'un ciel ou le .blend d'un modèle. analyze les regarde seulement, et conseille. Remplacer une seule carte : studio_open. Rend un travail import, à lire avec job_get.
+Importe les fichiers envoyés : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. upload_id est le fichier principal ; files ajoute les autres. analyze les regarde seulement, et conseille. Remplacer une seule carte : studio_open. Rend un travail import, à lire avec job_get. Recette : doc_get mcp/guides/import.
 
 |  |  |
 | --- | --- |
@@ -57,6 +57,7 @@ Importe les fichiers envoyés : nouvel asset (donner category et name) ou nouvel
 | `job.cost` | `number \| null` | non | Coût en crédits. Null quand le compte ne voit pas de coût. |
 | `job.charged` | `number \| null` | non | Crédits réellement débités. Un échec ne débite rien. |
 | `job.poll_after_s` | `number \| null` | non | Secondes à attendre avant job_get. Null quand le travail est fini. |
+| `job.created_at` | `string` | non | Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier. |
 | `job.result` | `object \| null` | non |  |
 | `job.result.assets` | `object[]` | oui |  |
 | `job.result.assets[].asset_id` | `string` | oui |  |

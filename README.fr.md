@@ -26,7 +26,8 @@ C'est le dépôt public de `@gripforgeai/mcp`, le client qui relie un agent IA �
 | --------------------------------- | ------------------------------------------------------------- |
 | [contract/](contract/README.md)   | Ce que sont les outils. Des données, la source unique.        |
 | [generated/](generated/README.md) | Ce que lisent les programmes : écrit depuis le contrat.       |
-| [docs/](docs/README.md)           | La référence des outils, écrite depuis le contrat.            |
+| [docs/](docs/README.md)           | La référence des outils et les recettes, depuis le contrat.   |
+| [plugin/](plugin/README.md)       | Un plugin avec un skill par recette. Pas encore publié.       |
 | [packages/](packages/README.md)   | Les paquets npm. Seul `packages/mcp` est destiné à npm.       |
 | [apps/](apps/README.md)           | Les programmes hors npm : fenêtre de studio, explorateur.     |
 | [tools/](tools/README.md)         | Les contrôles qui gardent ce dépôt public propre.             |

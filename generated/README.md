@@ -4,11 +4,11 @@ Written by `npm run gen` from the [contract](../contract/README.md). **Never edi
 contract, then run the command. They are committed, so that a reader has nothing to build and each pull
 request shows what changes for the public. `npm run guard:gen` fails when one is out of date.
 
-| File                    | Content                                                                                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `manifest.json`         | The whole contract in one file, `gripforge.mcp-manifest/1`: instructions, categories, pages, addresses of the site, needs, errors, shapes, tools. |
-| `types.d.ts`            | `ToolInput<'account_get'>` and `ToolOutput<'account_get'>`. A type may accept more than the schema: it does not replace it.                       |
-| [site/](site/README.md) | The list of the tools for a page of the site, one file per language.                                                                              |
+| File                    | Content                                                                                                                                                    |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `manifest.json`         | The whole contract in one file, `gripforge.mcp-manifest/1`: instructions, categories, pages, addresses of the site, needs, errors, shapes, tools, recipes. |
+| `types.d.ts`            | `ToolInput<'account_get'>` and `ToolOutput<'account_get'>`. A type may accept more than the schema: it does not replace it.                                |
+| [site/](site/README.md) | The list of the tools for a page of the site, one file per language.                                                                                       |
 
 About the manifest:
 
@@ -18,6 +18,8 @@ About the manifest:
   [packages/contract](../packages/contract/README.md), gives a tool as `tools/list` sends it.
 - `ownParams` gives, for each page of `studioUrls`, the parameters of the address that the server fills by itself. The
   other ones are settings. The same name may be one here and the other there, such as `source`.
+- `guides` holds the recipes that `doc_get` serves, each with its `doc_id`, and `guideIndex` the page that lists them.
+  `tools` names the tools a recipe calls or cites: a server leaves out a step whose tool it does not serve yet.
 - `fingerprint` changes with anything in the manifest, its version included. `fingerprintOf` computes it again.
 
 After a merge conflict here, do not merge by hand: run `npm run gen`. Files are always written in the same
@@ -36,6 +38,8 @@ des outils pour une page du site.
   tel que `tools/list` l'envoie.
 - `ownParams` donne, pour chaque page de `studioUrls`, les paramètres de l'adresse que le serveur remplit seul. Les autres
   sont des réglages. Un même nom peut être l'un ici et l'autre là, comme `source`.
+- `guides` porte les recettes que `doc_get` sert, chacune avec son `doc_id`, et `guideIndex` la page qui les liste. `tools`
+  nomme les outils qu'une recette appelle ou cite : un serveur omet une étape dont il ne sert pas encore l'outil.
 - `fingerprint` change avec tout le contenu, version comprise ; `fingerprintOf` le recalcule.
 
 En cas de conflit de fusion ici, ne pas fusionner à la main : lancer `npm run gen`. L'ordre est toujours le

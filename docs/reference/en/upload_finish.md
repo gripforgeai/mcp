@@ -4,7 +4,7 @@
 
 **Finish an upload**
 
-Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the other maps of a texture, the faces of a sky or the .blend of a model. analyze only looks at them and advises. To replace one map only: studio_open. Returns a job of kind import; read it with job_get.
+Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the others. analyze only looks at them and advises. To replace one map only: studio_open. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/import.
 
 |  |  |
 | --- | --- |
@@ -57,6 +57,7 @@ Import the files sent: a new asset (give category and name) or a new version (gi
 | `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
 | `job.charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
 | `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
+| `job.created_at` | `string` | no | When it was asked for: ISO 8601, UTC. |
 | `job.result` | `object \| null` | no |  |
 | `job.result.assets` | `object[]` | yes |  |
 | `job.result.assets[].asset_id` | `string` | yes |  |

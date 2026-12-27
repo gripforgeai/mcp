@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. What the model cannot play comes as warnings. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. Returns a job of kind import; read it with job_get.
+Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. What the model cannot play comes as warnings. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.
 
 |  |  |
 | --- | --- |
@@ -44,6 +44,7 @@ Import an animation into a 3D model: clips of an animation asset of the user, bo
 | `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
 | `job.charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
 | `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
+| `job.created_at` | `string` | no | When it was asked for: ISO 8601, UTC. |
 | `job.result` | `object \| null` | no |  |
 | `job.result.assets` | `object[]` | yes |  |
 | `job.result.assets[].asset_id` | `string` | yes |  |

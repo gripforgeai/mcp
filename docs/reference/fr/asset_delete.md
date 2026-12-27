@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Supprime définitivement une version d'un asset, ses anciennes versions, ou l'original d'une version. Sans confirm, rien n'est supprimé : la réponse liste ce qui partirait, ce qui reste et pourquoi, et ce qui sera perdu. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Jamais la version courante, publiée ou utilisée. Asset entier : target asset donne le lien.
+Supprime définitivement une version d'un asset, ses anciennes versions, ou l'original d'une version. Deux temps : sans confirm, rien n'est supprimé et la réponse liste ce qui partirait. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Jamais la version courante, publiée ou utilisée. Asset entier : target asset donne le lien. Recette : doc_get mcp/guides/versions.
 
 |  |  |
 | --- | --- |

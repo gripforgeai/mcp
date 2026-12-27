@@ -40,7 +40,8 @@ the reference, marked as such.
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | [contract](contract/README.md)                     | What the tools are. Data only: the single source.                                                                          |
 | [generated](generated/README.md)                   | Written from the contract by `npm run gen`. Never edited.                                                                  |
-| [docs](docs/README.md)                             | The reference of the tools, also written by `npm run gen`, guides and design notes.                                        |
+| [docs](docs/README.md)                             | The reference of the tools and the recipes, also written by `npm run gen`, and design notes.                               |
+| [plugin](plugin/README.md)                         | A plugin with one skill per recipe, written by `npm run gen`. Never edited.                                                |
 | [packages/contract](packages/contract/README.md)   | Reads and checks the contract.                                                                                             |
 | [packages/core](packages/core/README.md)           | Code shared by the programs: settings, the only HTTP client, errors.                                                       |
 | [packages/mcp](packages/mcp/README.md)             | The only package meant for npm: the program an agent starts.                                                               |
@@ -91,6 +92,14 @@ that proves it is still closed.
 4. Add the tool to the `README.md` of its category, and open the pull request here.
 5. Once it is served, a second pull request sets it to `stable` and takes its name out of
    [tools/contract-awaited.json](tools/contract-awaited.json) if it is there.
+
+## Add or change a recipe
+
+A recipe says how several tools go together: [contract/guides](contract/guides/README.md). Write
+`contract/guides/<id>.guide.json` in both languages, then name its `doc_id` (`mcp/guides/<id>`): in the description of the
+tools by which the task starts, and in the list of the instructions once those tools are served. Then run
+`npm run gen`: it writes its pages and its skill. Keep a description short, and put the detail of a task in its recipe: what
+leaves a description must be in the recipe it names.
 
 ## Before you say it is done
 

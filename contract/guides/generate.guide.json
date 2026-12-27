@@ -1,0 +1,139 @@
+{
+  "$schema": "../schema/guide.schema.json",
+  "schema": "gripforge.mcp-guide/1",
+  "id": "generate",
+  "title": {
+    "en": "Generate an asset",
+    "fr": "Générer un asset"
+  },
+  "summary": {
+    "en": "Choose a generator, read its parameters, start it; confirm a cost only when the weekly usage does not pay.",
+    "fr": "Choisir un générateur, lire ses paramètres, le lancer ; confirmer un coût si l'usage de la semaine ne paie pas."
+  },
+  "skill": {
+    "name": "gripforge-generate",
+    "description": "Generate a GripForge asset from a text or an image, or process an existing asset: 3D model, texture, sky, animation, image, HUD, visual effect, LOD, finish, weapon grip, face. Use when the user asks to create, generate or make an asset, or a 3D model from a description."
+  },
+  "intro": {
+    "en": "A generator makes a new asset, a process makes a new version of an asset: both are started by `generation_start`. There is no quote to ask for. While the weekly usage of the subscription pays, it starts at once. When credits or an included creation would pay, nothing starts: the answer announces the cost, and the same call with `confirm` starts it after a clear yes of the user.",
+    "fr": "Un générateur fait un nouvel asset, un traitement fait une nouvelle version d'un asset : les deux se lancent par `generation_start`. Il n'y a aucun devis à demander. Tant que l'usage de la semaine de l'abonnement paie, cela part tout de suite. Si des crédits ou une création incluse paieraient, rien ne part : la réponse annonce le coût, et le même appel avec `confirm` lance après un oui clair de l'utilisateur."
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "Find the generator: read every page. With `asset_id`, only what applies to that asset and its kind. Before saying that something cannot be made, read this list.",
+        "fr": "Trouver le générateur : lire toutes les pages. Avec `asset_id`, seulement ce qui s'applique à cet asset et à son type. Avant de dire qu'une chose est impossible, lire cette liste."
+      },
+      "call": {
+        "tool": "generator_list",
+        "arguments": {}
+      }
+    },
+    {
+      "text": {
+        "en": "Read its exact parameters. Never guess one: names, values and the rules between them are in this answer.",
+        "fr": "Lire ses paramètres exacts. Ne jamais en deviner un : les noms, les valeurs et les règles entre eux sont dans cette réponse."
+      },
+      "call": {
+        "tool": "generator_get",
+        "arguments": {
+          "generator": "image.generate"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Start it. `idempotency_key` is any unique string: the same key gives the same job, never charged twice. If the answer has a `job`, it started: ask nothing, go to the job.",
+        "fr": "Lancer. `idempotency_key` est une chaîne unique quelconque : la même clé rend le même travail, jamais débité deux fois. Si la réponse porte un `job`, c'est parti : ne rien demander, passer au travail."
+      },
+      "call": {
+        "tool": "generation_start",
+        "arguments": {
+          "generator": "image.generate",
+          "params": "$fixture.params",
+          "idempotency_key": "well-concept-1"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "If the answer has `confirmation` instead, nothing started. Tell the user that cost in its own words: \"N credits\" when credits pay, or \"1 model, 4 of 5 left\" when an included creation pays. Wait for a clear yes to that cost.",
+        "fr": "Si la réponse porte `confirmation` à la place, rien n'est parti. Dire ce coût à l'utilisateur avec ses mots : « N crédits » si des crédits paient, ou « 1 modèle, reste 4 sur 5 » si une création incluse paie. Attendre un oui clair à ce coût."
+      }
+    },
+    {
+      "text": {
+        "en": "Call again with the same arguments, the same `idempotency_key`, and the `confirm` of that answer. One yes covers one start.",
+        "fr": "Rappeler avec les mêmes arguments, la même `idempotency_key`, et le `confirm` de cette réponse. Un oui vaut pour un lancement."
+      },
+      "needs_yes": true,
+      "call": {
+        "tool": "generation_start",
+        "arguments": {
+          "generator": "image.generate",
+          "params": "$fixture.params",
+          "confirm": "$fixture.confirm",
+          "idempotency_key": "well-concept-1"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Read the job after `poll_after_s` seconds, not sooner. `succeeded`: `result.assets` names what was made. `failed`: read `error`; never start again by yourself what may have been charged or made.",
+        "fr": "Lire le travail après `poll_after_s` secondes, pas avant. `succeeded` : `result.assets` nomme ce qui a été fait. `failed` : lire `error` ; ne jamais relancer de soi-même ce qui a pu être débité ou fait."
+      },
+      "call": {
+        "tool": "job_get",
+        "arguments": {
+          "job_id": "$fixture.job"
+        }
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "a-3d-model-from-a-text",
+      "title": {
+        "en": "A 3D model from a text",
+        "fr": "Un modèle 3D depuis un texte"
+      },
+      "text": {
+        "en": "1. `image.generate` proposes images from the text.\n2. The user picks one. The images proposed and not kept yet are listed by `asset_search` with `proposals: true`; `asset_update` with `keep` saves one.\n3. `model3d.generate` makes the model from that image.\n\nEach start follows the steps above: a new start, and a new yes when it has a cost to confirm.",
+        "fr": "1. `image.generate` propose des images depuis le texte.\n2. L'utilisateur en choisit une. Les images proposées et pas encore gardées sont listées par `asset_search` avec `proposals: true` ; `asset_update` avec `keep` en garde une.\n3. `model3d.generate` fait le modèle depuis cette image.\n\nChaque lancement suit les étapes plus haut : un nouveau lancement, et un nouveau oui quand il a un coût à confirmer."
+      }
+    },
+    {
+      "id": "processes-on-an-asset",
+      "title": {
+        "en": "Processes on an asset",
+        "fr": "Traitements sur un asset"
+      },
+      "text": {
+        "en": "Skeleton, real size and orientation, LOD, finish, weapon grip, face, edit by a sentence, maps of a texture: each is a generator of `generator_list` that takes an asset. It adds a version, which does not become the current one: see `mcp/guides/versions`. The next process starts from the latest ready version unless `params` holds a `versionId`. A skeleton then an animation: `mcp/guides/rig`.",
+        "fr": "Squelette, taille réelle et sens, LOD, finition, prise d'arme, visage, retouche par une phrase, cartes d'une texture : chacun est un générateur de `generator_list` qui prend un asset. Il ajoute une version, qui ne devient pas la courante : voir `mcp/guides/versions`. Le traitement suivant part de la dernière version prête sauf si `params` porte un `versionId`. Un squelette puis une animation : `mcp/guides/rig`."
+      }
+    },
+    {
+      "id": "warnings-and-refusals",
+      "title": {
+        "en": "Warnings and refusals",
+        "fr": "Avertissements et refus"
+      },
+      "text": {
+        "en": "- `credits.quota_near`: nothing is blocked. Tell the user the part of the weekly usage that is used, in percent, never as a number of credits.\n- `credits.cannot_pay`: nothing was started. Give the user the message and its link; an agent never buys.\n- What pays, and in which order: `mcp/guides/credits`.",
+        "fr": "- `credits.quota_near` : rien n'est bloqué. Dire à l'utilisateur la part de l'usage de la semaine qui est consommée, en pourcentage, jamais en nombre de crédits.\n- `credits.cannot_pay` : rien n'a été lancé. Donner à l'utilisateur le message et son lien ; un agent n'achète jamais.\n- Ce qui paie, et dans quel ordre : `mcp/guides/credits`."
+      }
+    },
+    {
+      "id": "let-the-user-start-it",
+      "title": {
+        "en": "Let the user start it",
+        "fr": "Laisser l'utilisateur lancer"
+      },
+      "text": {
+        "en": "`generation_open` opens the page of the site that creates, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. GripForge generates no sound, and does not build or publish a game: say so, and offer the assets.",
+        "fr": "`generation_open` ouvre la page du site qui crée, avec ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance là-bas. GripForge ne génère aucun son, et ne construit ni ne publie un jeu : le dire, et proposer les assets."
+      }
+    }
+  ]
+}

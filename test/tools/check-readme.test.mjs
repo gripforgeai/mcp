@@ -40,6 +40,27 @@ test('the README.md of a folder has its French part, or a French file next to it
 	)
 })
 
+test('a recipe page has one language per folder, and a generated skill or plugin entry needs no README.md', () => {
+	const guides = { 'docs/guides/README.md': FOLDER, 'docs/guides/en/README.md': '# A' }
+	assert.deepEqual(run({ 'docs/README.md': FOLDER, ...guides }), [])
+	const plugin = { 'plugin/README.md': FOLDER, 'plugin/skills/README.md': FOLDER }
+	assert.deepEqual(
+		run({
+			...plugin,
+			'plugin/skills/gripforge-import/SKILL.md': '',
+			'plugin/.claude-plugin/plugin.json': '{}'
+		}),
+		[]
+	)
+	assert.deepEqual(run({ 'plugin/skills/gripforge-import/SKILL.md': '' }), [
+		'plugin/skills/README.md readme',
+		'plugin/README.md readme'
+	])
+	assert.deepEqual(run({ ...plugin, 'plugin/skills/a/b/c.md': '' }), [
+		'plugin/skills/a/b/README.md readme'
+	])
+})
+
 test('.github itself needs none, its folders do', () => {
 	assert.deepEqual(run({ '.github/workflows/ci.yml': '' }), [
 		'.github/workflows/README.md readme'

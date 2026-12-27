@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Pose une texture sur un matériau d'un modèle 3D, depuis un asset texture de l'utilisateur : toutes ses cartes, ou celles de maps, pour remplacer une seule carte. replace change tout le matériau. Crée une nouvelle version, qui ne devient pas la courante. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add. Rend un travail import : job_get.
+Pose une texture sur un matériau d'un modèle 3D, depuis un asset texture de l'utilisateur : toutes ses cartes, ou celles de maps, pour remplacer une seule carte. replace change tout le matériau. Crée une nouvelle version, qui ne devient pas la courante. Rend un travail import : job_get. Recette : doc_get mcp/guides/elements.
 
 |  |  |
 | --- | --- |
@@ -47,6 +47,7 @@ Pose une texture sur un matériau d'un modèle 3D, depuis un asset texture de l'
 | `job.cost` | `number \| null` | non | Coût en crédits. Null quand le compte ne voit pas de coût. |
 | `job.charged` | `number \| null` | non | Crédits réellement débités. Un échec ne débite rien. |
 | `job.poll_after_s` | `number \| null` | non | Secondes à attendre avant job_get. Null quand le travail est fini. |
+| `job.created_at` | `string` | non | Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier. |
 | `job.result` | `object \| null` | non |  |
 | `job.result.assets` | `object[]` | oui |  |
 | `job.result.assets[].asset_id` | `string` | oui |  |

@@ -28,7 +28,9 @@ test('a manifest holds what its readers need, and nothing that is only for the c
 		'needs',
 		'errors',
 		'shapes',
-		'tools'
+		'tools',
+		'guideIndex',
+		'guides'
 	])
 	assert.equal(read.version, '1.2.3')
 	assert.ok(!JSON.stringify(read).includes('$ref'))

@@ -21,7 +21,7 @@ npm run check
 | `npm run lint`   | Looks for mistakes in the code.                                                                                                                                                     |
 | `npm run build`  | Compiles the packages, and writes the program of `packages/mcp`.                                                                                                                    |
 | `npm run zip`    | Writes the ZIP that only needs Node.js, and its `latest.json`, in `dist/zip/`. Commit first. It publishes nothing. An option adds the studio window, see [tools/](tools/README.md). |
-| `npm run gen`    | Compiles, then writes what comes from the contract: [generated/](generated/README.md), the reference, `server.json`.                                                                |
+| `npm run gen`    | Compiles, then writes what comes from the contract: [generated/](generated/README.md), the reference, the recipes, the plugin, `server.json`.                                       |
 | `npm run guard`  | Runs the checks of this repository, see [tools/](tools/README.md).                                                                                                                  |
 | `npm test`       | Compiles, then runs the tests, see [test/](test/README.md).                                                                                                                         |
 | `npm run check`  | The checks above, as the CI runs them. It writes nothing.                                                                                                                           |
