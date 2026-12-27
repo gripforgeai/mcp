@@ -95,6 +95,15 @@ See [test/](test/README.md). No test calls GripForge: the server is the fake one
 - Outside of the fields the contract declares, an address is known by its `http://` or `https://` start only. An
   address written without it in a free text (`/download/a1?token=…`, `cdn.example/file?sig=…`), or a token written
   alone, is read by the frame as the server wrote it. The frame cannot send it anywhere.
+- A declared field is only found where the contract places it, in three cases less than one would expect. All three
+  fall back on the rule of the `http://` or `https://` start, so only an address written without it gets through, and
+  the frame still cannot send it anywhere:
+  - an answer that is a list of messages (a JSON-RPC batch) instead of one message: the place of the fields is counted
+    from one message, so none is found in a list. The server of GripForge answers one message per call;
+  - the text of a result (`content[].text`) that is not exactly JSON: a sentence before it, JSON cut short, or JSON
+    inside JSON deeper than six levels. It is then read as a plain text;
+  - an object where the contract declares an address: its values are replaced, each by a handle, but the names of its
+    properties are not.
 - A handle stands for a whole address: the frame shows `link:1`, not where it leads. The page shows it, for an origin
   it accepts; an address that leads elsewhere, or that has no scheme, is kept and not shown.
 - The key is taken out as it is written, encoded for an address, or behind JSON escapes at any depth; another encoding
@@ -193,7 +202,14 @@ navigateur : à relire quand l'outil ou le navigateur change. La politique du ca
 ce chemin reste le même fichier, que le cadre peut redemander au site qui sert l'explorateur, et rien d'autre. Hors
 des champs que le contrat déclare, une adresse ne se reconnaît qu'à son début `http://` ou `https://` : une adresse
 écrite sans lui dans un texte libre (`/download/a1?token=…`, `cdn.example/fichier?sig=…`), ou un jeton écrit seul,
-est lu par le cadre tel que le serveur l'a écrit ; le cadre ne peut l'envoyer nulle part. Une poignée vaut pour une
+est lu par le cadre tel que le serveur l'a écrit ; le cadre ne peut l'envoyer nulle part. Un champ déclaré n'est
+trouvé que là où le contrat le place, ce qui manque dans trois cas ; tous retombent sur la règle du début `http://` ou
+`https://`, donc seule une adresse écrite sans lui passe, et le cadre ne peut toujours l'envoyer nulle part : une
+réponse qui est une liste de messages (un lot JSON-RPC) au lieu d'un message, où aucun champ n'est trouvé (le serveur
+de GripForge répond un message par appel) ; le texte d'un résultat (`content[].text`) qui n'est pas exactement du JSON
+(une phrase avant, du JSON coupé, ou du JSON dans du JSON au-delà de six niveaux), lu alors comme un texte simple ; un
+objet là où le contrat déclare une adresse, dont les valeurs sont remplacées, chacune par une poignée, mais pas les
+noms de ses propriétés. Une poignée vaut pour une
 adresse entière : le cadre montre `link:1`, pas où elle mène ; la page le montre, pour une origine qu'elle accepte,
 et garde sans la montrer une adresse qui mène ailleurs ou qui n'a pas de schéma. La clé est retirée telle qu'écrite,
 encodée pour une adresse, ou derrière des échappements JSON à toute profondeur ; un autre encodage (base 64, autre

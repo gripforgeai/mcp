@@ -139,6 +139,12 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   gives them yet: the two fields may be absent.
 - Added: `plugin/`, a plugin with one skill per recipe and a skill of entry, written from the contract. Not published.
 - Changed: LOD, finish, weapon grip, face and visual effects are no longer announced as unfinished.
+- Changed: the settings of the studios follow the site again: a tab `preview`; `clip` takes any clip of the file by its
+  name; the face has its animations (`sub: animations`); `extract` is gone. `face` and `animation` open the version asked
+  for: only `dressing` and `edit` still open the latest one alone.
+- Changed: a material of a model is also given by its rank, `material_index`, the `index` that `element_list` returns: it
+  reaches a material without a name, or one that has the name of another.
+- Changed: the file of the addresses may declare a setting of type `text`, a free text with its longest length.
 
 ## 0.1.168
 
