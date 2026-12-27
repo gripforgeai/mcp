@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { loadContract } from '@gripforgeai/mcp-contract'
+import { createValidator, loadContract, problemsOf, toolListEntry } from '@gripforgeai/mcp-contract'
 import { CONTRACT } from '#support/contract.mjs'
+import { fillPlaceholders } from '#support/fake-backend/examples.mjs'
 
 const contract = loadContract(CONTRACT)
 const { tools } = contract
@@ -369,6 +370,24 @@ test('generation_start starts at once, or announces a cost and starts nothing: n
 		assert.equal(answer.job === null, answer.confirmation !== null, id)
 		// A cost is never announced to a call that already carries the yes of the user.
 		if (answer.confirmation) assert.ok(!('confirm' in input), id)
+	}
+})
+
+test('the schema of a start refuses a job with a cost to confirm, and neither of them', () => {
+	const { output, examples } = tool('generation_start')
+	const whole = createValidator().compile(output)
+	// What a client holds the answer against: the same rule, with the short forms of the list.
+	const listed = createValidator().compile(toolListEntry(tool('generation_start')).outputSchema)
+	const filled = examples.map((example) => fillPlaceholders(example.output, output))
+	const started = filled.find(({ job }) => job)
+	const announced = filled.find(({ confirmation }) => confirmation)
+	for (const validate of [whole, listed]) {
+		for (const answer of filled) assert.deepEqual(problemsOf(validate, answer), [])
+		assert.notDeepEqual(
+			problemsOf(validate, { ...started, confirmation: announced.confirmation }),
+			[]
+		)
+		assert.notDeepEqual(problemsOf(validate, { ...started, job: null }), [])
 	}
 })
 

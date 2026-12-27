@@ -98,6 +98,27 @@
         "warnings": {
           "$ref": "warning.schema.json#/$defs/warnings"
         }
+      },
+      "if": {
+        "properties": {
+          "job": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "confirmation": {
+            "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "confirmation": {
+            "type": "null"
+          }
+        }
       }
     }
   }

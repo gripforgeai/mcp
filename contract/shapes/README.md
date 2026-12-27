@@ -23,7 +23,8 @@ the tool is served.
 In an error, `fields` goes from the path of a value in the arguments (`/params/type`) to its messages.
 `openResult` always has `job`: null for a normal page of the site, that nothing can follow.
 `spendResult` always has `job` and `confirmation`, and one of them is null: a tool that may spend either starts, or announces
-what it would cost and waits for a second call. See [create](../tools/create/README.md).
+what it would cost and waits for a second call. The schema itself refuses both together, and neither (`if`, `then`, `else`). See
+[create](../tools/create/README.md).
 A finished job has `result.assets`, empty when nothing was created, and `result.values` for a generator that
 only gives values, or for the analysis of files before an import. `values` is an open object: its content belongs to the generator, not to the shape.
 One content of `values` has a shape of its own: `shown` of [place](place.schema.json), the place that a user showed in the page
@@ -38,7 +39,7 @@ other tools send a short form that refers to it: see `x-short` in [schema/](../s
 `$ref` ; la référence est remplacée par la forme avant que l'outil soit servi. `jobResult` est rendu tout de
 suite par chaque outil long, `errorResult` par un outil qui échoue, `warnings` accompagne une réussite sans
 jamais bloquer, `spendResult` rend le travail lancé, ou `confirmation` : un coût à annoncer d'abord, rien n'étant
-lancé. `openResult` est une page à ouvrir pour l'utilisateur ; son `job` est null pour une page normale du site, que rien ne peut suivre.
+lancé ; le schéma refuse les deux ensemble, et aucun des deux. `openResult` est une page à ouvrir pour l'utilisateur ; son `job` est null pour une page normale du site, que rien ne peut suivre.
 `project` est un projet de « Mes assets », un dossier qui range des assets, pas un jeu.
 `member` et `invitation` décrivent l'équipe d'un espace et ses invitations encore ouvertes, `invitationPreview` l'invitation que montre `member_save`, déjà faite ou non, `media` une image ou une vidéo de la fiche d'un asset.
 `generator` décrit un générateur et les deux arguments qui en demandent un, `upload` les arguments qui disent ce que deviennent des fichiers envoyés, et ce qu'est chacun.
