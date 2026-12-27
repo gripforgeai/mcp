@@ -26,7 +26,8 @@ to that; nothing here promises that an answer of the server is cleaned of every 
 ## What is played
 
 Nothing here names a tool. A tool is played when the contract says that the hosted server runs it, that it is free, and
-that it either only reads or gives back the address of a page (`opened` in its result). The same rule gives the list at
+that it either only reads, with the scope `read`, or gives back the address of a page (`opened` in its result). A tool that
+reads with another scope, such as the team of a space, is left to the agent. The same rule gives the list at
 build time ([src/host/policy.js](src/host/policy.js)). The server remains the real guard: a key without the right scope
 is refused there.
 
@@ -166,7 +167,8 @@ porter.
   adresse, du site ou non. S'il charge quoi que ce soit de nouveau, la page le ferme et oublie la clé.
 
 **Ce qui se joue.** Aucun nom d'outil n'est écrit ici. Un outil se joue quand le contrat dit que le serveur hébergé le
-lance, qu'il est gratuit, et qu'il lit seulement ou rend l'adresse d'une page (`opened` dans son résultat). Le serveur
+lance, qu'il est gratuit, et qu'il lit seulement, avec la portée `read`, ou rend l'adresse d'une page (`opened` dans son
+résultat). Un outil qui lit avec une autre portée, comme l'équipe d'un espace, est laissé à l'agent. Le serveur
 reste le vrai garde-fou : une clé sans la bonne portée y est refusée. Pas de devis ici : un outil qui dit ce que coûte
 une génération est montré et laissé à l'agent. Le réglage `notPlayed` d'[explorer.json](explorer.json) le dit sans le
 nommer : `needs` liste des besoins du contrat, et un outil qui répond à l'un d'eux ne se joue pas ; `tools`, vide, sert

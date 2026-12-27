@@ -34,11 +34,13 @@ export const RELAYED_METHODS = Object.freeze([
 /**
  * Whether the explorer plays a tool, from its declaration in the contract.
  *
- * A tool is played when the hosted server runs it, when it is free, and when it either only reads or gives back
- * the address of a page (`opened` in its result). Everything else is left to the agent: writing, publishing, spending,
+ * A tool is played when the hosted server runs it, when it is free, and when it either only reads, with the scope
+ * `read`, or gives back the address of a page (`opened` in its result). Reading with another scope, such as the team
+ * of a space, is not played. Everything else is left to the agent: writing, publishing, spending,
  * and what the settings of the explorer leave out.
  *
- * @param {{ name?: string, runs?: string, cost?: string, annotations?: { readOnlyHint?: boolean },
+ * @param {{ name?: string, runs?: string, cost?: string, access?: { scope?: string },
+ *   annotations?: { readOnlyHint?: boolean },
  *   output?: { properties?: object }, reflects?: { need?: string }[] }} tool
  * @param {NotPlayed} [notPlayed]
  * @returns {Play | null}
@@ -53,7 +55,7 @@ export function playOf(tool, notPlayed = {}) {
 	)
 		return null
 	if (tool.output?.properties && Object.hasOwn(tool.output.properties, 'opened')) return 'open'
-	return tool.annotations?.readOnlyHint === true ? 'read' : null
+	return tool.annotations?.readOnlyHint === true && tool.access?.scope === 'read' ? 'read' : null
 }
 
 /**

@@ -9,6 +9,7 @@ const texts = { notPlayed: 'not played', notRelayed: 'not relayed' }
 const tool = (over = {}) => ({
 	runs: 'hosted',
 	cost: 'free',
+	access: { scope: 'read' },
 	annotations: { readOnlyHint: true },
 	output: { properties: {} },
 	...over
@@ -23,6 +24,9 @@ test('a tool is played when it is hosted, free, and reads or opens a page', () =
 		),
 		'open'
 	)
+	// Reading with another scope, such as the team of a space, is left to the agent and to its key.
+	assert.equal(playOf(tool({ access: { scope: 'team' } })), null)
+	assert.equal(playOf(tool({ access: undefined })), null)
 	assert.equal(playOf(tool({ runs: 'local' })), null)
 	assert.equal(playOf(tool({ cost: 'quoted' })), null)
 	assert.equal(playOf(tool({ cost: 'quoted', output: { properties: { opened: {} } } })), null)
