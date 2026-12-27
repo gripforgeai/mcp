@@ -24,7 +24,16 @@
         "$ref": "#/$defs/warning"
       },
       "description": "Advice. Never blocks.",
-      "x-fr": "Conseils. Ne bloquent jamais."
+      "x-fr": "Conseils. Ne bloquent jamais.",
+      "x-short": {
+        "whole_in": "job_get",
+        "schema": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
+          "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+        }
+      }
     }
   }
 }

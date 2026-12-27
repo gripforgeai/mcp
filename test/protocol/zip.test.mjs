@@ -58,11 +58,16 @@ for (const revision of Object.keys(REVISIONS)) {
 		t.after(() => backend.close())
 		const env = { GRIPFORGE_API_URL: backend.url }
 
-		const { client: stranger } = await connectProgram(t, { program, env, revision })
+		const { client: stranger } = await connectProgram(t, { program, manifest, env, revision })
 		assert.deepEqual((await stranger.listTools()).tools, manifest.tools.map(toolListEntry))
 
 		const withKey = { ...env, GRIPFORGE_API_KEY: KEY }
-		const { client } = await connectProgram(t, { program, env: withKey, revision })
+		const { client } = await connectProgram(t, {
+			program,
+			manifest,
+			env: withKey,
+			revision
+		})
 		const result = await client.callTool({ name: 'asset_get', arguments: { asset_id: 'a' } })
 		assert.deepEqual(result.structuredContent, { size: 3 })
 	})

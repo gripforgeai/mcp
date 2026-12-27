@@ -14,6 +14,10 @@ of [gen/](../gen/README.md).
 `mcp-client.mjs` connects a real MCP client, to an address or to the program of `packages/mcp`, installed in a
 temporary folder as npm would, or to another program. [fake-backend/](fake-backend/README.md) is the server it talks to.
 
+`answers.mjs` holds an answer against the whole form of the contract. `tools/list` describes a job and the warnings in a
+short form, so a client that checks the list alone would miss a mistake there. The fake backend uses it on what it serves, and
+`connectProgram` on every result that is not an error.
+
 `fake-storage.mjs` is what the signed addresses lead to. It keeps the parts it receives, gives files, and can be
 disturbed; its `answers` make the fake backend give these addresses.
 
@@ -22,7 +26,9 @@ given, checked against the schema of the real one, and writes down what it recei
 
 **Français.** `mcp-client.mjs` branche un vrai client MCP, à une adresse ou au programme de `packages/mcp`,
 installé dans un dossier temporaire comme le ferait npm, ou à un autre programme ; [fake-backend/](fake-backend/README.md) est le serveur
-en face ; `fake-storage.mjs` est ce que visent les adresses signées : il garde les parties reçues, rend des fichiers, et
+en face ; `answers.mjs` compare une réponse à la forme complète du contrat, car `tools/list` décrit un travail et les
+avertissements en forme courte : le faux backend s'en sert pour ce qu'il sert, et `connectProgram` pour chaque résultat qui n'est
+pas une erreur ; `fake-storage.mjs` est ce que visent les adresses signées : il garde les parties reçues, rend des fichiers, et
 peut être perturbé. `fake-studio-window.mjs` écrit un petit programme qui joue le rôle
 d'`apps/studio-window` : il dit les lignes données, vérifiées par le schéma du vrai, et note ce qu'il a reçu.
 `contract.mjs` construit un petit contrat pour les tests de [contract/](../contract/README.md)

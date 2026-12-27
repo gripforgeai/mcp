@@ -46,6 +46,24 @@ export function withoutKeyword(schema: JsonSchema, keyword: string): JsonSchema 
 }
 
 /**
+ * Keyword that gives the short form of a schema: `{ whole_in, schema }`. A form that several tools repeat is
+ * then sent whole by the tool `whole_in` only. Its value is defined in validator.ts.
+ */
+export const SHORT_KEYWORD = 'x-short'
+export interface ShortForm {
+	whole_in: string
+	schema: JsonSchema
+}
+export const shortFormOf = (schema: JsonSchema) => schema[SHORT_KEYWORD] as ShortForm | undefined
+
+/** The schema as the tool `name` sends it: each short form replaces its schema, except in the tool it names. */
+export function withShortForms(schema: JsonSchema, name: string): JsonSchema {
+	const { [SHORT_KEYWORD]: short, ...whole } = schema as { [SHORT_KEYWORD]?: ShortForm }
+	if (short && short.whole_in !== name) return short.schema
+	return mapSchemas(whole, (child) => withShortForms(child, name))
+}
+
+/**
  * Replaces every `$ref` by the shape it points to: clients of MCP do not all follow references.
  * A reference leads to a `$defs` entry of one of `files` (a shape, or a list of the site), and may only add a
  * description, in both languages: with one of them, the other would still say what the shape says.
@@ -74,6 +92,8 @@ export function resolveRefs(
 			? definitions[name]
 			: undefined
 	if (!isObject(definition)) throw new Error(`$ref leads to no shape: ${String($ref)}`)
+	if (Object.keys(siblings).length > 0 && shortFormOf(definition))
+		throw new Error(`a shape with ${SHORT_KEYWORD} cannot be described again: ${String($ref)}`)
 	const key = `${target}#${name}`
 	if (parents.includes(key)) throw new Error(`$ref leads back to itself: ${String($ref)}`)
 	return { ...resolveRefs(definition, target, files, [...parents, key]), ...siblings }

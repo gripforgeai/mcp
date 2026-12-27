@@ -13,6 +13,7 @@ import {
 	CONTRACT,
 	contractOf,
 	findingsOf,
+	jobTool,
 	listWith,
 	parameter,
 	readTool,
@@ -55,7 +56,11 @@ const studio = (tabs, names) =>
 	})
 const generation = (generators) =>
 	opener('generation_open', { generator: parameter({ enum: generators }) })
-const messages = (options) => findingsOf(options).map(({ rule, message }) => `${rule}: ${message}`)
+/** `job_get` comes with them: it has the whole form of what they return. */
+const messages = ({ tools = [readTool()], ...options }) =>
+	findingsOf({ ...options, tools: [...tools, jobTool()] }).map(
+		({ rule, message }) => `${rule}: ${message}`
+	)
 
 test('a tool that opens a page names what the addresses of the site know, no more, no less', () => {
 	const right = [studio(['mesh', 'face'], ['light']), generation(['model.make'])]

@@ -62,7 +62,7 @@ async function openWith(t, program, answer, more = {}) {
 	const variables = { ...env(url, program), ...more }
 	const { client, journal } = await connectProgram(t, { env: variables, manifest })
 	// Listed, whatever is missing for the window. With the list in hand, the client checks the result against the
-	// outputSchema.
+	// outputSchema, and connectProgram against the whole form.
 	const { tools } = await client.listTools()
 	assert.ok(tools.some(({ name }) => name === 'studio_open'))
 	const { isError, content, structuredContent } = await client.callTool(CALL)

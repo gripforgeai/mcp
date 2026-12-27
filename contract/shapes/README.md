@@ -21,6 +21,9 @@ In an error, `fields` goes from the path of a value in the arguments (`/params/t
 A finished job has `result.assets`, empty when nothing was created, and `result.values` for a generator that
 only gives values. `values` is an open object: its content belongs to the generator, not to the shape.
 
+In `tools/list`, only `job_get` sends `result`, `error` and `next` of a job, and `warnings`, with all their fields. The
+other tools send a short form that refers to it: see `x-short` in [schema/](../schema/README.md). The answers are the same.
+
 **Français.** Les résultats que plusieurs outils partagent, en JSON Schema. Un outil en utilise un par
 `$ref` ; la référence est remplacée par la forme avant que l'outil soit servi. `jobResult` est rendu tout de
 suite par chaque outil long, `errorResult` par un outil qui échoue, `warnings` accompagne une réussite sans
@@ -29,4 +32,6 @@ de coût). `openResult` est une page à ouvrir pour l'utilisateur ; son `job` es
 `generator` décrit un générateur et les deux arguments qui en demandent un, `upload` les arguments qui disent ce que devient un fichier envoyé.
 Dans une erreur, `fields` va du chemin d'une valeur dans les arguments (`/params/type`) à ses messages. Un travail terminé a `result.assets`, vide quand rien n'a
 été créé, et `result.values` pour un générateur qui ne rend que des valeurs : un objet ouvert, dont le contenu
-appartient au générateur et non à la forme.
+appartient au générateur et non à la forme. Dans `tools/list`, seul `job_get` envoie tous les champs de
+`result`, `error` et `next` d'un travail, et de `warnings` ; les autres outils envoient une forme courte qui y renvoie, voir
+`x-short` dans [schema/](../schema/README.md). Les réponses ne changent pas.

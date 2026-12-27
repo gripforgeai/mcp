@@ -3,6 +3,7 @@ import test from 'node:test'
 import {
 	example,
 	findingsOf,
+	jobTool,
 	parameter,
 	readTool,
 	shapeRef,
@@ -26,11 +27,11 @@ const localTool = (changes) =>
 
 const accepted = {
 	'a tool that reads': [readTool()],
-	'a tool that spends and returns a job': [spendingTool()],
+	'a tool that spends and returns a job': [spendingTool(), jobTool()],
 	'a planned tool and a preview': [
 		readTool(),
 		spendingTool({ availability: 'planned' }),
-		localTool({ availability: 'preview' })
+		jobTool({ runs: 'local', availability: 'preview' })
 	],
 	'a tool proved by a listed need': [readTool({ reflects: [{ need: 'lib' }] })],
 	'a local tool that hides a hosted one and relays a command': [

@@ -1,5 +1,5 @@
 import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js'
-import { PLACEHOLDER_KEYWORD } from './json-schema.js'
+import { PLACEHOLDER_KEYWORD, SHORT_KEYWORD } from './json-schema.js'
 import type { JsonSchema } from './types.js'
 
 /** `$any`: any value. `$fixture.name`: a value of the test data. Nothing else starts with `$`. */
@@ -21,6 +21,18 @@ export function createValidator(schemas: Record<string, JsonSchema> = {}): Valid
 		logger: false
 	})
 	ajv.addVocabulary(['x-fr'])
+	ajv.addKeyword({
+		keyword: SHORT_KEYWORD,
+		metaSchema: {
+			type: 'object',
+			additionalProperties: false,
+			required: ['whole_in', 'schema'],
+			properties: {
+				whole_in: { type: 'string', minLength: 1 },
+				schema: { type: 'object', required: ['description', 'x-fr'] }
+			}
+		}
+	})
 	ajv.addKeyword({
 		keyword: PLACEHOLDER_KEYWORD,
 		validate: (_expected: unknown, value: unknown) =>

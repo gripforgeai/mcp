@@ -13,7 +13,8 @@ request shows what changes for the public. `npm run guard:gen` fails when one is
 About the manifest:
 
 - **Planned tools are in it.** Filter them on `availability` before you serve a list.
-- `input` and `output` hold no `$ref`, and keep the French descriptions in `x-fr`. `toolListEntry`, in
+- `input` and `output` hold no `$ref`, and keep the French descriptions in `x-fr`, and in `x-short` the short form of what
+  many tools repeat, see [contract/schema](../contract/schema/README.md). Neither is ever sent. `toolListEntry`, in
   [packages/contract](../packages/contract/README.md), gives a tool as `tools/list` sends it.
 - `ownParams` gives, for each page of `studioUrls`, the parameters of the address that the server fills by itself. The
   other ones are settings. The same name may be one here and the other there, such as `source`.
@@ -30,7 +31,8 @@ résultat de chaque outil (un type peut accepter plus que le schéma, il ne le r
 des outils pour une page du site.
 
 - **Les outils prévus sont dans le manifeste** : les filtrer sur `availability` avant de servir une liste.
-- `input` et `output` n'ont plus de `$ref` et gardent le français dans `x-fr`. `toolListEntry` donne un outil
+- `input` et `output` n'ont plus de `$ref` et gardent le français dans `x-fr`, et dans `x-short` la forme courte de ce que
+  beaucoup d'outils répètent, voir [contract/schema](../contract/schema/README.md). Aucun des deux n'est envoyé. `toolListEntry` donne un outil
   tel que `tools/list` l'envoie.
 - `ownParams` donne, pour chaque page de `studioUrls`, les paramètres de l'adresse que le serveur remplit seul. Les autres
   sont des réglages. Un même nom peut être l'un ici et l'autre là, comme `source`.

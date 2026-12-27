@@ -1,9 +1,10 @@
 // Rules about the contract as a whole: size, names against each other, instructions, and what the
 // last published version promised.
-import { isObject, visitSchemas } from './json-schema.js'
+import { isDeepStrictEqual } from 'node:util'
+import { isObject, shortFormOf, visitSchemas, withShortForms } from './json-schema.js'
 import { toolListEntry } from './listing.js'
 import { checkStudioUrls } from './studio-urls.js'
-import type { Contract, Finding, Tool } from './types.js'
+import type { Contract, Finding, JsonSchema, Tool } from './types.js'
 
 /** Everything an agent receives has a ceiling. Sizes in bytes are for the English texts sent. */
 export const LIMITS = {
@@ -37,6 +38,7 @@ export function checkWhole(contract: Contract, state: ContractState): Finding[] 
 		...checkBudget(contract),
 		...checkStudioUrls(contract),
 		...checkPairs(contract.tools.map(({ name }) => name)),
+		...checkWholeForms(contract.tools),
 		...checkInstructions(contract, state.awaited),
 		...checkReleased(contract, state.version)
 	]
@@ -110,6 +112,31 @@ export function checkPairs(names: string[]): Finding[] {
 			rule: 'name',
 			message: `"${name}" and "${reversed(name)}" say the same thing`
 		}))
+}
+
+/** A short form sends to another tool: that tool must exist, and its own result must have the whole form. */
+function checkWholeForms(tools: Tool[]): Finding[] {
+	const has = (name: string, whole: JsonSchema) => {
+		let found = false
+		const output = tools.find((tool) => tool.name === name)?.output
+		if (output)
+			visitSchemas(withShortForms(output, name), (node) => {
+				found ||= isDeepStrictEqual(node, whole)
+			})
+		return found
+	}
+	return tools.flatMap(({ file, output }) => {
+		const missing = new Set<string>()
+		visitSchemas(output, (node) => {
+			const name = shortFormOf(node)?.whole_in
+			if (name && !has(name, withShortForms(node, name))) missing.add(name)
+		})
+		return [...missing].map((name) => ({
+			file,
+			rule: 'short-form',
+			message: `a short form sends to ${name}, which does not have the whole form in its result`
+		}))
+	})
 }
 
 /** The text sent at connection only names tools that the agent will find. */

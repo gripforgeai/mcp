@@ -52,7 +52,8 @@ async function setUp(t, { storage: options, ...backendOptions } = {}) {
 	})
 	t.after(() => backend.close())
 	const { client, journal } = await connectProgram(t, { env: env(backend.url), manifest })
-	// With the list in hand, the client checks each result against the outputSchema.
+	// With the list in hand, the client checks each result against the outputSchema, and connectProgram against the
+	// whole form.
 	await client.listTools()
 	const call = (name, input) => client.callTool({ name, arguments: input })
 	return { storage, backend, client, journal, folder: folderFor(t), call }

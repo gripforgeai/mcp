@@ -1,6 +1,6 @@
 // Rules about one declaration that a JSON Schema cannot express: they look at another file, or
 // compare two parts of the declaration. The others are in contract/schema/tool.schema.json.
-import { acceptPlaceholders, isObject } from './json-schema.js'
+import { acceptPlaceholders, isObject, withShortForms } from './json-schema.js'
 import { PLACEHOLDER, problemsOf, type Validator } from './validator.js'
 import type { Contract, JsonSchema, Tool } from './types.js'
 
@@ -55,7 +55,11 @@ function checkReferences(tool: Tool, contract: Contract, add: Add) {
 }
 
 function checkExamples(tool: Tool, validator: Validator, add: Add) {
-	const validators = { input: compile('input'), output: compile('output') }
+	const validators = {
+		input: compile('input', tool.input),
+		output: compile('output', tool.output)
+	}
+	const listed = validators.output && compile('output', withShortForms(tool.output, tool.name))
 	const ids = tool.examples.map(({ id }) => id)
 	if (new Set(ids).size !== ids.length) add('examples', 'two examples have the same id')
 	for (const example of tool.examples) {
@@ -70,13 +74,16 @@ function checkExamples(tool: Tool, validator: Validator, add: Add) {
 			if (!validate) continue
 			for (const problem of problemsOf(validate, example[part]))
 				add('examples', `${where}: ${problem}`)
+			// Clients check an answer against the list they received.
+			if (part === 'output' && listed && validate(example.output))
+				for (const problem of problemsOf(listed, example.output))
+					add('short-form', `${where}: the short form refuses a whole answer: ${problem}`)
 		}
 		if ([...JSON.stringify(example.output)].length > EXAMPLE_OUTPUT)
 			add('budget', `${example.id}: the answer is over ${EXAMPLE_OUTPUT} characters`)
 	}
 
-	function compile(part: 'input' | 'output') {
-		const schema: JsonSchema = tool[part]
+	function compile(part: 'input' | 'output', schema: JsonSchema) {
 		if (part === 'output' && schema.type !== 'object') {
 			add('json-schema', 'output must be of type object')
 			return null

@@ -50,6 +50,14 @@
           "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
         },
         "result": {
+          "x-short": {
+            "whole_in": "job_get",
+            "schema": {
+              "type": ["object", "null"],
+              "description": "The assets created, or the values made. Fields: see job_get.",
+              "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+            }
+          },
           "anyOf": [
             {
               "type": "object",
@@ -75,6 +83,14 @@
           ]
         },
         "error": {
+          "x-short": {
+            "whole_in": "job_get",
+            "schema": {
+              "type": ["object", "null"],
+              "description": "code, message, how_to_fix. All the fields: see job_get.",
+              "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+            }
+          },
           "anyOf": [
             {
               "$ref": "error.schema.json#/$defs/error"
@@ -88,6 +104,14 @@
           "type": ["string", "null"]
         },
         "next": {
+          "x-short": {
+            "whole_in": "job_get",
+            "schema": {
+              "type": ["object", "null"],
+              "description": "The next call, ready to send: tool and args, as in job_get.",
+              "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+            }
+          },
           "description": "The next call, ready to send.",
           "x-fr": "L'appel suivant, prêt à envoyer.",
           "anyOf": [

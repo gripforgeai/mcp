@@ -87,7 +87,7 @@ test('a loaded tool has no reference left, and is listed in English only', () =>
 	])
 	assert.equal(entry.title, tool.title.en)
 	assert.ok(!JSON.stringify(entry).includes('x-fr'))
-	assert.equal(entry.outputSchema.properties.warnings.items.required.length, 3)
+	assert.equal(tool.output.properties.warnings.items.required.length, 3)
 	assert.deepEqual(toolListEntry({ ...tool, always_load: true })._meta, {
 		'anthropic/alwaysLoad': true
 	})
