@@ -82,3 +82,4 @@ The tools of version 1.0.0-dev.0 of the contract, by category.
 - [Create a HUD: settings](settings-create-hud.md)
 - [Create a HUD theme: settings](settings-create-theme.md)
 - [Create an animation: settings](settings-create-animation.md)
+- [Studio to show a place: settings](settings-studio-place.md) (coming)

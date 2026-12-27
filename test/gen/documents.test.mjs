@@ -125,6 +125,43 @@ test('settings: a studio without tabs says where it opens, and shows no empty ta
 	)
 })
 
+test('settings: a page that the site does not write yet says so, in its page and in the index', () => {
+	const place = {
+		id: 'studio-place',
+		route: '/place/[id]/',
+		embed: { route: '/place/[id]/' },
+		params: [
+			{
+				name: 'tab',
+				type: 'choice',
+				values: ['place'],
+				prepares: false,
+				effect: { en: 'Shows a spot.', fr: 'Montre un endroit.' }
+			}
+		]
+	}
+	const files = {
+		...listWith('studios.json', ({ pages }) =>
+			pages.push({
+				id: 'studio-place',
+				path: '/place/[id]/',
+				title: { en: 'Show a place', fr: 'Montrer un endroit' }
+			})
+		),
+		'studio-urls-awaited.json': { schema: 'gripforge.studio-urls-awaited/1', pages: [place] }
+	}
+	const pages = new Map(referencePages(createManifest(contractOf({ files }), '1.0.0')))
+	const english = pages.get('docs/reference/en/settings-studio-place.md')
+	assert.match(english, /^# Show a place: settings\n\n[^\n]+\n\n\*\*Coming\.\*\* /)
+	assert.match(english, /\| `place` \| Alone in its page/)
+	assert.match(pages.get('docs/reference/fr/settings-studio-place.md'), /\*\*À venir\.\*\* /)
+	assert.doesNotMatch(pages.get('docs/reference/en/settings-studio-3d.md'), /Coming/)
+	assert.match(
+		pages.get('docs/reference/en/README.md'),
+		/- \[Show a place: settings\]\(settings-studio-place\.md\) \(coming\)/
+	)
+})
+
 test('settings: a creation page uses the names of the generator, not those of the address', () => {
 	const text = page('en/settings-create', readTool())
 	assert.match(text, /## `model\.make`[^]*\| `profile` \| Quality of the model\. \|/)

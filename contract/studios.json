@@ -194,6 +194,14 @@
       }
     },
     {
+      "id": "studio-place",
+      "path": "/embed/place/[id]/",
+      "title": {
+        "en": "Studio to show a place",
+        "fr": "Studio pour montrer un endroit"
+      }
+    },
+    {
       "id": "generations",
       "path": "/generations/",
       "title": {

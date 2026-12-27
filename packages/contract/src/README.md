@@ -5,7 +5,7 @@ Source of the package, compiled to `dist/`. `index.ts` is the only entry point.
 | File                | Role                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------------------ |
 | `load.ts`           | Reads the folder; the entry points                                                         |
-| `parse.ts`          | Files to contract: JSON, lists, shapes, then each tool against its schema                  |
+| `parse.ts`          | Files to contract: JSON, lists (awaited pages too), shapes, then each tool against schema  |
 | `tool-rules.ts`     | Rules about one tool that a schema cannot express: names, references, examples             |
 | `contract-rules.ts` | Rules about the whole: sizes (`LIMITS`), names, short forms, instructions, published tools |
 | `studio-urls.ts`    | What the addresses of the site accept, and the lists the tools take from it                |

@@ -1,14 +1,15 @@
 // The checks of a version. `checkVersion` holds for every output of a tag, and `npm run zip -- --tag` applies
 // it. `checkNpm` adds what only npm needs. publish.yml runs both before anything is installed: this file
 // only reads JSON files.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { isMain, report } from './lib/report.mjs'
 
 /** @typedef {import('./lib/report.mjs').Finding} Finding */
-/** @typedef {{ tag: string | undefined, manifest: any, server: any, released: any, awaited: string[] }} Release */
+/** @typedef {{ tag: string | undefined, manifest: any, server: any, released: any, awaited: string[], awaitedPages: string[] }} Release */
 
 const PACKAGE = 'packages/mcp/package.json'
+const AWAITED_PAGES = 'contract/studio-urls-awaited.json'
 
 const finding = (file, message) => ({ file, rule: 'release', message })
 
@@ -18,7 +19,7 @@ const finding = (file, message) => ({ file, rule: 'release', message })
  * @param {Release} release
  * @returns {Finding[]}
  */
-export function checkVersion({ tag, manifest, server, released, awaited }) {
+export function checkVersion({ tag, manifest, server, released, awaited, awaitedPages }) {
 	const { version } = manifest
 	/** @type {Finding[]} */
 	const findings = []
@@ -35,6 +36,10 @@ export function checkVersion({ tag, manifest, server, released, awaited }) {
 				'tools/contract-awaited.json',
 				'the instructions name tools that are not served yet'
 			)
+		)
+	if (awaitedPages.length > 0)
+		findings.push(
+			finding(AWAITED_PAGES, 'a tool offers pages that the site does not serve yet')
 		)
 	return findings
 }
@@ -77,7 +82,11 @@ export function readRelease(root, tag) {
 		manifest: read(PACKAGE),
 		server: read('server.json'),
 		released: read('contract/released.json'),
-		awaited: read('tools/contract-awaited.json')
+		awaited: read('tools/contract-awaited.json'),
+		// The file is absent when nothing is awaited.
+		awaitedPages: existsSync(join(root, AWAITED_PAGES))
+			? read(AWAITED_PAGES).pages.map(({ id }) => id)
+			: []
 	}
 }
 

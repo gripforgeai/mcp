@@ -66,7 +66,7 @@ Envoie des fichiers de ce poste : nouvel asset (donner category et name) ou nouv
 | `job.result.assets[].category` | `string` | oui | 3d, texture, sky, hud, animation… |
 | `job.result.assets[].studio_url` | `string \| null` | non |  |
 | `job.result.assets[].proposal` | `boolean` | non | Vrai pour une image générée qui n'est pas encore gardée. |
-| `job.result.values` | `object` | non | Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import. |
+| `job.result.values` | `object` | non | Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré. |
 | `job.error` | `object \| null` | non |  |
 | `job.error.code` | `string` | oui |  |
 | `job.error.message` | `string` | oui |  |

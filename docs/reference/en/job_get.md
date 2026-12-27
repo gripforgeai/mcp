@@ -4,7 +4,7 @@
 
 **Read a job**
 
-State of a long job: generation, import or studio session. Gives progress, then the assets created or the values made, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still working in a studio. A studio session that is cancelled ended without saving. After a failure, never start again by yourself: read error.
+State of a long job: generation, import or studio session. Gives progress, then the assets created, the values made, the place shown by the user, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still in the studio. cancelled: ended with nothing saved or shown. After a failure, never start again by yourself: read error.
 
 |  |  |
 | --- | --- |
@@ -14,7 +14,7 @@ State of a long job: generation, import or studio session. Gives progress, then 
 | Answer | At once |
 | Effect | Reads only |
 | Since version | 1.0.0 |
-| Page of the site | Generations in progress, Studio on its own page |
+| Page of the site | Generations in progress, Studio on its own page, Studio to show a place |
 | Need it answers | Start a generation and follow it. |
 
 ## Arguments
@@ -44,7 +44,7 @@ State of a long job: generation, import or studio session. Gives progress, then 
 | `job.result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
 | `job.result.assets[].studio_url` | `string \| null` | no |  |
 | `job.result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `job.result.values` | `object` | no | What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import. |
+| `job.result.values` | `object` | no | What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
 | `job.error` | `object \| null` | no |  |
 | `job.error.code` | `string` | yes |  |
 | `job.error.message` | `string` | yes |  |
@@ -211,6 +211,386 @@ Result:
             }
           }
         ]
+      }
+    },
+    "error": null,
+    "studio_url": null,
+    "next": null
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### A spot shown on a 3D model, with the annotated view
+
+Call:
+
+```json
+{
+  "name": "job_get",
+  "arguments": {
+    "job_id": "$fixture.placeOnModel"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": {
+    "id": "$fixture.placeOnModel",
+    "kind": "studio",
+    "status": "succeeded",
+    "progress": null,
+    "title": "$any",
+    "cost": null,
+    "charged": null,
+    "poll_after_s": null,
+    "result": {
+      "assets": [],
+      "values": {
+        "schema": "gripforge.place/1",
+        "asset_id": "$any",
+        "version": 2,
+        "media": "model3d",
+        "frame": {
+          "space": "glb_root",
+          "unit": "m",
+          "up": "+Y",
+          "front": "+Z",
+          "size": [
+            0.62,
+            1.8,
+            0.34
+          ],
+          "pose": "rest"
+        },
+        "places": [
+          {
+            "n": 1,
+            "kind": "point",
+            "description": "$any",
+            "note": "a scratch here, about a hand long",
+            "at": [
+              -0.21,
+              1.12,
+              0.06
+            ],
+            "normal": [
+              -0.94,
+              0.12,
+              0.32
+            ],
+            "in_box": {
+              "x": 0.16,
+              "y": 0.62,
+              "z": 0.68
+            },
+            "material": {
+              "index": 1,
+              "name": "Leather"
+            },
+            "node": "Body",
+            "bone": "$any",
+            "uv": [
+              0.412,
+              0.633
+            ],
+            "view": "left"
+          }
+        ],
+        "capture": {
+          "url": "$any",
+          "width": 1456,
+          "height": 1092,
+          "expires_at": "$any"
+        },
+        "reason": null
+      }
+    },
+    "error": null,
+    "studio_url": null,
+    "next": null
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### A zone of a 3D model: a ball around a point, on a model that is not sized
+
+Call:
+
+```json
+{
+  "name": "job_get",
+  "arguments": {
+    "job_id": "$fixture.placeAroundPoint"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": {
+    "id": "$fixture.placeAroundPoint",
+    "kind": "studio",
+    "status": "succeeded",
+    "progress": null,
+    "title": "$any",
+    "cost": null,
+    "charged": null,
+    "poll_after_s": null,
+    "result": {
+      "assets": [],
+      "values": {
+        "schema": "gripforge.place/1",
+        "asset_id": "$any",
+        "version": 1,
+        "media": "model3d",
+        "frame": {
+          "space": "glb_root",
+          "unit": "model_unit",
+          "up": "+Y",
+          "front": null,
+          "size": [
+            2.4,
+            3.1,
+            2.4
+          ],
+          "pose": "rest"
+        },
+        "places": [
+          {
+            "n": 1,
+            "kind": "sphere",
+            "description": "$any",
+            "note": null,
+            "at": [
+              0.4,
+              2.6,
+              0.9
+            ],
+            "normal": [
+              0.31,
+              0.55,
+              0.78
+            ],
+            "radius": 0.35,
+            "in_box": {
+              "x": 0.67,
+              "y": 0.84,
+              "z": 0.88
+            },
+            "material": {
+              "index": 0,
+              "name": null
+            },
+            "node": null,
+            "bone": null,
+            "uv": null,
+            "view": null
+          }
+        ],
+        "capture": null,
+        "reason": null
+      }
+    },
+    "error": null,
+    "studio_url": null,
+    "next": null
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### A frame drawn on an image
+
+Call:
+
+```json
+{
+  "name": "job_get",
+  "arguments": {
+    "job_id": "$fixture.placeOnImage"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": {
+    "id": "$fixture.placeOnImage",
+    "kind": "studio",
+    "status": "succeeded",
+    "progress": null,
+    "title": "$any",
+    "cost": null,
+    "charged": null,
+    "poll_after_s": null,
+    "result": {
+      "assets": [],
+      "values": {
+        "schema": "gripforge.place/1",
+        "asset_id": "$any",
+        "version": 1,
+        "media": "image",
+        "image": {
+          "width": 1920,
+          "height": 1080
+        },
+        "places": [
+          {
+            "n": 1,
+            "kind": "box",
+            "description": "$any",
+            "note": "the health bar goes here",
+            "zone": {
+              "x": 0.03,
+              "y": 0.05,
+              "width": 0.24,
+              "height": 0.08
+            },
+            "pixels": {
+              "x": 58,
+              "y": 54,
+              "width": 461,
+              "height": 86
+            }
+          }
+        ],
+        "capture": {
+          "url": "$any",
+          "width": 1456,
+          "height": 819,
+          "expires_at": "$any"
+        },
+        "reason": null
+      }
+    },
+    "error": null,
+    "studio_url": null,
+    "next": null
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### A point set on a texture
+
+Call:
+
+```json
+{
+  "name": "job_get",
+  "arguments": {
+    "job_id": "$fixture.placePointOnImage"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": {
+    "id": "$fixture.placePointOnImage",
+    "kind": "studio",
+    "status": "succeeded",
+    "progress": null,
+    "title": "$any",
+    "cost": null,
+    "charged": null,
+    "poll_after_s": null,
+    "result": {
+      "assets": [],
+      "values": {
+        "schema": "gripforge.place/1",
+        "asset_id": "$any",
+        "version": 3,
+        "media": "image",
+        "image": {
+          "width": 2048,
+          "height": 2048
+        },
+        "places": [
+          {
+            "n": 1,
+            "kind": "point",
+            "description": "$any",
+            "note": null,
+            "at": {
+              "x": 0.75,
+              "y": 0.125
+            },
+            "pixel": {
+              "x": 1536,
+              "y": 256
+            }
+          }
+        ],
+        "capture": null,
+        "reason": null
+      }
+    },
+    "error": null,
+    "studio_url": null,
+    "next": null
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### The user closed the page without showing anything
+
+Call:
+
+```json
+{
+  "name": "job_get",
+  "arguments": {
+    "job_id": "$fixture.placeNotShown"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": {
+    "id": "$fixture.placeNotShown",
+    "kind": "studio",
+    "status": "cancelled",
+    "progress": null,
+    "title": "$any",
+    "cost": null,
+    "charged": null,
+    "poll_after_s": null,
+    "result": {
+      "assets": [],
+      "values": {
+        "schema": "gripforge.place/1",
+        "asset_id": "$any",
+        "version": 1,
+        "media": "model3d",
+        "places": [],
+        "capture": null,
+        "reason": "closed"
       }
     },
     "error": null,

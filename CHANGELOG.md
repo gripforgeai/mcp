@@ -119,6 +119,13 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   and the refusals of an unknown code send an agent there instead of letting it guess. Not served yet.
 - Changed: the ceilings go up for the team of a space and the images of an asset page: 34 tools instead of 30, 31 hosted
   tools instead of 28, 100 KiB for `tools/list` instead of 88, 12 KiB of descriptions instead of 11.
+- Added: `studio_open` takes the tab `place`: the user shows a spot of an image, a flat texture or a 3D model, a point or a
+  zone, and changes nothing. `job_get` gives it in `result.values`, in the closed form `gripforge.place/1`, with the view the
+  user saw when it could be made; the session ends `cancelled`, with the reason, when nothing was shown. A guide describes it
+  in `docs/guides`. Not served yet: the site does not write that page yet.
+- Added: `contract/studio-urls-awaited.json` holds a page that the site does not write yet, in the form the site will give it.
+  Its tabs join the lists, the reference marks it as coming, the manifest names it in `awaitedPages`, and no version is
+  published while one remains. Several pages may be shown alone: each one is a page of `studios.json` that its tool reflects.
 
 ## 0.1.168
 

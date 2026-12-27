@@ -4,7 +4,7 @@
 
 **Open a studio**
 
-Open an asset in its studio, by hand: 3D model, texture, sky, animation, HUD, HUD theme, visual effect. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job: null. Tab face: a character only. Tab animation: add one to a rigged model. Skeleton, real size or LOD not by hand, or no screen: generator_list.
+Open an asset by hand: 3D model, texture, sky, animation, HUD, theme, visual effect. Unless opened says window, give url to the user. Some tabs open without signing in, with a job: job_get says what was saved or shown. Tab place: the user shows a spot (image, texture, model). Tab face: a character. Animation: a rigged model. Skeleton, size, LOD not by hand, or no screen: generator_list.
 
 |  |  |
 | --- | --- |
@@ -15,14 +15,14 @@ Open an asset in its studio, by hand: 3D model, texture, sky, animation, HUD, HU
 | Effect | Writes |
 | Called twice with the same arguments | Acts twice |
 | Since version | 1.0.0 |
-| Page of the site | Studio on its own page, 3D model studio, Texture and sky studio, Animation studio, HUD studio, HUD theme studio, VFX studio |
+| Page of the site | Studio on its own page, Studio to show a place, 3D model studio, Texture and sky studio, Animation studio, HUD studio, HUD theme studio, VFX studio |
 
 ## Arguments
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `asset_id` | `string` | yes | Asset of the space of this key, from asset_search. |
-| `tab` | `"mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons"` | no | Tab to show first, one of the studio of this asset: doc_search "studio settings" lists them. A visual effect: leave it out. |
+| `tab` | `"mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons" \| "place"` | no | Tab to show first, of the studio of this asset: doc_search "studio settings". place: the user shows a spot instead. A visual effect: none. |
 | `version` | `integer` | no | Version to open. Left out: the latest one, the only one that face, dressing, animation and edit open: another gives validation.failed. |
 | `settings` | `object` | no | View and settings already in place. Their values, by studio and tab: doc_search "studio settings". Example: {"light": "sunset"}. |
 | `settings.*` | `string \| number \| boolean \| any[] \| object` | no |  |
@@ -34,6 +34,7 @@ Open an asset in its studio, by hand: 3D model, texture, sky, animation, HUD, HU
 - [Animation studio: settings](settings-studio-animation.md)
 - [HUD studio: settings](settings-studio-hud.md)
 - [HUD theme studio: settings](settings-studio-theme.md)
+- [Studio to show a place: settings](settings-studio-place.md) (coming)
 
 ## Result
 
@@ -56,7 +57,7 @@ Open an asset in its studio, by hand: 3D model, texture, sky, animation, HUD, HU
 | `job.result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
 | `job.result.assets[].studio_url` | `string \| null` | no |  |
 | `job.result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `job.result.values` | `object` | no | What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import. |
+| `job.result.values` | `object` | no | What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
 | `job.error` | `object \| null` | no |  |
 | `job.error.code` | `string` | yes |  |
 | `job.error.message` | `string` | yes |  |
@@ -105,6 +106,39 @@ Call:
     "settings": {
       "light": "sunset"
     }
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "studio",
+    "status": "waiting_user",
+    "progress": null
+  },
+  "url": "$any",
+  "opened": "link",
+  "expires_at": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Ask the user to show a spot on a model
+
+Call:
+
+```json
+{
+  "name": "studio_open",
+  "arguments": {
+    "asset_id": "$fixture.asset3d",
+    "tab": "place"
   }
 }
 ```

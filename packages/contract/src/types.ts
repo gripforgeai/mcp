@@ -147,7 +147,13 @@ export interface Contract {
 	categories: Category[]
 	verbs: Verb[]
 	pages: Page[]
+	/** The pages that the site writes, then those of `awaitedPages`. */
 	studioUrls: StudioUrls
+	/**
+	 * Pages of `studioUrls` that the site does not write yet: they come from studio-urls-awaited.json. A tool already
+	 * offers them, the reference marks them as coming, and no version is published while one remains.
+	 */
+	awaitedPages: string[]
 	needs: Need[]
 	errors: ErrorCode[]
 	released: Released

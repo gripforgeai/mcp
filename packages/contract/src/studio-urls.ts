@@ -13,8 +13,6 @@ import type {
 } from './types.js'
 
 const FILE = 'studio-urls.json'
-/** The page that shows a studio alone, for a user who is not signed in. */
-const EMBED_PAGE = 'studio-embed'
 /**
  * Parameters of an address that an argument of a tool already gives, by argument. The site does not say it: this is the
  * only list kept by hand. The other parameters that the server fills are read in `with`, see {@link ownParamsOf}.
@@ -116,27 +114,42 @@ export function openableSchemas(studioUrls: StudioUrls): Record<string, JsonSche
 export function checkStudioUrls({ pages, studioUrls, tools }: Contract): Finding[] {
 	const finding = (file: string, message: string) => ({ file, rule: 'studio-urls', message })
 	const paths = new Map(pages.map(({ id, path }) => [id, path]))
-	const routes = studioUrls.pages.flatMap(({ id, route, embed }) => [
-		[id, route] as const,
-		...(embed ? [[EMBED_PAGE, embed.route] as const] : [])
-	])
+	/**
+	 * The page that shows this one alone, for a user who is not signed in: the page of studios.json at that path.
+	 * Several studios share one, and a page that only exists alone is its own.
+	 */
+	const aloneOf = ({ embed }: UrlPage) =>
+		embed && pages.find(({ path }) => path === embed.route)?.id
 	const names = openableNames(studioUrls)
 	const expected: [tool: string, argument: string, names: string[]][] = [
 		['generation_open', 'generator', names.generators],
 		['studio_open', 'tab', names.tabs],
 		['studio_open', 'settings', names.settings]
 	]
-	const idsOf = (isOpened: (page: UrlPage) => boolean) =>
-		studioUrls.pages.filter(isOpened).map(({ id }) => id)
+	const idsOf = (isOpened: (page: UrlPage) => boolean) => {
+		const opened = studioUrls.pages.filter(isOpened)
+		return unique([
+			...opened.map(({ id }) => id),
+			...opened.flatMap((page) => aloneOf(page) ?? [])
+		])
+	}
 	const opened: [tool: string, pages: string[]][] = [
 		['generation_open', idsOf(({ generators }) => Boolean(generators))],
 		['studio_open', idsOf(({ generators }) => !generators)]
 	]
 	return [
-		...routes
-			.filter(([id, route]) => paths.get(id) !== route)
-			.map(([id, route]) =>
+		...studioUrls.pages
+			.filter(({ id, route }) => paths.get(id) !== route)
+			.map(({ id, route }) =>
 				finding(FILE, `"${id}": ${route} is not its path in studios.json`)
+			),
+		...studioUrls.pages
+			.filter((page) => page.embed && !aloneOf(page))
+			.map(({ id, embed }) =>
+				finding(
+					FILE,
+					`"${id}": ${embed!.route}, its page alone, is not a path of studios.json`
+				)
 			),
 		...expected.flatMap(([name, argument, list]) => {
 			const tool = tools.find((item) => item.name === name)
