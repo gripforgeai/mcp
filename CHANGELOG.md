@@ -122,6 +122,13 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: `contract/studio-urls-awaited.json` holds a page that the site does not write yet, in the form the site will give it.
   Its tabs join the lists, the reference marks it as coming, the manifest names it in `awaitedPages`, and no version is
   published while one remains. Several pages may be shown alone: each one is a page of `studios.json` that its tool reflects.
+- Added: recipes, one per task that takes several tools: import, versions, export, elements of a 3D model, publication,
+  generation, skeleton and animation, studio, place shown, projects and packs, credits. `doc_get` reads one by its id
+  (`guide-import`…), `guides` lists them, and the instructions name them. Each call of a recipe is checked against the schema of
+  its tool, and a recipe that publishes, deletes or confirms a cost without a step that waits for the user is refused. The
+  guide of a place shown is now the recipe `guide-place`.
+- Added: `plugin/`, a plugin with one skill per recipe and a skill of entry, written from the contract. Not published.
+- Changed: LOD, finish, weapon grip, face and visual effects are no longer announced as unfinished.
 
 ## 0.1.168
 

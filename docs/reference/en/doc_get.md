@@ -4,7 +4,7 @@
 
 **Read the documentation**
 
-Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search.
+Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search. A recipe per task of several steps: the doc_id guides lists them.
 
 |  |  |
 | --- | --- |
@@ -138,3 +138,60 @@ Result:
 ```
 
 `$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### List the recipes
+
+Call:
+
+```json
+{
+  "name": "doc_get",
+  "arguments": {
+    "doc_id": "guides"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "doc_id": "guides",
+  "title": "$any",
+  "text": "$any",
+  "complete": "$any",
+  "sections": "$any",
+  "warnings": []
+}
+```
+
+`$any` stands for any value.
+
+### Read the steps of a recipe
+
+Call:
+
+```json
+{
+  "name": "doc_get",
+  "arguments": {
+    "doc_id": "guide-generate",
+    "section": "steps"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "doc_id": "guide-generate",
+  "title": "$any",
+  "text": "$any",
+  "complete": true,
+  "sections": "$any",
+  "warnings": []
+}
+```
+
+`$any` stands for any value.

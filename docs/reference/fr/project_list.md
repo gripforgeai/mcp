@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Liste les projets de « Mes assets » : les dossiers où l'utilisateur range ses assets. Ce ne sont pas des jeux. Un pack ne réunit que des assets d'un même projet : lire ceci avant pack_save. asset_search avec project_id liste les assets d'un projet ; project_save en crée un ou déplace des assets.
+Liste les projets de « Mes assets » : les dossiers où l'utilisateur range ses assets. Ce ne sont pas des jeux. Un pack ne réunit que des assets d'un même projet : lire ceci avant pack_save. asset_search avec project_id liste les assets d'un projet ; project_save en crée un ou déplace des assets. Recette : doc_get guide-packs.
 
 |  |  |
 | --- | --- |

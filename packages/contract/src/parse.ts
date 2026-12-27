@@ -1,10 +1,13 @@
 import { createValidator, problemsOf, type Validator } from './validator.js'
 import { isObject, resolveRefs, SHORT_KEYWORD, shortFormOf, visitSchemas } from './json-schema.js'
 import { openableSchemas, repeatedIds } from './studio-urls.js'
+import { checkGuide, checkGuideIndex } from './guide-rules.js'
 import { checkTool } from './tool-rules.js'
 import type {
 	Contract,
 	Finding,
+	Guide,
+	GuideDeclaration,
 	JsonSchema,
 	StudioUrls,
 	Tool,
@@ -14,6 +17,7 @@ import type {
 
 const TOOL_SCHEMA = 'schema/tool.schema.json'
 const LISTS_SCHEMA = 'schema/lists.schema.json'
+const GUIDE_SCHEMA = 'schema/guide.schema.json'
 const INSTRUCTIONS = 'instructions.en.md'
 const STUDIO_URLS = 'studio-urls.json'
 /**
@@ -28,13 +32,15 @@ const LISTS = {
 	'studios.json': 'studios',
 	[STUDIO_URLS]: 'studioUrls',
 	'needs.json': 'needs',
+	'guides.json': 'guides',
 	'errors.json': 'errors',
 	'released.json': 'released'
 }
-const REQUIRED = [TOOL_SCHEMA, LISTS_SCHEMA, INSTRUCTIONS, ...Object.keys(LISTS)]
+const REQUIRED = [TOOL_SCHEMA, LISTS_SCHEMA, GUIDE_SCHEMA, INSTRUCTIONS, ...Object.keys(LISTS)]
 const KNOWN = [...REQUIRED, AWAITED_URLS]
 const SHAPE_FILE = /^shapes\/([a-z]+)\.schema\.json$/
 const TOOL_FILE = /^tools\/[^/]+\/[^/]+\.tool\.json$/
+const GUIDE_FILE = /^guides\/[^/]+\.guide\.json$/
 /** Longest description inside an input or a result, as for a parameter in tool.schema.json. */
 const FIELD_DESCRIPTION = 160
 
@@ -63,7 +69,8 @@ export function parseContract(files: ContractFiles): {
 		...lists,
 		instructions: files.get(INSTRUCTIONS)!.trim(),
 		shapes: readShapes(shapeFiles, validator, add),
-		tools: []
+		tools: [],
+		guides: []
 	}
 
 	// The lists of the site are read where they are: a tool file never copies them.
@@ -105,7 +112,36 @@ export function parseContract(files: ContractFiles): {
 		checkShortForms(tool.output, (message) => add(tool.file, 'short-form', message))
 		checkTool(tool, contract, validator, (rule, message) => add(tool.file, rule, message))
 	}
+	readGuides(json, contract, validator, add)
 	return { contract: findings.length > 0 ? null : contract, findings }
+}
+
+/** The recipes are read last: they call the tools, and are checked against them. */
+function readGuides(
+	json: Map<string, unknown>,
+	contract: Contract,
+	validator: Validator,
+	add: Add
+) {
+	const validate = validator.compile(json.get(GUIDE_SCHEMA) as JsonSchema)
+	for (const [file, value] of json) {
+		if (!GUIDE_FILE.test(file)) continue
+		const problems = problemsOf(validate, value)
+		for (const problem of problems) add(file, 'schema', problem)
+		if (problems.length === 0) contract.guides.push({ ...(value as GuideDeclaration), file })
+	}
+	const repeated = (values: string[]) =>
+		new Set(values.filter((value, i) => values.indexOf(value) !== i))
+	const names: [string, (guide: Guide) => string][] = [
+		['id', ({ id }) => id],
+		['skill', ({ skill }) => skill.name]
+	]
+	for (const [what, read] of names)
+		for (const value of repeated(contract.guides.map(read)))
+			add('guides', 'duplicate', `${what} "${value}" is written twice`)
+	checkGuideIndex(contract, (rule, message) => add('guides.json', rule, message))
+	for (const guide of contract.guides)
+		checkGuide(guide, contract, validator, (rule, message) => add(guide.file, rule, message))
 }
 
 function readJson(files: ContractFiles, add: Add): Map<string, unknown> {
@@ -113,7 +149,12 @@ function readJson(files: ContractFiles, add: Add): Map<string, unknown> {
 	for (const file of REQUIRED) if (!files.has(file)) add(file, 'file', 'missing')
 	for (const [file, text] of [...files].sort(([a], [b]) => (a < b ? -1 : 1))) {
 		if (/(?:^|\/)README\.md$/.test(file) || file === INSTRUCTIONS) continue
-		if (!KNOWN.includes(file) && !SHAPE_FILE.test(file) && !TOOL_FILE.test(file)) {
+		if (
+			!KNOWN.includes(file) &&
+			!SHAPE_FILE.test(file) &&
+			!TOOL_FILE.test(file) &&
+			!GUIDE_FILE.test(file)
+		) {
 			add(file, 'file', 'this file has no place in the contract')
 			continue
 		}
@@ -161,6 +202,7 @@ function readLists(json: Map<string, unknown>, add: Add) {
 			add
 		),
 		needs: read<'needs', Contract['needs'][number]>('needs.json', 'needs'),
+		guideIndex: guideIndexOf(json.get('guides.json') as Contract['guideIndex']),
 		errors: read<'errors', Contract['errors'][number]>('errors.json', 'errors'),
 		released: json.get('released.json') as Contract['released']
 	}
@@ -210,6 +252,14 @@ function withAwaitedPages(site: StudioUrls, awaited: UrlPage[], add: Add) {
 		awaitedPages: added.map(({ id }) => id)
 	}
 }
+
+/** Keys are read one by one: `schema` is not part of what is served. */
+const guideIndexOf = ({ title, skill, intro, limits }: Contract['guideIndex']) => ({
+	title,
+	skill,
+	intro,
+	limits
+})
 
 const placeholdersOf = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort().join()
 

@@ -1,0 +1,125 @@
+{
+  "$schema": "../schema/guide.schema.json",
+  "schema": "gripforge.mcp-guide/1",
+  "id": "versions",
+  "title": {
+    "en": "Work with the versions of an asset",
+    "fr": "Travailler avec les versions d'un asset"
+  },
+  "summary": {
+    "en": "Read a version, make it the current one once the user accepts it, note it, delete old ones in two steps.",
+    "fr": "Lire une version, la rendre courante si l'utilisateur l'accepte, la noter, supprimer les anciennes en deux temps."
+  },
+  "skill": {
+    "name": "gripforge-versions",
+    "description": "Read, compare, accept, annotate or delete the versions of a GripForge asset. Use after a process, an import or a studio session added a version, when the user asks for the latest result, wants to go back to an earlier version, or wants to clean old versions."
+  },
+  "intro": {
+    "en": "A process, an import or a studio session adds a version to an asset. That version never becomes the current one by itself: the user decides. Until then `asset_get` and `asset_download` still give the current one, unless they get the number of the new one.",
+    "fr": "Un traitement, un import ou une session de studio ajoute une version à un asset. Cette version ne devient jamais la courante d'elle-même : l'utilisateur décide. D'ici là, `asset_get` et `asset_download` rendent encore la courante, sauf si on leur donne le numéro de la nouvelle."
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "List the versions: `versions` gives the latest first, each with `version`, `version_id`, `status`, `is_current`, `is_published`, `notes` and `used_by`.",
+        "fr": "Lister les versions : `versions` donne les dernières d'abord, chacune avec `version`, `version_id`, `status`, `is_current`, `is_published`, `notes` et `used_by`."
+      },
+      "call": {
+        "tool": "asset_get",
+        "arguments": {
+          "asset_id": "$fixture.asset"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Read the new version by its number, from the job that made it or from that list: `files` are then those of that version.",
+        "fr": "Lire la nouvelle version par son numéro, lu dans le travail qui l'a faite ou dans cette liste : `files` sont alors ceux de cette version."
+      },
+      "call": {
+        "tool": "asset_get",
+        "arguments": {
+          "asset_id": "$fixture.asset",
+          "version": 3
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Show it to the user, then ask whether it replaces the current one. Make it current only when they accept. It must be `ready`.",
+        "fr": "La montrer à l'utilisateur, puis demander si elle remplace la courante. Ne la rendre courante que s'il accepte. Elle doit être `ready`."
+      },
+      "needs_yes": true,
+      "call": {
+        "tool": "asset_update",
+        "arguments": {
+          "asset_id": "$fixture.asset",
+          "current_version": 3
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Write what a version changes in its note.",
+        "fr": "Écrire ce qu'une version change dans sa note."
+      },
+      "call": {
+        "tool": "asset_update",
+        "arguments": {
+          "asset_id": "$fixture.asset",
+          "notes": "Shorter blade",
+          "notes_version": 3
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Before the next process: it starts from the latest ready version, even one that the user refused. To start from another one, give its `version_id` as `versionId` in the `params` of `generation_start`, or warn the user first.",
+        "fr": "Avant le traitement suivant : il part de la dernière version prête, même refusée par l'utilisateur. Pour partir d'une autre, donner son `version_id` comme `versionId` dans les `params` de `generation_start`, ou prévenir d'abord l'utilisateur."
+      }
+    },
+    {
+      "text": {
+        "en": "Delete old versions, first step: without `confirm` nothing is deleted. The answer lists what would go (`removed`), what stays and why (`kept`), what will no longer be possible (`lost`) and the space freed.",
+        "fr": "Supprimer d'anciennes versions, premier temps : sans `confirm`, rien n'est supprimé. La réponse liste ce qui partirait (`removed`), ce qui reste et pourquoi (`kept`), ce qui ne sera plus possible (`lost`) et la place libérée."
+      },
+      "call": {
+        "tool": "asset_delete",
+        "arguments": {
+          "asset_id": "$fixture.asset",
+          "target": "old_versions",
+          "keep_last": 2
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Show that list to the user. Then call again with the same arguments and the `confirm` of that answer. If anything changed since, nothing is deleted and the answer says so.",
+        "fr": "Montrer cette liste à l'utilisateur. Puis rappeler avec les mêmes arguments et le `confirm` de cette réponse. Si quelque chose a changé depuis, rien n'est supprimé et la réponse le dit."
+      },
+      "needs_yes": true,
+      "call": {
+        "tool": "asset_delete",
+        "arguments": {
+          "asset_id": "$fixture.asset",
+          "target": "old_versions",
+          "keep_last": 2,
+          "confirm": "$fixture.confirm"
+        }
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "delete",
+      "title": {
+        "en": "What can be deleted",
+        "fr": "Ce qui peut être supprimé"
+      },
+      "text": {
+        "en": "| `target` | What it deletes |\n| --- | --- |\n| `version` | One version, by its number |\n| `old_versions` | Several: all but the latest `keep_last`, or those whose number is lower than `before` |\n| `original` | Only the original file of a version: the version stays |\n| `asset` | Nothing: the answer gives the link of the site, where the user deletes a whole asset |\n\nThe current version, a published one, one that a pack or a HUD uses and one being processed are never deleted: they come back in `kept`. The key needs the scope `delete`, which a key only has when its owner ticked it: without it the answer is `auth.scope`, and keys are managed on the site, by the user.",
+        "fr": "| `target` | Ce qu'il supprime |\n| --- | --- |\n| `version` | Une version, par son numéro |\n| `old_versions` | Plusieurs : toutes sauf les `keep_last` dernières, ou celles dont le numéro est plus petit que `before` |\n| `original` | Seulement le fichier d'origine d'une version : la version reste |\n| `asset` | Rien : la réponse donne le lien du site, où l'utilisateur supprime un asset entier |\n\nLa version courante, une version publiée, une version qu'un pack ou un HUD utilise et une version en cours de traitement ne sont jamais supprimées : elles reviennent dans `kept`. La clé doit avoir la portée `delete`, qu'une clé n'a que si son propriétaire l'a cochée : sans elle la réponse est `auth.scope`, et les clés se gèrent sur le site, par l'utilisateur."
+      }
+    }
+  ]
+}

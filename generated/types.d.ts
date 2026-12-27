@@ -361,7 +361,7 @@ export interface Shapes {
 
 /** Every declared tool, the planned ones included. */
 export interface Tools {
-	/** Account, space and storage of the current key, and what pays a generation: weekly usage of the subscription in percent, included creations left (X of Y), credits, what pays first. Call it first: it says what the key may do, what blocks the account and where to buy credits. */
+	/** Account, space and storage of the current key, and what pays a generation: weekly usage of the subscription in percent, included creations left (X of Y), credits, what pays first. Call it first: it says what the key may do, what blocks the account and where to buy credits. Recipe: doc_get guide-credits. */
 	account_get: {
 		input: Record<string, never>
 		output: {
@@ -594,7 +594,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Save the files of an asset in a folder of this computer. Give asset_id for an asset of the user, or community_id for a published one. Each file is checked before it takes its place. A file that is already there is never replaced, unless overwrite is true. */
+	/** Save the files of an asset in a folder of this computer. Give asset_id for an asset of the user, or community_id for a published one. Each file is checked before it takes its place. A file that is already there is never replaced, unless overwrite is true. Recipe: doc_get guide-export. */
 	asset_download: {
 		input: {
 			/** Asset of the space of this key. Give either asset_id or community_id. */
@@ -1092,7 +1092,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** List the projects of "My assets": the folders in which the user sorts assets. They are not games. A pack only holds assets of one same project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets. */
+	/** List the projects of "My assets": the folders in which the user sorts assets. They are not games. A pack only holds assets of one same project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets. Recipe: doc_get guide-packs. */
 	project_list: {
 		input: {
 			/** next_cursor of the previous page. Leave out for the first one. */
@@ -1271,7 +1271,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Read this before saying that something cannot be made. New asset: 3D model, texture, sky, animation, image, HUD, visual effect*. New version of an asset: skeleton, real size and orientation, edit by a sentence, LOD*, finish*, weapon grip*, face*. (* unfinished, may fail.) No sound, no game. Several pages: follow next_cursor. With asset_id: what applies to this asset and kind. Then generator_get. */
+	/** Read this before saying that something cannot be made. New asset: 3D model, texture, sky, animation, image, HUD, visual effect. New version of an asset: skeleton, real size and orientation, edit by a sentence, LOD, finish, weapon grip, face. No sound, no game. Several pages: follow next_cursor. With asset_id: what applies to this asset and kind. Then generator_get. Recipe: doc_get guide-generate. */
 	generator_list: {
 		input: {
 			/** Only the generators that can start from this asset. */
@@ -1331,7 +1331,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search. */
+	/** Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search. A recipe per task of several steps: the doc_id guides lists them. */
 	doc_get: {
 		input: {
 			/** Page, from doc_search. */

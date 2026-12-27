@@ -1,4 +1,5 @@
-// Writes everything that comes from the contract: generated/, docs/reference/ and server.json.
+// Writes everything that comes from the contract: generated/, docs/reference/, docs/guides/<language>/, plugin/ and
+// server.json.
 // With --check, writes nothing and fails when a file is missing, out of date or no longer produced.
 // packages/contract must be built first, which "npm run gen" does.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -9,7 +10,9 @@ import {
 	loadContract,
 	measureContract
 } from '@gripforgeai/mcp-contract'
+import { guidePages } from './gen/guides.mjs'
 import { jsonText } from './gen/json.mjs'
+import { pluginFiles } from './gen/plugin.mjs'
 import { referencePages } from './gen/reference.mjs'
 import { serverEntry } from './gen/server.mjs'
 import { siteCatalogs } from './gen/site.mjs'
@@ -19,7 +22,7 @@ import { readTree, rootFromArgs } from './lib/tree.mjs'
 
 /** @typedef {import('./lib/report.mjs').Finding} Finding */
 
-const FOLDERS = /^(?:generated|docs\/reference)\//
+const FOLDERS = /^(?:generated|docs\/reference|docs\/guides\/(?:en|fr)|plugin)\//
 const README = /(?:^|\/)README\.md$/
 
 /**
@@ -35,6 +38,8 @@ export function generate(contract, published) {
 		['generated/types.d.ts', typesOf(manifest)],
 		...siteCatalogs(manifest),
 		...referencePages(manifest),
+		...guidePages(manifest),
+		...pluginFiles(manifest, published),
 		['server.json', serverEntry(published)]
 	])
 }

@@ -5,20 +5,22 @@ is in [packages/contract](../packages/contract/README.md); `npm run guard:contra
 After any change here, `npm run gen` writes the files that come from it: see
 [generated/](../generated/README.md).
 
-| Path                                                 | Content                                                                                                       |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| [tools/](tools/README.md)                            | One file per tool.                                                                                            |
-| [schema/](schema/README.md)                          | The form of a tool file and of the lists below.                                                               |
-| [shapes/](shapes/README.md)                          | Results that several tools share: job, error, warning, spend, asset, page.                                    |
-| [categories.json](categories.json)                   | The 7 categories and the objects each one may name, in the order of the menu of the site.                     |
-| [verbs.json](verbs.json)                             | The 16 verbs, and the annotations each one imposes.                                                           |
-| [studios.json](studios.json)                         | The pages of the site that a tool may mirror. It never says whether a page is shown.                          |
-| [studio-urls.json](studio-urls.json)                 | What the addresses of the studios and of the creation pages accept. Written by the site: never edited here.   |
-| [studio-urls-awaited.json](studio-urls-awaited.json) | Pages that the site does not write yet, which a tool already offers. Emptied when the site writes them.       |
-| [needs.json](needs.json)                             | The needs of an agent that helps to build a game. A need is what may justify a tool, not a promise of a tool. |
-| [errors.json](errors.json)                           | The stable codes of errors, warnings and failed jobs, and what to do about each one.                          |
-| [instructions.en.md](instructions.en.md)             | The text an agent receives when it connects, sent as it is.                                                   |
-| [released.json](released.json)                       | The stable tools of the last published version, to compare with. Empty before the first one.                  |
+| Path                                                 | Content                                                                                                           |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| [tools/](tools/README.md)                            | One file per tool.                                                                                                |
+| [schema/](schema/README.md)                          | The form of a tool file and of the lists below.                                                                   |
+| [shapes/](shapes/README.md)                          | Results that several tools share: job, error, warning, spend, asset, page.                                        |
+| [categories.json](categories.json)                   | The 7 categories and the objects each one may name, in the order of the menu of the site.                         |
+| [verbs.json](verbs.json)                             | The 16 verbs, and the annotations each one imposes.                                                               |
+| [studios.json](studios.json)                         | The pages of the site that a tool may mirror. It never says whether a page is shown.                              |
+| [studio-urls.json](studio-urls.json)                 | What the addresses of the studios and of the creation pages accept. Written by the site: never edited here.       |
+| [studio-urls-awaited.json](studio-urls-awaited.json) | Pages that the site does not write yet, which a tool already offers. Emptied when the site writes them.           |
+| [needs.json](needs.json)                             | The needs of an agent that helps to build a game. A need is what may justify a tool, not a promise of a tool.     |
+| [errors.json](errors.json)                           | The stable codes of errors, warnings and failed jobs, and what to do about each one.                              |
+| [guides/](guides/README.md)                          | The recipes: one file per task that takes several tools. `doc_get` serves them, and a skill is written from each. |
+| [guides.json](guides.json)                           | The page that lists the recipes, and what an agent cannot do.                                                     |
+| [instructions.en.md](instructions.en.md)             | The text an agent receives when it connects, sent as it is.                                                       |
+| [released.json](released.json)                       | The stable tools of the last published version, to compare with. Empty before the first one.                      |
 
 The lists are closed: a name that is not there is refused. Adding an entry is a change of its own, to be
 explained in the pull request.
@@ -43,6 +45,9 @@ explained in the pull request.
 - **Instructions.** They may only name stable tools. While the tools are being built, the names that are
   still waited for are listed in [tools/contract-awaited.json](../tools/contract-awaited.json); no version
   can be published until that list is empty. They may also name an argument, or a field of a result.
+- **Recipes.** The instructions are short: the detail of a task is in a recipe of [guides/](guides/README.md), which an
+  agent reads with `doc_get`. The instructions, or the description of a tool, name every recipe by its `doc_id`
+  (`guide-<id>`); one that is named and does not exist is refused. Neither the instructions nor a recipe tells a price.
 - **Releases.** The change that prepares a version writes its number and its stable tools in `released.json`.
   A published stable tool may then only leave after one minor version as `deprecated`, counted from the
   version that announces it.
@@ -80,6 +85,9 @@ n'en promet pas un.
 - **Instructions.** Elles ne nomment que des outils stables. Pendant la construction, les noms encore attendus
   sont dans [tools/contract-awaited.json](../tools/contract-awaited.json) ; aucune version ne peut être
   publiée tant que cette liste n'est pas vide. Elles peuvent aussi nommer un argument ou un champ de résultat.
+- **Recettes.** Les consignes sont courtes : le détail d'une tâche est dans une recette de [guides/](guides/README.md), qu'un
+  agent lit par `doc_get`. Les consignes, ou la description d'un outil, nomment chaque recette par son `doc_id`
+  (`guide-<id>`) ; une recette nommée qui n'existe pas est refusée. Ni les consignes ni une recette ne disent un prix.
 - **Versions.** Le changement qui prépare une version écrit son numéro et ses outils stables dans
   `released.json`. Un outil stable publié ne peut ensuite partir qu'après une version mineure en `deprecated`,
   comptée depuis la version qui l'annonce.

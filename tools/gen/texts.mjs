@@ -101,6 +101,22 @@ export const TEXTS = {
 			pairs: 'object: a value by name',
 			text: 'text'
 		},
+		guides: {
+			all: 'Recipes',
+			recipe: 'Recipe',
+			generated: 'Generated from the contract by `npm run gen`: [do not edit](../README.md).',
+			readWith: (id) =>
+				`An agent reads this page with \`doc_get\`: its \`doc_id\` is \`${id}\`.`,
+			planned: (tools) =>
+				`**Planned.** Not available yet: ${tools}. A step that needs one of them can only be done once the tool is in your list.`,
+			steps: 'Steps',
+			needsYes: '**Only after a clear yes from the user, for this exact action.**',
+			fixture:
+				'`$fixture.…` stands for a value read in an answer before, such as an identifier: never a value to guess.',
+			limits: 'What an agent cannot do',
+			skillSource: (id) =>
+				`The server holds the latest version of this text: read it with \`doc_get\`, \`doc_id\` \`${id}\`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.`
+		},
 		examples: 'Examples',
 		call: 'Call:',
 		returns: 'Result:',
@@ -212,6 +228,24 @@ export const TEXTS = {
 			object: 'objet : ',
 			pairs: 'objet : une valeur par nom',
 			text: 'texte'
+		},
+		guides: {
+			all: 'Recettes',
+			recipe: 'Recette',
+			generated:
+				'Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).',
+			readWith: (id) =>
+				`Un agent lit cette page avec \`doc_get\` : son \`doc_id\` est \`${id}\`.`,
+			planned: (tools) =>
+				`**Prévu.** Pas encore disponible : ${tools}. Une étape qui en demande un ne se fait qu'une fois l'outil dans votre liste.`,
+			steps: 'Étapes',
+			needsYes:
+				"**Seulement après un oui clair de l'utilisateur, pour cette action précise.**",
+			fixture:
+				"`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant : jamais une valeur à deviner.",
+			limits: "Ce qu'un agent ne peut pas faire",
+			skillSource: (id) =>
+				`Le serveur détient la dernière version de ce texte : la lire avec \`doc_get\`, \`doc_id\` \`${id}\`, quand un outil répond ce que ce texte n'attend pas. Aucun prix n'est écrit ici : les réponses disent ce que coûte un lancement.`
 		},
 		examples: 'Exemples',
 		call: 'Appel :',

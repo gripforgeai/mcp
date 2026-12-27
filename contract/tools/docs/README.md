@@ -9,6 +9,11 @@ The pages of settings (`docs/reference/en/settings-….md`) are part of what is 
 place where an agent finds the values that `studio_open` and `generation_open` accept, and these two tools send it there
 with `doc_search`: those pages must always be found and read.
 
+The recipes are served too, in both languages: `guides` lists them, and `guide-<id>` reads one, see
+[contract/guides](../../guides/README.md). The instructions name each of them, so `doc_get` must answer these ids without a
+search. The steps of a recipe are its section `steps`. A step that calls a tool which is not served yet is left out, or marked
+as coming.
+
 The page of the labels is served too, and is not in this repository: the server writes it from what the site holds. It lists
 the categories, the main types of each one, the tags in use, and the license codes of each category with what each one allows.
 `doc_search` with "asset labels" must always find it, in both languages: `asset_update` and the refusals of a code that does
@@ -21,6 +26,11 @@ qui n'est pas encore sortie. [doc_search](doc_search.tool.json) trouve des pages
 Les pages de réglages (`docs/reference/fr/settings-….md`) font partie de ce qui est servi, dans les deux langues. C'est le
 seul endroit où un agent trouve les valeurs que `studio_open` et `generation_open` acceptent, et ces deux outils l'y
 envoient avec `doc_search` : ces pages doivent toujours être trouvées et lues.
+
+Les recettes sont servies aussi, dans les deux langues : `guides` les liste, et `guide-<id>` en lit une, voir
+[contract/guides](../../guides/README.md). Les consignes nomment chacune : `doc_get` doit répondre à ces identifiants sans
+recherche. Les étapes d'une recette sont sa section `steps`. Une étape qui appelle un outil pas encore servi est omise, ou
+marquée « à venir ».
 
 La page des étiquettes est servie aussi, et n'est pas dans ce dépôt : le serveur l'écrit depuis ce que le site détient. Elle
 liste les catégories, les types principaux de chacune, les étiquettes en usage, et les codes de licence de chaque catégorie avec

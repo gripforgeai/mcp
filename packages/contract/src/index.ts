@@ -6,10 +6,18 @@ export {
 	type ContractState,
 	type Measure
 } from './contract-rules.js'
+export { citedTools, PRICE } from './cited.js'
+export { docIdOf, GUIDES_DOC_ID, textsOfGuide, toolsOfGuide } from './guide-rules.js'
 export { isObject } from './json-schema.js'
 export { hiddenBy, toolListEntry, type ToolListEntry } from './listing.js'
 export { checkContract, ContractError, loadContract, readContractFiles } from './load.js'
-export { createManifest, fingerprintOf, type Manifest, type ManifestTool } from './manifest.js'
+export {
+	createManifest,
+	fingerprintOf,
+	type Manifest,
+	type ManifestGuide,
+	type ManifestTool
+} from './manifest.js'
 export type { ContractFiles } from './parse.js'
 export {
 	isReadFor,

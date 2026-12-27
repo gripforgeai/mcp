@@ -2,7 +2,9 @@
 
 - [tool.schema.json](tool.schema.json): the form of a tool file, `gripforge.mcp-tool/1`. An editor that reads
   `$schema` checks the file while you write it.
-- [lists.schema.json](lists.schema.json): the form of the closed lists.
+- [lists.schema.json](lists.schema.json): the form of the closed lists, and of `guides.json`.
+- [guide.schema.json](guide.schema.json): the form of a recipe, `gripforge.mcp-guide/1`: see
+  [guides/](../guides/README.md).
 
 An unknown key is refused everywhere, in the file of the addresses that the site writes too: `studioUrls` names every key it
 may hold, with the form of its value. When the site adds a key, or a type of parameter, add it there first: this repository
@@ -53,7 +55,8 @@ A list is compared whole: when its length depends on what the site holds (pages 
 The hosted server replays the examples of its tools: a hosted tool shows only what that server answers, never what the
 local package adds.
 
-**Français.** `tool.schema.json` donne la forme d'un fichier d'outil et `lists.schema.json` celle des listes
+**Français.** `guide.schema.json` donne la forme d'une recette, voir [guides/](../guides/README.md).
+`tool.schema.json` donne la forme d'un fichier d'outil et `lists.schema.json` celle des listes
 fermées. Toute clé inconnue est refusée, y compris dans le fichier des adresses que le site écrit : `studioUrls` nomme
 chaque clé qu'il peut contenir et la forme de sa valeur. Quand le site ajoute une clé, ou un type de paramètre, l'ajouter
 d'abord là : ce dépôt est public, et ne prend que ce qu'il connaît. `studioUrlsAwaited` est la forme de

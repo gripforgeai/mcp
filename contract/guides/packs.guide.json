@@ -1,0 +1,147 @@
+{
+  "$schema": "../schema/guide.schema.json",
+  "schema": "gripforge.mcp-guide/1",
+  "id": "packs",
+  "title": {
+    "en": "Sort assets into projects and packs",
+    "fr": "Ranger des assets en projets et en packs"
+  },
+  "summary": {
+    "en": "List the projects, move assets into one, then create or change a pack from assets of one same project.",
+    "fr": "Lister les projets, y ranger des assets, puis créer ou modifier un pack depuis des assets d'un même projet."
+  },
+  "skill": {
+    "name": "gripforge-projects-packs",
+    "description": "Sort GripForge assets into projects and build packs of assets. Use when the user asks to create a project or a folder of assets, move assets between projects, make a pack, add or remove items of a pack, or delete a project."
+  },
+  "intro": {
+    "en": "A project is a folder of \"My assets\": it is not a game. An asset is in one project or in none. A pack is an asset that holds other assets, all of one same project, and no other pack.",
+    "fr": "Un projet est un dossier de « Mes assets » : ce n'est pas un jeu. Un asset est dans un projet ou dans aucun. Un pack est un asset qui contient d'autres assets, tous d'un même projet, et aucun autre pack."
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "List the projects.",
+        "fr": "Lister les projets."
+      },
+      "call": {
+        "tool": "project_list",
+        "arguments": {}
+      }
+    },
+    {
+      "text": {
+        "en": "Create one.",
+        "fr": "En créer un."
+      },
+      "call": {
+        "tool": "project_save",
+        "arguments": {
+          "name": "Castle"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Move assets into it. `moved` says where each one was, to put them back. Before taking assets out of a project, ask the user: a pack can no longer be changed once its items are not all in its project.",
+        "fr": "Y ranger des assets. `moved` dit où chacun était, pour les remettre. Avant de sortir des assets d'un projet, demander à l'utilisateur : un pack ne peut plus être modifié dès que ses éléments ne sont plus tous dans son projet."
+      },
+      "call": {
+        "tool": "project_save",
+        "arguments": {
+          "project_id": "$fixture.project",
+          "asset_ids": ["$fixture.asset", "$fixture.texture"]
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "List the assets of the project.",
+        "fr": "Lister les assets du projet."
+      },
+      "call": {
+        "tool": "asset_search",
+        "arguments": {
+          "project_id": "$fixture.project"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Create a pack: `items` is its whole content, in order. A `version` of `null` follows the latest ready version of the item.",
+        "fr": "Créer un pack : `items` est tout son contenu, dans l'ordre. Une `version` à `null` suit la dernière version prête de l'élément."
+      },
+      "call": {
+        "tool": "pack_save",
+        "arguments": {
+          "name": "Castle walls",
+          "items": [
+            {
+              "asset_id": "$fixture.asset",
+              "version": null
+            },
+            {
+              "asset_id": "$fixture.texture",
+              "version": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "To change a pack, read it first: `pack_items` is its content and `pack_version_id` what the next call must give back.",
+        "fr": "Pour modifier un pack, le lire d'abord : `pack_items` est son contenu et `pack_version_id` ce que l'appel suivant doit rendre."
+      },
+      "call": {
+        "tool": "asset_get",
+        "arguments": {
+          "asset_id": "$fixture.pack"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Give the whole new list: what is left out leaves the pack. A pack changed since that reading is refused: read it again. The version written is not the current one: `asset_update` makes it so, if the user accepts.",
+        "fr": "Donner toute la nouvelle liste : ce qui est omis quitte le pack. Un pack changé depuis cette lecture est refusé : le relire. La version écrite n'est pas la courante : `asset_update` la rend courante, si l'utilisateur accepte."
+      },
+      "call": {
+        "tool": "pack_save",
+        "arguments": {
+          "pack_id": "$fixture.pack",
+          "base_version_id": "$fixture.packVersion",
+          "items": [
+            {
+              "asset_id": "$fixture.asset",
+              "version": null
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "delete",
+      "title": {
+        "en": "Delete a project",
+        "fr": "Supprimer un projet"
+      },
+      "text": {
+        "en": "`project_delete` works in two steps. Without `confirm`, nothing is deleted: the answer lists the assets that leave the project and the packs that can no longer be changed. Show it, get a clear yes from the user, then call again with that `confirm`. The assets are never deleted: they stay, in no project.",
+        "fr": "`project_delete` marche en deux temps. Sans `confirm`, rien n'est supprimé : la réponse liste les assets qui quittent le projet et les packs qui ne pourront plus être modifiés. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec ce `confirm`. Les assets ne sont jamais supprimés : ils restent, dans aucun projet."
+      }
+    },
+    {
+      "id": "community",
+      "title": {
+        "en": "Packs and the community",
+        "fr": "Packs et communauté"
+      },
+      "text": {
+        "en": "`asset_add` copies a community pack with the assets it holds, in a project of its own. Publishing a pack follows `guide-publish`: tell the user the items that nobody else will see. Exporting the items of a pack: `guide-export`.",
+        "fr": "`asset_add` copie un pack de la communauté avec les assets qu'il contient, dans un projet à lui. Publier un pack suit `guide-publish` : dire à l'utilisateur les éléments que personne d'autre ne verra. Exporter les éléments d'un pack : `guide-export`."
+      }
+    }
+  ]
+}

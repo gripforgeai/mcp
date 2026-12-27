@@ -29,8 +29,8 @@
     "fr": "Lire la documentation"
   },
   "description": {
-    "en": "Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search.",
-    "fr": "Lit une page de la documentation de GripForge, en Markdown. Une page longue donne d'abord son introduction et ses sections : rappeler avec une section. Trouver une page avec doc_search."
+    "en": "Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search. A recipe per task of several steps: the doc_id guides lists them.",
+    "fr": "Lit une page de la documentation de GripForge, en Markdown. Une page longue donne d'abord son introduction et ses sections : rappeler avec une section. Trouver une page avec doc_search. Une recette par tâche à plusieurs étapes : le doc_id guides les liste."
   },
   "input": {
     "type": "object",
@@ -162,6 +162,45 @@
         "title": "$any",
         "text": "$any",
         "complete": "$any",
+        "sections": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "recipes",
+      "given": "minimal",
+      "title": {
+        "en": "List the recipes",
+        "fr": "Lister les recettes"
+      },
+      "input": {
+        "doc_id": "guides"
+      },
+      "output": {
+        "doc_id": "guides",
+        "title": "$any",
+        "text": "$any",
+        "complete": "$any",
+        "sections": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "recipe-steps",
+      "given": "minimal",
+      "title": {
+        "en": "Read the steps of a recipe",
+        "fr": "Lire les étapes d'une recette"
+      },
+      "input": {
+        "doc_id": "guide-generate",
+        "section": "steps"
+      },
+      "output": {
+        "doc_id": "guide-generate",
+        "title": "$any",
+        "text": "$any",
+        "complete": true,
         "sections": "$any",
         "warnings": []
       }

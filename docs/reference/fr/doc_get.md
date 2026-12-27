@@ -4,7 +4,7 @@
 
 **Lire la documentation**
 
-Lit une page de la documentation de GripForge, en Markdown. Une page longue donne d'abord son introduction et ses sections : rappeler avec une section. Trouver une page avec doc_search.
+Lit une page de la documentation de GripForge, en Markdown. Une page longue donne d'abord son introduction et ses sections : rappeler avec une section. Trouver une page avec doc_search. Une recette par tâche à plusieurs étapes : le doc_id guides les liste.
 
 |  |  |
 | --- | --- |
@@ -138,3 +138,60 @@ Résultat :
 ```
 
 `$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Lister les recettes
+
+Appel :
+
+```json
+{
+  "name": "doc_get",
+  "arguments": {
+    "doc_id": "guides"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "doc_id": "guides",
+  "title": "$any",
+  "text": "$any",
+  "complete": "$any",
+  "sections": "$any",
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.
+
+### Lire les étapes d'une recette
+
+Appel :
+
+```json
+{
+  "name": "doc_get",
+  "arguments": {
+    "doc_id": "guide-generate",
+    "section": "steps"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "doc_id": "guide-generate",
+  "title": "$any",
+  "text": "$any",
+  "complete": true,
+  "sections": "$any",
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.

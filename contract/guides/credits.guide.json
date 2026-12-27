@@ -1,0 +1,77 @@
+{
+  "$schema": "../schema/guide.schema.json",
+  "schema": "gripforge.mcp-guide/1",
+  "id": "credits",
+  "title": {
+    "en": "Read and manage what pays a generation",
+    "fr": "Lire et gérer ce qui paie une génération"
+  },
+  "summary": {
+    "en": "Say what pays, warn when the weekly usage runs low, change what pays first only when the user asks.",
+    "fr": "Dire ce qui paie, prévenir quand l'usage de la semaine s'épuise, changer ce qui paie d'abord sur demande seulement."
+  },
+  "skill": {
+    "name": "gripforge-credits",
+    "description": "Read what pays a GripForge generation and manage it: weekly usage of the subscription, included creations, purchased credits, what pays first, the warning threshold. Use when the user asks how much is left, what a generation will cost, why a start asks for a confirmation, or wants credits to pay first."
+  },
+  "intro": {
+    "en": "Three reserves may pay a generation: the weekly usage of the subscription, the included creations, and the purchased credits. The server chooses, in the order that the account set. An agent never buys anything and asks for no quote: `generation_start` itself says when a cost must be confirmed.",
+    "fr": "Trois réserves peuvent payer une génération : l'usage de la semaine de l'abonnement, les créations incluses, et les crédits achetés. Le serveur choisit, dans l'ordre que le compte a réglé. Un agent n'achète jamais rien et ne demande aucun devis : `generation_start` dit lui-même quand un coût est à confirmer."
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "Read the account. `credits.pays` is the first reserve that is not empty, `spend_first` the order, `usage_percent` the part of the weekly usage already used, `units` the included creations left, `balance` the purchased credits when the account shows them. `blocked_reason` says why an account can only read.",
+        "fr": "Lire le compte. `credits.pays` est la première réserve qui n'est pas vide, `spend_first` l'ordre, `usage_percent` la part de l'usage de la semaine déjà consommée, `units` les créations incluses restantes, `balance` les crédits achetés quand le compte les montre. `blocked_reason` dit pourquoi un compte ne peut que lire."
+      },
+      "call": {
+        "tool": "account_get",
+        "arguments": {}
+      }
+    },
+    {
+      "text": {
+        "en": "Tell it in the words of the account. The weekly usage is a percentage, never a number of credits. Included creations are \"left of total\". The usage starts again from zero at `week_ends_at`.",
+        "fr": "Le dire avec les mots du compte. L'usage de la semaine est un pourcentage, jamais un nombre de crédits. Les créations incluses se disent « reste X sur Y ». L'usage repart de zéro à `week_ends_at`."
+      }
+    },
+    {
+      "text": {
+        "en": "Start generations as `guide-generate` says: while the weekly usage pays, ask nothing; when credits or an included creation would pay, the answer announces the cost and waits for a yes.",
+        "fr": "Lancer les générations comme le dit `guide-generate` : tant que l'usage de la semaine paie, ne rien demander ; si des crédits ou une création incluse paieraient, la réponse annonce le coût et attend un oui."
+      }
+    },
+    {
+      "text": {
+        "en": "When an answer carries the warning `credits.quota_near`, tell the user the percentage used. Nothing is blocked: once it is used up, the other reserves pay, and each start then waits for their yes.",
+        "fr": "Quand une réponse porte l'avertissement `credits.quota_near`, dire à l'utilisateur le pourcentage consommé. Rien n'est bloqué : une fois épuisé, les autres réserves paient, et chaque lancement attend alors son oui."
+      }
+    },
+    {
+      "text": {
+        "en": "Change what pays first, or the part of the usage from which the warning is given (`alert_percent`), only when the user explicitly asks for it. Never to work around an empty reserve. It applies to the whole account, in every space; nothing is bought or charged.",
+        "fr": "Changer ce qui paie d'abord, ou la part de l'usage à partir de laquelle l'avertissement est donné (`alert_percent`), seulement quand l'utilisateur le demande explicitement. Jamais pour contourner une réserve vide. Cela vaut pour tout le compte, dans chaque espace ; rien n'est acheté ni débité."
+      },
+      "needs_yes": true,
+      "call": {
+        "tool": "account_update",
+        "arguments": {
+          "spend_first": "credits"
+        }
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "site",
+      "title": {
+        "en": "What stays on the site",
+        "fr": "Ce qui reste sur le site"
+      },
+      "text": {
+        "en": "Buying credits, taking or changing a subscription and paying are done by the user, on the site: give them `buy_url`. When nothing can pay, the answer is `credits.cannot_pay`: nothing was started, give the user the message and its link.",
+        "fr": "Acheter des crédits, prendre ou changer un abonnement et payer se font par l'utilisateur, sur le site : lui donner `buy_url`. Quand rien ne peut payer, la réponse est `credits.cannot_pay` : rien n'a été lancé, donner à l'utilisateur le message et son lien."
+      }
+    }
+  ]
+}

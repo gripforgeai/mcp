@@ -26,6 +26,7 @@
     "package-lock.json",
     "package.json",
     "packages",
+    "plugin",
     "server.json",
     "smithery.yaml",
     "test",

@@ -1,0 +1,135 @@
+{
+  "$schema": "../schema/guide.schema.json",
+  "schema": "gripforge.mcp-guide/1",
+  "id": "import",
+  "title": {
+    "en": "Import a file",
+    "fr": "Importer un fichier"
+  },
+  "summary": {
+    "en": "Analyze the files, ask where they come from, then import them as a new asset or a new version.",
+    "fr": "Analyser les fichiers, demander d'où ils viennent, puis les importer en nouvel asset ou en nouvelle version."
+  },
+  "skill": {
+    "name": "gripforge-import",
+    "description": "Import files into GripForge as a new asset or as a new version of an asset: 3D model, texture maps, sky faces, animation, image, sound, HUD archive. Use when the user asks to import, upload, send or add a file of their computer to GripForge."
+  },
+  "intro": {
+    "en": "Bring files of the user into GripForge: a new asset, or a new version of an asset. With the local program, `asset_upload` sends files of the computer. Connected to the hosted server alone, use `upload_start` then `upload_finish`: see the section below. Both take the same arguments.",
+    "fr": "Faire entrer des fichiers de l'utilisateur dans GripForge : un nouvel asset, ou une nouvelle version d'un asset. Avec le programme local, `asset_upload` envoie des fichiers de l'ordinateur. Connecté au seul serveur hébergé, utiliser `upload_start` puis `upload_finish` : voir la section plus bas. Les deux prennent les mêmes arguments."
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "Look at the files first, with `analyze`. Nothing is imported: the answer is a job of kind import.",
+        "fr": "Regarder d'abord les fichiers, avec `analyze`. Rien n'est importé : la réponse est un travail de type import."
+      },
+      "call": {
+        "tool": "asset_upload",
+        "arguments": {
+          "file_path": "/projects/castle/well.glb",
+          "analyze": true
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Read the job after `poll_after_s` seconds. Once `succeeded`, `result.values` holds the advice of the analysis: what the files are, what would be converted, what is missing.",
+        "fr": "Lire le travail après `poll_after_s` secondes. Une fois `succeeded`, `result.values` porte les conseils de l'analyse : ce que sont les fichiers, ce qui serait converti, ce qui manque."
+      },
+      "call": {
+        "tool": "job_get",
+        "arguments": {
+          "job_id": "$fixture.analysis"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Ask the user what the analysis cannot know: the name, the category, where the file comes from (author, license as received, made by an AI or not), and the licenses of the new asset. Never guess an origin or a license: an analysis may suggest one, the user decides. `doc_search` with \"asset labels\" finds the categories, main types and license codes. With a normal map, ask its convention for `normal_format`.",
+        "fr": "Demander à l'utilisateur ce que l'analyse ne peut pas savoir : le nom, la catégorie, d'où vient le fichier (auteur, licence reçue, fait par une IA ou non), et les licences du nouvel asset. Ne jamais deviner une origine ni une licence : une analyse peut en suggérer une, l'utilisateur décide. `doc_search` avec « étiquettes d'asset » trouve les catégories, les types principaux et les codes de licence. Avec une carte normale, demander sa convention pour `normal_format`."
+      }
+    },
+    {
+      "text": {
+        "en": "Import: the same files, without `analyze`, with `analysis_id` so that nothing is sent or measured twice. Without `licenses`, the asset stays private.",
+        "fr": "Importer : les mêmes fichiers, sans `analyze`, avec `analysis_id` pour que rien ne soit envoyé ni mesuré deux fois. Sans `licenses`, l'asset reste privé."
+      },
+      "call": {
+        "tool": "asset_upload",
+        "arguments": {
+          "file_path": "/projects/castle/well.glb",
+          "category": "3d",
+          "name": "Stone well",
+          "analysis_id": "$fixture.analysis",
+          "origin": {
+            "license": "CC-BY-4.0",
+            "ai_made": "no"
+          },
+          "licenses": ["cc-by-4.0"]
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Read the job until it ends. `succeeded`: `result.assets` names the asset and its version. `failed`: read `error` and do what `how_to_fix` says; never start again by yourself.",
+        "fr": "Lire le travail jusqu'à sa fin. `succeeded` : `result.assets` nomme l'asset et sa version. `failed` : lire `error` et faire ce que dit `how_to_fix` ; ne jamais relancer de soi-même."
+      },
+      "call": {
+        "tool": "job_get",
+        "arguments": {
+          "job_id": "$fixture.job"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "A new version of an asset that exists: give `asset_id` instead of `category` and `name`. The version does not become the current one: see `guide-versions`.",
+        "fr": "Une nouvelle version d'un asset qui existe : donner `asset_id` à la place de `category` et `name`. La version ne devient pas la courante : voir `guide-versions`."
+      },
+      "call": {
+        "tool": "asset_upload",
+        "arguments": {
+          "file_path": "/projects/castle/well.glb",
+          "asset_id": "$fixture.asset",
+          "notes": "Lighter roof"
+        }
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "files",
+      "title": {
+        "en": "Several files for one asset",
+        "fr": "Plusieurs fichiers pour un asset"
+      },
+      "text": {
+        "en": "`file_path` is the main file: the model, the color of a texture, the face `px` of a sky, or a ZIP. `files` adds the others, each with `as`: a map of a texture (`color`, `normal`, `roughness`, `orm`…), a face of a sky (`px`, `nx`, `py`, `ny`, `pz`, `nz`), or `blend`, the Blender source of a model. In a ZIP of maps, every map is named by its `path` inside the archive.\n\nThe files of one call become one asset, never several: one import per asset.",
+        "fr": "`file_path` est le fichier principal : le modèle, la couleur d'une texture, la face `px` d'un ciel, ou un ZIP. `files` ajoute les autres, chacun avec `as` : une carte de texture (`color`, `normal`, `roughness`, `orm`…), une face de ciel (`px`, `nx`, `py`, `ny`, `pz`, `nz`), ou `blend`, la source Blender d'un modèle. Dans un ZIP de cartes, chaque carte est nommée par son `path` dans l'archive.\n\nLes fichiers d'un appel deviennent un seul asset, jamais plusieurs : un import par asset."
+      }
+    },
+    {
+      "id": "hosted",
+      "title": {
+        "en": "Without the local program",
+        "fr": "Sans le programme local"
+      },
+      "text": {
+        "en": "1. `upload_start` for each file, with `file_name`, `content_type` and `size_bytes`: it returns the addresses of its parts.\n2. Send the bytes of every part to its address with PUT, without any key.\n3. `upload_finish` with the `upload_id` of the main file, and the same arguments as above: `analyze`, then `analysis_id`, `origin`, `licenses`. It returns the same job.\n\nAfter a cut, or once the addresses have expired, `upload_start` with `upload_id` alone returns the parts that are missing. An upload lives 24 hours.",
+        "fr": "1. `upload_start` pour chaque fichier, avec `file_name`, `content_type` et `size_bytes` : il rend les adresses de ses parts.\n2. Envoyer les octets de chaque part à son adresse par PUT, sans aucune clé.\n3. `upload_finish` avec l'`upload_id` du fichier principal, et les mêmes arguments que plus haut : `analyze`, puis `analysis_id`, `origin`, `licenses`. Il rend le même travail.\n\nAprès une coupure, ou une fois les adresses expirées, `upload_start` avec `upload_id` seul rend les parts qui manquent. Un envoi vit 24 heures."
+      }
+    },
+    {
+      "id": "after",
+      "title": {
+        "en": "After the import",
+        "fr": "Après l'import"
+      },
+      "text": {
+        "en": "- `job_list` is sure to list an import only while its file is converted and a short time after: later, find the asset with `asset_search`.\n- An import publishes nothing. To share the asset with the community: `guide-publish`.\n- An image for the page of an asset is not an import: `media_upload`, or `asset_update` with `media`.\n- An animation or a texture to put inside a 3D model: `guide-elements`.",
+        "fr": "- `job_list` ne liste un import à coup sûr que pendant la conversion de son fichier et peu après : ensuite, retrouver l'asset avec `asset_search`.\n- Un import ne publie rien. Pour partager l'asset avec la communauté : `guide-publish`.\n- Une image pour la page d'un asset n'est pas un import : `media_upload`, ou `asset_update` avec `media`.\n- Une animation ou une texture à mettre dans un modèle 3D : `guide-elements`."
+      }
+    }
+  ]
+}

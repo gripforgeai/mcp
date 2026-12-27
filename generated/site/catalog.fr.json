@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:23f90a190d2af3b21b989a992a5bc4c9b8a601b0e1896ef0ef201aa23ab9c039",
+  "fingerprint": "sha256:f20401ed4d8b0e14c5844f9fffd9ae0c1157a76aa47dcd71e4088473b1cb0cfe",
   "language": "fr",
   "categories": [
     {
@@ -11,7 +11,7 @@
         {
           "name": "account_get",
           "title": "Lire le compte",
-          "description": "Compte, espace et stockage de la clé actuelle, et ce qui paie une génération : usage de la semaine de l'abonnement en pourcentage, créations incluses restantes (X sur Y), crédits, ce qui paie d'abord. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits.",
+          "description": "Compte, espace et stockage de la clé actuelle, et ce qui paie une génération : usage de la semaine de l'abonnement en pourcentage, créations incluses restantes (X sur Y), crédits, ce qui paie d'abord. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits. Recette : doc_get guide-credits.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1931,7 +1931,7 @@
         {
           "name": "asset_download",
           "title": "Télécharger un asset",
-          "description": "Enregistrer les fichiers d'un asset dans un dossier de ce poste. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. Chaque fichier est vérifié avant de prendre sa place. Un fichier déjà là n'est jamais remplacé, sauf si overwrite vaut true.",
+          "description": "Enregistrer les fichiers d'un asset dans un dossier de ce poste. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. Chaque fichier est vérifié avant de prendre sa place. Un fichier déjà là n'est jamais remplacé, sauf si overwrite vaut true. Recette : doc_get guide-export.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "local",
@@ -7347,7 +7347,7 @@
         {
           "name": "project_list",
           "title": "Lister les projets de Mes assets",
-          "description": "Liste les projets de « Mes assets » : les dossiers où l'utilisateur range ses assets. Ce ne sont pas des jeux. Un pack ne réunit que des assets d'un même projet : lire ceci avant pack_save. asset_search avec project_id liste les assets d'un projet ; project_save en crée un ou déplace des assets.",
+          "description": "Liste les projets de « Mes assets » : les dossiers où l'utilisateur range ses assets. Ce ne sont pas des jeux. Un pack ne réunit que des assets d'un même projet : lire ceci avant pack_save. asset_search avec project_id liste les assets d'un projet ; project_save en crée un ou déplace des assets. Recette : doc_get guide-packs.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -9767,7 +9767,7 @@
         {
           "name": "generator_list",
           "title": "Lister ce qui peut être généré",
-          "description": "À lire avant de dire « impossible ». Nouvel asset : modèle 3D, texture, ciel, animation, image, HUD, effet visuel*. Nouvelle version d'un asset : squelette, taille réelle et sens, retouche par une phrase, LOD*, finition*, prise d'arme*, visage*. (* pas encore au point, peut échouer.) Ni son ni jeu. Pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset. Puis generator_get.",
+          "description": "À lire avant de dire « impossible ». Nouvel asset : modèle 3D, texture, ciel, animation, image, HUD, effet visuel. Nouvelle version d'un asset : squelette, taille réelle et sens, retouche par une phrase, LOD, finition, prise d'arme, visage. Ni son ni jeu. Pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset. Puis generator_get. Recette : doc_get guide-generate.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -11488,7 +11488,7 @@
         {
           "name": "doc_get",
           "title": "Lire la documentation",
-          "description": "Lit une page de la documentation de GripForge, en Markdown. Une page longue donne d'abord son introduction et ses sections : rappeler avec une section. Trouver une page avec doc_search.",
+          "description": "Lit une page de la documentation de GripForge, en Markdown. Une page longue donne d'abord son introduction et ses sections : rappeler avec une section. Trouver une page avec doc_search. Une recette par tâche à plusieurs étapes : le doc_id guides les liste.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -11653,6 +11653,37 @@
                 "title": "$any",
                 "text": "$any",
                 "complete": "$any",
+                "sections": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "recipes",
+              "title": "Lister les recettes",
+              "input": {
+                "doc_id": "guides"
+              },
+              "output": {
+                "doc_id": "guides",
+                "title": "$any",
+                "text": "$any",
+                "complete": "$any",
+                "sections": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "recipe-steps",
+              "title": "Lire les étapes d'une recette",
+              "input": {
+                "doc_id": "guide-generate",
+                "section": "steps"
+              },
+              "output": {
+                "doc_id": "guide-generate",
+                "title": "$any",
+                "text": "$any",
+                "complete": true,
                 "sections": "$any",
                 "warnings": []
               }

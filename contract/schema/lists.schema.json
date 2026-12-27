@@ -604,6 +604,45 @@
           }
         }
       }
+    },
+    "guides": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "title", "skill", "intro", "limits"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.mcp-guides/1"
+        },
+        "title": {
+          "$ref": "tool.schema.json#/$defs/texts"
+        },
+        "skill": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "description"],
+          "properties": {
+            "name": {
+              "const": "gripforge"
+            },
+            "description": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 600
+            }
+          }
+        },
+        "intro": {
+          "$ref": "tool.schema.json#/$defs/texts"
+        },
+        "limits": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "tool.schema.json#/$defs/texts"
+          }
+        }
+      }
     }
   }
 }

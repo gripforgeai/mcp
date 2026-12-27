@@ -16,7 +16,9 @@ const ENTRY_DOCUMENTS = [
 	'CHANGELOG.md'
 ]
 // Written by "npm run gen", one folder per language.
-const ONE_LANGUAGE = /^docs\/reference\/(?:en|fr)$/
+const ONE_LANGUAGE = /^docs\/(?:reference|guides)\/(?:en|fr)$/
+// Written by "npm run gen" for a program that reads every file of the folder: a skill, the entry of the plugin.
+const GENERATED_ALONE = /^plugin\/(?:\.claude-plugin|skills\/[^/]+)$/
 const FRENCH_PART = /^(?:\*\*Français\.\*\*|## Français$)/m
 const LINKED_FROM_README = ['AGENTS.md', 'CONTRIBUTING.md']
 
@@ -46,7 +48,7 @@ export function checkReadme(files) {
 	const folders = foldersOf(texts.keys())
 
 	for (const folder of folders) {
-		if (WITHOUT_README.includes(folder)) continue
+		if (WITHOUT_README.includes(folder) || GENERATED_ALONE.test(folder)) continue
 		const readme = `${folder}/README.md`
 		if (!/^# \S/.test(texts.get(readme) ?? ''))
 			findings.push({

@@ -5,7 +5,7 @@ Everything that takes time: generations, imports, studio sessions. Available fro
 - [job_get](job_get.tool.json): the state of one job, then its result or its error. Wait `poll_after_s` between
   two readings. A result always has `assets`; it has `values` when the generator creates no asset, and for a session where
   the user showed a place (`studio_open`, tab `place`): `values` is then `gripforge.place/1`, see
-  the guide `docs/guides/show-a-place.md`. That session ends `succeeded` with the place, or `cancelled` with the reason.
+  the recipe `guide-place` (`docs/guides/en/place.md`). That session ends `succeeded` with the place, or `cancelled` with the reason.
   A failed job has `error`, and `charged` says what it cost. Its `how_to_fix` never asks to start again alone.
   `job.lost` may still change: the work can end later, make its asset and be charged. Read the
   job again before anything else.
@@ -19,7 +19,7 @@ Everything that takes time: generations, imports, studio sessions. Available fro
 1.0.0, qui n'est pas encore sortie. [job_get](job_get.tool.json) donne l'état d'un travail, puis son résultat ou
 son erreur ; attendre `poll_after_s` entre deux lectures. Un résultat a toujours `assets` ; il a `values` quand le
 générateur ne crée aucun asset, et pour une session où l'utilisateur a montré un endroit (`studio_open`, onglet `place`) :
-`values` suit alors `gripforge.place/1`, voir le guide `docs/guides/show-a-place.fr.md` ; cette session finit
+`values` suit alors `gripforge.place/1`, voir la recette `guide-place` (`docs/guides/fr/place.md`) ; cette session finit
 `succeeded` avec l'endroit, ou `cancelled` avec la raison. Un travail en échec a `error`, et `charged` dit ce qu'il a coûté ; sa consigne ne
 demande jamais de relancer seul. `job.lost` peut encore changer : le travail peut finir plus tard, créer son asset
 et être débité. Relire le travail avant toute autre chose. [job_list](job_list.tool.json) donne les travaux du

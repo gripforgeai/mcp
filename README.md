@@ -22,15 +22,16 @@ This is the public home of `@gripforgeai/mcp`, the client that connects an AI ag
 
 ## What is in this repository
 
-| Folder                            | Content                                                      |
-| --------------------------------- | ------------------------------------------------------------ |
-| [contract/](contract/README.md)   | What the tools are. Data only, the single source.            |
-| [generated/](generated/README.md) | What programs read: written from the contract.               |
-| [docs/](docs/README.md)           | The reference of the tools, written from the contract.       |
-| [packages/](packages/README.md)   | The npm packages. Only `packages/mcp` is meant for npm.      |
-| [apps/](apps/README.md)           | Programs that are not npm packages: the studio window.       |
-| [tools/](tools/README.md)         | The checks that keep this public repository clean.           |
-| [test/](test/README.md)           | The tests. They run without network and without any API key. |
+| Folder                            | Content                                                        |
+| --------------------------------- | -------------------------------------------------------------- |
+| [contract/](contract/README.md)   | What the tools are. Data only, the single source.              |
+| [generated/](generated/README.md) | What programs read: written from the contract.                 |
+| [docs/](docs/README.md)           | The reference of the tools and the recipes, from the contract. |
+| [plugin/](plugin/README.md)       | A plugin with one skill per recipe. Not published yet.         |
+| [packages/](packages/README.md)   | The npm packages. Only `packages/mcp` is meant for npm.        |
+| [apps/](apps/README.md)           | Programs that are not npm packages: the studio window.         |
+| [tools/](tools/README.md)         | The checks that keep this public repository clean.             |
+| [test/](test/README.md)           | The tests. They run without network and without any API key.   |
 
 ## Work on it
 

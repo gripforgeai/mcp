@@ -1,13 +1,15 @@
 # guides
 
-How to do one thing with several tools, written by hand. The reference of each tool is in
-[reference/](../reference/README.md), which is generated.
+The recipes: how to do one task with several tools. Written by `npm run gen` from
+[contract/guides](../../contract/guides/README.md), one folder per language: **never edit these pages**, change the recipe.
+The reference of each tool is in [reference/](../reference/README.md).
 
-- Ask the user to show a place on an image or on a 3D model, and read it: [English](show-a-place.md),
-  [français](show-a-place.fr.md).
+- [English](en/README.md)
+- [Français](fr/README.md)
 
-**Français.** Comment faire une chose avec plusieurs outils, écrit à la main. La référence de chaque outil est dans
-[reference/](../reference/README.md), qui est générée.
+An agent reads the same pages with `doc_get`: `guides` is the list, and `guide-<id>` one recipe.
 
-- Demander à l'utilisateur de montrer un endroit d'une image ou d'un modèle 3D, et le lire : [English](show-a-place.md),
-  [français](show-a-place.fr.md).
+**Français.** Les recettes : comment faire une tâche avec plusieurs outils. Écrites par `npm run gen` depuis
+[contract/guides](../../contract/guides/README.md), un dossier par langue : **ne jamais modifier ces pages**, changer la
+recette. La référence de chaque outil est dans [reference/](../reference/README.md). Un agent lit les mêmes pages par
+`doc_get` : `guides` est la liste, et `guide-<id>` une recette. [English](en/README.md), [français](fr/README.md).

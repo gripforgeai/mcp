@@ -17,4 +17,8 @@ contract/studio-urls.json
 generated/**/*.json
 generated/types.d.ts
 docs/reference/??/
+docs/guides/??/
+plugin/.mcp.json
+plugin/.claude-plugin/
+plugin/skills/*/SKILL.md
 server.json
