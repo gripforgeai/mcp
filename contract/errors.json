@@ -104,8 +104,8 @@
     {
       "code": "tool.outcome_unknown",
       "how_to_fix": {
-        "en": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice.",
-        "fr": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+        "en": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice.",
+        "fr": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
       }
     },
     {
@@ -135,6 +135,76 @@
       "how_to_fix": {
         "en": "A key works in one space only. Remove the space given in the request, or use a key created in that space.",
         "fr": "Une clé ne sert que dans un seul espace. Retirer l'espace indiqué dans la requête, ou utiliser une clé créée dans cet espace."
+      }
+    },
+    {
+      "code": "workspace.forbidden",
+      "how_to_fix": {
+        "en": "Nothing was changed: only the owner or an admin of the space manages its team, and another key would change nothing. member_list says it in can_manage. Tell the user to ask one of them.",
+        "fr": "Rien n'a été changé : seul le propriétaire ou un admin de l'espace gère son équipe, et une autre clé n'y changerait rien. member_list le dit dans can_manage. Dire à l'utilisateur de demander à l'un d'eux."
+      }
+    },
+    {
+      "code": "workspace.member_not_found",
+      "how_to_fix": {
+        "en": "There is no such member in the space of this key. Read member_id with member_list, then call again.",
+        "fr": "Ce membre n'existe pas dans l'espace de cette clé. Lire member_id avec member_list, puis rappeler."
+      }
+    },
+    {
+      "code": "workspace.invitation_not_found",
+      "how_to_fix": {
+        "en": "There is no such invitation in the space of this key. Read invitation_id with member_list, then call again.",
+        "fr": "Cette invitation n'existe pas dans l'espace de cette clé. Lire invitation_id avec member_list, puis rappeler."
+      }
+    },
+    {
+      "code": "workspace.invitation_closed",
+      "how_to_fix": {
+        "en": "This invitation was already accepted or cancelled: nothing was changed. Read member_list: the person may be a member now. To invite again, call member_save with the e-mail address.",
+        "fr": "Cette invitation a déjà été acceptée ou annulée : rien n'a été changé. Lire member_list : la personne est peut-être membre. Pour inviter à nouveau, appeler member_save avec l'adresse e-mail."
+      }
+    },
+    {
+      "code": "workspace.invitation_open",
+      "how_to_fix": {
+        "en": "An invitation is already open for this address: no second one was made. Read its invitation_id with member_list. To send its e-mail again, call member_save with invitation_id; to change its role, cancel it with member_delete, then invite again.",
+        "fr": "Une invitation est déjà ouverte pour cette adresse : aucune autre n'a été faite. Lire son invitation_id avec member_list. Pour renvoyer son e-mail, appeler member_save avec invitation_id ; pour changer son rôle, l'annuler avec member_delete, puis inviter à nouveau."
+      }
+    },
+    {
+      "code": "workspace.already_member",
+      "how_to_fix": {
+        "en": "This address is already a member of the space: no invitation was sent. To change the role, read member_id with member_list, then call member_save with member_id and role.",
+        "fr": "Cette adresse est déjà membre de l'espace : aucune invitation n'est partie. Pour changer son rôle, lire member_id avec member_list, puis appeler member_save avec member_id et role."
+      }
+    },
+    {
+      "code": "workspace.invitation_mail_failed",
+      "how_to_fix": {
+        "en": "The e-mail could not be sent, and the invitation is kept: the person has received no link. Tell the user. Later, read its invitation_id with member_list and send it again with member_save, after a new yes.",
+        "fr": "L'e-mail n'a pas pu partir, et l'invitation est gardée : la personne n'a reçu aucun lien. Le dire à l'utilisateur. Plus tard, lire son invitation_id avec member_list et la renvoyer avec member_save, après un nouveau oui."
+      }
+    },
+    {
+      "code": "workspace.owner_locked",
+      "how_to_fix": {
+        "en": "Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site: https://gripforge.ai/account/team/. An agent never does it.",
+        "fr": "Rien n'a été changé : le propriétaire d'un espace garde son rôle et ne peut pas être retiré. Donner l'espace à un autre membre se fait par le propriétaire seul, sur le site : https://gripforge.ai/fr/account/team/. Un agent ne le fait jamais."
+      }
+    },
+    {
+      "code": "workspace.member_self",
+      "how_to_fix": {
+        "en": "Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site: https://gripforge.ai/account/team/.",
+        "fr": "Rien n'a été changé : un agent ne change pas le rôle du compte de sa propre clé, et ne lui fait pas quitter l'espace, car la clé cesserait de marcher. L'utilisateur le fait sur le site : https://gripforge.ai/fr/account/team/."
+      }
+    },
+    {
+      "code": "workspace.team_changed",
+      "how_to_fix": {
+        "en": "Nothing was changed: the team is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes.",
+        "fr": "Rien n'a été changé : l'équipe n'est plus ce que l'utilisateur a accepté. Rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
       }
     },
     {
@@ -249,15 +319,15 @@
     {
       "code": "asset.category_not_found",
       "how_to_fix": {
-        "en": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound.",
-        "fr": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound."
+        "en": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses.",
+        "fr": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound : le message les liste, et doc_search « étiquettes d'asset » donne leurs types principaux et leurs licences."
       }
     },
     {
       "code": "asset.kind_category",
       "how_to_fix": {
-        "en": "Use a main type of this category, or leave \"kind\" out.",
-        "fr": "Utiliser un type principal de cette catégorie, ou ne pas donner « kind »."
+        "en": "Use a main type of this category, or leave \"kind\" out: the message lists those it takes, and doc_search \"asset labels\" lists them for every category.",
+        "fr": "Utiliser un type principal de cette catégorie, ou ne pas donner « kind » : le message liste ceux qu'elle prend, et doc_search « étiquettes d'asset » les liste pour chaque catégorie."
       }
     },
     {
@@ -424,8 +494,8 @@
     {
       "code": "asset.license_invalid",
       "how_to_fix": {
-        "en": "A license code does not exist for this category: the message lists the codes it takes. Let the user choose among them, then set them with asset_update (licenses), or at the import.",
-        "fr": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
+        "en": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import.",
+        "fr": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
       }
     },
     {
@@ -555,6 +625,27 @@
       }
     },
     {
+      "code": "asset.media_not_found",
+      "how_to_fix": {
+        "en": "There is no such image or video on the page of this asset. Read media_id with asset_get, then call again. Nothing was changed.",
+        "fr": "Cette image ou cette vidéo n'est pas sur la fiche de cet asset. Lire media_id avec asset_get, puis rappeler. Rien n'a été changé."
+      }
+    },
+    {
+      "code": "asset.media_limit",
+      "how_to_fix": {
+        "en": "Nothing was changed: the page of an asset holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call.",
+        "fr": "Rien n'a été changé : la fiche d'un asset contient 30 images et vidéos au plus. Demander à l'utilisateur lesquelles retirer, et les envoyer avec remove dans le même appel."
+      }
+    },
+    {
+      "code": "asset.media_video",
+      "how_to_fix": {
+        "en": "Nothing was changed: this address is not a video that the site can show. The message names the sites it takes. Ask the user for the address of the page of the video there; a video file is never sent.",
+        "fr": "Rien n'a été changé : cette adresse n'est pas une vidéo que le site sait montrer. Le message nomme les sites qu'il prend. Demander à l'utilisateur l'adresse de la page de la vidéo ; un fichier vidéo n'est jamais envoyé."
+      }
+    },
+    {
       "code": "upload.type_refused",
       "how_to_fix": {
         "en": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package.",
@@ -598,6 +689,13 @@
       "how_to_fix": {
         "en": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package.",
         "fr": "Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local."
+      }
+    },
+    {
+      "code": "upload.wrong_use",
+      "how_to_fix": {
+        "en": "This upload was started for another use. An image of an asset page starts with upload_start and use \"media\", then goes to asset_update (media), never to upload_finish. A file to import starts without use, then goes to upload_finish. Start the right upload and send the file again.",
+        "fr": "Cet envoi a été commencé pour un autre usage. Une image de fiche commence par upload_start avec use « media », puis va dans asset_update (media), jamais dans upload_finish. Un fichier à importer commence sans use, puis va dans upload_finish. Commencer le bon envoi et renvoyer le fichier."
       }
     },
     {

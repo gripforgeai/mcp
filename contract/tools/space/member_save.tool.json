@@ -1,0 +1,245 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "member_save",
+  "category": "space",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "team",
+      "action": "invite by e-mail, send an invitation again, change the role of a member"
+    }
+  ],
+  "access": {
+    "scope": "team"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "title": {
+    "en": "Invite someone or change a role",
+    "fr": "Inviter quelqu'un ou changer un rôle"
+  },
+  "description": {
+    "en": "Invite someone to the space of this key by e-mail, send an invitation again, or change the role of a member. An invitation sends a real e-mail, and whoever accepts can use every asset of the space. Two steps. Without confirm, nothing is done: the answer says what would change. Show it, get a clear yes from the user, then call again with its confirm. Each time.",
+    "fr": "Invite quelqu'un dans l'espace de cette clé par e-mail, renvoie une invitation, ou change le rôle d'un membre. Une invitation envoie un vrai e-mail, et qui l'accepte peut utiliser tous les assets de l'espace. Deux temps. Sans confirm, rien n'est fait : la réponse dit ce qui changerait. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "minProperties": 1,
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 254,
+        "description": "To invite: the e-mail address that the user gave, never a guessed one. Goes with role. Its link works 7 days.",
+        "x-fr": "Pour inviter : l'adresse e-mail donnée par l'utilisateur, jamais devinée. Va avec role. Son lien marche 7 jours."
+      },
+      "member_id": {
+        "type": "string",
+        "description": "To change a role: member from member_list. Goes with role. Never the owner, nor the account of this key.",
+        "x-fr": "Pour changer un rôle : membre lu dans member_list. Va avec role. Jamais le propriétaire, ni le compte de cette clé."
+      },
+      "invitation_id": {
+        "type": "string",
+        "description": "To send an invitation again, alone: from member_list. A new link leaves for 7 days, and the old one stops working.",
+        "x-fr": "Pour renvoyer une invitation, seul : lu dans member_list. Un nouveau lien part pour 7 jours, et l'ancien ne marche plus."
+      },
+      "role": {
+        "type": "string",
+        "enum": ["admin", "member"],
+        "description": "admin manages the name, the members and the invitations of the space. member uses the space. Chosen by the user.",
+        "x-fr": "admin gère le nom, les membres et les invitations de l'espace. member utilise l'espace. Choisi par l'utilisateur."
+      },
+      "confirm": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Left out: a preview. To do it: the confirm of the preview that the user accepted. An empty one is refused.",
+        "x-fr": "Absent : un aperçu. Pour le faire : le confirm de l'aperçu que l'utilisateur a accepté. Vide : refusé."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["saved", "member", "invitation", "previous_role", "confirm", "warnings"],
+    "properties": {
+      "saved": {
+        "type": "boolean",
+        "description": "false: a preview, no e-mail was sent and nothing changed. true: it is done.",
+        "x-fr": "false : un aperçu, aucun e-mail n'est parti et rien n'a changé. true : c'est fait."
+      },
+      "member": {
+        "anyOf": [
+          {
+            "$ref": "../../shapes/member.schema.json#/$defs/member"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Role change: the member, with the role asked for. Null for an invitation.",
+        "x-fr": "Changement de rôle : le membre, avec le rôle demandé. Null pour une invitation."
+      },
+      "invitation": {
+        "anyOf": [
+          {
+            "$ref": "../../shapes/member.schema.json#/$defs/invitation"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Invitation made or sent again, as it is or would be. Null for a role change.",
+        "x-fr": "Invitation faite ou renvoyée, telle qu'elle est ou serait. Null pour un changement de rôle."
+      },
+      "previous_role": {
+        "type": ["string", "null"],
+        "description": "Role change: the role before, to say \"from member to admin\". Null otherwise.",
+        "x-fr": "Changement de rôle : le rôle d'avant, pour dire « de member à admin ». Null sinon."
+      },
+      "confirm": {
+        "type": ["string", "null"],
+        "description": "Preview: what to send back to do exactly this. Null once it is done.",
+        "x-fr": "Aperçu : ce qu'il faut renvoyer pour faire exactement cela. Null une fois que c'est fait."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "workspace.forbidden",
+    "workspace.member_not_found",
+    "workspace.invitation_not_found",
+    "workspace.invitation_closed",
+    "workspace.invitation_open",
+    "workspace.already_member",
+    "workspace.invitation_mail_failed",
+    "workspace.owner_locked",
+    "workspace.member_self",
+    "workspace.team_changed",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "invite-preview",
+      "given": "team",
+      "title": {
+        "en": "Preview: what inviting this address would do",
+        "fr": "Aperçu : ce que ferait l'invitation de cette adresse"
+      },
+      "input": {
+        "email": "$fixture.guestEmail",
+        "role": "member"
+      },
+      "output": {
+        "saved": false,
+        "member": null,
+        "invitation": {
+          "invitation_id": "$any",
+          "email": "$fixture.guestEmail",
+          "role": "member",
+          "status": "pending",
+          "expires_at": "$any"
+        },
+        "previous_role": null,
+        "confirm": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "invite-confirmed",
+      "given": "team",
+      "title": {
+        "en": "Invite, once the user has said yes to that preview",
+        "fr": "Inviter, une fois que l'utilisateur a dit oui à cet aperçu"
+      },
+      "input": {
+        "email": "$fixture.guestEmail",
+        "role": "member",
+        "confirm": "$fixture.inviteConfirm"
+      },
+      "output": {
+        "saved": true,
+        "member": null,
+        "invitation": {
+          "invitation_id": "$any",
+          "email": "$fixture.guestEmail",
+          "role": "member",
+          "status": "pending",
+          "expires_at": "$any"
+        },
+        "previous_role": null,
+        "confirm": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "role-preview",
+      "given": "team",
+      "title": {
+        "en": "Preview: a member would become admin",
+        "fr": "Aperçu : un membre deviendrait admin"
+      },
+      "input": {
+        "member_id": "$fixture.member",
+        "role": "admin"
+      },
+      "output": {
+        "saved": false,
+        "member": {
+          "member_id": "$fixture.member",
+          "email": "$any",
+          "name": "$any",
+          "role": "admin"
+        },
+        "invitation": null,
+        "previous_role": "member",
+        "confirm": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "send-again",
+      "given": "team",
+      "title": {
+        "en": "Send an invitation again, once the user has said yes",
+        "fr": "Renvoyer une invitation, une fois que l'utilisateur a dit oui"
+      },
+      "input": {
+        "invitation_id": "$fixture.invitation",
+        "confirm": "$fixture.resendConfirm"
+      },
+      "output": {
+        "saved": true,
+        "member": null,
+        "invitation": {
+          "invitation_id": "$fixture.invitation",
+          "email": "$any",
+          "role": "member",
+          "status": "pending",
+          "expires_at": "$any"
+        },
+        "previous_role": null,
+        "confirm": null,
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -130,6 +130,14 @@
       }
     },
     {
+      "id": "create-vfx",
+      "path": "/create/vfx/",
+      "title": {
+        "en": "Create a VFX",
+        "fr": "Créer un VFX"
+      }
+    },
+    {
       "id": "studio-3d",
       "path": "/studios/3d/[id]/[tab]/",
       "title": {
@@ -167,6 +175,14 @@
       "title": {
         "en": "HUD theme studio",
         "fr": "Studio Thème de HUD"
+      }
+    },
+    {
+      "id": "studio-vfx",
+      "path": "/studios/vfx/[id]/[tab]/",
+      "title": {
+        "en": "VFX studio",
+        "fr": "Studio VFX"
       }
     },
     {

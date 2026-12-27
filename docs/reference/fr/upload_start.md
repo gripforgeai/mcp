@@ -15,7 +15,7 @@ Envoyer un fichier, première étape : rend les adresses où envoyer ses octets 
 | Effet | Écrit |
 | Appelé deux fois avec les mêmes arguments | Agit deux fois |
 | Depuis la version | 1.0.0 |
-| Page du site | Importer |
+| Page du site | Importer, Modifier un asset |
 
 ## Arguments
 
@@ -24,6 +24,7 @@ Envoyer un fichier, première étape : rend les adresses où envoyer ses octets 
 | `file_name` | `string` | non | Nouvel envoi : nom avec son extension, sans dossier. Va avec content_type et size_bytes. |
 | `content_type` | `string` | non | Vrai type du fichier. Exemple : model/gltf-binary, image/png. |
 | `size_bytes` | `integer` | non | Taille exacte du fichier. |
+| `use` | `"asset" \| "media"` | non | asset : un fichier à importer par upload_finish. media : une image de fiche ; envoyer ses parties, puis donner upload_id à asset_update (media). |
 | `upload_id` | `string` | non | Envoi à reprendre, seul : aucun autre argument. Il doit être de ce compte, et pas encore terminé. |
 
 ## Résultat
@@ -56,7 +57,7 @@ Envoyer un fichier, première étape : rend les adresses où envoyer ses octets 
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
 | `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
-| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
+| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
 
 ## Exemples
 
@@ -129,6 +130,41 @@ Résultat :
     }
   ],
   "part_size_bytes": 8388608,
+  "expires_at": "$any",
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.
+
+### Une image pour la fiche d'un asset
+
+Appel :
+
+```json
+{
+  "name": "upload_start",
+  "arguments": {
+    "file_name": "well_preview.png",
+    "content_type": "image/png",
+    "size_bytes": 524288,
+    "use": "media"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "upload_id": "$any",
+  "parts": [
+    {
+      "number": 1,
+      "url": "$any"
+    }
+  ],
+  "part_size_bytes": 524288,
   "expires_at": "$any",
   "warnings": []
 }

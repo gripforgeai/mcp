@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The team of a space: its members, and the invitations that are still open.",
+  "$defs": {
+    "member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["member_id", "email", "name", "role"],
+      "properties": {
+        "member_id": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "name": {
+          "type": ["string", "null"]
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin", "member"],
+          "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space.",
+          "x-fr": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
+        }
+      }
+    },
+    "invitation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["invitation_id", "email", "role", "status", "expires_at"],
+      "properties": {
+        "invitation_id": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "member"],
+          "description": "Role that the person gets when they accept.",
+          "x-fr": "Rôle que la personne reçoit quand elle accepte."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "expired"],
+          "description": "expired: its link no longer works. member_save with invitation_id sends a new one.",
+          "x-fr": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
+        },
+        "expires_at": {
+          "type": "string",
+          "description": "When its link stops working (ISO 8601): 7 days after it was sent.",
+          "x-fr": "Quand son lien cesse de marcher (ISO 8601) : 7 jours après son envoi."
+        }
+      }
+    }
+  }
+}

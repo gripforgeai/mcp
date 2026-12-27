@@ -132,6 +132,36 @@
       "rule": "secret",
       "count": 1,
       "reason": "Not a value: an expression that reads the key given by the user."
+    },
+    {
+      "file": "contract/errors.json",
+      "rule": "admin",
+      "count": 2,
+      "reason": "Not an administration tool: admin is a role of a member in a space, as the page Team of the site names it."
+    },
+    {
+      "file": "contract/shapes/member.schema.json",
+      "rule": "admin",
+      "count": 4,
+      "reason": "Not an administration tool: admin is a role of a member in a space, as the page Team of the site names it."
+    },
+    {
+      "file": "contract/tools/space/README.md",
+      "rule": "admin",
+      "count": 6,
+      "reason": "Not an administration tool: admin is a role of a member in a space, as the page Team of the site names it."
+    },
+    {
+      "file": "contract/tools/space/member_list.tool.json",
+      "rule": "admin",
+      "count": 2,
+      "reason": "Not an administration tool: admin is a role of a member in a space, as the page Team of the site names it."
+    },
+    {
+      "file": "contract/tools/space/member_save.tool.json",
+      "rule": "admin",
+      "count": 9,
+      "reason": "Not an administration tool: admin is a role of a member in a space, as the page Team of the site names it."
     }
   ]
 }

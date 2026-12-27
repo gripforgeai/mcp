@@ -97,8 +97,8 @@ Envoie des fichiers de ce poste : nouvel asset (donner category et name) ou nouv
 | `upload.content_refused` | Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local. |
 | `transfer.failed` | Le fichier n'a pas servi : aucun asset n'a été créé, et rien n'a été écrit sur le poste. Vérifier la connexion à internet, puis rappeler avec les mêmes arguments. |
 | `asset.not_found` | Cet asset n'existe pas dans l'espace de cette clé. Lire son asset_id avec asset_search, puis rappeler. |
-| `asset.category_not_found` | Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound. |
-| `asset.kind_category` | Utiliser un type principal de cette catégorie, ou ne pas donner « kind ». |
+| `asset.category_not_found` | Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound : le message les liste, et doc_search « étiquettes d'asset » donne leurs types principaux et leurs licences. |
+| `asset.kind_category` | Utiliser un type principal de cette catégorie, ou ne pas donner « kind » : le message liste ceux qu'elle prend, et doc_search « étiquettes d'asset » les liste pour chaque catégorie. |
 | `asset.format_to_convert` | Cette catégorie ne prend pas ce format. Envoyer un fichier dans un format donné par le message, ou choisir la catégorie qui convient au fichier. |
 | `asset.pack_route` | Un pack se fait à partir d'assets, pas d'un fichier : pack_save. Pour un fichier, utiliser la catégorie qui lui convient. |
 | `asset.hud_image` | Rien n'a été créé : un HUD est un ZIP, pas une image. Pour garder cette image comme concept de HUD, terminer le même envoi (ou rappeler asset_upload) en un nouvel asset, avec category : image et tags : \["hud"\], sans asset_id. |
@@ -106,7 +106,7 @@ Envoie des fichiers de ce poste : nouvel asset (donner category et name) ou nouv
 | `asset.conversion_unavailable` | Ne pas renvoyer le fichier tout de suite : la conversion est indisponible pour le moment. Regarder d'abord avec job_list et asset_search si l'asset a été créé, le dire à l'utilisateur, et réessayer plus tard. |
 | `asset.conversion_failed` | Ne pas renvoyer le fichier de soi-même. L'asset est peut-être là, avec une version en échec : regarder avec asset_search. Dire à l'utilisateur ce que dit le message. Pour réessayer plus tard, ou avec un fichier corrigé, donner l'asset_id de cet asset : il reçoit une nouvelle version, pas un double. |
 | `asset.analysis_unavailable` | Rien n'a été créé : l'analyse des fichiers est indisponible pour le moment. Les envois sont gardés. Les importer sans analyse : rappeler sans analyze, et dire soi-même ce qu'est chaque fichier. |
-| `asset.license_invalid` | Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import. |
+| `asset.license_invalid` | Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import. |
 | `asset.license_conflict` | Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD. |
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
 | `disk_usage.quota_exceeded` | Il ne reste pas assez de stockage pour ce fichier. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
@@ -114,7 +114,7 @@ Envoie des fichiers de ce poste : nouvel asset (donner category et name) ou nouv
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
 | `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
-| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
+| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
 
 ## Exemples
 

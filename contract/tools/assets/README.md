@@ -6,7 +6,8 @@ Assets of the user and of the community. Available from version 1.0.0, which is 
   images proposed by a generation and not kept yet.
 - [asset_get](asset_get.tool.json): details, licenses, versions, files, content of a pack, temporary addresses on request.
 - [asset_update](asset_update.tool.json): name, description, tags, category, main type, licenses, current version, note
-  of a version. `keep` saves a proposed image. Images are changed by the user, on the site; the content of a pack by `pack_save`.
+  of a version. `keep` saves a proposed image. `media` changes the images and videos of its page: see "Images of the page"
+  below. The content of a pack is changed by `pack_save`.
 - [asset_publish](asset_publish.tool.json): publishes a version, or withdraws it.
 - [asset_add](asset_add.tool.json): copies a community asset, or an asset of the user, into the assets of the user, and into a
   project if one is given.
@@ -20,6 +21,8 @@ Assets of the user and of the community. Available from version 1.0.0, which is 
 - [project_list](project_list.tool.json), [project_save](project_save.tool.json) and
   [project_delete](project_delete.tool.json), planned: the projects of "My assets", which sort assets. See "Projects" below.
 - [pack_save](pack_save.tool.json), planned: creates a pack, or replaces its content. See "Packs" below.
+- [media_upload](media_upload.tool.json), planned, in the local package: sends an image of the computer and adds it to the
+  page of an asset. See "Images of the page" below.
 
 **Ahead of the server.** Projects and packs also add arguments and results to tools that are declared stable. They are
 planned like the four tools above, and no mark says so in the reference, which has one state per tool. Until the server
@@ -31,6 +34,9 @@ answers them, do not count on:
 | `asset_get`     | `project_id`, `pack_version_id`, `latest_version` and `published` of each item of `pack_items`           |
 | `asset_add`     | `asset_id` and `project_id`: `community_id` is still required, and the copy is in no project             |
 | `asset_publish` | the warnings `asset.pack_items_unpublished` and `asset.pack_items_private`                               |
+| `asset_get`     | `media`                                                                                                  |
+| `asset_update`  | `media`, in the arguments and in the result                                                              |
+| `upload_start`  | `use`: every upload is still taken for a file to import                                                  |
 
 A line leaves this table in the pull request that follows the server.
 
@@ -48,6 +54,32 @@ the game takes it, `main` the ZIP it was made from. `textures: compressed` only 
 | is being made       | null                         | `asset.compressed_preparing`   | saves nothing, same code |
 | cannot be made      | null                         | `asset.compressed_unavailable` | saves nothing, same code |
 | would gain nothing  | the normal file              | `asset.compressed_not_needed`  | saves the normal file    |
+
+**Images of the page.** The page of an asset shows up to 30 images and videos, in an order, each with an optional caption.
+One image may be the cover: the image of the card of the asset, in "My assets" and, once published, in the community.
+Without a cover, the first image is used. `asset_get` gives them in `media`, and `asset_update` changes them with `media`: a
+list of changes, done in the order given. What is not named stays as it is: nothing is ever removed by being left out.
+
+| To                         | An item of `media`                                                       |
+| -------------------------- | ------------------------------------------------------------------------ |
+| add an image that was sent | `upload_id`, and `caption`, `cover` or `position` if wanted              |
+| add a video                | `video_url`: the address of its page on a video site that the site shows |
+| change a caption           | `media_id` and `caption`; `null` removes it                              |
+| choose the cover           | `media_id` and `cover: true`; the one before is no longer the cover      |
+| move one                   | `media_id` and `position`, 0 being first; the others move                |
+| remove one, for good       | `media_id` and `remove: true`, only when the user asks                   |
+
+- **Sending an image** is not an import, and makes no asset: `upload_start` with `use: "media"`, every part sent with PUT, then
+  the `upload_id` goes to `asset_update`, without `upload_finish`. An upload started for one use is refused by the other
+  (`upload.wrong_use`). In the local package, `media_upload` does all of it from a path of the computer: `upload_start` is not
+  listed there.
+- **A video is never sent**: the page shows it from the site that hosts it. An address that the site cannot show gives
+  `asset.media_video`, whose message names the sites it takes.
+- **Removing** an image deletes its file for good. It needs the scope `write` and no more, as on the site, where the right to
+  change an asset is enough: the scope `delete` is for versions, originals and projects. An agent removes one only when the
+  user asks for it.
+- A page that is full gives `asset.media_limit`, and changes nothing: remove some in the same call, before the ones to add.
+- The images of the page are not the files of the asset: `files` of `asset_get` and `asset_download` never give them.
 
 **Projects.** A project of "My assets" is a folder that sorts assets. It is not a game, and it holds no file. An asset is in one
 project or in none: `asset_get` and `asset_search` give its `project_id`, and `asset_search` filters with `project_id`, or
@@ -132,6 +164,10 @@ names the set that an example starts from. For the projects and the packs:
 In `project`, the pack holds both at their version 1, the model has a later version that is ready, `$fixture.packVersion` is
 the latest version of the pack, and `$fixture.packItem` is one of its items.
 
+For the images of the page, in `minimal`: `$fixture.media` is an image on the page of `$fixture.asset3d`, `$fixture.uploadMedia`
+an upload started with `use: "media"` whose parts are all sent, `$fixture.videoUrl` the address of a video that the site shows,
+and `$fixture.vfx` a visual effect of the user.
+
 **Import.** One `upload_start` per file, then one `upload_finish` for all of them: they become one asset, never several.
 `upload_id` is the main file, and `files` the others, each with what it is (`as`):
 
@@ -153,6 +189,12 @@ map of a texture asset, send a new version with all its maps, or let the user re
 
 An upload lives 24 hours from its start, an analysis included. After a cut, or once its addresses have expired,
 `upload_start` with `upload_id` alone returns the parts that are still missing, with new addresses.
+
+**Labels.** Categories, main types, tags and licenses are codes that the site holds, and that change with it: this contract
+only gives examples of them. An agent does not guess one. `doc_search` with "asset labels" finds the page that lists them: the
+categories, the main types of each one, the tags in use, and the license codes of each category with what each one allows. The
+server writes that page from what the site holds. A code that does not exist is refused, and the message of the refusal lists
+the ones that do: `asset.category_not_found`, `asset.kind_category`, `asset.license_invalid`.
 
 **Licenses.** They are codes, which add up, and each category has its own list. Without any, a new asset gets
 `gripforge-only`, which keeps it private. `asset_update` replaces the list with the codes that the user chose; once a version
@@ -246,8 +288,8 @@ pas encore sortie.
   images proposées par une génération et pas encore gardées.
 - [asset_get](asset_get.tool.json) : fiche, licences, versions, fichiers, contenu d'un pack, adresses temporaires à la demande.
 - [asset_update](asset_update.tool.json) : nom, description, étiquettes, catégorie, type principal, licences, version
-  courante, note d'une version. `keep` enregistre une image proposée. Les images se changent sur le site, par l'utilisateur ; le
-  contenu d'un pack par `pack_save`.
+  courante, note d'une version. `keep` enregistre une image proposée. `media` change les images et vidéos de sa fiche : voir
+  « Images de la fiche ». Le contenu d'un pack se change par `pack_save`.
 - [asset_publish](asset_publish.tool.json) : publie une version, ou la retire.
 - [asset_add](asset_add.tool.json) : copie un asset de la communauté, ou un asset de l'utilisateur, dans ceux de l'utilisateur,
   et dans un projet s'il en est donné un.
@@ -262,6 +304,8 @@ pas encore sortie.
 - [project_list](project_list.tool.json), [project_save](project_save.tool.json) et
   [project_delete](project_delete.tool.json), prévus : les projets de « Mes assets », qui rangent les assets. Voir « Projets ».
 - [pack_save](pack_save.tool.json), prévu : crée un pack, ou remplace son contenu. Voir « Packs ».
+- [media_upload](media_upload.tool.json), prévu, dans le paquet local : envoie une image du poste et l'ajoute à la fiche d'un
+  asset. Voir « Images de la fiche ».
 
 **En avance sur le serveur.** Les projets et les packs ajoutent aussi des arguments et des résultats à des outils déclarés
 stables. Ils sont prévus, comme les quatre outils ci-dessus, et rien ne le marque dans la référence, qui n'a qu'un état par
@@ -269,8 +313,9 @@ outil. Tant que le serveur n'y répond pas, ne pas compter sur : pour `asset_sea
 `name_desc`, `kind`, `size`, `status`, et le `project_id` de chaque asset ; pour `asset_get`, `project_id`,
 `pack_version_id`, `latest_version` et `published` de chaque élément de `pack_items` ; pour `asset_add`, `asset_id` et
 `project_id` : `community_id` reste obligatoire, et la copie est sans projet ; pour `asset_publish`, les avertissements
-`asset.pack_items_unpublished` et `asset.pack_items_private`. Une ligne quitte cette liste dans la demande de fusion qui suit
-le serveur.
+`asset.pack_items_unpublished` et `asset.pack_items_private` ; pour `asset_get` et `asset_update`, `media` ; pour
+`upload_start`, `use` : tout envoi est encore pris pour un fichier à importer. Une ligne quitte cette liste dans la demande de
+fusion qui suit le serveur.
 
 **Versions.** Une nouvelle version, née d'un traitement ou d'un fichier, ne devient pas la courante : `asset_get` montre
 les fichiers de la courante jusqu'à ce qu'`asset_update` la change avec `current_version`. Un traitement part de la dernière
@@ -282,6 +327,33 @@ est le HUD prêt pour le jeu, `main` le ZIP dont il vient. `textures: compressed
 l'utilisateur. Copie prête : son adresse et sa taille. En préparation, ou impossible : `url` vaut null, avec
 `asset.compressed_preparing` ou `asset.compressed_unavailable`, et `asset_download` n'enregistre rien et rend ce même code.
 Sans gain possible : le fichier normal, avec `asset.compressed_not_needed`.
+
+**Images de la fiche.** La fiche d'un asset montre jusqu'à 30 images et vidéos, dans un ordre, chacune avec une légende
+facultative. Une image peut être la couverture : l'image de la carte de l'asset, dans « Mes assets » et, une fois publié, dans la
+communauté. Sans couverture, la première image sert. `asset_get` les donne dans `media`, et `asset_update` les change avec
+`media` : une liste de changements, faits dans l'ordre donné. Ce qui n'est pas nommé reste tel quel : rien n'est jamais retiré
+par oubli.
+
+| Pour                        | Un élément de `media`                                                       |
+| --------------------------- | --------------------------------------------------------------------------- |
+| ajouter une image envoyée   | `upload_id`, et `caption`, `cover` ou `position` au besoin                  |
+| ajouter une vidéo           | `video_url` : l'adresse de sa page sur un site de vidéos que le site montre |
+| changer une légende         | `media_id` et `caption` ; `null` la retire                                  |
+| choisir la couverture       | `media_id` et `cover: true` ; celle d'avant ne l'est plus                   |
+| en déplacer une             | `media_id` et `position`, 0 en premier ; les autres se décalent             |
+| en retirer une, pour de bon | `media_id` et `remove: true`, seulement quand l'utilisateur le demande      |
+
+- **Envoyer une image** n'est pas un import, et ne fait aucun asset : `upload_start` avec `use: "media"`, chaque partie envoyée
+  par PUT, puis l'`upload_id` va dans `asset_update`, sans `upload_finish`. Un envoi commencé pour un usage est refusé par
+  l'autre (`upload.wrong_use`). Dans le paquet local, `media_upload` fait tout depuis un chemin du poste : `upload_start` n'y
+  est pas listé.
+- **Une vidéo n'est jamais envoyée** : la fiche la montre depuis le site qui l'héberge. Une adresse que le site ne sait pas
+  montrer rend `asset.media_video`, dont le message nomme les sites qu'il prend.
+- **Retirer** une image supprime son fichier définitivement. Il faut la portée `write`, et rien de plus, comme sur le site, où
+  le droit de modifier un asset suffit : la portée `delete` sert aux versions, aux originaux et aux projets. Un agent n'en
+  retire une que si l'utilisateur le demande.
+- Une fiche pleine rend `asset.media_limit`, et ne change rien : en retirer dans le même appel, avant celles à ajouter.
+- Les images de la fiche ne sont pas les fichiers de l'asset : `files` d'`asset_get` et `asset_download` ne les donnent jamais.
 
 **Projets.** Un projet de « Mes assets » est un dossier qui range des assets. Ce n'est pas un jeu, et il n'a aucun fichier. Un
 asset est dans un projet ou dans aucun : `asset_get` et `asset_search` donnent son `project_id`, et `asset_search` filtre avec
@@ -356,7 +428,9 @@ qu'un autre lit. `given` nomme le jeu de données d'où part un exemple. Dans `m
 `$fixture.texture` ne sont dans aucun projet, et `$fixture.project` est un projet vide. Dans `project`, `$fixture.asset3d` et
 `$fixture.texture` sont dans `$fixture.project`, avec le pack `$fixture.pack` qui les contient tous deux à leur version 1 ;
 le modèle a une version prête plus récente, `$fixture.packVersion` est la dernière version du pack, et `$fixture.packItem`
-est l'un de ses éléments.
+est l'un de ses éléments. Pour les images de la fiche, dans `minimal` : `$fixture.media` est une image de la fiche de
+`$fixture.asset3d`, `$fixture.uploadMedia` un envoi commencé avec `use: "media"` dont toutes les parties sont envoyées,
+`$fixture.videoUrl` l'adresse d'une vidéo que le site montre, et `$fixture.vfx` un effet visuel de l'utilisateur.
 
 **Import.** Un `upload_start` par fichier, puis un seul `upload_finish` pour tous : ils font un asset, jamais plusieurs.
 `upload_id` est le fichier principal, `files` les autres, chacun avec ce qu'il est (`as`) : pour un modèle, son `.blend` ;
@@ -370,6 +444,13 @@ un nouvel asset et viennent de l'utilisateur : un agent ne les invente jamais. R
 texture : envoyer une nouvelle version avec toutes ses cartes, ou laisser l'utilisateur retoucher l'image dans le studio de
 texture (`studio_open`). Remplacer une seule carte d'un matériau d'un modèle : `material_update`, plus bas. Un envoi vit 24 heures, analyse comprise ; après une coupure ou des adresses expirées,
 `upload_start` avec `upload_id` seul rend les parties qui manquent, avec de nouvelles adresses.
+
+**Étiquettes.** Catégories, types principaux, étiquettes et licences sont des codes que le site détient, et qui changent avec
+lui : ce contrat n'en donne que des exemples. Un agent n'en devine aucun. `doc_search` avec « étiquettes d'asset » (ou "asset
+labels") trouve la page qui les liste : les catégories, les types principaux de chacune, les étiquettes en usage, et les codes
+de licence de chaque catégorie avec ce que chacun permet. Le serveur écrit cette page depuis ce que le site détient. Un code qui
+n'existe pas est refusé, et le message du refus liste ceux qui existent : `asset.category_not_found`, `asset.kind_category`,
+`asset.license_invalid`.
 
 **Licences.** Des codes, qui se cumulent, et dont chaque catégorie a sa liste. Sans aucun, un nouvel asset reçoit
 `gripforge-only`, qui le garde privé. `asset_update` remplace la liste par les codes choisis par l'utilisateur ; dès qu'une

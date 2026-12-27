@@ -99,6 +99,18 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   the user. Not served yet.
 - Changed: the ceilings go up again for the projects and the packs, which have one tool per gesture too: 28 hosted tools
   instead of 24, 88 KiB for `tools/list` instead of 76, 11 KiB of descriptions instead of 9.
+- Added: planned, the team of a space, with a key that has the new scope `team`. `member_list` reads the members and the open
+  invitations; `member_save` invites by e-mail, sends an invitation again or changes a role; `member_delete` removes a member
+  or cancels an invitation. Both act in two steps, a preview then `confirm`, each time. Giving a space to someone, and leaving
+  it, stay on the site. Not served yet.
+- Added: the images and videos of an asset page. `asset_get` gives them in `media`, and `asset_update` adds, captions, orders
+  and removes them with `media`, and chooses the cover; removing one needs the scope `write` only, as on the site.
+  `upload_start` takes `use: "media"` for an image of a page, and the local package has `media_upload`, planned, which sends an
+  image of the computer and adds it to a page. Not served yet.
+- Added: the pages `create-vfx` and `studio-vfx` of the site are known, and `studio_open` opens the studio of a visual effect.
+  `generation_open` waits for the site to list what the page that creates an effect accepts. Not served yet.
+- Added: `doc_search` with "asset labels" finds the categories, main types, tags and license codes that exist; `asset_update`
+  and the refusals of an unknown code send an agent there instead of letting it guess. Not served yet.
 - Changed: the ceilings go up for the team of a space and the images of an asset page: 34 tools instead of 30, 31 hosted
   tools instead of 28, 100 KiB for `tools/list` instead of 88, 12 KiB of descriptions instead of 11.
 

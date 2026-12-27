@@ -24,6 +24,14 @@ import { connectProgram, leaveDuringCall, REVISIONS } from '#support/mcp-client.
 
 const KEY = ['gf', 'test', 'only'].join('_')
 const manifest = readManifest()
+const REAL = manifest
+/** media_upload is planned, so the program leaves it out: here it is served, to try what is written. */
+const WITH_MEDIA = {
+	...manifest,
+	tools: manifest.tools.map((tool) =>
+		tool.name === 'media_upload' ? { ...tool, availability: 'stable' } : tool
+	)
+}
 const entry = (name) => toolListEntry(manifest.tools.find((tool) => tool.name === name))
 const checkError = createValidator().compile(manifest.shapes['error/errorResult'])
 const env = (url) => ({ GRIPFORGE_API_URL: url, GRIPFORGE_API_KEY: KEY })
@@ -42,7 +50,7 @@ function fileIn(folder, name = 'well.glb', content = CONTENT) {
 }
 
 /** The program between a client and the two servers. */
-async function setUp(t, { storage: options, ...backendOptions } = {}) {
+async function setUp(t, { storage: options, manifest = REAL, ...backendOptions } = {}) {
 	const storage = await startFakeStorage(t, options)
 	const backend = await startFakeBackend({
 		manifest,
@@ -106,6 +114,141 @@ test('every tool of the computer of the contract is in the program', () => {
 		() => createLocalTools({ manifest: { ...manifest, tools: unknown } }),
 		/not a tool/
 	)
+})
+
+test('media_upload waits for its turn: planned, it is not in the program; served, it is', () => {
+	assert.ok(!createLocalTools({ manifest }).has('media_upload'))
+	assert.deepEqual(
+		[...createLocalTools({ manifest: WITH_MEDIA }).keys()],
+		['asset_download', 'asset_upload', 'media_upload']
+	)
+})
+
+/** The page of an asset, as asset_update gives it once the image is on it. */
+function pageOf(storage, calls) {
+	const media = [
+		{
+			media_id: 'm1',
+			kind: 'image',
+			url: 'https://media.gripforge.ai/1',
+			caption: null,
+			cover: false
+		}
+	]
+	return {
+		upload_start(input) {
+			calls.push(['upload_start', input])
+			return storage.answers.upload_start(input)
+		},
+		asset_update(input) {
+			calls.push(['asset_update', input])
+			const [{ upload_id, caption = null, cover = false }] = input.media
+			media.push({
+				media_id: `m-${upload_id}`,
+				kind: 'image',
+				url: 'https://media.gripforge.ai/2',
+				caption,
+				cover
+			})
+			return {
+				asset: {
+					asset_id: input.asset_id,
+					version: 1,
+					name: 'Stone well',
+					category: '3d',
+					studio_url: null,
+					proposal: false
+				},
+				description: null,
+				tags: [],
+				media,
+				warnings: []
+			}
+		}
+	}
+}
+
+test('media_upload sends the image as an image of a page, then adds it to the page: no import', async (t) => {
+	const calls = []
+	const context = await setUp(t, {
+		manifest: WITH_MEDIA,
+		storage: { partSize: 1000 },
+		answers: {
+			upload_start: (input) => answers.upload_start(input),
+			asset_update: (input) => answers.asset_update(input)
+		}
+	})
+	const { storage, folder, call } = context
+	const answers = pageOf(storage, calls)
+	const input = {
+		file_path: fileIn(folder, 'well.png'),
+		asset_id: 'a',
+		caption: 'At dusk',
+		cover: true
+	}
+	const output = outputOf(await call('media_upload', input))
+	assert.equal(output.asset_id, 'a')
+	assert.deepEqual(
+		output.media.map(({ media_id, caption, cover }) => [media_id, caption, cover]),
+		[
+			['m1', null, false],
+			['m-1', 'At dusk', true]
+		]
+	)
+	assert.deepEqual(calls, [
+		[
+			'upload_start',
+			{
+				file_name: 'well.png',
+				content_type: 'image/png',
+				size_bytes: CONTENT.length,
+				use: 'media'
+			}
+		],
+		[
+			'asset_update',
+			{ asset_id: 'a', media: [{ upload_id: '1', caption: 'At dusk', cover: true }] }
+		]
+	])
+	// The bytes are on the storage, and nothing was imported: the upload is not finished as an asset.
+	const [{ body, headers }, ...others] = storage.requests
+	assert.deepEqual([body.toString(), headers['content-type']], [CONTENT, 'image/png'])
+	assert.equal(others.length, 0)
+	assert.equal(storage.uploads.get('1').finished, null)
+})
+
+test('media_upload without caption nor cover sends neither, and a file that is no image sends nothing', async (t) => {
+	const calls = []
+	const context = await setUp(t, {
+		manifest: WITH_MEDIA,
+		storage: { partSize: 1000 },
+		answers: {
+			upload_start: (input) => answers.upload_start(input),
+			asset_update: (input) => answers.asset_update(input)
+		}
+	})
+	const { storage, folder, call } = context
+	const answers = pageOf(storage, calls)
+	const refused = await call('media_upload', { file_path: fileIn(folder), asset_id: 'a' })
+	assert.equal(errorOf(refused).code, 'upload.type_refused')
+	assert.deepEqual([calls.length, storage.requests.length], [0, 0])
+	outputOf(await call('media_upload', { file_path: fileIn(folder, 'well.webp'), asset_id: 'a' }))
+	assert.deepEqual(calls.at(-1), ['asset_update', { asset_id: 'a', media: [{ upload_id: '1' }] }])
+})
+
+test('media_upload gives the refusal of the page as it is: a page that is full gets no image', async (t) => {
+	const { storage, folder, call } = await setUp(t, {
+		manifest: WITH_MEDIA,
+		storage: { partSize: 1000 },
+		failures: { asset_update: { code: 'asset.media_limit' } }
+	})
+	const refused = await call('media_upload', {
+		file_path: fileIn(folder, 'well.png'),
+		asset_id: 'a'
+	})
+	assert.equal(errorOf(refused).code, 'asset.media_limit')
+	assert.match(errorOf(refused).how_to_fix, /30 images and videos at most/)
+	assert.equal(storage.requests.length, 1)
 })
 
 test('without a key, nothing is read nor sent', async (t) => {

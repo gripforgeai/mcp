@@ -16,7 +16,7 @@ What `tool.schema.json` says:
 | `availability`   | `stable`, `preview`, or `planned`: documented as coming, not served                                                     |
 | `runs`           | `hosted`, or `local`: in the npm package                                                                                |
 | `reflects`       | at least one page of `studios.json` or need of `needs.json`                                                             |
-| `access.scope`   | what the key must allow: `read`, `write`, `spend`, `publish` or `delete`                                                |
+| `access.scope`   | what the key must allow: `read`, `write`, `spend`, `publish`, `delete` or `team`                                        |
 | `cost`           | `free`, or `confirmed`: then the scope is `spend`, the string `confirm` is optional and the output is `spendResult`     |
 | `long`           | `none`, or `job`: then the output is `jobResult` of the shape `job`, `openResult` of `open` or `spendResult` of `spend` |
 | `annotations`    | the four hints, all written                                                                                             |
@@ -60,7 +60,7 @@ d'abord là : ce dépôt est public, et ne prend que ce qu'il connaît. Les règ
 partout, 400 caractères au plus pour un outil et 160 pour un paramètre, au moins un exemple valide. Un outil
 payant (`confirmed`) demande la portée `spend`, un argument `confirm` facultatif et rend `spendResult` : un travail, ou un coût à
 faire confirmer ; un outil long (`job`) rend `jobResult`, `spendResult`, ou `openResult` pour une page à ouvrir. `access.scope` dit ce que la clé doit
-permettre : `read`, `write`, `spend`, `publish` ou `delete`.
+permettre : `read`, `write`, `spend`, `publish`, `delete` ou `team`.
 
 `input` et `output` sont du JSON Schema 2020-12. Un mot-clé inconnu est refusé, `format` compris : utiliser
 `pattern`. Un `$ref` mène à une forme, ou à une liste du site (`../../studio-urls.json#/$defs/`, puis

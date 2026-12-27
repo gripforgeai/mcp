@@ -12,6 +12,9 @@ Les outils de la version 1.0.0-dev.0 du contrat, par catégorie.
 | --- | --- | --- |
 | [account_get](account_get.md) | Lire le compte | Disponible |
 | [account_update](account_update.md) | Choisir ce qui paie d'abord | Prévu |
+| [member_delete](member_delete.md) | Retirer un membre ou annuler une invitation | Prévu |
+| [member_list](member_list.md) | Lire l'équipe de l'espace | Prévu |
+| [member_save](member_save.md) | Inviter quelqu'un ou changer un rôle | Prévu |
 
 ## [Mes assets et communauté](assets.md)
 
@@ -30,6 +33,7 @@ Les outils de la version 1.0.0-dev.0 du contrat, par catégorie.
 | [element_list](element_list.md) | Lister les éléments d'un modèle | Prévu |
 | [material_extract](material_extract.md) | Extraire un matériau en texture | Prévu |
 | [material_update](material_update.md) | Poser une texture sur un matériau | Prévu |
+| [media_upload](media_upload.md) | Ajouter une image du poste à la fiche d'un asset | Prévu |
 | [pack_save](pack_save.md) | Créer un pack ou remplacer son contenu | Prévu |
 | [project_delete](project_delete.md) | Supprimer un projet de Mes assets | Prévu |
 | [project_list](project_list.md) | Lister les projets de Mes assets | Prévu |

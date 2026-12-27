@@ -1,13 +1,14 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:0f112181ae1ee5754e048a13994be0413bf46390fc1d59c13fe0066cfb85e99c",
+  "fingerprint": "sha256:5abebcb7ccab640baea45add49e5b34441726dda179758edc247f279e45e1419",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate makes a new asset. The user puts an animation on a rigged model by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks an image, then model3d.generate.\n- Visual effect: vfx.generate makes a new asset. LOD, finish, weapon grip, face: processes of generator_list. All still being completed: tell the user that they may fail.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face): studio_open, if listed. opened says window or link. When it gives no job, look with asset_get. For the user to create on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the exact schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, never block.\nMore: doc_search.",
   "categories": [
     {
       "id": "space",
       "objects": [
-        "account"
+        "account",
+        "member"
       ],
       "title": {
         "en": "Space",
@@ -23,7 +24,8 @@
         "clip",
         "material",
         "project",
-        "pack"
+        "pack",
+        "media"
       ],
       "title": {
         "en": "My assets and community",
@@ -213,6 +215,14 @@
       }
     },
     {
+      "id": "create-vfx",
+      "path": "/create/vfx/",
+      "title": {
+        "en": "Create a VFX",
+        "fr": "Créer un VFX"
+      }
+    },
+    {
       "id": "studio-3d",
       "path": "/studios/3d/[id]/[tab]/",
       "title": {
@@ -250,6 +260,14 @@
       "title": {
         "en": "HUD theme studio",
         "fr": "Studio Thème de HUD"
+      }
+    },
+    {
+      "id": "studio-vfx",
+      "path": "/studios/vfx/[id]/[tab]/",
+      "title": {
+        "en": "VFX studio",
+        "fr": "Studio VFX"
       }
     },
     {
@@ -3641,8 +3659,8 @@
     {
       "code": "tool.outcome_unknown",
       "how_to_fix": {
-        "en": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice.",
-        "fr": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+        "en": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice.",
+        "fr": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
       }
     },
     {
@@ -3672,6 +3690,76 @@
       "how_to_fix": {
         "en": "A key works in one space only. Remove the space given in the request, or use a key created in that space.",
         "fr": "Une clé ne sert que dans un seul espace. Retirer l'espace indiqué dans la requête, ou utiliser une clé créée dans cet espace."
+      }
+    },
+    {
+      "code": "workspace.forbidden",
+      "how_to_fix": {
+        "en": "Nothing was changed: only the owner or an admin of the space manages its team, and another key would change nothing. member_list says it in can_manage. Tell the user to ask one of them.",
+        "fr": "Rien n'a été changé : seul le propriétaire ou un admin de l'espace gère son équipe, et une autre clé n'y changerait rien. member_list le dit dans can_manage. Dire à l'utilisateur de demander à l'un d'eux."
+      }
+    },
+    {
+      "code": "workspace.member_not_found",
+      "how_to_fix": {
+        "en": "There is no such member in the space of this key. Read member_id with member_list, then call again.",
+        "fr": "Ce membre n'existe pas dans l'espace de cette clé. Lire member_id avec member_list, puis rappeler."
+      }
+    },
+    {
+      "code": "workspace.invitation_not_found",
+      "how_to_fix": {
+        "en": "There is no such invitation in the space of this key. Read invitation_id with member_list, then call again.",
+        "fr": "Cette invitation n'existe pas dans l'espace de cette clé. Lire invitation_id avec member_list, puis rappeler."
+      }
+    },
+    {
+      "code": "workspace.invitation_closed",
+      "how_to_fix": {
+        "en": "This invitation was already accepted or cancelled: nothing was changed. Read member_list: the person may be a member now. To invite again, call member_save with the e-mail address.",
+        "fr": "Cette invitation a déjà été acceptée ou annulée : rien n'a été changé. Lire member_list : la personne est peut-être membre. Pour inviter à nouveau, appeler member_save avec l'adresse e-mail."
+      }
+    },
+    {
+      "code": "workspace.invitation_open",
+      "how_to_fix": {
+        "en": "An invitation is already open for this address: no second one was made. Read its invitation_id with member_list. To send its e-mail again, call member_save with invitation_id; to change its role, cancel it with member_delete, then invite again.",
+        "fr": "Une invitation est déjà ouverte pour cette adresse : aucune autre n'a été faite. Lire son invitation_id avec member_list. Pour renvoyer son e-mail, appeler member_save avec invitation_id ; pour changer son rôle, l'annuler avec member_delete, puis inviter à nouveau."
+      }
+    },
+    {
+      "code": "workspace.already_member",
+      "how_to_fix": {
+        "en": "This address is already a member of the space: no invitation was sent. To change the role, read member_id with member_list, then call member_save with member_id and role.",
+        "fr": "Cette adresse est déjà membre de l'espace : aucune invitation n'est partie. Pour changer son rôle, lire member_id avec member_list, puis appeler member_save avec member_id et role."
+      }
+    },
+    {
+      "code": "workspace.invitation_mail_failed",
+      "how_to_fix": {
+        "en": "The e-mail could not be sent, and the invitation is kept: the person has received no link. Tell the user. Later, read its invitation_id with member_list and send it again with member_save, after a new yes.",
+        "fr": "L'e-mail n'a pas pu partir, et l'invitation est gardée : la personne n'a reçu aucun lien. Le dire à l'utilisateur. Plus tard, lire son invitation_id avec member_list et la renvoyer avec member_save, après un nouveau oui."
+      }
+    },
+    {
+      "code": "workspace.owner_locked",
+      "how_to_fix": {
+        "en": "Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site: https://gripforge.ai/account/team/. An agent never does it.",
+        "fr": "Rien n'a été changé : le propriétaire d'un espace garde son rôle et ne peut pas être retiré. Donner l'espace à un autre membre se fait par le propriétaire seul, sur le site : https://gripforge.ai/fr/account/team/. Un agent ne le fait jamais."
+      }
+    },
+    {
+      "code": "workspace.member_self",
+      "how_to_fix": {
+        "en": "Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site: https://gripforge.ai/account/team/.",
+        "fr": "Rien n'a été changé : un agent ne change pas le rôle du compte de sa propre clé, et ne lui fait pas quitter l'espace, car la clé cesserait de marcher. L'utilisateur le fait sur le site : https://gripforge.ai/fr/account/team/."
+      }
+    },
+    {
+      "code": "workspace.team_changed",
+      "how_to_fix": {
+        "en": "Nothing was changed: the team is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes.",
+        "fr": "Rien n'a été changé : l'équipe n'est plus ce que l'utilisateur a accepté. Rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
       }
     },
     {
@@ -3786,15 +3874,15 @@
     {
       "code": "asset.category_not_found",
       "how_to_fix": {
-        "en": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound.",
-        "fr": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound."
+        "en": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses.",
+        "fr": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound : le message les liste, et doc_search « étiquettes d'asset » donne leurs types principaux et leurs licences."
       }
     },
     {
       "code": "asset.kind_category",
       "how_to_fix": {
-        "en": "Use a main type of this category, or leave \"kind\" out.",
-        "fr": "Utiliser un type principal de cette catégorie, ou ne pas donner « kind »."
+        "en": "Use a main type of this category, or leave \"kind\" out: the message lists those it takes, and doc_search \"asset labels\" lists them for every category.",
+        "fr": "Utiliser un type principal de cette catégorie, ou ne pas donner « kind » : le message liste ceux qu'elle prend, et doc_search « étiquettes d'asset » les liste pour chaque catégorie."
       }
     },
     {
@@ -3961,8 +4049,8 @@
     {
       "code": "asset.license_invalid",
       "how_to_fix": {
-        "en": "A license code does not exist for this category: the message lists the codes it takes. Let the user choose among them, then set them with asset_update (licenses), or at the import.",
-        "fr": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
+        "en": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import.",
+        "fr": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
       }
     },
     {
@@ -4092,6 +4180,27 @@
       }
     },
     {
+      "code": "asset.media_not_found",
+      "how_to_fix": {
+        "en": "There is no such image or video on the page of this asset. Read media_id with asset_get, then call again. Nothing was changed.",
+        "fr": "Cette image ou cette vidéo n'est pas sur la fiche de cet asset. Lire media_id avec asset_get, puis rappeler. Rien n'a été changé."
+      }
+    },
+    {
+      "code": "asset.media_limit",
+      "how_to_fix": {
+        "en": "Nothing was changed: the page of an asset holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call.",
+        "fr": "Rien n'a été changé : la fiche d'un asset contient 30 images et vidéos au plus. Demander à l'utilisateur lesquelles retirer, et les envoyer avec remove dans le même appel."
+      }
+    },
+    {
+      "code": "asset.media_video",
+      "how_to_fix": {
+        "en": "Nothing was changed: this address is not a video that the site can show. The message names the sites it takes. Ask the user for the address of the page of the video there; a video file is never sent.",
+        "fr": "Rien n'a été changé : cette adresse n'est pas une vidéo que le site sait montrer. Le message nomme les sites qu'il prend. Demander à l'utilisateur l'adresse de la page de la vidéo ; un fichier vidéo n'est jamais envoyé."
+      }
+    },
+    {
       "code": "upload.type_refused",
       "how_to_fix": {
         "en": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package.",
@@ -4135,6 +4244,13 @@
       "how_to_fix": {
         "en": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package.",
         "fr": "Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local."
+      }
+    },
+    {
+      "code": "upload.wrong_use",
+      "how_to_fix": {
+        "en": "This upload was started for another use. An image of an asset page starts with upload_start and use \"media\", then goes to asset_update (media), never to upload_finish. A file to import starts without use, then goes to upload_finish. Start the right upload and send the file again.",
+        "fr": "Cet envoi a été commencé pour un autre usage. Une image de fiche commence par upload_start avec use « media », puis va dans asset_update (media), jamais dans upload_finish. Un fichier à importer commence sans use, puis va dans upload_finish. Commencer le bon envoi et renvoyer le fichier."
       }
     },
     {
@@ -5087,6 +5203,121 @@
               "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
             }
           }
+        }
+      }
+    },
+    "media/media": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "media_id",
+        "kind",
+        "url",
+        "caption",
+        "cover"
+      ],
+      "properties": {
+        "media_id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "image",
+            "video"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "description": "Address of the image, which may expire, or of the page of the video.",
+          "x-fr": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
+        },
+        "caption": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cover": {
+          "type": "boolean",
+          "description": "True for the image shown on the card of the asset. One at most; without one, the first image.",
+          "x-fr": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
+        }
+      }
+    },
+    "member/invitation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invitation_id",
+        "email",
+        "role",
+        "status",
+        "expires_at"
+      ],
+      "properties": {
+        "invitation_id": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "member"
+          ],
+          "description": "Role that the person gets when they accept.",
+          "x-fr": "Rôle que la personne reçoit quand elle accepte."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "expired"
+          ],
+          "description": "expired: its link no longer works. member_save with invitation_id sends a new one.",
+          "x-fr": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
+        },
+        "expires_at": {
+          "type": "string",
+          "description": "When its link stops working (ISO 8601): 7 days after it was sent.",
+          "x-fr": "Quand son lien cesse de marcher (ISO 8601) : 7 jours après son envoi."
+        }
+      }
+    },
+    "member/member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "member_id",
+        "email",
+        "name",
+        "role"
+      ],
+      "properties": {
+        "member_id": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "admin",
+            "member"
+          ],
+          "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space.",
+          "x-fr": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
         }
       }
     },
@@ -6292,8 +6523,8 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "What this key may do: read, write, spend, publish, delete. Any other value: newer than this list.",
-                "x-fr": "Ce que cette clé permet : read, write, spend, publish, delete. Toute autre valeur : plus récente que cette liste."
+                "description": "What this key may do: read, write, spend, publish, delete, team. Any other value: newer than this list.",
+                "x-fr": "Ce que cette clé permet : read, write, spend, publish, delete, team. Toute autre valeur : plus récente que cette liste."
               }
             }
           },
@@ -6962,6 +7193,896 @@
           "output": {
             "spend_first": "quota",
             "alert_percent": 60,
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "member_delete",
+      "category": "space",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "team",
+          "action": "remove a member, cancel an invitation"
+        }
+      ],
+      "access": {
+        "scope": "team"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Remove a member or cancel an invitation",
+        "fr": "Retirer un membre ou annuler une invitation"
+      },
+      "description": {
+        "en": "Remove a member from the space of this key: they lose access to it at once. Or cancel an invitation: its link stops working. Two steps. Without confirm, nothing is done: the answer says who would be removed. Show it, get a clear yes from the user, then call again with its confirm. Each time. The owner is never removed; leaving the space or giving it to someone: on the site.",
+        "fr": "Retire un membre de l'espace de cette clé : il en perd l'accès aussitôt. Ou annule une invitation : son lien ne marche plus. Deux temps. Sans confirm, rien n'est fait : la réponse dit qui serait retiré. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois. Le propriétaire n'est jamais retiré ; quitter l'espace ou le donner : sur le site."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "minProperties": 1,
+        "properties": {
+          "member_id": {
+            "type": "string",
+            "description": "Member to remove, from member_list. Never the owner, nor the account of this key. Not with invitation_id.",
+            "x-fr": "Membre à retirer, lu dans member_list. Jamais le propriétaire, ni le compte de cette clé. Pas avec invitation_id."
+          },
+          "invitation_id": {
+            "type": "string",
+            "description": "Invitation to cancel, pending or expired, from member_list. Not with member_id.",
+            "x-fr": "Invitation à annuler, en attente ou expirée, lue dans member_list. Pas avec member_id."
+          },
+          "confirm": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Left out: a preview. To remove: the confirm of the preview that the user accepted. An empty one is refused.",
+            "x-fr": "Absent : un aperçu. Pour retirer : le confirm de l'aperçu que l'utilisateur a accepté. Vide : refusé."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "deleted",
+          "member",
+          "invitation",
+          "confirm",
+          "warnings"
+        ],
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "description": "false: a preview, nothing was removed. true: the member is out of the space, or the invitation is cancelled.",
+            "x-fr": "false : un aperçu, rien n'a été retiré. true : le membre est sorti de l'espace, ou l'invitation est annulée."
+          },
+          "member": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "member_id",
+                  "email",
+                  "name",
+                  "role"
+                ],
+                "properties": {
+                  "member_id": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "owner",
+                      "admin",
+                      "member"
+                    ],
+                    "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space.",
+                    "x-fr": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The member removed, or who would be. Null for an invitation.",
+            "x-fr": "Le membre retiré, ou qui le serait. Null pour une invitation."
+          },
+          "invitation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "invitation_id",
+                  "email",
+                  "role",
+                  "status",
+                  "expires_at"
+                ],
+                "properties": {
+                  "invitation_id": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "admin",
+                      "member"
+                    ],
+                    "description": "Role that the person gets when they accept.",
+                    "x-fr": "Rôle que la personne reçoit quand elle accepte."
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "expired"
+                    ],
+                    "description": "expired: its link no longer works. member_save with invitation_id sends a new one.",
+                    "x-fr": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "description": "When its link stops working (ISO 8601): 7 days after it was sent.",
+                    "x-fr": "Quand son lien cesse de marcher (ISO 8601) : 7 jours après son envoi."
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The invitation cancelled, or that would be. Null for a member.",
+            "x-fr": "L'invitation annulée, ou qui le serait. Null pour un membre."
+          },
+          "confirm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Preview: what to send back to remove exactly this. Null once it is done.",
+            "x-fr": "Aperçu : ce qu'il faut renvoyer pour retirer exactement cela. Null une fois que c'est fait."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais.",
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+              }
+            }
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "workspace.forbidden",
+        "workspace.member_not_found",
+        "workspace.invitation_not_found",
+        "workspace.invitation_closed",
+        "workspace.owner_locked",
+        "workspace.member_self",
+        "workspace.team_changed",
+        "auth.scope",
+        "http.forbidden",
+        "rate.limited",
+        "tool.unavailable",
+        "tool.outcome_unknown"
+      ],
+      "examples": [
+        {
+          "id": "remove-preview",
+          "given": "team",
+          "title": {
+            "en": "Preview: who would be removed from the space",
+            "fr": "Aperçu : qui serait retiré de l'espace"
+          },
+          "input": {
+            "member_id": "$fixture.member"
+          },
+          "output": {
+            "deleted": false,
+            "member": {
+              "member_id": "$fixture.member",
+              "email": "$any",
+              "name": "$any",
+              "role": "member"
+            },
+            "invitation": null,
+            "confirm": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "remove-confirmed",
+          "given": "team",
+          "title": {
+            "en": "Remove the member, once the user has said yes to that preview",
+            "fr": "Retirer le membre, une fois que l'utilisateur a dit oui à cet aperçu"
+          },
+          "input": {
+            "member_id": "$fixture.member",
+            "confirm": "$fixture.removeConfirm"
+          },
+          "output": {
+            "deleted": true,
+            "member": {
+              "member_id": "$fixture.member",
+              "email": "$any",
+              "name": "$any",
+              "role": "member"
+            },
+            "invitation": null,
+            "confirm": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "cancel-preview",
+          "given": "team",
+          "title": {
+            "en": "Preview: the invitation that would be cancelled",
+            "fr": "Aperçu : l'invitation qui serait annulée"
+          },
+          "input": {
+            "invitation_id": "$fixture.invitation"
+          },
+          "output": {
+            "deleted": false,
+            "member": null,
+            "invitation": {
+              "invitation_id": "$fixture.invitation",
+              "email": "$any",
+              "role": "member",
+              "status": "pending",
+              "expires_at": "$any"
+            },
+            "confirm": "$any",
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "member_list",
+      "category": "space",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "team",
+          "action": "list of members and of open invitations"
+        }
+      ],
+      "access": {
+        "scope": "team"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Read the team of the space",
+        "fr": "Lire l'équipe de l'espace"
+      },
+      "description": {
+        "en": "Team of the space of this key: its members with their role, and the invitations still open. can_manage says whether the account of the key may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Changes nothing. The spaces of the user: account_get.",
+        "fr": "Équipe de l'espace de cette clé : ses membres avec leur rôle, et les invitations encore ouvertes. can_manage dit si le compte de la clé peut inviter, changer un rôle ou retirer quelqu'un. Donne les adresses e-mail d'autres personnes : ne s'en servir que pour ce que l'utilisateur demande. Ne change rien. Les espaces de l'utilisateur : account_get."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "description": "next_cursor of the previous page. Leave out for the first one.",
+            "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "members",
+          "invitations",
+          "can_manage",
+          "next_cursor",
+          "warnings"
+        ],
+        "properties": {
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "member_id",
+                "email",
+                "name",
+                "role"
+              ],
+              "properties": {
+                "member_id": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "owner",
+                    "admin",
+                    "member"
+                  ],
+                  "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space.",
+                  "x-fr": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
+                }
+              }
+            },
+            "description": "Members of the space, the owner first. A long team comes page by page.",
+            "x-fr": "Membres de l'espace, le propriétaire d'abord. Une longue équipe vient page par page."
+          },
+          "invitations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invitation_id",
+                "email",
+                "role",
+                "status",
+                "expires_at"
+              ],
+              "properties": {
+                "invitation_id": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "admin",
+                    "member"
+                  ],
+                  "description": "Role that the person gets when they accept.",
+                  "x-fr": "Rôle que la personne reçoit quand elle accepte."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "expired"
+                  ],
+                  "description": "expired: its link no longer works. member_save with invitation_id sends a new one.",
+                  "x-fr": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
+                },
+                "expires_at": {
+                  "type": "string",
+                  "description": "When its link stops working (ISO 8601): 7 days after it was sent.",
+                  "x-fr": "Quand son lien cesse de marcher (ISO 8601) : 7 jours après son envoi."
+                }
+              }
+            },
+            "maxItems": 100,
+            "description": "Invitations not accepted yet, pending or expired, the latest first: 100 at most, given with the first page only.",
+            "x-fr": "Invitations pas encore acceptées, en attente ou expirées, les plus récentes d'abord : 100 au plus, données avec la première page seulement."
+          },
+          "can_manage": {
+            "type": "boolean",
+            "description": "True when the account of the key is owner or admin of the space: member_save and member_delete can work.",
+            "x-fr": "Vrai quand le compte de la clé est propriétaire ou admin de l'espace : member_save et member_delete peuvent agir."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass it as cursor to read on. Null on the last page.",
+            "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais.",
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+              }
+            }
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "auth.scope",
+        "http.forbidden",
+        "rate.limited",
+        "tool.unavailable"
+      ],
+      "examples": [
+        {
+          "id": "my-team",
+          "given": "team",
+          "title": {
+            "en": "The members of the space, and one invitation still open",
+            "fr": "Les membres de l'espace, et une invitation encore ouverte"
+          },
+          "input": {},
+          "output": {
+            "members": "$any",
+            "invitations": [
+              {
+                "invitation_id": "$fixture.invitation",
+                "email": "$any",
+                "role": "member",
+                "status": "pending",
+                "expires_at": "$any"
+              }
+            ],
+            "can_manage": true,
+            "next_cursor": null,
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "member_save",
+      "category": "space",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "page": "team",
+          "action": "invite by e-mail, send an invitation again, change the role of a member"
+        }
+      ],
+      "access": {
+        "scope": "team"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "title": {
+        "en": "Invite someone or change a role",
+        "fr": "Inviter quelqu'un ou changer un rôle"
+      },
+      "description": {
+        "en": "Invite someone to the space of this key by e-mail, send an invitation again, or change the role of a member. An invitation sends a real e-mail, and whoever accepts can use every asset of the space. Two steps. Without confirm, nothing is done: the answer says what would change. Show it, get a clear yes from the user, then call again with its confirm. Each time.",
+        "fr": "Invite quelqu'un dans l'espace de cette clé par e-mail, renvoie une invitation, ou change le rôle d'un membre. Une invitation envoie un vrai e-mail, et qui l'accepte peut utiliser tous les assets de l'espace. Deux temps. Sans confirm, rien n'est fait : la réponse dit ce qui changerait. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "minProperties": 1,
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 254,
+            "description": "To invite: the e-mail address that the user gave, never a guessed one. Goes with role. Its link works 7 days.",
+            "x-fr": "Pour inviter : l'adresse e-mail donnée par l'utilisateur, jamais devinée. Va avec role. Son lien marche 7 jours."
+          },
+          "member_id": {
+            "type": "string",
+            "description": "To change a role: member from member_list. Goes with role. Never the owner, nor the account of this key.",
+            "x-fr": "Pour changer un rôle : membre lu dans member_list. Va avec role. Jamais le propriétaire, ni le compte de cette clé."
+          },
+          "invitation_id": {
+            "type": "string",
+            "description": "To send an invitation again, alone: from member_list. A new link leaves for 7 days, and the old one stops working.",
+            "x-fr": "Pour renvoyer une invitation, seul : lu dans member_list. Un nouveau lien part pour 7 jours, et l'ancien ne marche plus."
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "member"
+            ],
+            "description": "admin manages the name, the members and the invitations of the space. member uses the space. Chosen by the user.",
+            "x-fr": "admin gère le nom, les membres et les invitations de l'espace. member utilise l'espace. Choisi par l'utilisateur."
+          },
+          "confirm": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Left out: a preview. To do it: the confirm of the preview that the user accepted. An empty one is refused.",
+            "x-fr": "Absent : un aperçu. Pour le faire : le confirm de l'aperçu que l'utilisateur a accepté. Vide : refusé."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "saved",
+          "member",
+          "invitation",
+          "previous_role",
+          "confirm",
+          "warnings"
+        ],
+        "properties": {
+          "saved": {
+            "type": "boolean",
+            "description": "false: a preview, no e-mail was sent and nothing changed. true: it is done.",
+            "x-fr": "false : un aperçu, aucun e-mail n'est parti et rien n'a changé. true : c'est fait."
+          },
+          "member": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "member_id",
+                  "email",
+                  "name",
+                  "role"
+                ],
+                "properties": {
+                  "member_id": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "owner",
+                      "admin",
+                      "member"
+                    ],
+                    "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space.",
+                    "x-fr": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Role change: the member, with the role asked for. Null for an invitation.",
+            "x-fr": "Changement de rôle : le membre, avec le rôle demandé. Null pour une invitation."
+          },
+          "invitation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "invitation_id",
+                  "email",
+                  "role",
+                  "status",
+                  "expires_at"
+                ],
+                "properties": {
+                  "invitation_id": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "admin",
+                      "member"
+                    ],
+                    "description": "Role that the person gets when they accept.",
+                    "x-fr": "Rôle que la personne reçoit quand elle accepte."
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "expired"
+                    ],
+                    "description": "expired: its link no longer works. member_save with invitation_id sends a new one.",
+                    "x-fr": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "description": "When its link stops working (ISO 8601): 7 days after it was sent.",
+                    "x-fr": "Quand son lien cesse de marcher (ISO 8601) : 7 jours après son envoi."
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Invitation made or sent again, as it is or would be. Null for a role change.",
+            "x-fr": "Invitation faite ou renvoyée, telle qu'elle est ou serait. Null pour un changement de rôle."
+          },
+          "previous_role": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Role change: the role before, to say \"from member to admin\". Null otherwise.",
+            "x-fr": "Changement de rôle : le rôle d'avant, pour dire « de member à admin ». Null sinon."
+          },
+          "confirm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Preview: what to send back to do exactly this. Null once it is done.",
+            "x-fr": "Aperçu : ce qu'il faut renvoyer pour faire exactement cela. Null une fois que c'est fait."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais.",
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+              }
+            }
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "workspace.forbidden",
+        "workspace.member_not_found",
+        "workspace.invitation_not_found",
+        "workspace.invitation_closed",
+        "workspace.invitation_open",
+        "workspace.already_member",
+        "workspace.invitation_mail_failed",
+        "workspace.owner_locked",
+        "workspace.member_self",
+        "workspace.team_changed",
+        "auth.scope",
+        "http.forbidden",
+        "rate.limited",
+        "tool.unavailable",
+        "tool.outcome_unknown"
+      ],
+      "examples": [
+        {
+          "id": "invite-preview",
+          "given": "team",
+          "title": {
+            "en": "Preview: what inviting this address would do",
+            "fr": "Aperçu : ce que ferait l'invitation de cette adresse"
+          },
+          "input": {
+            "email": "$fixture.guestEmail",
+            "role": "member"
+          },
+          "output": {
+            "saved": false,
+            "member": null,
+            "invitation": {
+              "invitation_id": "$any",
+              "email": "$fixture.guestEmail",
+              "role": "member",
+              "status": "pending",
+              "expires_at": "$any"
+            },
+            "previous_role": null,
+            "confirm": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "invite-confirmed",
+          "given": "team",
+          "title": {
+            "en": "Invite, once the user has said yes to that preview",
+            "fr": "Inviter, une fois que l'utilisateur a dit oui à cet aperçu"
+          },
+          "input": {
+            "email": "$fixture.guestEmail",
+            "role": "member",
+            "confirm": "$fixture.inviteConfirm"
+          },
+          "output": {
+            "saved": true,
+            "member": null,
+            "invitation": {
+              "invitation_id": "$any",
+              "email": "$fixture.guestEmail",
+              "role": "member",
+              "status": "pending",
+              "expires_at": "$any"
+            },
+            "previous_role": null,
+            "confirm": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "role-preview",
+          "given": "team",
+          "title": {
+            "en": "Preview: a member would become admin",
+            "fr": "Aperçu : un membre deviendrait admin"
+          },
+          "input": {
+            "member_id": "$fixture.member",
+            "role": "admin"
+          },
+          "output": {
+            "saved": false,
+            "member": {
+              "member_id": "$fixture.member",
+              "email": "$any",
+              "name": "$any",
+              "role": "admin"
+            },
+            "invitation": null,
+            "previous_role": "member",
+            "confirm": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "send-again",
+          "given": "team",
+          "title": {
+            "en": "Send an invitation again, once the user has said yes",
+            "fr": "Renvoyer une invitation, une fois que l'utilisateur a dit oui"
+          },
+          "input": {
+            "invitation_id": "$fixture.invitation",
+            "confirm": "$fixture.resendConfirm"
+          },
+          "output": {
+            "saved": true,
+            "member": null,
+            "invitation": {
+              "invitation_id": "$fixture.invitation",
+              "email": "$any",
+              "role": "member",
+              "status": "pending",
+              "expires_at": "$any"
+            },
+            "previous_role": null,
+            "confirm": null,
             "warnings": []
           }
         }
@@ -8029,7 +9150,7 @@
       "reflects": [
         {
           "page": "asset",
-          "action": "asset page, versions and files"
+          "action": "asset page, versions, files, images and videos"
         },
         {
           "page": "community-asset",
@@ -8059,8 +9180,8 @@
         "fr": "Lire un asset"
       },
       "description": {
-        "en": "Asset details: description, tags, kind, licenses, versions, files, link of its studio, items of a pack. Give asset_id for an asset of the user, or community_id for a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id.",
-        "fr": "Fiche d'un asset : description, étiquettes, type, licences, versions, fichiers, lien du studio, contenu d'un pack. Donner asset_id (asset de l'utilisateur) ou community_id (asset publié). Fichiers de la version courante. Un traitement ajoute une version non courante : donner son numéro pour la lire. Le traitement suivant part de la dernière version prête, sauf s'il reçoit un version_id."
+        "en": "Asset details: description, tags, kind, licenses, versions, files, images, link of its studio, items of a pack. Give asset_id for an asset of the user, or community_id for a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id.",
+        "fr": "Fiche d'un asset : description, étiquettes, type, licences, versions, fichiers, images, lien du studio, contenu d'un pack. Donner asset_id (asset de l'utilisateur) ou community_id (asset publié). Fichiers de la version courante. Un traitement ajoute une version non courante : donner son numéro pour la lire. Le traitement suivant part de la dernière version prête, sauf s'il reçoit un version_id."
       },
       "input": {
         "type": "object",
@@ -8378,6 +9499,50 @@
             },
             "description": "Files of the version read, with these roles if any were given.",
             "x-fr": "Fichiers de la version lue, de ces rôles s'il en a été donné."
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "media_id",
+                "kind",
+                "url",
+                "caption",
+                "cover"
+              ],
+              "properties": {
+                "media_id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "video"
+                  ]
+                },
+                "url": {
+                  "type": "string",
+                  "description": "Address of the image, which may expire, or of the page of the video.",
+                  "x-fr": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
+                },
+                "caption": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "cover": {
+                  "type": "boolean",
+                  "description": "True for the image shown on the card of the asset. One at most; without one, the first image.",
+                  "x-fr": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
+                }
+              }
+            },
+            "description": "Images and videos of its page, in their order. asset_update (media) changes them.",
+            "x-fr": "Images et vidéos de sa fiche, dans leur ordre. asset_update (media) les change."
           },
           "pack_version_id": {
             "type": [
@@ -9435,7 +10600,7 @@
       "reflects": [
         {
           "page": "asset-edit",
-          "action": "name, description, tags, category, main type and licenses"
+          "action": "name, description, tags, category, main type, licenses, images and videos of the page"
         },
         {
           "page": "asset",
@@ -9463,8 +10628,8 @@
         "fr": "Modifier ou garder un asset"
       },
       "description": {
-        "en": "Change name, description, tags, category, main type (kind), licenses or current version of an asset, or a version's note. model3d.autorig takes kinds humanoid, mob, creature; the studio's face tab, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Images: on the site. Pack content: pack_save.",
-        "fr": "Modifie nom, description, tags, catégorie, type (kind), licences, version courante d'un asset, ou une note de version. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit, si l'utilisateur accepte. keep garde l'image proposée. Images : sur le site. Pack : pack_save."
+        "en": "Change name, description, tags, category, main type (kind), licenses, current version of an asset, a version's note, or the images of its page (media). model3d.autorig takes kinds humanoid, mob, creature; the studio's face tab, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Pack: pack_save.",
+        "fr": "Modifie nom, description, tags, catégorie, type (kind), licences, version courante, note de version ou images de la fiche (media) d'un asset. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit si l'utilisateur accepte. keep garde l'image proposée. Pack : pack_save."
       },
       "input": {
         "type": "object",
@@ -9506,16 +10671,16 @@
           },
           "category": {
             "type": "string",
-            "description": "Moves the asset to this category, except pack. The kind must suit it: give kind too, or null.",
-            "x-fr": "Range l'asset dans cette catégorie, sauf pack. Le type doit lui convenir : donner aussi kind, ou null."
+            "description": "Moves the asset to this category, except pack. Give kind too, or null. All codes: doc_search \"asset labels\".",
+            "x-fr": "Range l'asset dans cette catégorie, sauf pack. Donner aussi kind, ou null. Tous les codes : doc_search « étiquettes d'asset »."
           },
           "kind": {
             "type": [
               "string",
               "null"
             ],
-            "description": "New main type inside the category. Example: humanoid. null removes it.",
-            "x-fr": "Nouveau type principal dans la catégorie. Exemple : humanoid. null le retire."
+            "description": "New main type inside the category. Example: humanoid. null removes it. All codes: doc_search \"asset labels\".",
+            "x-fr": "Nouveau type principal dans la catégorie. Exemple : humanoid. null le retire. Tous les codes : doc_search « étiquettes d'asset »."
           },
           "licenses": {
             "type": "array",
@@ -9524,8 +10689,8 @@
             },
             "minItems": 1,
             "maxItems": 10,
-            "description": "License codes chosen by the user, which replace the list. If a version is published, the key also needs the publish scope.",
-            "x-fr": "Codes des licences choisies par l'utilisateur, qui remplacent la liste. Si une version est publiée, la clé doit aussi avoir la portée publish."
+            "description": "License codes chosen by the user, which replace the list. A published version: the key also needs the publish scope. Codes: doc_search \"asset labels\".",
+            "x-fr": "Codes des licences choisies par l'utilisateur, qui remplacent la liste. Version publiée : il faut la portée publish. Codes : doc_search « étiquettes d'asset »."
           },
           "current_version": {
             "type": "integer",
@@ -9547,6 +10712,64 @@
             "minimum": 1,
             "description": "Version whose note changes. Goes with notes.",
             "x-fr": "Version dont la note change. Va avec notes."
+          },
+          "media": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 30,
+            "description": "Images and videos of the page to add, change or remove, done in this order. Those not named stay as they are. asset_get lists them.",
+            "x-fr": "Images et vidéos de la fiche à ajouter, changer ou retirer, dans cet ordre. Celles qui ne sont pas nommées restent telles quelles. asset_get les liste.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "minProperties": 1,
+              "properties": {
+                "media_id": {
+                  "type": "string",
+                  "description": "One already on the page, from asset_get, to change or remove. Else give upload_id or video_url, never two of the three.",
+                  "x-fr": "Une déjà sur la fiche, lue dans asset_get, à changer ou retirer. Sinon donner upload_id ou video_url, jamais deux des trois."
+                },
+                "upload_id": {
+                  "type": "string",
+                  "description": "New image: an upload from upload_start with use media, all its parts sent. No upload_finish. Local package: media_upload.",
+                  "x-fr": "Nouvelle image : un envoi d'upload_start avec use media, toutes ses parties envoyées. Sans upload_finish. Paquet local : media_upload."
+                },
+                "video_url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "description": "New video: the address of its page on a video site that GripForge shows. A refusal names them. No file is sent.",
+                  "x-fr": "Nouvelle vidéo : l'adresse de sa page sur un site de vidéos que GripForge montre. Un refus les nomme. Aucun fichier ne part."
+                },
+                "caption": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 300,
+                  "description": "Caption, in the language of the account. null removes it. Left out: unchanged.",
+                  "x-fr": "Légende, dans la langue du compte. null la retire. Absent : inchangée."
+                },
+                "cover": {
+                  "type": "boolean",
+                  "description": "true: the image of the card of the asset, in place of the one before. false: no longer. An image only.",
+                  "x-fr": "true : l'image de la carte de l'asset, à la place de celle d'avant. false : ne l'est plus. Une image seulement."
+                },
+                "position": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Place on the page, 0 first: the others move. Left out: a new one goes last, another one stays where it is.",
+                  "x-fr": "Place sur la fiche, 0 en premier : les autres se décalent. Absent : une nouvelle va à la fin, une autre reste où elle est."
+                },
+                "remove": {
+                  "type": "boolean",
+                  "const": true,
+                  "description": "With media_id alone: takes it off the page, and deletes the image for good. Only when the user asks.",
+                  "x-fr": "Avec media_id seul : la retire de la fiche, et supprime l'image définitivement. Seulement quand l'utilisateur le demande."
+                }
+              }
+            }
           },
           "keep": {
             "type": "boolean",
@@ -9618,6 +10841,50 @@
               "type": "string"
             }
           },
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "media_id",
+                "kind",
+                "url",
+                "caption",
+                "cover"
+              ],
+              "properties": {
+                "media_id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "video"
+                  ]
+                },
+                "url": {
+                  "type": "string",
+                  "description": "Address of the image, which may expire, or of the page of the video.",
+                  "x-fr": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
+                },
+                "caption": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "cover": {
+                  "type": "boolean",
+                  "description": "True for the image shown on the card of the asset. One at most; without one, the first image.",
+                  "x-fr": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
+                }
+              }
+            },
+            "description": "With media: every image and video of the page afterwards, in its order.",
+            "x-fr": "Avec media : toutes les images et vidéos de la fiche ensuite, dans leur ordre."
+          },
           "warnings": {
             "type": "array",
             "items": {
@@ -9666,6 +10933,13 @@
         "asset.license_invalid",
         "asset.license_conflict",
         "asset.license_source",
+        "asset.media_not_found",
+        "asset.media_limit",
+        "asset.media_video",
+        "upload.not_found",
+        "upload.incomplete",
+        "upload.not_pending",
+        "upload.wrong_use",
         "disk_usage.over",
         "auth.scope",
         "http.forbidden",
@@ -9781,6 +11055,103 @@
             },
             "description": null,
             "tags": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "page-cover",
+          "given": "minimal",
+          "title": {
+            "en": "Add an image that was sent, as the image of the card",
+            "fr": "Ajouter une image envoyée, comme image de la carte"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "media": [
+              {
+                "upload_id": "$fixture.uploadMedia",
+                "caption": "The well, at dusk",
+                "cover": true
+              }
+            ]
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$fixture.asset3d",
+              "version": 1,
+              "name": "$any",
+              "category": "3d",
+              "studio_url": "$any",
+              "proposal": false
+            },
+            "description": null,
+            "tags": "$any",
+            "media": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "page-video",
+          "given": "minimal",
+          "title": {
+            "en": "Add a video, and put an image first",
+            "fr": "Ajouter une vidéo, et mettre une image en premier"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "media": [
+              {
+                "video_url": "$fixture.videoUrl"
+              },
+              {
+                "media_id": "$fixture.media",
+                "position": 0
+              }
+            ]
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$fixture.asset3d",
+              "version": 1,
+              "name": "$any",
+              "category": "3d",
+              "studio_url": "$any",
+              "proposal": false
+            },
+            "description": null,
+            "tags": "$any",
+            "media": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "page-remove",
+          "given": "minimal",
+          "title": {
+            "en": "Remove an image from the page, because the user asked",
+            "fr": "Retirer une image de la fiche, parce que l'utilisateur l'a demandé"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "media": [
+              {
+                "media_id": "$fixture.media",
+                "remove": true
+              }
+            ]
+          },
+          "output": {
+            "asset": {
+              "asset_id": "$fixture.asset3d",
+              "version": 1,
+              "name": "$any",
+              "category": "3d",
+              "studio_url": "$any",
+              "proposal": false
+            },
+            "description": null,
+            "tags": "$any",
+            "media": "$any",
             "warnings": []
           }
         },
@@ -13115,6 +14486,208 @@
       ]
     },
     {
+      "name": "media_upload",
+      "category": "assets",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "local",
+      "reflects": [
+        {
+          "page": "asset-edit",
+          "action": "add an image to the page"
+        }
+      ],
+      "access": {
+        "scope": "write"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Add an image of this computer to an asset page",
+        "fr": "Ajouter une image du poste à la fiche d'un asset"
+      },
+      "description": {
+        "en": "Send an image of this computer and add it to the page of an asset of the user, after the ones already there: what people see of it in \"My assets\" and, once published, in the community. cover makes it the image of its card. Returns every image and video of the page. To order, caption, remove, or add a video: asset_update (media). It is not an import: a file to work on goes with asset_upload.",
+        "fr": "Envoie une image du poste et l'ajoute à la fiche d'un asset de l'utilisateur, après celles déjà là : ce qu'on en voit dans « Mes assets » et, publié, dans la communauté. cover en fait l'image de sa carte. Rend toutes les images et vidéos de la fiche. Ordonner, légender, retirer, ajouter une vidéo : asset_update (media). Ce n'est pas un import : un fichier à travailler part avec asset_upload."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file_path",
+          "asset_id"
+        ],
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Absolute path of the image, such as a PNG, a JPEG or a WebP. A link is refused.",
+            "x-fr": "Chemin absolu de l'image, par exemple un PNG, un JPEG ou un WebP. Un lien est refusé."
+          },
+          "asset_id": {
+            "type": "string",
+            "description": "Asset of the space of this key whose page gets the image, from asset_search.",
+            "x-fr": "Asset de l'espace de cette clé dont la fiche reçoit l'image, lu dans asset_search."
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "Caption shown under the image, in the language of the account.",
+            "x-fr": "Légende montrée sous l'image, dans la langue du compte."
+          },
+          "cover": {
+            "type": "boolean",
+            "const": true,
+            "description": "Makes it the image of the card of the asset, in place of the one before.",
+            "x-fr": "En fait l'image de la carte de l'asset, à la place de celle d'avant."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "media",
+          "warnings"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "media_id",
+                "kind",
+                "url",
+                "caption",
+                "cover"
+              ],
+              "properties": {
+                "media_id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "video"
+                  ]
+                },
+                "url": {
+                  "type": "string",
+                  "description": "Address of the image, which may expire, or of the page of the video.",
+                  "x-fr": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
+                },
+                "caption": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "cover": {
+                  "type": "boolean",
+                  "description": "True for the image shown on the card of the asset. One at most; without one, the first image.",
+                  "x-fr": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
+                }
+              }
+            },
+            "description": "Every image and video of the page, in its order, the new image included.",
+            "x-fr": "Toutes les images et vidéos de la fiche, dans leur ordre, la nouvelle image comprise."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais.",
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+              }
+            }
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "upload.type_refused",
+        "upload.too_large",
+        "upload.not_found",
+        "upload.incomplete",
+        "upload.not_pending",
+        "upload.content_refused",
+        "upload.wrong_use",
+        "transfer.failed",
+        "asset.not_found",
+        "asset.media_limit",
+        "disk_usage.over",
+        "disk_usage.quota_exceeded",
+        "auth.scope",
+        "http.forbidden",
+        "rate.limited",
+        "tool.unavailable",
+        "tool.outcome_unknown"
+      ],
+      "examples": [
+        {
+          "id": "cover",
+          "given": "minimal",
+          "title": {
+            "en": "A screenshot of the computer becomes the image of the card",
+            "fr": "Une capture du poste devient l'image de la carte"
+          },
+          "input": {
+            "file_path": "/projects/castle/well_preview.png",
+            "asset_id": "$fixture.asset3d",
+            "caption": "The well, at dusk",
+            "cover": true
+          },
+          "output": {
+            "asset_id": "$fixture.asset3d",
+            "media": "$any",
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
       "name": "pack_save",
       "category": "assets",
       "since": "1.0.0",
@@ -15120,6 +16693,10 @@
         {
           "page": "asset-import",
           "action": "choose a file, go on after a cut"
+        },
+        {
+          "page": "asset-edit",
+          "action": "send an image for the page"
         }
       ],
       "access": {
@@ -15166,6 +16743,16 @@
             "minimum": 1,
             "description": "Exact size of the file.",
             "x-fr": "Taille exacte du fichier."
+          },
+          "use": {
+            "type": "string",
+            "enum": [
+              "asset",
+              "media"
+            ],
+            "default": "asset",
+            "description": "asset: a file to import with upload_finish. media: an image of an asset page; send its parts, then give upload_id to asset_update (media).",
+            "x-fr": "asset : un fichier à importer par upload_finish. media : une image de fiche ; envoyer ses parties, puis donner upload_id à asset_update (media)."
           },
           "upload_id": {
             "type": "string",
@@ -15332,6 +16919,32 @@
               }
             ],
             "part_size_bytes": 8388608,
+            "expires_at": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "page-image",
+          "given": "minimal",
+          "title": {
+            "en": "An image for the page of an asset",
+            "fr": "Une image pour la fiche d'un asset"
+          },
+          "input": {
+            "file_name": "well_preview.png",
+            "content_type": "image/png",
+            "size_bytes": 524288,
+            "use": "media"
+          },
+          "output": {
+            "upload_id": "$any",
+            "parts": [
+              {
+                "number": 1,
+                "url": "$any"
+              }
+            ],
+            "part_size_bytes": 524288,
             "expires_at": "$any",
             "warnings": []
           }
@@ -17100,6 +18713,10 @@
         {
           "page": "studio-theme",
           "action": "open"
+        },
+        {
+          "page": "studio-vfx",
+          "action": "open"
         }
       ],
       "access": {
@@ -17119,8 +18736,8 @@
         "fr": "Ouvrir un studio"
       },
       "description": {
-        "en": "Open an asset in its studio, for work by hand: 3D model, texture, sky, animation, HUD, HUD theme. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job is null. Tab face: a character only. Tab animation: add one to a rigged 3D model. Skeleton, real size or LOD not by hand, or no screen: generator_list.",
-        "fr": "Ouvre un asset dans son studio, à la main : modèle 3D, texture, ciel, animation, HUD, thème. Rend url, pour l'utilisateur sauf si opened = window. Il enregistre. Des onglets 3D s'ouvrent sans connexion et ont un travail : job_get dit si c'est enregistré. Sinon job = null. Onglet face : un personnage ; animation : un modèle riggé. Squelette, taille, LOD sans la main ou sans écran : generator_list."
+        "en": "Open an asset in its studio, for work by hand: 3D model, texture, sky, animation, HUD, HUD theme, visual effect. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job is null. Tab face: a character only. Tab animation: add one to a rigged 3D model. Skeleton, real size or LOD not by hand: generator_list.",
+        "fr": "Ouvre un asset dans son studio, à la main : modèle 3D, texture, ciel, animation, HUD, thème, effet visuel. Rend url, pour l'utilisateur sauf si opened = window. Il enregistre. Des onglets 3D s'ouvrent sans connexion et ont un travail : job_get dit si c'est enregistré. Sinon job = null. Onglet face : un personnage ; animation : un modèle riggé. Squelette, taille, LOD sans la main : generator_list."
       },
       "input": {
         "type": "object",
@@ -17156,8 +18773,8 @@
               "texts",
               "icons"
             ],
-            "description": "Tab to show first. It must be one of the studio of this asset: doc_search \"studio settings\" lists them.",
-            "x-fr": "Onglet à montrer en premier. Il doit être du studio de cet asset : doc_search « réglages du studio » les liste."
+            "description": "Tab to show first, one of the studio of this asset: doc_search \"studio settings\" lists them. A visual effect: leave it out.",
+            "x-fr": "Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio » les liste. Un effet visuel : ne pas le donner."
           },
           "version": {
             "type": "integer",
@@ -17651,6 +19268,30 @@
               "seamless": true,
               "tile": 2
             }
+          },
+          "output": {
+            "job": null,
+            "url": "$any",
+            "opened": "link",
+            "expires_at": null,
+            "warnings": [
+              {
+                "code": "page.login_required",
+                "message": "$any",
+                "how_to_fix": "$any"
+              }
+            ]
+          }
+        },
+        {
+          "id": "edit-an-effect",
+          "given": "minimal",
+          "title": {
+            "en": "Let the user change a visual effect",
+            "fr": "Laisser l'utilisateur modifier un effet visuel"
+          },
+          "input": {
+            "asset_id": "$fixture.vfx"
           },
           "output": {
             "job": null,
@@ -18943,8 +20584,8 @@
         "fr": "Chercher dans la documentation"
       },
       "description": {
-        "en": "Search the GripForge documentation and guides: tools, generations, credits, studios, errors. Returns one line per page; read one with doc_get.",
-        "fr": "Cherche dans la documentation et les guides de GripForge : outils, générations, crédits, studios, erreurs. Rend une ligne par page ; en lire une avec doc_get."
+        "en": "Search the GripForge documentation and guides: tools, generations, credits, studios, errors, and the categories, tags and licenses an asset may have (\"asset labels\"). Returns one line per page; read one with doc_get.",
+        "fr": "Cherche dans la documentation et les guides de GripForge : outils, générations, crédits, studios, erreurs, et les catégories, étiquettes et licences qu'un asset peut avoir (« étiquettes d'asset »). Rend une ligne par page ; en lire une avec doc_get."
       },
       "input": {
         "type": "object",
@@ -19129,6 +20770,22 @@
           },
           "input": {
             "query": "create settings"
+          },
+          "output": {
+            "results": "$any",
+            "next_cursor": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "asset-labels",
+          "given": "minimal",
+          "title": {
+            "en": "The categories, main types, tags and license codes that exist",
+            "fr": "Les catégories, types principaux, étiquettes et codes de licence qui existent"
+          },
+          "input": {
+            "query": "asset labels"
           },
           "output": {
             "results": "$any",

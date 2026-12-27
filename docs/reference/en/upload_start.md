@@ -15,7 +15,7 @@ Upload a file, first step: returns the addresses where to send its bytes with PU
 | Effect | Writes |
 | Called twice with the same arguments | Acts twice |
 | Since version | 1.0.0 |
-| Page of the site | Import |
+| Page of the site | Import, Edit an asset |
 
 ## Arguments
 
@@ -24,6 +24,7 @@ Upload a file, first step: returns the addresses where to send its bytes with PU
 | `file_name` | `string` | no | New upload: name with its extension, without folder. Goes with content_type and size_bytes. |
 | `content_type` | `string` | no | Real type of the file. Example: model/gltf-binary, image/png. |
 | `size_bytes` | `integer` | no | Exact size of the file. |
+| `use` | `"asset" \| "media"` | no | asset: a file to import with upload_finish. media: an image of an asset page; send its parts, then give upload_id to asset_update (media). |
 | `upload_id` | `string` | no | Upload to go on with, alone: no other argument. It must be one of this account, not finished yet. |
 
 ## Result
@@ -56,7 +57,7 @@ Upload a file, first step: returns the addresses where to send its bytes with PU
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
-| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
+| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
 
 ## Examples
 
@@ -129,6 +130,41 @@ Result:
     }
   ],
   "part_size_bytes": 8388608,
+  "expires_at": "$any",
+  "warnings": []
+}
+```
+
+`$any` stands for any value.
+
+### An image for the page of an asset
+
+Call:
+
+```json
+{
+  "name": "upload_start",
+  "arguments": {
+    "file_name": "well_preview.png",
+    "content_type": "image/png",
+    "size_bytes": 524288,
+    "use": "media"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "upload_id": "$any",
+  "parts": [
+    {
+      "number": 1,
+      "url": "$any"
+    }
+  ],
+  "part_size_bytes": 524288,
   "expires_at": "$any",
   "warnings": []
 }

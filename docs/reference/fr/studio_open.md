@@ -4,7 +4,7 @@
 
 **Ouvrir un studio**
 
-Ouvre un asset dans son studio, à la main : modèle 3D, texture, ciel, animation, HUD, thème. Rend url, pour l'utilisateur sauf si opened = window. Il enregistre. Des onglets 3D s'ouvrent sans connexion et ont un travail : job_get dit si c'est enregistré. Sinon job = null. Onglet face : un personnage ; animation : un modèle riggé. Squelette, taille, LOD sans la main ou sans écran : generator_list.
+Ouvre un asset dans son studio, à la main : modèle 3D, texture, ciel, animation, HUD, thème, effet visuel. Rend url, pour l'utilisateur sauf si opened = window. Il enregistre. Des onglets 3D s'ouvrent sans connexion et ont un travail : job_get dit si c'est enregistré. Sinon job = null. Onglet face : un personnage ; animation : un modèle riggé. Squelette, taille, LOD sans la main : generator_list.
 
 |  |  |
 | --- | --- |
@@ -15,14 +15,14 @@ Ouvre un asset dans son studio, à la main : modèle 3D, texture, ciel, animatio
 | Effet | Écrit |
 | Appelé deux fois avec les mêmes arguments | Agit deux fois |
 | Depuis la version | 1.0.0 |
-| Page du site | Studio seul dans sa page, Studio Modèle 3D, Studio Texture et ciel, Studio Animation, Studio HUD, Studio Thème de HUD |
+| Page du site | Studio seul dans sa page, Studio Modèle 3D, Studio Texture et ciel, Studio Animation, Studio HUD, Studio Thème de HUD, Studio VFX |
 
 ## Arguments
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `asset_id` | `string` | oui | Asset de l'espace de cette clé, lu dans asset_search. |
-| `tab` | `"mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons"` | non | Onglet à montrer en premier. Il doit être du studio de cet asset : doc_search « réglages du studio » les liste. |
+| `tab` | `"mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons"` | non | Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio » les liste. Un effet visuel : ne pas le donner. |
 | `version` | `integer` | non | Version à ouvrir. Absent : la plus récente, la seule que face, dressing, animation et edit ouvrent : une autre rend validation.failed. |
 | `settings` | `object` | non | Vue et réglages déjà en place. Leurs valeurs, par studio et onglet : doc_search « réglages du studio ». Exemple : {"light": "sunset"}. |
 | `settings.*` | `string \| number \| boolean \| any[] \| object` | non |  |
@@ -142,6 +142,39 @@ Appel :
       "seamless": true,
       "tile": 2
     }
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": null,
+  "url": "$any",
+  "opened": "link",
+  "expires_at": null,
+  "warnings": [
+    {
+      "code": "page.login_required",
+      "message": "$any",
+      "how_to_fix": "$any"
+    }
+  ]
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Laisser l'utilisateur modifier un effet visuel
+
+Appel :
+
+```json
+{
+  "name": "studio_open",
+  "arguments": {
+    "asset_id": "$fixture.vfx"
   }
 }
 ```

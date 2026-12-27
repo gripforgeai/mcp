@@ -30,6 +30,10 @@
     {
       "page": "studio-theme",
       "action": "open"
+    },
+    {
+      "page": "studio-vfx",
+      "action": "open"
     }
   ],
   "access": {
@@ -49,8 +53,8 @@
     "fr": "Ouvrir un studio"
   },
   "description": {
-    "en": "Open an asset in its studio, for work by hand: 3D model, texture, sky, animation, HUD, HUD theme. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job is null. Tab face: a character only. Tab animation: add one to a rigged 3D model. Skeleton, real size or LOD not by hand, or no screen: generator_list.",
-    "fr": "Ouvre un asset dans son studio, à la main : modèle 3D, texture, ciel, animation, HUD, thème. Rend url, pour l'utilisateur sauf si opened = window. Il enregistre. Des onglets 3D s'ouvrent sans connexion et ont un travail : job_get dit si c'est enregistré. Sinon job = null. Onglet face : un personnage ; animation : un modèle riggé. Squelette, taille, LOD sans la main ou sans écran : generator_list."
+    "en": "Open an asset in its studio, for work by hand: 3D model, texture, sky, animation, HUD, HUD theme, visual effect. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job is null. Tab face: a character only. Tab animation: add one to a rigged 3D model. Skeleton, real size or LOD not by hand: generator_list.",
+    "fr": "Ouvre un asset dans son studio, à la main : modèle 3D, texture, ciel, animation, HUD, thème, effet visuel. Rend url, pour l'utilisateur sauf si opened = window. Il enregistre. Des onglets 3D s'ouvrent sans connexion et ont un travail : job_get dit si c'est enregistré. Sinon job = null. Onglet face : un personnage ; animation : un modèle riggé. Squelette, taille, LOD sans la main : generator_list."
   },
   "input": {
     "type": "object",
@@ -64,8 +68,8 @@
       },
       "tab": {
         "$ref": "../../studio-urls.json#/$defs/tab",
-        "description": "Tab to show first. It must be one of the studio of this asset: doc_search \"studio settings\" lists them.",
-        "x-fr": "Onglet à montrer en premier. Il doit être du studio de cet asset : doc_search « réglages du studio » les liste."
+        "description": "Tab to show first, one of the studio of this asset: doc_search \"studio settings\" lists them. A visual effect: leave it out.",
+        "x-fr": "Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio » les liste. Un effet visuel : ne pas le donner."
       },
       "version": {
         "type": "integer",
@@ -141,6 +145,30 @@
           "seamless": true,
           "tile": 2
         }
+      },
+      "output": {
+        "job": null,
+        "url": "$any",
+        "opened": "link",
+        "expires_at": null,
+        "warnings": [
+          {
+            "code": "page.login_required",
+            "message": "$any",
+            "how_to_fix": "$any"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit-an-effect",
+      "given": "minimal",
+      "title": {
+        "en": "Let the user change a visual effect",
+        "fr": "Laisser l'utilisateur modifier un effet visuel"
+      },
+      "input": {
+        "asset_id": "$fixture.vfx"
       },
       "output": {
         "job": null,
