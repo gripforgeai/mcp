@@ -17,6 +17,9 @@ const list = contract.tools.map(toolListEntry)
 - `createManifest(contract, version)` gives the whole contract as one object, in a stable order: it is
   [generated/manifest.json](../../generated/README.md). `fingerprintOf(manifest)` computes its fingerprint
   again.
+- `contract.guides` holds the recipes and `contract.guideIndex` the page that lists them. `docIdOf(id)` gives the id that
+  `doc_get` takes for a recipe, `GUIDES_DOC_ID` the one of the list, `toolsOfGuide(guide, contract)` the tools a recipe calls
+  or names, and `citedTools(text, contract)` the tools that any text names.
 - `checkContract(files, { version, awaited })` returns every problem, the rules about the whole included:
   sizes, instructions, published tools. `npm run guard:contract` uses it.
 - `createValidator()` gives the JSON Schema validator of the contract, and `problemsOf(validate, value)` one
@@ -34,6 +37,8 @@ const list = contract.tools.map(toolListEntry)
 The only dependency is `ajv`, which validates JSON Schema.
 
 **Français.** Lit et vérifie le [contrat des outils](../../contract/README.md). Non publié seul.
+`contract.guides` porte les recettes et `contract.guideIndex` la page qui les liste ; `docIdOf(id)` donne l'identifiant
+que `doc_get` prend pour une recette, et `toolsOfGuide` les outils qu'elle appelle ou nomme.
 `loadContract(dossier)` rend les listes, les formes et les outils, chaque `$ref` remplacé par sa forme ; il
 lève une `ContractError` qui liste tous les problèmes. `toolListEntry(outil)` donne un outil tel que
 `tools/list` l'envoie, en anglais seulement et avec la forme courte
