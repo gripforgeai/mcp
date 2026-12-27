@@ -37,6 +37,7 @@ that is newer than the server gets its own version in `latest`, and `outdated` i
 Another client, or a version that cannot be read, gives null.
 
 `key.scopes` is an open list: a key may have a scope that this version of the contract does not know, and is still read.
+The scopes of this version are `read`, `write`, `spend`, `publish` and `delete`; the last one is never given by default.
 
 **Français.** [account_get](account_get.tool.json) : compte, espace et stockage de la clé, et ce qui paie une génération.
 Disponible à partir de la version 1.0.0, qui n'est pas encore sortie. Le paquet local annonce sa version

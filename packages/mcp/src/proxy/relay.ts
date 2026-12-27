@@ -1,7 +1,7 @@
 // The server that the agent talks to. It publishes again what the hosted server lists and passes the calls on,
 // except for the tools of this computer, which run in src/local/. docs/design/received-schemas.md says why it
 // uses the low-level server.
-import { toolListEntry, type Manifest } from '@gripforgeai/mcp-contract'
+import { hiddenBy, toolListEntry, type Manifest } from '@gripforgeai/mcp-contract'
 import { contractFailure, type Failure, type HttpClient } from '@gripforgeai/mcp-core'
 import {
 	ProtocolError,
@@ -44,7 +44,7 @@ export function createRelay({
 	const { version, instructions } = manifest
 	const own = manifest.tools.filter(({ name }) => local.has(name))
 	/** Listed by the hosted server, but replaced here by something simpler. They can still be called. */
-	const hidden = new Set(own.flatMap(({ name, hides = [] }) => [name, ...hides]))
+	const hidden = hiddenBy(own)
 	const isAbsent = (name: string) => !studios && isStudioTool(name)
 	const withOwn = (hostedTools: Tool[]) => [
 		...hostedTools.filter(({ name }) => !hidden.has(name) && !isAbsent(name)),

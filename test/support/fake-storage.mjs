@@ -48,6 +48,18 @@ export async function startFakeStorage(t, { partSize = 8, lifetime = 60_000, dis
 	})
 	const address = (path) => `http://127.0.0.1:${http.address().port}/${path}?signature=valid`
 
+	/** An upload with what it has received, or the error that says why it cannot be used. */
+	function stateOf(id) {
+		const upload = uploads.get(id)
+		if (!upload) return { error: { code: 'upload.not_found' } }
+		if (upload.finished) return { error: { code: 'upload.not_pending' } }
+		const numbers = [...upload.parts.keys()].sort((a, b) => a - b)
+		upload.content = Buffer.concat(numbers.map((number) => upload.parts.get(number)))
+		if (numbers.length !== upload.count || upload.content.length !== upload.size)
+			return { error: { code: 'upload.incomplete' } }
+		return { upload }
+	}
+
 	return {
 		requests,
 		uploads,
@@ -70,30 +82,49 @@ export async function startFakeStorage(t, { partSize = 8, lifetime = 60_000, dis
 		},
 		/** For the option `answers` of the fake backend. */
 		answers: {
-			upload_start({ size_bytes: size }) {
-				const id = String(uploads.size + 1)
-				const count = Math.ceil(size / partSize)
-				uploads.set(id, { size, count, parts: new Map(), finished: null })
+			/** A new upload, or with `upload_id` alone the parts that an upload still misses, with addresses that work. */
+			upload_start({ size_bytes: size, upload_id }) {
+				const id = upload_id ?? String(uploads.size + 1)
+				if (upload_id !== undefined) {
+					const refusal = stateOf(upload_id).error
+					if (refusal && refusal.code !== 'upload.incomplete') return { error: refusal }
+					uploads.get(id).resumed++
+				} else {
+					const count = Math.ceil(size / partSize)
+					uploads.set(id, {
+						size,
+						count,
+						parts: new Map(),
+						finished: null,
+						resumed: 0,
+						analysed: 0
+					})
+				}
+				const upload = uploads.get(id)
+				const numbers = Array.from({ length: upload.count }, (_none, index) => index + 1)
 				return {
 					upload_id: id,
-					parts: Array.from({ length: count }, (_none, index) => ({
-						number: index + 1,
-						url: address(`uploads/${id}/${index + 1}`)
-					})),
+					parts: numbers
+						.filter((number) => !upload.parts.has(number))
+						.map((number) => ({ number, url: address(`uploads/${id}/${number}`) })),
 					part_size_bytes: partSize,
-					expires_at: new Date(Date.now() + lifetime).toISOString(),
+					// Only the first addresses have the lifetime asked for: a test makes them expire, then goes on.
+					expires_at: new Date(
+						Date.now() + (upload_id === undefined ? lifetime : 60_000)
+					).toISOString(),
 					warnings: []
 				}
 			},
+			/** Every file must be there, whole. An analysis leaves the uploads as they are. */
 			upload_finish({ upload_id, ...target }) {
-				const upload = uploads.get(upload_id)
-				if (!upload) return { error: { code: 'upload.not_found' } }
-				if (upload.finished) return { error: { code: 'upload.not_pending' } }
-				const numbers = [...upload.parts.keys()].sort((a, b) => a - b)
-				const content = Buffer.concat(numbers.map((number) => upload.parts.get(number)))
-				if (numbers.length !== upload.count || content.length !== upload.size)
-					return { error: { code: 'upload.incomplete' } }
-				upload.finished = { content, target }
+				const others = (target.files ?? []).flatMap(({ upload_id: other }) => other ?? [])
+				const states = [upload_id, ...others].map(stateOf)
+				const refused = states.find(({ error }) => error)
+				if (refused) return { error: refused.error }
+				for (const { upload } of states) {
+					if (target.analyze) upload.analysed++
+					else upload.finished = { content: upload.content, target }
+				}
 				return { job: JOB, warnings: [] }
 			}
 		}

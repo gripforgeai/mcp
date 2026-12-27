@@ -34,8 +34,6 @@ const TYPES: Record<string, string> = {
 	zip: 'application/zip'
 }
 
-const refused = (problem: string) => wrongArgument('file_path', problem)
-
 export interface Source {
 	name: string
 	type: string
@@ -48,7 +46,9 @@ export interface Source {
 	close(): Promise<void>
 }
 
-export async function openSource(path: string): Promise<Source> {
+/** `argument` is where the path was given, such as `file_path` or `files/0/file_path`: a refusal names it. */
+export async function openSource(path: string, argument = 'file_path'): Promise<Source> {
+	const refused = (problem: string) => wrongArgument(argument, problem)
 	if (!isAbsolute(path)) throw refused('must be an absolute path')
 	const type = TYPES[extname(path).slice(1).toLowerCase()]
 	if (!type)
@@ -56,7 +56,7 @@ export async function openSource(path: string): Promise<Source> {
 			code: 'upload.type_refused',
 			detail: `accepted: ${Object.keys(TYPES).join(', ')}`
 		})
-	const file = await openRegular(path)
+	const file = await openRegular(path, refused)
 	try {
 		const { size, ino, mtimeMs } = await file.stat()
 		if (size === 0) throw refused('is an empty file')
@@ -96,7 +96,10 @@ export async function openSource(path: string): Promise<Source> {
 }
 
 /** The link itself is looked at, not what it leads to: its name could hide the type of the real file. */
-async function openRegular(path: string): Promise<FileHandle> {
+async function openRegular(
+	path: string,
+	refused: (problem: string) => LocalFailure
+): Promise<FileHandle> {
 	try {
 		const entry = await lstat(path)
 		if (entry.isSymbolicLink()) throw refused('is a link: give the path of the file itself')

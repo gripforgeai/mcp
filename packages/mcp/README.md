@@ -2,7 +2,7 @@
 
 The program that connects an AI agent to [GripForge](https://gripforge.ai) over the Model Context Protocol
 (MCP). The agent starts it on your computer and talks to it through its standard input and output; the program
-passes the calls on to the server of GripForge. It also sends a file or saves an asset when the agent asks for it:
+passes the calls on to the server of GripForge. It also sends files or saves an asset when the agent asks for it:
 see [your files](#your-files). It can show a studio in a window: see [studio window](#studio-window).
 
 > **Not published, and not useful yet.** The version on npm (0.1.x) is the previous client: this page does not
@@ -61,7 +61,7 @@ quotes it.
 
 Two tools work on your computer.
 
-- `asset_upload` sends **the file that the agent names**, and only a model, a texture, an image, a sound or a `.zip`
+- `asset_upload` sends **the files that the agent names**, one or several for the same asset, and only a model, a texture, an image, a sound or a `.zip`
   archive: a file with another extension is never sent, nor is what a link leads to. An archive is sent without being
   opened: know what is inside.
 - `asset_download` writes **in the folder that the agent names**, never outside it. A file of the same name is
@@ -155,7 +155,7 @@ packages are not on npm, so their code is put in that file; the official MCP SDK
 
 Le programme qui relie un agent IA à [GripForge](https://gripforge.ai) par le protocole MCP. L'agent le lance
 sur votre ordinateur et lui parle par l'entrée et la sortie standard ; le programme transmet les appels au
-serveur de GripForge. Il envoie aussi un fichier ou enregistre un asset quand l'agent le demande, et peut montrer un studio dans une
+serveur de GripForge. Il envoie aussi des fichiers ou enregistre un asset quand l'agent le demande, et peut montrer un studio dans une
 fenêtre : voir plus bas.
 
 > **Ni publié, ni utile pour l'instant.** La version sur npm (0.1.x) est l'ancien client : cette page ne la
@@ -185,7 +185,7 @@ par `[key]` si le serveur la cite.
 
 **Vos fichiers.** Deux outils travaillent sur votre ordinateur.
 
-- `asset_upload` envoie **le fichier que l'agent nomme**, et seulement un modèle, une texture, une image, un son ou une
+- `asset_upload` envoie **les fichiers que l'agent nomme**, un ou plusieurs pour le même asset, et seulement un modèle, une texture, une image, un son ou une
   archive `.zip` : un fichier d'une autre extension ne part jamais, ni ce que vise un lien. Une archive part sans être
   ouverte : sachez ce qu'elle contient.
 - `asset_download` écrit **dans le dossier que l'agent nomme**, jamais en dehors. Un fichier du même nom n'est remplacé

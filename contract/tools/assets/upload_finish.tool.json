@@ -9,7 +9,7 @@
   "reflects": [
     {
       "page": "asset-import",
-      "action": "import"
+      "action": "analyse the files, say what each one is, their origin and licenses, then import"
     },
     {
       "page": "studio-3d",
@@ -33,8 +33,8 @@
     "fr": "Terminer un envoi"
   },
   "description": {
-    "en": "Finish an upload once every part is sent: makes a new asset (give category and name) or a new version (give asset_id). One file per call: for the separate maps of a texture or the six faces of a sky, send the user to the Import page. A new version of a HUD keeps the HUDs it uses. Returns a job of kind import; read it with job_get.",
-    "fr": "Termine un envoi une fois toutes les parties envoyées : crée un asset (donner category et name) ou une nouvelle version (donner asset_id). Un fichier par appel : pour les cartes séparées d'une texture ou les six faces d'un ciel, envoyer l'utilisateur à la page Importer. Une nouvelle version d'un HUD garde les HUD qu'il utilise. Rend un travail de type import ; le lire avec job_get."
+    "en": "Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the other maps of a texture, the faces of a sky or the .blend of a model. analyze only looks at them and advises. To replace one map only: studio_open. Returns a job of kind import; read it with job_get.",
+    "fr": "Importe les fichiers envoyés : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. upload_id est le fichier principal ; files ajoute les autres cartes d'une texture, les faces d'un ciel ou le .blend d'un modèle. analyze les regarde seulement, et conseille. Remplacer une seule carte : studio_open. Rend un travail import, à lire avec job_get."
   },
   "input": {
     "type": "object",
@@ -43,8 +43,32 @@
     "properties": {
       "upload_id": {
         "type": "string",
-        "description": "From upload_start.",
-        "x-fr": "Rendu par upload_start."
+        "description": "Main file, from upload_start: the model, the color of a texture, the face px of a sky, or the ZIP.",
+        "x-fr": "Fichier principal, rendu par upload_start : le modèle, la couleur d'une texture, la face px d'un ciel, ou le ZIP."
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "upload_id": {
+              "type": "string",
+              "description": "Another file sent, from upload_start.",
+              "x-fr": "Un autre fichier envoyé, rendu par upload_start."
+            },
+            "path": {
+              "$ref": "../../shapes/upload.schema.json#/$defs/zipPath"
+            },
+            "as": {
+              "$ref": "../../shapes/upload.schema.json#/$defs/fileAs"
+            }
+          }
+        },
+        "minItems": 1,
+        "maxItems": 19,
+        "description": "The other files of the same asset, each with upload_id or path, and as. They become one asset, never several.",
+        "x-fr": "Les autres fichiers du même asset, chacun avec upload_id ou path, et as. Ils font un seul asset, jamais plusieurs."
       },
       "asset_id": {
         "$ref": "../../shapes/upload.schema.json#/$defs/assetId"
@@ -63,6 +87,24 @@
       },
       "notes": {
         "$ref": "../../shapes/upload.schema.json#/$defs/notes"
+      },
+      "normal_format": {
+        "$ref": "../../shapes/upload.schema.json#/$defs/normalFormat"
+      },
+      "uses": {
+        "$ref": "../../shapes/upload.schema.json#/$defs/uses"
+      },
+      "analyze": {
+        "$ref": "../../shapes/upload.schema.json#/$defs/analyze"
+      },
+      "analysis_id": {
+        "$ref": "../../shapes/upload.schema.json#/$defs/analysisId"
+      },
+      "origin": {
+        "$ref": "../../shapes/upload.schema.json#/$defs/origin"
+      },
+      "licenses": {
+        "$ref": "../../shapes/upload.schema.json#/$defs/licenses"
       }
     }
   },
@@ -84,6 +126,9 @@
     "asset.vfx_invalid",
     "asset.conversion_unavailable",
     "asset.conversion_failed",
+    "asset.analysis_unavailable",
+    "asset.license_invalid",
+    "asset.license_conflict",
     "disk_usage.over",
     "disk_usage.quota_exceeded",
     "auth.scope",
@@ -142,6 +187,246 @@
           "status": "running",
           "progress": null,
           "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "analyze",
+      "given": "minimal",
+      "title": {
+        "en": "Look at the files before importing them",
+        "fr": "Regarder les fichiers avant de les importer"
+      },
+      "input": {
+        "upload_id": "$fixture.uploadColor",
+        "files": [
+          {
+            "upload_id": "$fixture.uploadNormal"
+          }
+        ],
+        "analyze": true
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "texture-maps",
+      "given": "minimal",
+      "title": {
+        "en": "A texture from separate maps, with its origin and its licenses",
+        "fr": "Une texture en cartes séparées, avec son origine et ses licences"
+      },
+      "input": {
+        "upload_id": "$fixture.uploadColor",
+        "files": [
+          {
+            "upload_id": "$fixture.uploadNormal",
+            "as": "normal"
+          },
+          {
+            "upload_id": "$fixture.uploadRoughness",
+            "as": "roughness"
+          }
+        ],
+        "normal_format": "opengl",
+        "category": "texture",
+        "name": "Old bricks",
+        "analysis_id": "$fixture.analysis",
+        "origin": {
+          "license": "CC-BY-4.0",
+          "ai_made": "no"
+        },
+        "licenses": ["cc-by-4.0"]
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "Old bricks",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "texture-zip",
+      "given": "minimal",
+      "title": {
+        "en": "A texture from a ZIP of maps",
+        "fr": "Une texture depuis un ZIP de cartes"
+      },
+      "input": {
+        "upload_id": "$fixture.uploadZip",
+        "files": [
+          {
+            "path": "bricks_color.png",
+            "as": "color"
+          },
+          {
+            "path": "bricks_orm.png",
+            "as": "orm"
+          }
+        ],
+        "category": "texture",
+        "name": "Old bricks"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "Old bricks",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "sky-faces",
+      "given": "minimal",
+      "title": {
+        "en": "A sky from its six faces",
+        "fr": "Un ciel depuis ses six faces"
+      },
+      "input": {
+        "upload_id": "$fixture.uploadPx",
+        "files": [
+          {
+            "upload_id": "$fixture.uploadNx",
+            "as": "nx"
+          },
+          {
+            "upload_id": "$fixture.uploadPy",
+            "as": "py"
+          },
+          {
+            "upload_id": "$fixture.uploadNy",
+            "as": "ny"
+          },
+          {
+            "upload_id": "$fixture.uploadPz",
+            "as": "pz"
+          },
+          {
+            "upload_id": "$fixture.uploadNz",
+            "as": "nz"
+          }
+        ],
+        "category": "sky",
+        "name": "Evening"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "Evening",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "model-source",
+      "given": "minimal",
+      "title": {
+        "en": "A model with its Blender source",
+        "fr": "Un modèle avec sa source Blender"
+      },
+      "input": {
+        "upload_id": "$fixture.uploadModel",
+        "files": [
+          {
+            "upload_id": "$fixture.uploadBlend",
+            "as": "blend"
+          }
+        ],
+        "category": "3d",
+        "name": "Stone well"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "Stone well",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "hud-uses",
+      "given": "minimal",
+      "title": {
+        "en": "A HUD that uses another one",
+        "fr": "Un HUD qui en utilise un autre"
+      },
+      "input": {
+        "upload_id": "$fixture.uploadHud",
+        "category": "hud",
+        "name": "Inventory",
+        "uses": ["$fixture.hudVersion"]
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "Inventory",
           "cost": 0,
           "charged": 0,
           "poll_after_s": 10,

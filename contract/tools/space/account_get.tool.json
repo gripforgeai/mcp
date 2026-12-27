@@ -87,8 +87,8 @@
             "items": {
               "type": "string"
             },
-            "description": "What this key may do: read, write, spend, publish. Any other value: newer than this list.",
-            "x-fr": "Ce que cette clé permet : read, write, spend, publish. Toute autre valeur : plus récente que cette liste."
+            "description": "What this key may do: read, write, spend, publish, delete. Any other value: newer than this list.",
+            "x-fr": "Ce que cette clé permet : read, write, spend, publish, delete. Toute autre valeur : plus récente que cette liste."
           }
         }
       },

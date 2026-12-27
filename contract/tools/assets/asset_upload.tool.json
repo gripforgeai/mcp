@@ -9,7 +9,7 @@
   "reflects": [
     {
       "page": "asset-import",
-      "action": "choose a file, then import it"
+      "action": "choose files, analyse them, say what each one is, their origin and licenses, then import"
     }
   ],
   "access": {
@@ -26,12 +26,12 @@
   },
   "hides": ["upload_start", "upload_finish"],
   "title": {
-    "en": "Upload a file",
-    "fr": "Envoyer un fichier"
+    "en": "Upload files",
+    "fr": "Envoyer des fichiers"
   },
   "description": {
-    "en": "Upload a file of this computer: it becomes a new asset (give category and name) or a new version (give asset_id). One file per call: for the separate maps of a texture or the six faces of a sky, send the user to the Import page. Returns a job of kind import; read it with job_get. After a failed transfer, call again with the same file: what was already sent is kept.",
-    "fr": "Envoyer un fichier de ce poste : il devient un asset (donner category et name) ou une nouvelle version (donner asset_id). Un fichier par appel : pour les cartes séparées d'une texture ou les six faces d'un ciel, envoyer l'utilisateur à la page Importer. Rend un travail de type import ; le lire avec job_get. Après un transfert raté, rappeler avec le même fichier : ce qui est envoyé est gardé."
+    "en": "Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the other maps of a texture, the faces of a sky or the .blend of a model. analyze only looks at them and advises; the next call sends nothing twice. Returns a job of kind import; read it with job_get.",
+    "fr": "Envoie des fichiers de ce poste : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. file_path est le fichier principal ; files ajoute les autres cartes d'une texture, les faces d'un ciel ou le .blend d'un modèle. analyze les regarde seulement, et conseille ; l'appel suivant ne renvoie rien. Rend un travail import, à lire avec job_get."
   },
   "input": {
     "type": "object",
@@ -41,8 +41,33 @@
       "file_path": {
         "type": "string",
         "minLength": 1,
-        "description": "Absolute path of the file. Its extension gives its type. A link is refused.",
-        "x-fr": "Chemin absolu du fichier. Son extension donne son type. Un lien est refusé."
+        "description": "Absolute path of the main file: the model, the color of a texture, the face px of a sky, or the ZIP. A link is refused.",
+        "x-fr": "Chemin absolu du fichier principal : le modèle, la couleur d'une texture, la face px d'un ciel, ou le ZIP. Un lien est refusé."
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "file_path": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Absolute path of another file.",
+              "x-fr": "Chemin absolu d'un autre fichier."
+            },
+            "path": {
+              "$ref": "../../shapes/upload.schema.json#/$defs/zipPath"
+            },
+            "as": {
+              "$ref": "../../shapes/upload.schema.json#/$defs/fileAs"
+            }
+          }
+        },
+        "minItems": 1,
+        "maxItems": 19,
+        "description": "The other files of the same asset, each with file_path or path, and as. They become one asset, never several.",
+        "x-fr": "Les autres fichiers du même asset, chacun avec file_path ou path, et as. Ils font un seul asset, jamais plusieurs."
       },
       "asset_id": {
         "$ref": "../../shapes/upload.schema.json#/$defs/assetId"
@@ -61,6 +86,24 @@
       },
       "notes": {
         "$ref": "../../shapes/upload.schema.json#/$defs/notes"
+      },
+      "normal_format": {
+        "$ref": "../../shapes/upload.schema.json#/$defs/normalFormat"
+      },
+      "uses": {
+        "$ref": "../../shapes/upload.schema.json#/$defs/uses"
+      },
+      "analyze": {
+        "$ref": "../../shapes/upload.schema.json#/$defs/analyze"
+      },
+      "analysis_id": {
+        "$ref": "../../shapes/upload.schema.json#/$defs/analysisId"
+      },
+      "origin": {
+        "$ref": "../../shapes/upload.schema.json#/$defs/origin"
+      },
+      "licenses": {
+        "$ref": "../../shapes/upload.schema.json#/$defs/licenses"
       }
     }
   },
@@ -85,6 +128,9 @@
     "asset.vfx_invalid",
     "asset.conversion_unavailable",
     "asset.conversion_failed",
+    "asset.analysis_unavailable",
+    "asset.license_invalid",
+    "asset.license_conflict",
     "disk_usage.over",
     "disk_usage.quota_exceeded",
     "auth.scope",
@@ -143,6 +189,246 @@
           "status": "running",
           "progress": null,
           "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "analyze",
+      "given": "minimal",
+      "title": {
+        "en": "Look at the files before importing them",
+        "fr": "Regarder les fichiers avant de les importer"
+      },
+      "input": {
+        "file_path": "/projects/castle/bricks_color.png",
+        "files": [
+          {
+            "file_path": "/projects/castle/bricks_normal.png"
+          }
+        ],
+        "analyze": true
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "texture-maps",
+      "given": "minimal",
+      "title": {
+        "en": "A texture from separate maps, with its origin and its licenses",
+        "fr": "Une texture en cartes séparées, avec son origine et ses licences"
+      },
+      "input": {
+        "file_path": "/projects/castle/bricks_color.png",
+        "files": [
+          {
+            "file_path": "/projects/castle/bricks_normal.png",
+            "as": "normal"
+          },
+          {
+            "file_path": "/projects/castle/bricks_roughness.png",
+            "as": "roughness"
+          }
+        ],
+        "normal_format": "opengl",
+        "category": "texture",
+        "name": "Old bricks",
+        "analysis_id": "$fixture.analysis",
+        "origin": {
+          "license": "CC-BY-4.0",
+          "ai_made": "no"
+        },
+        "licenses": ["cc-by-4.0"]
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "Old bricks",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "texture-zip",
+      "given": "minimal",
+      "title": {
+        "en": "A texture from a ZIP of maps",
+        "fr": "Une texture depuis un ZIP de cartes"
+      },
+      "input": {
+        "file_path": "/projects/castle/bricks.zip",
+        "files": [
+          {
+            "path": "bricks_color.png",
+            "as": "color"
+          },
+          {
+            "path": "bricks_orm.png",
+            "as": "orm"
+          }
+        ],
+        "category": "texture",
+        "name": "Old bricks"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "Old bricks",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "sky-faces",
+      "given": "minimal",
+      "title": {
+        "en": "A sky from its six faces",
+        "fr": "Un ciel depuis ses six faces"
+      },
+      "input": {
+        "file_path": "/projects/castle/evening_px.png",
+        "files": [
+          {
+            "file_path": "/projects/castle/evening_nx.png",
+            "as": "nx"
+          },
+          {
+            "file_path": "/projects/castle/evening_py.png",
+            "as": "py"
+          },
+          {
+            "file_path": "/projects/castle/evening_ny.png",
+            "as": "ny"
+          },
+          {
+            "file_path": "/projects/castle/evening_pz.png",
+            "as": "pz"
+          },
+          {
+            "file_path": "/projects/castle/evening_nz.png",
+            "as": "nz"
+          }
+        ],
+        "category": "sky",
+        "name": "Evening"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "Evening",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "model-source",
+      "given": "minimal",
+      "title": {
+        "en": "A model with its Blender source",
+        "fr": "Un modèle avec sa source Blender"
+      },
+      "input": {
+        "file_path": "/projects/castle/well.glb",
+        "files": [
+          {
+            "file_path": "/projects/castle/well.blend",
+            "as": "blend"
+          }
+        ],
+        "category": "3d",
+        "name": "Stone well"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "Stone well",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "hud-uses",
+      "given": "minimal",
+      "title": {
+        "en": "A HUD that uses another one",
+        "fr": "Un HUD qui en utilise un autre"
+      },
+      "input": {
+        "file_path": "/projects/castle/inventory.zip",
+        "category": "hud",
+        "name": "Inventory",
+        "uses": ["$fixture.hudVersion"]
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "Inventory",
           "cost": 0,
           "charged": 0,
           "poll_after_s": 10,

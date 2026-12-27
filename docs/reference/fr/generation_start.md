@@ -48,7 +48,7 @@ Lance une génération ou un traitement de generator_list. Part aussitôt si cel
 | `job.result.assets[].category` | `string` | oui | 3d, texture, sky, hud, animation… |
 | `job.result.assets[].studio_url` | `string \| null` | non |  |
 | `job.result.assets[].proposal` | `boolean` | non | Vrai pour une image générée qui n'est pas encore gardée. |
-| `job.result.values` | `object` | non | Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD. |
+| `job.result.values` | `object` | non | Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import. |
 | `job.error` | `object \| null` | non |  |
 | `job.error.code` | `string` | oui |  |
 | `job.error.message` | `string` | oui |  |
@@ -91,7 +91,7 @@ Lance une génération ou un traitement de generator_list. Part aussitôt si cel
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
 | `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
-| `tool.outcome_unknown` | L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
+| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
 
 ## Exemples
 

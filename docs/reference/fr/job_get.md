@@ -44,7 +44,7 @@
 | `job.result.assets[].category` | `string` | oui | 3d, texture, sky, hud, animation… |
 | `job.result.assets[].studio_url` | `string \| null` | non |  |
 | `job.result.assets[].proposal` | `boolean` | non | Vrai pour une image générée qui n'est pas encore gardée. |
-| `job.result.values` | `object` | non | Ce qui a été fait à la place d'un asset. Exemple : un thème de HUD. |
+| `job.result.values` | `object` | non | Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import. |
 | `job.error` | `object \| null` | non |  |
 | `job.error.code` | `string` | oui |  |
 | `job.error.message` | `string` | oui |  |

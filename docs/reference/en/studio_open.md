@@ -56,7 +56,7 @@ Open an asset in its studio, for work by hand: 3D model, texture, sky, animation
 | `job.result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
 | `job.result.assets[].studio_url` | `string \| null` | no |  |
 | `job.result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `job.result.values` | `object` | no | What was made instead of an asset. Example: a HUD theme. |
+| `job.result.values` | `object` | no | What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import. |
 | `job.error` | `object \| null` | no |  |
 | `job.error.code` | `string` | yes |  |
 | `job.error.message` | `string` | yes |  |

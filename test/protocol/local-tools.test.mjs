@@ -184,7 +184,7 @@ test('after a part that never goes through, a new call only sends what is missin
 	const upload = { file_path: fileIn(folder), ...NEW_ASSET }
 	const error = errorOf(await call('asset_upload', upload))
 	assert.equal(error.code, 'transfer.failed')
-	assert.match(error.message, /\(part 2 of 3: HTTP 500\)$/)
+	assert.match(error.message, /\(well\.glb, part 2 of 3: HTTP 500\)$/)
 	assert.equal(storage.requests.length, 4)
 	down = false
 	outputOf(await call('asset_upload', upload))
@@ -195,35 +195,211 @@ test('after a part that never goes through, a new call only sends what is missin
 	assert.equal(storage.uploads.size, 2)
 })
 
-test('an address that is refused is not tried again, and the next call starts over', async (t) => {
+test('an address that the storage refuses is asked for again once, and the upload goes on', async (t) => {
+	let refusals = 1
+	const disturb = ({ path }, response) =>
+		path === '/uploads/1/2' && refusals-- > 0 && (response.writeHead(403).end(), true)
+	const { storage, folder, call } = await setUp(t, { storage: { disturb } })
+	outputOf(await call('asset_upload', { file_path: fileIn(folder), ...NEW_ASSET }))
+	// The server says what it misses: the first part is not sent again.
+	assert.deepEqual(storage.journal(), [
+		'PUT /uploads/1/1',
+		'PUT /uploads/1/2',
+		'PUT /uploads/1/2',
+		'PUT /uploads/1/3'
+	])
+	assert.equal(storage.uploads.get('1').resumed, 1)
+	assert.equal(storage.uploads.get('1').finished.content.toString(), CONTENT)
+})
+
+test('an address that stays refused is not tried a third time, and the next call starts over', async (t) => {
 	const disturb = ({ path }, response) =>
 		path === '/uploads/1/2' && (response.writeHead(403).end(), true)
 	const { storage, folder, call } = await setUp(t, { storage: { disturb } })
 	const upload = { file_path: fileIn(folder), ...NEW_ASSET }
 	assert.match(errorOf(await call('asset_upload', upload)).message, /part 2 of 3: HTTP 403/)
-	assert.equal(storage.requests.length, 2)
+	assert.equal(storage.requests.length, 3)
+	assert.equal(storage.uploads.get('1').resumed, 1)
 	outputOf(await call('asset_upload', upload))
 	assert.ok(storage.uploads.get('2').finished)
 })
 
-test('a file that has changed, or addresses that have expired, start over', async (t) => {
+/** A second part that does not go through while `down()`, so that an upload is left half done. */
+const secondPartDown = (down) => ({
+	disturb: ({ path }, response) =>
+		down() && path.endsWith('/2') && (response.writeHead(500).end(), true)
+})
+
+test('a file that has changed starts over', async (t) => {
+	let down = true
+	const { storage, folder, call } = await setUp(t, { storage: secondPartDown(() => down) })
+	const upload = { file_path: fileIn(folder), ...NEW_ASSET }
+	errorOf(await call('asset_upload', upload))
+	utimesSync(upload.file_path, 1, 1)
+	down = false
+	outputOf(await call('asset_upload', upload))
+	assert.equal(storage.uploads.get('1').finished, null)
+	assert.equal(storage.uploads.get('2').finished.content.toString(), CONTENT)
+})
+
+test('addresses that have expired are asked for again, and only what is missing is sent', async (t) => {
+	let down = true
+	const { storage, folder, call } = await setUp(t, {
+		storage: { ...secondPartDown(() => down), lifetime: -1 }
+	})
+	const upload = { file_path: fileIn(folder), ...NEW_ASSET }
+	errorOf(await call('asset_upload', upload))
+	down = false
+	outputOf(await call('asset_upload', upload))
+	assert.deepEqual(storage.journal().slice(4), ['PUT /uploads/1/2', 'PUT /uploads/1/3'])
+	assert.equal(storage.uploads.size, 1)
+	assert.equal(storage.uploads.get('1').resumed, 1)
+	assert.equal(storage.uploads.get('1').finished.content.toString(), CONTENT)
+})
+
+test('addresses that have expired for an upload that the server no longer has start over', async (t) => {
+	let down = true
+	const { storage, folder, call } = await setUp(t, {
+		storage: { ...secondPartDown(() => down), lifetime: -1 },
+		answers: {
+			upload_start: (input) =>
+				'upload_id' in input
+					? { error: { code: 'upload.not_found' } }
+					: storage.answers.upload_start(input)
+		}
+	})
+	const upload = { file_path: fileIn(folder), ...NEW_ASSET }
+	errorOf(await call('asset_upload', upload))
+	down = false
+	outputOf(await call('asset_upload', upload))
+	assert.equal(storage.uploads.get('1').finished, null)
+	assert.equal(storage.uploads.get('2').finished.content.toString(), CONTENT)
+})
+
+/** A texture in three files of the folder, and what says so to asset_upload. */
+function texture(folder) {
+	const [color, normal, roughness] = ['color', 'normal', 'roughness'].map((map) =>
+		fileIn(folder, `bricks_${map}.png`, `${map} of the bricks`)
+	)
+	return {
+		file_path: color,
+		files: [
+			{ file_path: normal, as: 'normal' },
+			{ file_path: roughness, as: 'roughness' }
+		],
+		normal_format: 'opengl'
+	}
+}
+const TEXTURE = { category: 'texture', name: 'Old bricks' }
+
+test('asset_upload sends several files, then imports them as one asset', async (t) => {
+	const { storage, folder, call } = await setUp(t, { storage: { partSize: 1000 } })
+	const origin = { license: 'CC-BY-4.0', ai_made: 'no', ai_tool: 'A paint program' }
+	const said = { ...TEXTURE, origin, licenses: ['cc-by-4.0'] }
+	const result = await call('asset_upload', { ...texture(folder), ...said })
+	assert.equal(outputOf(result).job.kind, 'import')
+	// One upload per file, each with its type, and one import: the first file is the main one.
+	assert.deepEqual(storage.journal(), [
+		'PUT /uploads/1/1',
+		'PUT /uploads/2/1',
+		'PUT /uploads/3/1'
+	])
+	assert.deepEqual(
+		[...storage.uploads.values()].map(({ finished }) => finished.content.toString()),
+		['color of the bricks', 'normal of the bricks', 'roughness of the bricks']
+	)
+	assert.deepEqual(storage.uploads.get('1').finished.target, {
+		files: [
+			{ upload_id: '2', as: 'normal' },
+			{ upload_id: '3', as: 'roughness' }
+		],
+		normal_format: 'opengl',
+		...said
+	})
+})
+
+test('the images of a ZIP of maps are named, not sent: only the ZIP goes', async (t) => {
+	const { storage, folder, call } = await setUp(t)
+	const files = [
+		{ path: 'bricks_color.png', as: 'color' },
+		{ path: 'maps/bricks_orm.png', as: 'orm' }
+	]
+	outputOf(
+		await call('asset_upload', { file_path: fileIn(folder, 'bricks.zip'), files, ...TEXTURE })
+	)
+	assert.equal(storage.uploads.size, 1)
+	assert.deepEqual(storage.uploads.get('1').finished.target, { files, ...TEXTURE })
+})
+
+test('an analysis makes no asset, and the import that follows sends nothing again', async (t) => {
+	const { storage, folder, call } = await setUp(t, { storage: { partSize: 1000 } })
+	const upload = texture(folder)
+	// Neither a category nor a name, nor what each file is: the analysis is what suggests them.
+	const looked = {
+		file_path: upload.file_path,
+		files: upload.files.map(({ file_path }) => ({ file_path }))
+	}
+	outputOf(await call('asset_upload', { ...looked, analyze: true }))
+	assert.equal(storage.requests.length, 3)
+	for (const { finished, analysed } of storage.uploads.values())
+		assert.deepEqual([finished, analysed], [null, 1])
+	outputOf(await call('asset_upload', { ...upload, ...TEXTURE, analysis_id: 'imp_1' }))
+	assert.equal(storage.requests.length, 3)
+	assert.equal(storage.uploads.size, 3)
+	assert.equal(storage.uploads.get('1').finished.target.analysis_id, 'imp_1')
+	assert.deepEqual(
+		storage.uploads.get('1').finished.target.files.map(({ upload_id }) => upload_id),
+		['2', '3']
+	)
+})
+
+test('after a file that does not go through, a new call sends neither the files before it nor its own parts again', async (t) => {
 	let down = true
 	const disturb = ({ path }, response) =>
-		down && path.endsWith('/2') && (response.writeHead(500).end(), true)
-	for (const [lifetime, change] of [
-		[60_000, (file) => utimesSync(file, 1, 1)],
-		[-1, () => {}]
-	]) {
-		down = true
-		const { storage, folder, call } = await setUp(t, { storage: { disturb, lifetime } })
-		const upload = { file_path: fileIn(folder), ...NEW_ASSET }
-		errorOf(await call('asset_upload', upload))
-		change(upload.file_path)
-		down = false
-		outputOf(await call('asset_upload', upload))
-		assert.equal(storage.uploads.get('1').finished, null)
-		assert.equal(storage.uploads.get('2').finished.content.toString(), CONTENT)
+		down && path === '/uploads/2/2' && (response.writeHead(500).end(), true)
+	const { storage, folder, call } = await setUp(t, { storage: { disturb } })
+	const upload = { ...texture(folder), ...TEXTURE }
+	const error = errorOf(await call('asset_upload', upload))
+	assert.match(error.message, /\(bricks_normal\.png, part 2 of 3: HTTP 500\)$/)
+	const sent = storage.requests.length
+	down = false
+	outputOf(await call('asset_upload', upload))
+	assert.deepEqual(storage.journal().slice(sent), [
+		'PUT /uploads/2/2',
+		'PUT /uploads/2/3',
+		'PUT /uploads/3/1',
+		'PUT /uploads/3/2',
+		'PUT /uploads/3/3'
+	])
+	assert.equal(storage.uploads.size, 3)
+})
+
+test('other files that cannot be sent are refused before the server is asked anything', async (t) => {
+	const { storage, backend, folder, call } = await setUp(t)
+	const asked = backend.requests.length
+	const file_path = fileIn(folder)
+	symlinkSync(fileIn(folder, '.env', 'SECRET'), join(folder, 'link.png'))
+	const fieldsOf = async (files) => {
+		const { code, fields } = errorOf(
+			await call('asset_upload', { file_path, files, ...NEW_ASSET })
+		)
+		assert.equal(code, 'validation.failed')
+		return fields
 	}
+	assert.match((await fieldsOf([{ as: 'normal' }]))['/files/0'][0], /either file_path or path/)
+	const both = [{ file_path: fileIn(folder, 'a.png'), path: 'a.png', as: 'normal' }]
+	assert.match((await fieldsOf(both))['/files/0'][0], /either file_path or path/)
+	const link = [{ file_path: fileIn(folder, 'a.png') }, { file_path: join(folder, 'link.png') }]
+	assert.match((await fieldsOf(link))['/files/1/file_path'][0], /is a link/)
+	const twice = [{ file_path, as: 'blend' }]
+	assert.match((await fieldsOf(twice))['/files/0/file_path'][0], /already given in this call/)
+	const settings = [{ file_path: fileIn(folder, 'settings.json') }]
+	const refused = errorOf(
+		await call('asset_upload', { file_path, files: settings, ...NEW_ASSET })
+	)
+	assert.equal(refused.code, 'upload.type_refused')
+	assert.equal(backend.requests.length, asked)
+	assert.equal(storage.requests.length, 0)
 })
 
 test('a refusal at the end keeps what was sent, for a call that is corrected', async (t) => {
