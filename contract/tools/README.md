@@ -4,8 +4,8 @@ One folder per category, one file per tool: `<category>/<name>.tool.json`. Its f
 [schema/](../schema/README.md), and the steps to add one in
 [AGENTS.md](../../AGENTS.md#add-a-tool).
 
-- [space/](space/README.md): the account and its space.
-- [assets/](assets/README.md): the assets of the user and of the community, uploads, projects and packs.
+- [space/](space/README.md): the account, its space and the team of that space.
+- [assets/](assets/README.md): the assets of the user and of the community, uploads, projects, packs and the images of a page.
 - [create/](create/README.md): what can be generated, its cost, its start.
 - [studios/](studios/README.md): opening a studio for work by hand.
 - [jobs/](jobs/README.md): following what takes time.
@@ -17,5 +17,5 @@ The category `game` has no tool yet.
 décrite dans [schema/](../schema/README.md), et les étapes pour en ajouter un dans
 [AGENTS.md](../../AGENTS.md#add-a-tool).
 
-`space` : le compte et son espace ; `assets` : les assets, les envois, les projets et les packs ; `create` : générer ; `studios` : ouvrir un studio ; `jobs` :
+`space` : le compte, son espace et l'équipe de cet espace ; `assets` : les assets, les envois, les projets, les packs et les images d'une fiche ; `create` : générer ; `studios` : ouvrir un studio ; `jobs` :
 suivre ce qui dure ; `docs` : la documentation. La catégorie `game` n'a pas encore d'outil.

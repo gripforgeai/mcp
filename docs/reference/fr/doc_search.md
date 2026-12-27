@@ -4,7 +4,7 @@
 
 **Chercher dans la documentation**
 
-Cherche dans la documentation et les guides de GripForge : outils, générations, crédits, studios, erreurs. Rend une ligne par page ; en lire une avec doc_get.
+Cherche dans la documentation et les guides de GripForge : outils, générations, crédits, studios, erreurs, et les catégories, étiquettes et licences qu'un asset peut avoir (« étiquettes d'asset »). Rend une ligne par page ; en lire une avec doc_get.
 
 |  |  |
 | --- | --- |
@@ -112,6 +112,31 @@ Appel :
   "name": "doc_search",
   "arguments": {
     "query": "create settings"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "results": "$any",
+  "next_cursor": "$any",
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.
+
+### Les catégories, types principaux, étiquettes et codes de licence qui existent
+
+Appel :
+
+```json
+{
+  "name": "doc_search",
+  "arguments": {
+    "query": "asset labels"
   }
 }
 ```

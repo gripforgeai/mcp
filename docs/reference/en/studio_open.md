@@ -4,7 +4,7 @@
 
 **Open a studio**
 
-Open an asset in its studio, for work by hand: 3D model, texture, sky, animation, HUD, HUD theme. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job is null. Tab face: a character only. Tab animation: add one to a rigged 3D model. Skeleton, real size or LOD not by hand, or no screen: generator_list.
+Open an asset in its studio, by hand: 3D model, texture, sky, animation, HUD, HUD theme, visual effect. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job: null. Tab face: a character only. Tab animation: add one to a rigged model. Skeleton, real size or LOD not by hand, or no screen: generator_list.
 
 |  |  |
 | --- | --- |
@@ -15,14 +15,14 @@ Open an asset in its studio, for work by hand: 3D model, texture, sky, animation
 | Effect | Writes |
 | Called twice with the same arguments | Acts twice |
 | Since version | 1.0.0 |
-| Page of the site | Studio on its own page, 3D model studio, Texture and sky studio, Animation studio, HUD studio, HUD theme studio |
+| Page of the site | Studio on its own page, 3D model studio, Texture and sky studio, Animation studio, HUD studio, HUD theme studio, VFX studio |
 
 ## Arguments
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `asset_id` | `string` | yes | Asset of the space of this key, from asset_search. |
-| `tab` | `"mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons"` | no | Tab to show first. It must be one of the studio of this asset: doc_search "studio settings" lists them. |
+| `tab` | `"mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons"` | no | Tab to show first, one of the studio of this asset: doc_search "studio settings" lists them. A visual effect: leave it out. |
 | `version` | `integer` | no | Version to open. Left out: the latest one, the only one that face, dressing, animation and edit open: another gives validation.failed. |
 | `settings` | `object` | no | View and settings already in place. Their values, by studio and tab: doc_search "studio settings". Example: {"light": "sunset"}. |
 | `settings.*` | `string \| number \| boolean \| any[] \| object` | no |  |
@@ -142,6 +142,39 @@ Call:
       "seamless": true,
       "tile": 2
     }
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": null,
+  "url": "$any",
+  "opened": "link",
+  "expires_at": null,
+  "warnings": [
+    {
+      "code": "page.login_required",
+      "message": "$any",
+      "how_to_fix": "$any"
+    }
+  ]
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Let the user change a visual effect
+
+Call:
+
+```json
+{
+  "name": "studio_open",
+  "arguments": {
+    "asset_id": "$fixture.vfx"
   }
 }
 ```

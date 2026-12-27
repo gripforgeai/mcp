@@ -17,9 +17,9 @@ function many(count, changes = {}) {
 }
 const messages = (options, state) => findingsOf(options, state).map(({ message }) => message)
 
-test('budget: 28 hosted tools pass, 29 do not', () => {
+test('budget: 31 hosted tools pass, 32 do not', () => {
 	assert.deepEqual(messages(many(LIMITS.hosted)), [])
-	assert.deepEqual(messages(many(LIMITS.hosted + 1)), ['29 hosted tools, 28 at most'])
+	assert.deepEqual(messages(many(LIMITS.hosted + 1)), ['32 hosted tools, 31 at most'])
 })
 
 test('budget: 4 local tools pass, 5 do not', () => {
@@ -29,9 +29,9 @@ test('budget: 4 local tools pass, 5 do not', () => {
 	])
 })
 
-test('budget: 30 tools at most, planned ones included', () => {
+test('budget: 34 tools at most, planned ones included', () => {
 	const options = many(LIMITS.tools + 1, { availability: 'planned' })
-	assert.ok(messages(options).includes('31 tools, 30 at most'))
+	assert.ok(messages(options).includes('35 tools, 34 at most'))
 })
 
 test('budget: 3 tools always loaded pass, 4 do not', () => {
@@ -41,11 +41,11 @@ test('budget: 3 tools always loaded pass, 4 do not', () => {
 	])
 })
 
-test('budget: tool descriptions stay under 11 KB together, counted in bytes', () => {
+test('budget: tool descriptions stay under 12 KB together, counted in bytes', () => {
 	const description = (en) => ({ description: { en, fr: 'Lire.' } })
-	assert.deepEqual(messages(many(28, description('e'.repeat(400)))), [])
+	assert.deepEqual(messages(many(30, description('e'.repeat(400)))), [])
 	assert.deepEqual(messages(many(20, description('é'.repeat(400)))), [
-		'16000 bytes of tool descriptions, 11264 at most'
+		'16000 bytes of tool descriptions, 12288 at most'
 	])
 })
 
@@ -57,23 +57,23 @@ const input = (keyword, count = 40) => {
 	return { input: { ...rest, properties: { ...properties, ...Object.fromEntries(extra) } } }
 }
 
-test('budget: the whole tools/list stays under 88 KB, French texts not counted', () => {
+test('budget: the whole tools/list stays under 100 KB, French texts not counted', () => {
 	assert.deepEqual(messages(many(15, input({}))), [])
 	assert.match(
 		messages(many(15, input({ description: 'e'.repeat(160) })))[0],
-		/^\d+ bytes in tools\/list, 90112 at most$/
+		/^\d+ bytes in tools\/list, 102400 at most$/
 	)
 })
 
 test('budget: the ceiling bears on the longest list that one client receives, not on every tool together', () => {
-	const options = many(14, input({ description: 'e'.repeat(160) }, 30))
-	const hosted = options.tools.slice(0, 12)
-	const local = options.tools.slice(12)
+	const options = many(16, input({ description: 'e'.repeat(160) }, 30))
+	const hosted = options.tools.slice(0, 14)
+	const local = options.tools.slice(14)
 	for (const tool of local) tool.runs = 'local'
-	// The 12 hosted tools pass alone. With two tools of its own, the local package lists 14 of them: too long.
+	// The 14 hosted tools pass alone. With two tools of its own, the local package lists 16 of them: too long.
 	assert.deepEqual(messages({ ...options, tools: hosted }), [])
-	assert.match(messages(options)[0], /^\d+ bytes in tools\/list, 90112 at most$/)
-	// Each one replaces a hosted tool: no client receives more than 12 tools.
+	assert.match(messages(options)[0], /^\d+ bytes in tools\/list, 102400 at most$/)
+	// Each one replaces a hosted tool: no client receives more than 14 tools.
 	local.forEach((tool, index) => (tool.hides = [hosted[index].name]))
 	assert.deepEqual(messages(options), [])
 	assert.deepEqual(

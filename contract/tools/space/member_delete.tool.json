@@ -1,0 +1,191 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "member_delete",
+  "category": "space",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "team",
+      "action": "remove a member, cancel an invitation"
+    }
+  ],
+  "access": {
+    "scope": "team"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Remove a member or cancel an invitation",
+    "fr": "Retirer un membre ou annuler une invitation"
+  },
+  "description": {
+    "en": "Remove a member from the space of this key: they lose access to it at once. Or cancel an invitation: its link stops working. Two steps. Without confirm, nothing is done: the answer says who would be removed. Show it, get a clear yes from the user, then call again with its confirm. Each time. The owner is never removed; leaving the space or giving it to someone: on the site.",
+    "fr": "Retire un membre de l'espace de cette clé : il en perd l'accès aussitôt. Ou annule une invitation : son lien ne marche plus. Deux temps. Sans confirm, rien n'est fait : la réponse dit qui serait retiré. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois. Le propriétaire n'est jamais retiré ; quitter l'espace ou le donner : sur le site."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "minProperties": 1,
+    "properties": {
+      "member_id": {
+        "type": "string",
+        "description": "Member to remove, from member_list. Never the owner, nor the account of this key. Not with invitation_id.",
+        "x-fr": "Membre à retirer, lu dans member_list. Jamais le propriétaire, ni le compte de cette clé. Pas avec invitation_id."
+      },
+      "invitation_id": {
+        "type": "string",
+        "description": "Invitation to cancel, pending or expired, from member_list. Not with member_id.",
+        "x-fr": "Invitation à annuler, en attente ou expirée, lue dans member_list. Pas avec member_id."
+      },
+      "confirm": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Left out: a preview. To remove: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused.",
+        "x-fr": "Absent : un aperçu. Pour retirer : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["deleted", "member", "invitation", "confirm", "warnings"],
+    "properties": {
+      "deleted": {
+        "type": "boolean",
+        "description": "false: a preview, nothing was removed. true: the member is out of the space, or the invitation is cancelled.",
+        "x-fr": "false : un aperçu, rien n'a été retiré. true : le membre est sorti de l'espace, ou l'invitation est annulée."
+      },
+      "member": {
+        "anyOf": [
+          {
+            "$ref": "../../shapes/member.schema.json#/$defs/member"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The member removed, or who would be. Null for an invitation.",
+        "x-fr": "Le membre retiré, ou qui le serait. Null pour une invitation."
+      },
+      "invitation": {
+        "anyOf": [
+          {
+            "$ref": "../../shapes/member.schema.json#/$defs/invitation"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The invitation cancelled, or that would be. Null for a member.",
+        "x-fr": "L'invitation annulée, ou qui le serait. Null pour un membre."
+      },
+      "confirm": {
+        "type": ["string", "null"],
+        "description": "Preview: what to send back to remove exactly this. Null once it is done.",
+        "x-fr": "Aperçu : ce qu'il faut renvoyer pour retirer exactement cela. Null une fois que c'est fait."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "workspace.forbidden",
+    "workspace.member_not_found",
+    "workspace.invitation_not_found",
+    "workspace.invitation_closed",
+    "workspace.owner_locked",
+    "workspace.member_self",
+    "workspace.team_changed",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "remove-preview",
+      "given": "team",
+      "title": {
+        "en": "Preview: who would be removed from the space",
+        "fr": "Aperçu : qui serait retiré de l'espace"
+      },
+      "input": {
+        "member_id": "$fixture.member"
+      },
+      "output": {
+        "deleted": false,
+        "member": {
+          "member_id": "$fixture.member",
+          "email": "$any",
+          "name": "$any",
+          "role": "member"
+        },
+        "invitation": null,
+        "confirm": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "remove-confirmed",
+      "given": "team",
+      "title": {
+        "en": "Remove the member, once the user has said yes to that preview",
+        "fr": "Retirer le membre, une fois que l'utilisateur a dit oui à cet aperçu"
+      },
+      "input": {
+        "member_id": "$fixture.member",
+        "confirm": "$fixture.removeConfirm"
+      },
+      "output": {
+        "deleted": true,
+        "member": {
+          "member_id": "$fixture.member",
+          "email": "$any",
+          "name": "$any",
+          "role": "member"
+        },
+        "invitation": null,
+        "confirm": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "cancel-preview",
+      "given": "team",
+      "title": {
+        "en": "Preview: the invitation that would be cancelled",
+        "fr": "Aperçu : l'invitation qui serait annulée"
+      },
+      "input": {
+        "invitation_id": "$fixture.invitation"
+      },
+      "output": {
+        "deleted": false,
+        "member": null,
+        "invitation": {
+          "invitation_id": "$fixture.invitation",
+          "email": "$any",
+          "role": "member",
+          "status": "pending",
+          "expires_at": "$any"
+        },
+        "confirm": "$any",
+        "warnings": []
+      }
+    }
+  ]
+}

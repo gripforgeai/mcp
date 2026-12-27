@@ -51,9 +51,9 @@ test('tools/list: the short forms free 8 KB, under the ceiling of the longest li
 	)
 	// The ceiling bears on the longest list that one client receives: see whole.test.mjs.
 	const lists = Object.values(toolLists(tools)).map((list) => bytes(list.map(toolListEntry)))
-	assert.deepEqual([measured.value, measured.limit], [Math.max(...lists), 88 * 1024])
+	assert.deepEqual([measured.value, measured.limit], [Math.max(...lists), 100 * 1024])
 	assert.ok(measured.value < after)
-	assert.equal(LIMITS.toolListBytes, 88 * 1024)
+	assert.equal(LIMITS.toolListBytes, 100 * 1024)
 	assert.ok(before - after >= 8 * 1024, `${before} bytes before, ${after} after`)
 	for (const name of Object.keys(JOBS)) {
 		const saved = bytes([wholeEntry(toolNamed(name))]) - bytes([toolListEntry(toolNamed(name))])

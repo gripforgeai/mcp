@@ -9,7 +9,7 @@
   "reflects": [
     {
       "page": "asset",
-      "action": "asset page, versions and files"
+      "action": "asset page, versions, files, images and videos"
     },
     {
       "page": "community-asset",
@@ -39,8 +39,8 @@
     "fr": "Lire un asset"
   },
   "description": {
-    "en": "Asset details: description, tags, kind, licenses, versions, files, link of its studio, items of a pack. Give asset_id for an asset of the user, or community_id for a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id.",
-    "fr": "Fiche d'un asset : description, étiquettes, type, licences, versions, fichiers, lien du studio, contenu d'un pack. Donner asset_id (asset de l'utilisateur) ou community_id (asset publié). Fichiers de la version courante. Un traitement ajoute une version non courante : donner son numéro pour la lire. Le traitement suivant part de la dernière version prête, sauf s'il reçoit un version_id."
+    "en": "Asset details: description, tags, kind, licenses, versions, files, images, link of its studio, items of a pack. Give asset_id for an asset of the user, or community_id for a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id.",
+    "fr": "Fiche d'un asset : description, étiquettes, type, licences, versions, fichiers, images, lien du studio, contenu d'un pack. Donner asset_id (asset de l'utilisateur) ou community_id (asset publié). Fichiers de la version courante. Un traitement ajoute une version non courante : donner son numéro pour la lire. Le traitement suivant part de la dernière version prête, sauf s'il reçoit un version_id."
   },
   "input": {
     "type": "object",
@@ -260,6 +260,14 @@
         },
         "description": "Files of the version read, with these roles if any were given.",
         "x-fr": "Fichiers de la version lue, de ces rôles s'il en a été donné."
+      },
+      "media": {
+        "type": "array",
+        "items": {
+          "$ref": "../../shapes/media.schema.json#/$defs/media"
+        },
+        "description": "Images and videos of its page, in their order. asset_update (media) changes them.",
+        "x-fr": "Images et vidéos de sa fiche, dans leur ordre. asset_update (media) les change."
       },
       "pack_version_id": {
         "type": ["string", "null"],

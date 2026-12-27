@@ -82,6 +82,43 @@ export interface Shapes {
 		/** Advice. Never blocks. */
 		warnings: Shapes['warning/warnings']
 	}
+	'media/media': {
+		media_id: string
+		kind: "image" | "video"
+		/** Address of the image, which may expire, or of the page of the video. */
+		url: string
+		caption: string | null
+		/** True for the image shown on the card of the asset. One at most; without one, the first image. */
+		cover: boolean
+	}
+	'member/invitation': {
+		invitation_id: string
+		email: string
+		/** Role that the person gets when they accept. */
+		role: "admin" | "member"
+		/** expired: its link no longer works. member_save with invitation_id sends a new one. */
+		status: "pending" | "expired"
+		/** When its link stops working (ISO 8601): 7 days after it was sent. */
+		expires_at: string
+	}
+	'member/invitationPreview': {
+		/** Null in the preview of a new invitation only: it does not exist yet. Send back the same email and role, with confirm. */
+		invitation_id: string | null
+		email: string
+		/** Role that the person gets when they accept. */
+		role: "admin" | "member"
+		/** expired: its link no longer works. member_save with invitation_id sends a new one. */
+		status: "pending" | "expired"
+		/** Null in the preview of a new invitation only: its 7 days start when it is sent. Else when its link stops working (ISO 8601). */
+		expires_at: string | null
+	}
+	'member/member': {
+		member_id: string
+		email: string
+		name: string | null
+		/** owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space. */
+		role: "owner" | "admin" | "member"
+	}
 	'open/openResult': {
 		/** Follows what the user does. Null when GripForge cannot follow this page. */
 		job: Shapes['job/job'] | null
@@ -195,7 +232,7 @@ export interface Tools {
 				email: string
 			}
 			key: {
-				/** What this key may do: read, write, spend, publish, delete. Any other value: newer than this list. */
+				/** What this key may do: read, write, spend, publish, delete, team. Any other value: newer than this list. */
 				scopes: string[]
 			}
 			/** The space of the key. Every tool works in it. */
@@ -272,6 +309,77 @@ export interface Tools {
 			spend_first: "quota" | "included" | "credits"
 			/** The warning threshold now in place. */
 			alert_percent: number
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Remove a member from the space of this key: they lose access to it at once. Or cancel an invitation: its link stops working. Two steps. Without confirm, nothing is done: the answer says who would be removed. Show it, get a clear yes from the user, then call again with its confirm. Each time. The owner is never removed; leaving the space or giving it to someone: on the site. */
+	member_delete: {
+		input: {
+			/** Member to remove, from member_list. Never the owner, nor the account of this key. Not with invitation_id. */
+			member_id?: string
+			/** Invitation to cancel, pending or expired, from member_list. Not with member_id. */
+			invitation_id?: string
+			/** Left out: a preview. To remove: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused. */
+			confirm?: string
+		}
+		output: {
+			/** false: a preview, nothing was removed. true: the member is out of the space, or the invitation is cancelled. */
+			deleted: boolean
+			/** The member removed, or who would be. Null for an invitation. */
+			member: Shapes['member/member'] | null
+			/** The invitation cancelled, or that would be. Null for a member. */
+			invitation: Shapes['member/invitation'] | null
+			/** Preview: what to send back to remove exactly this. Null once it is done. */
+			confirm: string | null
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Team of the space of this key: its members with their role, and the invitations still open. can_manage says whether the account of the key may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Changes nothing. The spaces of the user: account_get. */
+	member_list: {
+		input: {
+			/** next_cursor of the previous page. Leave out for the first one. */
+			cursor?: string
+		}
+		output: {
+			/** Members of the space, the owner first. A long team comes page by page. */
+			members: Shapes['member/member'][]
+			/** Invitations not accepted yet, pending or expired, the latest first: 100 at most, with the first page only. Empty unless can_manage. */
+			invitations: Shapes['member/invitation'][]
+			/** True when the account of the key is owner or admin of the space: member_save and member_delete can work. */
+			can_manage: boolean
+			/** Pass it as cursor to read on. Null on the last page. */
+			next_cursor: string | null
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Invite someone to the space of this key by e-mail, send an invitation again, or change the role of a member. An invitation sends a real e-mail, and whoever accepts can use every asset of the space. Two steps. Without confirm, nothing is done: the answer says what would change. Show it, get a clear yes from the user, then call again with its confirm. Each time. */
+	member_save: {
+		input: {
+			/** To invite: the address that the user gave, never a guessed one. With role. Not with member_id nor invitation_id. Its link works 7 days. */
+			email?: string
+			/** To change a role: member from member_list. With role. Not with email nor invitation_id. Never the owner, nor the account of this key. */
+			member_id?: string
+			/** To send again: invitation from member_list. Not with email, member_id nor role. A new link leaves for 7 days, and the old one stops working. */
+			invitation_id?: string
+			/** admin manages the name, the members and the invitations of the space. member uses the space. Chosen by the user. With email or member_id. */
+			role?: "admin" | "member"
+			/** Left out: a preview. To do it: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused. */
+			confirm?: string
+		}
+		output: {
+			/** false: a preview, no e-mail was sent and nothing changed. true: it is done. */
+			saved: boolean
+			/** Role change: the member, with the role asked for. Null for an invitation. */
+			member: Shapes['member/member'] | null
+			/** Invitation made or sent again. Once saved is true, its invitation_id and expires_at are never null. Null for a role change. */
+			invitation: Shapes['member/invitationPreview'] | null
+			/** Role change: the role before, to say "from member to admin". Null otherwise. */
+			previous_role: string | null
+			/** Preview: what to send back to do exactly this. Null once it is done. */
+			confirm: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
 		}
@@ -385,7 +493,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Asset details: description, tags, kind, licenses, versions, files, link of its studio, items of a pack. Give asset_id for an asset of the user, or community_id for a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id. */
+	/** Asset details: description, tags, kind, licenses, versions, files, images, link of its studio, items of a pack. Give asset_id for an asset of the user, or community_id for a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id. */
 	asset_get: {
 		input: {
 			/** Asset of the space of this key. Give either asset_id or community_id. */
@@ -454,6 +562,8 @@ export interface Tools {
 				/** ISO 8601. Afterwards, ask for another address. */
 				url_expires_at?: string | null
 			})[]
+			/** Images and videos of its page, in their order. asset_update (media) changes them. */
+			media?: Shapes['media/media'][]
 			/** Only for a pack of the user: id of the version whose content was read. It is the base_version_id of pack_save. */
 			pack_version_id?: string | null
 			/** Only for a pack: its content, to read item by item with asset_id and version, or community_id. Both are null for a deleted asset. */
@@ -553,7 +663,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Change name, description, tags, category, main type (kind), licenses or current version of an asset, or a version's note. model3d.autorig takes kinds humanoid, mob, creature; the studio's face tab, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Images: on the site. Pack content: pack_save. */
+	/** Change name, description, tags, category, main type (kind), licenses, current version of an asset, a version's note, or the images of its page (media). model3d.autorig takes kinds humanoid, mob, creature; the studio's face tab, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Pack: pack_save. */
 	asset_update: {
 		input: {
 			/** Asset of the space of this key, from asset_search. What is left out does not change. */
@@ -564,11 +674,11 @@ export interface Tools {
 			description?: string | null
 			/** Replaces the whole list. With keep: added to it, and at least one is needed. */
 			tags?: Shapes['upload/tags']
-			/** Moves the asset to this category, except pack. The kind must suit it: give kind too, or null. */
+			/** Moves the asset to this category, except pack. Give kind too, or null. All codes: doc_search "asset labels". */
 			category?: string
-			/** New main type inside the category. Example: humanoid. null removes it. */
+			/** New main type inside the category. Example: humanoid. null removes it. All codes: doc_search "asset labels". */
 			kind?: string | null
-			/** License codes chosen by the user, which replace the list. If a version is published, the key also needs the publish scope. */
+			/** License codes chosen by the user, which replace the list. A published version: the key also needs the publish scope. Codes: doc_search "asset labels". */
 			licenses?: Shapes['upload/licenses']
 			/** Version shown and used by default. It must be ready. */
 			current_version?: number
@@ -576,6 +686,23 @@ export interface Tools {
 			notes?: string | null
 			/** Version whose note changes. Goes with notes. */
 			notes_version?: number
+			/** Images and videos of the page to add, change or remove, done in this order. Those not named stay as they are. asset_get lists them. */
+			media?: ({
+				/** One already on the page, from asset_get, to change or remove. Else give upload_id or video_url, never two of the three. */
+				media_id?: string
+				/** New image: an upload from upload_start with use media, all its parts sent. No upload_finish. Local package: media_upload. */
+				upload_id?: string
+				/** New video: the address of its page on a video site that GripForge shows. A refusal names them. No file is sent. */
+				video_url?: string
+				/** Caption, in the language of the account. null removes it. Left out: unchanged. */
+				caption?: string | null
+				/** true: the image of the card of the asset, in place of the one before. false: no longer. An image only. */
+				cover?: boolean
+				/** Place on the page, 0 first: the others move. Left out: a new one goes last, another one stays where it is. */
+				position?: number
+				/** With media_id alone: takes it off the page, and deletes the image for good. Only when the user asks. */
+				remove?: true
+			})[]
 			/** Saves a proposed image. Needs tags that say its use (example: 3d, humanoid); name is optional; no other argument. */
 			keep?: true
 		}
@@ -583,6 +710,8 @@ export interface Tools {
 			asset: Shapes['asset/asset']
 			description: string | null
 			tags: string[]
+			/** With media: every image and video of the page afterwards, in its order. */
+			media?: Shapes['media/media'][]
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
 		}
@@ -747,6 +876,26 @@ export interface Tools {
 		}
 		output: Shapes['job/jobResult']
 	}
+	/** Send an image of this computer and add it to the page of an asset of the user, after the ones already there: what people see of it in "My assets" and, once published, in the community. cover makes it the image of its card. Returns every image and video of the page. To order, caption, remove, or add a video: asset_update (media). It is not an import: a file to work on goes with asset_upload. */
+	media_upload: {
+		input: {
+			/** Absolute path of the image, such as a PNG, a JPEG or a WebP. A link is refused. */
+			file_path: string
+			/** Asset of the space of this key whose page gets the image, from asset_search. */
+			asset_id: string
+			/** Caption shown under the image, in the language of the account. */
+			caption?: string
+			/** Makes it the image of the card of the asset, in place of the one before. */
+			cover?: true
+		}
+		output: {
+			asset_id: string
+			/** Every image and video of the page, in its order, the new image included. */
+			media: Shapes['media/media'][]
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
 	/** Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one same project (project_save sorts them), and no pack. To change a pack, read its latest version with asset_get and give back the pack_version_id read: a pack changed since is refused. The version written to an existing pack is not current: asset_update makes it so, if the user accepts. */
 	pack_save: {
 		input: {
@@ -897,6 +1046,8 @@ export interface Tools {
 			content_type?: string
 			/** Exact size of the file. */
 			size_bytes?: number
+			/** asset: a file to import with upload_finish. media: an image of an asset page; send its parts, then give upload_id to asset_update (media). */
+			use?: "asset" | "media"
 			/** Upload to go on with, alone: no other argument. It must be one of this account, not finished yet. */
 			upload_id?: string
 		}
@@ -1003,12 +1154,12 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Open an asset in its studio, for work by hand: 3D model, texture, sky, animation, HUD, HUD theme. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job is null. Tab face: a character only. Tab animation: add one to a rigged 3D model. Skeleton, real size or LOD not by hand, or no screen: generator_list. */
+	/** Open an asset in its studio, by hand: 3D model, texture, sky, animation, HUD, HUD theme, visual effect. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job: null. Tab face: a character only. Tab animation: add one to a rigged model. Skeleton, real size or LOD not by hand, or no screen: generator_list. */
 	studio_open: {
 		input: {
 			/** Asset of the space of this key, from asset_search. */
 			asset_id: string
-			/** Tab to show first. It must be one of the studio of this asset: doc_search "studio settings" lists them. */
+			/** Tab to show first, one of the studio of this asset: doc_search "studio settings" lists them. A visual effect: leave it out. */
 			tab?: "mesh" | "texture" | "rig" | "face" | "dressing" | "animation" | "export" | "pinceau" | "cartes" | "phrase" | "edit" | "request" | "settings" | "code" | "colors" | "shapes" | "texts" | "icons"
 			/** Version to open. Left out: the latest one, the only one that face, dressing, animation and edit open: another gives validation.failed. */
 			version?: number
@@ -1068,7 +1219,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Search the GripForge documentation and guides: tools, generations, credits, studios, errors. Returns one line per page; read one with doc_get. */
+	/** Search the GripForge documentation and guides: tools, generations, credits, studios, errors, and the categories, tags and licenses an asset may have ("asset labels"). Returns one line per page; read one with doc_get. */
 	doc_search: {
 		input: {
 			/** A few words. Example: cost of a generation. */

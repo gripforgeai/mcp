@@ -13,9 +13,9 @@ const namesWhere = (condition) =>
 		.map(({ name }) => name)
 		.sort()
 
-const LOCAL = ['asset_download', 'asset_upload']
+const LOCAL = ['asset_download', 'asset_upload', 'media_upload']
 const HOSTED = {
-	space: ['account_get', 'account_update'],
+	space: ['account_get', 'account_update', 'member_delete', 'member_list', 'member_save'],
 	assets: [
 		'asset_add',
 		'asset_delete',
@@ -42,7 +42,7 @@ const HOSTED = {
 	docs: ['doc_get', 'doc_search']
 }
 
-test('the tools are declared in their category, and eleven are still planned', () => {
+test('the tools are declared in their category, and fifteen are still planned', () => {
 	for (const [id, names] of Object.entries(HOSTED))
 		assert.deepEqual(
 			namesWhere(({ category, runs }) => category === id && runs === 'hosted'),
@@ -57,7 +57,8 @@ test('the tools are declared in their category, and eleven are still planned', (
 		namesWhere(({ availability }) => availability !== 'stable'),
 		[
 			...['account_update', 'asset_delete', 'clip_add', 'clip_extract'],
-			...['element_list', 'material_extract', 'material_update', 'pack_save'],
+			...['element_list', 'material_extract', 'material_update', 'media_upload'],
+			...['member_delete', 'member_list', 'member_save', 'pack_save'],
 			...['project_delete', 'project_list', 'project_save']
 		]
 	)
@@ -75,6 +76,8 @@ test('a key needs more than reading only for what writes, publishes, spends or d
 	assert.deepEqual(withScope('spend'), ['account_update', 'generation_start'])
 	assert.deepEqual(withScope('publish'), ['asset_publish'])
 	assert.deepEqual(withScope('delete'), ['asset_delete', 'project_delete'])
+	// The team has its own scope, even to read it: it gives the addresses of other people.
+	assert.deepEqual(withScope('team'), ['member_delete', 'member_list', 'member_save'])
 	assert.deepEqual(withScope('write'), [
 		'asset_add',
 		'asset_update',
@@ -83,6 +86,7 @@ test('a key needs more than reading only for what writes, publishes, spends or d
 		'clip_extract',
 		'material_extract',
 		'material_update',
+		'media_upload',
 		'pack_save',
 		'project_save',
 		'studio_open',
@@ -93,7 +97,10 @@ test('a key needs more than reading only for what writes, publishes, spends or d
 	const readers = ['asset_download', 'generation_open']
 	assert.deepEqual(
 		withScope('read'),
-		namesWhere(({ name, annotations }) => annotations.readOnlyHint || readers.includes(name))
+		namesWhere(
+			({ name, access, annotations }) =>
+				(annotations.readOnlyHint && access.scope !== 'team') || readers.includes(name)
+		)
 	)
 })
 
@@ -228,6 +235,7 @@ test('a storage over its limit also stops a change of an asset and its download 
 			'generation_start',
 			'material_extract',
 			'material_update',
+			'media_upload',
 			'upload_finish',
 			'upload_start'
 		]
@@ -498,11 +506,13 @@ test('a failed job is shown with its code and what to do', () => {
 })
 
 test('a tool that writes, spends or publishes says when its result is not known', () => {
-	for (const { name, access, runs, errors } of tools) {
+	for (const { name, access, annotations, runs, errors } of tools) {
 		assert.ok(errors.includes('http.forbidden'), name)
+		// member_list only reads, with the scope of the team.
+		const reads = access.scope === 'read' || annotations.readOnlyHint
 		assert.equal(
 			errors.includes('tool.outcome_unknown'),
-			access.scope !== 'read' && name !== 'studio_open',
+			!reads && name !== 'studio_open',
 			`${name}, ${runs}`
 		)
 	}
@@ -750,10 +760,11 @@ test('asset_delete takes a version, the old versions or an original, and sends a
 		['asset.delete_on_site']
 	)
 	assert.match(fix('asset.delete_on_site').en, /^Nothing was deleted.*by the user only.*"url"/s)
-	// No way round: nothing else of the contract deletes an asset. project_delete deletes a project, whose assets stay.
+	// No way round: nothing else of the contract deletes an asset. project_delete deletes a project, whose assets stay,
+	// member_delete takes a member out of the space, and asset_update deletes no more than an image of the page.
 	assert.deepEqual(
 		namesWhere(({ annotations }) => annotations.destructiveHint),
-		['asset_delete', 'project_delete']
+		['asset_delete', 'asset_update', 'member_delete', 'project_delete']
 	)
 })
 
@@ -776,7 +787,7 @@ test('a key may have a scope that this list does not know yet', () => {
 	const { scopes } = tool('account_get').output.properties.key.properties
 	assert.deepEqual(scopes.items, { type: 'string' })
 	for (const text of [scopes.description, scopes['x-fr']])
-		assert.match(text, /read, write, spend, publish, delete\./)
+		assert.match(text, /read, write, spend, publish, delete, team\./)
 })
 
 const EXTRACTS = ['clip_extract', 'material_extract']

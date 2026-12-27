@@ -62,6 +62,12 @@ const accepted = {
 		jobTool({ runs: 'local', availability: 'preview' })
 	],
 	'a tool proved by a listed need': [readTool({ reflects: [{ need: 'lib' }] })],
+	'a tool that says it may destroy, when its verb does not': [
+		readTool({
+			name: 'asset_start',
+			annotations: annotations({ readOnlyHint: false, destructiveHint: true })
+		})
+	],
 	'a local tool that hides a hosted one and relays a command': [
 		readTool(),
 		localTool({ hides: ['asset_get'], relay: 'check' })
@@ -138,6 +144,11 @@ const refused = {
 				annotations: annotations({ readOnlyHint: false })
 			})
 		]
+	],
+	'annotations that contradict each other: reading and destroying': [
+		'annotations',
+		/destructiveHint/,
+		[readTool({ annotations: annotations({ destructiveHint: true }) })]
 	],
 	'a missing annotation': [
 		'schema',

@@ -17,6 +17,7 @@
 | [element_list](element_list.md) | List the elements of a model | Planned |
 | [material_extract](material_extract.md) | Extract a material as a texture | Planned |
 | [material_update](material_update.md) | Put a texture on a material | Planned |
+| [media_upload](media_upload.md) | Add an image of this computer to an asset page | Planned |
 | [pack_save](pack_save.md) | Create a pack or replace its content | Planned |
 | [project_delete](project_delete.md) | Delete a project of My assets | Planned |
 | [project_list](project_list.md) | List the projects of My assets | Planned |

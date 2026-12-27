@@ -4,7 +4,7 @@
 
 **Lire un asset**
 
-Fiche d'un asset : description, étiquettes, type, licences, versions, fichiers, lien du studio, contenu d'un pack. Donner asset_id (asset de l'utilisateur) ou community_id (asset publié). Fichiers de la version courante. Un traitement ajoute une version non courante : donner son numéro pour la lire. Le traitement suivant part de la dernière version prête, sauf s'il reçoit un version_id.
+Fiche d'un asset : description, étiquettes, type, licences, versions, fichiers, images, lien du studio, contenu d'un pack. Donner asset_id (asset de l'utilisateur) ou community_id (asset publié). Fichiers de la version courante. Un traitement ajoute une version non courante : donner son numéro pour la lire. Le traitement suivant part de la dernière version prête, sauf s'il reçoit un version_id.
 
 |  |  |
 | --- | --- |
@@ -70,6 +70,12 @@ Fiche d'un asset : description, étiquettes, type, licences, versions, fichiers,
 | `files[].sha256` | `string \| null` | oui |  |
 | `files[].url` | `string \| null` | non | Ne pas y envoyer la clé. Null si ce fichier ne se télécharge pas, ou est en préparation. Compressé : name, size_bytes et sha256 sont les siens. |
 | `files[].url_expires_at` | `string \| null` | non | ISO 8601. Ensuite, redemander une adresse. |
+| `media` | `object[]` | non | Images et vidéos de sa fiche, dans leur ordre. asset_update (media) les change. |
+| `media[].media_id` | `string` | oui |  |
+| `media[].kind` | `"image" \| "video"` | oui |  |
+| `media[].url` | `string` | oui | Adresse de l'image, qui peut expirer, ou de la page de la vidéo. |
+| `media[].caption` | `string \| null` | oui |  |
+| `media[].cover` | `boolean` | oui | Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image. |
 | `pack_version_id` | `string \| null` | non | Seulement pour un pack de l'utilisateur : id de la version dont le contenu a été lu. C'est le base_version_id de pack_save. |
 | `pack_items` | `object[]` | non | Seulement pour un pack : son contenu, à lire un par un avec asset_id et version, ou community_id. Les deux sont null pour un asset supprimé. |
 | `pack_items[].asset_id` | `string \| null` | oui | Asset de cet espace. |

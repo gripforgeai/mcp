@@ -5,7 +5,9 @@ The tools that run on this computer. Their declaration is in `contract/tools/`, 
 | File                | Role                                                                                                 |
 | ------------------- | ---------------------------------------------------------------------------------------------------- |
 | `index.ts`          | The tools by name, for the relay. Checks the arguments against the contract.                         |
-| `asset-upload.ts`   | `asset_upload`: for each file `upload_start` and the parts, then one `upload_finish`.                |
+| `asset-upload.ts`   | `asset_upload`: each file is sent, then one `upload_finish` imports them all.                        |
+| `media-upload.ts`   | `media_upload`: an image is sent, then `asset_update` adds it to the page of an asset. Planned.      |
+| `sending.ts`        | Sending a file: `upload_start`, then every part to the storage. Shared by the two tools above.       |
 | `asset-download.ts` | `asset_download`: `asset_get`, then the files.                                                       |
 | `source.ts`         | The file to send: which ones are accepted, and reading it part by part.                              |
 | `target.ts`         | The folder that receives: safe names, nothing replaced without being asked, files checked, then put. |
@@ -16,6 +18,11 @@ The tools that run on this computer. Their declaration is in `contract/tools/`, 
 list of `source.ts`. That list is what keeps an agent that was misled from sending a key or a file of settings: do not open
 it to text formats. A link is refused, and so is the same file given twice. An archive is not opened, and may hold anything:
 an image named by its `path` inside a ZIP is not read here, the ZIP goes whole.
+
+**An image of a page.** `media_upload` only takes an image, and says `use: "media"` to `upload_start`: the upload is not an
+import, and `upload_finish` is never called. `asset_update` then puts it on the page. Nothing is kept between two calls: a call
+that failed sends the image again, and an upload that the page did not take is forgotten by the server after 24 hours. The
+tool is planned: the program leaves it out until the server takes `use` and `media`.
 
 **What is written.** Only inside the folder given. A name that is a path is refused. The files are received in a hidden
 folder next to their place, checked (size, SHA-256), and moved once all of them are there. A program that is killed may
@@ -44,13 +51,18 @@ encrypted: see `packages/core/README.md`.
 **Français.** Les outils qui tournent sur ce poste. Leur déclaration est dans
 `contract/tools/`, comme pour tout outil ; les types de leurs arguments et résultats en
 sont générés. `index.ts` les donne au relais et vérifie les arguments, `asset-upload.ts` et `asset-download.ts` sont les
-deux outils, `source.ts` lit le fichier à envoyer, `target.ts` tient le dossier qui reçoit, `transfer.ts` parle aux adresses
+deux outils servis, `media-upload.ts` est `media_upload`, prévu, `sending.ts` envoie un fichier (`upload_start`, puis chaque
+partie au stockage) pour les deux outils d'envoi, `source.ts` lit le fichier à envoyer, `target.ts` tient le dossier qui reçoit, `transfer.ts` parle aux adresses
 signées et réessaie, `tool.ts` porte ce qu'ils partagent.
 
 - **Ce qui part.** Seulement les fichiers donnés par leur chemin absolu, dans `file_path` et dans `files`, si leur extension
   est dans la liste de `source.ts`. Cette liste empêche un agent trompé d'envoyer une clé ou un fichier de réglages : ne pas
   l'ouvrir aux formats texte. Un lien est refusé, comme le même fichier donné deux fois. Une archive n'est pas ouverte, et peut
   contenir n'importe quoi : une image nommée par son `path` dans un ZIP n'est pas lue ici, le ZIP part entier.
+- **Une image de fiche.** `media_upload` ne prend qu'une image, et dit `use: "media"` à `upload_start` : l'envoi n'est pas un
+  import, et `upload_finish` n'est jamais appelé. `asset_update` la pose ensuite sur la fiche. Rien n'est gardé entre deux
+  appels : un appel en échec renvoie l'image, et un envoi que la fiche n'a pas pris est oublié par le serveur après 24 heures.
+  L'outil est prévu : le programme le laisse de côté tant que le serveur ne prend pas `use` et `media`.
 - **Ce qui est écrit.** Seulement dans le dossier donné. Un nom qui est un chemin est refusé. Les fichiers sont reçus dans
   un dossier caché à côté de leur place, vérifiés (taille, SHA-256), puis déplacés quand ils sont tous là. Un programme tué
   peut laisser ce dossier, `.gripforge-…`, qui peut être supprimé.

@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:0f112181ae1ee5754e048a13994be0413bf46390fc1d59c13fe0066cfb85e99c",
+  "fingerprint": "sha256:f32cc6d468422472fb6bdebfabc0202e8d70766bbbfd39eaf8549c5c50e6c4fe",
   "language": "en",
   "categories": [
     {
@@ -42,7 +42,7 @@
               "name": "key.scopes",
               "type": "string[]",
               "required": true,
-              "description": "What this key may do: read, write, spend, publish, delete. Any other value: newer than this list."
+              "description": "What this key may do: read, write, spend, publish, delete, team. Any other value: newer than this list."
             },
             {
               "name": "workspace",
@@ -555,7 +555,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -580,6 +580,732 @@
               "output": {
                 "spend_first": "quota",
                 "alert_percent": 60,
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "member_delete",
+          "title": "Remove a member or cancel an invitation",
+          "description": "Remove a member from the space of this key: they lose access to it at once. Or cancel an invitation: its link stops working. Two steps. Without confirm, nothing is done: the answer says who would be removed. Show it, get a clear yes from the user, then call again with its confirm. Each time. The owner is never removed; leaving the space or giving it to someone: on the site.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "team",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "member_id",
+              "type": "string",
+              "required": false,
+              "description": "Member to remove, from member_list. Never the owner, nor the account of this key. Not with invitation_id."
+            },
+            {
+              "name": "invitation_id",
+              "type": "string",
+              "required": false,
+              "description": "Invitation to cancel, pending or expired, from member_list. Not with member_id."
+            },
+            {
+              "name": "confirm",
+              "type": "string",
+              "required": false,
+              "description": "Left out: a preview. To remove: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused."
+            }
+          ],
+          "result": [
+            {
+              "name": "deleted",
+              "type": "boolean",
+              "required": true,
+              "description": "false: a preview, nothing was removed. true: the member is out of the space, or the invitation is cancelled."
+            },
+            {
+              "name": "member",
+              "type": "object | null",
+              "required": true,
+              "description": "The member removed, or who would be. Null for an invitation."
+            },
+            {
+              "name": "member.member_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "member.email",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "member.name",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "member.role",
+              "type": "\"owner\" | \"admin\" | \"member\"",
+              "required": true,
+              "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space."
+            },
+            {
+              "name": "invitation",
+              "type": "object | null",
+              "required": true,
+              "description": "The invitation cancelled, or that would be. Null for a member."
+            },
+            {
+              "name": "invitation.invitation_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "invitation.email",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "invitation.role",
+              "type": "\"admin\" | \"member\"",
+              "required": true,
+              "description": "Role that the person gets when they accept."
+            },
+            {
+              "name": "invitation.status",
+              "type": "\"pending\" | \"expired\"",
+              "required": true,
+              "description": "expired: its link no longer works. member_save with invitation_id sends a new one."
+            },
+            {
+              "name": "invitation.expires_at",
+              "type": "string",
+              "required": true,
+              "description": "When its link stops working (ISO 8601): 7 days after it was sent."
+            },
+            {
+              "name": "confirm",
+              "type": "string | null",
+              "required": true,
+              "description": "Preview: what to send back to remove exactly this. Null once it is done."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "workspace.forbidden",
+              "how_to_fix": "Nothing was changed: only the owner or an admin of the space manages its team, and another key would change nothing. member_list says it in can_manage. Tell the user to ask one of them."
+            },
+            {
+              "code": "workspace.member_not_found",
+              "how_to_fix": "There is no such member in the space of this key. Read member_id with member_list, then call again."
+            },
+            {
+              "code": "workspace.invitation_not_found",
+              "how_to_fix": "There is no such invitation in the space of this key. Read invitation_id with member_list, then call again."
+            },
+            {
+              "code": "workspace.invitation_closed",
+              "how_to_fix": "This invitation was already accepted or cancelled: nothing was changed. Read member_list: the person may be a member now. To invite again, call member_save with the e-mail address."
+            },
+            {
+              "code": "workspace.owner_locked",
+              "how_to_fix": "Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site: https://gripforge.ai/account/team/. An agent never does it."
+            },
+            {
+              "code": "workspace.member_self",
+              "how_to_fix": "Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site: https://gripforge.ai/account/team/."
+            },
+            {
+              "code": "workspace.team_changed",
+              "how_to_fix": "Nothing was changed: the team is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Wait {retry_after_s} seconds, then call again with the same arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+            }
+          ],
+          "examples": [
+            {
+              "id": "remove-preview",
+              "title": "Preview: who would be removed from the space",
+              "input": {
+                "member_id": "$fixture.member"
+              },
+              "output": {
+                "deleted": false,
+                "member": {
+                  "member_id": "$fixture.member",
+                  "email": "$any",
+                  "name": "$any",
+                  "role": "member"
+                },
+                "invitation": null,
+                "confirm": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "remove-confirmed",
+              "title": "Remove the member, once the user has said yes to that preview",
+              "input": {
+                "member_id": "$fixture.member",
+                "confirm": "$fixture.removeConfirm"
+              },
+              "output": {
+                "deleted": true,
+                "member": {
+                  "member_id": "$fixture.member",
+                  "email": "$any",
+                  "name": "$any",
+                  "role": "member"
+                },
+                "invitation": null,
+                "confirm": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "cancel-preview",
+              "title": "Preview: the invitation that would be cancelled",
+              "input": {
+                "invitation_id": "$fixture.invitation"
+              },
+              "output": {
+                "deleted": false,
+                "member": null,
+                "invitation": {
+                  "invitation_id": "$fixture.invitation",
+                  "email": "$any",
+                  "role": "member",
+                  "status": "pending",
+                  "expires_at": "$any"
+                },
+                "confirm": "$any",
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "member_list",
+          "title": "Read the team of the space",
+          "description": "Team of the space of this key: its members with their role, and the invitations still open. can_manage says whether the account of the key may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Changes nothing. The spaces of the user: account_get.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "team",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "cursor",
+              "type": "string",
+              "required": false,
+              "description": "next_cursor of the previous page. Leave out for the first one."
+            }
+          ],
+          "result": [
+            {
+              "name": "members",
+              "type": "object[]",
+              "required": true,
+              "description": "Members of the space, the owner first. A long team comes page by page."
+            },
+            {
+              "name": "members[].member_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "members[].email",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "members[].name",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "members[].role",
+              "type": "\"owner\" | \"admin\" | \"member\"",
+              "required": true,
+              "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space."
+            },
+            {
+              "name": "invitations",
+              "type": "object[]",
+              "required": true,
+              "description": "Invitations not accepted yet, pending or expired, the latest first: 100 at most, with the first page only. Empty unless can_manage."
+            },
+            {
+              "name": "invitations[].invitation_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "invitations[].email",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "invitations[].role",
+              "type": "\"admin\" | \"member\"",
+              "required": true,
+              "description": "Role that the person gets when they accept."
+            },
+            {
+              "name": "invitations[].status",
+              "type": "\"pending\" | \"expired\"",
+              "required": true,
+              "description": "expired: its link no longer works. member_save with invitation_id sends a new one."
+            },
+            {
+              "name": "invitations[].expires_at",
+              "type": "string",
+              "required": true,
+              "description": "When its link stops working (ISO 8601): 7 days after it was sent."
+            },
+            {
+              "name": "can_manage",
+              "type": "boolean",
+              "required": true,
+              "description": "True when the account of the key is owner or admin of the space: member_save and member_delete can work."
+            },
+            {
+              "name": "next_cursor",
+              "type": "string | null",
+              "required": true,
+              "description": "Pass it as cursor to read on. Null on the last page."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Wait {retry_after_s} seconds, then call again with the same arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key."
+            }
+          ],
+          "examples": [
+            {
+              "id": "my-team",
+              "title": "The members of the space, and one invitation still open",
+              "input": {},
+              "output": {
+                "members": "$any",
+                "invitations": [
+                  {
+                    "invitation_id": "$fixture.invitation",
+                    "email": "$any",
+                    "role": "member",
+                    "status": "pending",
+                    "expires_at": "$any"
+                  }
+                ],
+                "can_manage": true,
+                "next_cursor": null,
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "member_save",
+          "title": "Invite someone or change a role",
+          "description": "Invite someone to the space of this key by e-mail, send an invitation again, or change the role of a member. An invitation sends a real e-mail, and whoever accepts can use every asset of the space. Two steps. Without confirm, nothing is done: the answer says what would change. Show it, get a clear yes from the user, then call again with its confirm. Each time.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "team",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "email",
+              "type": "string",
+              "required": false,
+              "description": "To invite: the address that the user gave, never a guessed one. With role. Not with member_id nor invitation_id. Its link works 7 days."
+            },
+            {
+              "name": "member_id",
+              "type": "string",
+              "required": false,
+              "description": "To change a role: member from member_list. With role. Not with email nor invitation_id. Never the owner, nor the account of this key."
+            },
+            {
+              "name": "invitation_id",
+              "type": "string",
+              "required": false,
+              "description": "To send again: invitation from member_list. Not with email, member_id nor role. A new link leaves for 7 days, and the old one stops working."
+            },
+            {
+              "name": "role",
+              "type": "\"admin\" | \"member\"",
+              "required": false,
+              "description": "admin manages the name, the members and the invitations of the space. member uses the space. Chosen by the user. With email or member_id."
+            },
+            {
+              "name": "confirm",
+              "type": "string",
+              "required": false,
+              "description": "Left out: a preview. To do it: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused."
+            }
+          ],
+          "result": [
+            {
+              "name": "saved",
+              "type": "boolean",
+              "required": true,
+              "description": "false: a preview, no e-mail was sent and nothing changed. true: it is done."
+            },
+            {
+              "name": "member",
+              "type": "object | null",
+              "required": true,
+              "description": "Role change: the member, with the role asked for. Null for an invitation."
+            },
+            {
+              "name": "member.member_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "member.email",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "member.name",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "member.role",
+              "type": "\"owner\" | \"admin\" | \"member\"",
+              "required": true,
+              "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space."
+            },
+            {
+              "name": "invitation",
+              "type": "object | null",
+              "required": true,
+              "description": "Invitation made or sent again. Once saved is true, its invitation_id and expires_at are never null. Null for a role change."
+            },
+            {
+              "name": "invitation.invitation_id",
+              "type": "string | null",
+              "required": true,
+              "description": "Null in the preview of a new invitation only: it does not exist yet. Send back the same email and role, with confirm."
+            },
+            {
+              "name": "invitation.email",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "invitation.role",
+              "type": "\"admin\" | \"member\"",
+              "required": true,
+              "description": "Role that the person gets when they accept."
+            },
+            {
+              "name": "invitation.status",
+              "type": "\"pending\" | \"expired\"",
+              "required": true,
+              "description": "expired: its link no longer works. member_save with invitation_id sends a new one."
+            },
+            {
+              "name": "invitation.expires_at",
+              "type": "string | null",
+              "required": true,
+              "description": "Null in the preview of a new invitation only: its 7 days start when it is sent. Else when its link stops working (ISO 8601)."
+            },
+            {
+              "name": "previous_role",
+              "type": "string | null",
+              "required": true,
+              "description": "Role change: the role before, to say \"from member to admin\". Null otherwise."
+            },
+            {
+              "name": "confirm",
+              "type": "string | null",
+              "required": true,
+              "description": "Preview: what to send back to do exactly this. Null once it is done."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "workspace.forbidden",
+              "how_to_fix": "Nothing was changed: only the owner or an admin of the space manages its team, and another key would change nothing. member_list says it in can_manage. Tell the user to ask one of them."
+            },
+            {
+              "code": "workspace.member_not_found",
+              "how_to_fix": "There is no such member in the space of this key. Read member_id with member_list, then call again."
+            },
+            {
+              "code": "workspace.invitation_not_found",
+              "how_to_fix": "There is no such invitation in the space of this key. Read invitation_id with member_list, then call again."
+            },
+            {
+              "code": "workspace.invitation_closed",
+              "how_to_fix": "This invitation was already accepted or cancelled: nothing was changed. Read member_list: the person may be a member now. To invite again, call member_save with the e-mail address."
+            },
+            {
+              "code": "workspace.invitation_open",
+              "how_to_fix": "An invitation is already open for this address: no second one was made. Read its invitation_id with member_list. To send its e-mail again, call member_save with invitation_id; to change its role, cancel it with member_delete, then invite again."
+            },
+            {
+              "code": "workspace.already_member",
+              "how_to_fix": "This address is already a member of the space: no invitation was sent. To change the role, read member_id with member_list, then call member_save with member_id and role."
+            },
+            {
+              "code": "workspace.invitation_mail_failed",
+              "how_to_fix": "The e-mail could not be sent, and the invitation is kept: the person has received no link. Tell the user. Later, read its invitation_id with member_list and send it again with member_save, after a new yes."
+            },
+            {
+              "code": "workspace.owner_locked",
+              "how_to_fix": "Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site: https://gripforge.ai/account/team/. An agent never does it."
+            },
+            {
+              "code": "workspace.member_self",
+              "how_to_fix": "Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site: https://gripforge.ai/account/team/."
+            },
+            {
+              "code": "workspace.team_changed",
+              "how_to_fix": "Nothing was changed: the team is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Wait {retry_after_s} seconds, then call again with the same arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+            }
+          ],
+          "examples": [
+            {
+              "id": "invite-preview",
+              "title": "Preview: what inviting this address would do",
+              "input": {
+                "email": "$fixture.guestEmail",
+                "role": "member"
+              },
+              "output": {
+                "saved": false,
+                "member": null,
+                "invitation": {
+                  "invitation_id": null,
+                  "email": "$fixture.guestEmail",
+                  "role": "member",
+                  "status": "pending",
+                  "expires_at": null
+                },
+                "previous_role": null,
+                "confirm": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "invite-confirmed",
+              "title": "Invite, once the user has said yes to that preview",
+              "input": {
+                "email": "$fixture.guestEmail",
+                "role": "member",
+                "confirm": "$fixture.inviteConfirm"
+              },
+              "output": {
+                "saved": true,
+                "member": null,
+                "invitation": {
+                  "invitation_id": "$any",
+                  "email": "$fixture.guestEmail",
+                  "role": "member",
+                  "status": "pending",
+                  "expires_at": "$any"
+                },
+                "previous_role": null,
+                "confirm": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "role-preview",
+              "title": "Preview: a member would become admin",
+              "input": {
+                "member_id": "$fixture.member",
+                "role": "admin"
+              },
+              "output": {
+                "saved": false,
+                "member": {
+                  "member_id": "$fixture.member",
+                  "email": "$any",
+                  "name": "$any",
+                  "role": "admin"
+                },
+                "invitation": null,
+                "previous_role": "member",
+                "confirm": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "send-again",
+              "title": "Send an invitation again, once the user has said yes",
+              "input": {
+                "invitation_id": "$fixture.invitation",
+                "confirm": "$fixture.resendConfirm"
+              },
+              "output": {
+                "saved": true,
+                "member": null,
+                "invitation": {
+                  "invitation_id": "$fixture.invitation",
+                  "email": "$any",
+                  "role": "member",
+                  "status": "pending",
+                  "expires_at": "$any"
+                },
+                "previous_role": null,
+                "confirm": null,
                 "warnings": []
               }
             }
@@ -748,7 +1474,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -1052,7 +1778,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -1523,7 +2249,7 @@
         {
           "name": "asset_get",
           "title": "Read an asset",
-          "description": "Asset details: description, tags, kind, licenses, versions, files, link of its studio, items of a pack. Give asset_id for an asset of the user, or community_id for a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id.",
+          "description": "Asset details: description, tags, kind, licenses, versions, files, images, link of its studio, items of a pack. Give asset_id for an asset of the user, or community_id for a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1796,6 +2522,42 @@
               "type": "string | null",
               "required": false,
               "description": "ISO 8601. Afterwards, ask for another address."
+            },
+            {
+              "name": "media",
+              "type": "object[]",
+              "required": false,
+              "description": "Images and videos of its page, in their order. asset_update (media) changes them."
+            },
+            {
+              "name": "media[].media_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].kind",
+              "type": "\"image\" | \"video\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].url",
+              "type": "string",
+              "required": true,
+              "description": "Address of the image, which may expire, or of the page of the video."
+            },
+            {
+              "name": "media[].caption",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].cover",
+              "type": "boolean",
+              "required": true,
+              "description": "True for the image shown on the card of the asset. One at most; without one, the first image."
             },
             {
               "name": "pack_version_id",
@@ -2260,7 +3022,7 @@
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes. Let the user choose among them, then set them with asset_update (licenses), or at the import."
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import."
             },
             {
               "code": "asset.license_conflict",
@@ -2296,7 +3058,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -2571,7 +3333,7 @@
             },
             {
               "code": "asset.category_not_found",
-              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound."
+              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses."
             },
             {
               "code": "asset.asset_project_not_found",
@@ -2710,7 +3472,7 @@
         {
           "name": "asset_update",
           "title": "Change or keep an asset",
-          "description": "Change name, description, tags, category, main type (kind), licenses or current version of an asset, or a version's note. model3d.autorig takes kinds humanoid, mob, creature; the studio's face tab, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Images: on the site. Pack content: pack_save.",
+          "description": "Change name, description, tags, category, main type (kind), licenses, current version of an asset, a version's note, or the images of its page (media). model3d.autorig takes kinds humanoid, mob, creature; the studio's face tab, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Pack: pack_save.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -2746,19 +3508,19 @@
               "name": "category",
               "type": "string",
               "required": false,
-              "description": "Moves the asset to this category, except pack. The kind must suit it: give kind too, or null."
+              "description": "Moves the asset to this category, except pack. Give kind too, or null. All codes: doc_search \"asset labels\"."
             },
             {
               "name": "kind",
               "type": "string | null",
               "required": false,
-              "description": "New main type inside the category. Example: humanoid. null removes it."
+              "description": "New main type inside the category. Example: humanoid. null removes it. All codes: doc_search \"asset labels\"."
             },
             {
               "name": "licenses",
               "type": "string[]",
               "required": false,
-              "description": "License codes chosen by the user, which replace the list. If a version is published, the key also needs the publish scope."
+              "description": "License codes chosen by the user, which replace the list. A published version: the key also needs the publish scope. Codes: doc_search \"asset labels\"."
             },
             {
               "name": "current_version",
@@ -2777,6 +3539,54 @@
               "type": "integer",
               "required": false,
               "description": "Version whose note changes. Goes with notes."
+            },
+            {
+              "name": "media",
+              "type": "object[]",
+              "required": false,
+              "description": "Images and videos of the page to add, change or remove, done in this order. Those not named stay as they are. asset_get lists them."
+            },
+            {
+              "name": "media[].media_id",
+              "type": "string",
+              "required": false,
+              "description": "One already on the page, from asset_get, to change or remove. Else give upload_id or video_url, never two of the three."
+            },
+            {
+              "name": "media[].upload_id",
+              "type": "string",
+              "required": false,
+              "description": "New image: an upload from upload_start with use media, all its parts sent. No upload_finish. Local package: media_upload."
+            },
+            {
+              "name": "media[].video_url",
+              "type": "string",
+              "required": false,
+              "description": "New video: the address of its page on a video site that GripForge shows. A refusal names them. No file is sent."
+            },
+            {
+              "name": "media[].caption",
+              "type": "string | null",
+              "required": false,
+              "description": "Caption, in the language of the account. null removes it. Left out: unchanged."
+            },
+            {
+              "name": "media[].cover",
+              "type": "boolean",
+              "required": false,
+              "description": "true: the image of the card of the asset, in place of the one before. false: no longer. An image only."
+            },
+            {
+              "name": "media[].position",
+              "type": "integer",
+              "required": false,
+              "description": "Place on the page, 0 first: the others move. Left out: a new one goes last, another one stays where it is."
+            },
+            {
+              "name": "media[].remove",
+              "type": "true",
+              "required": false,
+              "description": "With media_id alone: takes it off the page, and deletes the image for good. Only when the user asks."
             },
             {
               "name": "keep",
@@ -2841,6 +3651,42 @@
               "description": ""
             },
             {
+              "name": "media",
+              "type": "object[]",
+              "required": false,
+              "description": "With media: every image and video of the page afterwards, in its order."
+            },
+            {
+              "name": "media[].media_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].kind",
+              "type": "\"image\" | \"video\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].url",
+              "type": "string",
+              "required": true,
+              "description": "Address of the image, which may expire, or of the page of the video."
+            },
+            {
+              "name": "media[].caption",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].cover",
+              "type": "boolean",
+              "required": true,
+              "description": "True for the image shown on the card of the asset. One at most; without one, the first image."
+            },
+            {
               "name": "warnings",
               "type": "object[]",
               "required": true,
@@ -2884,15 +3730,15 @@
             },
             {
               "code": "asset.category_not_found",
-              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound."
+              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses."
             },
             {
               "code": "asset.kind_category",
-              "how_to_fix": "Use a main type of this category, or leave \"kind\" out."
+              "how_to_fix": "Use a main type of this category, or leave \"kind\" out: the message lists those it takes, and doc_search \"asset labels\" lists them for every category."
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes. Let the user choose among them, then set them with asset_update (licenses), or at the import."
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import."
             },
             {
               "code": "asset.license_conflict",
@@ -2901,6 +3747,38 @@
             {
               "code": "asset.license_source",
               "how_to_fix": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. To publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off."
+            },
+            {
+              "code": "asset.media_not_found",
+              "how_to_fix": "There is no such image or video on the page of this asset. Read media_id with asset_get, then call again. Nothing was changed."
+            },
+            {
+              "code": "asset.media_limit",
+              "how_to_fix": "Nothing was changed: the page of an asset holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call."
+            },
+            {
+              "code": "asset.media_video_url",
+              "how_to_fix": "Nothing was changed: this address is not a video that the site can show. The message names the sites it takes. Ask the user for the address of the page of the video there; a video file is never sent."
+            },
+            {
+              "code": "asset.media_cover_image",
+              "how_to_fix": "Nothing was changed: a video is never the image of the card of an asset. Give cover to an image of the page (kind image in asset_get), or add one with upload_id."
+            },
+            {
+              "code": "upload.not_found",
+              "how_to_fix": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package."
+            },
+            {
+              "code": "upload.incomplete",
+              "how_to_fix": "Some parts are missing. Send every part to its address, then call again with the same upload_id: upload_finish for a file to import, asset_update (media) for an image of an asset page. In the local package: call asset_upload again, or media_upload for an image of a page."
+            },
+            {
+              "code": "upload.not_pending",
+              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again."
+            },
+            {
+              "code": "upload.wrong_use",
+              "how_to_fix": "This upload was started for another use. An image of an asset page starts with upload_start and use \"media\", then goes to asset_update (media), never to upload_finish. A file to import starts without use, then goes to upload_finish. Start the right upload and send the file again."
             },
             {
               "code": "disk_usage.over",
@@ -2924,7 +3802,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -3019,6 +3897,91 @@
                 },
                 "description": null,
                 "tags": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "page-cover",
+              "title": "Add an image that was sent, as the image of the card",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "media": [
+                  {
+                    "upload_id": "$fixture.uploadMedia",
+                    "caption": "The well, at dusk",
+                    "cover": true
+                  }
+                ]
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.asset3d",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "3d",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "description": null,
+                "tags": "$any",
+                "media": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "page-video",
+              "title": "Add a video, and put an image first",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "media": [
+                  {
+                    "video_url": "$fixture.videoUrl"
+                  },
+                  {
+                    "media_id": "$fixture.media",
+                    "position": 0
+                  }
+                ]
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.asset3d",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "3d",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "description": null,
+                "tags": "$any",
+                "media": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "page-remove",
+              "title": "Remove an image from the page, because the user asked",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "media": [
+                  {
+                    "media_id": "$fixture.media",
+                    "remove": true
+                  }
+                ]
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.asset3d",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "3d",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "description": null,
+                "tags": "$any",
+                "media": "$any",
                 "warnings": []
               }
             },
@@ -3419,7 +4382,7 @@
             },
             {
               "code": "upload.incomplete",
-              "how_to_fix": "Some parts are missing. Send every part to its address, then call upload_finish again with the same upload_id. In the local package: call asset_upload again."
+              "how_to_fix": "Some parts are missing. Send every part to its address, then call again with the same upload_id: upload_finish for a file to import, asset_update (media) for an image of an asset page. In the local package: call asset_upload again, or media_upload for an image of a page."
             },
             {
               "code": "upload.not_pending",
@@ -3439,11 +4402,11 @@
             },
             {
               "code": "asset.category_not_found",
-              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound."
+              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses."
             },
             {
               "code": "asset.kind_category",
-              "how_to_fix": "Use a main type of this category, or leave \"kind\" out."
+              "how_to_fix": "Use a main type of this category, or leave \"kind\" out: the message lists those it takes, and doc_search \"asset labels\" lists them for every category."
             },
             {
               "code": "asset.format_to_convert",
@@ -3475,7 +4438,7 @@
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes. Let the user choose among them, then set them with asset_update (licenses), or at the import."
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import."
             },
             {
               "code": "asset.license_conflict",
@@ -3507,7 +4470,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -4144,7 +5107,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -4511,7 +5474,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -5183,7 +6146,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -5585,7 +6548,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -5688,6 +6651,202 @@
                     }
                   }
                 },
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "media_upload",
+          "title": "Add an image of this computer to an asset page",
+          "description": "Send an image of this computer and add it to the page of an asset of the user, after the ones already there: what people see of it in \"My assets\" and, once published, in the community. cover makes it the image of its card. Returns every image and video of the page. To order, caption, remove, or add a video: asset_update (media). It is not an import: a file to work on goes with asset_upload.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "local",
+          "scope": "write",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "file_path",
+              "type": "string",
+              "required": true,
+              "description": "Absolute path of the image, such as a PNG, a JPEG or a WebP. A link is refused."
+            },
+            {
+              "name": "asset_id",
+              "type": "string",
+              "required": true,
+              "description": "Asset of the space of this key whose page gets the image, from asset_search."
+            },
+            {
+              "name": "caption",
+              "type": "string",
+              "required": false,
+              "description": "Caption shown under the image, in the language of the account."
+            },
+            {
+              "name": "cover",
+              "type": "true",
+              "required": false,
+              "description": "Makes it the image of the card of the asset, in place of the one before."
+            }
+          ],
+          "result": [
+            {
+              "name": "asset_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media",
+              "type": "object[]",
+              "required": true,
+              "description": "Every image and video of the page, in its order, the new image included."
+            },
+            {
+              "name": "media[].media_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].kind",
+              "type": "\"image\" | \"video\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].url",
+              "type": "string",
+              "required": true,
+              "description": "Address of the image, which may expire, or of the page of the video."
+            },
+            {
+              "name": "media[].caption",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].cover",
+              "type": "boolean",
+              "required": true,
+              "description": "True for the image shown on the card of the asset. One at most; without one, the first image."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "upload.type_refused",
+              "how_to_fix": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package."
+            },
+            {
+              "code": "upload.too_large",
+              "how_to_fix": "The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package."
+            },
+            {
+              "code": "upload.not_found",
+              "how_to_fix": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package."
+            },
+            {
+              "code": "upload.incomplete",
+              "how_to_fix": "Some parts are missing. Send every part to its address, then call again with the same upload_id: upload_finish for a file to import, asset_update (media) for an image of an asset page. In the local package: call asset_upload again, or media_upload for an image of a page."
+            },
+            {
+              "code": "upload.not_pending",
+              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again."
+            },
+            {
+              "code": "upload.content_refused",
+              "how_to_fix": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package."
+            },
+            {
+              "code": "upload.wrong_use",
+              "how_to_fix": "This upload was started for another use. An image of an asset page starts with upload_start and use \"media\", then goes to asset_update (media), never to upload_finish. A file to import starts without use, then goes to upload_finish. Start the right upload and send the file again."
+            },
+            {
+              "code": "transfer.failed",
+              "how_to_fix": "The file was not used: no asset was made, and nothing was written on the computer. Check the internet connection, then call again with the same arguments."
+            },
+            {
+              "code": "asset.not_found",
+              "how_to_fix": "There is no such asset in the space of this key. Read its asset_id with asset_search, then call again."
+            },
+            {
+              "code": "asset.media_limit",
+              "how_to_fix": "Nothing was changed: the page of an asset holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call."
+            },
+            {
+              "code": "disk_usage.over",
+              "how_to_fix": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again."
+            },
+            {
+              "code": "disk_usage.quota_exceeded",
+              "how_to_fix": "There is not enough storage left for this file. Ask the user to free space or to get more, then call again."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Wait {retry_after_s} seconds, then call again with the same arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+            }
+          ],
+          "examples": [
+            {
+              "id": "cover",
+              "title": "A screenshot of the computer becomes the image of the card",
+              "input": {
+                "file_path": "/projects/castle/well_preview.png",
+                "asset_id": "$fixture.asset3d",
+                "caption": "The well, at dusk",
+                "cover": true
+              },
+              "output": {
+                "asset_id": "$fixture.asset3d",
+                "media": "$any",
                 "warnings": []
               }
             }
@@ -5878,7 +7037,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -6138,7 +7297,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -6442,7 +7601,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -6947,7 +8106,7 @@
             },
             {
               "code": "upload.incomplete",
-              "how_to_fix": "Some parts are missing. Send every part to its address, then call upload_finish again with the same upload_id. In the local package: call asset_upload again."
+              "how_to_fix": "Some parts are missing. Send every part to its address, then call again with the same upload_id: upload_finish for a file to import, asset_update (media) for an image of an asset page. In the local package: call asset_upload again, or media_upload for an image of a page."
             },
             {
               "code": "upload.not_pending",
@@ -6963,11 +8122,11 @@
             },
             {
               "code": "asset.category_not_found",
-              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound."
+              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses."
             },
             {
               "code": "asset.kind_category",
-              "how_to_fix": "Use a main type of this category, or leave \"kind\" out."
+              "how_to_fix": "Use a main type of this category, or leave \"kind\" out: the message lists those it takes, and doc_search \"asset labels\" lists them for every category."
             },
             {
               "code": "asset.format_to_convert",
@@ -6999,7 +8158,7 @@
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes. Let the user choose among them, then set them with asset_update (licenses), or at the import."
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import."
             },
             {
               "code": "asset.license_conflict",
@@ -7031,7 +8190,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -7379,6 +8538,12 @@
               "description": "Exact size of the file."
             },
             {
+              "name": "use",
+              "type": "\"asset\" | \"media\"",
+              "required": false,
+              "description": "asset: a file to import with upload_finish. media: an image of an asset page; send its parts, then give upload_id to asset_update (media)."
+            },
+            {
               "name": "upload_id",
               "type": "string",
               "required": false,
@@ -7494,7 +8659,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -7544,6 +8709,28 @@
                   }
                 ],
                 "part_size_bytes": 8388608,
+                "expires_at": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "page-image",
+              "title": "An image for the page of an asset",
+              "input": {
+                "file_name": "well_preview.png",
+                "content_type": "image/png",
+                "size_bytes": 524288,
+                "use": "media"
+              },
+              "output": {
+                "upload_id": "$any",
+                "parts": [
+                  {
+                    "number": 1,
+                    "url": "$any"
+                  }
+                ],
+                "part_size_bytes": 524288,
                 "expires_at": "$any",
                 "warnings": []
               }
@@ -8117,7 +9304,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -8848,7 +10035,7 @@
         {
           "name": "studio_open",
           "title": "Open a studio",
-          "description": "Open an asset in its studio, for work by hand: 3D model, texture, sky, animation, HUD, HUD theme. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job is null. Tab face: a character only. Tab animation: add one to a rigged 3D model. Skeleton, real size or LOD not by hand, or no screen: generator_list.",
+          "description": "Open an asset in its studio, by hand: 3D model, texture, sky, animation, HUD, HUD theme, visual effect. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job: null. Tab face: a character only. Tab animation: add one to a rigged model. Skeleton, real size or LOD not by hand, or no screen: generator_list.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -8866,7 +10053,7 @@
               "name": "tab",
               "type": "\"mesh\" | \"texture\" | \"rig\" | \"face\" | \"dressing\" | \"animation\" | \"export\" | \"pinceau\" | \"cartes\" | \"phrase\" | \"edit\" | \"request\" | \"settings\" | \"code\" | \"colors\" | \"shapes\" | \"texts\" | \"icons\"",
               "required": false,
-              "description": "Tab to show first. It must be one of the studio of this asset: doc_search \"studio settings\" lists them."
+              "description": "Tab to show first, one of the studio of this asset: doc_search \"studio settings\" lists them. A visual effect: leave it out."
             },
             {
               "name": "version",
@@ -9179,6 +10366,26 @@
                   "seamless": true,
                   "tile": 2
                 }
+              },
+              "output": {
+                "job": null,
+                "url": "$any",
+                "opened": "link",
+                "expires_at": null,
+                "warnings": [
+                  {
+                    "code": "page.login_required",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "edit-an-effect",
+              "title": "Let the user change a visual effect",
+              "input": {
+                "asset_id": "$fixture.vfx"
               },
               "output": {
                 "job": null,
@@ -10120,7 +11327,7 @@
         {
           "name": "doc_search",
           "title": "Search the documentation",
-          "description": "Search the GripForge documentation and guides: tools, generations, credits, studios, errors. Returns one line per page; read one with doc_get.",
+          "description": "Search the GripForge documentation and guides: tools, generations, credits, studios, errors, and the categories, tags and licenses an asset may have (\"asset labels\"). Returns one line per page; read one with doc_get.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -10273,6 +11480,18 @@
               "title": "What a creation page accepts",
               "input": {
                 "query": "create settings"
+              },
+              "output": {
+                "results": "$any",
+                "next_cursor": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "asset-labels",
+              "title": "The categories, main types, tags and license codes that exist",
+              "input": {
+                "query": "asset labels"
               },
               "output": {
                 "results": "$any",
