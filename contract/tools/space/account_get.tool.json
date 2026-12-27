@@ -21,7 +21,7 @@
     },
     {
       "page": "usage",
-      "action": "credits, subscription and storage"
+      "action": "credits, subscription, included creations, what pays first and storage"
     },
     {
       "need": "compte"
@@ -44,8 +44,8 @@
     "fr": "Lire le compte"
   },
   "description": {
-    "en": "Account, space, credits, subscription usage and storage of the current key. Call it first: it says what the key may do, what blocks the account and where to buy credits.",
-    "fr": "Compte, espace, crédits, usage de l'abonnement et stockage de la clé actuelle. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits."
+    "en": "Account, space and storage of the current key, and what pays a generation: weekly usage of the subscription in percent, included creations left (X of Y), credits, what pays first. Call it first: it says what the key may do, what blocks the account and where to buy credits.",
+    "fr": "Compte, espace et stockage de la clé actuelle, et ce qui paie une génération : usage de la semaine de l'abonnement en pourcentage, créations incluses restantes (X sur Y), crédits, ce qui paie d'abord. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits."
   },
   "input": {
     "type": "object",
@@ -128,13 +128,37 @@
       "credits": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["mode", "balance", "usage_percent", "blocked_reason", "buy_url"],
+        "required": [
+          "mode",
+          "pays",
+          "spend_first",
+          "balance",
+          "usage_percent",
+          "alert_percent",
+          "week_ends_at",
+          "units",
+          "month_ends_at",
+          "blocked_reason",
+          "buy_url"
+        ],
         "properties": {
           "mode": {
             "type": "string",
             "enum": ["credits", "subscriber"],
             "description": "How the account pays.",
             "x-fr": "Comment le compte paie."
+          },
+          "pays": {
+            "type": ["string", "null"],
+            "enum": ["quota", "included", "credits", null],
+            "description": "First reserve of spend_first that is not empty. quota: starts ask nothing. included only pays its own types. Null: nothing can pay.",
+            "x-fr": "Première réserve de spend_first qui n'est pas vide. quota : lancer ne demande rien. included ne paie que ses types. Null : rien ne peut payer."
+          },
+          "spend_first": {
+            "type": "string",
+            "enum": ["quota", "included", "credits"],
+            "description": "What pays first: quota is the weekly usage of the subscription, included the creations of units, credits the purchased credits.",
+            "x-fr": "Ce qui paie d'abord : quota, l'usage de la semaine de l'abonnement ; included, les créations de units ; credits, les crédits achetés."
           },
           "balance": {
             "type": ["number", "null"],
@@ -144,8 +168,60 @@
           "usage_percent": {
             "type": ["number", "null"],
             "minimum": 0,
-            "description": "Part of the subscription already used. Null without a subscription.",
-            "x-fr": "Part de l'abonnement déjà utilisée. Null sans abonnement."
+            "description": "Part of the weekly usage of the subscription already used. Null without a subscription.",
+            "x-fr": "Part de l'usage de la semaine de l'abonnement déjà consommée. Null sans abonnement."
+          },
+          "alert_percent": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "From this part of the weekly usage, the answers carry the warning credits.quota_near. 80 by default.",
+            "x-fr": "À partir de cette part de l'usage de la semaine, les réponses portent l'avertissement credits.quota_near. 80 par défaut."
+          },
+          "week_ends_at": {
+            "type": ["string", "null"],
+            "description": "When usage_percent starts again from 0 (ISO 8601). Null without a subscription.",
+            "x-fr": "Quand usage_percent repart de 0 (ISO 8601). Null sans abonnement."
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "left", "total", "month_left"],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "description": "models, concepts (one per image), textures, animations, vfx, huds…",
+                  "x-fr": "models, concepts (un par image), textures, animations, vfx, huds…"
+                },
+                "left": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Left now: say \"left of total\".",
+                  "x-fr": "Restantes maintenant : dire « left sur total »."
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Out of how many: those of the month, plus those bought once.",
+                  "x-fr": "Sur combien : celles du mois, plus celles achetées une fois."
+                },
+                "month_left": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Those of left that the subscription gave, lost at month_ends_at. The others do not expire.",
+                  "x-fr": "Celles de left données par l'abonnement, perdues à month_ends_at. Les autres n'expirent pas."
+                }
+              }
+            },
+            "description": "Included creations left, by type. Empty: none.",
+            "x-fr": "Créations incluses restantes, par type. Vide : aucune."
+          },
+          "month_ends_at": {
+            "type": ["string", "null"],
+            "description": "Until when month_left can be used (ISO 8601). Null without a subscription.",
+            "x-fr": "Jusqu'à quand month_left est utilisable (ISO 8601). Null sans abonnement."
           },
           "blocked_reason": {
             "type": ["string", "null"],
@@ -240,8 +316,169 @@
         "other_workspaces": [],
         "credits": {
           "mode": "credits",
+          "pays": "credits",
+          "spend_first": "quota",
           "balance": "$any",
           "usage_percent": null,
+          "alert_percent": 80,
+          "week_ends_at": null,
+          "units": [],
+          "month_ends_at": null,
+          "blocked_reason": null,
+          "buy_url": "$any"
+        },
+        "disk": {
+          "used_bytes": 0,
+          "quota_bytes": "$any",
+          "percent": 0,
+          "state": "ok"
+        },
+        "client": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "subscriber",
+      "given": "subscriber",
+      "title": {
+        "en": "A subscriber: the weekly usage pays, read as a percentage",
+        "fr": "Un abonné : l'usage de la semaine paie, lu en pourcentage"
+      },
+      "input": {},
+      "output": {
+        "account": {
+          "email": "$any"
+        },
+        "key": {
+          "scopes": ["read"]
+        },
+        "workspace": {
+          "workspace_id": "$any",
+          "name": "$any"
+        },
+        "other_workspaces": [],
+        "credits": {
+          "mode": "subscriber",
+          "pays": "quota",
+          "spend_first": "quota",
+          "balance": "$any",
+          "usage_percent": 40,
+          "alert_percent": 80,
+          "week_ends_at": "$any",
+          "units": [
+            {
+              "kind": "models",
+              "left": 9,
+              "total": 10,
+              "month_left": 9
+            },
+            {
+              "kind": "concepts",
+              "left": 30,
+              "total": 30,
+              "month_left": 30
+            }
+          ],
+          "month_ends_at": "$any",
+          "blocked_reason": null,
+          "buy_url": "$any"
+        },
+        "disk": {
+          "used_bytes": 0,
+          "quota_bytes": "$any",
+          "percent": 0,
+          "state": "ok"
+        },
+        "client": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "near-the-limit",
+      "given": "subscriber-near-limit",
+      "title": {
+        "en": "A subscriber close to the weekly limit: the warning says so",
+        "fr": "Un abonné proche de la limite de la semaine : l'avertissement le dit"
+      },
+      "input": {},
+      "output": {
+        "account": {
+          "email": "$any"
+        },
+        "key": {
+          "scopes": ["read"]
+        },
+        "workspace": {
+          "workspace_id": "$any",
+          "name": "$any"
+        },
+        "other_workspaces": [],
+        "credits": {
+          "mode": "subscriber",
+          "pays": "quota",
+          "spend_first": "quota",
+          "balance": "$any",
+          "usage_percent": 85,
+          "alert_percent": 80,
+          "week_ends_at": "$any",
+          "units": [],
+          "month_ends_at": "$any",
+          "blocked_reason": null,
+          "buy_url": "$any"
+        },
+        "disk": {
+          "used_bytes": 0,
+          "quota_bytes": "$any",
+          "percent": 0,
+          "state": "ok"
+        },
+        "client": null,
+        "warnings": [
+          {
+            "code": "credits.quota_near",
+            "message": "$any",
+            "how_to_fix": "$any"
+          }
+        ]
+      }
+    },
+    {
+      "id": "without-subscription",
+      "given": "pack",
+      "title": {
+        "en": "Without a subscription: creations bought once pay first, then credits",
+        "fr": "Sans abonnement : les créations achetées une fois paient d'abord, puis les crédits"
+      },
+      "input": {},
+      "output": {
+        "account": {
+          "email": "$any"
+        },
+        "key": {
+          "scopes": ["read"]
+        },
+        "workspace": {
+          "workspace_id": "$any",
+          "name": "$any"
+        },
+        "other_workspaces": [],
+        "credits": {
+          "mode": "credits",
+          "pays": "included",
+          "spend_first": "included",
+          "balance": 120,
+          "usage_percent": null,
+          "alert_percent": 80,
+          "week_ends_at": null,
+          "units": [
+            {
+              "kind": "models",
+              "left": 5,
+              "total": 5,
+              "month_left": 0
+            }
+          ],
+          "month_ends_at": null,
           "blocked_reason": null,
           "buy_url": "$any"
         },

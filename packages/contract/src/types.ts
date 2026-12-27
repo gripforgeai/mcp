@@ -118,7 +118,7 @@ export interface ToolDeclaration {
 	runs: 'hosted' | 'local'
 	reflects: ({ page: string; action?: string } | { need: string })[]
 	access: { scope: 'read' | 'write' | 'spend' | 'publish' }
-	cost: 'free' | 'quoted'
+	cost: 'free' | 'confirmed'
 	long: 'none' | 'job'
 	always_load: boolean
 	annotations: {

@@ -11,7 +11,9 @@ await backend.close()
 It answers a call with the example of the manifest that has the same input. `$any` becomes a value that the
 schema accepts, and `$fixture.name` takes the value received in the call. `inputOf(tool, example)`, in
 `examples.mjs`, gives the arguments to send. When two examples only differ by their test data, these arguments
-get the right one; any other value gets the first example that fits.
+get the right one; any other value gets the first example that fits. When they have the very same arguments (an account
+read by a subscriber, then without a subscription), `backend.use(given)` says which data the account holds for the calls
+that follow, as the option `given` does from the start: the example of that `given` answers, or else the first one.
 
 | Option     | Effect                                                                                                   |
 | ---------- | -------------------------------------------------------------------------------------------------------- |
@@ -34,7 +36,7 @@ scope that is missing gives the error `auth.scope` as a result. Without this opt
 **Français.** Le serveur hébergé tel que le contrat le décrit, pour les tests d'un client. Il n'écoute que
 sur la boucle locale. Il répond à un appel par l'exemple du manifeste qui a la même entrée : `$any` devient
 une valeur acceptée par le schéma, `$fixture.nom` prend la valeur reçue. Quand deux exemples ne diffèrent que par leurs données de test, les
-arguments donnés par `inputOf` obtiennent le bon ; toute autre valeur obtient le premier qui convient. Options : `manifest` (un autre
+arguments donnés par `inputOf` obtiennent le bon ; toute autre valeur obtient le premier qui convient. Quand ils ont exactement les mêmes arguments (un compte lu par un abonné, puis sans abonnement), `backend.use(given)` dit quelles données le compte détient pour les appels suivants, comme l'option `given` au départ : l'exemple de ce `given` répond, sinon le premier. Options : `manifest` (un autre
 manifeste), `planned` (sert aussi les outils prévus, ce que le vrai serveur ne fait pas), `failures` (erreur
 à rendre à la place d'un exemple), `answers` (fonction qui donne le résultat d'un outil, ou `{ error }`, vérifié comme
 un exemple). Tout résultat est comparé à la forme complète du contrat, et non à la forme courte envoyée par `tools/list`. Des arguments hors schéma rendent `validation.failed`, un outil du poste

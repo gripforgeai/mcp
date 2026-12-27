@@ -56,13 +56,6 @@
       }
     },
     {
-      "code": "cost.over_max",
-      "how_to_fix": {
-        "en": "Nothing was started. Show the user the cost given in the message and get their agreement, then call again with max_cost: {max_cost}.",
-        "fr": "Rien n'a été lancé. Montrer à l'utilisateur le coût donné dans le message et obtenir son accord, puis rappeler avec max_cost : {max_cost}."
-      }
-    },
-    {
       "code": "rate.limited",
       "how_to_fix": {
         "en": "Wait {retry_after_s} seconds, then call again with the same arguments.",
@@ -79,15 +72,15 @@
     {
       "code": "job.failed",
       "how_to_fix": {
-        "en": "Do not start it again by yourself. Read \"message\" and \"charged\" in the job, tell the user, and change what the message names. Another attempt is a new generation: quote it and get their agreement.",
-        "fr": "Ne pas relancer de soi-même. Lire « message » et « charged » dans le travail, le dire à l'utilisateur, et changer ce que nomme le message. Un autre essai est une nouvelle génération : la chiffrer et obtenir son accord."
+        "en": "Do not start it again by yourself. Read \"message\" and \"charged\" in the job, tell the user, and change what the message names. Another attempt is a new generation: if it announces a cost, get their agreement again.",
+        "fr": "Ne pas relancer de soi-même. Lire « message » et « charged » dans le travail, le dire à l'utilisateur, et changer ce que nomme le message. Un autre essai est une nouvelle génération : si elle annonce un coût, obtenir de nouveau son accord."
       }
     },
     {
       "code": "job.lost",
       "how_to_fix": {
-        "en": "Do not start it again. GripForge has no news of this job, but it may still finish, make its asset and be charged, never above the max_cost accepted for a quoted cost. Tell the user, then read it again later with job_get, and look with asset_search. Another attempt is a new generation, which may be charged as well: quote it and get their agreement.",
-        "fr": "Ne pas relancer. GripForge n'a plus de nouvelles de ce travail, mais il peut encore finir, créer son asset et être débité, jamais au-delà du max_cost accepté pour un coût chiffré. Le dire à l'utilisateur, puis le relire plus tard avec job_get, et regarder avec asset_search. Un autre essai est une nouvelle génération, qui peut être débitée elle aussi : la chiffrer et obtenir son accord."
+        "en": "Do not start it again. GripForge has no news of this job, but it may still finish, make its asset and be charged, never above the cost that was announced and confirmed. Tell the user, then read it again later with job_get, and look with asset_search. Another attempt is a new generation, which may be charged as well: if it announces a cost, get their agreement again.",
+        "fr": "Ne pas relancer. GripForge n'a plus de nouvelles de ce travail, mais il peut encore finir, créer son asset et être débité, jamais au-delà du coût annoncé et confirmé. Le dire à l'utilisateur, puis le relire plus tard avec job_get, et regarder avec asset_search. Un autre essai est une nouvelle génération, qui peut être débitée elle aussi : si elle annonce un coût, obtenir de nouveau son accord."
       }
     },
     {
@@ -149,6 +142,13 @@
       "how_to_fix": {
         "en": "Nothing was started. Give the user the message and the link in \"url\" to unblock the account, then call again with the same arguments.",
         "fr": "Rien n'a été lancé. Donner à l'utilisateur le message et le lien de « url » pour débloquer le compte, puis rappeler avec les mêmes arguments."
+      }
+    },
+    {
+      "code": "credits.quota_near",
+      "how_to_fix": {
+        "en": "Nothing is blocked. Tell the user that {percent} % of the weekly usage of their subscription is used, never as a number of credits. Once it is used up, credits or included creations pay, and each start then waits for their yes.",
+        "fr": "Rien n'est bloqué. Dire à l'utilisateur que {percent} % de l'usage de la semaine de son abonnement est consommé, jamais en nombre de crédits. Une fois épuisé, des crédits ou des créations incluses paient, et chaque lancement attend alors son oui."
       }
     },
     {

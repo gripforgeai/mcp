@@ -44,13 +44,16 @@
       "action": "request tab"
     },
     {
+      "need": "cost"
+    },
+    {
       "need": "gen"
     }
   ],
   "access": {
     "scope": "spend"
   },
-  "cost": "quoted",
+  "cost": "confirmed",
   "long": "job",
   "always_load": false,
   "annotations": {
@@ -64,13 +67,13 @@
     "fr": "Lancer une génération"
   },
   "description": {
-    "en": "Start a generation or an asset process listed by generator_list. May cost credits: show generation_quote first, get a clear yes from the user for this start, then pass its max_cost. One yes covers one start. Returns a job at once; read it with job_get. A process adds a version to the asset, which does not become the current one.",
-    "fr": "Lance une génération ou un traitement d'asset, lu dans generator_list. Peut coûter des crédits : montrer d'abord generation_quote, obtenir un oui clair de l'utilisateur pour ce lancement, puis passer son max_cost. Un oui vaut un lancement. Rend un travail tout de suite ; le lire avec job_get. Un traitement ajoute une version à l'asset, qui ne devient pas la version courante."
+    "en": "Start a generation or an asset process of generator_list. It starts at once when it costs nothing or when the weekly usage of the subscription pays: do not ask. If credits or an included creation would pay, nothing starts: say the cost of confirmation, get a clear yes from the user, then call again with confirm. Read the job with job_get. A process adds a version, not the current one.",
+    "fr": "Lance une génération ou un traitement de generator_list. Part aussitôt si cela ne coûte rien ou si l'usage de la semaine de l'abonnement paie : ne rien demander. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût de confirmation, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Lire le travail avec job_get. Un traitement ajoute une version, non courante."
   },
   "input": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["generator", "params", "max_cost", "idempotency_key"],
+    "required": ["generator", "params", "idempotency_key"],
     "properties": {
       "generator": {
         "$ref": "../../shapes/generator.schema.json#/$defs/id"
@@ -78,23 +81,24 @@
       "params": {
         "$ref": "../../shapes/generator.schema.json#/$defs/params"
       },
-      "max_cost": {
-        "type": "number",
-        "minimum": 0,
-        "description": "Highest cost accepted, in credits: copy it from generation_quote. Nothing starts above it. A quoted cost is never charged above it, rounded down.",
-        "x-fr": "Coût maximal, en crédits : recopier celui de generation_quote. Rien ne démarre au-dessus. Un coût chiffré n'est jamais débité au-delà, arrondi vers le bas."
+      "confirm": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Only after an answer that has confirmation, and a clear yes of the user to that cost: its confirm value. One yes covers one start.",
+        "x-fr": "Seulement après une réponse qui porte confirmation, et un oui clair de l'utilisateur à ce coût : sa valeur confirm. Un oui vaut un lancement."
       },
       "idempotency_key": {
         "type": "string",
         "minLength": 8,
         "maxLength": 64,
-        "description": "Any unique string. Same key = same job, never charged twice.",
-        "x-fr": "Une chaîne unique. Même clé = même travail, jamais débité deux fois."
+        "description": "Any unique string, the same in the call that confirms. Same key = same job, never charged twice.",
+        "x-fr": "Une chaîne unique, la même dans l'appel qui confirme. Même clé = même travail, jamais débité deux fois."
       }
     }
   },
   "output": {
-    "$ref": "../../shapes/job.schema.json#/$defs/jobResult"
+    "$ref": "../../shapes/spend.schema.json#/$defs/spendResult"
   },
   "errors": [
     "validation.failed",
@@ -102,7 +106,6 @@
     "generation.invalid_params",
     "generation.option_inactive",
     "generation.category_unavailable",
-    "cost.over_max",
     "credits.cannot_pay",
     "disk_usage.over",
     "auth.scope",
@@ -116,15 +119,14 @@
       "id": "game-format",
       "given": "minimal",
       "title": {
-        "en": "Put a model in game format (free)",
-        "fr": "Mettre un modèle au format jeu (gratuit)"
+        "en": "Put a model in game format: free, it starts at once",
+        "fr": "Mettre un modèle au format jeu : gratuit, il part tout de suite"
       },
       "input": {
         "generator": "model3d.etalon",
         "params": {
           "assetId": "$fixture.asset3d"
         },
-        "max_cost": 0,
         "idempotency_key": "doc-etalon-1"
       },
       "output": {
@@ -140,17 +142,23 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
         },
+        "confirmation": null,
         "warnings": []
       }
     },
     {
-      "id": "stone-well",
-      "given": "minimal",
+      "id": "usage-pays",
+      "given": "subscriber",
       "title": {
-        "en": "A 3D model from a concept image",
-        "fr": "Un modèle 3D depuis une image de concept"
+        "en": "A subscriber: the weekly usage pays, it starts at once",
+        "fr": "Un abonné : l'usage de la semaine paie, il part tout de suite"
       },
       "input": {
         "generator": "model3d.generate",
@@ -159,7 +167,75 @@
           "type": "object",
           "profil": "standard"
         },
-        "max_cost": 10,
+        "idempotency_key": "doc-well-usage-1"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "generation",
+          "status": "queued",
+          "progress": 0,
+          "title": "$any",
+          "cost": null,
+          "charged": 0,
+          "poll_after_s": 20,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
+        },
+        "confirmation": null,
+        "warnings": "$any"
+      }
+    },
+    {
+      "id": "credits-announced",
+      "given": "minimal",
+      "title": {
+        "en": "Credits would pay: the cost is announced, nothing starts",
+        "fr": "Des crédits paieraient : le coût est annoncé, rien ne part"
+      },
+      "input": {
+        "generator": "model3d.generate",
+        "params": {
+          "image": "$fixture.concept",
+          "type": "object",
+          "profil": "standard"
+        },
+        "idempotency_key": "doc-well-1"
+      },
+      "output": {
+        "job": null,
+        "confirmation": {
+          "pays": "credits",
+          "credits": 10,
+          "units": null,
+          "out_of_pack": [],
+          "confirm": "$any"
+        },
+        "warnings": "$any"
+      }
+    },
+    {
+      "id": "credits-confirmed",
+      "given": "minimal",
+      "title": {
+        "en": "The user said yes to 10 credits: the same call, with confirm",
+        "fr": "L'utilisateur a dit oui à 10 crédits : le même appel, avec confirm"
+      },
+      "input": {
+        "generator": "model3d.generate",
+        "params": {
+          "image": "$fixture.concept",
+          "type": "object",
+          "profil": "standard"
+        },
+        "confirm": "$fixture.confirmCredits",
         "idempotency_key": "doc-well-1"
       },
       "output": {
@@ -175,7 +251,75 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
+        },
+        "confirmation": null,
+        "warnings": "$any"
+      }
+    },
+    {
+      "id": "model-announced",
+      "given": "pack",
+      "title": {
+        "en": "A model bought in a pack would pay: 1 model, 5 of 5 left",
+        "fr": "Un modèle acheté dans un pack paierait : 1 modèle, reste 5 sur 5"
+      },
+      "input": {
+        "generator": "model3d.generate",
+        "params": {
+          "image": "$fixture.concept",
+          "type": "object",
+          "profil": "standard"
+        },
+        "idempotency_key": "doc-well-pack-1"
+      },
+      "output": {
+        "job": null,
+        "confirmation": {
+          "pays": "included",
+          "credits": null,
+          "units": {
+            "kind": "models",
+            "count": 1,
+            "left": 5,
+            "total": 5
+          },
+          "out_of_pack": [],
+          "confirm": "$any"
+        },
+        "warnings": "$any"
+      }
+    },
+    {
+      "id": "option-out-of-pack",
+      "given": "pack",
+      "title": {
+        "en": "An option that the pack does not cover: credits would pay",
+        "fr": "Une option que le pack ne couvre pas : des crédits paieraient"
+      },
+      "input": {
+        "generator": "model3d.generate",
+        "params": {
+          "image": "$fixture.concept",
+          "type": "object",
+          "profil": "standard",
+          "options": ["finesse=ultra"]
+        },
+        "idempotency_key": "doc-well-pack-2"
+      },
+      "output": {
+        "job": null,
+        "confirmation": {
+          "pays": "credits",
+          "credits": 13,
+          "units": null,
+          "out_of_pack": ["finesse=ultra"],
+          "confirm": "$any"
         },
         "warnings": "$any"
       }

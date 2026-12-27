@@ -65,8 +65,12 @@ test('reference: a deprecated tool leads to the one that replaces it', () => {
 test('reference: a paid tool shows its scope, its cost and that it returns a job', () => {
 	const text = page('en/job_start', spendingTool())
 	assert.match(text, /`spend`/)
-	assert.match(text, /never more than `max_cost`/)
-	assert.match(text, /A job, at once/)
+	assert.match(text, /nothing starts before `confirm`/)
+	assert.doesNotMatch(text, /max_cost|quote/)
+	assert.match(
+		text,
+		/A job, at once: the work goes on after the answer\. Or a cost to confirm: nothing was started\./
+	)
 	assert.match(text, /\| `job\.id` \| `string` \| yes \| Pass it as job_id\. \|/)
 })
 

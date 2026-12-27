@@ -48,8 +48,8 @@
     "fr": "Ouvrir une page Créer"
   },
   "description": {
-    "en": "Open the page of the site that creates a model, a texture, a sky, an animation, a HUD or a HUD theme, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_quote.",
-    "fr": "Ouvre la page du site qui crée un modèle, une texture, un ciel, une animation, un HUD ou un thème de HUD, ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance lui-même. Un texte n'est jamais mis dans l'adresse : un avertissement nomme ce qui reste à saisir. Pour lancer soi-même, prendre generation_quote."
+    "en": "Open the page of the site that creates a model, a texture, a sky, an animation, a HUD or a HUD theme, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_start.",
+    "fr": "Ouvre la page du site qui crée un modèle, une texture, un ciel, une animation, un HUD ou un thème de HUD, ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance lui-même. Un texte n'est jamais mis dans l'adresse : un avertissement nomme ce qui reste à saisir. Pour lancer soi-même, prendre generation_start."
   },
   "input": {
     "type": "object",

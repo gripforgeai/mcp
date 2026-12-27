@@ -15,7 +15,7 @@ const namesWhere = (condition) =>
 
 const LOCAL = ['asset_download', 'asset_upload']
 const HOSTED = {
-	space: ['account_get'],
+	space: ['account_get', 'account_update'],
 	assets: [
 		'asset_add',
 		'asset_get',
@@ -25,20 +25,14 @@ const HOSTED = {
 		'upload_finish',
 		'upload_start'
 	],
-	create: [
-		'generation_open',
-		'generation_quote',
-		'generation_start',
-		'generator_get',
-		'generator_list'
-	],
+	create: ['generation_open', 'generation_start', 'generator_get', 'generator_list'],
 	studios: ['studio_open'],
 	jobs: ['job_get', 'job_list'],
 	game: [],
 	docs: ['doc_get', 'doc_search']
 }
 
-test('the tools are declared in their category, and every one is available', () => {
+test('the tools are declared in their category, and one is still planned', () => {
 	for (const [id, names] of Object.entries(HOSTED))
 		assert.deepEqual(
 			namesWhere(({ category, runs }) => category === id && runs === 'hosted'),
@@ -51,7 +45,7 @@ test('the tools are declared in their category, and every one is available', () 
 	assert.equal(tools.length, Object.values(HOSTED).flat().length + LOCAL.length)
 	assert.deepEqual(
 		namesWhere(({ availability }) => availability !== 'stable'),
-		[]
+		['account_update']
 	)
 })
 
@@ -64,7 +58,7 @@ test('three doors are always loaded: assets, generators and documentation', () =
 
 test('a key needs more than reading only for what writes, publishes or spends', () => {
 	const withScope = (scope) => namesWhere(({ access }) => access.scope === scope)
-	assert.deepEqual(withScope('spend'), ['generation_start'])
+	assert.deepEqual(withScope('spend'), ['account_update', 'generation_start'])
 	assert.deepEqual(withScope('publish'), ['asset_publish'])
 	assert.deepEqual(withScope('write'), [
 		'asset_add',
@@ -172,10 +166,9 @@ test('needs_asset follows one rule in every example: true when an asset or an im
 		assert.equal(needs_asset, STARTS_FROM_ASSET[generator], generator)
 		if (result === 'new_version') assert.ok(needs_asset, `${generator} changes an asset`)
 	}
-	for (const name of ['generation_quote', 'generation_start'])
-		for (const { id, input } of tool(name).examples)
-			if (STARTS_FROM_ASSET[input.generator])
-				assert.match(JSON.stringify(input.params), /"\$fixture\./, `${name}, ${id}`)
+	for (const { id, input } of tool('generation_start').examples)
+		if (STARTS_FROM_ASSET[input.generator])
+			assert.match(JSON.stringify(input.params), /"\$fixture\./, id)
 })
 
 test('what a tool refuses to do has its error code', () => {
@@ -261,7 +254,10 @@ test('nothing tells the agent to do again what may have been charged or made', (
 test('a lost job is read again, and an unknown upload is looked for, before anything is sent again', () => {
 	for (const language of ['en', 'fr']) {
 		const lost = fix('job.lost')[language]
-		assert.match(lost, /max_cost.*job_get.*asset_search/s)
+		assert.match(
+			lost,
+			/(?:announced and confirmed|annoncé et confirmé).*job_get.*asset_search/s
+		)
 		const upload = fix('upload.not_found')[language]
 		assert.match(upload, /job_list.*asset_search.*upload_start/s)
 	}
@@ -280,10 +276,167 @@ test('a tool that starts a job shows all of it, with the call that follows it', 
 	const fields = Object.keys(tool('job_get').output.properties.job.properties).sort()
 	for (const name of ['generation_start', 'upload_finish', 'asset_upload'])
 		for (const { id, output } of tool(name).examples) {
+			// A cost to confirm: nothing was started, there is no job to show.
+			if (output.job === null) continue
 			assert.deepEqual(Object.keys(output.job).sort(), fields, `${name}, ${id}`)
 			assert.equal(output.job.next.tool, 'job_get')
 			assert.ok(output.job.poll_after_s > 0)
 		}
+})
+
+const DESCRIBED = () =>
+	JSON.stringify([tools, contract.errors, contract.shapes, contract.instructions])
+
+test('there is no quote: no tool prices a start beforehand, and none takes a highest cost', () => {
+	assert.equal(tool('generation_quote'), undefined)
+	assert.ok(!Object.keys(contract.shapes).some((name) => name.startsWith('quote')))
+	assert.ok(!contract.errors.some(({ code }) => code === 'cost.over_max'))
+	assert.doesNotMatch(DESCRIBED(), /max_cost|quot(?:e|ed|ing)\b|\bdevis\b|chiffr/i)
+	const start = tool('generation_start')
+	assert.equal(start.cost, 'confirmed')
+	assert.deepEqual(start.input.required, ['generator', 'params', 'idempotency_key'])
+	assert.equal(start.input.properties.confirm.type, 'string')
+	// The only tool that spends: the other one of this scope changes a setting.
+	assert.deepEqual(
+		namesWhere(({ cost }) => cost !== 'free'),
+		['generation_start']
+	)
+})
+
+test('generation_start starts at once, or announces a cost and starts nothing: never both', () => {
+	const { examples, output } = tool('generation_start')
+	assert.deepEqual(output.required, ['job', 'confirmation', 'warnings'])
+	const started = examples.filter(({ output: { job } }) => job !== null)
+	const announced = examples.filter(({ output: { confirmation } }) => confirmation !== null)
+	assert.equal(started.length + announced.length, examples.length)
+	assert.ok(started.length > 0 && announced.length > 0)
+	for (const { id, input, output: answer } of examples) {
+		assert.equal(answer.job === null, answer.confirmation !== null, id)
+		// A cost is never announced to a call that already carries the yes of the user.
+		if (answer.confirmation) assert.ok(!('confirm' in input), id)
+	}
+})
+
+test('within the weekly usage of a subscription, or for nothing, a start asks nothing', () => {
+	const { examples } = tool('generation_start')
+	const direct = examples.filter(({ input, output }) => output.job && !('confirm' in input))
+	assert.deepEqual(direct.map(({ given }) => given).sort(), ['minimal', 'subscriber'])
+	for (const { id, given, output } of direct) {
+		// A subscriber never reads a number of credits for the weekly usage.
+		assert.equal(output.job.cost, given === 'subscriber' ? null : 0, id)
+		assert.equal(output.confirmation, null, id)
+	}
+})
+
+test('credits or an included creation are announced, then confirmed by a second call', () => {
+	const { examples } = tool('generation_start')
+	const announced = examples
+		.map(({ output }) => output.confirmation)
+		.filter((confirmation) => confirmation !== null)
+	assert.deepEqual([...new Set(announced.map(({ pays }) => pays))].sort(), [
+		'credits',
+		'included'
+	])
+	for (const { pays, credits, units, out_of_pack, confirm } of announced) {
+		assert.equal(confirm, '$any')
+		if (pays === 'credits') {
+			assert.ok(credits > 0 && units === null)
+			continue
+		}
+		// "1 model, 5 of 5 left": what it takes, what is left, out of how many.
+		assert.equal(credits, null)
+		assert.deepEqual(Object.keys(units), ['kind', 'count', 'left', 'total'])
+		assert.ok(units.count <= units.left && units.left <= units.total)
+		assert.deepEqual(out_of_pack, [])
+	}
+	assert.ok(
+		announced.some(({ pays, out_of_pack }) => pays === 'credits' && out_of_pack.length > 0)
+	)
+	// The second call is the first one, with the value given by the announcement, and the same key.
+	const confirmed = examples.filter(({ input }) => 'confirm' in input)
+	assert.equal(confirmed.length, 1)
+	for (const { input, output } of confirmed) {
+		const { confirm, ...first } = input
+		assert.match(confirm, /^\$fixture\./)
+		const before = examples.find(
+			(example) => JSON.stringify(example.input) === JSON.stringify(first)
+		)
+		assert.equal(before?.output.confirmation.credits, output.job.cost)
+	}
+	const { confirm } = tool('generation_start').input.properties
+	assert.match(confirm.description, /clear yes of the user.*One yes covers one start/)
+	assert.match(confirm['x-fr'], /oui clair de l'utilisateur.*Un oui vaut un lancement/)
+})
+
+test('account_get says what pays, the weekly usage as a percentage, and what is left out of how many', () => {
+	const { output, examples, description } = tool('account_get')
+	const { required, properties } = output.properties.credits
+	for (const name of ['pays', 'spend_first', 'usage_percent', 'alert_percent', 'units'])
+		assert.ok(required.includes(name) && properties[name], name)
+	assert.deepEqual(properties.pays.enum, [...properties.spend_first.enum, null])
+	assert.deepEqual(properties.units.items.required, ['kind', 'left', 'total', 'month_left'])
+	assert.match(description.en, /in percent.*X of Y.*what pays first/)
+	assert.match(description.fr, /en pourcentage.*X sur Y.*ce qui paie d'abord/)
+	const accounts = examples.map(({ output: { credits } }) => credits)
+	assert.deepEqual([...new Set(accounts.map(({ pays }) => pays))].sort(), [
+		'credits',
+		'included',
+		'quota'
+	])
+	for (const { mode, pays, usage_percent, week_ends_at, units } of accounts) {
+		assert.equal(typeof usage_percent === 'number', mode === 'subscriber')
+		assert.equal(week_ends_at === null, mode !== 'subscriber')
+		if (pays === 'included') assert.ok(units.some(({ left }) => left > 0))
+		for (const { left, total, month_left } of units)
+			assert.ok(month_left <= left && left <= total)
+	}
+	assert.ok(accounts.some(({ units }) => units.length > 0))
+})
+
+test('the weekly limit that comes near is told as a percentage, from a threshold that can be set', () => {
+	const near = fix('credits.quota_near')
+	assert.match(near.en, /^Nothing is blocked\..*\{percent\} %.*never as a number of credits/)
+	assert.match(near.fr, /^Rien n'est bloqué\..*\{percent\} %.*jamais en nombre de crédits/)
+	const { alert_percent } = tool('account_get').output.properties.credits.properties
+	assert.match(alert_percent.description, /80 by default/)
+	assert.deepEqual([alert_percent.minimum, alert_percent.maximum], [1, 100])
+	const warned = tool('account_get').examples.filter(({ output }) => output.warnings.length > 0)
+	assert.equal(warned.length, 1)
+	for (const { output } of tool('account_get').examples) {
+		const { usage_percent, alert_percent: threshold } = output.credits
+		assert.equal(
+			output.warnings.some(({ code }) => code === 'credits.quota_near'),
+			usage_percent !== null && usage_percent >= threshold
+		)
+	}
+	assert.deepEqual(tool('account_update').input.properties.alert_percent, {
+		...alert_percent,
+		description: tool('account_update').input.properties.alert_percent.description,
+		'x-fr': tool('account_update').input.properties.alert_percent['x-fr']
+	})
+})
+
+test('what pays first is changed at the request of the user only, with a key that may spend', () => {
+	const { description, access, cost, annotations, input, output, examples } =
+		tool('account_update')
+	assert.match(
+		description.en,
+		/Only when the user explicitly asks; never to work around an empty reserve/
+	)
+	assert.match(
+		description.fr,
+		/Seulement quand l'utilisateur le demande explicitement ; jamais pour contourner/
+	)
+	assert.match(contract.instructions, /Change what pays first only when the user explicitly asks/)
+	assert.deepEqual([access.scope, cost], ['spend', 'free'])
+	assert.ok(annotations.idempotentHint && !annotations.readOnlyHint)
+	assert.deepEqual(input.required, [])
+	assert.equal(input.minProperties, 1)
+	const read = tool('account_get').output.properties.credits.properties.spend_first
+	assert.deepEqual(input.properties.spend_first.enum, read.enum)
+	assert.deepEqual(output.properties.spend_first.enum, read.enum)
+	const changed = examples.flatMap(({ input: given }) => Object.keys(given))
+	assert.deepEqual(changed.sort(), ['alert_percent', 'spend_first'])
 })
 
 test('every tool that takes arguments, even none, says when they are wrong', () => {

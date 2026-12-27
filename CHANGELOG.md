@@ -68,6 +68,12 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   each one to its documentation page, and opens a studio by the address the server gives. It reads and opens; it does not
   spend, publish or write. Nothing deploys it yet. Its third-party tool runs in a frame without network and never sees
   the key; it reads a handle in place of each address of an answer, and the page keeps the address.
+- Removed: `generation_quote`, and `max_cost` in `generation_start`: there is no quote any more. `generation_start` starts at
+  once while the weekly usage of the subscription pays. When credits or an included creation would pay, it starts nothing and
+  announces the cost in `confirmation`; a second call with `confirm`, after the yes of the user, starts it.
+- Added: `account_get` says what pays (`pays`, `spend_first`), the included creations left out of how many (`units`) and the
+  threshold `alert_percent`. From 80 % of the weekly usage by default, the answers carry the warning `credits.quota_near`.
+- Added: planned, `account_update` chooses what pays first and sets that threshold. Only when the user asks. Not served yet.
 
 ## 0.1.168
 

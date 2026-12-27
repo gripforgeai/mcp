@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:5d3a8b2282b4ac1e76797859f50a78279df773388125324bfdab13b63fe888d8",
+  "fingerprint": "sha256:43c665980046210d89dbf31dd453a6b26ab5c414a60ba4ad2789aef0c80fe63a",
   "language": "fr",
   "categories": [
     {
@@ -11,7 +11,7 @@
         {
           "name": "account_get",
           "title": "Lire le compte",
-          "description": "Compte, espace, crédits, usage de l'abonnement et stockage de la clé actuelle. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits.",
+          "description": "Compte, espace et stockage de la clé actuelle, et ce qui paie une génération : usage de la semaine de l'abonnement en pourcentage, créations incluses restantes (X sur Y), crédits, ce qui paie d'abord. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -93,6 +93,18 @@
               "description": "Comment le compte paie."
             },
             {
+              "name": "credits.pays",
+              "type": "\"quota\" | \"included\" | \"credits\" | null",
+              "required": true,
+              "description": "Première réserve de spend_first qui n'est pas vide. quota : lancer ne demande rien. included ne paie que ses types. Null : rien ne peut payer."
+            },
+            {
+              "name": "credits.spend_first",
+              "type": "\"quota\" | \"included\" | \"credits\"",
+              "required": true,
+              "description": "Ce qui paie d'abord : quota, l'usage de la semaine de l'abonnement ; included, les créations de units ; credits, les crédits achetés."
+            },
+            {
               "name": "credits.balance",
               "type": "number | null",
               "required": true,
@@ -102,7 +114,55 @@
               "name": "credits.usage_percent",
               "type": "number | null",
               "required": true,
-              "description": "Part de l'abonnement déjà utilisée. Null sans abonnement."
+              "description": "Part de l'usage de la semaine de l'abonnement déjà consommée. Null sans abonnement."
+            },
+            {
+              "name": "credits.alert_percent",
+              "type": "integer",
+              "required": true,
+              "description": "À partir de cette part de l'usage de la semaine, les réponses portent l'avertissement credits.quota_near. 80 par défaut."
+            },
+            {
+              "name": "credits.week_ends_at",
+              "type": "string | null",
+              "required": true,
+              "description": "Quand usage_percent repart de 0 (ISO 8601). Null sans abonnement."
+            },
+            {
+              "name": "credits.units",
+              "type": "object[]",
+              "required": true,
+              "description": "Créations incluses restantes, par type. Vide : aucune."
+            },
+            {
+              "name": "credits.units[].kind",
+              "type": "string",
+              "required": true,
+              "description": "models, concepts (un par image), textures, animations, vfx, huds…"
+            },
+            {
+              "name": "credits.units[].left",
+              "type": "integer",
+              "required": true,
+              "description": "Restantes maintenant : dire « left sur total »."
+            },
+            {
+              "name": "credits.units[].total",
+              "type": "integer",
+              "required": true,
+              "description": "Sur combien : celles du mois, plus celles achetées une fois."
+            },
+            {
+              "name": "credits.units[].month_left",
+              "type": "integer",
+              "required": true,
+              "description": "Celles de left données par l'abonnement, perdues à month_ends_at. Les autres n'expirent pas."
+            },
+            {
+              "name": "credits.month_ends_at",
+              "type": "string | null",
+              "required": true,
+              "description": "Jusqu'à quand month_left est utilisable (ISO 8601). Null sans abonnement."
             },
             {
               "name": "credits.blocked_reason",
@@ -238,8 +298,14 @@
                 "other_workspaces": [],
                 "credits": {
                   "mode": "credits",
+                  "pays": "credits",
+                  "spend_first": "quota",
                   "balance": "$any",
                   "usage_percent": null,
+                  "alert_percent": 80,
+                  "week_ends_at": null,
+                  "units": [],
+                  "month_ends_at": null,
                   "blocked_reason": null,
                   "buy_url": "$any"
                 },
@@ -250,6 +316,270 @@
                   "state": "ok"
                 },
                 "client": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "subscriber",
+              "title": "Un abonné : l'usage de la semaine paie, lu en pourcentage",
+              "input": {},
+              "output": {
+                "account": {
+                  "email": "$any"
+                },
+                "key": {
+                  "scopes": [
+                    "read"
+                  ]
+                },
+                "workspace": {
+                  "workspace_id": "$any",
+                  "name": "$any"
+                },
+                "other_workspaces": [],
+                "credits": {
+                  "mode": "subscriber",
+                  "pays": "quota",
+                  "spend_first": "quota",
+                  "balance": "$any",
+                  "usage_percent": 40,
+                  "alert_percent": 80,
+                  "week_ends_at": "$any",
+                  "units": [
+                    {
+                      "kind": "models",
+                      "left": 9,
+                      "total": 10,
+                      "month_left": 9
+                    },
+                    {
+                      "kind": "concepts",
+                      "left": 30,
+                      "total": 30,
+                      "month_left": 30
+                    }
+                  ],
+                  "month_ends_at": "$any",
+                  "blocked_reason": null,
+                  "buy_url": "$any"
+                },
+                "disk": {
+                  "used_bytes": 0,
+                  "quota_bytes": "$any",
+                  "percent": 0,
+                  "state": "ok"
+                },
+                "client": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "near-the-limit",
+              "title": "Un abonné proche de la limite de la semaine : l'avertissement le dit",
+              "input": {},
+              "output": {
+                "account": {
+                  "email": "$any"
+                },
+                "key": {
+                  "scopes": [
+                    "read"
+                  ]
+                },
+                "workspace": {
+                  "workspace_id": "$any",
+                  "name": "$any"
+                },
+                "other_workspaces": [],
+                "credits": {
+                  "mode": "subscriber",
+                  "pays": "quota",
+                  "spend_first": "quota",
+                  "balance": "$any",
+                  "usage_percent": 85,
+                  "alert_percent": 80,
+                  "week_ends_at": "$any",
+                  "units": [],
+                  "month_ends_at": "$any",
+                  "blocked_reason": null,
+                  "buy_url": "$any"
+                },
+                "disk": {
+                  "used_bytes": 0,
+                  "quota_bytes": "$any",
+                  "percent": 0,
+                  "state": "ok"
+                },
+                "client": null,
+                "warnings": [
+                  {
+                    "code": "credits.quota_near",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "without-subscription",
+              "title": "Sans abonnement : les créations achetées une fois paient d'abord, puis les crédits",
+              "input": {},
+              "output": {
+                "account": {
+                  "email": "$any"
+                },
+                "key": {
+                  "scopes": [
+                    "read"
+                  ]
+                },
+                "workspace": {
+                  "workspace_id": "$any",
+                  "name": "$any"
+                },
+                "other_workspaces": [],
+                "credits": {
+                  "mode": "credits",
+                  "pays": "included",
+                  "spend_first": "included",
+                  "balance": 120,
+                  "usage_percent": null,
+                  "alert_percent": 80,
+                  "week_ends_at": null,
+                  "units": [
+                    {
+                      "kind": "models",
+                      "left": 5,
+                      "total": 5,
+                      "month_left": 0
+                    }
+                  ],
+                  "month_ends_at": null,
+                  "blocked_reason": null,
+                  "buy_url": "$any"
+                },
+                "disk": {
+                  "used_bytes": 0,
+                  "quota_bytes": "$any",
+                  "percent": 0,
+                  "state": "ok"
+                },
+                "client": null,
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "account_update",
+          "title": "Choisir ce qui paie d'abord",
+          "description": "Changer ce qui paie d'abord une génération (usage de l'abonnement, créations incluses ou crédits), ou la part de l'usage de la semaine à partir de laquelle un avertissement est donné. Seulement quand l'utilisateur le demande explicitement ; jamais pour contourner une réserve vide. Vaut pour tout le compte. Une génération déjà lancée garde son réglage. Rien n'est acheté ni débité.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "spend",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "spend_first",
+              "type": "\"quota\" | \"included\" | \"credits\"",
+              "required": false,
+              "description": "Ordre. quota : usage de la semaine, créations incluses, crédits. included : créations, usage, crédits. credits : crédits, usage, créations."
+            },
+            {
+              "name": "alert_percent",
+              "type": "integer",
+              "required": false,
+              "description": "Part de l'usage de la semaine, en pourcentage, à partir de laquelle les réponses préviennent que la limite approche. 80 par défaut."
+            }
+          ],
+          "result": [
+            {
+              "name": "spend_first",
+              "type": "\"quota\" | \"included\" | \"credits\"",
+              "required": true,
+              "description": "L'ordre désormais en place. account_get donne ce qui reste."
+            },
+            {
+              "name": "alert_percent",
+              "type": "integer",
+              "required": true,
+              "description": "Le seuil d'avertissement désormais en place."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Conseils. Ne bloquent jamais."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "L'action a pu avoir lieu, être débitée ou créer un asset. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+            }
+          ],
+          "examples": [
+            {
+              "id": "included-first",
+              "title": "L'utilisateur a demandé que les créations incluses paient d'abord",
+              "input": {
+                "spend_first": "included"
+              },
+              "output": {
+                "spend_first": "included",
+                "alert_percent": 80,
+                "warnings": []
+              }
+            },
+            {
+              "id": "warn-earlier",
+              "title": "L'utilisateur a demandé à être prévenu dès 60 % de l'usage de la semaine",
+              "input": {
+                "alert_percent": 60
+              },
+              "output": {
+                "spend_first": "quota",
+                "alert_percent": 60,
                 "warnings": []
               }
             }
@@ -3170,7 +3500,7 @@
         {
           "name": "generation_open",
           "title": "Ouvrir une page Créer",
-          "description": "Ouvre la page du site qui crée un modèle, une texture, un ciel, une animation, un HUD ou un thème de HUD, ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance lui-même. Un texte n'est jamais mis dans l'adresse : un avertissement nomme ce qui reste à saisir. Pour lancer soi-même, prendre generation_quote.",
+          "description": "Ouvre la page du site qui crée un modèle, une texture, un ciel, une animation, un HUD ou un thème de HUD, ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance lui-même. Un texte n'est jamais mis dans l'adresse : un avertissement nomme ce qui reste à saisir. Pour lancer soi-même, prendre generation_start.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -3357,215 +3687,14 @@
           ]
         },
         {
-          "name": "generation_quote",
-          "title": "Chiffrer une génération",
-          "description": "Coût d'une génération avant de la lancer, et si le compte peut payer. Rien n'est lancé ni débité. Montrer le résultat à l'utilisateur, obtenir son accord, puis appeler generation_start avec les mêmes params et le max_cost donné ici.",
-          "availability": "stable",
-          "since": "1.0.0",
-          "runs": "hosted",
-          "scope": "read",
-          "cost": "free",
-          "long": "none",
-          "arguments": [
-            {
-              "name": "generator",
-              "type": "string",
-              "required": true,
-              "description": "Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate."
-            },
-            {
-              "name": "params",
-              "type": "object",
-              "required": true,
-              "description": "Paramètres de ce générateur : generator_get donne leur schéma. versionId prend un version_id d'asset_get ; absent : la dernière version prête."
-            }
-          ],
-          "result": [
-            {
-              "name": "quote",
-              "type": "object",
-              "required": true,
-              "description": ""
-            },
-            {
-              "name": "quote.mode",
-              "type": "\"credits\" | \"subscriber\"",
-              "required": true,
-              "description": "Comment le compte paie."
-            },
-            {
-              "name": "quote.cost",
-              "type": "number | null",
-              "required": true,
-              "description": "Coût en crédits. Null quand le compte ne voit pas de coût."
-            },
-            {
-              "name": "quote.lines",
-              "type": "object[] | null",
-              "required": false,
-              "description": "Détail du coût."
-            },
-            {
-              "name": "quote.lines[].key",
-              "type": "string",
-              "required": true,
-              "description": "Identifiant de la ligne, pas un texte pour l'utilisateur."
-            },
-            {
-              "name": "quote.lines[].credits",
-              "type": "number",
-              "required": true,
-              "description": ""
-            },
-            {
-              "name": "quote.can_pay",
-              "type": "boolean",
-              "required": true,
-              "description": ""
-            },
-            {
-              "name": "quote.reason",
-              "type": "string | null",
-              "required": false,
-              "description": "Pourquoi le compte ne peut pas payer."
-            },
-            {
-              "name": "quote.balance_after",
-              "type": "number | null",
-              "required": false,
-              "description": "Crédits restants ensuite."
-            },
-            {
-              "name": "quote.usage_percent",
-              "type": "number | null",
-              "required": false,
-              "description": "Part de l'abonnement déjà utilisée."
-            },
-            {
-              "name": "quote.max_cost",
-              "type": "number",
-              "required": true,
-              "description": "Valeur à passer à l'outil qui dépense."
-            },
-            {
-              "name": "warnings",
-              "type": "object[]",
-              "required": true,
-              "description": "Conseils. Ne bloquent jamais."
-            },
-            {
-              "name": "warnings[].code",
-              "type": "string",
-              "required": true,
-              "description": ""
-            },
-            {
-              "name": "warnings[].message",
-              "type": "string",
-              "required": true,
-              "description": ""
-            },
-            {
-              "name": "warnings[].how_to_fix",
-              "type": "string",
-              "required": true,
-              "description": ""
-            }
-          ],
-          "errors": [
-            {
-              "code": "validation.failed",
-              "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
-            },
-            {
-              "code": "generation.unknown_option",
-              "how_to_fix": "Ce générateur n'existe pas. Lire les identifiants avec generator_list."
-            },
-            {
-              "code": "generation.invalid_params",
-              "how_to_fix": "Corriger les paramètres listés dans « fields », chacun par son chemin (exemple : /params/type). generator_get donne le schéma exact de ce générateur."
-            },
-            {
-              "code": "generation.option_inactive",
-              "how_to_fix": "Ce générateur n'est pas disponible pour le moment. En choisir un autre avec generator_list."
-            },
-            {
-              "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
-            },
-            {
-              "code": "http.forbidden",
-              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
-            },
-            {
-              "code": "rate.limited",
-              "how_to_fix": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
-            },
-            {
-              "code": "tool.unavailable",
-              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
-            }
-          ],
-          "examples": [
-            {
-              "id": "stone-well",
-              "title": "Un modèle 3D depuis une image",
-              "input": {
-                "generator": "model3d.generate",
-                "params": {
-                  "image": "$fixture.concept",
-                  "type": "object",
-                  "profil": "standard"
-                }
-              },
-              "output": {
-                "quote": {
-                  "mode": "credits",
-                  "cost": 10,
-                  "lines": "$any",
-                  "can_pay": true,
-                  "reason": null,
-                  "balance_after": "$any",
-                  "usage_percent": null,
-                  "max_cost": 10
-                },
-                "warnings": "$any"
-              }
-            },
-            {
-              "id": "free",
-              "title": "Un traitement gratuit",
-              "input": {
-                "generator": "model3d.etalon",
-                "params": {
-                  "assetId": "$fixture.asset3d"
-                }
-              },
-              "output": {
-                "quote": {
-                  "mode": "credits",
-                  "cost": 0,
-                  "lines": [],
-                  "can_pay": true,
-                  "reason": null,
-                  "balance_after": "$any",
-                  "usage_percent": null,
-                  "max_cost": 0
-                },
-                "warnings": []
-              }
-            }
-          ]
-        },
-        {
           "name": "generation_start",
           "title": "Lancer une génération",
-          "description": "Lance une génération ou un traitement d'asset, lu dans generator_list. Peut coûter des crédits : montrer d'abord generation_quote, obtenir un oui clair de l'utilisateur pour ce lancement, puis passer son max_cost. Un oui vaut un lancement. Rend un travail tout de suite ; le lire avec job_get. Un traitement ajoute une version à l'asset, qui ne devient pas la version courante.",
+          "description": "Lance une génération ou un traitement de generator_list. Part aussitôt si cela ne coûte rien ou si l'usage de la semaine de l'abonnement paie : ne rien demander. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût de confirmation, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Lire le travail avec job_get. Un traitement ajoute une version, non courante.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "spend",
-          "cost": "quoted",
+          "cost": "confirmed",
           "long": "job",
           "arguments": [
             {
@@ -3581,24 +3710,24 @@
               "description": "Paramètres de ce générateur : generator_get donne leur schéma. versionId prend un version_id d'asset_get ; absent : la dernière version prête."
             },
             {
-              "name": "max_cost",
-              "type": "number",
-              "required": true,
-              "description": "Coût maximal, en crédits : recopier celui de generation_quote. Rien ne démarre au-dessus. Un coût chiffré n'est jamais débité au-delà, arrondi vers le bas."
+              "name": "confirm",
+              "type": "string",
+              "required": false,
+              "description": "Seulement après une réponse qui porte confirmation, et un oui clair de l'utilisateur à ce coût : sa valeur confirm. Un oui vaut un lancement."
             },
             {
               "name": "idempotency_key",
               "type": "string",
               "required": true,
-              "description": "Une chaîne unique. Même clé = même travail, jamais débité deux fois."
+              "description": "Une chaîne unique, la même dans l'appel qui confirme. Même clé = même travail, jamais débité deux fois."
             }
           ],
           "result": [
             {
               "name": "job",
-              "type": "object",
+              "type": "object | null",
               "required": true,
-              "description": ""
+              "description": "Le travail lancé. Null : rien n'a été lancé, voir confirmation."
             },
             {
               "name": "job.id",
@@ -3775,6 +3904,66 @@
               "description": ""
             },
             {
+              "name": "confirmation",
+              "type": "object | null",
+              "required": true,
+              "description": "Un coût à annoncer à l'utilisateur avant tout lancement. Null quand le travail a été lancé."
+            },
+            {
+              "name": "confirmation.pays",
+              "type": "\"credits\" | \"included\"",
+              "required": true,
+              "description": "credits : les crédits achetés. included : une création donnée par l'abonnement ou achetée dans un pack."
+            },
+            {
+              "name": "confirmation.credits",
+              "type": "number | null",
+              "required": true,
+              "description": "Crédits achetés que cela coûte, jamais débité au-delà : dire « N crédits ». Null si une création incluse paie."
+            },
+            {
+              "name": "confirmation.units",
+              "type": "object | null",
+              "required": true,
+              "description": "Créations incluses que cela coûte : dire « 1 modèle, reste 4 sur 5 ». Null si les crédits paient."
+            },
+            {
+              "name": "confirmation.units.kind",
+              "type": "string",
+              "required": true,
+              "description": "models, concepts (un par image), textures, animations, vfx, huds…"
+            },
+            {
+              "name": "confirmation.units.count",
+              "type": "integer",
+              "required": true,
+              "description": "Combien cela en prend."
+            },
+            {
+              "name": "confirmation.units.left",
+              "type": "integer",
+              "required": true,
+              "description": "Restantes maintenant, avant ce lancement."
+            },
+            {
+              "name": "confirmation.units.total",
+              "type": "integer",
+              "required": true,
+              "description": "Sur combien."
+            },
+            {
+              "name": "confirmation.out_of_pack",
+              "type": "string[]",
+              "required": true,
+              "description": "Options demandées qui empêchent une création incluse de payer."
+            },
+            {
+              "name": "confirmation.confirm",
+              "type": "string",
+              "required": true,
+              "description": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
+            },
+            {
               "name": "warnings",
               "type": "object[]",
               "required": true,
@@ -3821,10 +4010,6 @@
               "how_to_fix": "Rien n'a été lancé : la catégorie qui doit recevoir le résultat n'est pas disponible pour le moment. Le dire à l'utilisateur, et réessayer plus tard."
             },
             {
-              "code": "cost.over_max",
-              "how_to_fix": "Rien n'a été lancé. Montrer à l'utilisateur le coût donné dans le message et obtenir son accord, puis rappeler avec max_cost : {max_cost}."
-            },
-            {
               "code": "credits.cannot_pay",
               "how_to_fix": "Rien n'a été lancé. Donner à l'utilisateur le message et le lien de « url » pour débloquer le compte, puis rappeler avec les mêmes arguments."
             },
@@ -3856,13 +4041,12 @@
           "examples": [
             {
               "id": "game-format",
-              "title": "Mettre un modèle au format jeu (gratuit)",
+              "title": "Mettre un modèle au format jeu : gratuit, il part tout de suite",
               "input": {
                 "generator": "model3d.etalon",
                 "params": {
                   "assetId": "$fixture.asset3d"
                 },
-                "max_cost": 0,
                 "idempotency_key": "doc-etalon-1"
               },
               "output": {
@@ -3885,12 +4069,13 @@
                     }
                   }
                 },
+                "confirmation": null,
                 "warnings": []
               }
             },
             {
-              "id": "stone-well",
-              "title": "Un modèle 3D depuis une image de concept",
+              "id": "usage-pays",
+              "title": "Un abonné : l'usage de la semaine paie, il part tout de suite",
               "input": {
                 "generator": "model3d.generate",
                 "params": {
@@ -3898,7 +4083,67 @@
                   "type": "object",
                   "profil": "standard"
                 },
-                "max_cost": 10,
+                "idempotency_key": "doc-well-usage-1"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "queued",
+                  "progress": 0,
+                  "title": "$any",
+                  "cost": null,
+                  "charged": 0,
+                  "poll_after_s": 20,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "confirmation": null,
+                "warnings": "$any"
+              }
+            },
+            {
+              "id": "credits-announced",
+              "title": "Des crédits paieraient : le coût est annoncé, rien ne part",
+              "input": {
+                "generator": "model3d.generate",
+                "params": {
+                  "image": "$fixture.concept",
+                  "type": "object",
+                  "profil": "standard"
+                },
+                "idempotency_key": "doc-well-1"
+              },
+              "output": {
+                "job": null,
+                "confirmation": {
+                  "pays": "credits",
+                  "credits": 10,
+                  "units": null,
+                  "out_of_pack": [],
+                  "confirm": "$any"
+                },
+                "warnings": "$any"
+              }
+            },
+            {
+              "id": "credits-confirmed",
+              "title": "L'utilisateur a dit oui à 10 crédits : le même appel, avec confirm",
+              "input": {
+                "generator": "model3d.generate",
+                "params": {
+                  "image": "$fixture.concept",
+                  "type": "object",
+                  "profil": "standard"
+                },
+                "confirm": "$fixture.confirmCredits",
                 "idempotency_key": "doc-well-1"
               },
               "output": {
@@ -3921,6 +4166,65 @@
                     }
                   }
                 },
+                "confirmation": null,
+                "warnings": "$any"
+              }
+            },
+            {
+              "id": "model-announced",
+              "title": "Un modèle acheté dans un pack paierait : 1 modèle, reste 5 sur 5",
+              "input": {
+                "generator": "model3d.generate",
+                "params": {
+                  "image": "$fixture.concept",
+                  "type": "object",
+                  "profil": "standard"
+                },
+                "idempotency_key": "doc-well-pack-1"
+              },
+              "output": {
+                "job": null,
+                "confirmation": {
+                  "pays": "included",
+                  "credits": null,
+                  "units": {
+                    "kind": "models",
+                    "count": 1,
+                    "left": 5,
+                    "total": 5
+                  },
+                  "out_of_pack": [],
+                  "confirm": "$any"
+                },
+                "warnings": "$any"
+              }
+            },
+            {
+              "id": "option-out-of-pack",
+              "title": "Une option que le pack ne couvre pas : des crédits paieraient",
+              "input": {
+                "generator": "model3d.generate",
+                "params": {
+                  "image": "$fixture.concept",
+                  "type": "object",
+                  "profil": "standard",
+                  "options": [
+                    "finesse=ultra"
+                  ]
+                },
+                "idempotency_key": "doc-well-pack-2"
+              },
+              "output": {
+                "job": null,
+                "confirmation": {
+                  "pays": "credits",
+                  "credits": 13,
+                  "units": null,
+                  "out_of_pack": [
+                    "finesse=ultra"
+                  ],
+                  "confirm": "$any"
+                },
                 "warnings": "$any"
               }
             }
@@ -3929,7 +4233,7 @@
         {
           "name": "generator_get",
           "title": "Lire un générateur",
-          "description": "Paramètres exacts d'un générateur, en JSON Schema : valeurs, défauts, limites et règles entre eux. Aussi ce que le site conseille pour chaque type. À lire avant generation_quote ou generation_start : ne jamais deviner un paramètre.",
+          "description": "Paramètres exacts d'un générateur, en JSON Schema : valeurs, défauts, limites et règles entre eux. Aussi ce que le site conseille pour chaque type. À lire avant generation_start : ne jamais deviner un paramètre.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",

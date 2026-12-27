@@ -35,7 +35,7 @@ const bytes = (entries) => Buffer.byteLength(JSON.stringify({ tools: entries }))
 
 /** Where each tool that repeats a job holds it. */
 const JOBS = {
-	generation_start: ({ job }) => job,
+	generation_start: ({ job }) => job.anyOf[0],
 	upload_finish: ({ job }) => job,
 	asset_upload: ({ job }) => job,
 	studio_open: ({ job }) => job.anyOf[0],
@@ -112,8 +112,18 @@ test('a complete answer passes the short form', () => {
 		next: { tool: 'job_get', args: { job_id: 'gen_1' } }
 	}
 	const answer = { job, warnings: [error] }
-	for (const name of ['job_get', 'generation_start', 'upload_finish', 'asset_upload'])
+	for (const name of ['job_get', 'upload_finish', 'asset_upload'])
 		assert.deepEqual(problemsOf(validator.compile(outputOf(name)), answer), [], name)
+	const started = validator.compile(outputOf('generation_start'))
+	assert.deepEqual(problemsOf(started, { ...answer, confirmation: null }), [])
+	const confirmation = {
+		pays: 'included',
+		credits: null,
+		units: { kind: 'models', count: 1, left: 4, total: 5 },
+		out_of_pack: [],
+		confirm: 'c1'
+	}
+	assert.deepEqual(problemsOf(started, { job: null, confirmation, warnings: [error] }), [])
 	const listed = validator.compile(outputOf('job_list'))
 	assert.deepEqual(problemsOf(listed, { jobs: [job], next_cursor: null, warnings: [error] }), [])
 
