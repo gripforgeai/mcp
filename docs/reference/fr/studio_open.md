@@ -23,7 +23,7 @@ Ouvre un asset à la main : modèle 3D, texture, ciel, animation, HUD, thème, e
 | --- | --- | --- | --- |
 | `asset_id` | `string` | oui | Asset de l'espace de cette clé, lu dans asset_search. |
 | `tab` | `"preview" \| "mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons" \| "place"` | non | Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio ». place : l'utilisateur montre un endroit. Un effet visuel : aucun. |
-| `version` | `integer` | non | Version à ouvrir. Absent : la plus récente, la seule que face, dressing, animation et edit ouvrent : une autre rend validation.failed. |
+| `version` | `integer` | non | Version à ouvrir. Absent : la plus récente, la seule que dressing et edit ouvrent : une autre rend validation.failed. |
 | `settings` | `object` | non | Vue et réglages déjà en place. Leurs valeurs, par studio et onglet : doc_search « réglages du studio ». Exemple : {"light": "sunset"}. |
 | `settings.*` | `string \| number \| boolean \| any[] \| object` | non |  |
 

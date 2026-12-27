@@ -376,3 +376,22 @@ test('the README of the assets names the tools that are planned, and the three s
 		/Pour la\s+libérer :.*`pack_save`.*`asset_update`.*`current_version`.*`asset_delete`/s
 	)
 })
+
+test('an example writes null where its test data say so: a server replays "$any" as a value that is there', () => {
+	const sets = (name) =>
+		Object.fromEntries(tool(name).examples.map((example) => [example.id, example]))
+	const [get, search, save, remove] = ['asset_get', 'asset_search', 'project_save', 'project_delete'].map(sets)
+	// In "minimal" no asset is in a project, and the project has no theme and no asset.
+	for (const id of ['my-model', 'compressed']) assert.equal(get[id].output.project_id, null, id)
+	for (const id of ['my-models', 'proposed-images'])
+		assert.equal(search[id].output.assets[0].project_id, null, id)
+	for (const id of ['in-project', 'no-project'])
+		assert.equal(search[id].output.next_cursor, null, id)
+	for (const id of ['rename', 'sort']) assert.equal(save[id].output.project.theme_asset_id, null, id)
+	for (const id of ['preview', 'confirmed'])
+		assert.equal(remove[id].output.project.theme_asset_id, null, id)
+	// A pack only holds assets of one project: its example starts from the data that have one.
+	assert.equal(get.pack.given, 'project')
+	assert.equal(get.pack.output.project_id, '$fixture.project')
+	assert.deepEqual(get.pack.output.warnings, [])
+})

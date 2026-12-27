@@ -254,7 +254,7 @@
             "status": "ready",
             "proposal": false,
             "studio_url": "$any",
-            "project_id": "$any"
+            "project_id": null
           }
         ],
         "total": "$any",
@@ -317,7 +317,7 @@
             "status": "ready",
             "proposal": true,
             "studio_url": null,
-            "project_id": "$any"
+            "project_id": null
           }
         ],
         "total": "$any",
@@ -339,7 +339,7 @@
       "output": {
         "assets": "$any",
         "total": "$any",
-        "next_cursor": "$any",
+        "next_cursor": null,
         "warnings": []
       }
     },
@@ -356,7 +356,7 @@
       "output": {
         "assets": "$any",
         "total": "$any",
-        "next_cursor": "$any",
+        "next_cursor": null,
         "warnings": []
       }
     }

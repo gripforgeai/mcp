@@ -126,8 +126,8 @@
     },
     {
       "text": {
-        "en": "Put the animation on the model: `clip_add` when it is in your list, see `mcp/guides/elements`. Otherwise the user does it by hand: `studio_open` with the tab `animation`, which takes a rigged model and its latest version.",
-        "fr": "Mettre l'animation sur le modèle : `clip_add` s'il est dans votre liste, voir `mcp/guides/elements`. Sinon l'utilisateur le fait à la main : `studio_open` avec l'onglet `animation`, qui prend un modèle avec squelette et sa dernière version."
+        "en": "Put the animation on the model: `clip_add` when it is in your list, see `mcp/guides/elements`. Otherwise the user does it by hand: `studio_open` with the tab `animation`, which takes a rigged model.",
+        "fr": "Mettre l'animation sur le modèle : `clip_add` s'il est dans votre liste, voir `mcp/guides/elements`. Sinon l'utilisateur le fait à la main : `studio_open` avec l'onglet `animation`, qui prend un modèle avec squelette."
       }
     }
   ],

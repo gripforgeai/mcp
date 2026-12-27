@@ -163,7 +163,7 @@
         "project": {
           "project_id": "$fixture.project",
           "name": "Castle, winter",
-          "theme_asset_id": "$any"
+          "theme_asset_id": null
         },
         "moved": [],
         "warnings": []
@@ -205,7 +205,7 @@
         "project": {
           "project_id": "$fixture.project",
           "name": "$any",
-          "theme_asset_id": "$any"
+          "theme_asset_id": null
         },
         "moved": [
           {

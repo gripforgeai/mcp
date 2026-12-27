@@ -103,7 +103,7 @@ Result:
       "status": "ready",
       "proposal": false,
       "studio_url": "$any",
-      "project_id": "$any"
+      "project_id": null
     }
   ],
   "total": "$any",
@@ -186,7 +186,7 @@ Result:
       "status": "ready",
       "proposal": true,
       "studio_url": null,
-      "project_id": "$any"
+      "project_id": null
     }
   ],
   "total": "$any",
@@ -217,7 +217,7 @@ Result:
 {
   "assets": "$any",
   "total": "$any",
-  "next_cursor": "$any",
+  "next_cursor": null,
   "warnings": []
 }
 ```
@@ -243,7 +243,7 @@ Result:
 {
   "assets": "$any",
   "total": "$any",
-  "next_cursor": "$any",
+  "next_cursor": null,
   "warnings": []
 }
 ```

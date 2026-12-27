@@ -109,7 +109,7 @@ A skeleton is made by the process `model3d.autorig`, not by hand in a studio. Th
    }
    ```
 
-9. Put the animation on the model: `clip_add` when it is in your list, see `mcp/guides/elements`. Otherwise the user does it by hand: `studio_open` with the tab `animation`, which takes a rigged model and its latest version.
+9. Put the animation on the model: `clip_add` when it is in your list, see `mcp/guides/elements`. Otherwise the user does it by hand: `studio_open` with the tab `animation`, which takes a rigged model.
 
 `$fixture.…` stands for a value read in an answer before, such as an identifier, or given by the user: never a value to guess.
 

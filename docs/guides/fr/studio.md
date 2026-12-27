@@ -79,6 +79,6 @@ Certains changements se font à la main, par l'utilisateur. `studio_open` ouvre 
 
 - `face` : un personnage, un asset de type `humanoid` ou avec l'étiquette `character`.
 - `animation` : un modèle avec squelette.
-- `face`, `dressing`, `animation` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.
+- `dressing` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.
 - Un effet visuel n'a pas d'onglet.
 - `place` ne retouche rien : l'utilisateur montre un endroit, voir `mcp/guides/place`.

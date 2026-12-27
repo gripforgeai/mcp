@@ -121,14 +121,14 @@ Result:
   "project": {
     "project_id": "$fixture.project",
     "name": "Castle, winter",
-    "theme_asset_id": "$any"
+    "theme_asset_id": null
   },
   "moved": [],
   "warnings": []
 }
 ```
 
-`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+`$fixture.…` stands for a value of your own, such as an identifier.
 
 ### Choose the theme that previews the HUDs of a project
 
@@ -183,7 +183,7 @@ Result:
   "project": {
     "project_id": "$fixture.project",
     "name": "$any",
-    "theme_asset_id": "$any"
+    "theme_asset_id": null
   },
   "moved": [
     {

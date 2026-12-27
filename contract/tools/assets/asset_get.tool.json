@@ -360,7 +360,7 @@
           "proposal": false
         },
         "community_id": null,
-        "project_id": "$any",
+        "project_id": null,
         "description": null,
         "kind": "$any",
         "tags": [],
@@ -468,7 +468,7 @@
           "proposal": false
         },
         "community_id": null,
-        "project_id": "$any",
+        "project_id": null,
         "description": null,
         "kind": "$any",
         "tags": [],
@@ -506,7 +506,7 @@
     },
     {
       "id": "pack",
-      "given": "minimal",
+      "given": "project",
       "title": {
         "en": "What a pack contains",
         "fr": "Ce que contient un pack"
@@ -524,7 +524,7 @@
           "proposal": false
         },
         "community_id": null,
-        "project_id": "$any",
+        "project_id": "$fixture.project",
         "description": null,
         "kind": null,
         "tags": [],
@@ -544,7 +544,7 @@
             "published": "$any"
           }
         ],
-        "warnings": "$any"
+        "warnings": []
       }
     }
   ]

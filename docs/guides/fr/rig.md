@@ -109,7 +109,7 @@ Un squelette se fait par le traitement `model3d.autorig`, pas à la main dans un
    }
    ```
 
-9. Mettre l'animation sur le modèle : `clip_add` s'il est dans votre liste, voir `mcp/guides/elements`. Sinon l'utilisateur le fait à la main : `studio_open` avec l'onglet `animation`, qui prend un modèle avec squelette et sa dernière version.
+9. Mettre l'animation sur le modèle : `clip_add` s'il est dans votre liste, voir `mcp/guides/elements`. Sinon l'utilisateur le fait à la main : `studio_open` avec l'onglet `animation`, qui prend un modèle avec squelette.
 
 `$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant, ou donnée par l'utilisateur : jamais une valeur à deviner.
 

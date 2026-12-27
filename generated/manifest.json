@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:29b3c138abd7a121735a9a0151873b611580095502545bd3f375d34ae119882c",
+  "fingerprint": "sha256:d3b0cf07fbb9e11071dc0390f814f915165f365b71f6527ac07769e8038f6f7b",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. To let the user create on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits. All: mcp/guides. More: doc_search.",
   "categories": [
@@ -10492,7 +10492,7 @@
               "proposal": false
             },
             "community_id": null,
-            "project_id": "$any",
+            "project_id": null,
             "description": null,
             "kind": "$any",
             "tags": [],
@@ -10606,7 +10606,7 @@
               "proposal": false
             },
             "community_id": null,
-            "project_id": "$any",
+            "project_id": null,
             "description": null,
             "kind": "$any",
             "tags": [],
@@ -10646,7 +10646,7 @@
         },
         {
           "id": "pack",
-          "given": "minimal",
+          "given": "project",
           "title": {
             "en": "What a pack contains",
             "fr": "Ce que contient un pack"
@@ -10664,7 +10664,7 @@
               "proposal": false
             },
             "community_id": null,
-            "project_id": "$any",
+            "project_id": "$fixture.project",
             "description": null,
             "kind": null,
             "tags": [],
@@ -10686,7 +10686,7 @@
                 "published": "$any"
               }
             ],
-            "warnings": "$any"
+            "warnings": []
           }
         }
       ]
@@ -11277,7 +11277,7 @@
                 "status": "ready",
                 "proposal": false,
                 "studio_url": "$any",
-                "project_id": "$any"
+                "project_id": null
               }
             ],
             "total": "$any",
@@ -11342,7 +11342,7 @@
                 "status": "ready",
                 "proposal": true,
                 "studio_url": null,
-                "project_id": "$any"
+                "project_id": null
               }
             ],
             "total": "$any",
@@ -11364,7 +11364,7 @@
           "output": {
             "assets": "$any",
             "total": "$any",
-            "next_cursor": "$any",
+            "next_cursor": null,
             "warnings": []
           }
         },
@@ -11381,7 +11381,7 @@
           "output": {
             "assets": "$any",
             "total": "$any",
-            "next_cursor": "$any",
+            "next_cursor": null,
             "warnings": []
           }
         }
@@ -16043,7 +16043,7 @@
             "project": {
               "project_id": "$fixture.project",
               "name": "$any",
-              "theme_asset_id": "$any"
+              "theme_asset_id": null
             },
             "released": "$any",
             "released_total": "$any",
@@ -16068,7 +16068,7 @@
             "project": {
               "project_id": "$fixture.project",
               "name": "$any",
-              "theme_asset_id": "$any"
+              "theme_asset_id": null
             },
             "released": "$any",
             "released_total": "$any",
@@ -16482,7 +16482,7 @@
             "project": {
               "project_id": "$fixture.project",
               "name": "Castle, winter",
-              "theme_asset_id": "$any"
+              "theme_asset_id": null
             },
             "moved": [],
             "warnings": []
@@ -16526,7 +16526,7 @@
             "project": {
               "project_id": "$fixture.project",
               "name": "$any",
-              "theme_asset_id": "$any"
+              "theme_asset_id": null
             },
             "moved": [
               {
@@ -19627,8 +19627,8 @@
           "version": {
             "type": "integer",
             "minimum": 1,
-            "description": "Version to open. Left out: the latest one, the only one that face, dressing, animation and edit open: another gives validation.failed.",
-            "x-fr": "Version à ouvrir. Absent : la plus récente, la seule que face, dressing, animation et edit ouvrent : une autre rend validation.failed."
+            "description": "Version to open. Left out: the latest one, the only one that dressing and edit open: another gives validation.failed.",
+            "x-fr": "Version à ouvrir. Absent : la plus récente, la seule que dressing et edit ouvrent : une autre rend validation.failed."
           },
           "settings": {
             "type": "object",
@@ -23322,8 +23322,8 @@
         },
         {
           "text": {
-            "en": "Put the animation on the model: `clip_add` when it is in your list, see `mcp/guides/elements`. Otherwise the user does it by hand: `studio_open` with the tab `animation`, which takes a rigged model and its latest version.",
-            "fr": "Mettre l'animation sur le modèle : `clip_add` s'il est dans votre liste, voir `mcp/guides/elements`. Sinon l'utilisateur le fait à la main : `studio_open` avec l'onglet `animation`, qui prend un modèle avec squelette et sa dernière version."
+            "en": "Put the animation on the model: `clip_add` when it is in your list, see `mcp/guides/elements`. Otherwise the user does it by hand: `studio_open` with the tab `animation`, which takes a rigged model.",
+            "fr": "Mettre l'animation sur le modèle : `clip_add` s'il est dans votre liste, voir `mcp/guides/elements`. Sinon l'utilisateur le fait à la main : `studio_open` avec l'onglet `animation`, qui prend un modèle avec squelette."
           }
         }
       ],
@@ -23459,8 +23459,8 @@
             "fr": "Onglets qui demandent quelque chose"
           },
           "text": {
-            "en": "- `face`: a character, an asset of kind `humanoid` or with the tag `character`.\n- `animation`: a rigged model.\n- `face`, `dressing`, `animation` and `edit` only open the latest version: another `version` is refused.\n- A visual effect has no tab.\n- `place` edits nothing: the user shows a spot, see `mcp/guides/place`.",
-            "fr": "- `face` : un personnage, un asset de type `humanoid` ou avec l'étiquette `character`.\n- `animation` : un modèle avec squelette.\n- `face`, `dressing`, `animation` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.\n- Un effet visuel n'a pas d'onglet.\n- `place` ne retouche rien : l'utilisateur montre un endroit, voir `mcp/guides/place`."
+            "en": "- `face`: a character, an asset of kind `humanoid` or with the tag `character`.\n- `animation`: a rigged model.\n- `dressing` and `edit` only open the latest version: another `version` is refused.\n- A visual effect has no tab.\n- `place` edits nothing: the user shows a spot, see `mcp/guides/place`.",
+            "fr": "- `face` : un personnage, un asset de type `humanoid` ou avec l'étiquette `character`.\n- `animation` : un modèle avec squelette.\n- `dressing` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.\n- Un effet visuel n'a pas d'onglet.\n- `place` ne retouche rien : l'utilisateur montre un endroit, voir `mcp/guides/place`."
           }
         }
       ]

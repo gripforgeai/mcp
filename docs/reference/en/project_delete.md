@@ -84,7 +84,7 @@ Result:
   "project": {
     "project_id": "$fixture.project",
     "name": "$any",
-    "theme_asset_id": "$any"
+    "theme_asset_id": null
   },
   "released": "$any",
   "released_total": "$any",
@@ -118,7 +118,7 @@ Result:
   "project": {
     "project_id": "$fixture.project",
     "name": "$any",
-    "theme_asset_id": "$any"
+    "theme_asset_id": null
   },
   "released": "$any",
   "released_total": "$any",

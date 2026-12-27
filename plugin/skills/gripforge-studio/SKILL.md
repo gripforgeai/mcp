@@ -78,7 +78,7 @@ Some changes are made by hand, by the user. `studio_open` opens the studio of an
 
 - `face`: a character, an asset of kind `humanoid` or with the tag `character`.
 - `animation`: a rigged model.
-- `face`, `dressing`, `animation` and `edit` only open the latest version: another `version` is refused.
+- `dressing` and `edit` only open the latest version: another `version` is refused.
 - A visual effect has no tab.
 - `place` edits nothing: the user shows a spot, see `mcp/guides/place`.
 

@@ -121,14 +121,14 @@ Résultat :
   "project": {
     "project_id": "$fixture.project",
     "name": "Castle, winter",
-    "theme_asset_id": "$any"
+    "theme_asset_id": null
   },
   "moved": [],
   "warnings": []
 }
 ```
 
-`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+`$fixture.…` remplace une valeur à vous, comme un identifiant.
 
 ### Choisir le thème des aperçus des HUD d'un projet
 
@@ -183,7 +183,7 @@ Résultat :
   "project": {
     "project_id": "$fixture.project",
     "name": "$any",
-    "theme_asset_id": "$any"
+    "theme_asset_id": null
   },
   "moved": [
     {

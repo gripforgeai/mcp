@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:29b3c138abd7a121735a9a0151873b611580095502545bd3f375d34ae119882c",
+  "fingerprint": "sha256:d3b0cf07fbb9e11071dc0390f814f915165f365b71f6527ac07769e8038f6f7b",
   "language": "en",
   "categories": [
     {
@@ -2696,7 +2696,7 @@
                   "proposal": false
                 },
                 "community_id": null,
-                "project_id": "$any",
+                "project_id": null,
                 "description": null,
                 "kind": "$any",
                 "tags": [],
@@ -2802,7 +2802,7 @@
                   "proposal": false
                 },
                 "community_id": null,
-                "project_id": "$any",
+                "project_id": null,
                 "description": null,
                 "kind": "$any",
                 "tags": [],
@@ -2856,7 +2856,7 @@
                   "proposal": false
                 },
                 "community_id": null,
-                "project_id": "$any",
+                "project_id": "$fixture.project",
                 "description": null,
                 "kind": null,
                 "tags": [],
@@ -2878,7 +2878,7 @@
                     "published": "$any"
                   }
                 ],
-                "warnings": "$any"
+                "warnings": []
               }
             }
           ]
@@ -3375,7 +3375,7 @@
                     "status": "ready",
                     "proposal": false,
                     "studio_url": "$any",
-                    "project_id": "$any"
+                    "project_id": null
                   }
                 ],
                 "total": "$any",
@@ -3432,7 +3432,7 @@
                     "status": "ready",
                     "proposal": true,
                     "studio_url": null,
-                    "project_id": "$any"
+                    "project_id": null
                   }
                 ],
                 "total": "$any",
@@ -3450,7 +3450,7 @@
               "output": {
                 "assets": "$any",
                 "total": "$any",
-                "next_cursor": "$any",
+                "next_cursor": null,
                 "warnings": []
               }
             },
@@ -3463,7 +3463,7 @@
               "output": {
                 "assets": "$any",
                 "total": "$any",
-                "next_cursor": "$any",
+                "next_cursor": null,
                 "warnings": []
               }
             }
@@ -7342,7 +7342,7 @@
                 "project": {
                   "project_id": "$fixture.project",
                   "name": "$any",
-                  "theme_asset_id": "$any"
+                  "theme_asset_id": null
                 },
                 "released": "$any",
                 "released_total": "$any",
@@ -7363,7 +7363,7 @@
                 "project": {
                   "project_id": "$fixture.project",
                   "name": "$any",
-                  "theme_asset_id": "$any"
+                  "theme_asset_id": null
                 },
                 "released": "$any",
                 "released_total": "$any",
@@ -7674,7 +7674,7 @@
                 "project": {
                   "project_id": "$fixture.project",
                   "name": "Castle, winter",
-                  "theme_asset_id": "$any"
+                  "theme_asset_id": null
                 },
                 "moved": [],
                 "warnings": []
@@ -7710,7 +7710,7 @@
                 "project": {
                   "project_id": "$fixture.project",
                   "name": "$any",
-                  "theme_asset_id": "$any"
+                  "theme_asset_id": null
                 },
                 "moved": [
                   {
@@ -10113,7 +10113,7 @@
               "name": "version",
               "type": "integer",
               "required": false,
-              "description": "Version to open. Left out: the latest one, the only one that face, dressing, animation and edit open: another gives validation.failed."
+              "description": "Version to open. Left out: the latest one, the only one that dressing and edit open: another gives validation.failed."
             },
             {
               "name": "settings",

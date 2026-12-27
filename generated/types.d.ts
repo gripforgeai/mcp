@@ -1302,7 +1302,7 @@ export interface Tools {
 			asset_id: string
 			/** Tab to show first, of the studio of this asset: doc_search "studio settings". place: the user shows a spot instead. A visual effect: none. */
 			tab?: "preview" | "mesh" | "texture" | "rig" | "face" | "dressing" | "animation" | "export" | "pinceau" | "cartes" | "phrase" | "edit" | "request" | "settings" | "code" | "colors" | "shapes" | "texts" | "icons" | "place"
-			/** Version to open. Left out: the latest one, the only one that face, dressing, animation and edit open: another gives validation.failed. */
+			/** Version to open. Left out: the latest one, the only one that dressing and edit open: another gives validation.failed. */
 			version?: number
 			/** View and settings already in place. Their values, by studio and tab: doc_search "studio settings". Example: {"light": "sunset"}. */
 			settings?: Record<string, string | number | boolean | unknown[] | Record<string, unknown>>

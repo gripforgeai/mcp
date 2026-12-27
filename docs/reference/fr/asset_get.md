@@ -133,7 +133,7 @@ Résultat :
     "proposal": false
   },
   "community_id": null,
-  "project_id": "$any",
+  "project_id": null,
   "description": null,
   "kind": "$any",
   "tags": [],
@@ -265,7 +265,7 @@ Résultat :
     "proposal": false
   },
   "community_id": null,
-  "project_id": "$any",
+  "project_id": null,
   "description": null,
   "kind": "$any",
   "tags": [],
@@ -332,7 +332,7 @@ Résultat :
     "proposal": false
   },
   "community_id": null,
-  "project_id": "$any",
+  "project_id": "$fixture.project",
   "description": null,
   "kind": null,
   "tags": [],
@@ -354,7 +354,7 @@ Résultat :
       "published": "$any"
     }
   ],
-  "warnings": "$any"
+  "warnings": []
 }
 ```
 
