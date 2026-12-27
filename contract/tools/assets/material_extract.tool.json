@@ -29,8 +29,8 @@
     "fr": "Extraire un matériau en texture"
   },
   "description": {
-    "en": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. The new asset has the licenses of the model.",
-    "fr": "Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, lu dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Le nouvel asset a les licences du modèle."
+    "en": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.",
+    "fr": "Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, lu dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Recette : doc_get mcp/guides/elements."
   },
   "input": {
     "type": "object",

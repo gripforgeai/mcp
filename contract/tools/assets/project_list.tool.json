@@ -29,8 +29,8 @@
     "fr": "Lister les projets de Mes assets"
   },
   "description": {
-    "en": "List the projects of \"My assets\": the folders in which the user sorts assets. They are not games. A pack only holds assets of one same project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets.",
-    "fr": "Liste les projets de « Mes assets » : les dossiers où l'utilisateur range ses assets. Ce ne sont pas des jeux. Un pack ne réunit que des assets d'un même projet : lire ceci avant pack_save. asset_search avec project_id liste les assets d'un projet ; project_save en crée un ou déplace des assets."
+    "en": "List the projects of \"My assets\": the folders in which the user sorts assets. They are not games. A pack only holds assets of one same project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets. Recipe: doc_get mcp/guides/packs.",
+    "fr": "Liste les projets de « Mes assets » : les dossiers où l'utilisateur range ses assets. Ce ne sont pas des jeux. Un pack ne réunit que des assets d'un même projet : lire ceci avant pack_save. asset_search avec project_id liste les assets d'un projet ; project_save en crée un ou déplace des assets. Recette : doc_get mcp/guides/packs."
   },
   "input": {
     "type": "object",

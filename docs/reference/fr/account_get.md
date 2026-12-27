@@ -4,7 +4,7 @@
 
 **Lire le compte**
 
-Compte, espace et stockage de la clé actuelle, et ce qui paie une génération : usage de la semaine de l'abonnement en pourcentage, créations incluses restantes (X sur Y), crédits, ce qui paie d'abord. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits.
+Compte, espace et stockage de la clé actuelle, et ce qui paie une génération : usage de la semaine de l'abonnement en pourcentage, créations incluses restantes (X sur Y), crédits, ce qui paie d'abord. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits. Recette : doc_get mcp/guides/credits.
 
 |  |  |
 | --- | --- |

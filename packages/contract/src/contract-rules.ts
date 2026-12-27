@@ -1,7 +1,9 @@
 // Rules about the contract as a whole: size, names against each other, instructions, and what the
 // last published version promised.
 import { isDeepStrictEqual } from 'node:util'
-import { isObject, shortFormOf, visitSchemas, withShortForms } from './json-schema.js'
+import { citedTools, PRICE } from './cited.js'
+import { citedGuides, docIdOf } from './guide-rules.js'
+import { shortFormOf, visitSchemas, withShortForms } from './json-schema.js'
 import { hiddenBy, toolListEntry } from './listing.js'
 import { checkStudioUrls } from './studio-urls.js'
 import type { Contract, Finding, JsonSchema, Tool } from './types.js'
@@ -13,6 +15,8 @@ export const LIMITS = {
 	local: 4,
 	alwaysLoad: 3,
 	instructions: 2000,
+	/** Recipes that doc_get serves. Each one is also a skill, whose description a client keeps loaded. */
+	guides: 12,
 	/** Some clients only show the beginning: the first paragraph must stand alone. */
 	firstParagraph: 500,
 	descriptionsBytes: 12 * 1024,
@@ -41,6 +45,7 @@ export function checkWhole(contract: Contract, state: ContractState): Finding[] 
 		...checkPairs(contract.tools.map(({ name }) => name)),
 		...checkWholeForms(contract.tools),
 		...checkInstructions(contract, state.awaited),
+		...checkGuideLinks(contract),
 		...checkReleased(contract, state.version)
 	]
 }
@@ -56,7 +61,7 @@ export interface Measure {
  * What has a ceiling, and where it stands. Planned tools count too: the size must be known before they
  * are served.
  */
-export function measureContract({ tools, instructions }: Contract): Measure[] {
+export function measureContract({ tools, instructions, guides }: Contract): Measure[] {
 	const entries = tools.map(toolListEntry)
 	const bytes = (value: string) => Buffer.byteLength(value)
 	const listBytes = (list: Tool[]) => bytes(JSON.stringify({ tools: list.map(toolListEntry) }))
@@ -83,6 +88,7 @@ export function measureContract({ tools, instructions }: Contract): Measure[] {
 			Math.max(...Object.values(toolLists(tools)).map(listBytes)),
 			LIMITS.toolListBytes
 		],
+		['guides', 'recipes', guides.length, LIMITS.guides],
 		[INSTRUCTIONS, 'characters', [...instructions].length, LIMITS.instructions],
 		[
 			INSTRUCTIONS,
@@ -152,17 +158,9 @@ function checkWholeForms(tools: Tool[]): Finding[] {
 	})
 }
 
-/** The text sent at connection only names tools that the agent will find. */
+/** The text sent at connection only names tools that the agent will find, and tells no price. */
 function checkInstructions(contract: Contract, awaited: readonly string[]): Finding[] {
-	const verbs = contract.verbs.map(({ id }) => id)
-	const objects = contract.categories.flatMap((category) => category.objects)
-	const fields = fieldsOf(contract)
-	const words = contract.instructions.match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? []
-	const cited = [...new Set(words)].filter((word) => {
-		const parts = word.split('_')
-		// `asset_id` starts like a tool, but it is an argument. A name that ends with a verb is a tool.
-		return verbs.includes(parts.at(-1)!) || (objects.includes(parts[0]!) && !fields.has(word))
-	})
+	const cited = citedTools(contract.instructions, contract)
 	const stable = contract.tools
 		.filter(({ availability }) => availability === 'stable')
 		.map(({ name }) => name)
@@ -173,22 +171,41 @@ function checkInstructions(contract: Contract, awaited: readonly string[]): Find
 			.map((name) => finding(`"${name}" is not a stable tool`)),
 		...awaited
 			.filter((name) => stable.includes(name) || !cited.includes(name))
-			.map((name) => finding(`"${name}" is no longer awaited: remove it from the list`))
+			.map((name) => finding(`"${name}" is no longer awaited: remove it from the list`)),
+		...(PRICE.test(contract.instructions)
+			? [finding('no price here: the server tells what a start costs')]
+			: [])
 	]
 }
 
-/** Names of the arguments and of the fields of the results, at any depth. */
-function fieldsOf({ tools, shapes }: Contract): Set<string> {
-	const names = new Set<string>()
-	for (const schema of [
-		...tools.flatMap(({ input, output }) => [input, output]),
-		...Object.values(shapes)
-	]) {
-		visitSchemas(schema, ({ properties }) => {
-			if (isObject(properties)) for (const name of Object.keys(properties)) names.add(name)
-		})
-	}
-	return names
+/**
+ * A recipe is read with doc_get, by the id that the instructions and the descriptions give: `guide-<id>`. One that is
+ * named must exist, and one that nothing names would never be read.
+ */
+function checkGuideLinks({ instructions, tools, guides }: Contract): Finding[] {
+	const ids = guides.map(({ id }) => docIdOf(id))
+	const sources: [file: string, text: string][] = [
+		[INSTRUCTIONS, instructions],
+		...tools.flatMap(({ file, description }): [string, string][] => [
+			[file, description.en],
+			[file, description.fr]
+		])
+	]
+	const named = new Set(sources.flatMap(([, text]) => citedGuides(text)))
+	return [
+		...sources.flatMap(([file, text]) =>
+			citedGuides(text)
+				.filter((id) => !ids.includes(id))
+				.map((id) => ({ file, rule: 'guide', message: `"${id}" is not a recipe` }))
+		),
+		...guides
+			.filter(({ id }) => !named.has(docIdOf(id)))
+			.map(({ file, id }) => ({
+				file,
+				rule: 'guide',
+				message: `nothing sends an agent to "${docIdOf(id)}": name it in the instructions or in the description of a tool`
+			}))
+	]
 }
 
 const minorOf = (version: string) => version.split('.').slice(0, 2).map(Number) as [number, number]

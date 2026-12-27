@@ -49,6 +49,11 @@
           "description": "Seconds to wait before job_get. Null when the job is over.",
           "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
         },
+        "created_at": {
+          "type": "string",
+          "description": "When it was asked for: ISO 8601, UTC.",
+          "x-fr": "Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier."
+        },
         "result": {
           "x-short": {
             "whole_in": "job_get",

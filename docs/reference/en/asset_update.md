@@ -4,7 +4,7 @@
 
 **Change or keep an asset**
 
-Change name, description, tags, category, main type (kind), licenses, current version of an asset, a version's note, or the images of its page (media). model3d.autorig takes kinds humanoid, mob, creature; the studio's face tab, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Pack: pack_save.
+Change name, description, tags, category, main type (kind), licenses, current version of an asset, a version note, or the images of its page (media). model3d.autorig takes humanoid, mob, creature. A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Pack: pack_save. Recipe: doc_get mcp/guides/versions.
 
 |  |  |
 | --- | --- |

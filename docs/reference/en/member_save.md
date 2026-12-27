@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Invite someone to the space of this key by e-mail, send an invitation again, or change the role of a member. An invitation sends a real e-mail, and whoever accepts can use every asset of the space. Two steps. Without confirm, nothing is done: the answer says what would change. Show it, get a clear yes from the user, then call again with its confirm. Each time.
+Invite someone to the space by e-mail, send an invitation again, or change a role. An invitation sends a real e-mail, and whoever accepts can use every asset of the space. Two steps: without confirm, nothing is done. Show what the answer says, get a clear yes from the user, then call again with its confirm. Each time. Recipe: doc_get mcp/guides/team.
 
 |  |  |
 | --- | --- |

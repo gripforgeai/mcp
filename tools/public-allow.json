@@ -26,6 +26,7 @@
     "package-lock.json",
     "package.json",
     "packages",
+    "plugin",
     "server.json",
     "smithery.yaml",
     "test",
@@ -137,6 +138,12 @@
       "file": "contract/errors.json",
       "rule": "admin",
       "count": 2,
+      "reason": "Not an administration tool: admin is a role of a member in a space, as the page Team of the site names it."
+    },
+    {
+      "file": "contract/guides/team.guide.json",
+      "rule": "admin",
+      "count": 6,
       "reason": "Not an administration tool: admin is a role of a member in a space, as the page Team of the site names it."
     },
     {

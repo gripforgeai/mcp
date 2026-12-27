@@ -28,7 +28,7 @@ A finished job has `result.assets`, empty when nothing was created, and `result.
 only gives values, or for the analysis of files before an import. `values` is an open object: its content belongs to the generator, not to the shape.
 One content of `values` has a shape of its own: `shown` of [place](place.schema.json), the place that a user showed in the page
 opened by `studio_open` with the tab `place`. It has three closed forms: on an image, on a 3D model, or nothing shown and why. No
-tool points to it, so `tools/list` does not carry it: [the guide](../../docs/guides/show-a-place.md) describes each field, and the
+tool points to it, so `tools/list` does not carry it: [the guide](../../docs/guides/en/place.md) describes each field, and the
 examples of `job_get` are held against it.
 
 In `tools/list`, only `job_get` sends `result`, `error` and `next` of a job, and `warnings`, with all their fields. The
@@ -47,7 +47,7 @@ Dans une erreur, `fields` va du chemin d'une valeur dans les arguments (`/params
 appartient au générateur et non à la forme. Un contenu de `values` a sa propre forme : `shown` de
 [place](place.schema.json), l'endroit qu'un utilisateur a montré dans la page ouverte par `studio_open` avec l'onglet `place`,
 en trois formes fermées : sur une image, sur un modèle 3D, ou rien de montré et pourquoi. Aucun outil n'y mène, donc
-`tools/list` ne la porte pas : [le guide](../../docs/guides/show-a-place.fr.md) décrit chaque champ, et les exemples de
+`tools/list` ne la porte pas : [le guide](../../docs/guides/fr/place.md) décrit chaque champ, et les exemples de
 `job_get` lui sont comparés. Dans `tools/list`, seul `job_get` envoie tous les champs de
 `result`, `error` et `next` d'un travail, et de `warnings` ; les autres outils envoient une forme courte qui y renvoie, voir
 `x-short` dans [schema/](../schema/README.md). Les réponses ne changent pas.

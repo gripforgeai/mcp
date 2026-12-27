@@ -4,7 +4,7 @@
 
 **Read the account**
 
-Account, space and storage of the current key, and what pays a generation: weekly usage of the subscription in percent, included creations left (X of Y), credits, what pays first. Call it first: it says what the key may do, what blocks the account and where to buy credits.
+Account, space and storage of the current key, and what pays a generation: weekly usage of the subscription in percent, included creations left (X of Y), credits, what pays first. Call it first: it says what the key may do, what blocks the account and where to buy credits. Recipe: doc_get mcp/guides/credits.
 
 |  |  |
 | --- | --- |

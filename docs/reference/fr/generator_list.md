@@ -4,7 +4,7 @@
 
 **Lister ce qui peut être généré**
 
-À lire avant de dire « impossible ». Nouvel asset : modèle 3D, texture, ciel, animation, image, HUD, effet visuel\*. Nouvelle version d'un asset : squelette, taille réelle et sens, retouche par une phrase, LOD\*, finition\*, prise d'arme\*, visage\*. (\* pas encore au point, peut échouer.) Ni son ni jeu. Pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset. Puis generator_get.
+À lire avant de dire « impossible ». Nouvel asset : modèle 3D, texture, ciel, animation, image, HUD, effet visuel. Nouvelle version d'un asset : squelette, taille réelle et sens, retouche par une phrase, LOD, finition, prise d'arme, visage. Ni son ni jeu. Pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset. Puis generator_get. Recette : doc_get mcp/guides/generate.
 
 |  |  |
 | --- | --- |
@@ -37,6 +37,7 @@
 | `generators[].result` | `"new_asset" \| "new_version" \| "values"` | oui | new_version : une nouvelle version de l'asset donné. values : seulement des valeurs, aucun asset créé. Exemple : les couleurs d'un thème de HUD. |
 | `generators[].from_cost` | `number \| null` | oui | Coût avec les paramètres par défaut, en crédits. Null quand le compte ne voit pas de coût. |
 | `generators[].duration_s` | `number \| null` | oui | Durée estimée. Null quand elle est inconnue. |
+| `generators[].use` | `string` | non | Une phrase : à quoi il sert et sur quoi il marche, dans la langue de la requête. |
 | `generators[].param_names` | `string[]` | non | Seulement dans generator_list, avec detailed. |
 | `next_cursor` | `string \| null` | oui | À passer dans cursor pour lire la suite. Null sur la dernière page. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |

@@ -323,7 +323,10 @@ test('a file that cannot become a HUD or a visual effect has its error code', ()
 })
 
 test('a tool that starts a job shows all of it, with the call that follows it', () => {
-	const fields = Object.keys(tool('job_get').output.properties.job.properties).sort()
+	// The date is the only field that an example may leave out: no server gives it yet.
+	const fields = Object.keys(tool('job_get').output.properties.job.properties)
+		.filter((name) => name !== 'created_at')
+		.sort()
 	for (const name of ['generation_start', 'upload_finish', 'asset_upload'])
 		for (const { id, output } of tool(name).examples) {
 			// A cost to confirm: nothing was started, there is no job to show.
@@ -606,7 +609,12 @@ test('an agent sets the licenses that the user chose, and needs the right to pub
 		said,
 		/only they can|lui seul peut|unless changed on the site|Licenses, images/
 	)
-	assert.match(tool('asset_publish').description.en, /asset_update sets those the user chose/)
+	// The description says that the licenses are told; how to change them is in the recipe it sends to.
+	assert.match(tool('asset_publish').description.en, /its licenses told.*mcp\/guides\/publish/)
+	assert.match(
+		contract.guides.find(({ id }) => id === 'publish').steps[1].text.en,
+		/the user chooses the codes.*`asset_update` sets them/
+	)
 	assert.match(fix('asset.license_invalid').en, /the message lists the codes/)
 	for (const name of ['asset_update', 'upload_finish', 'asset_upload', 'asset_publish'])
 		assert.ok(tool(name).errors.includes('asset.license_invalid'), name)
@@ -718,8 +726,8 @@ test('asset_delete deletes in two steps: a preview, then the confirm that this p
 	assert.match(input.properties.confirm.description, /^Left out: a preview/)
 	for (const text of [description.en, description.fr])
 		assert.match(text, /a clear yes from the user|un oui clair de l'utilisateur/)
-	assert.match(description.en, /Without confirm, nothing is deleted/)
-	assert.match(description.fr, /Sans confirm, rien n'est supprimé/)
+	assert.match(description.en, /without confirm, nothing is deleted/)
+	assert.match(description.fr, /sans confirm, rien n'est supprimé/)
 	assert.deepEqual(output.required, [
 		...['deleted', 'removed', 'kept', 'lost', 'freed_bytes', 'confirm', 'url', 'warnings']
 	])
@@ -897,8 +905,15 @@ test('clip_add puts the clips of an animation of the user on a model: a new vers
 	])
 	assert.match(description.en, /does not become the current one/)
 	assert.match(description.fr, /ne devient pas la courante/)
-	// A file of the computer first becomes an asset: nothing is sent to this tool.
-	assert.match(description.en, /asset_upload/)
+	// A file of the computer first becomes an asset: nothing is sent to this tool. Its recipe says how.
+	assert.match(description.en, /clips of an animation asset of the user.*mcp\/guides\/elements/)
+	assert.match(
+		contract.guides
+			.find(({ id }) => id === 'elements')
+			.steps.map(({ text }) => text.en)
+			.join('\n'),
+		/must be an asset of the user first: a file of the computer goes through `mcp\/guides\/import`, a community asset through `asset_add`/
+	)
 	assert.match(input.properties.version.description, /latest ready one/)
 	// As on the site: a clip of the same name is replaced, or both are kept.
 	assert.deepEqual(input.properties.same_name.enum, ['replace', 'keep_both'])
@@ -1010,4 +1025,30 @@ test('both ways to import show the same cases, whoever sends the bytes', () => {
 			name
 		)
 	}
+})
+
+test('a job tells when it was asked for, and a generator what it is for: both may be absent until a server gives them', () => {
+	const job = contract.shapes['job/job']
+	assert.equal(job.properties.created_at.type, 'string')
+	assert.match(job.properties.created_at.description, /ISO 8601, UTC/)
+	assert.ok(!job.required.includes('created_at'))
+	const generator = contract.shapes['generator/generator']
+	assert.equal(generator.properties.use.type, 'string')
+	assert.match(generator.properties.use.description, /^One sentence: what it is for/)
+	assert.ok(!generator.required.includes('use'))
+	for (const name of ['generator_list', 'generator_get'])
+		assert.match(JSON.stringify(tool(name).output), /"use":/, name)
+})
+
+test('a new version that is not the current one is told by a warning that blocks nothing and offers no change by itself', () => {
+	const { en, fr } = fix('asset.version_not_current')
+	assert.match(
+		en,
+		/^Nothing is blocked\. Version \{version\} is ready, and version \{current\} is still the current one/
+	)
+	assert.match(fr, /^Rien n'est bloqué\./)
+	// It sends to readings; making the version current stays the decision of the user.
+	assert.match(en, /asset_get and asset_download/)
+	assert.match(en, /asset_update \(current_version\) only if they accept it/)
+	assert.match(fr, /seulement s'il l'accepte/)
 })

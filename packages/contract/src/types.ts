@@ -138,6 +138,55 @@ export interface ToolDeclaration {
 	examples: ToolExample[]
 }
 
+/** A call that a recipe shows. A value may be `$fixture.name`: one that the agent has read before. */
+export interface GuideCall {
+	tool: string
+	arguments: Record<string, unknown>
+}
+
+export interface GuideStep {
+	/** Markdown, one paragraph. */
+	text: Texts
+	/** The step acts only after a clear yes from the user, for that exact action. */
+	needs_yes?: true
+	call?: GuideCall
+}
+
+export interface GuideSection {
+	id: string
+	title: Texts
+	/** Markdown. */
+	text: Texts
+}
+
+/** A recipe, as it is written in its file: one task done with several tools. */
+export interface GuideDeclaration {
+	schema: 'gripforge.mcp-guide/1'
+	id: string
+	title: Texts
+	/** One line, as `doc_search` gives it. */
+	summary: Texts
+	/** The skill written from this recipe. Its description, in English, says when an agent should load it. */
+	skill: { name: string; description: string }
+	intro: Texts
+	steps: GuideStep[]
+	sections?: GuideSection[]
+}
+
+/** The list of the recipes, as doc_get serves it: what it says before and after the list itself. */
+export interface GuideIndex {
+	title: Texts
+	/** The skill of entry of the plugin: what the server says at connection, and where each recipe is. */
+	skill: { name: string; description: string }
+	intro: Texts
+	/** What an agent cannot do, one line each. */
+	limits: Texts[]
+}
+
+export interface Guide extends GuideDeclaration {
+	file: string
+}
+
 /** A loaded tool: in `input` and `output`, every `$ref` is replaced by what it points to. */
 export interface Tool extends ToolDeclaration {
 	file: string
@@ -161,4 +210,6 @@ export interface Contract {
 	shapes: Record<string, JsonSchema>
 	instructions: string
 	tools: Tool[]
+	guideIndex: GuideIndex
+	guides: Guide[]
 }

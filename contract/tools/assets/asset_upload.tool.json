@@ -30,8 +30,8 @@
     "fr": "Envoyer des fichiers"
   },
   "description": {
-    "en": "Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the other maps of a texture, the faces of a sky or the .blend of a model. analyze only looks at them and advises; the next call sends nothing twice. Returns a job of kind import; read it with job_get.",
-    "fr": "Envoie des fichiers de ce poste : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. file_path est le fichier principal ; files ajoute les autres cartes d'une texture, les faces d'un ciel ou le .blend d'un modèle. analyze les regarde seulement, et conseille ; l'appel suivant ne renvoie rien. Rend un travail import, à lire avec job_get."
+    "en": "Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the others. analyze only looks at them and advises: do it first. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/import.",
+    "fr": "Envoie des fichiers de ce poste : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. file_path est le fichier principal ; files ajoute les autres. analyze les regarde seulement, et conseille : le faire d'abord. Rend un travail import, à lire avec job_get. Recette : doc_get mcp/guides/import."
   },
   "input": {
     "type": "object",

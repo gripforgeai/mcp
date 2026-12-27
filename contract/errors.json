@@ -604,6 +604,13 @@
       }
     },
     {
+      "code": "asset.version_not_current",
+      "how_to_fix": {
+        "en": "Nothing is blocked. Version {version} is ready, and version {current} is still the current one: asset_get and asset_download give the current one unless they get the number {version}. Show the new version to the user; make it current with asset_update (current_version) only if they accept it.",
+        "fr": "Rien n'est bloqué. La version {version} est prête, et la version {current} reste la courante : asset_get et asset_download donnent la courante, sauf avec le numéro {version}. Montrer la nouvelle version à l'utilisateur ; la rendre courante avec asset_update (current_version) seulement s'il l'accepte."
+      }
+    },
+    {
       "code": "asset.not_rigged",
       "how_to_fix": {
         "en": "Nothing was made: this model has neither a skeleton nor face shapes, so no clip can move it. If the user agrees, make a skeleton with the generator model3d.autorig, then call again: the latest ready version is taken.",

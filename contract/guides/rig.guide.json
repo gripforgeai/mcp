@@ -1,0 +1,158 @@
+{
+  "$schema": "../schema/guide.schema.json",
+  "schema": "gripforge.mcp-guide/1",
+  "id": "rig",
+  "title": {
+    "en": "Add a skeleton to a model, then animate it",
+    "fr": "Ajouter un squelette à un modèle, puis l'animer"
+  },
+  "summary": {
+    "en": "Check the kind of the model, start the skeleton process, accept the version, then make an animation.",
+    "fr": "Vérifier le type du modèle, lancer le traitement du squelette, accepter la version, puis faire une animation."
+  },
+  "skill": {
+    "name": "gripforge-rig-and-animate",
+    "description": "Add a skeleton to a GripForge 3D model, then animate it. Use when the user asks to rig a character, add bones, give a model its real height, or make a model walk, run or attack."
+  },
+  "intro": {
+    "en": "A skeleton is made by the process `model3d.autorig`, not by hand in a studio. The kind of the asset decides whether it can start: it takes the kinds `humanoid`, `mob` and `creature`. An animation is made by `animation.generate`, as a new asset.",
+    "fr": "Un squelette se fait par le traitement `model3d.autorig`, pas à la main dans un studio. Le type de l'asset décide s'il peut partir : il prend les types `humanoid`, `mob` et `creature`. Une animation se fait par `animation.generate`, en nouvel asset."
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "Find the model and read its `kind`.",
+        "fr": "Trouver le modèle et lire son `kind`."
+      },
+      "call": {
+        "tool": "asset_get",
+        "arguments": {
+          "asset_id": "$fixture.asset"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "If the kind is not one that the process takes, ask the user what the model is, then set it. Never choose it for them.",
+        "fr": "Si le type n'est pas de ceux que le traitement prend, demander à l'utilisateur ce qu'est le modèle, puis le poser. Ne jamais le choisir à sa place."
+      },
+      "call": {
+        "tool": "asset_update",
+        "arguments": {
+          "asset_id": "$fixture.asset",
+          "kind": "humanoid"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Read the exact parameters of the process.",
+        "fr": "Lire les paramètres exacts du traitement."
+      },
+      "call": {
+        "tool": "generator_get",
+        "arguments": {
+          "generator": "model3d.autorig"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Start it. With a `job` in the answer, it started. With `confirmation`, nothing started: tell that cost to the user and wait for a clear yes.",
+        "fr": "Lancer. Avec un `job` dans la réponse, c'est parti. Avec `confirmation`, rien n'est parti : dire ce coût à l'utilisateur et attendre un oui clair."
+      },
+      "call": {
+        "tool": "generation_start",
+        "arguments": {
+          "generator": "model3d.autorig",
+          "params": "$fixture.params",
+          "idempotency_key": "knight-rig-1"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Only in that second case: the same call with the `confirm` of the answer.",
+        "fr": "Seulement dans ce second cas : le même appel avec le `confirm` de la réponse."
+      },
+      "needs_yes": true,
+      "call": {
+        "tool": "generation_start",
+        "arguments": {
+          "generator": "model3d.autorig",
+          "params": "$fixture.params",
+          "confirm": "$fixture.confirm",
+          "idempotency_key": "knight-rig-1"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Read the job. The rigged model is a new version, which is not the current one: read it by its number.",
+        "fr": "Lire le travail. Le modèle avec squelette est une nouvelle version, qui n'est pas la courante : la lire par son numéro."
+      },
+      "call": {
+        "tool": "job_get",
+        "arguments": {
+          "job_id": "$fixture.job"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Show it to the user, with `studio_open` if they want to look at the bones. Make it current only if they accept it.",
+        "fr": "La montrer à l'utilisateur, avec `studio_open` s'il veut regarder les os. Ne la rendre courante que s'il l'accepte."
+      },
+      "needs_yes": true,
+      "call": {
+        "tool": "asset_update",
+        "arguments": {
+          "asset_id": "$fixture.asset",
+          "current_version": 2
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "For a movement, read the parameters of `animation.generate`, then start it the same way: it is a new start, with a new yes when it has a cost to confirm. It makes a new animation asset.",
+        "fr": "Pour un mouvement, lire les paramètres de `animation.generate`, puis lancer de la même façon : c'est un nouveau lancement, avec un nouveau oui quand il a un coût à confirmer. Il fait un nouvel asset d'animation."
+      },
+      "call": {
+        "tool": "generator_get",
+        "arguments": {
+          "generator": "animation.generate"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Put the animation on the model: `clip_add` when it is in your list, see `mcp/guides/elements`. Otherwise the user does it by hand: `studio_open` with the tab `animation`, which takes a rigged model and its latest version.",
+        "fr": "Mettre l'animation sur le modèle : `clip_add` s'il est dans votre liste, voir `mcp/guides/elements`. Sinon l'utilisateur le fait à la main : `studio_open` avec l'onglet `animation`, qui prend un modèle avec squelette et sa dernière version."
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "real-height-and-orientation",
+      "title": {
+        "en": "Real height and orientation",
+        "fr": "Taille réelle et sens"
+      },
+      "text": {
+        "en": "`model3d.etalon` gives a model its real height and turns it the right way up, without a studio: it is a process, not a tab. Start it with the same steps.",
+        "fr": "`model3d.etalon` donne à un modèle sa hauteur réelle et le remet dans le bon sens, sans studio : c'est un traitement, pas un onglet. Le lancer par les mêmes étapes."
+      }
+    },
+    {
+      "id": "face-and-weapon-grip",
+      "title": {
+        "en": "Face and weapon grip",
+        "fr": "Visage et prise d'arme"
+      },
+      "text": {
+        "en": "They are processes of `generator_list` too. The face tab of the studio takes a character: an asset of kind `humanoid`, or with the tag `character`.",
+        "fr": "Ce sont aussi des traitements de `generator_list`. L'onglet visage du studio prend un personnage : un asset de type `humanoid`, ou avec l'étiquette `character`."
+      }
+    }
+  ]
+}

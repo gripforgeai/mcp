@@ -31,7 +31,7 @@ Nothing of the asset changes and nothing is charged. It opens alone, by a short 
 place in `result.values`, in the form `gripforge.place/1`, with the view the user saw when it could be made. Any other asset
 gives `validation.failed`. The page is `studio-place` in [studios.json](../../studios.json); the site does not write its
 address yet, so it waits in [studio-urls-awaited.json](../../studio-urls-awaited.json). Not served yet. The whole way is in
-the guide `docs/guides/show-a-place.md`.
+the recipe `mcp/guides/place` (`docs/guides/en/place.md`).
 
 In the local package, the page may open in a window: `opened` says so, and a `studio.…` warning says why when it does
 not. A page where the user signs in never opens in that window. That package does not list this tool on a computer
@@ -68,7 +68,7 @@ un travail : `job_get` rend ensuite l'endroit dans `result.values`, sous la form
 l'utilisateur voyait quand elle a pu être faite. Tout autre asset rend `validation.failed`. La page est `studio-place` dans
 [studios.json](../../studios.json) ; le site n'écrit pas encore son adresse, elle attend donc dans
 [studio-urls-awaited.json](../../studio-urls-awaited.json). Pas encore servi. Le parcours entier est dans
-le guide `docs/guides/show-a-place.fr.md`.
+la recette `mcp/guides/place` (`docs/guides/fr/place.md`).
 
 Dans le paquet local, la page peut s'ouvrir dans une fenêtre : `opened` le dit, et un avertissement `studio.…` dit
 pourquoi quand ce n'est pas le cas. Une page où l'utilisateur se connecte ne s'ouvre jamais dans cette fenêtre. Sur un

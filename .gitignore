@@ -8,9 +8,11 @@ packages/mcp/bin/
 .env
 .env.*
 
-# Hidden folders hold local settings of editors and agents: only .github is part of the project.
+# Hidden folders hold local settings of editors and agents: only .github is part of the project, and the entry of the
+# plugin, which npm run gen writes where the clients look for it.
 .*/
 !.github/
+!plugin/.claude-plugin/
 
 # Rust build output
 target/

@@ -36,6 +36,7 @@ Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and
 | `generator.result` | `"new_asset" \| "new_version" \| "values"` | yes | new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme. |
 | `generator.from_cost` | `number \| null` | yes | Cost with the default parameters, in credits. Null when the account sees no cost. |
 | `generator.duration_s` | `number \| null` | yes | Estimated duration. Null when unknown. |
+| `generator.use` | `string` | no | One sentence: what it is for and on what it works, in the language of the request. |
 | `generator.param_names` | `string[]` | no | Only in generator_list, with detailed. |
 | `params_schema` | `object` | yes | JSON Schema of params: names, values, defaults, limits. Few have a description. An image is given by its asset_id. |
 | `rules` | `string[]` | yes | What the schema cannot say: one sentence per rule, which starts with the name of the parameter. |

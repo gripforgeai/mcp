@@ -38,6 +38,7 @@ Jobs of the account of this key, in its space, latest first: generations, import
 | `jobs[].cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
 | `jobs[].charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
 | `jobs[].poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
+| `jobs[].created_at` | `string` | no | When it was asked for: ISO 8601, UTC. |
 | `jobs[].result` | `object \| null` | no |  |
 | `jobs[].result.assets` | `object[]` | yes |  |
 | `jobs[].result.assets[].asset_id` | `string` | yes |  |
