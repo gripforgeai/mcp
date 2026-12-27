@@ -1,6 +1,8 @@
 // The team of a space, the images of an asset page, the VFX pages and the codes an agent may write, as this repository
 // declares them.
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import test from 'node:test'
 import { loadContract } from '@gripforgeai/mcp-contract'
 import { CONTRACT } from '#support/contract.mjs'
@@ -11,6 +13,15 @@ const tool = (searched) => tools.find(({ name }) => name === searched)
 const fix = (searched) => contract.errors.find(({ code }) => code === searched).how_to_fix
 const inputs = (name) => tool(name).examples.map(({ input }) => input)
 const TEAM_TOOLS = ['member_list', 'member_save', 'member_delete']
+/** The English and the French part of the README of a category of tools. */
+const readme = (category) => {
+	const text = readFileSync(join(CONTRACT, 'tools', category, 'README.md'), 'utf8')
+	// A sentence may be cut by the end of a line.
+	const [en, fr] = text.replace(/\s+/g, ' ').split('**Français.**')
+	return { en, fr }
+}
+const README = readme('space')
+const ASSETS_README = readme('assets')
 const TWO_STEPS = ['member_save', 'member_delete']
 
 test('the team has its own scope, that no other tool asks for', () => {
@@ -98,6 +109,13 @@ test('the preview of a new invitation gives no identifier: nothing exists that a
 	}
 	for (const name of ['email', 'role', 'status'])
 		assert.deepEqual(preview.properties[name], invitation.properties[name], name)
+	// A confirm alone is refused: what the preview says to send back is the same arguments, with confirm.
+	const sentBack = preview.properties.invitation_id
+	assert.match(sentBack.description, /Send back the same email and role, with confirm/)
+	assert.match(sentBack['x-fr'], /Renvoyer les mêmes email et role, avec confirm/)
+	assert.doesNotMatch(sentBack.description, /Nothing but confirm/)
+	assert.doesNotMatch(sentBack['x-fr'], /Seul confirm/)
+	for (const text of [README.en, README.fr]) assert.doesNotMatch(text, /only `confirm`|seul `confirm`/)
 	const { output, examples } = tool('member_save')
 	assert.deepEqual(output.properties.invitation.anyOf[0], preview)
 	const shown = (id) => examples.find((example) => example.id === id).output.invitation
@@ -105,9 +123,17 @@ test('the preview of a new invitation gives no identifier: nothing exists that a
 		[shown('invite-preview').invitation_id, shown('invite-preview').expires_at],
 		[null, null]
 	)
-	// Once it is sent, and for one that is sent again, the invitation exists.
-	assert.notEqual(shown('invite-confirmed').invitation_id, null)
-	assert.notEqual(shown('send-again').invitation_id, null)
+	// Once it is sent, and for one that is sent again, the invitation exists: the schema cannot tie null to the
+	// preview, so the text of the result says it, and no example that is done shows a null.
+	const said = output.properties.invitation
+	assert.match(said.description, /saved is true.*never null/)
+	assert.match(said['x-fr'], /saved vaut true.*jamais null/)
+	for (const { id, output: result } of examples) {
+		if (!result.saved || result.invitation === null) continue
+		assert.notEqual(result.invitation.invitation_id, null, id)
+		assert.notEqual(result.invitation.expires_at, null, id)
+	}
+	assert.ok(examples.some(({ output: result }) => result.saved && result.invitation !== null))
 	// member_delete and member_list only show invitations that exist.
 	const strict = contract.shapes['member/invitation']
 	assert.deepEqual(tool('member_delete').output.properties.invitation.anyOf[0], strict)
@@ -143,6 +169,75 @@ test('one gesture per call: each argument of member_save and member_delete says 
 	}
 	// An address as long as the site takes.
 	assert.equal(save.email.maxLength, 320)
+})
+
+test('one gesture per call: the examples show every set of arguments that is accepted, and no other', () => {
+	// The table of the README of the category, as data. confirm goes with each of them, never alone.
+	const ACCEPTED = {
+		member_save: [['email', 'role'], ['member_id', 'role'], ['invitation_id']],
+		member_delete: [['member_id'], ['invitation_id']]
+	}
+	const setOf = (input) =>
+		Object.keys(input)
+			.filter((key) => key !== 'confirm')
+			.sort()
+			.join(' + ')
+	for (const [name, sets] of Object.entries(ACCEPTED)) {
+		const accepted = sets.map((keys) => [...keys].sort().join(' + '))
+		const shown = tool(name).examples.map(({ input }) => setOf(input))
+		assert.deepEqual([...new Set(shown)].sort(), [...accepted].sort(), name)
+		// Every argument but confirm is in a set: none is left without a gesture.
+		const named = Object.keys(tool(name).input.properties).filter((key) => key !== 'confirm')
+		assert.deepEqual([...new Set(sets.flat())].sort(), [...named].sort(), name)
+	}
+	// What is refused is written where the server that answers these tools reads it, in both languages.
+	for (const refused of [
+		...['`confirm` alone', '`role` alone', '`email` without `role`', '`role` with `invitation_id`'],
+		'two of `email`, `member_id` and `invitation_id` together'
+	])
+		assert.ok(README.en.includes(refused), refused)
+	for (const refused of [
+		...['`confirm` seul', '`role` seul', '`email` sans `role`', '`role` avec `invitation_id`'],
+		'deux parmi `email`, `member_id` et `invitation_id`'
+	])
+		assert.ok(README.fr.includes(refused), refused)
+	assert.match(README.en, /refused with `validation\.failed`, and nothing is done/)
+})
+
+test('an item of media names one image or video, and only one: the rest is refused before anything changes', () => {
+	const NAMES = ['media_id', 'upload_id', 'video_url']
+	const items = inputs('asset_update').flatMap((given) => given.media ?? [])
+	for (const item of items) {
+		assert.equal(NAMES.filter((key) => key in item).length, 1, JSON.stringify(item))
+		// remove goes with media_id, alone.
+		if ('remove' in item) assert.deepEqual(Object.keys(item).sort(), ['media_id', 'remove'])
+	}
+	for (const name of NAMES)
+		assert.ok(
+			items.some((item) => name in item),
+			name
+		)
+	const { properties } = tool('asset_update').input.properties.media.items
+	assert.match(properties.media_id.description, /never two of the three/)
+	assert.match(properties.media_id['x-fr'], /jamais deux des trois/)
+	assert.match(properties.remove.description, /^With media_id alone/)
+	assert.match(properties.remove['x-fr'], /^Avec media_id seul/)
+	assert.match(ASSETS_README.en, /\*\*One of the three\.\*\*.*`validation\.failed`.*nothing is changed/s)
+	assert.match(ASSETS_README.fr, /\*\*Une des trois\.\*\*.*`validation\.failed`.*rien n'est changé/s)
+})
+
+test('a refusal that the site already gives keeps the code of the site', () => {
+	const { errors } = tool('asset_update')
+	const codes = contract.errors.map(({ code }) => code)
+	for (const code of ['asset.media_cover_image', 'asset.media_video_url']) {
+		assert.ok(codes.includes(code), code)
+		assert.ok(errors.includes(code), code)
+	}
+	for (const code of ['asset.media_cover', 'asset.media_video']) assert.ok(!codes.includes(code), code)
+	// Parts that are missing: the answer names the call to make again for an image of a page too.
+	assert.match(fix('upload.incomplete').en, /asset_update \(media\)/)
+	assert.match(fix('upload.incomplete').fr, /asset_update \(media\)/)
+	assert.match(fix('upload.incomplete').en, /media_upload/)
 })
 
 test('member_list says that a simple member reads no invitation', () => {
@@ -302,7 +397,7 @@ test('the images and videos of an asset page are read by asset_get and changed b
 	assert.equal(media.items.properties.caption.maxLength, 300)
 	assert.deepEqual(output.properties.media.items, item)
 	assert.deepEqual(tool('media_upload').output.properties.media.items, item)
-	for (const code of ['asset.media_not_found', 'asset.media_limit', 'asset.media_video'])
+	for (const code of ['asset.media_not_found', 'asset.media_limit', 'asset.media_video_url'])
 		assert.ok(errors.includes(code), code)
 	const shown = inputs('asset_update').flatMap((given) => given.media ?? [])
 	assert.ok(shown.some((given) => 'upload_id' in given && given.cover === true))
@@ -319,9 +414,9 @@ test('asset_update says what it may do to the images: one is deleted for good, a
 	)
 	assert.match(input.properties.media.items.properties.remove.description, /for good/)
 	// A video is never the image of the card: the refusal has its own code.
-	assert.ok(errors.includes('asset.media_cover'))
-	assert.match(fix('asset.media_cover').en, /^Nothing was changed.*video.*kind image/s)
-	assert.match(fix('asset.media_cover').fr, /^Rien n'a été changé.*vidéo.*kind image/s)
+	assert.ok(errors.includes('asset.media_cover_image'))
+	assert.match(fix('asset.media_cover_image').en, /^Nothing was changed.*video.*kind image/s)
+	assert.match(fix('asset.media_cover_image').fr, /^Rien n'a été changé.*vidéo.*kind image/s)
 })
 
 test('an image of an asset page is sent as such: upload_start says its use, media_upload does it all from the computer', () => {
