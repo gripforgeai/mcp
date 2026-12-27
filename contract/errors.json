@@ -473,8 +473,8 @@
     {
       "code": "asset.version_in_use",
       "how_to_fix": {
-        "en": "Nothing was deleted: a pack or a HUD uses this version. The preview names them in kept (used_by). Tell the user. A pack: pack_save writes its content without this version, or with another one, then asset_delete takes off the versions of the pack that still hold it. A HUD: the user changes it first, on the site.",
-        "fr": "Rien n'a été supprimé : un pack ou un HUD utilise cette version. L'aperçu les nomme dans kept (used_by). Le dire à l'utilisateur. Un pack : pack_save écrit son contenu sans cette version, ou avec une autre, puis asset_delete retire les versions du pack qui la contiennent encore. Un HUD : l'utilisateur le change d'abord, sur le site."
+        "en": "Nothing was deleted: a pack or a HUD uses this version. The preview names them in kept (used_by). Tell the user. A pack: pack_save writes its content without this version, or with another one; once the user accepts, asset_update makes that new version of the pack the current one (current_version); then asset_delete, on the pack, takes off its versions that still hold it. A HUD: the user changes it first, on the site.",
+        "fr": "Rien n'a été supprimé : un pack ou un HUD utilise cette version. L'aperçu les nomme dans kept (used_by). Le dire à l'utilisateur. Un pack : pack_save écrit son contenu sans cette version, ou avec une autre ; quand l'utilisateur accepte, asset_update fait de cette nouvelle version du pack la courante (current_version) ; puis asset_delete, sur le pack, retire ses versions qui la contiennent encore. Un HUD : l'utilisateur le change d'abord, sur le site."
       }
     },
     {

@@ -185,8 +185,15 @@ Result:
     "name": "$any",
     "theme_asset_id": "$any"
   },
-  "moved": "$any",
-  "warnings": "$any"
+  "moved": [
+    {
+      "from_project_id": null,
+      "asset_ids": [
+        "$fixture.asset3d"
+      ]
+    }
+  ],
+  "warnings": []
 }
 ```
 
@@ -213,7 +220,14 @@ Result:
 ```json
 {
   "project": null,
-  "moved": "$any",
+  "moved": [
+    {
+      "from_project_id": "$fixture.project",
+      "asset_ids": [
+        "$fixture.asset3d"
+      ]
+    }
+  ],
   "warnings": "$any"
 }
 ```

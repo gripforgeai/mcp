@@ -207,13 +207,18 @@
           "name": "$any",
           "theme_asset_id": "$any"
         },
-        "moved": "$any",
-        "warnings": "$any"
+        "moved": [
+          {
+            "from_project_id": null,
+            "asset_ids": ["$fixture.asset3d"]
+          }
+        ],
+        "warnings": []
       }
     },
     {
       "id": "take-out",
-      "given": "minimal",
+      "given": "project",
       "title": {
         "en": "Take an asset out of its project, once the user has said yes",
         "fr": "Sortir un asset de son projet, une fois que l'utilisateur a dit oui"
@@ -224,13 +229,18 @@
       },
       "output": {
         "project": null,
-        "moved": "$any",
+        "moved": [
+          {
+            "from_project_id": "$fixture.project",
+            "asset_ids": ["$fixture.asset3d"]
+          }
+        ],
         "warnings": "$any"
       }
     },
     {
       "id": "take-out-of-pack",
-      "given": "minimal",
+      "given": "project",
       "title": {
         "en": "Take the item of a pack out of the project of the pack, once the user has said yes: the pack is blocked",
         "fr": "Sortir l'élément d'un pack du projet du pack, une fois que l'utilisateur a dit oui : le pack est bloqué"

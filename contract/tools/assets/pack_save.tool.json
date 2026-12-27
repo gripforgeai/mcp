@@ -129,7 +129,7 @@
   "examples": [
     {
       "id": "create",
-      "given": "minimal",
+      "given": "project",
       "title": {
         "en": "Create a pack from two assets of one project",
         "fr": "Créer un pack avec deux assets d'un même projet"
@@ -164,7 +164,7 @@
     },
     {
       "id": "update-item",
-      "given": "minimal",
+      "given": "project",
       "title": {
         "en": "Bring one item to its latest version, and leave the other as it is",
         "fr": "Mettre un élément à sa dernière version, et laisser l'autre tel quel"
@@ -200,7 +200,7 @@
     },
     {
       "id": "reorder",
-      "given": "minimal",
+      "given": "project",
       "title": {
         "en": "Reorder the items, at the versions they have",
         "fr": "Réordonner les éléments, aux versions qu'ils ont"

@@ -45,6 +45,7 @@ Inside `input` and `output`, a description that is not required (an item of a li
 the same limits when it is there: both languages, 160 characters at most each.
 
 In an example, `$fixture.name` stands for a value of the test data and `$any`, in an output only, for any value.
+`given` names the set of test data. Each example is played alone, from a new start: it never sees what another wrote.
 A list is compared whole: when its length depends on what the site holds (pages found, recommended settings), write
 `$any` for the list. The reference shows the form of its items, from `output`.
 
@@ -72,7 +73,8 @@ partout. La forme courte est décrite dans les deux langues, nomme `whole_in`, e
 résultat a la même forme complète. Elle ne doit rien refuser de ce que la forme complète accepte : le contrôle ne le vérifie que
 sur les exemples des outils, le reste est à relire. Le `$ref` qui mène à une telle forme ne peut pas la décrire autrement. `deprecated.since` est la version en
 préparation. Dans un exemple, `$fixture.nom` remplace une valeur des données de test et `$any`, en sortie
-seulement, n'importe quelle valeur. Une liste est comparée en entier : quand sa longueur dépend de ce que contient le
+seulement, n'importe quelle valeur. `given` nomme le jeu de données de test ; chaque exemple est joué seul, depuis un
+nouveau départ : il ne voit jamais ce qu'un autre a écrit. Une liste est comparée en entier : quand sa longueur dépend de ce que contient le
 site (pages trouvées, réglages conseillés), écrire `$any` pour la liste. La référence montre la forme de ses éléments,
 d'après `output`.
 Le serveur hébergé rejoue les exemples de ses outils : un outil hébergé ne montre que ce que ce

@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:f3b47e89eb48bc553b7920036bff6829271dcbf58500d6169b3c777d17b68ce9",
+  "fingerprint": "sha256:0f112181ae1ee5754e048a13994be0413bf46390fc1d59c13fe0066cfb85e99c",
   "language": "en",
   "categories": [
     {
@@ -1012,7 +1012,7 @@
             },
             {
               "code": "asset.version_in_use",
-              "how_to_fix": "Nothing was deleted: a pack or a HUD uses this version. The preview names them in kept (used_by). Tell the user. A pack: pack_save writes its content without this version, or with another one, then asset_delete takes off the versions of the pack that still hold it. A HUD: the user changes it first, on the site."
+              "how_to_fix": "Nothing was deleted: a pack or a HUD uses this version. The preview names them in kept (used_by). Tell the user. A pack: pack_save writes its content without this version, or with another one; once the user accepts, asset_update makes that new version of the pack the current one (current_version); then asset_delete, on the pack, takes off its versions that still hold it. A HUD: the user changes it first, on the site."
             },
             {
               "code": "asset.version_processing",
@@ -6523,8 +6523,15 @@
                   "name": "$any",
                   "theme_asset_id": "$any"
                 },
-                "moved": "$any",
-                "warnings": "$any"
+                "moved": [
+                  {
+                    "from_project_id": null,
+                    "asset_ids": [
+                      "$fixture.asset3d"
+                    ]
+                  }
+                ],
+                "warnings": []
               }
             },
             {
@@ -6538,7 +6545,14 @@
               },
               "output": {
                 "project": null,
-                "moved": "$any",
+                "moved": [
+                  {
+                    "from_project_id": "$fixture.project",
+                    "asset_ids": [
+                      "$fixture.asset3d"
+                    ]
+                  }
+                ],
                 "warnings": "$any"
               }
             },

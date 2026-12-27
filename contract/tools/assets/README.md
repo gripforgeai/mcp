@@ -51,7 +51,7 @@ the game takes it, `main` the ZIP it was made from. `textures: compressed` only 
 
 **Projects.** A project of "My assets" is a folder that sorts assets. It is not a game, and it holds no file. An asset is in one
 project or in none: `asset_get` and `asset_search` give its `project_id`, and `asset_search` filters with `project_id`, or
-`"none"` for the assets that are in no project. All three tools are planned.
+`"none"` for the assets that are in no project. `project_list`, `project_save` and `project_delete` are planned.
 
 | To                                  | Call                                                                       |
 | ----------------------------------- | -------------------------------------------------------------------------- |
@@ -110,11 +110,27 @@ and updating an item are the same call. Every item gives its `version`: the numb
   `asset.pack_items_unpublished`, and `asset.pack_items_private` counts those that `gripforge-only` keeps private. An item
   whose asset was deleted cannot be listed again: `asset.pack_items_dropped`.
 - **Old versions of a pack keep versions of assets.** A version of an asset that any version of a pack holds is in use:
-  `asset_delete` keeps it (`asset.version_in_use`), and `used_by` names the pack. To free it: `pack_save` writes the pack
-  without that version, or with another one, then `asset_delete`, on the pack, takes off its versions that still hold it.
+  `asset_delete` keeps it (`asset.version_in_use`), and `used_by` names the pack. To free it: three steps. `pack_save` writes
+  the pack without that version, or with another one. The version written is not current: the one before, which still holds
+  the version of the asset, is, and `asset_delete` never takes off a current version (`asset.version_current`). So
+  `asset_update` makes the new version current with `current_version`, once the user accepts. Then `asset_delete`, on the
+  pack, takes off its versions that still hold it; one that is published is withdrawn first with `asset_publish`, after a
+  clear yes (`asset.version_published`).
 - A pack takes no storage: a storage over its limit does not stop `pack_save`. A pack is never made from a file
   (`asset.pack_route`), and never copied: `asset_add` answers `asset.pack_copy` for a pack of the user, and for a community pack
   given with `project_id`, which comes with its assets in a project of its own.
+
+**Test data of the examples.** Each example is played alone, from a new start, so one never sees what another wrote: two
+examples may change the same pack from the same `base_version_id`, and one may delete the project that another reads. `given`
+names the set that an example starts from. For the projects and the packs:
+
+| `given`   | Where the assets are                                                                                                |
+| --------- | ------------------------------------------------------------------------------------------------------------------- |
+| `minimal` | `$fixture.asset3d` and `$fixture.texture` are in no project, and `$fixture.project` is a project that holds nothing |
+| `project` | `$fixture.asset3d` and `$fixture.texture` are in `$fixture.project`, with the pack `$fixture.pack` that holds them  |
+
+In `project`, the pack holds both at their version 1, the model has a later version that is ready, `$fixture.packVersion` is
+the latest version of the pack, and `$fixture.packItem` is one of its items.
 
 **Import.** One `upload_start` per file, then one `upload_finish` for all of them: they become one asset, never several.
 `upload_id` is the main file, and `files` the others, each with what it is (`as`):
@@ -269,7 +285,7 @@ Sans gain possible : le fichier normal, avec `asset.compressed_not_needed`.
 
 **Projets.** Un projet de « Mes assets » est un dossier qui range des assets. Ce n'est pas un jeu, et il n'a aucun fichier. Un
 asset est dans un projet ou dans aucun : `asset_get` et `asset_search` donnent son `project_id`, et `asset_search` filtre avec
-`project_id`, ou `"none"` pour les assets sans projet. Les trois outils sont prévus. Voir les projets : `project_list`. Voir
+`project_id`, ou `"none"` pour les assets sans projet. `project_list`, `project_save` et `project_delete` sont prévus. Voir les projets : `project_list`. Voir
 les assets d'un projet : `asset_search` avec `project_id`. Créer un projet : `project_save` avec `name`, et `asset_ids` pour
 y ranger des assets du même coup. Le renommer ou choisir son thème : `project_save` avec `project_id` et `name` ou
 `theme_asset_id`. Ranger des assets : `project_save` avec `project_id` et `asset_ids`. Les sortir de leur projet :
@@ -325,11 +341,22 @@ le laisse tel quel, `null` prend sa dernière version prête (`latest_version` d
   Un élément dont l'asset a été supprimé ne peut pas être listé à nouveau : `asset.pack_items_dropped`.
 - **Les anciennes versions d'un pack retiennent des versions d'assets.** Une version d'asset que contient une version de pack,
   même ancienne, est utilisée : `asset_delete` la garde (`asset.version_in_use`), et `used_by` nomme le pack. Pour la
-  libérer : `pack_save` écrit le pack sans cette version, ou avec une autre, puis `asset_delete`, sur le pack, retire ses
-  versions qui la contiennent encore.
+  libérer : trois étapes. `pack_save` écrit le pack sans cette version, ou avec une autre. La version écrite n'est pas
+  courante : celle d'avant, qui contient encore la version de l'asset, l'est, et `asset_delete` ne retire jamais une version
+  courante (`asset.version_current`). Donc `asset_update` rend la nouvelle version courante avec `current_version`, quand
+  l'utilisateur accepte. Puis `asset_delete`, sur le pack, retire ses versions qui la contiennent encore ; une version
+  publiée est d'abord retirée de la publication par `asset_publish`, après un oui clair (`asset.version_published`).
 - Un pack ne prend pas de stockage : un stockage dépassé n'arrête pas `pack_save`. Un pack ne se fait jamais à partir d'un
   fichier (`asset.pack_route`), et ne se copie pas : `asset_add` rend `asset.pack_copy` pour un pack de l'utilisateur, et pour
   un pack de la communauté donné avec `project_id`, qui arrive avec ses assets dans un projet à lui.
+
+**Données de test des exemples.** Chaque exemple est joué seul, depuis un nouveau départ : aucun ne voit ce qu'un autre a
+écrit. Deux exemples peuvent donc changer le même pack depuis le même `base_version_id`, et l'un peut supprimer le projet
+qu'un autre lit. `given` nomme le jeu de données d'où part un exemple. Dans `minimal`, `$fixture.asset3d` et
+`$fixture.texture` ne sont dans aucun projet, et `$fixture.project` est un projet vide. Dans `project`, `$fixture.asset3d` et
+`$fixture.texture` sont dans `$fixture.project`, avec le pack `$fixture.pack` qui les contient tous deux à leur version 1 ;
+le modèle a une version prête plus récente, `$fixture.packVersion` est la dernière version du pack, et `$fixture.packItem`
+est l'un de ses éléments.
 
 **Import.** Un `upload_start` par fichier, puis un seul `upload_finish` pour tous : ils font un asset, jamais plusieurs.
 `upload_id` est le fichier principal, `files` les autres, chacun avec ce qu'il est (`as`) : pour un modèle, son `.blend` ;

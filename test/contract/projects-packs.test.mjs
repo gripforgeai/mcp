@@ -1,6 +1,8 @@
 // Projects of "My assets" and packs, as this repository declares them: sorting, writing a pack, what a pack hides.
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { loadContract } from '@gripforgeai/mcp-contract'
 import { CONTRACT } from '#support/contract.mjs'
 
@@ -298,8 +300,16 @@ test('a version that a pack holds is freed with pack_save, not on the site', () 
 	const { en, fr } = fix('asset.version_in_use')
 	assert.match(en, /^Nothing was deleted/)
 	assert.match(fr, /^Rien n'a été supprimé/)
-	assert.match(en, /A pack: pack_save.*asset_delete/s)
-	assert.match(fr, /Un pack : pack_save.*asset_delete/s)
+	// The version that pack_save writes is not current: the old one, which still holds the version of the asset, is, and
+	// asset_delete never takes off a current version. So three steps, and the user accepts the second.
+	assert.match(
+		en,
+		/A pack: pack_save.*user accepts.*asset_update.*current_version.*asset_delete/s
+	)
+	assert.match(
+		fr,
+		/Un pack : pack_save.*utilisateur accepte.*asset_update.*current_version.*asset_delete/s
+	)
 	// Only what no tool changes is left to the site.
 	assert.match(en, /A HUD: [^.]*on the site\.$/)
 	assert.match(fr, /Un HUD : [^.]*sur le site\.$/)
@@ -313,4 +323,52 @@ test('after a lost answer, projects and packs are read again before anything is 
 		assert.ok(tool(name).errors.includes('tool.outcome_unknown'), name)
 	assert.match(fix('tool.outcome_unknown').en, /project_list/)
 	assert.match(fix('tool.outcome_unknown').fr, /project_list/)
+})
+
+test('an example is played alone, on test data that say where the assets are: in no project, or in the project of a pack', () => {
+	const schema = JSON.parse(readFileSync(join(CONTRACT, 'schema', 'tool.schema.json'), 'utf8'))
+	const { given } = schema.properties.examples.items.properties
+	// Two examples may start from the same pack, and one may delete what another reads.
+	assert.match(given.description, /alone.*never sees what another wrote/s)
+	const sets = (name) =>
+		Object.fromEntries(tool(name).examples.map((example) => [example.id, example]))
+	// A pack only takes assets of one same project: its examples start from assets that are in one.
+	for (const { id, given: set, output } of tool('pack_save').examples) {
+		assert.equal(set, 'project', id)
+		assert.equal(output.project_id, '$fixture.project', id)
+	}
+	const save = sets('project_save')
+	// In "minimal" the assets are in no project: sorting them says that they come from none.
+	for (const [id, ids] of [
+		['create', ['$fixture.asset3d', '$fixture.texture']],
+		['sort', ['$fixture.asset3d']]
+	]) {
+		assert.equal(save[id].given, 'minimal', id)
+		assert.deepEqual(save[id].output.moved, [{ from_project_id: null, asset_ids: ids }], id)
+		assert.deepEqual(save[id].output.warnings, [], id)
+	}
+	// Taking an asset out only shows something when it is in a project.
+	for (const id of ['take-out', 'take-out-of-pack']) assert.equal(save[id].given, 'project', id)
+	assert.deepEqual(save['take-out'].output.moved, [
+		{ from_project_id: '$fixture.project', asset_ids: ['$fixture.asset3d'] }
+	])
+	for (const language of ['Test data of the examples', 'Données de test des exemples'])
+		assert.ok(
+			readFileSync(join(CONTRACT, 'tools', 'assets', 'README.md'), 'utf8').includes(language)
+		)
+})
+
+test('the README of the assets names the tools that are planned, and the three steps that free a version', () => {
+	const readme = readFileSync(join(CONTRACT, 'tools', 'assets', 'README.md'), 'utf8')
+	assert.doesNotMatch(readme, /All three tools are planned|Les trois outils sont prévus/)
+	assert.match(readme, /`project_list`, `project_save` and `project_delete` are planned/)
+	assert.match(readme, /`project_list`, `project_save` et `project_delete` sont prévus/)
+	assert.match(
+		readme,
+		/To free it:.*`pack_save`.*`asset_update`.*`current_version`.*`asset_delete`/s
+	)
+	assert.match(
+		readme,
+		/Pour la\s+libérer :.*`pack_save`.*`asset_update`.*`current_version`.*`asset_delete`/s
+	)
 })

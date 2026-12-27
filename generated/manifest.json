@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:f3b47e89eb48bc553b7920036bff6829271dcbf58500d6169b3c777d17b68ce9",
+  "fingerprint": "sha256:0f112181ae1ee5754e048a13994be0413bf46390fc1d59c13fe0066cfb85e99c",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate makes a new asset. The user puts an animation on a rigged model by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks an image, then model3d.generate.\n- Visual effect: vfx.generate makes a new asset. LOD, finish, weapon grip, face: processes of generator_list. All still being completed: tell the user that they may fail.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face): studio_open, if listed. opened says window or link. When it gives no job, look with asset_get. For the user to create on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the exact schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, never block.\nMore: doc_search.",
   "categories": [
@@ -4010,8 +4010,8 @@
     {
       "code": "asset.version_in_use",
       "how_to_fix": {
-        "en": "Nothing was deleted: a pack or a HUD uses this version. The preview names them in kept (used_by). Tell the user. A pack: pack_save writes its content without this version, or with another one, then asset_delete takes off the versions of the pack that still hold it. A HUD: the user changes it first, on the site.",
-        "fr": "Rien n'a été supprimé : un pack ou un HUD utilise cette version. L'aperçu les nomme dans kept (used_by). Le dire à l'utilisateur. Un pack : pack_save écrit son contenu sans cette version, ou avec une autre, puis asset_delete retire les versions du pack qui la contiennent encore. Un HUD : l'utilisateur le change d'abord, sur le site."
+        "en": "Nothing was deleted: a pack or a HUD uses this version. The preview names them in kept (used_by). Tell the user. A pack: pack_save writes its content without this version, or with another one; once the user accepts, asset_update makes that new version of the pack the current one (current_version); then asset_delete, on the pack, takes off its versions that still hold it. A HUD: the user changes it first, on the site.",
+        "fr": "Rien n'a été supprimé : un pack ou un HUD utilise cette version. L'aperçu les nomme dans kept (used_by). Le dire à l'utilisateur. Un pack : pack_save écrit son contenu sans cette version, ou avec une autre ; quand l'utilisateur accepte, asset_update fait de cette nouvelle version du pack la courante (current_version) ; puis asset_delete, sur le pack, retire ses versions qui la contiennent encore. Un HUD : l'utilisateur le change d'abord, sur le site."
       }
     },
     {
@@ -13327,7 +13327,7 @@
       "examples": [
         {
           "id": "create",
-          "given": "minimal",
+          "given": "project",
           "title": {
             "en": "Create a pack from two assets of one project",
             "fr": "Créer un pack avec deux assets d'un même projet"
@@ -13362,7 +13362,7 @@
         },
         {
           "id": "update-item",
-          "given": "minimal",
+          "given": "project",
           "title": {
             "en": "Bring one item to its latest version, and leave the other as it is",
             "fr": "Mettre un élément à sa dernière version, et laisser l'autre tel quel"
@@ -13398,7 +13398,7 @@
         },
         {
           "id": "reorder",
-          "given": "minimal",
+          "given": "project",
           "title": {
             "en": "Reorder the items, at the versions they have",
             "fr": "Réordonner les éléments, aux versions qu'ils ont"
@@ -14133,13 +14133,20 @@
               "name": "$any",
               "theme_asset_id": "$any"
             },
-            "moved": "$any",
-            "warnings": "$any"
+            "moved": [
+              {
+                "from_project_id": null,
+                "asset_ids": [
+                  "$fixture.asset3d"
+                ]
+              }
+            ],
+            "warnings": []
           }
         },
         {
           "id": "take-out",
-          "given": "minimal",
+          "given": "project",
           "title": {
             "en": "Take an asset out of its project, once the user has said yes",
             "fr": "Sortir un asset de son projet, une fois que l'utilisateur a dit oui"
@@ -14152,13 +14159,20 @@
           },
           "output": {
             "project": null,
-            "moved": "$any",
+            "moved": [
+              {
+                "from_project_id": "$fixture.project",
+                "asset_ids": [
+                  "$fixture.asset3d"
+                ]
+              }
+            ],
             "warnings": "$any"
           }
         },
         {
           "id": "take-out-of-pack",
-          "given": "minimal",
+          "given": "project",
           "title": {
             "en": "Take the item of a pack out of the project of the pack, once the user has said yes: the pack is blocked",
             "fr": "Sortir l'élément d'un pack du projet du pack, une fois que l'utilisateur a dit oui : le pack est bloqué"
