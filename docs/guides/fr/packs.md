@@ -36,7 +36,7 @@ Un projet est un dossier de « Mes assets » : ce n'est pas un jeu. Un asset est
    }
    ```
 
-3. Y ranger des assets. `moved` dit où chacun était, pour les remettre. Avant de sortir des assets d'un projet, demander à l'utilisateur : un pack ne peut plus être modifié dès que ses éléments ne sont plus tous dans son projet.
+3. **Seulement après un oui clair de l'utilisateur, pour cette action précise.** Y ranger des assets. `moved` dit où chacun était, pour les remettre. Avant de sortir des assets d'un projet, demander à l'utilisateur : un pack ne peut plus être modifié dès que ses éléments ne sont plus tous dans son projet.
 
    ```json
    {

@@ -52,7 +52,8 @@
           "project_id": "$fixture.project",
           "asset_ids": ["$fixture.asset", "$fixture.texture"]
         }
-      }
+      },
+      "needs_yes": true
     },
     {
       "text": {

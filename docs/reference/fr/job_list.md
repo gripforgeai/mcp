@@ -38,7 +38,7 @@ Travaux du compte de cette clé, dans son espace, les plus récents en premier :
 | `jobs[].cost` | `number \| null` | non | Coût en crédits. Null quand le compte ne voit pas de coût. |
 | `jobs[].charged` | `number \| null` | non | Crédits réellement débités. Un échec ne débite rien. |
 | `jobs[].poll_after_s` | `number \| null` | non | Secondes à attendre avant job_get. Null quand le travail est fini. |
-| `jobs[].created_at` | `string` | non | Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier. |
+| `jobs[].created_at` | `string` | non | Quand il a été demandé : ISO 8601, UTC. |
 | `jobs[].result` | `object \| null` | non |  |
 | `jobs[].result.assets` | `object[]` | oui |  |
 | `jobs[].result.assets[].asset_id` | `string` | oui |  |

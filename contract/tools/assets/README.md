@@ -478,13 +478,18 @@ qu'exige une version publiée.
 
 **Éléments d'un modèle.** Un modèle 3D est un seul fichier GLB : ses clips, son squelette, ses matériaux et leurs images, ses
 niveaux de détail, sa prise et son visage sont dedans, `asset_get` ne les liste donc pas. Cinq outils, prévus, font ce que fait
-le studio 3D, un geste chacun. Voir ce qu'une version contient : `element_list`. Exporter des clips : `clip_extract`, qui crée un
-asset animation, puis `asset_download`. Exporter un matériau, ou une seule de ses cartes avec `map` : `material_extract`, qui
-crée un asset texture, un fichier par carte. Importer une animation : `asset_upload` (catégorie `animation`), puis `clip_add`
-avec son `asset_id`. Importer une texture sur un matériau : `asset_upload` (catégorie `texture`), puis `material_update`.
-Remplacer une seule carte d'un matériau : `material_update` avec `maps`, par exemple `["normal"]`. Remplacer tout un matériau :
-`material_update` avec `replace: true`, ce que la texture n'a pas est alors retiré. Exporter le modèle entier, aux textures
-allégées : `asset_download` avec `textures: compressed`.
+le studio 3D, un geste chacun :
+
+| Pour                                             | Appeler                                                                          |
+| ------------------------------------------------ | -------------------------------------------------------------------------------- |
+| voir ce qu'une version contient                  | `element_list` : clips, squelette et os, matériaux et cartes, LOD, prise, visage |
+| exporter des clips                               | `clip_extract` : un nouvel asset animation, puis `asset_download`                |
+| exporter un matériau, ou une seule de ses cartes | `material_extract`, et `map` : un nouvel asset texture, un fichier par carte     |
+| importer une animation dans un modèle            | `asset_upload` (catégorie `animation`), puis `clip_add` avec son `asset_id`      |
+| importer une texture sur un matériau             | `asset_upload` (catégorie `texture`), puis `material_update`                     |
+| remplacer une seule carte d'un matériau          | `material_update` avec `maps`, par exemple `["normal"]`                          |
+| remplacer tout un matériau                       | `material_update` avec `replace: true` : ce que la texture n'a pas est retiré    |
+| exporter le modèle entier, aux textures allégées | `asset_download`, avec `textures: compressed`                                    |
 
 - **Extraire** crée un asset et laisse le modèle tel quel. Cela prend du stockage, et le nouvel asset a les licences du modèle.
   Une animation porte les os, les mouvements et les expressions du visage, jamais le modèle qui les portait. Un matériau sans

@@ -35,7 +35,7 @@ A project is a folder of "My assets": it is not a game. An asset is in one proje
    }
    ```
 
-3. Move assets into it. `moved` says where each one was, to put them back. Before taking assets out of a project, ask the user: a pack can no longer be changed once its items are not all in its project.
+3. **Only after a clear yes from the user, for this exact action.** Move assets into it. `moved` says where each one was, to put them back. Before taking assets out of a project, ask the user: a pack can no longer be changed once its items are not all in its project.
 
    ```json
    {

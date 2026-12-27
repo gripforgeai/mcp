@@ -52,7 +52,7 @@
         "created_at": {
           "type": "string",
           "description": "When it was asked for: ISO 8601, UTC.",
-          "x-fr": "Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier."
+          "x-fr": "Quand il a été demandé : ISO 8601, UTC."
         },
         "result": {
           "x-short": {

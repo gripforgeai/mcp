@@ -179,7 +179,7 @@ function checkInstructions(contract: Contract, awaited: readonly string[]): Find
 }
 
 /**
- * A recipe is read with doc_get, by the id that the instructions and the descriptions give: `guide-<id>`. One that is
+ * A recipe is read with doc_get, by the id that the instructions and the descriptions give: `mcp/guides/<id>`. One that is
  * named must exist, and one that nothing names would never be read.
  */
 function checkGuideLinks({ instructions, tools, guides }: Contract): Finding[] {

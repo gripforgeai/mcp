@@ -30,7 +30,7 @@ leave that folder, `.gripforge-…`, which can be deleted.
 
 **What is asked for.** `roles` and `textures` go to `asset_get`, which gives an address to these files only: each one counts
 as a download. An address that the storage refuses with 403, as it does once it has expired, is asked for again, once
-per file, for the files that are left. For a download, the clock of the computer decides nothing. A compressed copy that is not there saves
+per file, for the roles that are left. For a download, the clock of the computer decides nothing. A compressed copy that is not there saves
 nothing: the other files alone would look like a success.
 
 **Going on after a failure.** A part or a file is tried three times. If a part still does not go through, the uploads are kept
@@ -68,7 +68,7 @@ signées et réessaie, `tool.ts` porte ce qu'ils partagent.
   peut laisser ce dossier, `.gripforge-…`, qui peut être supprimé.
 - **Ce qui est demandé.** `roles` et `textures` vont à `asset_get`, qui ne donne une adresse qu'à ces fichiers : chacune compte
   comme un téléchargement. Une adresse que le stockage refuse par un 403, comme il le fait quand elle a expiré, est redemandée,
-  une fois par fichier, pour les fichiers qui restent. Pour un téléchargement, l'horloge du poste ne décide de rien. Une copie compressée absente
+  une fois par fichier, pour les rôles qui restent. Pour un téléchargement, l'horloge du poste ne décide de rien. Une copie compressée absente
   n'enregistre rien : les autres fichiers seuls auraient l'air d'une réussite.
 - **Reprendre après un échec.** Une partie ou un fichier est essayé trois fois. Si une partie ne passe toujours pas, les envois
   sont gardés en mémoire jusqu'à l'arrêt du programme : l'appel suivant avec les mêmes fichiers n'envoie que ce qui manque, et
