@@ -39,12 +39,12 @@ Invite quelqu'un dans l'espace de cette clé par e-mail, renvoie une invitation,
 | `member.email` | `string` | oui |  |
 | `member.name` | `string \| null` | oui |  |
 | `member.role` | `"owner" \| "admin" \| "member"` | oui | owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace. |
-| `invitation` | `object \| null` | oui | Invitation faite ou renvoyée, telle qu'elle est ou serait : celle qui n'existe pas encore n'a pas d'identifiant. Null pour un changement de rôle. |
-| `invitation.invitation_id` | `string \| null` | oui | Null dans l'aperçu d'une nouvelle invitation : elle n'existe pas encore. Seul confirm se renvoie. |
+| `invitation` | `object \| null` | oui | Invitation faite ou renvoyée. Quand saved vaut true, invitation_id et expires_at ne sont jamais null. Null pour un changement de rôle. |
+| `invitation.invitation_id` | `string \| null` | oui | Null dans l'aperçu d'une nouvelle invitation seulement : elle n'existe pas encore. Renvoyer les mêmes email et role, avec confirm. |
 | `invitation.email` | `string` | oui |  |
 | `invitation.role` | `"admin" \| "member"` | oui | Rôle que la personne reçoit quand elle accepte. |
 | `invitation.status` | `"pending" \| "expired"` | oui | expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau. |
-| `invitation.expires_at` | `string \| null` | oui | Null dans l'aperçu d'une nouvelle invitation : ses 7 jours partent à l'envoi. Sinon quand son lien cesse de marcher (ISO 8601). |
+| `invitation.expires_at` | `string \| null` | oui | Null dans l'aperçu d'une nouvelle invitation seulement : ses 7 jours partent à l'envoi. Sinon quand son lien cesse de marcher (ISO 8601). |
 | `previous_role` | `string \| null` | oui | Changement de rôle : le rôle d'avant, pour dire « de member à admin ». Null sinon. |
 | `confirm` | `string \| null` | oui | Aperçu : ce qu'il faut renvoyer pour faire exactement cela. Null une fois que c'est fait. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |

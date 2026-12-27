@@ -115,7 +115,8 @@ test('the preview of a new invitation gives no identifier: nothing exists that a
 	assert.match(sentBack['x-fr'], /Renvoyer les mêmes email et role, avec confirm/)
 	assert.doesNotMatch(sentBack.description, /Nothing but confirm/)
 	assert.doesNotMatch(sentBack['x-fr'], /Seul confirm/)
-	for (const text of [README.en, README.fr]) assert.doesNotMatch(text, /only `confirm`|seul `confirm`/)
+	for (const text of [README.en, README.fr])
+		assert.doesNotMatch(text, /only `confirm`|seul `confirm`/)
 	const { output, examples } = tool('member_save')
 	assert.deepEqual(output.properties.invitation.anyOf[0], preview)
 	const shown = (id) => examples.find((example) => example.id === id).output.invitation
@@ -192,7 +193,12 @@ test('one gesture per call: the examples show every set of arguments that is acc
 	}
 	// What is refused is written where the server that answers these tools reads it, in both languages.
 	for (const refused of [
-		...['`confirm` alone', '`role` alone', '`email` without `role`', '`role` with `invitation_id`'],
+		...[
+			'`confirm` alone',
+			'`role` alone',
+			'`email` without `role`',
+			'`role` with `invitation_id`'
+		],
 		'two of `email`, `member_id` and `invitation_id` together'
 	])
 		assert.ok(README.en.includes(refused), refused)
@@ -222,8 +228,14 @@ test('an item of media names one image or video, and only one: the rest is refus
 	assert.match(properties.media_id['x-fr'], /jamais deux des trois/)
 	assert.match(properties.remove.description, /^With media_id alone/)
 	assert.match(properties.remove['x-fr'], /^Avec media_id seul/)
-	assert.match(ASSETS_README.en, /\*\*One of the three\.\*\*.*`validation\.failed`.*nothing is changed/s)
-	assert.match(ASSETS_README.fr, /\*\*Une des trois\.\*\*.*`validation\.failed`.*rien n'est changé/s)
+	assert.match(
+		ASSETS_README.en,
+		/\*\*One of the three\.\*\*.*`validation\.failed`.*nothing is changed/s
+	)
+	assert.match(
+		ASSETS_README.fr,
+		/\*\*Une des trois\.\*\*.*`validation\.failed`.*rien n'est changé/s
+	)
 })
 
 test('a refusal that the site already gives keeps the code of the site', () => {
@@ -233,7 +245,8 @@ test('a refusal that the site already gives keeps the code of the site', () => {
 		assert.ok(codes.includes(code), code)
 		assert.ok(errors.includes(code), code)
 	}
-	for (const code of ['asset.media_cover', 'asset.media_video']) assert.ok(!codes.includes(code), code)
+	for (const code of ['asset.media_cover', 'asset.media_video'])
+		assert.ok(!codes.includes(code), code)
 	// Parts that are missing: the answer names the call to make again for an image of a page too.
 	assert.match(fix('upload.incomplete').en, /asset_update \(media\)/)
 	assert.match(fix('upload.incomplete').fr, /asset_update \(media\)/)

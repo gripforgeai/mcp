@@ -61,8 +61,8 @@
       "properties": {
         "invitation_id": {
           "type": ["string", "null"],
-          "description": "Null in the preview of a new invitation: it does not exist yet. Nothing but confirm is sent back.",
-          "x-fr": "Null dans l'aperçu d'une nouvelle invitation : elle n'existe pas encore. Seul confirm se renvoie."
+          "description": "Null in the preview of a new invitation only: it does not exist yet. Send back the same email and role, with confirm.",
+          "x-fr": "Null dans l'aperçu d'une nouvelle invitation seulement : elle n'existe pas encore. Renvoyer les mêmes email et role, avec confirm."
         },
         "email": {
           "type": "string"
@@ -81,8 +81,8 @@
         },
         "expires_at": {
           "type": ["string", "null"],
-          "description": "Null in the preview of a new invitation: its 7 days start when it is sent. Else when its link stops working (ISO 8601).",
-          "x-fr": "Null dans l'aperçu d'une nouvelle invitation : ses 7 jours partent à l'envoi. Sinon quand son lien cesse de marcher (ISO 8601)."
+          "description": "Null in the preview of a new invitation only: its 7 days start when it is sent. Else when its link stops working (ISO 8601).",
+          "x-fr": "Null dans l'aperçu d'une nouvelle invitation seulement : ses 7 jours partent à l'envoi. Sinon quand son lien cesse de marcher (ISO 8601)."
         }
       }
     }

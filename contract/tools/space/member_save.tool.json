@@ -100,8 +100,8 @@
             "type": "null"
           }
         ],
-        "description": "Invitation made or sent again, as it is or would be: one that does not exist yet has no identifier. Null for a role change.",
-        "x-fr": "Invitation faite ou renvoyée, telle qu'elle est ou serait : celle qui n'existe pas encore n'a pas d'identifiant. Null pour un changement de rôle."
+        "description": "Invitation made or sent again. Once saved is true, its invitation_id and expires_at are never null. Null for a role change.",
+        "x-fr": "Invitation faite ou renvoyée. Quand saved vaut true, invitation_id et expires_at ne sont jamais null. Null pour un changement de rôle."
       },
       "previous_role": {
         "type": ["string", "null"],

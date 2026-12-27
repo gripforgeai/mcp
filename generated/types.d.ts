@@ -102,14 +102,14 @@ export interface Shapes {
 		expires_at: string
 	}
 	'member/invitationPreview': {
-		/** Null in the preview of a new invitation: it does not exist yet. Nothing but confirm is sent back. */
+		/** Null in the preview of a new invitation only: it does not exist yet. Send back the same email and role, with confirm. */
 		invitation_id: string | null
 		email: string
 		/** Role that the person gets when they accept. */
 		role: "admin" | "member"
 		/** expired: its link no longer works. member_save with invitation_id sends a new one. */
 		status: "pending" | "expired"
-		/** Null in the preview of a new invitation: its 7 days start when it is sent. Else when its link stops working (ISO 8601). */
+		/** Null in the preview of a new invitation only: its 7 days start when it is sent. Else when its link stops working (ISO 8601). */
 		expires_at: string | null
 	}
 	'member/member': {
@@ -374,7 +374,7 @@ export interface Tools {
 			saved: boolean
 			/** Role change: the member, with the role asked for. Null for an invitation. */
 			member: Shapes['member/member'] | null
-			/** Invitation made or sent again, as it is or would be: one that does not exist yet has no identifier. Null for a role change. */
+			/** Invitation made or sent again. Once saved is true, its invitation_id and expires_at are never null. Null for a role change. */
 			invitation: Shapes['member/invitationPreview'] | null
 			/** Role change: the role before, to say "from member to admin". Null otherwise. */
 			previous_role: string | null

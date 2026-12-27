@@ -67,8 +67,9 @@ the scope `team`, which no key has unless its owner ticks it: reading the team g
   not say it, here as in the other tools: the description of each argument says what it goes with, and the server checks it
   before anything else.
 - **The preview of a new invitation has no identifier.** Nothing exists yet: `invitation_id` and `expires_at` are `null` in it,
-  and only `confirm` is sent back, with the same `email` and `role`. They are filled once the invitation is sent, and in the
-  preview of one that is sent again or cancelled, which exists.
+  and the agent sends back the same `email` and `role`, with `confirm`: nothing else names it. Once `saved` is `true` they are
+  never `null`, nor in the preview of an invitation that is sent again or cancelled, which exists. The schema of the result does
+  not tie `null` to the preview: the server holds it.
 - **An invitation sends a real e-mail** to the address, with a link that works 7 days. The address comes from the user, never
   from a guess: a wrong one opens the space to a stranger. An invitation already open for an address is not made twice
   (`workspace.invitation_open`); sending it again makes a new link, and the old one stops working. When the e-mail could not
@@ -131,8 +132,9 @@ lire l'équipe donne les adresses e-mail d'autres personnes. Les portées de cet
   `invitation_id`, ou deux parmi `email`, `member_id` et `invitation_id`. Le schéma des arguments ne le dit pas, ici comme
   dans les autres outils : la description de chaque argument dit avec quoi il va, et le serveur le vérifie avant tout.
 - **L'aperçu d'une nouvelle invitation n'a pas d'identifiant.** Rien n'existe encore : `invitation_id` et `expires_at` y sont
-  `null`, et seul `confirm` se renvoie, avec les mêmes `email` et `role`. Ils sont remplis une fois l'invitation envoyée, et
-  dans l'aperçu d'une invitation renvoyée ou annulée, qui existe.
+  `null`, et l'agent renvoie les mêmes `email` et `role`, avec `confirm` : rien d'autre ne la nomme. Quand `saved` vaut `true`,
+  ils ne sont jamais `null`, ni dans l'aperçu d'une invitation renvoyée ou annulée, qui existe. Le schéma du résultat ne lie pas
+  `null` à l'aperçu : le serveur le tient.
 - **Une invitation envoie un vrai e-mail** à l'adresse, avec un lien qui marche 7 jours. L'adresse vient de l'utilisateur,
   jamais d'une supposition : une erreur ouvre l'espace à un inconnu. Une invitation déjà ouverte pour une adresse n'est pas
   refaite (`workspace.invitation_open`) ; la renvoyer fait un nouveau lien, et l'ancien ne marche plus. Quand l'e-mail n'a pas pu

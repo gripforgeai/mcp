@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:40bc28b3a40f56c470efdba239592c9d17c643d44d3d3890dcd7001ca72d42f5",
+  "fingerprint": "sha256:f32cc6d468422472fb6bdebfabc0202e8d70766bbbfd39eaf8549c5c50e6c4fe",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate makes a new asset. The user puts an animation on a rigged model by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks an image, then model3d.generate.\n- Visual effect: vfx.generate makes a new asset. LOD, finish, weapon grip, face: processes of generator_list. All still being completed: tell the user that they may fail.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face): studio_open, if listed. opened says window or link. When it gives no job, look with asset_get. For the user to create on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the exact schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, never block.\nMore: doc_search.",
   "categories": [
@@ -4194,14 +4194,14 @@
       }
     },
     {
-      "code": "asset.media_cover",
+      "code": "asset.media_cover_image",
       "how_to_fix": {
         "en": "Nothing was changed: a video is never the image of the card of an asset. Give cover to an image of the page (kind image in asset_get), or add one with upload_id.",
         "fr": "Rien n'a été changé : une vidéo n'est jamais l'image de la carte d'un asset. Donner cover à une image de la fiche (kind image dans asset_get), ou en ajouter une avec upload_id."
       }
     },
     {
-      "code": "asset.media_video",
+      "code": "asset.media_video_url",
       "how_to_fix": {
         "en": "Nothing was changed: this address is not a video that the site can show. The message names the sites it takes. Ask the user for the address of the page of the video there; a video file is never sent.",
         "fr": "Rien n'a été changé : cette adresse n'est pas une vidéo que le site sait montrer. Le message nomme les sites qu'il prend. Demander à l'utilisateur l'adresse de la page de la vidéo ; un fichier vidéo n'est jamais envoyé."
@@ -4242,8 +4242,8 @@
     {
       "code": "upload.incomplete",
       "how_to_fix": {
-        "en": "Some parts are missing. Send every part to its address, then call upload_finish again with the same upload_id. In the local package: call asset_upload again.",
-        "fr": "Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler upload_finish avec le même upload_id. Dans le paquet local : rappeler asset_upload."
+        "en": "Some parts are missing. Send every part to its address, then call again with the same upload_id: upload_finish for a file to import, asset_update (media) for an image of an asset page. In the local package: call asset_upload again, or media_upload for an image of a page.",
+        "fr": "Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler avec le même upload_id : upload_finish pour un fichier à importer, asset_update (media) pour une image de fiche. Dans le paquet local : rappeler asset_upload, ou media_upload pour une image de fiche."
       }
     },
     {
@@ -5310,8 +5310,8 @@
             "string",
             "null"
           ],
-          "description": "Null in the preview of a new invitation: it does not exist yet. Nothing but confirm is sent back.",
-          "x-fr": "Null dans l'aperçu d'une nouvelle invitation : elle n'existe pas encore. Seul confirm se renvoie."
+          "description": "Null in the preview of a new invitation only: it does not exist yet. Send back the same email and role, with confirm.",
+          "x-fr": "Null dans l'aperçu d'une nouvelle invitation seulement : elle n'existe pas encore. Renvoyer les mêmes email et role, avec confirm."
         },
         "email": {
           "type": "string"
@@ -5339,8 +5339,8 @@
             "string",
             "null"
           ],
-          "description": "Null in the preview of a new invitation: its 7 days start when it is sent. Else when its link stops working (ISO 8601).",
-          "x-fr": "Null dans l'aperçu d'une nouvelle invitation : ses 7 jours partent à l'envoi. Sinon quand son lien cesse de marcher (ISO 8601)."
+          "description": "Null in the preview of a new invitation only: its 7 days start when it is sent. Else when its link stops working (ISO 8601).",
+          "x-fr": "Null dans l'aperçu d'une nouvelle invitation seulement : ses 7 jours partent à l'envoi. Sinon quand son lien cesse de marcher (ISO 8601)."
         }
       }
     },
@@ -7933,8 +7933,8 @@
                       "string",
                       "null"
                     ],
-                    "description": "Null in the preview of a new invitation: it does not exist yet. Nothing but confirm is sent back.",
-                    "x-fr": "Null dans l'aperçu d'une nouvelle invitation : elle n'existe pas encore. Seul confirm se renvoie."
+                    "description": "Null in the preview of a new invitation only: it does not exist yet. Send back the same email and role, with confirm.",
+                    "x-fr": "Null dans l'aperçu d'une nouvelle invitation seulement : elle n'existe pas encore. Renvoyer les mêmes email et role, avec confirm."
                   },
                   "email": {
                     "type": "string"
@@ -7962,8 +7962,8 @@
                       "string",
                       "null"
                     ],
-                    "description": "Null in the preview of a new invitation: its 7 days start when it is sent. Else when its link stops working (ISO 8601).",
-                    "x-fr": "Null dans l'aperçu d'une nouvelle invitation : ses 7 jours partent à l'envoi. Sinon quand son lien cesse de marcher (ISO 8601)."
+                    "description": "Null in the preview of a new invitation only: its 7 days start when it is sent. Else when its link stops working (ISO 8601).",
+                    "x-fr": "Null dans l'aperçu d'une nouvelle invitation seulement : ses 7 jours partent à l'envoi. Sinon quand son lien cesse de marcher (ISO 8601)."
                   }
                 }
               },
@@ -7971,8 +7971,8 @@
                 "type": "null"
               }
             ],
-            "description": "Invitation made or sent again, as it is or would be: one that does not exist yet has no identifier. Null for a role change.",
-            "x-fr": "Invitation faite ou renvoyée, telle qu'elle est ou serait : celle qui n'existe pas encore n'a pas d'identifiant. Null pour un changement de rôle."
+            "description": "Invitation made or sent again. Once saved is true, its invitation_id and expires_at are never null. Null for a role change.",
+            "x-fr": "Invitation faite ou renvoyée. Quand saved vaut true, invitation_id et expires_at ne sont jamais null. Null pour un changement de rôle."
           },
           "previous_role": {
             "type": [
@@ -11000,8 +11000,8 @@
         "asset.license_source",
         "asset.media_not_found",
         "asset.media_limit",
-        "asset.media_video",
-        "asset.media_cover",
+        "asset.media_video_url",
+        "asset.media_cover_image",
         "upload.not_found",
         "upload.incomplete",
         "upload.not_pending",

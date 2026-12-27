@@ -69,17 +69,22 @@ list of changes, done in the order given. What is not named stays as it is: noth
 | move one                   | `media_id` and `position`, 0 being first; the others move                |
 | remove one, for good       | `media_id` and `remove: true`, only when the user asks                   |
 
+- **One of the three.** An item names one image or video, and only one: `media_id`, `upload_id` or `video_url`. `remove` goes
+  with `media_id` alone. An item that names two of them, or none, or that removes and changes at once, is refused with
+  `validation.failed`, and nothing is changed, for the other items either. The schema of the arguments does not say it: the
+  description of each argument does, and the server checks it before anything else.
 - **Sending an image** is not an import, and makes no asset: `upload_start` with `use: "media"`, every part sent with PUT, then
   the `upload_id` goes to `asset_update`, without `upload_finish`. An upload started for one use is refused by the other
   (`upload.wrong_use`). In the local package, `media_upload` does all of it from a path of the computer: `upload_start` is not
   listed there.
 - **A video is never sent**: the page shows it from the site that hosts it. An address that the site cannot show gives
-  `asset.media_video`, whose message names the sites it takes.
+  `asset.media_video_url`, whose message names the sites it takes.
 - **Removing** an image deletes its file for good. It needs the scope `write` and no more, as on the site, where the right to
   change an asset is enough: the scope `delete` is for versions, originals and projects. An agent removes one only when the
   user asks for it. This is why `asset_update` is announced as a tool that may destroy, and as one whose second call is not
   the same as the first: a `video_url` sent twice adds the video twice.
-- **The cover is an image.** `cover: true` on a video is refused with `asset.media_cover`, and nothing is changed.
+- **The cover is an image.** `cover: true` on a video is refused with `asset.media_cover_image`, and nothing is
+  changed.
 - A page that is full gives `asset.media_limit`, and changes nothing: remove some in the same call, before the ones to add.
 - The images of the page are not the files of the asset: `files` of `asset_get` and `asset_download` never give them.
 
@@ -345,17 +350,22 @@ par oubli.
 | en déplacer une             | `media_id` et `position`, 0 en premier ; les autres se décalent             |
 | en retirer une, pour de bon | `media_id` et `remove: true`, seulement quand l'utilisateur le demande      |
 
+- **Une des trois.** Un élément nomme une image ou une vidéo, et une seule : `media_id`, `upload_id` ou `video_url`. `remove` va
+  avec `media_id` seul. Un élément qui en nomme deux, ou aucune, ou qui retire et change à la fois, est refusé par
+  `validation.failed`, et rien n'est changé, pour les autres éléments non plus. Le schéma des arguments ne le dit pas : la
+  description de chaque argument le dit, et le serveur le vérifie avant tout.
 - **Envoyer une image** n'est pas un import, et ne fait aucun asset : `upload_start` avec `use: "media"`, chaque partie envoyée
   par PUT, puis l'`upload_id` va dans `asset_update`, sans `upload_finish`. Un envoi commencé pour un usage est refusé par
   l'autre (`upload.wrong_use`). Dans le paquet local, `media_upload` fait tout depuis un chemin du poste : `upload_start` n'y
   est pas listé.
 - **Une vidéo n'est jamais envoyée** : la fiche la montre depuis le site qui l'héberge. Une adresse que le site ne sait pas
-  montrer rend `asset.media_video`, dont le message nomme les sites qu'il prend.
+  montrer rend `asset.media_video_url`, dont le message nomme les sites qu'il prend.
 - **Retirer** une image supprime son fichier définitivement. Il faut la portée `write`, et rien de plus, comme sur le site, où
   le droit de modifier un asset suffit : la portée `delete` sert aux versions, aux originaux et aux projets. Un agent n'en
   retire une que si l'utilisateur le demande. C'est pourquoi `asset_update` est annoncé comme un outil qui peut détruire, et
   dont un second appel n'est pas le premier : une `video_url` envoyée deux fois ajoute la vidéo deux fois.
-- **La couverture est une image.** `cover: true` sur une vidéo est refusé par `asset.media_cover`, et rien n'est changé.
+- **La couverture est une image.** `cover: true` sur une vidéo est refusé par `asset.media_cover_image`, et rien
+  n'est changé.
 - Une fiche pleine rend `asset.media_limit`, et ne change rien : en retirer dans le même appel, avant celles à ajouter.
 - Les images de la fiche ne sont pas les fichiers de l'asset : `files` d'`asset_get` et `asset_download` ne les donnent jamais.
 
