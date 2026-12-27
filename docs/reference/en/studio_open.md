@@ -34,7 +34,7 @@ Open an asset by hand: 3D model, texture, sky, animation, HUD, theme, visual eff
 - [Animation studio: settings](settings-studio-animation.md)
 - [HUD studio: settings](settings-studio-hud.md)
 - [HUD theme studio: settings](settings-studio-theme.md)
-- [Studio to show a place: settings](settings-studio-place.md) (coming)
+- [Studio to show a place: settings](settings-studio-place.md)
 
 ## Result
 
@@ -185,17 +185,16 @@ Result:
 
 ```json
 {
-  "job": null,
+  "job": {
+    "id": "$any",
+    "kind": "studio",
+    "status": "waiting_user",
+    "progress": null
+  },
   "url": "$any",
   "opened": "link",
-  "expires_at": null,
-  "warnings": [
-    {
-      "code": "page.login_required",
-      "message": "$any",
-      "how_to_fix": "$any"
-    }
-  ]
+  "expires_at": "$any",
+  "warnings": []
 }
 ```
 

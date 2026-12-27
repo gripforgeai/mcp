@@ -9,8 +9,8 @@ Ce que `studio_open` peut mettre en place : un onglet dans `tab`, le reste par s
 | Onglet | S'ouvre |
 | --- | --- |
 | `request` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
-| `settings` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
-| `code` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
+| `settings` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
+| `code` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
 
 ## Dans tous les onglets
 
@@ -25,7 +25,7 @@ Ce que `studio_open` peut mettre en place : un onglet dans `tab`, le reste par s
 | `direction` | `landscape`, `portrait` | `screen` = `phone` | Sens du téléphone. |
 | `backdrop` | `scene`, `light`, `dark` |  | Fond de l’aperçu. |
 | `sample` | texte |  | Scène d’exemple du HUD montrée, par son nom ; ignorée si elle est inconnue. |
-| `theme` | texte |  | Thème porté par l’aperçu seulement : identifiant d’un thème, ou `none`. |
+| `theme` | texte |  | Thème porté par l’aperçu seulement : identifiant d’un thème, ou `none`. Seulement dans la page normale du site. |
 
 ## Onglet `request`
 
@@ -34,6 +34,7 @@ Ce que `studio_open` peut mettre en place : un onglet dans `tab`, le reste par s
 | `tool` | `select`, `brush`, `eraser`, `rect` |  | Outil qui désigne ce que vise la demande : choisir des éléments ou dessiner une zone. |
 | `size` | nombre de 2.5 à 100 |  | Taille du pinceau de zone, en % de la plus grande. |
 | `elements` | liste de textes, 30 au plus |  | Éléments visés par la demande, par leur repère dans le HUD (`data-gf-id`) ou `balise.classe` ; un repère inconnu est ignoré. |
+| `request` | texte libre, 500 caractères au plus |  | Ce qu’il faut changer sur le HUD, en mots. Texte libre, posé dans le champ : porté par la session de la page intégrée, jamais par l’adresse. Rien n’est lancé. Prépare un changement, que l'utilisateur peut enregistrer. Aucune page ne le prend encore : l'avertissement `page.not_filled` le nomme, et vous donnez le texte à l'utilisateur, qui le saisit. |
 
 ## Onglet `code`
 

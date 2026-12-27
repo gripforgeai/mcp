@@ -11,10 +11,10 @@ Ce que `studio_open` peut mettre en place : un onglet dans `tab`, le reste par s
 | `preview` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
 | `mesh` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
 | `texture` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
-| `rig` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
+| `rig` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
 | `face`, seulement pour un personnage | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
 | `dressing` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
-| `animation` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
+| `animation` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
 | `export` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
 
 Ces onglets n'ouvrent que la version la plus récente : `dressing`. Une autre `version` rend `validation.failed`.
@@ -60,9 +60,10 @@ Ces onglets n'ouvrent que la version la plus récente : `dressing`. Une autre `v
 | `material` | nombre de 0 à 999 |  | Matériau réglé ou peint, par son rang dans le fichier à partir de 0 ; tout le modèle si absent. |
 | `adjust` | objet : `brightness` de -30 à 30, `contrast` de 0.5 à 2, `saturation` de 0 à 2.5, `hue` de -180 à 180, `warmth` de -30 à 30, `roughness` de 0 à 3, `metal` de 0 à 3, `normal` de 0 à 3, `cleanMetal` de 0 à 1, `matte` de 0 à 1, `matteMetal` de 0 à 1, `grain` de 0 à 0.2, `occlusion` de 0 à 3, `glow` de 0 à 4, `glowThreshold` de 0 à 100 |  | Réglages de couleur et de matière montrés en direct, ni cuits ni enregistrés ; ignorés si `paint` est présent. Prépare un changement, que l'utilisateur peut enregistrer. |
 | `paint` | `brush` |  | Ouvre le pinceau sur les images du fichier enregistré. |
-| `paint` | `phrase` |  | Ouvre la retouche en mots ; la demande reste vide et rien n’est lancé. Seulement dans la page normale du site. |
+| `paint` | `phrase` |  | Ouvre la retouche en mots ; rien n’est lancé. La demande elle-même se donne par `request`. Seulement dans la page normale du site. |
 | `view` | `flat`, `3d`, `both` | `paint` = `brush` ou `phrase` | Image à plat, vue 3D, ou les deux. |
 | `mosaic` | `true`, `false` | `paint` = `brush` ou `phrase` | Répète l’image dans la vue à plat. |
+| `request` | texte libre, 500 caractères au plus | `paint` = `phrase` | Ce qu’il faut changer sur le matériau ouvert, en mots. Texte libre, posé dans le champ : porté par la session de la page intégrée, jamais par l’adresse. Rien n’est lancé. Prépare un changement, que l'utilisateur peut enregistrer. Aucune page ne le prend encore : l'avertissement `page.not_filled` le nomme, et vous donnez le texte à l'utilisateur, qui le saisit. |
 | `tool` | `move`, `brush`, `eraser`, `blur`, `stamp`, `fill`, `pick` | `paint` = `brush` | Outil en main ; `move` tourne et déplace la vue sans peindre. |
 | `tool` | `move`, `brush`, `eraser`, `fill` | `paint` = `phrase` | Outil qui cerne la zone de la demande en mots. Seulement dans la page normale du site. |
 | `target` | `color`, `roughness`, `metallic`, `height`, `opacity`, `emissive`, `zone` | `paint` = `brush` | Couche que peint le pinceau. |

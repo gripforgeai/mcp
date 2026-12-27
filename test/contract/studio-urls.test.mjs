@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+	isAlone,
 	isReadFor,
 	latestOnlyTabs,
 	loadContract,
@@ -237,11 +238,72 @@ test('the page that creates models shows a drawing again, or a model, each for i
 })
 
 test('what the server fills by itself is never offered as a setting of a creation page', () => {
-	const offered = contract.studioUrls.pages
-		.filter((page) => page.generators)
-		.flatMap((page) => settingsOf(page).map(({ name }) => name))
-	for (const name of ['source', 'kind', 'concept', 'variant', 'generation', 'g'])
-		assert.ok(!offered.includes(name), name)
+	const creation = contract.studioUrls.pages.filter((page) => page.generators)
+	const offered = (page) => [...new Set(settingsOf(page).map(({ name }) => name))]
+	for (const page of creation) {
+		// What opens a generator of this page, what `asset_id` gives, what `job_id` gives.
+		const filled = page.generators.flatMap((generator) => Object.keys(generator.with))
+		for (const name of [...filled, 'concept', 'variant', 'generation', 'g'])
+			assert.ok(!offered(page).includes(name), `${page.id}: ${name}`)
+	}
+	// The choices of the page itself, page by page: a list closed here, since the site alone writes them. The same name is
+	// filled by the server on one page (`kind`: a sky) and chosen on another (`kind`: an animation of the face).
+	const own = creation.map((page) => [
+		page.id,
+		offered(page).filter((name) =>
+			page.params.some((param) => param.name === name && !param.catalog)
+		)
+	])
+	assert.deepEqual(Object.fromEntries(own), {
+		create: [],
+		'create-texture': [],
+		'create-hud': [],
+		'create-theme': ['start'],
+		'create-animation': ['kind']
+	})
+	assert.ok(
+		ownParamsOf(creation.find(({ id }) => id === 'create-texture')).includes('kind'),
+		'the server opens a sky by itself'
+	)
+})
+
+test('an example of studio_open has a job when the page shown alone takes what is asked, and none otherwise', () => {
+	const STUDIOS = {
+		'$fixture.asset3d': 'studio-3d',
+		'$fixture.texture': 'studio-texture',
+		'$fixture.vfx': 'studio-vfx'
+	}
+	for (const { id, input, output } of tool('studio_open').examples) {
+		const { asset_id, tab, settings: asked = {} } = input
+		const pageId = tab === 'place' ? 'studio-place' : STUDIOS[asset_id]
+		assert.ok(pageId, `${id}: which studio opens ${asset_id}?`)
+		const page = contract.studioUrls.pages.find((candidate) => candidate.id === pageId)
+		const shown = tab ?? page?.embed?.tabs?.[0]
+		const alone =
+			Boolean(page?.embed) &&
+			isAlone(page, shown) &&
+			Object.keys(asked).every((name) =>
+				page.params.some(
+					(param) =>
+						param.name === name &&
+						param.embed !== false &&
+						(!param.tabs || param.tabs.includes(shown))
+				)
+			)
+		assert.equal(output.job !== null, alone, id)
+	}
+})
+
+test('a tab opens alone when the page shown alone takes it: by its list, or by its parameter tab', () => {
+	const page = (id) => contract.studioUrls.pages.find((candidate) => candidate.id === id)
+	assert.equal(isAlone(page('studio-3d'), 'mesh'), true)
+	assert.equal(isAlone(page('studio-3d'), 'dressing'), false)
+	assert.equal(isAlone(page('studio-hud'), 'request'), false)
+	// A theme has no list: its parameter says which values the page shown alone does not read.
+	assert.equal(isAlone(page('studio-theme'), 'colors'), true)
+	assert.equal(isAlone(page('studio-theme'), 'request'), false)
+	assert.equal(isAlone(page('studio-place'), 'place'), true)
+	assert.equal(isAlone(page('studio-animation'), 'view'), false)
 })
 
 test('an example of generation_open only gives what the page of its generator takes', () => {

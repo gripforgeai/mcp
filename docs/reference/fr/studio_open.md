@@ -34,7 +34,7 @@ Ouvre un asset à la main : modèle 3D, texture, ciel, animation, HUD, thème, e
 - [Studio Animation : réglages](settings-studio-animation.md)
 - [Studio HUD : réglages](settings-studio-hud.md)
 - [Studio Thème de HUD : réglages](settings-studio-theme.md)
-- [Studio pour montrer un endroit : réglages](settings-studio-place.md) (à venir)
+- [Studio pour montrer un endroit : réglages](settings-studio-place.md)
 
 ## Résultat
 
@@ -185,17 +185,16 @@ Résultat :
 
 ```json
 {
-  "job": null,
+  "job": {
+    "id": "$any",
+    "kind": "studio",
+    "status": "waiting_user",
+    "progress": null
+  },
   "url": "$any",
   "opened": "link",
-  "expires_at": null,
-  "warnings": [
-    {
-      "code": "page.login_required",
-      "message": "$any",
-      "how_to_fix": "$any"
-    }
-  ]
+  "expires_at": "$any",
+  "warnings": []
 }
 ```
 

@@ -8,10 +8,14 @@ Ce que `studio_open` peut mettre en place : un onglet dans `tab`, le reste par s
 
 | Onglet | S'ouvre |
 | --- | --- |
-| `colors` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
-| `shapes` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
-| `texts` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
-| `icons` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
+| `colors` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
+| `shapes` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
+| `texts` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
+| `icons` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
 | `request` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
 
-Ce studio ne prend aucun réglage.
+## Dans tous les onglets
+
+| Nom | Valeur | Demande | Ce que c'est |
+| --- | --- | --- | --- |
+| `request` | texte libre, 500 caractères au plus | `tab` = `request` | Le thème voulu, en mots. Texte libre, posé dans le champ : porté par la session de la page intégrée, jamais par l’adresse. Rien n’est lancé. Prépare un changement, que l'utilisateur peut enregistrer. Aucune page ne le prend encore : l'avertissement `page.not_filled` le nomme, et vous donnez le texte à l'utilisateur, qui le saisit. |

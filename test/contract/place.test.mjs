@@ -170,12 +170,17 @@ test('each page shown alone is a page of studios.json, that the tool reflects', 
 	assert.deepEqual(messages({ tools: [opener(...all)], files: several }), [])
 })
 
-test('studio_open offers the tab place, on a page that the site does not write yet', () => {
+test('studio_open offers the tab place, on a page that the site writes', () => {
 	const open = tool('studio_open')
 	assert.ok(open.input.properties.tab.enum.includes('place'))
 	assert.ok(open.reflects.some((item) => item.page === PLACE && item.action))
-	// The day the site writes the page, the copy of its file brings it: this list becomes empty.
-	assert.deepEqual(contract.awaitedPages, [PLACE])
+	// The copy of the file of the site brings the page: nothing is awaited, and no text says it is coming.
+	assert.deepEqual(contract.awaitedPages, [])
+	const guide = contract.guides.find(({ id }) => id === 'place')
+	assert.doesNotMatch(
+		JSON.stringify(guide),
+		/\*\*Coming|\*\*À venir|not serve this page|ne sert pas encore/
+	)
 	const page = contract.studioUrls.pages.find(({ id }) => id === PLACE)
 	assert.equal(page.route, contract.pages.find(({ id }) => id === PLACE).path)
 	assert.equal(page.embed.route, page.route)

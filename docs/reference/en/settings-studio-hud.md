@@ -9,8 +9,8 @@ What `studio_open` can put in place: a tab in `tab`, the rest by name in `settin
 | Tab | Opens |
 | --- | --- |
 | `request` | In the normal page of the site: the user is signed in, and no job follows it |
-| `settings` | In the normal page of the site: the user is signed in, and no job follows it |
-| `code` | In the normal page of the site: the user is signed in, and no job follows it |
+| `settings` | Alone in its page, without signing in, with a job to follow. In the normal page of the site when a setting is only read there. |
+| `code` | Alone in its page, without signing in, with a job to follow. In the normal page of the site when a setting is only read there. |
 
 ## In every tab
 
@@ -25,7 +25,7 @@ What `studio_open` can put in place: a tab in `tab`, the rest by name in `settin
 | `direction` | `landscape`, `portrait` | `screen` = `phone` | Which way the phone is held. |
 | `backdrop` | `scene`, `light`, `dark` |  | Backdrop of the preview. |
 | `sample` | text |  | Sample scene of the HUD shown, by its name; ignored when unknown. |
-| `theme` | text |  | Theme worn by the preview only: id of a theme asset, or `none`. |
+| `theme` | text |  | Theme worn by the preview only: id of a theme asset, or `none`. Only in the normal page of the site. |
 
 ## Tab `request`
 
@@ -34,6 +34,7 @@ What `studio_open` can put in place: a tab in `tab`, the rest by name in `settin
 | `tool` | `select`, `brush`, `eraser`, `rect` |  | Tool that marks what the request is about: pick elements or draw an area. |
 | `size` | number from 2.5 to 100 |  | Size of the area brush, in % of the largest one. |
 | `elements` | list of texts, 30 at most |  | Elements the request is about, by their mark in the HUD (`data-gf-id`) or `tag.class`; unknown marks are ignored. |
+| `request` | free text, 500 characters at most |  | What to change on the HUD, in words. Free text, placed in the field: carried by the session of the embedded page, never by the address. Nothing is launched. Prepares a change, which the user may save. No page takes it yet: the warning `page.not_filled` names it, and you give the text to the user, who enters it. |
 
 ## Tab `code`
 

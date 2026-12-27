@@ -1,6 +1,13 @@
 // docs/reference/<language>/settings-<page>.md: what studio_open and generation_open can put in place
 // on each page of the site. Everything comes from the file of the addresses, which the site writes.
-import { isReadFor, latestOnlyTabs, settingsOf, startsOf, tabsOf } from '@gripforgeai/mcp-contract'
+import {
+	isAlone,
+	isReadFor,
+	latestOnlyTabs,
+	settingsOf,
+	startsOf,
+	tabsOf
+} from '@gripforgeai/mcp-contract'
 import { code, link, plain, table, withCode } from './markdown.mjs'
 
 /** @typedef {import('@gripforgeai/mcp-contract').UrlPage} UrlPage */
@@ -52,14 +59,13 @@ function studioPage(page, context) {
 	const settings = settingsOf(page)
 	const section = (title, params) =>
 		params.length > 0 && [`## ${title}`, paramTable(params, page, context)]
-	const isEmbedded = (tab) => page.embed && (page.embed.tabs?.includes(tab) ?? true)
 	const tabsTable = table(
 		[t.tab, t.opens],
 		tabs.map((tab) => [
 			[code(tab), only(tab) && t.only(t.onlyFor[only(tab)] ?? only(tab))]
 				.filter(Boolean)
 				.join(', '),
-			isEmbedded(tab) ? t.embedded : t.normal
+			isAlone(page, tab) ? t.embedded : t.normal
 		])
 	)
 	return [
@@ -145,12 +151,23 @@ function paramTable(params, page, { language, t: { settings: t } }) {
 			[
 				withCode(param.effect[language]),
 				param.prepares && t.prepares,
-				param.embed === false && t.notEmbedded
+				param.type === 'text' && !isCarried(param, page)
+					? t.notCarried
+					: param.embed === false && t.notEmbedded
 			]
 				.filter(Boolean)
 				.join(' ')
 		])
 	)
+}
+
+/**
+ * A free text is never in an address: only the page shown alone can receive it, by its session. So it needs a tab that
+ * opens alone, on a page that reads it there.
+ */
+function isCarried({ embed, tabs }, page) {
+	if (embed === false || !page.embed) return false
+	return tabs ? tabs.some((tab) => isAlone(page, tab)) : true
 }
 
 function needsOf({ requires = {}, only }, page, t) {

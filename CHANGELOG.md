@@ -122,7 +122,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: `studio_open` takes the tab `place`: the user shows a spot of an image, a flat texture or a 3D model, a point or a
   zone, and changes nothing. `job_get` gives it in `result.values`, in the closed form `gripforge.place/1`, with the view the
   user saw when it could be made; the session ends `cancelled`, with the reason, when nothing was shown. A guide describes it
-  in `docs/guides`. Not served yet: the site does not write that page yet.
+  in `docs/guides`. Not served yet.
 - Added: `contract/studio-urls-awaited.json` holds a page that the site does not write yet, in the form the site will give it.
   Its tabs join the lists, the reference marks it as coming, the manifest names it in `awaitedPages`, and no version is
   published while one remains. Several pages may be shown alone: each one is a page of `studios.json` that its tool reflects.
@@ -145,6 +145,15 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Changed: a material of a model is also given by its rank, `material_index`, the `index` that `element_list` returns: it
   reaches a material without a name, or one that has the name of another.
 - Changed: the file of the addresses may declare a setting of type `text`, a free text with its longest length.
+- Changed: the addresses follow the site again. The tabs `rig` and `animation` of a 3D model, and the studios of a texture, a
+  sky, a HUD and a theme, open alone, without signing in and with a job. The site writes the page that shows a place: nothing
+  is awaited any more. `generation_open` takes `kind: face` for an animation of the face, which costs nothing. A visual effect
+  still has no address of its own there.
+- Added: `studio_open` takes the setting `request`, a request in words. No page carries it yet: the warning `page.not_filled`
+  names it, and the reference says so.
+- Changed: the schema of a start refuses a job and a cost to confirm together, and neither of them. The answers do not change.
+- Added: in the explorer, a studio that saves makes the page read its asset again, with a tool that only reads. The closed
+  frame stays as closed as before.
 
 ## 0.1.168
 

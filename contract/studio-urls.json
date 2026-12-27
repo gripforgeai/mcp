@@ -59,7 +59,9 @@
         "tabs": [
           "mesh",
           "texture",
+          "rig",
           "face",
+          "animation",
           "export"
         ],
         "params": [
@@ -72,7 +74,9 @@
             "values": [
               "mesh",
               "texture",
+              "rig",
               "face",
+              "animation",
               "export"
             ],
             "was": {
@@ -80,8 +84,8 @@
             },
             "prepares": false,
             "effect": {
-              "en": "Tab opened; `face` only for a character, any other tab opens `mesh`.",
-              "fr": "Onglet ouvert ; `face` seulement pour un personnage, tout autre onglet ouvre `mesh`."
+              "en": "Tab opened; `face` only for a character; `rig` edits a skeleton the model already has; `animation` plays, edits and removes the motions of the model; any other tab opens `mesh`.",
+              "fr": "Onglet ouvert ; `face` seulement pour un personnage ; `rig` retouche un squelette que le modèle a déjà ; `animation` joue, modifie et retire les mouvements du modèle ; tout autre onglet ouvre `mesh`."
             }
           },
           {
@@ -561,8 +565,8 @@
           ],
           "prepares": false,
           "effect": {
-            "en": "Opens the edit in words; the request stays empty and nothing is launched.",
-            "fr": "Ouvre la retouche en mots ; la demande reste vide et rien n’est lancé."
+            "en": "Opens the edit in words; nothing is launched. The request itself is given as `request`.",
+            "fr": "Ouvre la retouche en mots ; rien n’est lancé. La demande elle-même se donne par `request`."
           }
         },
         {
@@ -604,6 +608,25 @@
           "effect": {
             "en": "Repeats the image in the flat view.",
             "fr": "Répète l’image dans la vue à plat."
+          }
+        },
+        {
+          "name": "request",
+          "tabs": [
+            "texture"
+          ],
+          "requires": {
+            "paint": [
+              "phrase"
+            ]
+          },
+          "embed": false,
+          "type": "text",
+          "max": 500,
+          "prepares": true,
+          "effect": {
+            "en": "What to change on the material opened, in words. Free text, placed in the field: carried by the session of the embedded page, never by the address. Nothing is launched.",
+            "fr": "Ce qu’il faut changer sur le matériau ouvert, en mots. Texte libre, posé dans le champ : porté par la session de la page intégrée, jamais par l’adresse. Rien n’est lancé."
           }
         },
         {
@@ -1491,6 +1514,70 @@
           "segment": "phrase"
         }
       ],
+      "embed": {
+        "route": "/embed/studio/[id]/",
+        "tabs": [
+          "texture",
+          "pinceau",
+          "cartes"
+        ],
+        "params": [
+          {
+            "name": "tab",
+            "type": "choice",
+            "values": [
+              "texture",
+              "pinceau",
+              "cartes"
+            ],
+            "prepares": false,
+            "effect": {
+              "en": "Tab opened; `cartes` only for a texture (a sky opens `texture`); any other tab opens `texture`.",
+              "fr": "Onglet ouvert ; `cartes` seulement pour une texture (un ciel ouvre `texture`) ; tout autre onglet ouvre `texture`."
+            }
+          },
+          {
+            "name": "save",
+            "type": "flag",
+            "prepares": false,
+            "effect": {
+              "en": "Shows the Save button; it saves nothing by itself.",
+              "fr": "Montre le bouton « Enregistrer » ; n’enregistre rien tout seul."
+            }
+          },
+          {
+            "name": "close",
+            "type": "flag",
+            "prepares": false,
+            "effect": {
+              "en": "Shows the Close button.",
+              "fr": "Montre le bouton « Fermer »."
+            }
+          },
+          {
+            "name": "returnTo",
+            "type": "name",
+            "pattern": "^(?:\\/(?![/\\\\])|https?:\\/\\/)",
+            "flags": "",
+            "prepares": false,
+            "effect": {
+              "en": "Where Close goes back to: a path of the site or an address of an allowed origin; it also shows Close.",
+              "fr": "Où « Fermer » revient : un chemin du site ou une adresse d’une origine admise ; montre aussi « Fermer »."
+            }
+          },
+          {
+            "name": "origin",
+            "type": "name",
+            "pattern": "^https?:\\/\\/[^/]+$",
+            "flags": "",
+            "prepares": false,
+            "effect": {
+              "en": "Origin of the caller, for messages when the browser does not give it; it must be allowed.",
+              "fr": "Origine de l’appelant, pour les messages quand le navigateur ne la donne pas ; elle doit être admise."
+            }
+          }
+        ]
+      },
       "params": [
         {
           "name": "version",
@@ -1572,6 +1659,7 @@
             ]
           },
           "only": "texture",
+          "embed": false,
           "type": "number",
           "min": 0,
           "max": 999,
@@ -1596,13 +1684,32 @@
             "plane",
             "cube",
             "sphere",
-            "cylinder",
+            "cylinder"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Simple shape that wears the texture in 3D; `model` is then ignored.",
+            "fr": "Forme simple qui porte la texture en 3D ; `model` est alors ignoré."
+          }
+        },
+        {
+          "name": "shape",
+          "requires": {
+            "view": [
+              "3d",
+              "both"
+            ]
+          },
+          "only": "texture",
+          "embed": false,
+          "type": "choice",
+          "values": [
             "mesh"
           ],
           "prepares": false,
           "effect": {
-            "en": "Shape that wears the texture in 3D; `mesh` is a 3D model, any other shape ignores `model`.",
-            "fr": "Forme qui porte la texture en 3D ; `mesh` est un modèle 3D, toute autre forme ignore `model`."
+            "en": "The texture is worn by a 3D model (`model`).",
+            "fr": "La texture est portée par un modèle 3D (`model`)."
           }
         },
         {
@@ -1614,6 +1721,7 @@
             ]
           },
           "only": "texture",
+          "embed": false,
           "type": "name",
           "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
           "flags": "i",
@@ -1633,6 +1741,7 @@
             "model": []
           },
           "only": "texture",
+          "embed": false,
           "type": "choice",
           "values": [
             "community"
@@ -1787,6 +1896,19 @@
           "effect": {
             "en": "Colour and material adjustments shown live, neither baked nor saved.",
             "fr": "Réglages de couleur et de matière montrés en direct, ni cuits ni enregistrés."
+          }
+        },
+        {
+          "name": "request",
+          "tabs": [
+            "phrase"
+          ],
+          "type": "text",
+          "max": 500,
+          "prepares": true,
+          "effect": {
+            "en": "What to change on the texture or the sky, in words. Free text, placed in the field: carried by the session of the embedded page, never by the address. Nothing is launched.",
+            "fr": "Ce qu’il faut changer sur la texture ou le ciel, en mots. Texte libre, posé dans le champ : porté par la session de la page intégrée, jamais par l’adresse. Rien n’est lancé."
           }
         },
         {
@@ -2186,6 +2308,68 @@
           "segment": "code"
         }
       ],
+      "embed": {
+        "route": "/embed/studio/[id]/",
+        "tabs": [
+          "settings",
+          "code"
+        ],
+        "params": [
+          {
+            "name": "tab",
+            "type": "choice",
+            "values": [
+              "settings",
+              "code"
+            ],
+            "prepares": false,
+            "effect": {
+              "en": "Tab opened: the free settings or the code; any other tab opens `settings`.",
+              "fr": "Onglet ouvert : les réglages gratuits ou le code ; tout autre onglet ouvre `settings`."
+            }
+          },
+          {
+            "name": "save",
+            "type": "flag",
+            "prepares": false,
+            "effect": {
+              "en": "Shows the Save button; it saves nothing by itself.",
+              "fr": "Montre le bouton « Enregistrer » ; n’enregistre rien tout seul."
+            }
+          },
+          {
+            "name": "close",
+            "type": "flag",
+            "prepares": false,
+            "effect": {
+              "en": "Shows the Close button.",
+              "fr": "Montre le bouton « Fermer »."
+            }
+          },
+          {
+            "name": "returnTo",
+            "type": "name",
+            "pattern": "^(?:\\/(?![/\\\\])|https?:\\/\\/)",
+            "flags": "",
+            "prepares": false,
+            "effect": {
+              "en": "Where Close goes back to: a path of the site or an address of an allowed origin; it also shows Close.",
+              "fr": "Où « Fermer » revient : un chemin du site ou une adresse d’une origine admise ; montre aussi « Fermer »."
+            }
+          },
+          {
+            "name": "origin",
+            "type": "name",
+            "pattern": "^https?:\\/\\/[^/]+$",
+            "flags": "",
+            "prepares": false,
+            "effect": {
+              "en": "Origin of the caller, for messages when the browser does not give it; it must be allowed.",
+              "fr": "Origine de l’appelant, pour les messages quand le navigateur ne la donne pas ; elle doit être admise."
+            }
+          }
+        ]
+      },
       "params": [
         {
           "name": "version",
@@ -2381,7 +2565,21 @@
           }
         },
         {
+          "name": "request",
+          "tabs": [
+            "request"
+          ],
+          "type": "text",
+          "max": 500,
+          "prepares": true,
+          "effect": {
+            "en": "What to change on the HUD, in words. Free text, placed in the field: carried by the session of the embedded page, never by the address. Nothing is launched.",
+            "fr": "Ce qu’il faut changer sur le HUD, en mots. Texte libre, posé dans le champ : porté par la session de la page intégrée, jamais par l’adresse. Rien n’est lancé."
+          }
+        },
+        {
           "name": "theme",
+          "embed": false,
           "type": "name",
           "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$|^none$",
           "flags": "i",
@@ -2396,6 +2594,51 @@
     {
       "id": "studio-theme",
       "route": "/studios/theme/[id]/",
+      "embed": {
+        "route": "/embed/studio/[id]/",
+        "params": [
+          {
+            "name": "save",
+            "type": "flag",
+            "prepares": false,
+            "effect": {
+              "en": "Shows the Save button; it saves nothing by itself.",
+              "fr": "Montre le bouton « Enregistrer » ; n’enregistre rien tout seul."
+            }
+          },
+          {
+            "name": "close",
+            "type": "flag",
+            "prepares": false,
+            "effect": {
+              "en": "Shows the Close button.",
+              "fr": "Montre le bouton « Fermer »."
+            }
+          },
+          {
+            "name": "returnTo",
+            "type": "name",
+            "pattern": "^(?:\\/(?![/\\\\])|https?:\\/\\/)",
+            "flags": "",
+            "prepares": false,
+            "effect": {
+              "en": "Where Close goes back to: a path of the site or an address of an allowed origin; it also shows Close.",
+              "fr": "Où « Fermer » revient : un chemin du site ou une adresse d’une origine admise ; montre aussi « Fermer »."
+            }
+          },
+          {
+            "name": "origin",
+            "type": "name",
+            "pattern": "^https?:\\/\\/[^/]+$",
+            "flags": "",
+            "prepares": false,
+            "effect": {
+              "en": "Origin of the caller, for messages when the browser does not give it; it must be allowed.",
+              "fr": "Origine de l’appelant, pour les messages quand le navigateur ne la donne pas ; elle doit être admise."
+            }
+          }
+        ]
+      },
       "params": [
         {
           "name": "version",
@@ -2415,8 +2658,7 @@
             "colors",
             "shapes",
             "texts",
-            "icons",
-            "request"
+            "icons"
           ],
           "prepares": false,
           "effect": {
@@ -2425,7 +2667,37 @@
           }
         },
         {
+          "name": "tab",
+          "embed": false,
+          "type": "choice",
+          "values": [
+            "request"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Tab of the request in words; nothing is launched. The request itself is given as `request` in the studio of a theme.",
+            "fr": "Onglet de la demande en mots ; rien n’est lancé. La demande elle-même se donne par `request` dans le studio d’un thème."
+          }
+        },
+        {
+          "name": "request",
+          "requires": {
+            "tab": [
+              "request"
+            ]
+          },
+          "embed": false,
+          "type": "text",
+          "max": 500,
+          "prepares": true,
+          "effect": {
+            "en": "The theme wanted, in words. Free text, placed in the field: carried by the session of the embedded page, never by the address. Nothing is launched.",
+            "fr": "Le thème voulu, en mots. Texte libre, posé dans le champ : porté par la session de la page intégrée, jamais par l’adresse. Rien n’est lancé."
+          }
+        },
+        {
           "name": "generation",
+          "embed": false,
           "type": "name",
           "pattern": "^[\\w.=-]{1,60}$",
           "flags": "",
@@ -2433,6 +2705,65 @@
           "effect": {
             "en": "Theme request already launched: its proposal is placed in the studio, nothing is launched again.",
             "fr": "Demande de thème déjà lancée : sa proposition est posée dans le studio, rien n’est relancé."
+          }
+        }
+      ]
+    },
+    {
+      "id": "studio-place",
+      "route": "/embed/place/[id]/",
+      "embed": {
+        "route": "/embed/place/[id]/",
+        "tabs": [
+          "place"
+        ],
+        "params": [
+          {
+            "name": "returnTo",
+            "type": "name",
+            "pattern": "^(?:\\/(?![/\\\\])|https?:\\/\\/)",
+            "flags": "",
+            "prepares": false,
+            "effect": {
+              "en": "Where the page goes back once the place is sent or the user cancels: a path of the site or an address of an allowed origin.",
+              "fr": "Où la page revient une fois l’endroit transmis ou la demande annulée : un chemin du site ou une adresse d’une origine admise."
+            }
+          },
+          {
+            "name": "origin",
+            "type": "name",
+            "pattern": "^https?:\\/\\/[^/]+$",
+            "flags": "",
+            "prepares": false,
+            "effect": {
+              "en": "Origin of the caller, for messages when the browser does not give it; it must be allowed.",
+              "fr": "Origine de l’appelant, pour les messages quand le navigateur ne la donne pas ; elle doit être admise."
+            }
+          }
+        ]
+      },
+      "params": [
+        {
+          "name": "tab",
+          "type": "choice",
+          "values": [
+            "place"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "The page where the user shows a spot of the asset: a point or a frame on an image or a flat texture, a point on a 3D model. Nothing of the asset changes.",
+            "fr": "La page où l’utilisateur montre un endroit de l’asset : un point ou un cadre sur une image ou une texture à plat, un point sur un modèle 3D. Rien de l’asset ne change."
+          }
+        },
+        {
+          "name": "version",
+          "type": "name",
+          "pattern": "^(?:\\d{1,6}|[0-9a-f-]{36})$",
+          "flags": "i",
+          "prepares": false,
+          "effect": {
+            "en": "Version shown, by number or id; the latest ready one when absent or unknown.",
+            "fr": "Version montrée, par son numéro ou son identifiant ; la dernière prête si elle est absente ou inconnue."
           }
         }
       ]
@@ -3062,13 +3393,25 @@
             "colors",
             "shapes",
             "texts",
-            "icons",
-            "request"
+            "icons"
           ],
           "prepares": false,
           "effect": {
             "en": "Tab of the studio.",
             "fr": "Onglet du studio."
+          }
+        },
+        {
+          "name": "tab",
+          "embed": false,
+          "type": "choice",
+          "values": [
+            "request"
+          ],
+          "prepares": false,
+          "effect": {
+            "en": "Tab of the request in words; nothing is launched. The request itself is given as `request` in the studio of a theme.",
+            "fr": "Onglet de la demande en mots ; rien n’est lancé. La demande elle-même se donne par `request` dans le studio d’un thème."
           }
         },
         {
@@ -3094,6 +3437,7 @@
         },
         {
           "name": "generation",
+          "embed": false,
           "type": "name",
           "pattern": "^[\\w.=-]{1,60}$",
           "flags": "",
@@ -3114,7 +3458,20 @@
           "with": {}
         }
       ],
-      "params": []
+      "params": [
+        {
+          "name": "kind",
+          "type": "choice",
+          "values": [
+            "face"
+          ],
+          "prepares": true,
+          "effect": {
+            "en": "Opens the page on a face animation, filmed with the webcam on a character of the account, or made by hand in the Animation studio: no generation, nothing is charged; a body animation when absent.",
+            "fr": "Ouvre la page sur une animation du visage, filmée à la webcam sur un personnage du compte, ou faite à la main au studio Animation : aucune génération, rien n’est débité ; animation du corps si absent."
+          }
+        }
+      ]
     }
   ]
 }

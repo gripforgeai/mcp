@@ -10,3 +10,11 @@ What `generation_open` can choose in this page. For each generator: what it can 
 - `job_id`: refused, with `validation.failed`.
 
 No parameter of `generator_get` is listed for this page yet: one that is given comes back in the warning `page.not_filled`.
+
+## Also accepted in `params`
+
+Choices of the page itself. `generator_get` does not always list them.
+
+| Name | Value | Needs | What it does |
+| --- | --- | --- | --- |
+| `kind` | `face` |  | Opens the page on a face animation, filmed with the webcam on a character of the account, or made by hand in the Animation studio: no generation, nothing is charged; a body animation when absent. Prepares a change, which the user may save. |

@@ -91,6 +91,8 @@ export const TEXTS = {
 			effect: 'What it does',
 			prepares: 'Prepares a change, which the user may save.',
 			notEmbedded: 'Only in the normal page of the site.',
+			notCarried:
+				'No page takes it yet: the warning `page.not_filled` names it, and you give the text to the user, who enters it.',
 			or: 'or',
 			number: 'number',
 			from: (min, max) => `from ${min} to ${max}`,
@@ -222,6 +224,8 @@ export const TEXTS = {
 			effect: "Ce que c'est",
 			prepares: "Prépare un changement, que l'utilisateur peut enregistrer.",
 			notEmbedded: 'Seulement dans la page normale du site.',
+			notCarried:
+				"Aucune page ne le prend encore : l'avertissement `page.not_filled` le nomme, et vous donnez le texte à l'utilisateur, qui le saisit.",
 			or: 'ou',
 			number: 'nombre',
 			from: (min, max) => `de ${min} à ${max}`,

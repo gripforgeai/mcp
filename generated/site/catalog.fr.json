@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:4ec3067eab44f8f0a153a1f55e4cf98d5001100ed4b9bfb1a1e14b2eaadec374",
+  "fingerprint": "sha256:fbe099affb6d8400f2d92c4462b0169f44e6b4f9b2aac00f9ec649d13917c07b",
   "language": "fr",
   "categories": [
     {
@@ -10467,17 +10467,16 @@
                 }
               },
               "output": {
-                "job": null,
+                "job": {
+                  "id": "$any",
+                  "kind": "studio",
+                  "status": "waiting_user",
+                  "progress": null
+                },
                 "url": "$any",
                 "opened": "link",
-                "expires_at": null,
-                "warnings": [
-                  {
-                    "code": "page.login_required",
-                    "message": "$any",
-                    "how_to_fix": "$any"
-                  }
-                ]
+                "expires_at": "$any",
+                "warnings": []
               }
             },
             {

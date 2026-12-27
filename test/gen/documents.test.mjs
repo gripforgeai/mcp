@@ -208,6 +208,39 @@ test('settings: a free text says how long it may be', () => {
 	)
 })
 
+test('settings: a free text that no page takes yet says what the agent does with it', () => {
+	const textOf = (change) => {
+		const files = listWith('studio-urls.json', ({ pages }) => {
+			const param = {
+				name: 'request',
+				type: 'text',
+				max: 500,
+				prepares: true,
+				effect: {
+					en: 'What to change, in words.',
+					fr: 'Ce qu\u2019il faut changer, en mots.'
+				}
+			}
+			pages[0].params.push(param)
+			change(param, pages[0])
+		})
+		const pages = new Map(referencePages(createManifest(contractOf({ files }), '1.0.0')))
+		return ['en', 'fr'].map((language) =>
+			pages.get(`docs/reference/${language}/settings-studio-3d.md`)
+		)
+	}
+	const line = (text) => text.split('\n').find((row) => row.startsWith('| `request`'))
+	const taken = textOf((param) => (param.tabs = ['mesh']))
+	for (const text of taken) assert.doesNotMatch(line(text), /page\.not_filled/)
+	// Its tab opens in the normal page only, or the page shown alone does not read it: an address never holds a text.
+	for (const change of [(param) => (param.tabs = ['face']), (param) => (param.embed = false)]) {
+		const [english, french] = textOf(change)
+		assert.match(line(english), /No page takes it yet: .*`page\.not_filled`/)
+		assert.match(line(french), /Aucune page ne le prend encore : .*`page\.not_filled`/)
+		assert.doesNotMatch(line(english), /Only in the normal page/)
+	}
+})
+
 test('settings: the tabs that only open the latest version are named', () => {
 	const url = 'studio-urls.json'
 	const limited = listWith(url, ({ pages }) => (pages[0].params[0].tabs = ['mesh']))

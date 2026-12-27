@@ -28,6 +28,7 @@ export {
 } from './manifest.js'
 export type { ContractFiles } from './parse.js'
 export {
+	isAlone,
 	isReadFor,
 	latestOnlyTabs,
 	openableNames,

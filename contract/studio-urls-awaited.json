@@ -1,35 +1,4 @@
 {
   "schema": "gripforge.studio-urls-awaited/1",
-  "pages": [
-    {
-      "id": "studio-place",
-      "route": "/embed/place/[id]/",
-      "embed": {
-        "route": "/embed/place/[id]/"
-      },
-      "params": [
-        {
-          "name": "tab",
-          "type": "choice",
-          "values": ["place"],
-          "prepares": false,
-          "effect": {
-            "en": "The page where the user shows a spot of the asset: an image, a flat texture or a 3D model. Nothing of the asset changes.",
-            "fr": "La page où l'utilisateur montre un endroit de l'asset : une image, une texture à plat ou un modèle 3D. Rien de l'asset ne change."
-          }
-        },
-        {
-          "name": "version",
-          "type": "name",
-          "pattern": "^(?:\\d{1,6}|[0-9a-f-]{36})$",
-          "flags": "i",
-          "prepares": false,
-          "effect": {
-            "en": "Version shown, by number or id; the latest ready one when absent.",
-            "fr": "Version montrée, par son numéro ou son identifiant ; la dernière prête si elle est absente."
-          }
-        }
-      ]
-    }
-  ]
+  "pages": []
 }

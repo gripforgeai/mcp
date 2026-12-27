@@ -30,6 +30,18 @@ export const tabsOf = ({ tabs, params }: UrlPage): string[] =>
 	tabs?.map(({ id }) => id) ??
 	params.filter(({ name }) => name === 'tab').flatMap(({ values }) => values ?? [])
 
+/**
+ * Whether this tab opens alone, for a user who is not signed in. The page shown alone lists its tabs; without a list, its
+ * parameter `tab` says which values it does not read.
+ */
+export const isAlone = ({ embed, params }: UrlPage, tab: string): boolean =>
+	Boolean(embed) &&
+	(embed!.tabs?.includes(tab) ??
+		!params.some(
+			({ name, values, embed: read }) =>
+				name === 'tab' && read === false && values?.includes(tab)
+		))
+
 const unique = (names: string[]) => [...new Set(names)]
 
 /**

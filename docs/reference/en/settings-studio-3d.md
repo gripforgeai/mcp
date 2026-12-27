@@ -11,10 +11,10 @@ What `studio_open` can put in place: a tab in `tab`, the rest by name in `settin
 | `preview` | In the normal page of the site: the user is signed in, and no job follows it |
 | `mesh` | Alone in its page, without signing in, with a job to follow. In the normal page of the site when a setting is only read there. |
 | `texture` | Alone in its page, without signing in, with a job to follow. In the normal page of the site when a setting is only read there. |
-| `rig` | In the normal page of the site: the user is signed in, and no job follows it |
+| `rig` | Alone in its page, without signing in, with a job to follow. In the normal page of the site when a setting is only read there. |
 | `face`, only for a character | Alone in its page, without signing in, with a job to follow. In the normal page of the site when a setting is only read there. |
 | `dressing` | In the normal page of the site: the user is signed in, and no job follows it |
-| `animation` | In the normal page of the site: the user is signed in, and no job follows it |
+| `animation` | Alone in its page, without signing in, with a job to follow. In the normal page of the site when a setting is only read there. |
 | `export` | Alone in its page, without signing in, with a job to follow. In the normal page of the site when a setting is only read there. |
 
 These tabs only open the latest version: `dressing`. Another `version` gives `validation.failed`.
@@ -60,9 +60,10 @@ These tabs only open the latest version: `dressing`. Another `version` gives `va
 | `material` | number from 0 to 999 |  | Material adjusted or painted, by its rank in the file from 0; the whole model when absent. |
 | `adjust` | object: `brightness` from -30 to 30, `contrast` from 0.5 to 2, `saturation` from 0 to 2.5, `hue` from -180 to 180, `warmth` from -30 to 30, `roughness` from 0 to 3, `metal` from 0 to 3, `normal` from 0 to 3, `cleanMetal` from 0 to 1, `matte` from 0 to 1, `matteMetal` from 0 to 1, `grain` from 0 to 0.2, `occlusion` from 0 to 3, `glow` from 0 to 4, `glowThreshold` from 0 to 100 |  | Colour and material adjustments shown live, neither baked nor saved; ignored when `paint` is present. Prepares a change, which the user may save. |
 | `paint` | `brush` |  | Opens the brush on the images of the saved file. |
-| `paint` | `phrase` |  | Opens the edit in words; the request stays empty and nothing is launched. Only in the normal page of the site. |
+| `paint` | `phrase` |  | Opens the edit in words; nothing is launched. The request itself is given as `request`. Only in the normal page of the site. |
 | `view` | `flat`, `3d`, `both` | `paint` = `brush` or `phrase` | Flat image, 3D view, or both. |
 | `mosaic` | `true`, `false` | `paint` = `brush` or `phrase` | Repeats the image in the flat view. |
+| `request` | free text, 500 characters at most | `paint` = `phrase` | What to change on the material opened, in words. Free text, placed in the field: carried by the session of the embedded page, never by the address. Nothing is launched. Prepares a change, which the user may save. No page takes it yet: the warning `page.not_filled` names it, and you give the text to the user, who enters it. |
 | `tool` | `move`, `brush`, `eraser`, `blur`, `stamp`, `fill`, `pick` | `paint` = `brush` | Tool in hand; `move` turns and moves the view without painting. |
 | `tool` | `move`, `brush`, `eraser`, `fill` | `paint` = `phrase` | Tool that marks the area of the request in words. Only in the normal page of the site. |
 | `target` | `color`, `roughness`, `metallic`, `height`, `opacity`, `emissive`, `zone` | `paint` = `brush` | Layer the brush paints. |
