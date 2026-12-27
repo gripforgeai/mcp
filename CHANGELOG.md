@@ -99,6 +99,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   the user. Not served yet.
 - Changed: the ceilings go up again for the projects and the packs, which have one tool per gesture too: 28 hosted tools
   instead of 24, 88 KiB for `tools/list` instead of 76, 11 KiB of descriptions instead of 9.
+- Changed: the ceilings go up for the team of a space and the images of an asset page: 34 tools instead of 30, 31 hosted
+  tools instead of 28, 100 KiB for `tools/list` instead of 88, 12 KiB of descriptions instead of 11.
 
 ## 0.1.168
 

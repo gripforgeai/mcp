@@ -90,7 +90,7 @@ test('the command writes, then --check passes, then fails on a change', () => {
 
 		assert.equal(run('--check').status, 1)
 		assert.ok(!existsSync(join(root, 'generated')), '--check writes nothing')
-		assert.match(run().stdout, /bytes in tools\/list, 90112 at most/)
+		assert.match(run().stdout, /bytes in tools\/list, 102400 at most/)
 		assert.equal(run('--check').status, 0)
 
 		const path = join(root, 'contract/tools/space/account_get.tool.json')
