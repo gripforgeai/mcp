@@ -18,7 +18,7 @@ const list = contract.tools.map(toolListEntry)
   [generated/manifest.json](../../generated/README.md). `fingerprintOf(manifest)` computes its fingerprint
   again.
 - `contract.guides` holds the recipes and `contract.guideIndex` the page that lists them. `docIdOf(id)` gives the id that
-  `doc_get` takes for a recipe, `GUIDES_DOC_ID` the one of the list, `toolsOfGuide(guide, contract)` the tools a recipe calls
+  `doc_get` takes for a recipe, `guides` is the one of the list, `toolsOfGuide(guide, contract)` the tools a recipe calls
   or names, and `citedTools(text, contract)` the tools that any text names.
 - `checkContract(files, { version, awaited })` returns every problem, the rules about the whole included:
   sizes, instructions, published tools. `npm run guard:contract` uses it.
