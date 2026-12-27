@@ -91,6 +91,14 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Changed: the ceiling of `tools/list` bears on the longest list that one client receives, hosted or local, not on every tool
   together. The ceiling goes from 60 to 76 KiB, and that of the descriptions from 8 to 9 KiB: the elements of a 3D model have
   one tool per gesture, five in all, instead of three tools with arguments that only go with some cases.
+- Added: planned, the projects of "My assets" and the packs. `project_list`, `project_save` and `project_delete` read, create,
+  rename and delete the folders that sort assets, and move assets between them; `pack_save` creates a pack or replaces its
+  content, from the version that was read (`base_version_id`), so that no change overwrites another. `asset_search` filters by
+  project and has the seven orders of the site; `asset_get` gives the project of an asset and, for a pack, the id of the version
+  read, the latest version of each item and whether it is published; `asset_add` copies into a project, and copies an asset of
+  the user. Not served yet.
+- Changed: the ceilings go up again for the projects and the packs, which have one tool per gesture too: 28 hosted tools
+  instead of 24, 88 KiB for `tools/list` instead of 76, 11 KiB of descriptions instead of 9.
 
 ## 0.1.168
 

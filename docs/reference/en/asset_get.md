@@ -40,6 +40,7 @@ Asset details: description, tags, kind, licenses, versions, files, link of its s
 | `asset.studio_url` | `string \| null` | no |  |
 | `asset.proposal` | `boolean` | no | True for a generated image that is not kept yet. |
 | `community_id` | `string \| null` | no | Published version that was read. Null for an asset of the user. |
+| `project_id` | `string \| null` | no | Project of "My assets" it is sorted into. Null: none, or a published asset. |
 | `description` | `string \| null` | yes |  |
 | `kind` | `string \| null` | yes |  |
 | `tags` | `string[]` | yes |  |
@@ -69,6 +70,7 @@ Asset details: description, tags, kind, licenses, versions, files, link of its s
 | `files[].sha256` | `string \| null` | yes |  |
 | `files[].url` | `string \| null` | no | Send no key to it. Null when this file cannot be downloaded, or while it is being prepared. Compressed: name, size_bytes and sha256 are its own. |
 | `files[].url_expires_at` | `string \| null` | no | ISO 8601. Afterwards, ask for another address. |
+| `pack_version_id` | `string \| null` | no | Only for a pack of the user: id of the version whose content was read. It is the base_version_id of pack_save. |
 | `pack_items` | `object[]` | no | Only for a pack: its content, to read item by item with asset_id and version, or community_id. Both are null for a deleted asset. |
 | `pack_items[].asset_id` | `string \| null` | yes | Asset of this space. |
 | `pack_items[].community_id` | `string \| null` | yes | Published version of another space. |
@@ -76,6 +78,8 @@ Asset details: description, tags, kind, licenses, versions, files, link of its s
 | `pack_items[].name` | `string \| null` | yes |  |
 | `pack_items[].category` | `string \| null` | yes |  |
 | `pack_items[].licenses` | `string[]` | yes |  |
+| `pack_items[].latest_version` | `integer \| null` | no | Its latest ready version: higher than version, the item can be updated. Null in another space. |
+| `pack_items[].published` | `boolean` | no | false: once the pack is published, nobody else sees this item. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
@@ -123,6 +127,7 @@ Result:
     "proposal": false
   },
   "community_id": null,
+  "project_id": "$any",
   "description": null,
   "kind": "$any",
   "tags": [],
@@ -254,6 +259,7 @@ Result:
     "proposal": false
   },
   "community_id": null,
+  "project_id": "$any",
   "description": null,
   "kind": "$any",
   "tags": [],
@@ -320,12 +326,14 @@ Result:
     "proposal": false
   },
   "community_id": null,
+  "project_id": "$any",
   "description": null,
   "kind": null,
   "tags": [],
   "licenses": "$any",
   "versions": "$any",
   "files": [],
+  "pack_version_id": "$any",
   "pack_items": [
     {
       "asset_id": "$any",
@@ -335,10 +343,12 @@ Result:
       "category": "3d",
       "licenses": [
         "gripforge-only"
-      ]
+      ],
+      "latest_version": "$any",
+      "published": "$any"
     }
   ],
-  "warnings": []
+  "warnings": "$any"
 }
 ```
 

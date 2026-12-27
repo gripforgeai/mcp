@@ -4,7 +4,7 @@
 
 **Modifier ou garder un asset**
 
-Modifie nom, description, tags, catégorie, type (kind), licences ou version courante d'un asset, ou la note d'une version. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit, si l'utilisateur l'accepte. keep garde une image proposée. Images, packs : sur le site.
+Modifie nom, description, tags, catégorie, type (kind), licences, version courante d'un asset, ou une note de version. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit, si l'utilisateur accepte. keep garde l'image proposée. Images : sur le site. Pack : pack_save.
 
 |  |  |
 | --- | --- |
@@ -69,7 +69,7 @@ Modifie nom, description, tags, catégorie, type (kind), licences ou version cou
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
 | `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
-| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
+| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
 
 ## Exemples
 

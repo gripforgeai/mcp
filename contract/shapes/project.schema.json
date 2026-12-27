@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A project of \"My assets\": a folder that sorts assets. Not a game.",
+  "$defs": {
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_id", "name", "theme_asset_id"],
+      "properties": {
+        "project_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "theme_asset_id": {
+          "type": ["string", "null"],
+          "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space.",
+          "x-fr": "Thème de HUD des aperçus des HUD du projet. Null : aucun, ou celui d'un autre espace."
+        }
+      }
+    }
+  }
+}

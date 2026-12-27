@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:74a6d8212c67d328bec75875fb476c0810f618069fcf40a0122b37d726e235f1",
+  "fingerprint": "sha256:0f112181ae1ee5754e048a13994be0413bf46390fc1d59c13fe0066cfb85e99c",
   "language": "en",
   "categories": [
     {
@@ -555,7 +555,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -593,8 +593,8 @@
       "tools": [
         {
           "name": "asset_add",
-          "title": "Add a community asset",
-          "description": "Add an asset of the community to the assets of the user: a free copy, with its files, that can then be changed. It takes storage. Each call makes a new copy. A pack comes with the assets it holds.",
+          "title": "Copy an asset into My assets",
+          "description": "Copy an asset into the assets of the user: one of the community, or one of their own (asset_id). A free copy with its files, that can then be changed. It takes storage, and each call makes a new copy. The description, the images and the publication are not copied. project_id sorts the copy into a project. A community pack comes with the assets it holds, in a project of its own.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -605,14 +605,26 @@
             {
               "name": "community_id",
               "type": "string",
-              "required": true,
-              "description": "Published version, from asset_search with scope community."
+              "required": false,
+              "description": "Published version, from asset_search with scope community. Give either community_id or asset_id."
+            },
+            {
+              "name": "asset_id",
+              "type": "string",
+              "required": false,
+              "description": "Asset of the space of this key to copy, with its ready versions. Not a pack. Give either community_id or asset_id."
+            },
+            {
+              "name": "project_id",
+              "type": "string",
+              "required": false,
+              "description": "Project that takes the copy, from project_list. Left out: no project. Not with a community pack."
             },
             {
               "name": "name",
               "type": "string",
               "required": false,
-              "description": "Name of the copy. Left out: the same name."
+              "description": "Name of the copy. Left out: the same name. Not with asset_id."
             }
           ],
           "result": [
@@ -659,6 +671,12 @@
               "description": "True for a generated image that is not kept yet."
             },
             {
+              "name": "project_id",
+              "type": "string | null",
+              "required": false,
+              "description": "Project of the copy. Null: none."
+            },
+            {
               "name": "warnings",
               "type": "object[]",
               "required": true,
@@ -693,6 +711,18 @@
               "how_to_fix": "This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search."
             },
             {
+              "code": "asset.not_found",
+              "how_to_fix": "There is no such asset in the space of this key. Read its asset_id with asset_search, then call again."
+            },
+            {
+              "code": "asset.asset_project_not_found",
+              "how_to_fix": "There is no such project in the space of this key. Read its project_id with project_list, then call again."
+            },
+            {
+              "code": "asset.pack_copy",
+              "how_to_fix": "Nothing was copied. A pack of the user is not copied: pack_save with the same items makes a second pack. A community pack takes no project_id: call again without it, then move the pack and its items together with project_save."
+            },
+            {
               "code": "disk_usage.over",
               "how_to_fix": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again."
             },
@@ -718,7 +748,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -737,7 +767,48 @@
                   "studio_url": "$any",
                   "proposal": false
                 },
+                "project_id": null,
                 "warnings": []
+              }
+            },
+            {
+              "id": "add-to-project",
+              "title": "Add a published texture to a project",
+              "input": {
+                "community_id": "$fixture.communityTexture",
+                "project_id": "$fixture.project"
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$any",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "texture",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "project_id": "$fixture.project",
+                "warnings": []
+              }
+            },
+            {
+              "id": "copy-mine",
+              "title": "Copy one of my models into a project",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "project_id": "$fixture.project"
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$any",
+                  "version": "$any",
+                  "name": "$any",
+                  "category": "3d",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "project_id": "$fixture.project",
+                "warnings": "$any"
               }
             }
           ]
@@ -941,7 +1012,7 @@
             },
             {
               "code": "asset.version_in_use",
-              "how_to_fix": "Nothing was deleted: a pack or a HUD uses this version. The preview names them in kept (used_by). Tell the user: they change what uses it first, on the site."
+              "how_to_fix": "Nothing was deleted: a pack or a HUD uses this version. The preview names them in kept (used_by). Tell the user. A pack: pack_save writes its content without this version, or with another one; once the user accepts, asset_update makes that new version of the pack the current one (current_version); then asset_delete, on the pack, takes off its versions that still hold it. A HUD: the user changes it first, on the site."
             },
             {
               "code": "asset.version_processing",
@@ -981,7 +1052,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -1547,6 +1618,12 @@
               "description": "Published version that was read. Null for an asset of the user."
             },
             {
+              "name": "project_id",
+              "type": "string | null",
+              "required": false,
+              "description": "Project of \"My assets\" it is sorted into. Null: none, or a published asset."
+            },
+            {
               "name": "description",
               "type": "string | null",
               "required": true,
@@ -1721,6 +1798,12 @@
               "description": "ISO 8601. Afterwards, ask for another address."
             },
             {
+              "name": "pack_version_id",
+              "type": "string | null",
+              "required": false,
+              "description": "Only for a pack of the user: id of the version whose content was read. It is the base_version_id of pack_save."
+            },
+            {
               "name": "pack_items",
               "type": "object[]",
               "required": false,
@@ -1761,6 +1844,18 @@
               "type": "string[]",
               "required": true,
               "description": ""
+            },
+            {
+              "name": "pack_items[].latest_version",
+              "type": "integer | null",
+              "required": false,
+              "description": "Its latest ready version: higher than version, the item can be updated. Null in another space."
+            },
+            {
+              "name": "pack_items[].published",
+              "type": "boolean",
+              "required": false,
+              "description": "false: once the pack is published, nobody else sees this item."
             },
             {
               "name": "warnings",
@@ -1839,6 +1934,7 @@
                   "proposal": false
                 },
                 "community_id": null,
+                "project_id": "$any",
                 "description": null,
                 "kind": "$any",
                 "tags": [],
@@ -1944,6 +2040,7 @@
                   "proposal": false
                 },
                 "community_id": null,
+                "project_id": "$any",
                 "description": null,
                 "kind": "$any",
                 "tags": [],
@@ -1997,12 +2094,14 @@
                   "proposal": false
                 },
                 "community_id": null,
+                "project_id": "$any",
                 "description": null,
                 "kind": null,
                 "tags": [],
                 "licenses": "$any",
                 "versions": "$any",
                 "files": [],
+                "pack_version_id": "$any",
                 "pack_items": [
                   {
                     "asset_id": "$any",
@@ -2012,10 +2111,12 @@
                     "category": "3d",
                     "licenses": [
                       "gripforge-only"
-                    ]
+                    ],
+                    "latest_version": "$any",
+                    "published": "$any"
                   }
                 ],
-                "warnings": []
+                "warnings": "$any"
               }
             }
           ]
@@ -2023,7 +2124,7 @@
         {
           "name": "asset_publish",
           "title": "Publish or withdraw an asset",
-          "description": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before publishing, get a clear yes from the user for this asset and this version. For an imported file, also ask them to confirm the right to share it. Its licenses are in asset_get: gripforge-only keeps it private; asset_update sets those the user chose. Copies already added stay after a withdrawal.",
+          "description": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before, get a clear yes from the user for this asset and this version, its licenses told (asset_get; asset_update sets those the user chose). Imported file: have them confirm the right to share it. Pack: first tell them the items nobody else will see (published false). Copies stay after withdrawal.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -2195,7 +2296,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -2305,10 +2406,16 @@
               "description": "true: only the images proposed by a generation and not kept yet. Only with scope mine."
             },
             {
-              "name": "order",
-              "type": "\"recent\" | \"updated\" | \"name\" | \"popular\"",
+              "name": "project_id",
+              "type": "string",
               "required": false,
-              "description": "updated and name: scope mine. popular: scope community, the most added first."
+              "description": "Only the assets of this project, from project_list. \"none\": those in no project. Only with scope mine."
+            },
+            {
+              "name": "order",
+              "type": "\"recent\" | \"oldest\" | \"updated\" | \"name\" | \"name_desc\" | \"kind\" | \"size\" | \"status\" | \"popular\"",
+              "required": false,
+              "description": "popular: scope community, the most added first. recent: both. The others: scope mine; size, the largest first."
             },
             {
               "name": "response_format",
@@ -2383,6 +2490,12 @@
               "type": "string | null",
               "required": false,
               "description": ""
+            },
+            {
+              "name": "assets[].project_id",
+              "type": "string | null",
+              "required": false,
+              "description": "Project of \"My assets\" it is sorted into. Null: none. Only with scope mine."
             },
             {
               "name": "assets[].tags",
@@ -2461,6 +2574,10 @@
               "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound."
             },
             {
+              "code": "asset.asset_project_not_found",
+              "how_to_fix": "There is no such project in the space of this key. Read its project_id with project_list, then call again."
+            },
+            {
               "code": "auth.scope",
               "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
             },
@@ -2495,7 +2612,8 @@
                     "kind": "$any",
                     "status": "ready",
                     "proposal": false,
-                    "studio_url": "$any"
+                    "studio_url": "$any",
+                    "project_id": "$any"
                   }
                 ],
                 "total": "$any",
@@ -2551,11 +2669,39 @@
                     "kind": null,
                     "status": "ready",
                     "proposal": true,
-                    "studio_url": null
+                    "studio_url": null,
+                    "project_id": "$any"
                   }
                 ],
                 "total": "$any",
                 "next_cursor": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "in-project",
+              "title": "The assets of a project, the largest first",
+              "input": {
+                "project_id": "$fixture.project",
+                "order": "size"
+              },
+              "output": {
+                "assets": "$any",
+                "total": "$any",
+                "next_cursor": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "no-project",
+              "title": "The assets that are in no project",
+              "input": {
+                "project_id": "none"
+              },
+              "output": {
+                "assets": "$any",
+                "total": "$any",
+                "next_cursor": "$any",
                 "warnings": []
               }
             }
@@ -2564,7 +2710,7 @@
         {
           "name": "asset_update",
           "title": "Change or keep an asset",
-          "description": "Change the name, description, tags, category, main type (kind), licenses or current version of an asset, or a version's note. model3d.autorig takes the kinds humanoid, mob, creature; the face tab of the studio, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts it. keep saves a proposed image. Images, packs: on the site.",
+          "description": "Change name, description, tags, category, main type (kind), licenses or current version of an asset, or a version's note. model3d.autorig takes kinds humanoid, mob, creature; the studio's face tab, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Images: on the site. Pack content: pack_save.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -2778,7 +2924,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -3305,7 +3451,7 @@
             },
             {
               "code": "asset.pack_route",
-              "how_to_fix": "A pack is made on the site from assets, not from a file. Use the category that fits the file."
+              "how_to_fix": "A pack is made from assets, not from a file: pack_save. For a file, use the category that fits it."
             },
             {
               "code": "asset.hud_image",
@@ -3361,7 +3507,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -3998,7 +4144,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -4365,7 +4511,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -5037,7 +5183,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -5439,7 +5585,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -5543,6 +5689,899 @@
                   }
                 },
                 "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "pack_save",
+          "title": "Create a pack or replace its content",
+          "description": "Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one same project (project_save sorts them), and no pack. To change a pack, read its latest version with asset_get and give back the pack_version_id read: a pack changed since is refused. The version written to an existing pack is not current: asset_update makes it so, if the user accepts.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "write",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "pack_id",
+              "type": "string",
+              "required": false,
+              "description": "asset_id of the pack to change, with base_version_id. Left out: a new pack, which needs name."
+            },
+            {
+              "name": "base_version_id",
+              "type": "string",
+              "required": false,
+              "description": "With pack_id: the pack_version_id of the asset_get answer that items come from, or of the last pack_save. It must be the latest version of the pack."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "description": "Name of the new pack. Not with pack_id: asset_update renames."
+            },
+            {
+              "name": "items",
+              "type": "object[]",
+              "required": true,
+              "description": "The whole content, in order: what is left out leaves the pack."
+            },
+            {
+              "name": "items[].asset_id",
+              "type": "string",
+              "required": true,
+              "description": "Asset of the space of this key. Not a pack, unless the pack already holds it."
+            },
+            {
+              "name": "items[].version",
+              "type": "integer | null",
+              "required": true,
+              "description": "Ready version that the pack shows. null: the latest ready one. Give the number read in pack_items to leave an item as it is."
+            }
+          ],
+          "result": [
+            {
+              "name": "asset",
+              "type": "object",
+              "required": true,
+              "description": "The pack, with the version written."
+            },
+            {
+              "name": "asset.asset_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "asset.version",
+              "type": "integer | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "asset.name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "asset.category",
+              "type": "string",
+              "required": true,
+              "description": "3d, texture, sky, hud, animation…"
+            },
+            {
+              "name": "asset.studio_url",
+              "type": "string | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "asset.proposal",
+              "type": "boolean",
+              "required": false,
+              "description": "True for a generated image that is not kept yet."
+            },
+            {
+              "name": "pack_version_id",
+              "type": "string",
+              "required": true,
+              "description": "Id of the version written: the base_version_id of the next change."
+            },
+            {
+              "name": "is_current",
+              "type": "boolean",
+              "required": true,
+              "description": "false: the pack still shows its content of before, until asset_update gets current_version."
+            },
+            {
+              "name": "project_id",
+              "type": "string",
+              "required": true,
+              "description": "Project of the pack: the one of its items."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "asset.not_found",
+              "how_to_fix": "There is no such asset in the space of this key. Read its asset_id with asset_search, then call again."
+            },
+            {
+              "code": "asset.not_a_pack",
+              "how_to_fix": "Nothing was written: pack_id is not a pack. Find the pack with asset_search and category pack, or leave pack_id out to create one."
+            },
+            {
+              "code": "asset.pack_changed",
+              "how_to_fix": "Nothing was written: the pack has a version later than the one given in base_version_id, so its content is no longer the one read. Read the pack again with asset_get and the number of the latest version of versions, apply the change to these pack_items, then call again with the pack_version_id read."
+            },
+            {
+              "code": "asset.pack_project_mismatch",
+              "how_to_fix": "Nothing was written: the items of a pack are all in one same project, and none is in no project. asset_get gives the project_id of each. Sort them into one project with project_save, after a clear yes from the user if they leave another one; an asset that is used elsewhere is copied into the project with asset_add instead, which takes storage."
+            },
+            {
+              "code": "asset.pack_version_invalid",
+              "how_to_fix": "Nothing was written: the version given for an item does not exist or is not ready; \"fields\" says which item. Read its versions with asset_get, or give null for the latest ready one."
+            },
+            {
+              "code": "asset.pack_nested",
+              "how_to_fix": "Nothing was written: a pack is not added to a pack; \"fields\" says which item. Take it out of items, or list the assets that it holds instead."
+            },
+            {
+              "code": "asset.pack_item_not_found",
+              "how_to_fix": "Nothing was written: an item is not an asset of the space of this key; \"fields\" says which one. Take it out of items, or copy it first with asset_add when it is a published asset."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Wait {retry_after_s} seconds, then call again with the same arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+            }
+          ],
+          "examples": [
+            {
+              "id": "create",
+              "title": "Create a pack from two assets of one project",
+              "input": {
+                "name": "Castle walls",
+                "items": [
+                  {
+                    "asset_id": "$fixture.asset3d",
+                    "version": null
+                  },
+                  {
+                    "asset_id": "$fixture.texture",
+                    "version": 1
+                  }
+                ]
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$any",
+                  "version": 1,
+                  "name": "Castle walls",
+                  "category": "pack",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "pack_version_id": "$any",
+                "is_current": true,
+                "project_id": "$fixture.project",
+                "warnings": "$any"
+              }
+            },
+            {
+              "id": "update-item",
+              "title": "Bring one item to its latest version, and leave the other as it is",
+              "input": {
+                "pack_id": "$fixture.pack",
+                "base_version_id": "$fixture.packVersion",
+                "items": [
+                  {
+                    "asset_id": "$fixture.asset3d",
+                    "version": null
+                  },
+                  {
+                    "asset_id": "$fixture.texture",
+                    "version": 1
+                  }
+                ]
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.pack",
+                  "version": 2,
+                  "name": "$any",
+                  "category": "pack",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "pack_version_id": "$any",
+                "is_current": false,
+                "project_id": "$fixture.project",
+                "warnings": "$any"
+              }
+            },
+            {
+              "id": "reorder",
+              "title": "Reorder the items, at the versions they have",
+              "input": {
+                "pack_id": "$fixture.pack",
+                "base_version_id": "$fixture.packVersion",
+                "items": [
+                  {
+                    "asset_id": "$fixture.texture",
+                    "version": 1
+                  },
+                  {
+                    "asset_id": "$fixture.asset3d",
+                    "version": 1
+                  }
+                ]
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.pack",
+                  "version": "$any",
+                  "name": "$any",
+                  "category": "pack",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "pack_version_id": "$any",
+                "is_current": false,
+                "project_id": "$fixture.project",
+                "warnings": "$any"
+              }
+            }
+          ]
+        },
+        {
+          "name": "project_delete",
+          "title": "Delete a project of My assets",
+          "description": "Delete for good a project of \"My assets\". Its assets are not deleted: they stay, in no project. Two steps. Without confirm, nothing is deleted: the answer lists the assets that leave the project, and the packs that can no longer be changed until they are sorted again. Show it, get a clear yes from the user, then call again with the confirm it gave.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "delete",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "project_id",
+              "type": "string",
+              "required": true,
+              "description": "Project of the space of this key, from project_list."
+            },
+            {
+              "name": "confirm",
+              "type": "string",
+              "required": false,
+              "description": "Left out: a preview. To delete: the confirm of the preview that the user accepted. An empty one is refused."
+            }
+          ],
+          "result": [
+            {
+              "name": "deleted",
+              "type": "boolean",
+              "required": true,
+              "description": "false: a preview, nothing was deleted. true: the project is gone for good."
+            },
+            {
+              "name": "project",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "project.project_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "project.name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "project.theme_asset_id",
+              "type": "string | null",
+              "required": true,
+              "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space."
+            },
+            {
+              "name": "released",
+              "type": "object[]",
+              "required": true,
+              "description": "Assets that leave the project and stay, in no project: the first 50. asset_search with project_id lists them all."
+            },
+            {
+              "name": "released[].asset_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "released[].name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "released_total",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "blocked_packs",
+              "type": "object[]",
+              "required": true,
+              "description": "Packs that can no longer be changed afterwards, until project_save sorts them and their items into one project. Tell the user before they say yes."
+            },
+            {
+              "name": "blocked_packs[].asset_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "blocked_packs[].name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirm",
+              "type": "string | null",
+              "required": true,
+              "description": "Preview: what to send back to delete exactly this. Null once it is done."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "asset.asset_project_not_found",
+              "how_to_fix": "There is no such project in the space of this key. Read its project_id with project_list, then call again."
+            },
+            {
+              "code": "asset.delete_changed",
+              "how_to_fix": "Nothing was deleted: what would be deleted is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Wait {retry_after_s} seconds, then call again with the same arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+            }
+          ],
+          "examples": [
+            {
+              "id": "preview",
+              "title": "Preview: what deleting a project would change",
+              "input": {
+                "project_id": "$fixture.project"
+              },
+              "output": {
+                "deleted": false,
+                "project": {
+                  "project_id": "$fixture.project",
+                  "name": "$any",
+                  "theme_asset_id": "$any"
+                },
+                "released": "$any",
+                "released_total": "$any",
+                "blocked_packs": "$any",
+                "confirm": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "confirmed",
+              "title": "Delete it, once the user has said yes to that preview",
+              "input": {
+                "project_id": "$fixture.project",
+                "confirm": "$fixture.projectConfirm"
+              },
+              "output": {
+                "deleted": true,
+                "project": {
+                  "project_id": "$fixture.project",
+                  "name": "$any",
+                  "theme_asset_id": "$any"
+                },
+                "released": "$any",
+                "released_total": "$any",
+                "blocked_packs": "$any",
+                "confirm": null,
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "project_list",
+          "title": "List the projects of My assets",
+          "description": "List the projects of \"My assets\": the folders in which the user sorts assets. They are not games. A pack only holds assets of one same project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "read",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "cursor",
+              "type": "string",
+              "required": false,
+              "description": "next_cursor of the previous page. Leave out for the first one."
+            }
+          ],
+          "result": [
+            {
+              "name": "projects",
+              "type": "object[]",
+              "required": true,
+              "description": "In the order of the site."
+            },
+            {
+              "name": "projects[].project_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "projects[].name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "projects[].theme_asset_id",
+              "type": "string | null",
+              "required": true,
+              "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space."
+            },
+            {
+              "name": "total",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "next_cursor",
+              "type": "string | null",
+              "required": true,
+              "description": "Pass it as cursor to read on. Null on the last page."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Wait {retry_after_s} seconds, then call again with the same arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key."
+            }
+          ],
+          "examples": [
+            {
+              "id": "my-projects",
+              "title": "The projects of the space",
+              "input": {},
+              "output": {
+                "projects": [
+                  {
+                    "project_id": "$fixture.project",
+                    "name": "$any",
+                    "theme_asset_id": null
+                  }
+                ],
+                "total": "$any",
+                "next_cursor": null,
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "project_save",
+          "title": "Create or change a project of My assets",
+          "description": "Create a project of \"My assets\", or change one: its name, its theme, the assets sorted into it. Not a game. An asset is in one project or none: asset_ids moves them, and moved says where each was, to put them back. Before taking assets out of a project, get a clear yes from the user: a pack can no longer be changed once its items are not all in its project.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "write",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "project_id",
+              "type": "string",
+              "required": false,
+              "description": "Project to change, from project_list. Left out: a new project, which needs name. \"none\": takes asset_ids out of their projects, with no other argument."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "description": "Name of the new project, or new name."
+            },
+            {
+              "name": "theme_asset_id",
+              "type": "string | null",
+              "required": false,
+              "description": "HUD theme of the space of this key, which previews the HUDs of the project. null removes it."
+            },
+            {
+              "name": "asset_ids",
+              "type": "string[]",
+              "required": false,
+              "description": "Assets of the space of this key to move into the project. All are checked before anything is written."
+            }
+          ],
+          "result": [
+            {
+              "name": "project",
+              "type": "object | null",
+              "required": true,
+              "description": "The project as it is now. Null with project_id none."
+            },
+            {
+              "name": "project.project_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "project.name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "project.theme_asset_id",
+              "type": "string | null",
+              "required": true,
+              "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space."
+            },
+            {
+              "name": "moved",
+              "type": "object[]",
+              "required": true,
+              "description": "Where the assets moved were, one entry per place: call again with each to put them back. Empty when none moved."
+            },
+            {
+              "name": "moved[].from_project_id",
+              "type": "string | null",
+              "required": true,
+              "description": "Null: they were in no project."
+            },
+            {
+              "name": "moved[].asset_ids",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "asset.not_found",
+              "how_to_fix": "There is no such asset in the space of this key. Read its asset_id with asset_search, then call again."
+            },
+            {
+              "code": "asset.asset_project_not_found",
+              "how_to_fix": "There is no such project in the space of this key. Read its project_id with project_list, then call again."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Wait {retry_after_s} seconds, then call again with the same arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+            }
+          ],
+          "examples": [
+            {
+              "id": "create",
+              "title": "Create a project and sort two assets into it",
+              "input": {
+                "name": "Castle",
+                "asset_ids": [
+                  "$fixture.asset3d",
+                  "$fixture.texture"
+                ]
+              },
+              "output": {
+                "project": {
+                  "project_id": "$any",
+                  "name": "Castle",
+                  "theme_asset_id": null
+                },
+                "moved": [
+                  {
+                    "from_project_id": null,
+                    "asset_ids": [
+                      "$fixture.asset3d",
+                      "$fixture.texture"
+                    ]
+                  }
+                ],
+                "warnings": []
+              }
+            },
+            {
+              "id": "rename",
+              "title": "Rename a project",
+              "input": {
+                "project_id": "$fixture.project",
+                "name": "Castle, winter"
+              },
+              "output": {
+                "project": {
+                  "project_id": "$fixture.project",
+                  "name": "Castle, winter",
+                  "theme_asset_id": "$any"
+                },
+                "moved": [],
+                "warnings": []
+              }
+            },
+            {
+              "id": "theme",
+              "title": "Choose the theme that previews the HUDs of a project",
+              "input": {
+                "project_id": "$fixture.project",
+                "theme_asset_id": "$fixture.theme"
+              },
+              "output": {
+                "project": {
+                  "project_id": "$fixture.project",
+                  "name": "$any",
+                  "theme_asset_id": "$fixture.theme"
+                },
+                "moved": [],
+                "warnings": []
+              }
+            },
+            {
+              "id": "sort",
+              "title": "Move an asset into a project",
+              "input": {
+                "project_id": "$fixture.project",
+                "asset_ids": [
+                  "$fixture.asset3d"
+                ]
+              },
+              "output": {
+                "project": {
+                  "project_id": "$fixture.project",
+                  "name": "$any",
+                  "theme_asset_id": "$any"
+                },
+                "moved": [
+                  {
+                    "from_project_id": null,
+                    "asset_ids": [
+                      "$fixture.asset3d"
+                    ]
+                  }
+                ],
+                "warnings": []
+              }
+            },
+            {
+              "id": "take-out",
+              "title": "Take an asset out of its project, once the user has said yes",
+              "input": {
+                "project_id": "none",
+                "asset_ids": [
+                  "$fixture.asset3d"
+                ]
+              },
+              "output": {
+                "project": null,
+                "moved": [
+                  {
+                    "from_project_id": "$fixture.project",
+                    "asset_ids": [
+                      "$fixture.asset3d"
+                    ]
+                  }
+                ],
+                "warnings": "$any"
+              }
+            },
+            {
+              "id": "take-out-of-pack",
+              "title": "Take the item of a pack out of the project of the pack, once the user has said yes: the pack is blocked",
+              "input": {
+                "project_id": "none",
+                "asset_ids": [
+                  "$fixture.packItem"
+                ]
+              },
+              "output": {
+                "project": null,
+                "moved": [
+                  {
+                    "from_project_id": "$fixture.project",
+                    "asset_ids": [
+                      "$fixture.packItem"
+                    ]
+                  }
+                ],
+                "warnings": [
+                  {
+                    "code": "asset.pack_blocked",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  }
+                ]
               }
             }
           ]
@@ -5936,7 +6975,7 @@
             },
             {
               "code": "asset.pack_route",
-              "how_to_fix": "A pack is made on the site from assets, not from a file. Use the category that fits the file."
+              "how_to_fix": "A pack is made from assets, not from a file: pack_save. For a file, use the category that fits it."
             },
             {
               "code": "asset.hud_image",
@@ -5992,7 +7031,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -6455,7 +7494,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [
@@ -7078,7 +8117,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "The action may have taken place: charged, made an asset, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack or a project, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
             }
           ],
           "examples": [

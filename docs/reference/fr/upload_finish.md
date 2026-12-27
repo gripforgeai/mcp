@@ -96,7 +96,7 @@ Importe les fichiers envoyés : nouvel asset (donner category et name) ou nouvel
 | `asset.category_not_found` | Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound. |
 | `asset.kind_category` | Utiliser un type principal de cette catégorie, ou ne pas donner « kind ». |
 | `asset.format_to_convert` | Cette catégorie ne prend pas ce format. Envoyer un fichier dans un format donné par le message, ou choisir la catégorie qui convient au fichier. |
-| `asset.pack_route` | Un pack se fait sur le site à partir d'assets, pas d'un fichier. Utiliser la catégorie qui convient au fichier. |
+| `asset.pack_route` | Un pack se fait à partir d'assets, pas d'un fichier : pack_save. Pour un fichier, utiliser la catégorie qui lui convient. |
 | `asset.hud_image` | Rien n'a été créé : un HUD est un ZIP, pas une image. Pour garder cette image comme concept de HUD, terminer le même envoi (ou rappeler asset_upload) en un nouvel asset, avec category : image et tags : \["hud"\], sans asset_id. |
 | `asset.vfx_invalid` | Rien n'a été créé. Corriger dans le fichier ce que liste le message, puis envoyer le fichier corrigé dans un nouvel envoi. |
 | `asset.conversion_unavailable` | Ne pas renvoyer le fichier tout de suite : la conversion est indisponible pour le moment. Regarder d'abord avec job_list et asset_search si l'asset a été créé, le dire à l'utilisateur, et réessayer plus tard. |
@@ -110,7 +110,7 @@ Importe les fichiers envoyés : nouvel asset (donner category et name) ou nouvel
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
 | `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
-| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
+| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
 
 ## Exemples
 

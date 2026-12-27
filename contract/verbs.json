@@ -47,6 +47,15 @@
       "destructiveHint": false
     },
     {
+      "id": "save",
+      "meaning": {
+        "en": "Create something, or replace what it holds.",
+        "fr": "Créer quelque chose, ou remplacer ce qu'il contient."
+      },
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    {
       "id": "add",
       "meaning": {
         "en": "Add something to what the user owns.",

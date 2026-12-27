@@ -40,6 +40,7 @@ Fiche d'un asset : description, étiquettes, type, licences, versions, fichiers,
 | `asset.studio_url` | `string \| null` | non |  |
 | `asset.proposal` | `boolean` | non | Vrai pour une image générée qui n'est pas encore gardée. |
 | `community_id` | `string \| null` | non | Version publiée lue. Null pour un asset de l'utilisateur. |
+| `project_id` | `string \| null` | non | Projet de « Mes assets » où il est rangé. Null : aucun, ou un asset publié. |
 | `description` | `string \| null` | oui |  |
 | `kind` | `string \| null` | oui |  |
 | `tags` | `string[]` | oui |  |
@@ -69,6 +70,7 @@ Fiche d'un asset : description, étiquettes, type, licences, versions, fichiers,
 | `files[].sha256` | `string \| null` | oui |  |
 | `files[].url` | `string \| null` | non | Ne pas y envoyer la clé. Null si ce fichier ne se télécharge pas, ou est en préparation. Compressé : name, size_bytes et sha256 sont les siens. |
 | `files[].url_expires_at` | `string \| null` | non | ISO 8601. Ensuite, redemander une adresse. |
+| `pack_version_id` | `string \| null` | non | Seulement pour un pack de l'utilisateur : id de la version dont le contenu a été lu. C'est le base_version_id de pack_save. |
 | `pack_items` | `object[]` | non | Seulement pour un pack : son contenu, à lire un par un avec asset_id et version, ou community_id. Les deux sont null pour un asset supprimé. |
 | `pack_items[].asset_id` | `string \| null` | oui | Asset de cet espace. |
 | `pack_items[].community_id` | `string \| null` | oui | Version publiée d'un autre espace. |
@@ -76,6 +78,8 @@ Fiche d'un asset : description, étiquettes, type, licences, versions, fichiers,
 | `pack_items[].name` | `string \| null` | oui |  |
 | `pack_items[].category` | `string \| null` | oui |  |
 | `pack_items[].licenses` | `string[]` | oui |  |
+| `pack_items[].latest_version` | `integer \| null` | non | Sa dernière version prête : plus haute que version, l'élément peut être mis à jour. Null dans un autre espace. |
+| `pack_items[].published` | `boolean` | non | false : une fois le pack publié, personne d'autre ne voit cet élément. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
 | `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |
@@ -123,6 +127,7 @@ Résultat :
     "proposal": false
   },
   "community_id": null,
+  "project_id": "$any",
   "description": null,
   "kind": "$any",
   "tags": [],
@@ -254,6 +259,7 @@ Résultat :
     "proposal": false
   },
   "community_id": null,
+  "project_id": "$any",
   "description": null,
   "kind": "$any",
   "tags": [],
@@ -320,12 +326,14 @@ Résultat :
     "proposal": false
   },
   "community_id": null,
+  "project_id": "$any",
   "description": null,
   "kind": null,
   "tags": [],
   "licenses": "$any",
   "versions": "$any",
   "files": [],
+  "pack_version_id": "$any",
   "pack_items": [
     {
       "asset_id": "$any",
@@ -335,10 +343,12 @@ Résultat :
       "category": "3d",
       "licenses": [
         "gripforge-only"
-      ]
+      ],
+      "latest_version": "$any",
+      "published": "$any"
     }
   ],
-  "warnings": []
+  "warnings": "$any"
 }
 ```
 

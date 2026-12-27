@@ -65,7 +65,7 @@ Supprime définitivement une version d'un asset, ses anciennes versions, ou l'or
 | `asset.version_not_found` | Cette version n'existe pas, ou n'est plus publiée. Lire les versions avec asset_get, ou un community_id actuel avec asset_search. |
 | `asset.version_current` | Rien n'a été supprimé : c'est la version courante. Si l'utilisateur veut la supprimer, rendre courante une autre version prête avec asset_update (current_version), puis relire un aperçu. |
 | `asset.version_published` | Rien n'a été supprimé : cette version est publiée. Avec l'accord de l'utilisateur, la retirer avec asset_publish, puis relire un aperçu. Les copies déjà ajoutées ailleurs restent. |
-| `asset.version_in_use` | Rien n'a été supprimé : un pack ou un HUD utilise cette version. L'aperçu les nomme dans kept (used_by). Le dire à l'utilisateur : il change d'abord ce qui l'utilise, sur le site. |
+| `asset.version_in_use` | Rien n'a été supprimé : un pack ou un HUD utilise cette version. L'aperçu les nomme dans kept (used_by). Le dire à l'utilisateur. Un pack : pack_save écrit son contenu sans cette version, ou avec une autre ; quand l'utilisateur accepte, asset_update fait de cette nouvelle version du pack la courante (current_version) ; puis asset_delete, sur le pack, retire ses versions qui la contiennent encore. Un HUD : l'utilisateur le change d'abord, sur le site. |
 | `asset.version_processing` | Rien n'a été supprimé : cette version est encore en préparation, ou une génération la lit. Suivre le travail avec job_list, puis relire un aperçu quand il est terminé. |
 | `asset.original_not_found` | Rien n'a été supprimé : cette version n'a pas de fichier d'origine, ou il est déjà supprimé (original_removed dans asset_get). Il n'y a rien à libérer ici. |
 | `asset.original_busy` | Rien n'a été supprimé : un travail lit ce fichier d'origine. Le suivre avec job_list, puis relire un aperçu quand il est terminé. |
@@ -75,7 +75,7 @@ Supprime définitivement une version d'un asset, ses anciennes versions, ou l'or
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
 | `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
-| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
+| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
 
 ## Exemples
 
