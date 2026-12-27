@@ -21,6 +21,10 @@
       "route": "/studios/3d/[id]/[tab]/",
       "tabs": [
         {
+          "id": "preview",
+          "segment": "preview"
+        },
+        {
           "id": "mesh",
           "segment": "mesh"
         },
@@ -126,9 +130,12 @@
         {
           "name": "version",
           "tabs": [
+            "preview",
             "mesh",
             "texture",
             "rig",
+            "face",
+            "animation",
             "export"
           ],
           "type": "name",
@@ -248,6 +255,7 @@
         {
           "name": "floor",
           "tabs": [
+            "preview",
             "mesh",
             "texture",
             "face",
@@ -1127,12 +1135,13 @@
           "type": "choice",
           "values": [
             "points",
-            "sliders"
+            "sliders",
+            "animations"
           ],
           "prepares": false,
           "effect": {
-            "en": "Page of the tab: the points of the face or the sliders.",
-            "fr": "Page de l’onglet : les points du visage ou les curseurs."
+            "en": "Page of the tab: the points of the face, the sliders or the animations of the face.",
+            "fr": "Page de l’onglet : les points du visage, les curseurs ou les animations du visage."
           }
         },
         {
@@ -1388,22 +1397,13 @@
           "tabs": [
             "animation"
           ],
-          "type": "choice",
-          "values": [
-            "idle",
-            "walk",
-            "run",
-            "strike",
-            "guard",
-            "hit",
-            "roll",
-            "dance",
-            "death"
-          ],
+          "type": "name",
+          "pattern": "^\\P{Cc}{1,160}$",
+          "flags": "u",
           "prepares": false,
           "effect": {
-            "en": "Base clip played on the model, once the clips are ready.",
-            "fr": "Clip de base joué sur le modèle, une fois les clips prêts."
+            "en": "Clip played on the model, by its name in the file; ignored when unknown.",
+            "fr": "Clip joué sur le modèle, par son nom dans le fichier ; ignoré s’il est inconnu."
           }
         },
         {
@@ -1465,22 +1465,6 @@
           "effect": {
             "en": "Arm correction shown on the clips, in degrees.",
             "fr": "Correction des bras montrée sur les clips, en degrés."
-          }
-        },
-        {
-          "name": "extract",
-          "tabs": [
-            "animation"
-          ],
-          "type": "names",
-          "pattern": "^\\P{Cc}{1,160}$",
-          "flags": "u",
-          "max": 30,
-          "repeat": false,
-          "prepares": true,
-          "effect": {
-            "en": "Clips of the file ticked to become an asset; unknown ones are ignored.",
-            "fr": "Clips du fichier cochés pour en faire un asset ; les inconnus sont ignorés."
           }
         }
       ]

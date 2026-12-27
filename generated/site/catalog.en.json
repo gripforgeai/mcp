@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:28909375c05d85a565044ffbc98347d18e60a3d5cca4d6f76c85880598048a28",
+  "fingerprint": "sha256:29b3c138abd7a121735a9a0151873b611580095502545bd3f375d34ae119882c",
   "language": "en",
   "categories": [
     {
@@ -10105,7 +10105,7 @@
             },
             {
               "name": "tab",
-              "type": "\"mesh\" | \"texture\" | \"rig\" | \"face\" | \"dressing\" | \"animation\" | \"export\" | \"pinceau\" | \"cartes\" | \"phrase\" | \"edit\" | \"request\" | \"settings\" | \"code\" | \"colors\" | \"shapes\" | \"texts\" | \"icons\" | \"place\"",
+              "type": "\"preview\" | \"mesh\" | \"texture\" | \"rig\" | \"face\" | \"dressing\" | \"animation\" | \"export\" | \"pinceau\" | \"cartes\" | \"phrase\" | \"edit\" | \"request\" | \"settings\" | \"code\" | \"colors\" | \"shapes\" | \"texts\" | \"icons\" | \"place\"",
               "required": false,
               "description": "Tab to show first, of the studio of this asset: doc_search \"studio settings\". place: the user shows a spot instead. A visual effect: none."
             },

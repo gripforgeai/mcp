@@ -22,7 +22,7 @@ Open an asset by hand: 3D model, texture, sky, animation, HUD, theme, visual eff
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `asset_id` | `string` | yes | Asset of the space of this key, from asset_search. |
-| `tab` | `"mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons" \| "place"` | no | Tab to show first, of the studio of this asset: doc_search "studio settings". place: the user shows a spot instead. A visual effect: none. |
+| `tab` | `"preview" \| "mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons" \| "place"` | no | Tab to show first, of the studio of this asset: doc_search "studio settings". place: the user shows a spot instead. A visual effect: none. |
 | `version` | `integer` | no | Version to open. Left out: the latest one, the only one that face, dressing, animation and edit open: another gives validation.failed. |
 | `settings` | `object` | no | View and settings already in place. Their values, by studio and tab: doc_search "studio settings". Example: {"light": "sunset"}. |
 | `settings.*` | `string \| number \| boolean \| any[] \| object` | no |  |

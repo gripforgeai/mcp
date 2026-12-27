@@ -8,6 +8,7 @@ What `studio_open` can put in place: a tab in `tab`, the rest by name in `settin
 
 | Tab | Opens |
 | --- | --- |
+| `preview` | In the normal page of the site: the user is signed in, and no job follows it |
 | `mesh` | Alone in its page, without signing in, with a job to follow. In the normal page of the site when a setting is only read there. |
 | `texture` | Alone in its page, without signing in, with a job to follow. In the normal page of the site when a setting is only read there. |
 | `rig` | In the normal page of the site: the user is signed in, and no job follows it |
@@ -16,7 +17,7 @@ What `studio_open` can put in place: a tab in `tab`, the rest by name in `settin
 | `animation` | In the normal page of the site: the user is signed in, and no job follows it |
 | `export` | Alone in its page, without signing in, with a job to follow. In the normal page of the site when a setting is only read there. |
 
-These tabs only open the latest version: `face`, `dressing`, `animation`. Another `version` gives `validation.failed`.
+These tabs only open the latest version: `dressing`. Another `version` gives `validation.failed`.
 
 ## In every tab
 
@@ -29,6 +30,12 @@ These tabs only open the latest version: `face`, `dressing`, `animation`. Anothe
 | `etalonSize` | number from 0.01 to 100 | `etalon` = `cube` | Edge of the reference cube, in metres. |
 | `etalonX` | number from -100 to 100 | `etalon` = `cube` | Sideways offset of the reference cube, in metres. |
 | `etalonZ` | number from -100 to 100 | `etalon` = `cube` | Front / back offset of the reference cube, in metres. |
+
+## Tab `preview`
+
+| Name | Value | Needs | What it does |
+| --- | --- | --- | --- |
+| `floor` | `true`, `false` |  | Shows the floor. |
 
 ## Tab `mesh`
 
@@ -93,7 +100,7 @@ These tabs only open the latest version: `face`, `dressing`, `animation`. Anothe
 | Name | Value | Needs | What it does |
 | --- | --- | --- | --- |
 | `floor` | `true`, `false` |  | Shows the floor. |
-| `sub` | `points`, `sliders` | only for a character | Page of the tab: the points of the face or the sliders. |
+| `sub` | `points`, `sliders`, `animations` | only for a character | Page of the tab: the points of the face, the sliders or the animations of the face. |
 | `point` | text | only for a character, `sub` = `points` | Selected point of the face; ignored when unknown. |
 | `symmetry` | `true`, `false` | only for a character, `sub` = `points` | Moves both sides of the face. |
 | `size` | number from 30 to 120 | only for a character, `sub` = `points` | Area moved by a point, in % of the face width. |
@@ -119,11 +126,10 @@ These tabs only open the latest version: `face`, `dressing`, `animation`. Anothe
 | Name | Value | Needs | What it does |
 | --- | --- | --- | --- |
 | `floor` | `true`, `false` |  | Shows the floor. |
-| `clip` | `idle`, `walk`, `run`, `strike`, `guard`, `hit`, `roll`, `dance`, `death` |  | Base clip played on the model, once the clips are ready. |
+| `clip` | text |  | Clip played on the model, by its name in the file; ignored when unknown. |
 | `speed` | number from 0.5 to 2 |  | Playback speed; it does not change the clip. |
 | `bones` | `true`, `false` |  | Shows the bones. |
 | `arms` | object: `spread` from 0 to 15, `shoulders` from -10 to 10, `forward` from -10 to 10 |  | Arm correction shown on the clips, in degrees. Prepares a change, which the user may save. |
-| `extract` | list of texts, 30 at most |  | Clips of the file ticked to become an asset; unknown ones are ignored. Prepares a change, which the user may save. |
 
 ## Tab `export`
 

@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:28909375c05d85a565044ffbc98347d18e60a3d5cca4d6f76c85880598048a28",
+  "fingerprint": "sha256:29b3c138abd7a121735a9a0151873b611580095502545bd3f375d34ae119882c",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. To let the user create on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits. All: mcp/guides. More: doc_search.",
   "categories": [
@@ -334,6 +334,10 @@
         "route": "/studios/3d/[id]/[tab]/",
         "tabs": [
           {
+            "id": "preview",
+            "segment": "preview"
+          },
+          {
             "id": "mesh",
             "segment": "mesh"
           },
@@ -439,9 +443,12 @@
           {
             "name": "version",
             "tabs": [
+              "preview",
               "mesh",
               "texture",
               "rig",
+              "face",
+              "animation",
               "export"
             ],
             "type": "name",
@@ -561,6 +568,7 @@
           {
             "name": "floor",
             "tabs": [
+              "preview",
               "mesh",
               "texture",
               "face",
@@ -1440,12 +1448,13 @@
             "type": "choice",
             "values": [
               "points",
-              "sliders"
+              "sliders",
+              "animations"
             ],
             "prepares": false,
             "effect": {
-              "en": "Page of the tab: the points of the face or the sliders.",
-              "fr": "Page de l’onglet : les points du visage ou les curseurs."
+              "en": "Page of the tab: the points of the face, the sliders or the animations of the face.",
+              "fr": "Page de l’onglet : les points du visage, les curseurs ou les animations du visage."
             }
           },
           {
@@ -1701,22 +1710,13 @@
             "tabs": [
               "animation"
             ],
-            "type": "choice",
-            "values": [
-              "idle",
-              "walk",
-              "run",
-              "strike",
-              "guard",
-              "hit",
-              "roll",
-              "dance",
-              "death"
-            ],
+            "type": "name",
+            "pattern": "^\\P{Cc}{1,160}$",
+            "flags": "u",
             "prepares": false,
             "effect": {
-              "en": "Base clip played on the model, once the clips are ready.",
-              "fr": "Clip de base joué sur le modèle, une fois les clips prêts."
+              "en": "Clip played on the model, by its name in the file; ignored when unknown.",
+              "fr": "Clip joué sur le modèle, par son nom dans le fichier ; ignoré s’il est inconnu."
             }
           },
           {
@@ -1778,22 +1778,6 @@
             "effect": {
               "en": "Arm correction shown on the clips, in degrees.",
               "fr": "Correction des bras montrée sur les clips, en degrés."
-            }
-          },
-          {
-            "name": "extract",
-            "tabs": [
-              "animation"
-            ],
-            "type": "names",
-            "pattern": "^\\P{Cc}{1,160}$",
-            "flags": "u",
-            "max": 30,
-            "repeat": false,
-            "prepares": true,
-            "effect": {
-              "en": "Clips of the file ticked to become an asset; unknown ones are ignored.",
-              "fr": "Clips du fichier cochés pour en faire un asset ; les inconnus sont ignorés."
             }
           }
         ]
@@ -19616,6 +19600,7 @@
           "tab": {
             "type": "string",
             "enum": [
+              "preview",
               "mesh",
               "texture",
               "rig",
@@ -19697,7 +19682,6 @@
                 "clip",
                 "speed",
                 "arms",
-                "extract",
                 "shape",
                 "model",
                 "source",

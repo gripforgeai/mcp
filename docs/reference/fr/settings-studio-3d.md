@@ -8,6 +8,7 @@ Ce que `studio_open` peut mettre en place : un onglet dans `tab`, le reste par s
 
 | Onglet | S'ouvre |
 | --- | --- |
+| `preview` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
 | `mesh` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
 | `texture` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
 | `rig` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
@@ -16,7 +17,7 @@ Ce que `studio_open` peut mettre en place : un onglet dans `tab`, le reste par s
 | `animation` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
 | `export` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
 
-Ces onglets n'ouvrent que la version la plus récente : `face`, `dressing`, `animation`. Une autre `version` rend `validation.failed`.
+Ces onglets n'ouvrent que la version la plus récente : `dressing`. Une autre `version` rend `validation.failed`.
 
 ## Dans tous les onglets
 
@@ -29,6 +30,12 @@ Ces onglets n'ouvrent que la version la plus récente : `face`, `dressing`, `ani
 | `etalonSize` | nombre de 0.01 à 100 | `etalon` = `cube` | Arête de la caisse repère, en mètres. |
 | `etalonX` | nombre de -100 à 100 | `etalon` = `cube` | Décalage de la caisse repère sur le côté, en mètres. |
 | `etalonZ` | nombre de -100 à 100 | `etalon` = `cube` | Décalage de la caisse repère en profondeur, en mètres. |
+
+## Onglet `preview`
+
+| Nom | Valeur | Demande | Ce que c'est |
+| --- | --- | --- | --- |
+| `floor` | `true`, `false` |  | Montre le sol. |
 
 ## Onglet `mesh`
 
@@ -93,7 +100,7 @@ Ces onglets n'ouvrent que la version la plus récente : `face`, `dressing`, `ani
 | Nom | Valeur | Demande | Ce que c'est |
 | --- | --- | --- | --- |
 | `floor` | `true`, `false` |  | Montre le sol. |
-| `sub` | `points`, `sliders` | seulement pour un personnage | Page de l’onglet : les points du visage ou les curseurs. |
+| `sub` | `points`, `sliders`, `animations` | seulement pour un personnage | Page de l’onglet : les points du visage, les curseurs ou les animations du visage. |
 | `point` | texte | seulement pour un personnage, `sub` = `points` | Point du visage choisi ; ignoré s’il est inconnu. |
 | `symmetry` | `true`, `false` | seulement pour un personnage, `sub` = `points` | Déplace les deux côtés du visage. |
 | `size` | nombre de 30 à 120 | seulement pour un personnage, `sub` = `points` | Zone déplacée par un point, en % de la largeur du visage. |
@@ -119,11 +126,10 @@ Ces onglets n'ouvrent que la version la plus récente : `face`, `dressing`, `ani
 | Nom | Valeur | Demande | Ce que c'est |
 | --- | --- | --- | --- |
 | `floor` | `true`, `false` |  | Montre le sol. |
-| `clip` | `idle`, `walk`, `run`, `strike`, `guard`, `hit`, `roll`, `dance`, `death` |  | Clip de base joué sur le modèle, une fois les clips prêts. |
+| `clip` | texte |  | Clip joué sur le modèle, par son nom dans le fichier ; ignoré s’il est inconnu. |
 | `speed` | nombre de 0.5 à 2 |  | Vitesse de lecture ; ne change pas le clip. |
 | `bones` | `true`, `false` |  | Montre les os. |
 | `arms` | objet : `spread` de 0 à 15, `shoulders` de -10 à 10, `forward` de -10 à 10 |  | Correction des bras montrée sur les clips, en degrés. Prépare un changement, que l'utilisateur peut enregistrer. |
-| `extract` | liste de textes, 30 au plus |  | Clips du fichier cochés pour en faire un asset ; les inconnus sont ignorés. Prépare un changement, que l'utilisateur peut enregistrer. |
 
 ## Onglet `export`
 
