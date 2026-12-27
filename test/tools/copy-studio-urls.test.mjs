@@ -85,6 +85,33 @@ test('a new tab and a new setting of the site reach the tool, without any other 
 	})
 })
 
+/** A request in words, as the site declares it: free text of the session, with its longest length. */
+const inWords = {
+	name: 'request',
+	type: 'text',
+	max: 500,
+	embed: false,
+	prepares: true,
+	effect: { en: 'What to change, in words.', fr: 'Ce qu\u2019il faut changer, en mots.' }
+}
+
+test('a free text of the site is a setting of the tool, and it says its longest length', () => {
+	inCopy(({ root, copy }) => {
+		assert.equal(copy(changed(({ pages: [studio] }) => studio.params.push(inWords))).status, 0)
+		assert.deepEqual(checkContractOf(root), [])
+		const { settings } = loadContract(join(root, 'contract')).tools.find(
+			({ name }) => name === 'studio_open'
+		).input.properties
+		assert.ok(settings.propertyNames.enum.includes('request'))
+	})
+	const { max, ...endless } = inWords
+	assert.equal(max, 500)
+	refused(
+		changed(({ pages: [studio] }) => studio.params.push(endless)),
+		"required property 'max'"
+	)
+})
+
 test('a source that is not the expected file is refused, and nothing is written', () => {
 	inCopy(({ copy, read }) => {
 		for (const [content, reason] of [

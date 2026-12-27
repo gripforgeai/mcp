@@ -194,6 +194,9 @@ function valueOf(param, t) {
 			return t.pairs
 		case 'name':
 			return t.text
+		case 'text':
+			// Words of the user, such as a request: the session of the embedded page carries them, not the address.
+			return t.freeText(max)
 		default:
 			// The site may add a type: better no page than a page that says nothing about it.
 			throw new Error(`studio-urls.json: unknown type "${type}" of "${param.name}"`)

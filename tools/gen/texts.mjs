@@ -99,7 +99,8 @@ export const TEXTS = {
 			record: 'object: a number by name,',
 			object: 'object: ',
 			pairs: 'object: a value by name',
-			text: 'text'
+			text: 'text',
+			freeText: (max) => `free text, ${max} characters at most`
 		},
 		guides: {
 			all: 'Recipes',
@@ -229,7 +230,8 @@ export const TEXTS = {
 			record: 'objet : un nombre par nom,',
 			object: 'objet : ',
 			pairs: 'objet : une valeur par nom',
-			text: 'texte'
+			text: 'texte',
+			freeText: (max) => `texte libre, ${max} caractères au plus`
 		},
 		guides: {
 			all: 'Recettes',

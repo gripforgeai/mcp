@@ -187,6 +187,27 @@ test('settings: the starting image has the name of the argument of the tool', ()
 	assert.match(text, /Quality of the model of `asset_id`\./)
 })
 
+test('settings: a free text says how long it may be', () => {
+	const worded = listWith('studio-urls.json', ({ pages }) =>
+		pages[0].params.push({
+			name: 'request',
+			type: 'text',
+			max: 500,
+			prepares: true,
+			effect: { en: 'What to change, in words.', fr: 'Ce qu\u2019il faut changer, en mots.' }
+		})
+	)
+	const pages = new Map(referencePages(createManifest(contractOf({ files: worded }), '1.0.0')))
+	assert.match(
+		pages.get('docs/reference/en/settings-studio-3d.md'),
+		/\| `request` \| free text, 500 characters at most \|/
+	)
+	assert.match(
+		pages.get('docs/reference/fr/settings-studio-3d.md'),
+		/\| `request` \| texte libre, 500 caractères au plus \|/
+	)
+})
+
 test('settings: the tabs that only open the latest version are named', () => {
 	const url = 'studio-urls.json'
 	const limited = listWith(url, ({ pages }) => (pages[0].params[0].tabs = ['mesh']))

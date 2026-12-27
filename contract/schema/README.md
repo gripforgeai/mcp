@@ -8,7 +8,8 @@
 
 An unknown key is refused everywhere, in the file of the addresses that the site writes too: `studioUrls` names every key it
 may hold, with the form of its value. When the site adds a key, or a type of parameter, add it there first: this repository
-is public, and only takes what it knows. `studioUrlsAwaited` is the form of `studio-urls-awaited.json`: pages in the same
+is public, and only takes what it knows. A parameter of type `text` is free text, such as a request in words: it gives its
+longest length in `max`. `studioUrlsAwaited` is the form of `studio-urls-awaited.json`: pages in the same
 form, written here while the site does not write them.
 
 What `tool.schema.json` says:
@@ -59,7 +60,8 @@ local package adds.
 `tool.schema.json` donne la forme d'un fichier d'outil et `lists.schema.json` celle des listes
 fermées. Toute clé inconnue est refusée, y compris dans le fichier des adresses que le site écrit : `studioUrls` nomme
 chaque clé qu'il peut contenir et la forme de sa valeur. Quand le site ajoute une clé, ou un type de paramètre, l'ajouter
-d'abord là : ce dépôt est public, et ne prend que ce qu'il connaît. `studioUrlsAwaited` est la forme de
+d'abord là : ce dépôt est public, et ne prend que ce qu'il connaît. Un paramètre de type `text` est un texte libre, comme
+une demande en mots : il donne sa longueur maximale dans `max`. `studioUrlsAwaited` est la forme de
 `studio-urls-awaited.json` : des pages de même forme, écrites ici tant que le site ne les écrit pas. Les règles sont dans le tableau ci-dessus ; en bref : un nom
 `<objet>_<verbe>`, un besoin prouvé (`reflects`), les quatre annotations écrites (un outil peut annoncer `destructiveHint`
 au-delà de son verbe, quand un argument supprime pour de bon), l'anglais et le français

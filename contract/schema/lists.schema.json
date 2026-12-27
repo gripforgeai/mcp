@@ -308,7 +308,8 @@
                 "numbers",
                 "pairs",
                 "record",
-                "sliders"
+                "sliders",
+                "text"
               ]
             },
             "catalog": {
@@ -472,6 +473,19 @@
               },
               "then": {
                 "required": ["sliders"]
+              }
+            },
+            {
+              "if": {
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "text"
+                  }
+                }
+              },
+              "then": {
+                "required": ["max"]
               }
             }
           ]
