@@ -4,6 +4,7 @@
 // It stores nothing and writes nothing in the console.
 import data from './data.js'
 import { createRelay, Refused } from './relay.js'
+import { isFollowed, rereadOf } from './studio.js'
 import { fill, langOf, TEXTS, TOOL_UI_EN, TOOL_UI_FR } from './texts.js'
 
 const lang = langOf(location.search, navigator.languages)
@@ -34,6 +35,12 @@ let port = null
 /** Names the server listed: a documentation link is opened for one of them only. */
 let listed = new Set()
 
+/**
+ * The studios opened with this key that may say they saved, by asset. An older tab may still be open.
+ * @type {Map<string, { origin: string, opened: import('./relay.js').Opened }>}
+ */
+const followed = new Map()
+
 const status = (text) => ($('status').textContent = text)
 
 const relay = createRelay({
@@ -59,13 +66,20 @@ const docs = new URL(data.docs, location.href).href
 const docAddress = (tool) => new URL(`${encodeURIComponent(tool)}/`, docs).href
 
 /** @param {import('./relay.js').Opened} opened */
-function showStudio({ tool, href, expiresAt, warnings }) {
+function showStudio(opened) {
+	const { tool, href, assetId, expiresAt, warnings } = opened
 	const panel = $('studio')
 	const link = /** @type {HTMLAnchorElement} */ ($('studio-link'))
 	$('studio-by').textContent = fill(texts.openedBy, { tool })
 	link.hidden = !href
 	if (href) link.href = href
 	else link.removeAttribute('href')
+	// A studio that can say it saved keeps a way to write to this page, and reads its origin to know where to write:
+	// never its address. Any other page gets neither.
+	const back = isFollowed(opened, location.origin)
+	link.rel = back ? 'opener' : 'noopener noreferrer'
+	link.referrerPolicy = back ? 'origin' : 'no-referrer'
+	if (back && href && assetId) followed.set(assetId, { origin: new URL(href).origin, opened })
 	$('studio-refused').hidden = Boolean(href)
 	const time = expiresAt ? new Date(expiresAt) : null
 	$('studio-expires').textContent =
@@ -143,10 +157,24 @@ async function onFrameMessage({ data: message }) {
 	}
 }
 
+/**
+ * A studio of this page saved: the frame reads the asset again, with a tool it may run already. The message must come from
+ * the origin that the server gave for a studio of that asset.
+ */
+function onStudioMessage({ origin, data: message }) {
+	const known = followed.get(message?.assetId)
+	if (!port || !known || known.origin !== origin) return
+	const asked = rereadOf(message, known.opened, data.reread)
+	if (!asked) return
+	port.postMessage(asked)
+	status(texts.reread)
+}
+
 /** Closes the frame and forgets the key. */
 function forget(reason = texts.idle) {
 	key = ''
 	listed = new Set()
+	followed.clear()
 	port?.postMessage({ type: 'stop' })
 	port?.close()
 	port = null
@@ -182,7 +210,9 @@ function connect(typed) {
 }
 
 addEventListener('message', (event) => {
-	if (!frame || event.source !== frame.contentWindow || event.origin !== 'null') return
+	if (!frame) return
+	if (event.source !== frame.contentWindow) return onStudioMessage(event)
+	if (event.origin !== 'null') return
 	if (event.data?.type !== 'gfx:ready' || port) return
 	const channel = new MessageChannel()
 	port = channel.port1

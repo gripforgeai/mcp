@@ -6,7 +6,15 @@ import { readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import vm from 'node:vm'
-import { build, framePolicy, hostPolicy, repositoryRoot } from '../build.mjs'
+import {
+	build,
+	framePolicy,
+	hostPolicy,
+	repositoryRoot,
+	rereadToolOf,
+	settingsOf,
+	sheetsOf
+} from '../build.mjs'
 import { temporaryFolder } from './temporary.mjs'
 
 const here = join(import.meta.dirname, '..')
@@ -358,6 +366,52 @@ test('the page may reach one server, and draw one frame of its own', (t) => {
 		framePolicy({ scripts: ['a'], styles: ['b'] }),
 		/^default-src 'none'; script-src 'sha256-/
 	)
+})
+
+test('the tool that reads an asset again is one the explorer plays, and only reads', () => {
+	const manifest = json(join(root, 'generated/manifest.json'))
+	const tool = rereadToolOf(manifest)
+	assert.equal(tool, settingsOf().reread)
+	assert.equal(sheetsOf(manifest)[tool].play, 'read')
+	// Another choice of the settings that opens, writes, spends, needs more than an asset, or does not exist: no reading.
+	for (const name of ['studio_open', 'asset_update', 'generation_start', 'job_get', 'nothing'])
+		assert.equal(rereadToolOf(manifest, { reread: name }), null, name)
+})
+
+test('the frame only obeys the page to run a tool that reads, with plain texts', () => {
+	const searched = []
+	const context = {
+		document: {
+			body: {},
+			querySelectorAll: (selector) => {
+				searched.push(selector)
+				return []
+			}
+		},
+		MutationObserver: class {
+			observe() {}
+		}
+	}
+	context.window = context
+	vm.runInNewContext(readFileSync(join(here, 'src/frame/sheets.js'), 'utf8'), context)
+	const { reread } = context.gfxSheets({
+		port: {},
+		options: { sheets: { plays: { a_get: 'read', a_open: 'open', a_save: null }, texts: {} } }
+	})
+	searched.length = 0
+	for (const message of [
+		{ tool: 'a_open', args: { asset_id: 'a1' } },
+		{ tool: 'a_save', args: { asset_id: 'a1' } },
+		{ tool: 'unknown', args: { asset_id: 'a1' } },
+		{ tool: 'toString', args: { asset_id: 'a1' } },
+		{ tool: 'a_get', args: { asset_id: { x: 1 } } },
+		{ tool: 'a_get', args: null },
+		{ tool: 'a_get' }
+	])
+		reread(message)
+	assert.deepEqual(searched, [], 'the frame looked for a tool to run')
+	reread({ tool: 'a_get', args: { asset_id: 'a1' } })
+	assert.notDeepEqual(searched, [])
 })
 
 test('the page keeps the key in memory: no storage, no address, no console', (t) => {

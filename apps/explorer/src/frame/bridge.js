@@ -77,6 +77,8 @@
 
 	/** @type {MessagePort | null} */
 	let port = null
+	/** @type {{ reread: (asked: object) => void } | undefined} */
+	let sheets
 	let next = 0
 	/** @type {Map<number, { resolve: (response: Response) => void, reject: (error: Error) => void }>} */
 	const waiting = new Map()
@@ -150,7 +152,7 @@
 		}
 		document.body.append(inspector)
 		root.dataset.gfx = 'started'
-		window.gfxSheets?.({ port, options })
+		sheets = window.gfxSheets?.({ port, options })
 	}
 
 	addEventListener('message', (event) => {
@@ -159,6 +161,7 @@
 		if (!port) return
 		port.onmessage = ({ data }) => {
 			if (data?.type === 'stop') return stop()
+			if (data?.type === 'reread') return sheets?.reread(data)
 			const asked =
 				data?.type === 'response' || data?.type === 'refused' ? waiting.get(data.id) : null
 			if (!asked) return

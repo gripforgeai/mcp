@@ -374,7 +374,14 @@ test('a studio opens by the address of the server: the page gets it whole, the f
 		arguments: { asset_id: 'a1', tab: 'texture', settings: { light: 'sunset' } }
 	})
 	assert.deepEqual(page.opened, [
-		{ tool: 'studio_open', href: address, expiresAt: '2026-12-27T10:00:00Z', warnings: [] }
+		{
+			tool: 'studio_open',
+			href: address,
+			assetId: 'a1',
+			followed: true,
+			expiresAt: '2026-12-27T10:00:00Z',
+			warnings: []
+		}
 	])
 	// The contract declares `url` as an address: the frame reads a handle, in the value and in the text.
 	const handle = result.structuredContent.url
@@ -402,6 +409,7 @@ test('an address that leads elsewhere is not shown as a link, and the frame read
 	const client = await connect()
 	await client.callTool({ name: 'studio_open', arguments: { asset_id: 'a1' } })
 	assert.equal(page.opened[0].href, null)
+	assert.equal(page.opened[0].followed, false)
 	assert.equal(page.links.length, 1)
 	assert.equal(page.links[0].href, null)
 	assert.ok(!JSON.stringify(page.toFrame).includes(TOKEN))
@@ -465,6 +473,8 @@ test('a page of the site opens too, and what the server says about it is kept', 
 		{
 			tool: 'generation_open',
 			href: 'https://gripforge.ai/create/?type=object&quality=standard',
+			assetId: null,
+			followed: false,
 			expiresAt: null,
 			warnings: [warning]
 		}

@@ -2,14 +2,16 @@
 // The frame asks; this decides, adds the key, sends, and gives back an answer the frame may read.
 import { createCleaner, ITEMS } from './clean.js'
 import { judge, partsOf } from './policy.js'
-import { studioLink } from './studio.js'
+import { ASSET, studioLink } from './studio.js'
 
 /** @typedef {import('./policy.js').ToolSheets} ToolSheets */
 /** @typedef {{ url: string, method: string, headers: [string, string][], body: string | null }} FrameRequest */
 /** @typedef {{ status: number, headers: [string, string][], body: string }} FrameResponse */
 /**
  * What a tool that opens a page gave back. `href` is the address, when the page accepts to show it.
- * @typedef {{ tool: string, href: string | null, expiresAt: string | null, warnings: { code?: string, message?: string }[] }} Opened
+ * `assetId` is the asset the frame asked to open. `followed`: GripForge follows the page with a job, so it is a studio that
+ * can say it saved.
+ * @typedef {{ tool: string, href: string | null, assetId: string | null, followed: boolean, expiresAt: string | null, warnings: { code?: string, message?: string }[] }} Opened
  */
 /**
  * An address the frame only read a handle of. `href` is the address, when the page accepts to open it.
@@ -123,6 +125,8 @@ export function createRelay(options) {
 
 		/** @type {import('./policy.js').Verdict} */
 		let verdict = { action: 'relay' }
+		/** @type {unknown} */
+		let asset
 		/** @type {string | undefined} */
 		let sent
 		if (method === 'POST') {
@@ -137,6 +141,7 @@ export function createRelay(options) {
 			// The server gets the message that was judged, written again: never the text of the frame, which could
 			// say something else to a server that reads it another way (a name written twice, for one).
 			sent = JSON.stringify(message)
+			asset = message.params?.arguments?.[ASSET]
 		}
 
 		const key = options.key()
@@ -175,7 +180,7 @@ export function createRelay(options) {
 			: undefined
 		const shown = parts.map((part) => {
 			if (!part.message) return { ...part, text: cleaner.text(part.text) }
-			if (response.ok) learn(verdict, part.message)
+			if (response.ok) learn(verdict, part.message, asset)
 			return { ...part, text: JSON.stringify(cleaner.message(part.message, mask)) }
 		})
 		if (kept.size)
@@ -207,7 +212,7 @@ export function createRelay(options) {
 	}
 
 	/** What the page learns from a message of the server, before the frame reads its cleaned copy. */
-	function learn(verdict, message) {
+	function learn(verdict, message, asset) {
 		const result = /** @type {any} */ (message.result)
 		if (verdict.lists && Array.isArray(result?.tools))
 			options.onTools?.(result.tools.map((tool) => String(tool?.name)))
@@ -216,6 +221,8 @@ export function createRelay(options) {
 			options.onOpened?.({
 				tool: verdict.tool,
 				href: studioLink(opened.url, studioOrigins)?.href ?? null,
+				assetId: typeof asset === 'string' ? asset : null,
+				followed: Boolean(opened.job),
 				expiresAt: typeof opened.expires_at === 'string' ? opened.expires_at : null,
 				warnings: Array.isArray(opened.warnings) ? opened.warnings : []
 			})

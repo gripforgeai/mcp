@@ -16,6 +16,9 @@ opens no window. Everything stays on the computer: the fake MCP server, a site t
 - what the policy alone does to a peer connection, written in a page and sent as a header: measured and printed, not
   required, since the frame does not rely on it;
 - a studio opens by the address the server gave, of which the frame reads a handle and the page shows the link;
+- that studio, in its tab, reads the origin of the page and nothing else of it; when it says it saved, the frame reads the
+  asset again, alone, without what the user had left in the form; any other message, asset or origin asks for nothing, and
+  nothing of the message reaches the frame;
 - the documentation of a tool is opened by the page, for a tool the server listed only;
 - a frame that tries to leave is closed, and the key forgotten; the same for another address of the site itself;
 - `frame.html` opened by itself, or in a frame that is not closed, never loads the third-party tool; in a closed
@@ -32,7 +35,8 @@ et liste les outils du serveur ; que le cadre n'a ni origine, ni stockage, ni co
 est sur chaque demande reçue par le serveur et nulle part dans le cadre ; que rien ne sort du cadre (demandes, images,
 scripts, feuilles, sockets, cadres, formulaires, fenêtres, déplacement de la page ou du cadre, connexions pair à pair,
 indices de préconnexion, ping d'un lien) ; qu'un studio s'ouvre par
-l'adresse du serveur, dont le cadre lit une poignée et la page montre le lien ; que la documentation d'un outil est ouverte par la page ; qu'un
+l'adresse du serveur, dont le cadre lit une poignée et la page montre le lien ; que ce studio, quand il dit avoir enregistré,
+fait relire l'asset par le cadre, et qu'aucun autre message ne le fait ; que la documentation d'un outil est ouverte par la page ; qu'un
 cadre qui tente de partir est fermé et la clé oubliée, y compris vers une autre adresse du site ; que `frame.html`
 ouvert seul ne charge jamais l'outil tiers, et que dessiné dans un cadre fermé par une page d'un autre site il ne dit
 rien. `chrome.mjs` pilote le navigateur par son protocole de débogage,

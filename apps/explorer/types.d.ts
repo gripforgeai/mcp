@@ -7,6 +7,7 @@ declare module '*/data.js' {
 		studioOrigins: string[]
 		colors: Record<string, string>
 		addressParams: string[]
+		reread: string | null
 		tools: import('./src/host/policy.js').ToolSheets
 	}
 	export default data

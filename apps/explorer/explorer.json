@@ -2,6 +2,7 @@
   "server": "https://gripforge.ai/mcp",
   "docs": "https://gripforge.ai/mcp-docs/",
   "studioOrigins": ["https://gripforge.ai", "https://embed.gripforge.ai"],
+  "reread": "asset_get",
   "notPlayed": { "needs": ["quote"], "tools": [] },
   "colors": {}
 }

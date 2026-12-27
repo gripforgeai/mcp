@@ -540,9 +540,12 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 				)
 			)
 			assert.equal(href, `${site.studio}/embed/studio/a1/?token=${TOKEN}&tab=texture&save=1`)
-			assert.equal(
-				await run(`document.getElementById('studio-link').rel`),
-				'noopener noreferrer'
+			// The studio follows with a job: it may tell this page that it saved, and learns its origin, not its address.
+			assert.deepEqual(
+				await run(
+					`(({ rel, referrerPolicy, target }) => ({ rel, referrerPolicy, target }))(document.getElementById('studio-link'))`
+				),
+				{ rel: 'opener', referrerPolicy: 'origin', target: '_blank' }
 			)
 			const answer = await until('the answer of studio_open', () =>
 				run(`${pane}.querySelector('.mcpi-res').textContent`, frame)
@@ -560,6 +563,92 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 			assert.deepEqual(JSON.parse(call.body).params.arguments.settings, { light: 'sunset' })
 		}
 	)
+
+	await t.test('a studio that saves makes the frame read the asset again', async () => {
+		const calls = () => site.sent.filter(({ body }) => body.includes('"tools/call"'))
+		const status = () => run(`document.getElementById('status').textContent`)
+		await run(`document.getElementById('studio-link').click()`)
+		const { targetId } = await until('the studio in its tab', () =>
+			targets.findLast(({ type, url }) => type === 'page' && url.startsWith(site.studio))
+		)
+		const tab = await send('Target.attachToTarget', { targetId, flatten: true })
+		const inStudio = async (expression) => {
+			const { result, exceptionDetails } = await send(
+				'Runtime.evaluate',
+				{ expression, awaitPromise: true, returnByValue: true },
+				tab.sessionId
+			)
+			if (exceptionDetails)
+				throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text)
+			return result.value
+		}
+		await until('the page of the studio', () => inStudio(`document.readyState === 'complete'`))
+		// What the studio learns of this page: its origin, as the caller to write to, and nothing it may read.
+		assert.equal(await inStudio('document.referrer'), `${site.origin}/`)
+		assert.equal(
+			await inStudio(
+				`(() => { try { return opener.document.title } catch { return 'closed' } })()`
+			),
+			'closed'
+		)
+		const say = (message) =>
+			inStudio(
+				`opener.postMessage(${JSON.stringify(message)}, ${JSON.stringify(site.origin)})`
+			)
+		const saved = {
+			source: 'gripforge-studio',
+			type: 'saved',
+			assetId: 'a1',
+			versionId: 'v-2',
+			versionNumber: 2,
+			tab: 'marker-of-the-message'
+		}
+		// Whatever is not that message, from that origin, about that asset: nothing is asked.
+		const before = calls().length
+		await say({ ...saved, type: 'ready' })
+		await say({ ...saved, assetId: 'a2' })
+		await say({ type: 'reread', tool: 'asset_get', args: { asset_id: 'a1' } })
+		await run(`postMessage(${JSON.stringify(saved)}, location.origin)`)
+		await run(`parent.postMessage(${JSON.stringify(saved)}, '*')`, frame)
+		await wait(500)
+		assert.equal(calls().length, before)
+
+		// A value left in the form by the user must not make it read another version.
+		await run(
+			`(() => {
+				[...document.querySelectorAll('.mcpi-pick')].find((pick) => pick.textContent === 'asset_get').click()
+				document.querySelector('.mcpi-pane[data-item="asset_get"] [data-field="version"]').value = '1'
+				;[...document.querySelectorAll('.mcpi-tab')].at(-1).click()
+			})()`,
+			frame
+		)
+		await say(saved)
+		await until('the asset read again', async () => calls().length > before)
+		const [call, ...others] = calls().slice(before)
+		assert.deepEqual(others, [])
+		assert.deepEqual(JSON.parse(call.body).params.name, 'asset_get')
+		assert.deepEqual(JSON.parse(call.body).params.arguments, { asset_id: 'a1' })
+		assert.equal(call.headers.authorization, `Bearer ${KEY}`)
+		const pane = `document.querySelector('.mcpi-pane[data-item="asset_get"]')`
+		const answer = await until('the answer of asset_get', () =>
+			run(`${pane}?.querySelector('.mcpi-res')?.textContent`, frame)
+		)
+		assert.match(answer, /asset_id/)
+		assert.match(await status(), /saved/)
+		const inFrame = await run(`document.documentElement.outerHTML`, frame)
+		for (const kept of [saved.tab, TOKEN, site.studio, KEY])
+			assert.ok(!inFrame.includes(kept), `the frame read ${kept}`)
+		assert.equal(
+			await run(`document.getElementById('frame').getAttribute('sandbox')`),
+			'allow-scripts'
+		)
+		await send('Target.closeTarget', { targetId })
+		// Back to the sheet the next steps look at.
+		await run(
+			`[...document.querySelectorAll('.mcpi-pick')].find((pick) => pick.textContent === 'studio_open').click()`,
+			frame
+		)
+	})
 
 	await t.test('each tool leads to its documentation page, opened by the page', async () => {
 		// A real click, as a user does it: the page may then open a tab.

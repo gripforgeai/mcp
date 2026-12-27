@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { ITEMS } from './src/host/clean.js'
 import { playOf } from './src/host/policy.js'
+import { ASSET } from './src/host/studio.js'
 
 const here = import.meta.dirname
 const read = (path) => readFileSync(path, 'utf8')
@@ -65,6 +66,23 @@ export function sheetsOf(manifest, notPlayed = settingsOf().notPlayed) {
 				}
 			])
 	)
+}
+
+/**
+ * The tool that reads an asset again after a studio saved it: the one the settings name, if the explorer plays it as a tool
+ * that only reads and if an asset is enough for it. Otherwise null, and nothing is read again.
+ *
+ * @param {{ tools: any[] }} manifest
+ * @param {{ reread?: string, notPlayed?: import('./src/host/policy.js').NotPlayed }} [settings]
+ * @returns {string | null}
+ */
+export function rereadToolOf(manifest, { reread, notPlayed } = settingsOf()) {
+	const tool = manifest.tools.find(({ name }) => name === reread)
+	if (!tool || playOf(tool, notPlayed) !== 'read') return null
+	const { properties, required = [] } = tool.input
+	return properties?.[ASSET]?.type === 'string' && required.every((name) => name === ASSET)
+		? tool.name
+		: null
 }
 
 /** The settings of this folder: explorer.json. */
@@ -299,6 +317,10 @@ export function build(options = {}) {
 		docs: options.docs ?? settings.docs,
 		studioOrigins: options.studioOrigins ?? settings.studioOrigins,
 		colors: settings.colors,
+		reread: rereadToolOf(manifest, {
+			reread: settings.reread,
+			notPlayed: options.notPlayed ?? settings.notPlayed
+		}),
 		tools: sheetsOf(manifest, options.notPlayed ?? settings.notPlayed)
 	}
 	writeFileSync(

@@ -36,6 +36,22 @@ No quote here: a tool that says what a generation costs is shown, and left to th
 one of them is not played. `tools` is there for a tool the contract gives no way to recognise; it is empty. A name the
 contract no longer has does nothing: take it out.
 
+## A studio that saves
+
+A studio that GripForge follows with a job opens in its tab with a way to write to this page (`rel="opener"`), and reads the
+origin of the page to know where to write, never its address. It must be of another origin than the page: it can then read
+nothing of it. Every other page opens without either.
+
+When that studio says it saved, the page asks the frame to read the asset again. The message counts when it comes from the
+origin the server gave for that studio, when it is `saved`, and when it names the asset the frame asked to open. Nothing
+of it goes to the frame: the page sends `reread`, with the tool named by `reread` in [explorer.json](explorer.json) and that
+asset. The build keeps that tool only if it is played, only reads, and needs nothing but an asset. The frame runs it on its
+sheet, and the request goes through the page like any other.
+
+The studio only writes to an origin the site accepts: the one that serves the explorer must be in the list of the site. A
+page sent with `Cross-Origin-Opener-Policy: same-origin` loses the way back of a tab: there, show the studio in a frame of
+the page, next to the closed one, as said in [src/host](src/host/README.md).
+
 ## Build
 
 ```sh
@@ -50,7 +66,7 @@ node build.mjs               # writes dist/
 | `--studio-origin <origin>` | `https://gripforge.ai` and `https://embed.gripforge.ai` | Where an opened studio may be. May be given several times.                                     |
 | `--out <folder>`           | `dist`                                                  | Folder to write. It is emptied first.                                                          |
 
-The defaults are in [explorer.json](explorer.json), with `notPlayed` (see above) and `colors`: values for the
+The defaults are in [explorer.json](explorer.json), with `notPlayed` and `reread` (see above) and `colors`: values for the
 `--mcpi-*` properties, sent to the frame, for a site that wants its own colours without touching the sheet.
 
 `dist/` is a folder of static files. Nothing in this repository deploys it.
@@ -174,10 +190,21 @@ une génération est montré et laissé à l'agent. Le réglage `notPlayed` d'[e
 nommer : `needs` liste des besoins du contrat, et un outil qui répond à l'un d'eux ne se joue pas ; `tools`, vide, sert
 pour un outil que le contrat ne permet pas de reconnaître. Un nom que le contrat n'a plus ne fait rien : le retirer.
 
+**Un studio qui enregistre.** Un studio que GripForge suit par un travail s'ouvre dans son onglet avec de quoi écrire à cette
+page (`rel="opener"`), et lit l'origine de la page pour savoir où écrire, jamais son adresse. Il doit être d'une autre
+origine que la page : il n'en lit alors rien. Toute autre page s'ouvre sans l'un ni l'autre. Quand ce studio dit qu'il a
+enregistré, la page demande au cadre de relire l'asset. Le message compte s'il vient de l'origine que le serveur a donnée pour
+ce studio, si c'est `saved`, et s'il nomme l'asset que le cadre a demandé d'ouvrir. Rien n'en passe au cadre : la page envoie
+`reread`, avec l'outil nommé par `reread` dans [explorer.json](explorer.json) et cet asset. La construction ne garde cet outil
+que s'il se joue, ne fait que lire, et n'a besoin que d'un asset. Le cadre le lance sur sa fiche, et la demande passe par la
+page comme toute autre. Le studio n'écrit qu'à une origine que le site admet : celle qui sert l'explorateur doit être dans
+sa liste. Une page envoyée avec `Cross-Origin-Opener-Policy: same-origin` perd le retour d'un onglet : y montrer le studio
+dans un cadre de la page, à côté du cadre fermé, voir [src/host](src/host/README.md).
+
 **Construire.** `npm ci` dans ce dossier, puis `node build.mjs`, qui écrit `dist/`. Options : `--server` (le seul
 serveur que la page peut joindre ; un chemin comme `/mcp` désigne le site qui sert la page), `--docs` (où chaque outil
 a sa page : `<adresse><outil>/`), `--studio-origin` (où un studio ouvert peut se trouver, plusieurs fois possible),
-`--out`. Les valeurs par défaut sont dans [explorer.json](explorer.json), avec `notPlayed` et `colors`, pour changer
+`--out`. Les valeurs par défaut sont dans [explorer.json](explorer.json), avec `notPlayed`, `reread` et `colors`, pour changer
 les couleurs sans toucher à la feuille. Rien dans ce dépôt ne déploie `dist/`.
 
 **Servir.** Le serveur doit accepter les demandes de l'origine de la page (CORS, en-tête `authorization`), ou être sur

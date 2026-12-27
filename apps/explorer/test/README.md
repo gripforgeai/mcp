@@ -10,7 +10,7 @@ GripForge.
 | `policy.test.mjs` | The closed list of requests, that no tool of the contract that spends, publishes or writes is played, and that a tool that quotes is left to the agent.                                                                                                                                |
 | `relay.test.mjs`  | The journey with a real MCP client in place of the frame: list, read, open a studio. The key and the token never reach the frame, one address only is reached, the request is written again by the page, four headers pass, and three come back, each in one form only.                |
 | `clean.test.mjs`  | What the frame reads of an answer: no key, even written with escapes, no address of a field the contract declares, whatever its form, and no address that starts with `http(s)://`.                                                                                                    |
-| `studio.test.mjs` | Where the page accepts to lead.                                                                                                                                                                                                                                                        |
+| `studio.test.mjs` | Where the page accepts to lead, the only message of a studio that makes the frame read again, and which studio may write.                                                                                                                                                              |
 | `chrome.test.mjs` | The browser of the trial is always stopped, with its profile: when it does not answer, and when the trial ends, fails or is stopped. No browser is needed.                                                                                                                             |
 
 [trial/](trial/README.md) plays the same journey in a real browser. `root.mjs` gives the tests what they take from the
@@ -23,7 +23,7 @@ n'appelle GripForge. `build.test.mjs` prouve que l'outil tiers n'est déclaré q
 cadre est dessiné fermé, que chaque politique est celle attendue, que la page ne range la clé nulle part.
 `policy.test.mjs` prouve la liste fermée des demandes, et qu'aucun outil du contrat qui dépense, publie ou écrit ne se
 joue. `relay.test.mjs` joue le parcours avec un vrai client MCP à la place du cadre : lister, lire, ouvrir un studio.
-`studio.test.mjs` contrôle où la page accepte de mener. `clean.test.mjs` prouve ce que le cadre lit d'une réponse : ni
+`studio.test.mjs` contrôle où la page accepte de mener, et le seul message d'un studio qui fait relire un asset. `clean.test.mjs` prouve ce que le cadre lit d'une réponse : ni
 clé, même échappée, ni adresse d'un champ que le contrat déclare, quelle que soit sa forme, ni adresse qui commence
 par `http(s)://`. `chrome.test.mjs` prouve que le navigateur de
 l'essai est toujours arrêté, sans navigateur. `temporary.mjs` donne aux tests un dossier où écrire, sous `TMPDIR`. [trial/](trial/README.md) joue le
