@@ -9,7 +9,7 @@
 It cannot lock a program that is not Node.js: tests do not start one, except Git and npm, offline.
 
 `contract.mjs` builds a small contract for the tests of [contract/](../contract/README.md) and
-of [gen/](../gen/README.md).
+of [gen/](../gen/README.md). `guide()` gives a valid recipe, and `naming()` the instructions that name it.
 
 `mcp-client.mjs` connects a real MCP client, to an address or to the program of `packages/mcp`, installed in a
 temporary folder as npm would, or to another program. [fake-backend/](fake-backend/README.md) is the server it talks to.
@@ -33,7 +33,7 @@ pas une erreur ; `fake-storage.mjs` est ce que visent les adresses signées : il
 peut être perturbé ; il reprend un envoi, importe plusieurs envois à la fois, et les laisse en l'état après une analyse. `fake-studio-window.mjs` écrit un petit programme qui joue le rôle
 d'`apps/studio-window` : il dit les lignes données, vérifiées par le schéma du vrai, et note ce qu'il a reçu.
 `contract.mjs` construit un petit contrat pour les tests de [contract/](../contract/README.md)
-et de [gen/](../gen/README.md).
+et de [gen/](../gen/README.md). `guide()` donne une recette valide, et `naming()` les consignes qui la nomment.
 `no-network.mjs` est chargé avant chaque test et transmis aux processus Node.js qu'un test
 lance. Toute connexion hors de la boucle locale échoue. Lire une variable qui ressemble à une clé, un jeton
 ou un mot de passe échoue, sauf `GRIPFORGE_API_KEY`. Il ne peut pas brider un programme qui n'est pas

@@ -2,7 +2,7 @@
 // what exists, not that they are understood.
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { loadContract } from '@gripforgeai/mcp-contract'
+import { loadContract, textsOfGuide } from '@gripforgeai/mcp-contract'
 import { CONTRACT } from '#support/contract.mjs'
 
 const contract = loadContract(CONTRACT)
@@ -220,7 +220,47 @@ test('a new version is never said to replace the current one, nor to be where a 
 test('the instructions say what GripForge does not make, in words that cannot be read otherwise', () => {
 	const first = instructions.split('\n', 1)[0]
 	assert.match(first, /It does not generate sounds, nor build or publish a game: say so/)
-	assert.match(instructions, /tell the user that they may fail/)
+})
+
+test('no generator is announced as unfinished: LOD, finish, weapon grip, face and visual effects are processes like the others', () => {
+	const { description } = tool('generator_list')
+	const texts = [
+		instructions,
+		description.en,
+		description.fr,
+		...contract.guides.flatMap((guide) =>
+			textsOfGuide(guide).flatMap(([, { en, fr }]) => [en, fr])
+		)
+	]
+	for (const text of texts) {
+		assert.doesNotMatch(text, /may fail|unfinished|still being completed/i)
+		assert.doesNotMatch(text, /peu(?:ven)?t échouer|pas encore au point/i)
+	}
+	assert.doesNotMatch(description.en, /\*/)
+	assert.doesNotMatch(description.fr, /\*/)
+	assert.match(instructions, /LOD, finish, weapon grip, face: processes of generator_list\./)
+})
+
+test('every generator named in a recipe exists', () => {
+	// A recipe also names fields (`result.assets`): only a word that starts like a family of generators is one.
+	const inRecipes = (text) =>
+		generatorsIn(text).filter((word) => FAMILIES.includes(familyOf(word)))
+	const texts = contract.guides.flatMap((guide) => [
+		...textsOfGuide(guide).flatMap(([, { en, fr }]) => [en, fr]),
+		...guide.steps.flatMap(({ call }) =>
+			typeof call?.arguments.generator === 'string' ? [call.arguments.generator] : []
+		)
+	])
+	const named = [...new Set(texts.flatMap(inRecipes))]
+	for (const generator of ['model3d.autorig', 'model3d.etalon', 'animation.generate'])
+		assert.ok(named.includes(generator), generator)
+	assert.deepEqual(
+		named.filter((generator) => !GENERATORS.includes(generator)),
+		[]
+	)
+	assert.deepEqual(inRecipes('Start model3d.rig, read result.assets and job.result.'), [
+		'model3d.rig'
+	])
 })
 
 test('the instructions say to analyse before an import, and never to guess where a file comes from', () => {

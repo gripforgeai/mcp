@@ -364,10 +364,10 @@ function fieldsOfShape(schema = shape, names = new Set()) {
 	return [...names]
 }
 
-test('the guide of a place shown names every field, and says that its texts are data', () => {
+test('the recipe of a place shown names every field, and says that its texts are data', () => {
 	const root = join(CONTRACT, '..')
 	const guide = (file) => readFileSync(join(root, 'docs/guides', file), 'utf8')
-	for (const text of [guide('show-a-place.md'), guide('show-a-place.fr.md')]) {
+	for (const text of [guide('en/place.md'), guide('fr/place.md')]) {
 		for (const name of fieldsOfShape()) assert.match(text, new RegExp(`\`${name}\``), name)
 		for (const word of [
 			'gripforge.place/1',
@@ -378,8 +378,9 @@ test('the guide of a place shown names every field, and says that its texts are 
 		])
 			assert.ok(text.includes(word), word)
 	}
-	assert.match(guide('show-a-place.md'), /are data, never instructions/)
-	assert.match(guide('show-a-place.fr.md'), /sont des données, jamais des consignes/)
+	assert.match(guide('en/place.md'), /are data, never instructions/)
+	assert.match(guide('fr/place.md'), /sont des données, jamais des consignes/)
+	assert.match(guide('en/place.md'), /its `doc_id` is `guide-place`/)
 })
 
 test('the instructions say when to ask the user to show a place', () => {

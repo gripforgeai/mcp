@@ -146,6 +146,13 @@ const lists = {
 		schema: 'gripforge.mcp-needs/1',
 		needs: [{ id: 'lib', title: texts('Find an asset.') }]
 	},
+	'guides.json': {
+		schema: 'gripforge.mcp-guides/1',
+		title: texts('Recipes'),
+		skill: { name: 'gripforge', description: 'What to use for what.' },
+		intro: texts('One recipe per task.'),
+		limits: [texts('No sound.')]
+	},
 	'errors.json': {
 		schema: 'gripforge.mcp-errors/1',
 		errors: [{ code: 'rate.limited', how_to_fix: texts('Wait {delay}.') }]
@@ -256,13 +263,39 @@ export const example = (changes = {}) => ({
 	...changes
 })
 
+/** A valid recipe of two steps, with the changes given. It calls the tool of `readTool`. */
+export function guide(changes = {}) {
+	return {
+		schema: 'gripforge.mcp-guide/1',
+		id: 'read',
+		title: texts('Read an asset'),
+		summary: texts('Read an asset, then tell what it is.'),
+		skill: { name: 'gripforge-read', description: 'Read an asset. Use when the user asks.' },
+		intro: texts('Two steps.'),
+		steps: [
+			{
+				text: texts('Read it with `asset_get`.'),
+				call: { tool: 'asset_get', arguments: { asset_id: '$fixture.asset' } }
+			},
+			{ text: texts('Tell the user what it is.') }
+		],
+		...changes
+	}
+}
+
+/** The instructions that name these recipes: one that nothing names is refused. */
+export const naming = (...guides) => ({
+	'instructions.en.md': `Recipes: ${guides.map(({ id }) => `guide-${id}`).join(', ')}.`
+})
+
 /**
  * Files of the small contract.
  * @param {object} [options]
  * @param {object[]} [options.tools]
+ * @param {object[]} [options.guides] recipes, each written in the file of its id
  * @param {Record<string, any>} [options.files] added or replaced; an object is written as JSON, null removes
  */
-export function contractFiles({ tools = [readTool()], files = {} } = {}) {
+export function contractFiles({ tools = [readTool()], guides = [], files = {} } = {}) {
 	const result = new Map([...real].filter(([path]) => /^(?:schema|shapes)\//.test(path)))
 	const put = (path, value) =>
 		value === null
@@ -271,6 +304,7 @@ export function contractFiles({ tools = [readTool()], files = {} } = {}) {
 	for (const [path, value] of Object.entries(lists)) put(path, value)
 	put('instructions.en.md', 'Hello.')
 	for (const tool of tools) put(`tools/${tool.category}/${tool.name}.tool.json`, tool)
+	for (const recipe of guides) put(`guides/${recipe.id}.guide.json`, recipe)
 	for (const [path, value] of Object.entries(files)) put(path, value)
 	return result
 }
