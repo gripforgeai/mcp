@@ -40,7 +40,7 @@ the reference, marked as such.
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | [contract](contract/README.md)                     | What the tools are. Data only: the single source.                                                                          |
 | [generated](generated/README.md)                   | Written from the contract by `npm run gen`. Never edited.                                                                  |
-| [docs](docs/README.md)                             | The reference of the tools, also written by `npm run gen`, and design notes.                                               |
+| [docs](docs/README.md)                             | The reference of the tools, also written by `npm run gen`, guides and design notes.                                        |
 | [packages/contract](packages/contract/README.md)   | Reads and checks the contract.                                                                                             |
 | [packages/core](packages/core/README.md)           | Code shared by the programs: settings, the only HTTP client, errors.                                                       |
 | [packages/mcp](packages/mcp/README.md)             | The only package meant for npm: the program an agent starts.                                                               |

@@ -82,3 +82,4 @@ Les outils de la version 1.0.0-dev.0 du contrat, par catégorie.
 - [Créer un HUD : réglages](settings-create-hud.md)
 - [Créer un thème de HUD : réglages](settings-create-theme.md)
 - [Créer une animation : réglages](settings-create-animation.md)
+- [Studio pour montrer un endroit : réglages](settings-studio-place.md) (à venir)

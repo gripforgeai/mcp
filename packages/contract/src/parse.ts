@@ -2,12 +2,25 @@ import { createValidator, problemsOf, type Validator } from './validator.js'
 import { isObject, resolveRefs, SHORT_KEYWORD, shortFormOf, visitSchemas } from './json-schema.js'
 import { openableSchemas, repeatedIds } from './studio-urls.js'
 import { checkTool } from './tool-rules.js'
-import type { Contract, Finding, JsonSchema, Tool, ToolDeclaration } from './types.js'
+import type {
+	Contract,
+	Finding,
+	JsonSchema,
+	StudioUrls,
+	Tool,
+	ToolDeclaration,
+	UrlPage
+} from './types.js'
 
 const TOOL_SCHEMA = 'schema/tool.schema.json'
 const LISTS_SCHEMA = 'schema/lists.schema.json'
 const INSTRUCTIONS = 'instructions.en.md'
 const STUDIO_URLS = 'studio-urls.json'
+/**
+ * Pages that the site does not write yet, in the form it will give them. The file of the site is copied as it is, so
+ * a page that a tool must already offer waits here. The file may be absent: nothing is awaited then.
+ */
+const AWAITED_URLS = 'studio-urls-awaited.json'
 /** File of each list → name of its definition in lists.schema.json. */
 const LISTS = {
 	'categories.json': 'categories',
@@ -19,6 +32,7 @@ const LISTS = {
 	'released.json': 'released'
 }
 const REQUIRED = [TOOL_SCHEMA, LISTS_SCHEMA, INSTRUCTIONS, ...Object.keys(LISTS)]
+const KNOWN = [...REQUIRED, AWAITED_URLS]
 const SHAPE_FILE = /^shapes\/([a-z]+)\.schema\.json$/
 const TOOL_FILE = /^tools\/[^/]+\/[^/]+\.tool\.json$/
 /** Longest description inside an input or a result, as for a parameter in tool.schema.json. */
@@ -99,7 +113,7 @@ function readJson(files: ContractFiles, add: Add): Map<string, unknown> {
 	for (const file of REQUIRED) if (!files.has(file)) add(file, 'file', 'missing')
 	for (const [file, text] of [...files].sort(([a], [b]) => (a < b ? -1 : 1))) {
 		if (/(?:^|\/)README\.md$/.test(file) || file === INSTRUCTIONS) continue
-		if (!REQUIRED.includes(file) && !SHAPE_FILE.test(file) && !TOOL_FILE.test(file)) {
+		if (!KNOWN.includes(file) && !SHAPE_FILE.test(file) && !TOOL_FILE.test(file)) {
 			add(file, 'file', 'this file has no place in the contract')
 			continue
 		}
@@ -122,7 +136,8 @@ function readLists(json: Map<string, unknown>, add: Add) {
 		)
 	)
 	let valid = true
-	for (const [file, name] of Object.entries(LISTS)) {
+	const awaited = json.has(AWAITED_URLS) ? { [AWAITED_URLS]: 'studioUrlsAwaited' } : {}
+	for (const [file, name] of Object.entries({ ...LISTS, ...awaited })) {
 		const validate = validator.compile({ $ref: `lists.schema.json#/$defs/${name}` })
 		for (const problem of problemsOf(validate, json.get(file))) {
 			add(file, 'schema', problem)
@@ -140,7 +155,11 @@ function readLists(json: Map<string, unknown>, add: Add) {
 		),
 		verbs: read<'verbs', Contract['verbs'][number]>('verbs.json', 'verbs'),
 		pages: read<'pages', Contract['pages'][number]>('studios.json', 'pages'),
-		studioUrls: json.get(STUDIO_URLS) as Contract['studioUrls'],
+		...withAwaitedPages(
+			json.get(STUDIO_URLS) as StudioUrls,
+			(json.get(AWAITED_URLS) as { pages: UrlPage[] } | undefined)?.pages ?? [],
+			add
+		),
 		needs: read<'needs', Contract['needs'][number]>('needs.json', 'needs'),
 		errors: read<'errors', Contract['errors'][number]>('errors.json', 'errors'),
 		released: json.get('released.json') as Contract['released']
@@ -167,6 +186,29 @@ function readLists(json: Map<string, unknown>, add: Add) {
 		}
 	}
 	return lists
+}
+
+/**
+ * The pages of the site, followed by those it does not write yet. A page that the site writes is refused here: the copy
+ * of its file is the only source from then on.
+ */
+function withAwaitedPages(site: StudioUrls, awaited: UrlPage[], add: Add) {
+	const ids = awaited.map(({ id }) => id)
+	const pages = awaited.filter(({ id }, i) => ids.indexOf(id) === i)
+	for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i)))
+		add(AWAITED_URLS, 'duplicate', `"${id}" is listed twice`)
+	const written = (id: string) => site.pages.some((page) => page.id === id)
+	for (const { id } of pages.filter(({ id }) => written(id)))
+		add(
+			AWAITED_URLS,
+			'studio-urls',
+			`"${id}": the site writes this page now: take it out of this file`
+		)
+	const added = pages.filter(({ id }) => !written(id))
+	return {
+		studioUrls: { ...site, pages: [...site.pages, ...added] },
+		awaitedPages: added.map(({ id }) => id)
+	}
 }
 
 const placeholdersOf = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort().join()

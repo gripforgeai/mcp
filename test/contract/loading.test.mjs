@@ -39,6 +39,7 @@ test('the closed lists hold what the documentation says', () => {
 		'open/url',
 		'page/cursor',
 		'page/nextCursor',
+		'place/shown',
 		'project/project',
 		'spend/confirmation',
 		'spend/spendResult',

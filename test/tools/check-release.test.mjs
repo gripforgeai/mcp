@@ -8,6 +8,7 @@ const release = (changes = {}) => ({
 	server: { version: '1.2.3', packages: [{ version: '1.2.3' }] },
 	released: { version: '1.2.3' },
 	awaited: [],
+	awaitedPages: [],
 	...changes
 })
 const files = (findings) => findings.map(({ file }) => file)
@@ -48,6 +49,10 @@ test('the tools of the version must be recorded in the contract', () => {
 
 test('instructions that name a tool not served yet are refused', () => {
 	refused({ awaited: ['asset_get'] }, ['tools/contract-awaited.json'])
+})
+
+test('a page that the site does not serve yet is refused', () => {
+	refused({ awaitedPages: ['studio-place'] }, ['contract/studio-urls-awaited.json'])
 })
 
 test('a private package is refused by npm only', () => {

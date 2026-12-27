@@ -59,6 +59,8 @@ export const TEXTS = {
 		settings: {
 			pages: 'Settings of each page',
 			title: (page) => `${page}: settings`,
+			coming: '**Coming.** The site does not serve this page yet. What follows is what it will take.',
+			comingMark: 'coming',
 			studio: 'What `studio_open` can put in place: a tab in `tab`, the rest by name in `settings`. GripForge checks the values and writes the address. A value outside this list gives `validation.failed`. Nothing here saves anything.',
 			creation:
 				'What `generation_open` can choose in this page. For each generator: what it can start from, then the parameters of `generator_get` that `params` may hold. GripForge writes the address. Nothing starts. A text to write and an image file are never in the address: the user enters them.',
@@ -166,6 +168,8 @@ export const TEXTS = {
 		settings: {
 			pages: 'Réglages de chaque page',
 			title: (page) => `${page} : réglages`,
+			coming: "**À venir.** Le site ne sert pas encore cette page. Ce qui suit est ce qu'elle prendra.",
+			comingMark: 'à venir',
 			studio: "Ce que `studio_open` peut mettre en place : un onglet dans `tab`, le reste par son nom dans `settings`. GripForge vérifie les valeurs et écrit l'adresse. Une valeur hors de cette liste rend `validation.failed`. Rien ici n'enregistre quoi que ce soit.",
 			creation:
 				"Ce que `generation_open` peut choisir dans cette page. Pour chaque générateur : d'où il peut partir, puis les paramètres de `generator_get` que `params` peut porter. GripForge écrit l'adresse. Rien n'est lancé. Un texte à écrire et un fichier d'image ne sont jamais dans l'adresse : l'utilisateur les saisit.",

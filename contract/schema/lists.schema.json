@@ -496,6 +496,23 @@
         }
       }
     },
+    "studioUrlsAwaited": {
+      "description": "Pages that the site does not write yet, each in the form the site will give it. Written here, and emptied when the copy of the file of the site brings them.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "pages"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.studio-urls-awaited/1"
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/studioUrls/$defs/page"
+          }
+        }
+      }
+    },
     "needs": {
       "type": "object",
       "additionalProperties": false,

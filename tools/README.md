@@ -66,7 +66,8 @@ than the one its README announces is refused too: compile it on an older system.
 `check-release.mjs` keeps two lists apart:
 
 - **every version**, for the ZIP as for npm: a version `X.Y.Z`, the same in the tag, the package and `server.json`,
-  recorded in `contract/released.json`, and no tool still waited for;
+  recorded in `contract/released.json`, no tool still waited for, and no page still waited for in
+  `contract/studio-urls-awaited.json`;
 - **npm only**: a package that is not `private`, and whose internal packages are bundled.
 
 `publish.yml` asks for both, `npm run zip -- --tag` for the first one only. Both also apply `check-contract.mjs`, which reads
@@ -142,7 +143,8 @@ Le SDK MCP contient une copie d'autres paquets, absents du fichier de verrouilla
 marques laissées dans ses fichiers, et s'arrête si l'un n'est pas installé ici : `ajv-formats` et `content-type` sont
 dans les dépendances de développement pour leur licence seulement.
 `contract-awaited.json` liste les outils que les instructions du contrat nomment avant qu'ils soient stables :
-un nom sort de la liste dès que l'outil est stable, et une version ne se publie que liste vide.
+un nom sort de la liste dès que l'outil est stable, et une version ne se publie que liste vide. Il en va de même des pages
+de `contract/studio-urls-awaited.json`, que le site n'écrit pas encore : `check-release.mjs` refuse une version tant qu'il en reste.
 `public-allow.json` est la liste d'autorisation : tout ce qui n'y est pas est refusé. Une `exception` accepte
 un nombre exact de constats d'une règle dans un fichier, avec sa raison ; elle échoue si ce nombre change.
 Ni les exceptions ni les scripts ne répètent la valeur trouvée : ce serait la publier une fois de plus.

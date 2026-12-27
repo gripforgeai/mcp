@@ -4,7 +4,7 @@
 
 **Lire un travail**
 
-État d'un travail long : génération, import ou session de studio. Donne l'avancement, puis les assets créés ou les valeurs obtenues, ou l'erreur. Tant qu'il tourne, attendre poll_after_s secondes avant de le relire. waiting_user : l'utilisateur travaille encore dans un studio ; cancelled : fermé sans enregistrer. Après un échec, ne jamais relancer de soi-même : lire error.
+État d'un travail long : génération, import ou session de studio. Donne l'avancement, puis les assets créés, les valeurs obtenues, l'endroit montré par l'utilisateur, ou l'erreur. Tant qu'il tourne, attendre poll_after_s secondes avant de relire. waiting_user : l'utilisateur est encore dans le studio ; cancelled : fini sans rien enregistrer ni montrer. Après un échec, ne pas relancer : lire error.
 
 |  |  |
 | --- | --- |
@@ -14,7 +14,7 @@
 | Réponse | Tout de suite |
 | Effet | Lit seulement |
 | Depuis la version | 1.0.0 |
-| Page du site | Générations en cours, Studio seul dans sa page |
+| Page du site | Générations en cours, Studio seul dans sa page, Studio pour montrer un endroit |
 | Besoin auquel il répond | Lancer une génération et la suivre. |
 
 ## Arguments
@@ -44,7 +44,7 @@
 | `job.result.assets[].category` | `string` | oui | 3d, texture, sky, hud, animation… |
 | `job.result.assets[].studio_url` | `string \| null` | non |  |
 | `job.result.assets[].proposal` | `boolean` | non | Vrai pour une image générée qui n'est pas encore gardée. |
-| `job.result.values` | `object` | non | Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import. |
+| `job.result.values` | `object` | non | Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré. |
 | `job.error` | `object \| null` | non |  |
 | `job.error.code` | `string` | oui |  |
 | `job.error.message` | `string` | oui |  |
@@ -211,6 +211,386 @@ Résultat :
             }
           }
         ]
+      }
+    },
+    "error": null,
+    "studio_url": null,
+    "next": null
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Un endroit montré sur un modèle 3D, avec la vue annotée
+
+Appel :
+
+```json
+{
+  "name": "job_get",
+  "arguments": {
+    "job_id": "$fixture.placeOnModel"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$fixture.placeOnModel",
+    "kind": "studio",
+    "status": "succeeded",
+    "progress": null,
+    "title": "$any",
+    "cost": null,
+    "charged": null,
+    "poll_after_s": null,
+    "result": {
+      "assets": [],
+      "values": {
+        "schema": "gripforge.place/1",
+        "asset_id": "$any",
+        "version": 2,
+        "media": "model3d",
+        "frame": {
+          "space": "glb_root",
+          "unit": "m",
+          "up": "+Y",
+          "front": "+Z",
+          "size": [
+            0.62,
+            1.8,
+            0.34
+          ],
+          "pose": "rest"
+        },
+        "places": [
+          {
+            "n": 1,
+            "kind": "point",
+            "description": "$any",
+            "note": "a scratch here, about a hand long",
+            "at": [
+              -0.21,
+              1.12,
+              0.06
+            ],
+            "normal": [
+              -0.94,
+              0.12,
+              0.32
+            ],
+            "in_box": {
+              "x": 0.16,
+              "y": 0.62,
+              "z": 0.68
+            },
+            "material": {
+              "index": 1,
+              "name": "Leather"
+            },
+            "node": "Body",
+            "bone": "$any",
+            "uv": [
+              0.412,
+              0.633
+            ],
+            "view": "left"
+          }
+        ],
+        "capture": {
+          "url": "$any",
+          "width": 1456,
+          "height": 1092,
+          "expires_at": "$any"
+        },
+        "reason": null
+      }
+    },
+    "error": null,
+    "studio_url": null,
+    "next": null
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Une zone d'un modèle 3D : une boule autour d'un point, sur un modèle non étalonné
+
+Appel :
+
+```json
+{
+  "name": "job_get",
+  "arguments": {
+    "job_id": "$fixture.placeAroundPoint"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$fixture.placeAroundPoint",
+    "kind": "studio",
+    "status": "succeeded",
+    "progress": null,
+    "title": "$any",
+    "cost": null,
+    "charged": null,
+    "poll_after_s": null,
+    "result": {
+      "assets": [],
+      "values": {
+        "schema": "gripforge.place/1",
+        "asset_id": "$any",
+        "version": 1,
+        "media": "model3d",
+        "frame": {
+          "space": "glb_root",
+          "unit": "model_unit",
+          "up": "+Y",
+          "front": null,
+          "size": [
+            2.4,
+            3.1,
+            2.4
+          ],
+          "pose": "rest"
+        },
+        "places": [
+          {
+            "n": 1,
+            "kind": "sphere",
+            "description": "$any",
+            "note": null,
+            "at": [
+              0.4,
+              2.6,
+              0.9
+            ],
+            "normal": [
+              0.31,
+              0.55,
+              0.78
+            ],
+            "radius": 0.35,
+            "in_box": {
+              "x": 0.67,
+              "y": 0.84,
+              "z": 0.88
+            },
+            "material": {
+              "index": 0,
+              "name": null
+            },
+            "node": null,
+            "bone": null,
+            "uv": null,
+            "view": null
+          }
+        ],
+        "capture": null,
+        "reason": null
+      }
+    },
+    "error": null,
+    "studio_url": null,
+    "next": null
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Un cadre tracé sur une image
+
+Appel :
+
+```json
+{
+  "name": "job_get",
+  "arguments": {
+    "job_id": "$fixture.placeOnImage"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$fixture.placeOnImage",
+    "kind": "studio",
+    "status": "succeeded",
+    "progress": null,
+    "title": "$any",
+    "cost": null,
+    "charged": null,
+    "poll_after_s": null,
+    "result": {
+      "assets": [],
+      "values": {
+        "schema": "gripforge.place/1",
+        "asset_id": "$any",
+        "version": 1,
+        "media": "image",
+        "image": {
+          "width": 1920,
+          "height": 1080
+        },
+        "places": [
+          {
+            "n": 1,
+            "kind": "box",
+            "description": "$any",
+            "note": "the health bar goes here",
+            "zone": {
+              "x": 0.03,
+              "y": 0.05,
+              "width": 0.24,
+              "height": 0.08
+            },
+            "pixels": {
+              "x": 58,
+              "y": 54,
+              "width": 461,
+              "height": 86
+            }
+          }
+        ],
+        "capture": {
+          "url": "$any",
+          "width": 1456,
+          "height": 819,
+          "expires_at": "$any"
+        },
+        "reason": null
+      }
+    },
+    "error": null,
+    "studio_url": null,
+    "next": null
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Un point posé sur une texture
+
+Appel :
+
+```json
+{
+  "name": "job_get",
+  "arguments": {
+    "job_id": "$fixture.placePointOnImage"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$fixture.placePointOnImage",
+    "kind": "studio",
+    "status": "succeeded",
+    "progress": null,
+    "title": "$any",
+    "cost": null,
+    "charged": null,
+    "poll_after_s": null,
+    "result": {
+      "assets": [],
+      "values": {
+        "schema": "gripforge.place/1",
+        "asset_id": "$any",
+        "version": 3,
+        "media": "image",
+        "image": {
+          "width": 2048,
+          "height": 2048
+        },
+        "places": [
+          {
+            "n": 1,
+            "kind": "point",
+            "description": "$any",
+            "note": null,
+            "at": {
+              "x": 0.75,
+              "y": 0.125
+            },
+            "pixel": {
+              "x": 1536,
+              "y": 256
+            }
+          }
+        ],
+        "capture": null,
+        "reason": null
+      }
+    },
+    "error": null,
+    "studio_url": null,
+    "next": null
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### L'utilisateur a fermé la page sans rien montrer
+
+Appel :
+
+```json
+{
+  "name": "job_get",
+  "arguments": {
+    "job_id": "$fixture.placeNotShown"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$fixture.placeNotShown",
+    "kind": "studio",
+    "status": "cancelled",
+    "progress": null,
+    "title": "$any",
+    "cost": null,
+    "charged": null,
+    "poll_after_s": null,
+    "result": {
+      "assets": [],
+      "values": {
+        "schema": "gripforge.place/1",
+        "asset_id": "$any",
+        "version": 1,
+        "media": "model3d",
+        "places": [],
+        "capture": null,
+        "reason": "closed"
       }
     },
     "error": null,
