@@ -4,7 +4,7 @@
 
 **Read an asset**
 
-Asset details: description, tags, kind, licenses, versions, files, link of its studio, items of a pack. Give asset_id for an asset of the user, or community_id for a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id.
+Asset details: description, tags, kind, licenses, versions, files, images, link of its studio, items of a pack. Give asset_id for an asset of the user, or community_id for a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id.
 
 |  |  |
 | --- | --- |
@@ -70,6 +70,12 @@ Asset details: description, tags, kind, licenses, versions, files, link of its s
 | `files[].sha256` | `string \| null` | yes |  |
 | `files[].url` | `string \| null` | no | Send no key to it. Null when this file cannot be downloaded, or while it is being prepared. Compressed: name, size_bytes and sha256 are its own. |
 | `files[].url_expires_at` | `string \| null` | no | ISO 8601. Afterwards, ask for another address. |
+| `media` | `object[]` | no | Images and videos of its page, in their order. asset_update (media) changes them. |
+| `media[].media_id` | `string` | yes |  |
+| `media[].kind` | `"image" \| "video"` | yes |  |
+| `media[].url` | `string` | yes | Address of the image, which may expire, or of the page of the video. |
+| `media[].caption` | `string \| null` | yes |  |
+| `media[].cover` | `boolean` | yes | True for the image shown on the card of the asset. One at most; without one, the first image. |
 | `pack_version_id` | `string \| null` | no | Only for a pack of the user: id of the version whose content was read. It is the base_version_id of pack_save. |
 | `pack_items` | `object[]` | no | Only for a pack: its content, to read item by item with asset_id and version, or community_id. Both are null for a deleted asset. |
 | `pack_items[].asset_id` | `string \| null` | yes | Asset of this space. |

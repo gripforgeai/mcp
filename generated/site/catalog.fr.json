@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:0f112181ae1ee5754e048a13994be0413bf46390fc1d59c13fe0066cfb85e99c",
+  "fingerprint": "sha256:f32cc6d468422472fb6bdebfabc0202e8d70766bbbfd39eaf8549c5c50e6c4fe",
   "language": "fr",
   "categories": [
     {
@@ -42,7 +42,7 @@
               "name": "key.scopes",
               "type": "string[]",
               "required": true,
-              "description": "Ce que cette clé permet : read, write, spend, publish, delete. Toute autre valeur : plus récente que cette liste."
+              "description": "Ce que cette clé permet : read, write, spend, publish, delete, team. Toute autre valeur : plus récente que cette liste."
             },
             {
               "name": "workspace",
@@ -555,7 +555,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -580,6 +580,732 @@
               "output": {
                 "spend_first": "quota",
                 "alert_percent": 60,
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "member_delete",
+          "title": "Retirer un membre ou annuler une invitation",
+          "description": "Retire un membre de l'espace de cette clé : il en perd l'accès aussitôt. Ou annule une invitation : son lien ne marche plus. Deux temps. Sans confirm, rien n'est fait : la réponse dit qui serait retiré. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois. Le propriétaire n'est jamais retiré ; quitter l'espace ou le donner : sur le site.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "team",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "member_id",
+              "type": "string",
+              "required": false,
+              "description": "Membre à retirer, lu dans member_list. Jamais le propriétaire, ni le compte de cette clé. Pas avec invitation_id."
+            },
+            {
+              "name": "invitation_id",
+              "type": "string",
+              "required": false,
+              "description": "Invitation à annuler, en attente ou expirée, lue dans member_list. Pas avec member_id."
+            },
+            {
+              "name": "confirm",
+              "type": "string",
+              "required": false,
+              "description": "Absent : un aperçu. Pour retirer : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
+            }
+          ],
+          "result": [
+            {
+              "name": "deleted",
+              "type": "boolean",
+              "required": true,
+              "description": "false : un aperçu, rien n'a été retiré. true : le membre est sorti de l'espace, ou l'invitation est annulée."
+            },
+            {
+              "name": "member",
+              "type": "object | null",
+              "required": true,
+              "description": "Le membre retiré, ou qui le serait. Null pour une invitation."
+            },
+            {
+              "name": "member.member_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "member.email",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "member.name",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "member.role",
+              "type": "\"owner\" | \"admin\" | \"member\"",
+              "required": true,
+              "description": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
+            },
+            {
+              "name": "invitation",
+              "type": "object | null",
+              "required": true,
+              "description": "L'invitation annulée, ou qui le serait. Null pour un membre."
+            },
+            {
+              "name": "invitation.invitation_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "invitation.email",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "invitation.role",
+              "type": "\"admin\" | \"member\"",
+              "required": true,
+              "description": "Rôle que la personne reçoit quand elle accepte."
+            },
+            {
+              "name": "invitation.status",
+              "type": "\"pending\" | \"expired\"",
+              "required": true,
+              "description": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
+            },
+            {
+              "name": "invitation.expires_at",
+              "type": "string",
+              "required": true,
+              "description": "Quand son lien cesse de marcher (ISO 8601) : 7 jours après son envoi."
+            },
+            {
+              "name": "confirm",
+              "type": "string | null",
+              "required": true,
+              "description": "Aperçu : ce qu'il faut renvoyer pour retirer exactement cela. Null une fois que c'est fait."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Conseils. Ne bloquent jamais."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+            },
+            {
+              "code": "workspace.forbidden",
+              "how_to_fix": "Rien n'a été changé : seul le propriétaire ou un admin de l'espace gère son équipe, et une autre clé n'y changerait rien. member_list le dit dans can_manage. Dire à l'utilisateur de demander à l'un d'eux."
+            },
+            {
+              "code": "workspace.member_not_found",
+              "how_to_fix": "Ce membre n'existe pas dans l'espace de cette clé. Lire member_id avec member_list, puis rappeler."
+            },
+            {
+              "code": "workspace.invitation_not_found",
+              "how_to_fix": "Cette invitation n'existe pas dans l'espace de cette clé. Lire invitation_id avec member_list, puis rappeler."
+            },
+            {
+              "code": "workspace.invitation_closed",
+              "how_to_fix": "Cette invitation a déjà été acceptée ou annulée : rien n'a été changé. Lire member_list : la personne est peut-être membre. Pour inviter à nouveau, appeler member_save avec l'adresse e-mail."
+            },
+            {
+              "code": "workspace.owner_locked",
+              "how_to_fix": "Rien n'a été changé : le propriétaire d'un espace garde son rôle et ne peut pas être retiré. Donner l'espace à un autre membre se fait par le propriétaire seul, sur le site : https://gripforge.ai/fr/account/team/. Un agent ne le fait jamais."
+            },
+            {
+              "code": "workspace.member_self",
+              "how_to_fix": "Rien n'a été changé : un agent ne change pas le rôle du compte de sa propre clé, et ne lui fait pas quitter l'espace, car la clé cesserait de marcher. L'utilisateur le fait sur le site : https://gripforge.ai/fr/account/team/."
+            },
+            {
+              "code": "workspace.team_changed",
+              "how_to_fix": "Rien n'a été changé : l'équipe n'est plus ce que l'utilisateur a accepté. Rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+            }
+          ],
+          "examples": [
+            {
+              "id": "remove-preview",
+              "title": "Aperçu : qui serait retiré de l'espace",
+              "input": {
+                "member_id": "$fixture.member"
+              },
+              "output": {
+                "deleted": false,
+                "member": {
+                  "member_id": "$fixture.member",
+                  "email": "$any",
+                  "name": "$any",
+                  "role": "member"
+                },
+                "invitation": null,
+                "confirm": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "remove-confirmed",
+              "title": "Retirer le membre, une fois que l'utilisateur a dit oui à cet aperçu",
+              "input": {
+                "member_id": "$fixture.member",
+                "confirm": "$fixture.removeConfirm"
+              },
+              "output": {
+                "deleted": true,
+                "member": {
+                  "member_id": "$fixture.member",
+                  "email": "$any",
+                  "name": "$any",
+                  "role": "member"
+                },
+                "invitation": null,
+                "confirm": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "cancel-preview",
+              "title": "Aperçu : l'invitation qui serait annulée",
+              "input": {
+                "invitation_id": "$fixture.invitation"
+              },
+              "output": {
+                "deleted": false,
+                "member": null,
+                "invitation": {
+                  "invitation_id": "$fixture.invitation",
+                  "email": "$any",
+                  "role": "member",
+                  "status": "pending",
+                  "expires_at": "$any"
+                },
+                "confirm": "$any",
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "member_list",
+          "title": "Lire l'équipe de l'espace",
+          "description": "Équipe de l'espace de cette clé : ses membres avec leur rôle, et les invitations encore ouvertes. can_manage dit si le compte de la clé peut inviter, changer un rôle ou retirer quelqu'un. Donne les adresses e-mail d'autres personnes : ne s'en servir que pour ce que l'utilisateur demande. Ne change rien. Les espaces de l'utilisateur : account_get.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "team",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "cursor",
+              "type": "string",
+              "required": false,
+              "description": "next_cursor de la page précédente. À omettre pour la première."
+            }
+          ],
+          "result": [
+            {
+              "name": "members",
+              "type": "object[]",
+              "required": true,
+              "description": "Membres de l'espace, le propriétaire d'abord. Une longue équipe vient page par page."
+            },
+            {
+              "name": "members[].member_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "members[].email",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "members[].name",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "members[].role",
+              "type": "\"owner\" | \"admin\" | \"member\"",
+              "required": true,
+              "description": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
+            },
+            {
+              "name": "invitations",
+              "type": "object[]",
+              "required": true,
+              "description": "Invitations pas encore acceptées, en attente ou expirées, les plus récentes d'abord : 100 au plus, avec la première page seulement. Vide sans can_manage."
+            },
+            {
+              "name": "invitations[].invitation_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "invitations[].email",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "invitations[].role",
+              "type": "\"admin\" | \"member\"",
+              "required": true,
+              "description": "Rôle que la personne reçoit quand elle accepte."
+            },
+            {
+              "name": "invitations[].status",
+              "type": "\"pending\" | \"expired\"",
+              "required": true,
+              "description": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
+            },
+            {
+              "name": "invitations[].expires_at",
+              "type": "string",
+              "required": true,
+              "description": "Quand son lien cesse de marcher (ISO 8601) : 7 jours après son envoi."
+            },
+            {
+              "name": "can_manage",
+              "type": "boolean",
+              "required": true,
+              "description": "Vrai quand le compte de la clé est propriétaire ou admin de l'espace : member_save et member_delete peuvent agir."
+            },
+            {
+              "name": "next_cursor",
+              "type": "string | null",
+              "required": true,
+              "description": "À passer dans cursor pour lire la suite. Null sur la dernière page."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Conseils. Ne bloquent jamais."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            }
+          ],
+          "examples": [
+            {
+              "id": "my-team",
+              "title": "Les membres de l'espace, et une invitation encore ouverte",
+              "input": {},
+              "output": {
+                "members": "$any",
+                "invitations": [
+                  {
+                    "invitation_id": "$fixture.invitation",
+                    "email": "$any",
+                    "role": "member",
+                    "status": "pending",
+                    "expires_at": "$any"
+                  }
+                ],
+                "can_manage": true,
+                "next_cursor": null,
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "member_save",
+          "title": "Inviter quelqu'un ou changer un rôle",
+          "description": "Invite quelqu'un dans l'espace de cette clé par e-mail, renvoie une invitation, ou change le rôle d'un membre. Une invitation envoie un vrai e-mail, et qui l'accepte peut utiliser tous les assets de l'espace. Deux temps. Sans confirm, rien n'est fait : la réponse dit ce qui changerait. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "team",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "email",
+              "type": "string",
+              "required": false,
+              "description": "Pour inviter : l'adresse donnée par l'utilisateur, jamais devinée. Avec role. Pas avec member_id ni invitation_id. Son lien marche 7 jours."
+            },
+            {
+              "name": "member_id",
+              "type": "string",
+              "required": false,
+              "description": "Pour changer un rôle : membre lu dans member_list. Avec role. Pas avec email ni invitation_id. Jamais le propriétaire, ni le compte de cette clé."
+            },
+            {
+              "name": "invitation_id",
+              "type": "string",
+              "required": false,
+              "description": "Pour renvoyer : invitation lue dans member_list. Pas avec email, member_id ni role. Un nouveau lien part pour 7 jours, et l'ancien ne marche plus."
+            },
+            {
+              "name": "role",
+              "type": "\"admin\" | \"member\"",
+              "required": false,
+              "description": "admin gère le nom, les membres et les invitations de l'espace. member utilise l'espace. Choisi par l'utilisateur. Avec email ou member_id."
+            },
+            {
+              "name": "confirm",
+              "type": "string",
+              "required": false,
+              "description": "Absent : un aperçu. Pour le faire : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
+            }
+          ],
+          "result": [
+            {
+              "name": "saved",
+              "type": "boolean",
+              "required": true,
+              "description": "false : un aperçu, aucun e-mail n'est parti et rien n'a changé. true : c'est fait."
+            },
+            {
+              "name": "member",
+              "type": "object | null",
+              "required": true,
+              "description": "Changement de rôle : le membre, avec le rôle demandé. Null pour une invitation."
+            },
+            {
+              "name": "member.member_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "member.email",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "member.name",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "member.role",
+              "type": "\"owner\" | \"admin\" | \"member\"",
+              "required": true,
+              "description": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
+            },
+            {
+              "name": "invitation",
+              "type": "object | null",
+              "required": true,
+              "description": "Invitation faite ou renvoyée. Quand saved vaut true, invitation_id et expires_at ne sont jamais null. Null pour un changement de rôle."
+            },
+            {
+              "name": "invitation.invitation_id",
+              "type": "string | null",
+              "required": true,
+              "description": "Null dans l'aperçu d'une nouvelle invitation seulement : elle n'existe pas encore. Renvoyer les mêmes email et role, avec confirm."
+            },
+            {
+              "name": "invitation.email",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "invitation.role",
+              "type": "\"admin\" | \"member\"",
+              "required": true,
+              "description": "Rôle que la personne reçoit quand elle accepte."
+            },
+            {
+              "name": "invitation.status",
+              "type": "\"pending\" | \"expired\"",
+              "required": true,
+              "description": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
+            },
+            {
+              "name": "invitation.expires_at",
+              "type": "string | null",
+              "required": true,
+              "description": "Null dans l'aperçu d'une nouvelle invitation seulement : ses 7 jours partent à l'envoi. Sinon quand son lien cesse de marcher (ISO 8601)."
+            },
+            {
+              "name": "previous_role",
+              "type": "string | null",
+              "required": true,
+              "description": "Changement de rôle : le rôle d'avant, pour dire « de member à admin ». Null sinon."
+            },
+            {
+              "name": "confirm",
+              "type": "string | null",
+              "required": true,
+              "description": "Aperçu : ce qu'il faut renvoyer pour faire exactement cela. Null une fois que c'est fait."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Conseils. Ne bloquent jamais."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+            },
+            {
+              "code": "workspace.forbidden",
+              "how_to_fix": "Rien n'a été changé : seul le propriétaire ou un admin de l'espace gère son équipe, et une autre clé n'y changerait rien. member_list le dit dans can_manage. Dire à l'utilisateur de demander à l'un d'eux."
+            },
+            {
+              "code": "workspace.member_not_found",
+              "how_to_fix": "Ce membre n'existe pas dans l'espace de cette clé. Lire member_id avec member_list, puis rappeler."
+            },
+            {
+              "code": "workspace.invitation_not_found",
+              "how_to_fix": "Cette invitation n'existe pas dans l'espace de cette clé. Lire invitation_id avec member_list, puis rappeler."
+            },
+            {
+              "code": "workspace.invitation_closed",
+              "how_to_fix": "Cette invitation a déjà été acceptée ou annulée : rien n'a été changé. Lire member_list : la personne est peut-être membre. Pour inviter à nouveau, appeler member_save avec l'adresse e-mail."
+            },
+            {
+              "code": "workspace.invitation_open",
+              "how_to_fix": "Une invitation est déjà ouverte pour cette adresse : aucune autre n'a été faite. Lire son invitation_id avec member_list. Pour renvoyer son e-mail, appeler member_save avec invitation_id ; pour changer son rôle, l'annuler avec member_delete, puis inviter à nouveau."
+            },
+            {
+              "code": "workspace.already_member",
+              "how_to_fix": "Cette adresse est déjà membre de l'espace : aucune invitation n'est partie. Pour changer son rôle, lire member_id avec member_list, puis appeler member_save avec member_id et role."
+            },
+            {
+              "code": "workspace.invitation_mail_failed",
+              "how_to_fix": "L'e-mail n'a pas pu partir, et l'invitation est gardée : la personne n'a reçu aucun lien. Le dire à l'utilisateur. Plus tard, lire son invitation_id avec member_list et la renvoyer avec member_save, après un nouveau oui."
+            },
+            {
+              "code": "workspace.owner_locked",
+              "how_to_fix": "Rien n'a été changé : le propriétaire d'un espace garde son rôle et ne peut pas être retiré. Donner l'espace à un autre membre se fait par le propriétaire seul, sur le site : https://gripforge.ai/fr/account/team/. Un agent ne le fait jamais."
+            },
+            {
+              "code": "workspace.member_self",
+              "how_to_fix": "Rien n'a été changé : un agent ne change pas le rôle du compte de sa propre clé, et ne lui fait pas quitter l'espace, car la clé cesserait de marcher. L'utilisateur le fait sur le site : https://gripforge.ai/fr/account/team/."
+            },
+            {
+              "code": "workspace.team_changed",
+              "how_to_fix": "Rien n'a été changé : l'équipe n'est plus ce que l'utilisateur a accepté. Rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+            }
+          ],
+          "examples": [
+            {
+              "id": "invite-preview",
+              "title": "Aperçu : ce que ferait l'invitation de cette adresse",
+              "input": {
+                "email": "$fixture.guestEmail",
+                "role": "member"
+              },
+              "output": {
+                "saved": false,
+                "member": null,
+                "invitation": {
+                  "invitation_id": null,
+                  "email": "$fixture.guestEmail",
+                  "role": "member",
+                  "status": "pending",
+                  "expires_at": null
+                },
+                "previous_role": null,
+                "confirm": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "invite-confirmed",
+              "title": "Inviter, une fois que l'utilisateur a dit oui à cet aperçu",
+              "input": {
+                "email": "$fixture.guestEmail",
+                "role": "member",
+                "confirm": "$fixture.inviteConfirm"
+              },
+              "output": {
+                "saved": true,
+                "member": null,
+                "invitation": {
+                  "invitation_id": "$any",
+                  "email": "$fixture.guestEmail",
+                  "role": "member",
+                  "status": "pending",
+                  "expires_at": "$any"
+                },
+                "previous_role": null,
+                "confirm": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "role-preview",
+              "title": "Aperçu : un membre deviendrait admin",
+              "input": {
+                "member_id": "$fixture.member",
+                "role": "admin"
+              },
+              "output": {
+                "saved": false,
+                "member": {
+                  "member_id": "$fixture.member",
+                  "email": "$any",
+                  "name": "$any",
+                  "role": "admin"
+                },
+                "invitation": null,
+                "previous_role": "member",
+                "confirm": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "send-again",
+              "title": "Renvoyer une invitation, une fois que l'utilisateur a dit oui",
+              "input": {
+                "invitation_id": "$fixture.invitation",
+                "confirm": "$fixture.resendConfirm"
+              },
+              "output": {
+                "saved": true,
+                "member": null,
+                "invitation": {
+                  "invitation_id": "$fixture.invitation",
+                  "email": "$any",
+                  "role": "member",
+                  "status": "pending",
+                  "expires_at": "$any"
+                },
+                "previous_role": null,
+                "confirm": null,
                 "warnings": []
               }
             }
@@ -748,7 +1474,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -1052,7 +1778,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -1523,7 +2249,7 @@
         {
           "name": "asset_get",
           "title": "Lire un asset",
-          "description": "Fiche d'un asset : description, étiquettes, type, licences, versions, fichiers, lien du studio, contenu d'un pack. Donner asset_id (asset de l'utilisateur) ou community_id (asset publié). Fichiers de la version courante. Un traitement ajoute une version non courante : donner son numéro pour la lire. Le traitement suivant part de la dernière version prête, sauf s'il reçoit un version_id.",
+          "description": "Fiche d'un asset : description, étiquettes, type, licences, versions, fichiers, images, lien du studio, contenu d'un pack. Donner asset_id (asset de l'utilisateur) ou community_id (asset publié). Fichiers de la version courante. Un traitement ajoute une version non courante : donner son numéro pour la lire. Le traitement suivant part de la dernière version prête, sauf s'il reçoit un version_id.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1796,6 +2522,42 @@
               "type": "string | null",
               "required": false,
               "description": "ISO 8601. Ensuite, redemander une adresse."
+            },
+            {
+              "name": "media",
+              "type": "object[]",
+              "required": false,
+              "description": "Images et vidéos de sa fiche, dans leur ordre. asset_update (media) les change."
+            },
+            {
+              "name": "media[].media_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].kind",
+              "type": "\"image\" | \"video\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].url",
+              "type": "string",
+              "required": true,
+              "description": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
+            },
+            {
+              "name": "media[].caption",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].cover",
+              "type": "boolean",
+              "required": true,
+              "description": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
             },
             {
               "name": "pack_version_id",
@@ -2260,7 +3022,7 @@
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
+              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
             },
             {
               "code": "asset.license_conflict",
@@ -2296,7 +3058,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -2571,7 +3333,7 @@
             },
             {
               "code": "asset.category_not_found",
-              "how_to_fix": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound."
+              "how_to_fix": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound : le message les liste, et doc_search « étiquettes d'asset » donne leurs types principaux et leurs licences."
             },
             {
               "code": "asset.asset_project_not_found",
@@ -2710,7 +3472,7 @@
         {
           "name": "asset_update",
           "title": "Modifier ou garder un asset",
-          "description": "Modifie nom, description, tags, catégorie, type (kind), licences, version courante d'un asset, ou une note de version. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit, si l'utilisateur accepte. keep garde l'image proposée. Images : sur le site. Pack : pack_save.",
+          "description": "Modifie nom, description, tags, catégorie, type (kind), licences, version courante, note de version ou images de la fiche (media) d'un asset. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit si l'utilisateur accepte. keep garde l'image proposée. Pack : pack_save.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -2746,19 +3508,19 @@
               "name": "category",
               "type": "string",
               "required": false,
-              "description": "Range l'asset dans cette catégorie, sauf pack. Le type doit lui convenir : donner aussi kind, ou null."
+              "description": "Range l'asset dans cette catégorie, sauf pack. Donner aussi kind, ou null. Tous les codes : doc_search « étiquettes d'asset »."
             },
             {
               "name": "kind",
               "type": "string | null",
               "required": false,
-              "description": "Nouveau type principal dans la catégorie. Exemple : humanoid. null le retire."
+              "description": "Nouveau type principal dans la catégorie. Exemple : humanoid. null le retire. Tous les codes : doc_search « étiquettes d'asset »."
             },
             {
               "name": "licenses",
               "type": "string[]",
               "required": false,
-              "description": "Codes des licences choisies par l'utilisateur, qui remplacent la liste. Si une version est publiée, la clé doit aussi avoir la portée publish."
+              "description": "Codes des licences choisies par l'utilisateur, qui remplacent la liste. Version publiée : il faut la portée publish. Codes : doc_search « étiquettes d'asset »."
             },
             {
               "name": "current_version",
@@ -2777,6 +3539,54 @@
               "type": "integer",
               "required": false,
               "description": "Version dont la note change. Va avec notes."
+            },
+            {
+              "name": "media",
+              "type": "object[]",
+              "required": false,
+              "description": "Images et vidéos de la fiche à ajouter, changer ou retirer, dans cet ordre. Celles qui ne sont pas nommées restent telles quelles. asset_get les liste."
+            },
+            {
+              "name": "media[].media_id",
+              "type": "string",
+              "required": false,
+              "description": "Une déjà sur la fiche, lue dans asset_get, à changer ou retirer. Sinon donner upload_id ou video_url, jamais deux des trois."
+            },
+            {
+              "name": "media[].upload_id",
+              "type": "string",
+              "required": false,
+              "description": "Nouvelle image : un envoi d'upload_start avec use media, toutes ses parties envoyées. Sans upload_finish. Paquet local : media_upload."
+            },
+            {
+              "name": "media[].video_url",
+              "type": "string",
+              "required": false,
+              "description": "Nouvelle vidéo : l'adresse de sa page sur un site de vidéos que GripForge montre. Un refus les nomme. Aucun fichier ne part."
+            },
+            {
+              "name": "media[].caption",
+              "type": "string | null",
+              "required": false,
+              "description": "Légende, dans la langue du compte. null la retire. Absent : inchangée."
+            },
+            {
+              "name": "media[].cover",
+              "type": "boolean",
+              "required": false,
+              "description": "true : l'image de la carte de l'asset, à la place de celle d'avant. false : ne l'est plus. Une image seulement."
+            },
+            {
+              "name": "media[].position",
+              "type": "integer",
+              "required": false,
+              "description": "Place sur la fiche, 0 en premier : les autres se décalent. Absent : une nouvelle va à la fin, une autre reste où elle est."
+            },
+            {
+              "name": "media[].remove",
+              "type": "true",
+              "required": false,
+              "description": "Avec media_id seul : la retire de la fiche, et supprime l'image définitivement. Seulement quand l'utilisateur le demande."
             },
             {
               "name": "keep",
@@ -2841,6 +3651,42 @@
               "description": ""
             },
             {
+              "name": "media",
+              "type": "object[]",
+              "required": false,
+              "description": "Avec media : toutes les images et vidéos de la fiche ensuite, dans leur ordre."
+            },
+            {
+              "name": "media[].media_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].kind",
+              "type": "\"image\" | \"video\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].url",
+              "type": "string",
+              "required": true,
+              "description": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
+            },
+            {
+              "name": "media[].caption",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].cover",
+              "type": "boolean",
+              "required": true,
+              "description": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
+            },
+            {
               "name": "warnings",
               "type": "object[]",
               "required": true,
@@ -2884,15 +3730,15 @@
             },
             {
               "code": "asset.category_not_found",
-              "how_to_fix": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound."
+              "how_to_fix": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound : le message les liste, et doc_search « étiquettes d'asset » donne leurs types principaux et leurs licences."
             },
             {
               "code": "asset.kind_category",
-              "how_to_fix": "Utiliser un type principal de cette catégorie, ou ne pas donner « kind »."
+              "how_to_fix": "Utiliser un type principal de cette catégorie, ou ne pas donner « kind » : le message liste ceux qu'elle prend, et doc_search « étiquettes d'asset » les liste pour chaque catégorie."
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
+              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
             },
             {
               "code": "asset.license_conflict",
@@ -2901,6 +3747,38 @@
             {
               "code": "asset.license_source",
               "how_to_fix": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
+            },
+            {
+              "code": "asset.media_not_found",
+              "how_to_fix": "Cette image ou cette vidéo n'est pas sur la fiche de cet asset. Lire media_id avec asset_get, puis rappeler. Rien n'a été changé."
+            },
+            {
+              "code": "asset.media_limit",
+              "how_to_fix": "Rien n'a été changé : la fiche d'un asset contient 30 images et vidéos au plus. Demander à l'utilisateur lesquelles retirer, et les envoyer avec remove dans le même appel."
+            },
+            {
+              "code": "asset.media_video_url",
+              "how_to_fix": "Rien n'a été changé : cette adresse n'est pas une vidéo que le site sait montrer. Le message nomme les sites qu'il prend. Demander à l'utilisateur l'adresse de la page de la vidéo ; un fichier vidéo n'est jamais envoyé."
+            },
+            {
+              "code": "asset.media_cover_image",
+              "how_to_fix": "Rien n'a été changé : une vidéo n'est jamais l'image de la carte d'un asset. Donner cover à une image de la fiche (kind image dans asset_get), ou en ajouter une avec upload_id."
+            },
+            {
+              "code": "upload.not_found",
+              "how_to_fix": "Ne pas renvoyer le fichier tout de suite : cet envoi est peut-être déjà devenu un asset. Regarder d'abord avec job_list, puis asset_search. Seulement si rien n'y est, il a été nettoyé ou n'a jamais existé : recommencer avec upload_start, ou asset_upload dans le paquet local."
+            },
+            {
+              "code": "upload.incomplete",
+              "how_to_fix": "Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler avec le même upload_id : upload_finish pour un fichier à importer, asset_update (media) pour une image de fiche. Dans le paquet local : rappeler asset_upload, ou media_upload pour une image de fiche."
+            },
+            {
+              "code": "upload.not_pending",
+              "how_to_fix": "Cet envoi est déjà terminé ou refusé. Chercher son import avec job_list, puis son asset avec asset_search, avant d'envoyer de nouveau le fichier."
+            },
+            {
+              "code": "upload.wrong_use",
+              "how_to_fix": "Cet envoi a été commencé pour un autre usage. Une image de fiche commence par upload_start avec use « media », puis va dans asset_update (media), jamais dans upload_finish. Un fichier à importer commence sans use, puis va dans upload_finish. Commencer le bon envoi et renvoyer le fichier."
             },
             {
               "code": "disk_usage.over",
@@ -2924,7 +3802,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -3019,6 +3897,91 @@
                 },
                 "description": null,
                 "tags": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "page-cover",
+              "title": "Ajouter une image envoyée, comme image de la carte",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "media": [
+                  {
+                    "upload_id": "$fixture.uploadMedia",
+                    "caption": "The well, at dusk",
+                    "cover": true
+                  }
+                ]
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.asset3d",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "3d",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "description": null,
+                "tags": "$any",
+                "media": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "page-video",
+              "title": "Ajouter une vidéo, et mettre une image en premier",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "media": [
+                  {
+                    "video_url": "$fixture.videoUrl"
+                  },
+                  {
+                    "media_id": "$fixture.media",
+                    "position": 0
+                  }
+                ]
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.asset3d",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "3d",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "description": null,
+                "tags": "$any",
+                "media": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "page-remove",
+              "title": "Retirer une image de la fiche, parce que l'utilisateur l'a demandé",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "media": [
+                  {
+                    "media_id": "$fixture.media",
+                    "remove": true
+                  }
+                ]
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.asset3d",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "3d",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "description": null,
+                "tags": "$any",
+                "media": "$any",
                 "warnings": []
               }
             },
@@ -3419,7 +4382,7 @@
             },
             {
               "code": "upload.incomplete",
-              "how_to_fix": "Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler upload_finish avec le même upload_id. Dans le paquet local : rappeler asset_upload."
+              "how_to_fix": "Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler avec le même upload_id : upload_finish pour un fichier à importer, asset_update (media) pour une image de fiche. Dans le paquet local : rappeler asset_upload, ou media_upload pour une image de fiche."
             },
             {
               "code": "upload.not_pending",
@@ -3439,11 +4402,11 @@
             },
             {
               "code": "asset.category_not_found",
-              "how_to_fix": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound."
+              "how_to_fix": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound : le message les liste, et doc_search « étiquettes d'asset » donne leurs types principaux et leurs licences."
             },
             {
               "code": "asset.kind_category",
-              "how_to_fix": "Utiliser un type principal de cette catégorie, ou ne pas donner « kind »."
+              "how_to_fix": "Utiliser un type principal de cette catégorie, ou ne pas donner « kind » : le message liste ceux qu'elle prend, et doc_search « étiquettes d'asset » les liste pour chaque catégorie."
             },
             {
               "code": "asset.format_to_convert",
@@ -3475,7 +4438,7 @@
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
+              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
             },
             {
               "code": "asset.license_conflict",
@@ -3507,7 +4470,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -4144,7 +5107,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -4511,7 +5474,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -5183,7 +6146,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -5585,7 +6548,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -5688,6 +6651,202 @@
                     }
                   }
                 },
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "media_upload",
+          "title": "Ajouter une image du poste à la fiche d'un asset",
+          "description": "Envoie une image du poste et l'ajoute à la fiche d'un asset de l'utilisateur, après celles déjà là : ce qu'on en voit dans « Mes assets » et, publié, dans la communauté. cover en fait l'image de sa carte. Rend toutes les images et vidéos de la fiche. Ordonner, légender, retirer, ajouter une vidéo : asset_update (media). Ce n'est pas un import : un fichier à travailler part avec asset_upload.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "local",
+          "scope": "write",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "file_path",
+              "type": "string",
+              "required": true,
+              "description": "Chemin absolu de l'image, par exemple un PNG, un JPEG ou un WebP. Un lien est refusé."
+            },
+            {
+              "name": "asset_id",
+              "type": "string",
+              "required": true,
+              "description": "Asset de l'espace de cette clé dont la fiche reçoit l'image, lu dans asset_search."
+            },
+            {
+              "name": "caption",
+              "type": "string",
+              "required": false,
+              "description": "Légende montrée sous l'image, dans la langue du compte."
+            },
+            {
+              "name": "cover",
+              "type": "true",
+              "required": false,
+              "description": "En fait l'image de la carte de l'asset, à la place de celle d'avant."
+            }
+          ],
+          "result": [
+            {
+              "name": "asset_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media",
+              "type": "object[]",
+              "required": true,
+              "description": "Toutes les images et vidéos de la fiche, dans leur ordre, la nouvelle image comprise."
+            },
+            {
+              "name": "media[].media_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].kind",
+              "type": "\"image\" | \"video\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].url",
+              "type": "string",
+              "required": true,
+              "description": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
+            },
+            {
+              "name": "media[].caption",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "media[].cover",
+              "type": "boolean",
+              "required": true,
+              "description": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Conseils. Ne bloquent jamais."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+            },
+            {
+              "code": "upload.type_refused",
+              "how_to_fix": "Ce type de fichier n'est pas accepté. Convertir le fichier dans un des types donnés par le message, puis l'envoyer avec upload_start, ou asset_upload dans le paquet local."
+            },
+            {
+              "code": "upload.too_large",
+              "how_to_fix": "Le fichier dépasse la taille donnée par le message. L'alléger, puis le renvoyer avec upload_start, ou asset_upload dans le paquet local."
+            },
+            {
+              "code": "upload.not_found",
+              "how_to_fix": "Ne pas renvoyer le fichier tout de suite : cet envoi est peut-être déjà devenu un asset. Regarder d'abord avec job_list, puis asset_search. Seulement si rien n'y est, il a été nettoyé ou n'a jamais existé : recommencer avec upload_start, ou asset_upload dans le paquet local."
+            },
+            {
+              "code": "upload.incomplete",
+              "how_to_fix": "Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler avec le même upload_id : upload_finish pour un fichier à importer, asset_update (media) pour une image de fiche. Dans le paquet local : rappeler asset_upload, ou media_upload pour une image de fiche."
+            },
+            {
+              "code": "upload.not_pending",
+              "how_to_fix": "Cet envoi est déjà terminé ou refusé. Chercher son import avec job_list, puis son asset avec asset_search, avant d'envoyer de nouveau le fichier."
+            },
+            {
+              "code": "upload.content_refused",
+              "how_to_fix": "Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local."
+            },
+            {
+              "code": "upload.wrong_use",
+              "how_to_fix": "Cet envoi a été commencé pour un autre usage. Une image de fiche commence par upload_start avec use « media », puis va dans asset_update (media), jamais dans upload_finish. Un fichier à importer commence sans use, puis va dans upload_finish. Commencer le bon envoi et renvoyer le fichier."
+            },
+            {
+              "code": "transfer.failed",
+              "how_to_fix": "Le fichier n'a pas servi : aucun asset n'a été créé, et rien n'a été écrit sur le poste. Vérifier la connexion à internet, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "asset.not_found",
+              "how_to_fix": "Cet asset n'existe pas dans l'espace de cette clé. Lire son asset_id avec asset_search, puis rappeler."
+            },
+            {
+              "code": "asset.media_limit",
+              "how_to_fix": "Rien n'a été changé : la fiche d'un asset contient 30 images et vidéos au plus. Demander à l'utilisateur lesquelles retirer, et les envoyer avec remove dans le même appel."
+            },
+            {
+              "code": "disk_usage.over",
+              "how_to_fix": "Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler."
+            },
+            {
+              "code": "disk_usage.quota_exceeded",
+              "how_to_fix": "Il ne reste pas assez de stockage pour ce fichier. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+            }
+          ],
+          "examples": [
+            {
+              "id": "cover",
+              "title": "Une capture du poste devient l'image de la carte",
+              "input": {
+                "file_path": "/projects/castle/well_preview.png",
+                "asset_id": "$fixture.asset3d",
+                "caption": "The well, at dusk",
+                "cover": true
+              },
+              "output": {
+                "asset_id": "$fixture.asset3d",
+                "media": "$any",
                 "warnings": []
               }
             }
@@ -5878,7 +7037,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -6138,7 +7297,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -6442,7 +7601,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -6947,7 +8106,7 @@
             },
             {
               "code": "upload.incomplete",
-              "how_to_fix": "Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler upload_finish avec le même upload_id. Dans le paquet local : rappeler asset_upload."
+              "how_to_fix": "Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler avec le même upload_id : upload_finish pour un fichier à importer, asset_update (media) pour une image de fiche. Dans le paquet local : rappeler asset_upload, ou media_upload pour une image de fiche."
             },
             {
               "code": "upload.not_pending",
@@ -6963,11 +8122,11 @@
             },
             {
               "code": "asset.category_not_found",
-              "how_to_fix": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound."
+              "how_to_fix": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound : le message les liste, et doc_search « étiquettes d'asset » donne leurs types principaux et leurs licences."
             },
             {
               "code": "asset.kind_category",
-              "how_to_fix": "Utiliser un type principal de cette catégorie, ou ne pas donner « kind »."
+              "how_to_fix": "Utiliser un type principal de cette catégorie, ou ne pas donner « kind » : le message liste ceux qu'elle prend, et doc_search « étiquettes d'asset » les liste pour chaque catégorie."
             },
             {
               "code": "asset.format_to_convert",
@@ -6999,7 +8158,7 @@
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
+              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
             },
             {
               "code": "asset.license_conflict",
@@ -7031,7 +8190,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -7379,6 +8538,12 @@
               "description": "Taille exacte du fichier."
             },
             {
+              "name": "use",
+              "type": "\"asset\" | \"media\"",
+              "required": false,
+              "description": "asset : un fichier à importer par upload_finish. media : une image de fiche ; envoyer ses parties, puis donner upload_id à asset_update (media)."
+            },
+            {
               "name": "upload_id",
               "type": "string",
               "required": false,
@@ -7494,7 +8659,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -7544,6 +8709,28 @@
                   }
                 ],
                 "part_size_bytes": 8388608,
+                "expires_at": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "page-image",
+              "title": "Une image pour la fiche d'un asset",
+              "input": {
+                "file_name": "well_preview.png",
+                "content_type": "image/png",
+                "size_bytes": 524288,
+                "use": "media"
+              },
+              "output": {
+                "upload_id": "$any",
+                "parts": [
+                  {
+                    "number": 1,
+                    "url": "$any"
+                  }
+                ],
+                "part_size_bytes": 524288,
                 "expires_at": "$any",
                 "warnings": []
               }
@@ -8117,7 +9304,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack ou projet changé, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -8848,7 +10035,7 @@
         {
           "name": "studio_open",
           "title": "Ouvrir un studio",
-          "description": "Ouvre un asset dans son studio, à la main : modèle 3D, texture, ciel, animation, HUD, thème. Rend url, pour l'utilisateur sauf si opened = window. Il enregistre. Des onglets 3D s'ouvrent sans connexion et ont un travail : job_get dit si c'est enregistré. Sinon job = null. Onglet face : un personnage ; animation : un modèle riggé. Squelette, taille, LOD sans la main ou sans écran : generator_list.",
+          "description": "Ouvre le studio d'un asset, à la main : modèle 3D, texture, ciel, animation, HUD, thème, effet visuel. Rend url pour l'utilisateur sauf si opened = window. Il enregistre. Des onglets 3D s'ouvrent sans connexion avec un travail : job_get dit si c'est enregistré. Sinon job = null. Onglet face : personnage ; animation : modèle riggé. Squelette, taille, LOD sans la main ou sans écran : generator_list.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -8866,7 +10053,7 @@
               "name": "tab",
               "type": "\"mesh\" | \"texture\" | \"rig\" | \"face\" | \"dressing\" | \"animation\" | \"export\" | \"pinceau\" | \"cartes\" | \"phrase\" | \"edit\" | \"request\" | \"settings\" | \"code\" | \"colors\" | \"shapes\" | \"texts\" | \"icons\"",
               "required": false,
-              "description": "Onglet à montrer en premier. Il doit être du studio de cet asset : doc_search « réglages du studio » les liste."
+              "description": "Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio » les liste. Un effet visuel : ne pas le donner."
             },
             {
               "name": "version",
@@ -9179,6 +10366,26 @@
                   "seamless": true,
                   "tile": 2
                 }
+              },
+              "output": {
+                "job": null,
+                "url": "$any",
+                "opened": "link",
+                "expires_at": null,
+                "warnings": [
+                  {
+                    "code": "page.login_required",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "edit-an-effect",
+              "title": "Laisser l'utilisateur modifier un effet visuel",
+              "input": {
+                "asset_id": "$fixture.vfx"
               },
               "output": {
                 "job": null,
@@ -10120,7 +11327,7 @@
         {
           "name": "doc_search",
           "title": "Chercher dans la documentation",
-          "description": "Cherche dans la documentation et les guides de GripForge : outils, générations, crédits, studios, erreurs. Rend une ligne par page ; en lire une avec doc_get.",
+          "description": "Cherche dans la documentation et les guides de GripForge : outils, générations, crédits, studios, erreurs, et les catégories, étiquettes et licences qu'un asset peut avoir (« étiquettes d'asset »). Rend une ligne par page ; en lire une avec doc_get.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -10273,6 +11480,18 @@
               "title": "Ce qu'une page Créer accepte",
               "input": {
                 "query": "create settings"
+              },
+              "output": {
+                "results": "$any",
+                "next_cursor": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "asset-labels",
+              "title": "Les catégories, types principaux, étiquettes et codes de licence qui existent",
+              "input": {
+                "query": "asset labels"
               },
               "output": {
                 "results": "$any",

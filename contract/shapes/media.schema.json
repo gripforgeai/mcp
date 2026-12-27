@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An image or a video of an asset page.",
+  "$defs": {
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["media_id", "kind", "url", "caption", "cover"],
+      "properties": {
+        "media_id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["image", "video"]
+        },
+        "url": {
+          "type": "string",
+          "description": "Address of the image, which may expire, or of the page of the video.",
+          "x-fr": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
+        },
+        "caption": {
+          "type": ["string", "null"]
+        },
+        "cover": {
+          "type": "boolean",
+          "description": "True for the image shown on the card of the asset. One at most; without one, the first image.",
+          "x-fr": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
+        }
+      }
+    }
+  }
+}

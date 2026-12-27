@@ -12,6 +12,9 @@ The tools of version 1.0.0-dev.0 of the contract, by category.
 | --- | --- | --- |
 | [account_get](account_get.md) | Read the account | Available |
 | [account_update](account_update.md) | Choose what pays first | Planned |
+| [member_delete](member_delete.md) | Remove a member or cancel an invitation | Planned |
+| [member_list](member_list.md) | Read the team of the space | Planned |
+| [member_save](member_save.md) | Invite someone or change a role | Planned |
 
 ## [My assets and community](assets.md)
 
@@ -30,6 +33,7 @@ The tools of version 1.0.0-dev.0 of the contract, by category.
 | [element_list](element_list.md) | List the elements of a model | Planned |
 | [material_extract](material_extract.md) | Extract a material as a texture | Planned |
 | [material_update](material_update.md) | Put a texture on a material | Planned |
+| [media_upload](media_upload.md) | Add an image of this computer to an asset page | Planned |
 | [pack_save](pack_save.md) | Create a pack or replace its content | Planned |
 | [project_delete](project_delete.md) | Delete a project of My assets | Planned |
 | [project_list](project_list.md) | List the projects of My assets | Planned |

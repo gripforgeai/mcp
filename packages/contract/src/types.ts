@@ -117,7 +117,7 @@ export interface ToolDeclaration {
 	availability: 'stable' | 'preview' | 'planned'
 	runs: 'hosted' | 'local'
 	reflects: ({ page: string; action?: string } | { need: string })[]
-	access: { scope: 'read' | 'write' | 'spend' | 'publish' | 'delete' }
+	access: { scope: 'read' | 'write' | 'spend' | 'publish' | 'delete' | 'team' }
 	cost: 'free' | 'confirmed'
 	long: 'none' | 'job'
 	always_load: boolean

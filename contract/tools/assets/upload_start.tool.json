@@ -10,6 +10,10 @@
     {
       "page": "asset-import",
       "action": "choose a file, go on after a cut"
+    },
+    {
+      "page": "asset-edit",
+      "action": "send an image for the page"
     }
   ],
   "access": {
@@ -56,6 +60,13 @@
         "minimum": 1,
         "description": "Exact size of the file.",
         "x-fr": "Taille exacte du fichier."
+      },
+      "use": {
+        "type": "string",
+        "enum": ["asset", "media"],
+        "default": "asset",
+        "description": "asset: a file to import with upload_finish. media: an image of an asset page; send its parts, then give upload_id to asset_update (media).",
+        "x-fr": "asset : un fichier à importer par upload_finish. media : une image de fiche ; envoyer ses parties, puis donner upload_id à asset_update (media)."
       },
       "upload_id": {
         "type": "string",
@@ -180,6 +191,32 @@
           }
         ],
         "part_size_bytes": 8388608,
+        "expires_at": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "page-image",
+      "given": "minimal",
+      "title": {
+        "en": "An image for the page of an asset",
+        "fr": "Une image pour la fiche d'un asset"
+      },
+      "input": {
+        "file_name": "well_preview.png",
+        "content_type": "image/png",
+        "size_bytes": 524288,
+        "use": "media"
+      },
+      "output": {
+        "upload_id": "$any",
+        "parts": [
+          {
+            "number": 1,
+            "url": "$any"
+          }
+        ],
+        "part_size_bytes": 524288,
         "expires_at": "$any",
         "warnings": []
       }

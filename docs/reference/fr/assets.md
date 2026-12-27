@@ -17,6 +17,7 @@
 | [element_list](element_list.md) | Lister les éléments d'un modèle | Prévu |
 | [material_extract](material_extract.md) | Extraire un matériau en texture | Prévu |
 | [material_update](material_update.md) | Poser une texture sur un matériau | Prévu |
+| [media_upload](media_upload.md) | Ajouter une image du poste à la fiche d'un asset | Prévu |
 | [pack_save](pack_save.md) | Créer un pack ou remplacer son contenu | Prévu |
 | [project_delete](project_delete.md) | Supprimer un projet de Mes assets | Prévu |
 | [project_list](project_list.md) | Lister les projets de Mes assets | Prévu |

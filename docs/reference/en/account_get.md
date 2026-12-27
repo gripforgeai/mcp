@@ -28,7 +28,7 @@ None.
 | `account` | `object` | yes |  |
 | `account.email` | `string` | yes |  |
 | `key` | `object` | yes |  |
-| `key.scopes` | `string[]` | yes | What this key may do: read, write, spend, publish, delete. Any other value: newer than this list. |
+| `key.scopes` | `string[]` | yes | What this key may do: read, write, spend, publish, delete, team. Any other value: newer than this list. |
 | `workspace` | `object` | yes | The space of the key. Every tool works in it. |
 | `workspace.workspace_id` | `string` | yes |  |
 | `workspace.name` | `string` | yes |  |

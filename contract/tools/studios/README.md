@@ -18,6 +18,13 @@ an image or a sound, and an older `version`, in a tab that only opens the latest
 work, for a user with a screen: without one, the other tools do the job. Free edits happen in the studio, by hand;
 no tool copies them.
 
+**Visual effects.** The site has a studio for a visual effect, `studio-vfx`, and a page that creates one, `create-vfx`: both
+are in [studios.json](../../studios.json). `studio_open` opens the studio of an effect of the user, without `tab` nor
+`settings`: the site does not list what that address accepts yet, so there is nothing to choose, and the page opens as the
+site opens it from "My assets". It is a normal page: `job` is null. Not served yet: today the server gives no studio to an
+effect. `generation_open` does not open `create-vfx` yet either: its generators are read in the file that the site writes,
+and that page is not in it. Until then, `generation_start` with `vfx.generate` makes an effect.
+
 In the local package, the page may open in a window: `opened` says so, and a `studio.…` warning says why when it does
 not. A page where the user signs in never opens in that window. That package does not list this tool on a computer
 without a graphical session. The README of `packages/mcp` shows both answers: the examples here are those of the server.
@@ -38,6 +45,13 @@ valeur que ce studio ou cet onglet ne prend pas rend `validation.failed` ; un as
 un son, et une `version` plus ancienne aussi, dans un onglet qui n'ouvre que la plus récente. Un studio est une
 voie de plus, pour un utilisateur qui a un écran : sans écran, les autres outils suffisent. Les retouches gratuites
 se font dans le studio, à la main ; aucun outil ne les recopie.
+
+**Effets visuels.** Le site a un studio pour un effet visuel, `studio-vfx`, et une page qui en crée un, `create-vfx` : les deux
+sont dans [studios.json](../../studios.json). `studio_open` ouvre le studio d'un effet de l'utilisateur, sans `tab` ni
+`settings` : le site ne liste pas encore ce que cette adresse accepte, il n'y a donc rien à choisir, et la page s'ouvre comme le
+site l'ouvre depuis « Mes assets ». C'est une page normale : `job` est null. Pas encore servi : aujourd'hui le serveur ne donne
+aucun studio à un effet. `generation_open` n'ouvre pas encore `create-vfx` non plus : ses générateurs sont lus dans le fichier
+que le site écrit, et cette page n'y est pas. D'ici là, `generation_start` avec `vfx.generate` fabrique un effet.
 
 Dans le paquet local, la page peut s'ouvrir dans une fenêtre : `opened` le dit, et un avertissement `studio.…` dit
 pourquoi quand ce n'est pas le cas. Une page où l'utilisateur se connecte ne s'ouvre jamais dans cette fenêtre. Sur un

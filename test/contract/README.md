@@ -7,6 +7,8 @@
 - `declared.test.mjs`: the tools this repository declares: names, scopes, tools always loaded, ways shown by examples.
 - `projects-packs.test.mjs`: the projects of "My assets" and the packs: sorting, the version a pack is written from, what a
   published pack hides, how a version that a pack holds is freed, the test data its examples start from.
+- `team-and-gaps.test.mjs`: the team of a space and its own scope, the two steps of each change, the images of an asset page,
+  the VFX pages, and where an agent finds the categories, tags and licenses that exist.
 - `texts.test.mjs`: what an agent reads first: the generators and the tools it names exist, what makes an asset is told from
   what processes one, no price, a clear yes before spending or publishing.
 - `studio-urls.test.mjs`: the addresses of the site, and the tools that open a page with them.
@@ -23,6 +25,8 @@ construit par [support/contract.mjs](../support/README.md), avec les vrais sché
 `projects-packs.test.mjs` vérifie les projets de « Mes assets » et les packs : le rangement, la version d'où un pack
 est écrit, ce qu'un pack publié cache, comment se libère une version qu'un pack contient, les données de test d'où partent
 ses exemples.
+`team-and-gaps.test.mjs` vérifie l'équipe d'un espace et sa portée à part, les deux temps de chaque changement, les images de
+la fiche d'un asset, les pages VFX, et où un agent trouve les catégories, étiquettes et licences qui existent.
 `texts.test.mjs` vérifie ce qu'un agent lit d'abord : les générateurs et les outils cités existent, ce qui
 crée un asset est distingué de ce qui en traite un, aucun prix, un oui clair avant de dépenser ou de publier.
 `studio-urls.test.mjs` vérifie les adresses du site et les outils qui ouvrent une page avec elles.

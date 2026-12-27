@@ -1,0 +1,128 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "media_upload",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "local",
+  "reflects": [
+    {
+      "page": "asset-edit",
+      "action": "add an image to the page"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Add an image of this computer to an asset page",
+    "fr": "Ajouter une image du poste à la fiche d'un asset"
+  },
+  "description": {
+    "en": "Send an image of this computer and add it to the page of an asset of the user, after the ones already there: what people see of it in \"My assets\" and, once published, in the community. cover makes it the image of its card. Returns every image and video of the page. To order, caption, remove, or add a video: asset_update (media). It is not an import: a file to work on goes with asset_upload.",
+    "fr": "Envoie une image du poste et l'ajoute à la fiche d'un asset de l'utilisateur, après celles déjà là : ce qu'on en voit dans « Mes assets » et, publié, dans la communauté. cover en fait l'image de sa carte. Rend toutes les images et vidéos de la fiche. Ordonner, légender, retirer, ajouter une vidéo : asset_update (media). Ce n'est pas un import : un fichier à travailler part avec asset_upload."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["file_path", "asset_id"],
+    "properties": {
+      "file_path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Absolute path of the image, such as a PNG, a JPEG or a WebP. A link is refused.",
+        "x-fr": "Chemin absolu de l'image, par exemple un PNG, un JPEG ou un WebP. Un lien est refusé."
+      },
+      "asset_id": {
+        "type": "string",
+        "description": "Asset of the space of this key whose page gets the image, from asset_search.",
+        "x-fr": "Asset de l'espace de cette clé dont la fiche reçoit l'image, lu dans asset_search."
+      },
+      "caption": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "description": "Caption shown under the image, in the language of the account.",
+        "x-fr": "Légende montrée sous l'image, dans la langue du compte."
+      },
+      "cover": {
+        "type": "boolean",
+        "const": true,
+        "description": "Makes it the image of the card of the asset, in place of the one before.",
+        "x-fr": "En fait l'image de la carte de l'asset, à la place de celle d'avant."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset_id", "media", "warnings"],
+    "properties": {
+      "asset_id": {
+        "type": "string"
+      },
+      "media": {
+        "type": "array",
+        "items": {
+          "$ref": "../../shapes/media.schema.json#/$defs/media"
+        },
+        "description": "Every image and video of the page, in its order, the new image included.",
+        "x-fr": "Toutes les images et vidéos de la fiche, dans leur ordre, la nouvelle image comprise."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "upload.type_refused",
+    "upload.too_large",
+    "upload.not_found",
+    "upload.incomplete",
+    "upload.not_pending",
+    "upload.content_refused",
+    "upload.wrong_use",
+    "transfer.failed",
+    "asset.not_found",
+    "asset.media_limit",
+    "disk_usage.over",
+    "disk_usage.quota_exceeded",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "cover",
+      "given": "minimal",
+      "title": {
+        "en": "A screenshot of the computer becomes the image of the card",
+        "fr": "Une capture du poste devient l'image de la carte"
+      },
+      "input": {
+        "file_path": "/projects/castle/well_preview.png",
+        "asset_id": "$fixture.asset3d",
+        "caption": "The well, at dusk",
+        "cover": true
+      },
+      "output": {
+        "asset_id": "$fixture.asset3d",
+        "media": "$any",
+        "warnings": []
+      }
+    }
+  ]
+}

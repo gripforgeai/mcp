@@ -1,10 +1,14 @@
 {
   "schema": "gripforge.mcp-categories/1",
   "categories": [
-    { "id": "space", "objects": ["account"], "title": { "en": "Space", "fr": "Espace" } },
+    {
+      "id": "space",
+      "objects": ["account", "member"],
+      "title": { "en": "Space", "fr": "Espace" }
+    },
     {
       "id": "assets",
-      "objects": ["asset", "upload", "element", "clip", "material", "project", "pack"],
+      "objects": ["asset", "upload", "element", "clip", "material", "project", "pack", "media"],
       "title": { "en": "My assets and community", "fr": "Mes assets et communauté" }
     },
     {
