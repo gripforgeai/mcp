@@ -136,8 +136,8 @@ test('project_delete deletes in two steps, needs the scope delete, and never del
 		['string', 1]
 	)
 	assert.match(input.properties.confirm.description, /^Left out: a preview/)
-	assert.match(description.en, /Without confirm, nothing is deleted/)
-	assert.match(description.fr, /Sans confirm, rien n'est supprimé/)
+	assert.match(description.en, /without confirm, nothing is deleted/)
+	assert.match(description.fr, /sans confirm, rien n'est supprimé/)
 	assert.match(description.en, /assets are not deleted/)
 	assert.match(description.fr, /assets ne sont pas supprimés/)
 	for (const text of [description.en, description.fr])
@@ -274,8 +274,12 @@ test('a pack refused says that nothing was written, and what to do', () => {
 
 test('what nobody else will see in a published pack is told before the yes, and after', () => {
 	const { description } = tool('asset_publish')
-	assert.match(description.en, /Pack: .*published false/s)
-	assert.match(description.fr, /Pack : .*published false/s)
+	assert.match(description.en, /Pack: tell them the items nobody else will see/)
+	assert.match(description.fr, /Pack : dire d'abord les éléments que nul autre ne verra/)
+	// Which field says it is in the recipe that the description sends to.
+	const [, asked] = contract.guides.find(({ id }) => id === 'publish').steps
+	assert.match(asked.text.en, /those whose `published` is false in `pack_items`/)
+	assert.match(asked.text.fr, /ceux dont `published` vaut false dans `pack_items`/)
 	assert.ok([...description.en].length <= 400 && [...description.fr].length <= 400)
 	for (const code of ['asset.pack_items_unpublished', 'asset.pack_items_private']) {
 		assert.match(fix(code).en, /\{count\}/, code)

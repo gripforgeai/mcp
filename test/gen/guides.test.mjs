@@ -63,17 +63,61 @@ test('guides: a list and a page per recipe, in each language, with the id that d
 	])
 	const index = files().get('docs/guides/en/README.md')
 	assert.match(index, /^# Recipes\n/)
-	assert.match(index, /`doc_id` is `guides`/)
+	assert.match(index, /`doc_id` is `mcp\/guides`/)
 	assert.match(
 		index,
-		/\| \[Read an asset\]\(read\.md\) \| `guide-read` \| Read an asset, then tell what it is\. \|/
+		/\| \[Read an asset\]\(read\.md\) \| `mcp\/guides\/read` \| Read an asset, then tell what it is\. \|/
 	)
 	assert.match(index, /## What an agent cannot do\n\n- No sound\./)
 	const french = files().get('docs/guides/fr/read.md')
 	assert.match(french, /^# Read an asset \(fr\)\n/)
-	assert.match(french, /\[Recettes\]\(README\.md\) · \[English version\]\(\.\.\/en\/read\.md\)/)
-	assert.match(french, /son `doc_id` est `guide-read`/)
+	assert.match(
+		french,
+		/\n\[Recettes\]\(README\.md\)\n\n\[English version\]\(\.\.\/en\/read\.md\)\n/
+	)
+	assert.match(french, /son `doc_id` est `mcp\/guides\/read`/)
 	assert.ok(!french.includes('Two steps.\n'))
+})
+
+test('guides: a page is written as the server reads it: links alone, one line for the repository, the summary first', () => {
+	for (const name of ['README', 'read']) {
+		const blocks = files().get(`docs/guides/en/${name}.md`).split('\n\n')
+		// A link alone to a page that the server does not hold is left out by it, with nothing else.
+		const other = blocks.find((block) => block.includes('../fr/'))
+		assert.match(other, /^\[[^\]]+\]\(\.\.\/fr\/[a-zA-Z]+\.md\)$/, name)
+		// The line for the readers of the repository is one block, which the server leaves out too.
+		const generated = blocks.filter((block) => block.includes('`npm run gen`'))
+		assert.equal(generated.length, 1, name)
+		assert.match(
+			generated[0],
+			/^Generated from the contract by `npm run gen`[^\n]*`doc_id` is `[a-z/]+`\.$/
+		)
+		const french = files().get(`docs/guides/fr/${name}.md`).split('\n\n')
+		assert.match(
+			french.find((block) => block.includes('`npm run gen`')),
+			/^Généré depuis le contrat par `npm run gen`[^\n]*$/
+		)
+	}
+	// What doc_search shows is the first paragraph that starts with a word: the summary of the recipe.
+	const prose = (path) =>
+		files()
+			.get(path)
+			.split('\n\n')
+			.filter((block) => /^[\p{L}\p{N}`]/u.test(block) && !block.includes('`npm run gen`'))
+	assert.equal(prose('docs/guides/en/read.md')[0], 'Read an asset, then tell what it is.')
+	assert.equal(prose('docs/guides/en/read.md')[1], 'Two steps.')
+	assert.equal(prose('docs/guides/fr/read.md')[0], 'Read an asset, then tell what it is. (fr)')
+	assert.equal(prose('docs/guides/en/README.md')[0], 'One recipe per task.')
+})
+
+test('guides: both languages have the same sections, in the same order', () => {
+	const titles = (language) =>
+		files()
+			.get(`docs/guides/${language}/read.md`)
+			.split('\n')
+			.filter((line) => line.startsWith('## '))
+	assert.deepEqual(titles('en'), ['## Steps', '## Limits'])
+	assert.equal(titles('fr').length, titles('en').length)
 })
 
 test('guides: steps are numbered, a call is shown as it is sent, and a section follows as it is written', () => {
@@ -93,12 +137,34 @@ test('guides: a step that acts says in bold that it waits for a yes, and a plann
 		page,
 		/\n3\. \*\*Only after a clear yes from the user, for this exact action\.\*\* Delete it\.\n/
 	)
-	assert.match(page, /> \*\*Planned\.\*\* Not available yet: `asset_delete`\./)
+	assert.match(
+		page,
+		/> \*\*Planned\.\*\* Not available yet: `asset_delete`\. A step that calls one of them/
+	)
+	assert.doesNotMatch(page, /only named on this page/)
 	assert.match(
 		files().get('docs/guides/fr/read.md'),
 		/\*\*Seulement après un oui clair de l'utilisateur, pour cette action précise\.\*\*/
 	)
 	assert.doesNotMatch(files([guide()]).get('docs/guides/en/read.md'), /Planned|clear yes/)
+})
+
+test('guides: a planned tool that a text only names is not announced as needed by a step', () => {
+	const naming = guide({
+		sections: [
+			{ id: 'after', title: texts('After'), text: texts('To delete it: `asset_delete`.') }
+		]
+	})
+	const page = files([naming]).get('docs/guides/en/read.md')
+	assert.doesNotMatch(page, /\*\*Planned\.\*\*/)
+	assert.match(
+		page,
+		/> Not available yet, and only named on this page: `asset_delete`\. No step calls them\./
+	)
+	assert.match(
+		files([naming]).get('docs/guides/fr/read.md'),
+		/> Pas encore disponibles, et seulement nommés dans cette page : `asset_delete`\. Aucune étape ne les appelle\./
+	)
 })
 
 test('plugin: its version and its program are those of the package, and the key stays in the environment', () => {
@@ -127,17 +193,20 @@ test('plugin: a skill of entry and a skill per recipe, in English, each with a n
 		skill,
 		/\*\*Only after a clear yes from the user, for this exact action\.\*\* Delete it\./
 	)
-	assert.match(skill, /read it with `doc_get`, `doc_id` `guide-read`.*No price is written here/)
+	assert.match(
+		skill,
+		/read it with `doc_get`, `doc_id` `mcp\/guides\/read`.*No price is written here/
+	)
 	assert.ok(!skill.includes('(fr)'))
 	const entry = files().get('plugin/skills/gripforge/SKILL.md')
 	assert.match(
 		entry,
 		/^---\nname: gripforge\ndescription: "What to use for what\."\n---\n\n# GripForge\n/
 	)
-	assert.match(entry, /\nRecipes: guide-read\.\n/)
+	assert.match(entry, /\nRecipes: mcp\/guides\/read\.\n/)
 	assert.match(
 		entry,
-		/- Read an asset \(`guide-read`, skill `gripforge-read`\): Read an asset, then tell/
+		/- Read an asset \(`mcp\/guides\/read`, skill `gripforge-read`\): Read an asset, then tell/
 	)
 	assert.match(entry, /## What an agent cannot do\n\n- No sound\./)
 })

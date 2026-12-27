@@ -285,7 +285,7 @@ export function guide(changes = {}) {
 
 /** The instructions that name these recipes: one that nothing names is refused. */
 export const naming = (...guides) => ({
-	'instructions.en.md': `Recipes: ${guides.map(({ id }) => `guide-${id}`).join(', ')}.`
+	'instructions.en.md': `Recipes: ${guides.map(({ id }) => `mcp/guides/${id}`).join(', ')}.`
 })
 
 /**

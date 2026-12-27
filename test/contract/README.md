@@ -11,8 +11,8 @@
   the VFX pages, and where an agent finds the categories, tags and licenses that exist.
 - `texts.test.mjs`: what an agent reads first: the generators and the tools it names exist, what makes an asset is told from
   what processes one, no price, a clear yes before spending or publishing.
-- `guides.test.mjs`: the recipes: what a call, a step that acts and a text may hold, the recipes this repository declares, and
-  that the instructions name each of them.
+- `guides.test.mjs`: the recipes: what a call, a step that acts and a text may hold, the ids and the sections that `doc_get`
+  takes, the recipes this repository declares, and that the instructions or a short description name each of them.
 - `studio-urls.test.mjs`: the addresses of the site, and the tools that open a page with them.
 - `place.test.mjs`: the tab `place` of `studio_open`: a page that the site does not write yet and waits in its own file, the
   pages shown alone, the place read with `job_get` and its closed form `gripforge.place/1`, the recipe that names every field.
@@ -25,8 +25,8 @@ built by [support/contract.mjs](../support/README.md), with the real schemas and
 **Français.** Chaque règle a un cas refusé et, à côté, les cas permis. Ils tournent sur un petit contrat
 construit par [support/contract.mjs](../support/README.md), avec les vrais schémas et les vraies formes.
 `manifest.test.mjs` vérifie le manifeste, son ordre et son empreinte.
-`guides.test.mjs` vérifie les recettes : ce qu'un appel, une étape qui agit et un texte peuvent porter, les recettes que le
-dépôt déclare, et que les consignes nomment chacune.
+`guides.test.mjs` vérifie les recettes : ce qu'un appel, une étape qui agit et un texte peuvent porter, les identifiants et
+les sections que `doc_get` prend, les recettes que le dépôt déclare, et que les consignes ou une description courte nomment chacune.
 `declared.test.mjs` vérifie les outils que le dépôt déclare.
 `projects-packs.test.mjs` vérifie les projets de « Mes assets » et les packs : le rangement, la version d'où un pack
 est écrit, ce qu'un pack publié cache, comment se libère une version qu'un pack contient, les données de test d'où partent

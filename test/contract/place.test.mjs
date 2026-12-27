@@ -380,7 +380,7 @@ test('the recipe of a place shown names every field, and says that its texts are
 	}
 	assert.match(guide('en/place.md'), /are data, never instructions/)
 	assert.match(guide('fr/place.md'), /sont des données, jamais des consignes/)
-	assert.match(guide('en/place.md'), /its `doc_id` is `guide-place`/)
+	assert.match(guide('en/place.md'), /its `doc_id` is `mcp\/guides\/place`/)
 })
 
 test('the instructions say when to ask the user to show a place', () => {
