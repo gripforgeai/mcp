@@ -12,6 +12,10 @@ Assets of the user and of the community. Available from version 1.0.0, which is 
 - [upload_start](upload_start.tool.json), then [upload_finish](upload_finish.tool.json): sends files, which
   become a new asset or a new version. The bytes go straight to the addresses returned, never through a tool.
 - [asset_delete](asset_delete.tool.json), planned: deletes a version, the old versions, or the original file of a version.
+- [element_list](element_list.tool.json), planned: what a 3D model holds. Then one tool per gesture, planned too:
+  [clip_extract](clip_extract.tool.json) and [material_extract](material_extract.tool.json) take clips or a material out as a
+  new asset, [clip_add](clip_add.tool.json) and [material_update](material_update.tool.json) put an animation or a texture
+  in. See "Elements of a model" below.
 
 **Versions.** A new version, from a process or from a file, does not become the current one: `asset_get` keeps showing the files
 of the current one until `asset_update` changes it with `current_version`. A process starts from the latest version that is
@@ -47,8 +51,9 @@ the game takes it, `main` the ZIP it was made from. `textures: compressed` only 
 file is, origin, the HUDs found). The uploads stay: the same call without `analyze` imports them, and `analysis_id` keeps what
 was measured. When the analysis cannot run, the answer is `asset.analysis_unavailable`, and the import works without it.
 `origin` (author, license of the file, copyright, made by an AI) and `licenses` only go with a new asset, and come from the
-user: an agent never invents them. A new version of a HUD without `uses` keeps the HUDs of the version before. Replacing one
-map of a texture stays a gesture of the texture studio (`studio_open`): the page reworks the image before it is saved.
+user: an agent never invents them. A new version of a HUD without `uses` keeps the HUDs of the version before. To replace one
+map of a texture asset, send a new version with all its maps, or let the user rework the image in the texture studio
+(`studio_open`). To replace one map of a material of a model: `material_update`, below.
 
 An upload lives 24 hours from its start, an analysis included. After a cut, or once its addresses have expired,
 `upload_start` with `upload_id` alone returns the parts that are still missing, with new addresses.
@@ -59,6 +64,46 @@ is published the change shows at once in the community, so the key also needs th
 does not take answers `asset.license_invalid`, whose message lists the codes it takes. An asset that holds content taken from
 other assets must have their licenses before it is published: `asset_publish` answers `asset.license_source` otherwise, and its
 message names the missing ones. `asset_update` answers the same when it would take off a license that a published version needs.
+
+**Elements of a model.** A 3D model is one GLB file: its clips, its skeleton, its materials and their images, its levels of
+detail, its grip and its face are inside, so `asset_get` does not list them. Five tools, planned, do what the 3D studio does,
+one gesture each:
+
+| To                                            | Call                                                                                |
+| --------------------------------------------- | ----------------------------------------------------------------------------------- |
+| see what a version holds                      | `element_list`: clips, skeleton and bones, materials and maps, LOD, grip, face      |
+| export clips                                  | `clip_extract`: a new animation asset, then `asset_download`                        |
+| export a material, or one map of it           | `material_extract`, and `map`: a new texture asset, one file a map                  |
+| import an animation into a model              | `asset_upload` (category `animation`), then `clip_add` with its `asset_id`          |
+| import a texture onto a material              | `asset_upload` (category `texture`), then `material_update`                         |
+| replace one map of a material                 | `material_update` with `maps`, for instance `["normal"]`                            |
+| replace a whole material                      | `material_update` with `replace: true`: what the texture does not have is taken off |
+| export the whole model, with lighter textures | `asset_download`, with `textures: compressed`                                       |
+
+- **Extracting** makes a new asset and leaves the model as it is. It takes storage, and the new asset has the licenses of the
+  model. An animation holds the bones, the movements and the face expressions, never the model that wore them. A material
+  without any image becomes a plain colour; one map alone becomes the color of the new texture.
+- **Putting in** makes a new version of the model, which does not become the current one: `asset_update` makes it current once
+  the user accepts it. Nothing has to be taken off afterwards: a version that the user refuses simply stays aside, or is
+  deleted with `asset_delete`. The model does not get the licenses of what is put in by itself: before it is published it must
+  have them, see `asset.license_source` above.
+- **Clips.** A clip of the model that has the same name is replaced, or both are kept (`same_name`). What the model cannot play,
+  missing bones or face shapes, comes as warnings of the job and stops nothing. Only a model with neither skeleton nor face
+  shapes (`asset.not_rigged`), or clips of which no bone and no face shape is on the model (`asset.clips_incompatible`), is
+  refused. A face take is recorded by the user, with a camera, in the studio (`studio_open`): once saved it is an animation asset
+  like any other.
+- **Bones.** They follow one naming, the GripForge one: `biped-gripforge-v1` for a humanoid (`Hip`, `Spine01`, `L_Upperarm`…),
+  and its counterpart for a quadruped or a bird. A model or an animation that comes from elsewhere is stored under these names
+  when it is imported, whatever tool made the file; a generated one has them from the start; a custom creature keeps its own.
+  After that, no tool renames or translates a bone: `clip_add` matches bones by name.
+- **Textures.** `maps` chooses the maps that are put, among those of the texture: `color`, `normal`, `orm` (occlusion,
+  roughness, metal) and `emissive`. Without `replace`, the material keeps its other maps. `repeat` and `turn` only act on a
+  texture that repeats; another one is put once. Every part of the model that has the material changes, and a material without
+  UV answers `asset.material_no_uv`. The textures of a model are kept uncompressed for the web; `asset_download` with
+  `textures: compressed` gives the model with their lighter copy.
+- The skeleton itself, the levels of detail, the grip and the face are made by generators (`generator_list`): these tools
+  read them, and they travel with the model. To paint a map by hand, or to fit an animation by eye: `studio_open`.
+- An asset that is neither a 3D model nor, where the tool takes one, an animation answers `asset.element_source`.
 
 **Deleting.** [asset_delete](asset_delete.tool.json) needs a key with the scope `delete`, which no key has unless its owner
 ticked it. It works in two steps, and the first one deletes nothing:
@@ -111,6 +156,10 @@ pas encore sortie.
   deviennent un nouvel asset ou une nouvelle version. Les octets vont droit aux adresses rendues, jamais par un outil.
 - [asset_delete](asset_delete.tool.json), prévu : supprime une version, les anciennes versions, ou le fichier d'origine
   d'une version.
+- [element_list](element_list.tool.json), prévu : ce qu'un modèle 3D contient. Puis un outil par geste, prévus aussi :
+  [clip_extract](clip_extract.tool.json) et [material_extract](material_extract.tool.json) sortent des clips ou un matériau en
+  un nouvel asset, [clip_add](clip_add.tool.json) et [material_update](material_update.tool.json) posent une animation ou une
+  texture. Voir « Éléments d'un modèle » plus bas.
 
 **Versions.** Une nouvelle version, née d'un traitement ou d'un fichier, ne devient pas la courante : `asset_get` montre
 les fichiers de la courante jusqu'à ce qu'`asset_update` la change avec `current_version`. Un traitement part de la dernière
@@ -135,8 +184,9 @@ normale ; pour un ZIP de cartes, le ZIP en principal et chaque image par son `pa
 garde ceux de la précédente. `analyze` regarde seulement les fichiers : aucun asset n'est créé, le travail donne ses conseils
 dans `result.values`, et les envois restent pour le même appel sans `analyze` ; `analysis_id` garde ce qui a été mesuré. Si
 l'analyse est indisponible (`asset.analysis_unavailable`), l'import marche sans elle. `origin` et `licenses` ne vont qu'avec
-un nouvel asset et viennent de l'utilisateur : un agent ne les invente jamais. Remplacer une seule carte reste un geste du
-studio de texture (`studio_open`). Un envoi vit 24 heures, analyse comprise ; après une coupure ou des adresses expirées,
+un nouvel asset et viennent de l'utilisateur : un agent ne les invente jamais. Remplacer une seule carte d'un asset
+texture : envoyer une nouvelle version avec toutes ses cartes, ou laisser l'utilisateur retoucher l'image dans le studio de
+texture (`studio_open`). Remplacer une seule carte d'un matériau d'un modèle : `material_update`, plus bas. Un envoi vit 24 heures, analyse comprise ; après une coupure ou des adresses expirées,
 `upload_start` avec `upload_id` seul rend les parties qui manquent, avec de nouvelles adresses.
 
 **Licences.** Des codes, qui se cumulent, et dont chaque catégorie a sa liste. Sans aucun, un nouvel asset reçoit
@@ -146,6 +196,42 @@ code que la catégorie ne prend pas rend `asset.license_invalid`, dont le messag
 un contenu pris à d'autres assets doit porter leurs licences avant d'être publié : sinon `asset_publish` rend
 `asset.license_source`, dont le message nomme celles qui manquent. `asset_update` rend le même code s'il retirait une licence
 qu'exige une version publiée.
+
+**Éléments d'un modèle.** Un modèle 3D est un seul fichier GLB : ses clips, son squelette, ses matériaux et leurs images, ses
+niveaux de détail, sa prise et son visage sont dedans, `asset_get` ne les liste donc pas. Cinq outils, prévus, font ce que fait
+le studio 3D, un geste chacun. Voir ce qu'une version contient : `element_list`. Exporter des clips : `clip_extract`, qui crée un
+asset animation, puis `asset_download`. Exporter un matériau, ou une seule de ses cartes avec `map` : `material_extract`, qui
+crée un asset texture, un fichier par carte. Importer une animation : `asset_upload` (catégorie `animation`), puis `clip_add`
+avec son `asset_id`. Importer une texture sur un matériau : `asset_upload` (catégorie `texture`), puis `material_update`.
+Remplacer une seule carte d'un matériau : `material_update` avec `maps`, par exemple `["normal"]`. Remplacer tout un matériau :
+`material_update` avec `replace: true`, ce que la texture n'a pas est alors retiré. Exporter le modèle entier, aux textures
+allégées : `asset_download` avec `textures: compressed`.
+
+- **Extraire** crée un asset et laisse le modèle tel quel. Cela prend du stockage, et le nouvel asset a les licences du modèle.
+  Une animation porte les os, les mouvements et les expressions du visage, jamais le modèle qui les portait. Un matériau sans
+  aucune image devient une couleur unie ; une carte seule devient la couleur de la nouvelle texture.
+- **Poser** crée une nouvelle version du modèle, qui ne devient pas la courante : `asset_update` la rend courante quand
+  l'utilisateur l'accepte. Il n'y a donc rien à retirer ensuite : une version que l'utilisateur refuse reste simplement de côté,
+  ou se supprime par `asset_delete`. Le modèle ne reçoit pas tout seul les licences de ce qu'on y pose : avant d'être publié il
+  doit les porter, voir `asset.license_source` plus haut.
+- **Clips.** Un clip du modèle qui porte le même nom est remplacé, ou les deux sont gardés (`same_name`). Ce que le modèle ne
+  peut pas jouer, os ou formes du visage qui manquent, vient en avertissements du travail et n'arrête rien. Seul un modèle sans
+  squelette ni formes du visage (`asset.not_rigged`), ou des clips dont aucun os ni aucune forme du visage n'est sur le modèle
+  (`asset.clips_incompatible`), est refusé. Une prise du visage est filmée par l'utilisateur, à la caméra, dans le studio
+  (`studio_open`) : une fois enregistrée, c'est un asset animation comme un autre.
+- **Os.** Ils suivent une seule norme de noms, celle de GripForge : `biped-gripforge-v1` pour un humanoïde (`Hip`, `Spine01`,
+  `L_Upperarm`…), et son équivalent pour un quadrupède ou un oiseau. Un modèle ou une animation venus d'ailleurs sont rangés
+  sous ces noms à l'import, quel que soit l'outil qui a fait le fichier ; ceux qui sont générés les ont dès le départ ; une
+  créature custom garde les siens. Ensuite, aucun outil ne renomme ni ne traduit un os : `clip_add` apparie les os par leur nom.
+- **Textures.** `maps` choisit les cartes posées, parmi celles de la texture : `color`, `normal`, `orm` (occlusion, rugosité,
+  métal) et `emissive`. Sans `replace`, le matériau garde ses autres cartes. `repeat` et `turn` n'agissent que sur une texture
+  qui se répète ; une autre est posée une fois. Toutes les parties du modèle qui portent le matériau changent, et un matériau
+  sans dépliage (UV) rend `asset.material_no_uv`. Les textures d'un modèle sont gardées non compressées pour le web ; `asset_download`
+  avec `textures: compressed` donne le modèle avec leur copie allégée.
+- Le squelette lui-même, les niveaux de détail, la prise et le visage sont faits par des générateurs (`generator_list`) : ces
+  outils les lisent, et ils voyagent avec le modèle. Peindre une carte à la main, ou ajuster une animation à l'œil :
+  `studio_open`.
+- Un asset qui n'est ni un modèle 3D ni, quand l'outil en prend une, une animation rend `asset.element_source`.
 
 **Supprimer.** [asset_delete](asset_delete.tool.json) demande une clé qui a la portée `delete`, qu'aucune clé n'a sans que
 son propriétaire l'ait cochée. Deux temps, et le premier ne supprime rien. Sans `confirm` : `removed` est ce qui partirait,

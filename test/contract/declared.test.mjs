@@ -23,6 +23,11 @@ const HOSTED = {
 		'asset_publish',
 		'asset_search',
 		'asset_update',
+		'clip_add',
+		'clip_extract',
+		'element_list',
+		'material_extract',
+		'material_update',
 		'upload_finish',
 		'upload_start'
 	],
@@ -33,7 +38,7 @@ const HOSTED = {
 	docs: ['doc_get', 'doc_search']
 }
 
-test('the tools are declared in their category, and two are still planned', () => {
+test('the tools are declared in their category, and seven are still planned', () => {
 	for (const [id, names] of Object.entries(HOSTED))
 		assert.deepEqual(
 			namesWhere(({ category, runs }) => category === id && runs === 'hosted'),
@@ -46,7 +51,10 @@ test('the tools are declared in their category, and two are still planned', () =
 	assert.equal(tools.length, Object.values(HOSTED).flat().length + LOCAL.length)
 	assert.deepEqual(
 		namesWhere(({ availability }) => availability !== 'stable'),
-		['account_update', 'asset_delete']
+		[
+			...['account_update', 'asset_delete', 'clip_add', 'clip_extract'],
+			...['element_list', 'material_extract', 'material_update']
+		]
 	)
 })
 
@@ -66,6 +74,10 @@ test('a key needs more than reading only for what writes, publishes, spends or d
 		'asset_add',
 		'asset_update',
 		'asset_upload',
+		'clip_add',
+		'clip_extract',
+		'material_extract',
+		'material_update',
 		'studio_open',
 		'upload_finish',
 		'upload_start'
@@ -114,6 +126,10 @@ test('every way to call a tool that is described with conditions has an example'
 		['asset_get', 'asset_id', 'community_id', 'roles', 'textures'],
 		['asset_update', 'name', 'keep', 'kind', 'notes', 'licenses'],
 		['asset_delete', 'version', 'keep_last', 'before', 'confirm'],
+		['clip_extract', 'name', 'version'],
+		['material_extract', 'map', 'name', 'version'],
+		['clip_add', 'clips', 'same_name', 'from_version', 'version', 'notes'],
+		['material_update', 'maps', 'replace', 'repeat', 'turn', 'from_version', 'notes'],
 		['upload_start', 'file_name', 'upload_id'],
 		['upload_finish', 'asset_id', 'category', ...IMPORT_WAYS],
 		['asset_upload', 'asset_id', 'category', ...IMPORT_WAYS],
@@ -200,7 +216,11 @@ test('a storage over its limit also stops a change of an asset and its download 
 			'asset_get',
 			'asset_update',
 			'asset_upload',
+			'clip_add',
+			'clip_extract',
 			'generation_start',
+			'material_extract',
+			'material_update',
 			'upload_finish',
 			'upload_start'
 		]
@@ -750,6 +770,186 @@ test('a key may have a scope that this list does not know yet', () => {
 	assert.deepEqual(scopes.items, { type: 'string' })
 	for (const text of [scopes.description, scopes['x-fr']])
 		assert.match(text, /read, write, spend, publish, delete\./)
+})
+
+const EXTRACTS = ['clip_extract', 'material_extract']
+const PUTS = ['clip_add', 'material_update']
+const ELEMENTS = ['element_list', ...EXTRACTS, ...PUTS]
+
+test('the elements of a 3D model have their own tools, one per gesture: read, take clips or a material out, put them in', () => {
+	for (const name of ELEMENTS) {
+		const { category, availability, runs, cost, annotations, reflects } = tool(name)
+		assert.deepEqual(
+			[category, availability, runs, cost],
+			['assets', 'planned', 'hosted', 'free']
+		)
+		assert.equal(annotations.destructiveHint, false, name)
+		assert.ok(
+			reflects.some(({ page }) => page === 'studio-3d'),
+			name
+		)
+	}
+	const { objects } = contract.categories.find(({ id }) => id === 'assets')
+	for (const object of ['element', 'clip', 'material']) assert.ok(objects.includes(object))
+	const extract = contract.verbs.find(({ id }) => id === 'extract')
+	assert.deepEqual([extract.readOnlyHint, extract.destructiveHint], [false, false])
+	// One gesture per tool: no argument goes with only some of the cases of its tool.
+	assert.deepEqual(
+		namesWhere(({ name }) => /^element_(?!list)/.test(name)),
+		[]
+	)
+	for (const name of [...EXTRACTS, ...PUTS]) {
+		const { access, long, output, examples } = tool(name)
+		assert.deepEqual([access.scope, long], ['write', 'job'], name)
+		assert.deepEqual(output.required, ['job', 'warnings'], name)
+		for (const { output: shown } of examples) assert.equal(shown.job.kind, 'import', name)
+	}
+})
+
+test('element_list names what a version of a model holds: clips, skeleton, materials and maps, LOD, grip, face', () => {
+	const { access, annotations, long, input, output, examples, description } = tool('element_list')
+	assert.deepEqual([access.scope, annotations.readOnlyHint, long], ['read', true, 'none'])
+	assert.deepEqual(input.required, ['asset_id'])
+	assert.deepEqual(Object.keys(input.properties), ['asset_id', 'version'])
+	assert.deepEqual(Object.keys(output.properties), [
+		...['asset', 'clips', 'skeleton', 'materials', 'lods', 'grip', 'face_shapes', 'warnings']
+	])
+	assert.deepEqual(output.required, Object.keys(output.properties))
+	assert.deepEqual(Object.keys(output.properties.clips.items.properties), [
+		...['name', 'duration_s', 'loop', 'root_motion', 'kind']
+	])
+	assert.deepEqual(Object.keys(output.properties.materials.items.properties), ['name', 'maps'])
+	assert.deepEqual(Object.keys(output.properties.lods.items.properties), ['level', 'triangles'])
+	// It names every tool that takes an element out or puts one in.
+	for (const name of [...EXTRACTS, ...PUTS]) assert.match(description.en, new RegExp(name))
+	// A model without any of them is still an answer, not an error.
+	const bare = examples.find(({ output: shown }) => shown.skeleton === null)
+	assert.deepEqual([bare.output.clips, bare.output.grip, bare.output.face_shapes], [[], false, 0])
+})
+
+test('the bones follow the GripForge names, set at import whatever the source, and nothing translates them later', () => {
+	const { skeleton } = tool('element_list').output.properties
+	for (const text of [skeleton.description, skeleton['x-fr']]) {
+		assert.match(text, /biped-gripforge-v1/)
+		assert.match(text, /import/)
+		assert.match(text, /custom/)
+	}
+	// Nothing says any more that a bone keeps the name of the file it came from.
+	const said = JSON.stringify(ELEMENTS.map((name) => tool(name)))
+	assert.doesNotMatch(said, /as the file names them|tels que le fichier les nomme/)
+	const add = tool('clip_add')
+	assert.match(add.description.en, /by name/)
+	assert.match(add.description.fr, /par leur nom/)
+})
+
+test('clip_extract makes a new animation from clips, face included, and changes nothing in the model', () => {
+	const { input, description } = tool('clip_extract')
+	assert.deepEqual(input.required, ['asset_id', 'clips'])
+	assert.deepEqual(Object.keys(input.properties), ['asset_id', 'version', 'clips', 'name'])
+	assert.equal(input.properties.clips.minItems, 1)
+	assert.match(description.en, /new animation asset/)
+	assert.match(description.en, /face expressions/)
+	assert.match(description.fr, /expressions du visage/)
+	assert.match(description.en, /The model does not change/)
+	assert.match(description.fr, /Le modèle ne change pas/)
+	assert.match(description.en, /asset_download/)
+})
+
+const MAPS = ['color', 'normal', 'orm', 'occlusion', 'emissive']
+
+test('material_extract makes a new texture from a material, or from one map of it alone', () => {
+	const { input, description, examples } = tool('material_extract')
+	assert.deepEqual(input.required, ['asset_id', 'material'])
+	assert.deepEqual(Object.keys(input.properties), [
+		...['asset_id', 'version', 'material', 'map', 'name']
+	])
+	assert.deepEqual(input.properties.map.enum, MAPS)
+	assert.match(description.en, /new texture asset/)
+	assert.match(description.en, /The model does not change/)
+	assert.match(description.fr, /Le modèle ne change pas/)
+	assert.match(description.en, /asset_download/)
+	assert.ok(examples.some(({ input: given }) => given.map === 'normal'))
+})
+
+test('clip_add puts the clips of an animation of the user on a model: a new version, never the current one', () => {
+	const { input, description } = tool('clip_add')
+	assert.deepEqual(input.required, ['asset_id', 'from_asset_id'])
+	assert.deepEqual(Object.keys(input.properties), [
+		...['asset_id', 'version', 'from_asset_id', 'from_version', 'clips', 'same_name', 'notes']
+	])
+	assert.match(description.en, /does not become the current one/)
+	assert.match(description.fr, /ne devient pas la courante/)
+	// A file of the computer first becomes an asset: nothing is sent to this tool.
+	assert.match(description.en, /asset_upload/)
+	assert.match(input.properties.version.description, /latest ready one/)
+	// As on the site: a clip of the same name is replaced, or both are kept.
+	assert.deepEqual(input.properties.same_name.enum, ['replace', 'keep_both'])
+	// What the model cannot play is said, and stops nothing.
+	assert.match(description.en, /warnings/)
+})
+
+test('material_update puts a texture on a material as the site does: chosen maps, whole material, repeat and turn', () => {
+	const { input, description } = tool('material_update')
+	assert.deepEqual(input.required, ['asset_id', 'material', 'from_asset_id'])
+	assert.deepEqual(Object.keys(input.properties), [
+		...['asset_id', 'version', 'material', 'from_asset_id', 'from_version'],
+		...['maps', 'replace', 'repeat', 'turn', 'notes']
+	])
+	const { maps, replace, repeat, turn, version } = input.properties
+	// The images that a texture asset has: an occlusion alone is not one of them, it is in orm.
+	assert.deepEqual(maps.items.enum, ['color', 'normal', 'orm', 'emissive'])
+	assert.deepEqual([maps.minItems, maps.uniqueItems], [1, true])
+	assert.equal(replace.type, 'boolean')
+	assert.deepEqual([repeat.minimum, repeat.maximum], [0.1, 50])
+	assert.deepEqual([turn.minimum, turn.maximum], [0, 360])
+	assert.match(version.description, /latest ready one/)
+	assert.match(description.en, /does not become the current one/)
+	assert.match(description.fr, /ne devient pas la courante/)
+	// One map alone can be replaced, and nothing has to be taken off afterwards.
+	assert.match(description.en, /one map alone/)
+	assert.match(description.fr, /une seule carte/)
+	const shown = tool('material_update').examples.map(({ input: given }) => given)
+	assert.ok(shown.some(({ maps: put }) => put?.length === 1))
+	assert.ok(shown.some(({ replace: whole }) => whole === true))
+})
+
+test('an asset of the wrong kind, an element that is not there, a model that cannot play or a material without UV is refused with what to do', () => {
+	const refusals = {
+		element_list: [],
+		clip_extract: ['asset.element_not_found'],
+		material_extract: ['asset.element_not_found'],
+		clip_add: ['asset.element_not_found', 'asset.not_rigged', 'asset.clips_incompatible'],
+		material_update: ['asset.element_not_found', 'asset.material_no_uv']
+	}
+	for (const [name, codes] of Object.entries(refusals))
+		for (const code of [...codes, 'asset.element_source', 'asset.version_not_ready']) {
+			assert.ok(tool(name).errors.includes(code), `${name}, ${code}`)
+			fix(code)
+		}
+	for (const name of [...EXTRACTS, ...PUTS])
+		assert.ok(tool(name).errors.includes('disk_usage.over'), name)
+	// Each code is only where it can happen.
+	assert.deepEqual(
+		namesWhere(({ errors }) => errors.includes('asset.not_rigged')),
+		['clip_add']
+	)
+	assert.deepEqual(
+		namesWhere(({ errors }) => errors.includes('asset.material_no_uv')),
+		['material_update']
+	)
+	assert.match(fix('asset.element_not_found').en, /element_list/)
+	assert.match(fix('asset.not_rigged').en, /model3d\.autorig/)
+	// As on the site: refused only when no bone and no face shape fits.
+	assert.match(fix('asset.clips_incompatible').en, /^Nothing was made: no bone and no face shape/)
+	assert.match(
+		fix('asset.clips_incompatible').fr,
+		/^Rien n'a été créé : aucun os ni aucune forme/
+	)
+	// The asset read may be the wrong one too, not only the one that is put.
+	const source = fix('asset.element_source')
+	assert.match(source.en, /asset_id.*from_asset_id/s)
+	assert.match(source.fr, /asset_id.*from_asset_id/s)
+	for (const name of ELEMENTS) assert.ok(!tool(name).errors.includes('asset.pack_route'), name)
 })
 
 test('an empty confirm is no preview: it is refused before anything is read', () => {

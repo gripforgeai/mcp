@@ -56,6 +56,15 @@
       "destructiveHint": false
     },
     {
+      "id": "extract",
+      "meaning": {
+        "en": "Make a new thing from a part of another, which stays as it is.",
+        "fr": "Faire une nouvelle chose d'une partie d'une autre, qui reste telle quelle."
+      },
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    {
       "id": "publish",
       "meaning": {
         "en": "Make something public, or withdraw it.",

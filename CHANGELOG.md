@@ -88,8 +88,13 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: planned, `asset_delete` deletes a version, the old versions or the original file of a version, in two steps: a
   preview, then `confirm`. It needs a key with the new scope `delete`. A whole asset is still deleted on the site: the tool
   gives the link. Not served yet.
+- Added: planned, five tools reach the elements inside a 3D model, one gesture each. `element_list` reads its clips, its
+  skeleton, its materials and their maps, its levels of detail, its grip and its face. `clip_extract` and `material_extract`
+  export clips or a material as a new asset. `clip_add` and `material_update` import an animation or a texture of the user into
+  a model, as a new version; `material_update` may replace one map alone, or the whole material. Not served yet.
 - Changed: the ceiling of `tools/list` bears on the longest list that one client receives, hosted or local, not on every tool
-  together. The ceiling goes from 60 to 68 KiB.
+  together. The ceiling goes from 60 to 76 KiB, and that of the descriptions from 8 to 9 KiB: the elements of a 3D model have
+  one tool per gesture, five in all, instead of three tools with arguments that only go with some cases.
 
 ## 0.1.168
 

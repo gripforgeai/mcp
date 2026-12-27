@@ -604,6 +604,125 @@ export interface Tools {
 		}
 		output: Shapes['job/jobResult']
 	}
+	/** Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. What the model cannot play comes as warnings. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. Returns a job of kind import; read it with job_get. */
+	clip_add: {
+		input: {
+			/** 3D model of the space of this key that receives them. */
+			asset_id: string
+			/** Version of the model to start from. Left out: the latest ready one. */
+			version?: number
+			/** Animation of the space of this key whose clips are added. */
+			from_asset_id: string
+			/** Version of it that is read. Left out: its current one. */
+			from_version?: number
+			/** Only these clips of it, by the names of element_list. Left out: all of them. */
+			clips?: string[]
+			/** A clip of the model that has the same name: replace takes its place, keep_both numbers the new one. Left out: replace. */
+			same_name?: "replace" | "keep_both"
+			/** What this version changes. */
+			notes?: string
+		}
+		output: Shapes['job/jobResult']
+	}
+	/** Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the file. The new asset has the licenses of the model. */
+	clip_extract: {
+		input: {
+			/** 3D model or animation of the space of this key, from asset_search. */
+			asset_id: string
+			/** Version read. Left out: the current one. */
+			version?: number
+			/** Names of clips: together they become one new animation asset. */
+			clips: string[]
+			/** Name of the new asset. Left out: made from the model and the element. */
+			name?: string
+		}
+		output: Shapes['job/jobResult']
+	}
+	/** Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. They are all in its main GLB file: asset_get lists the files, this tool what that file holds. Export clips: clip_extract; a material: material_extract. Import an animation into a model: clip_add; a texture onto a material: material_update. */
+	element_list: {
+		input: {
+			/** 3D model or animation of the space of this key, from asset_search. */
+			asset_id: string
+			/** Version read. Left out: the current one. */
+			version?: number
+		}
+		output: {
+			asset: Shapes['asset/asset']
+			clips: ({
+				name: string
+				duration_s: number
+				loop: boolean
+				/** true: the body moves forward, not on the spot. */
+				root_motion: boolean
+				/** idle, walk, run, attack, hit, death, jump, reload, crouch… Null: not recognised. */
+				kind: string | null
+			})[]
+			/** Null without bones. bones: the GripForge names set at import (biped-gripforge-v1 for a humanoid); a custom rig keeps its own. */
+			skeleton: {
+				/** humanoid, quadruped, bird or custom. Null: not known. */
+				rig: string | null
+				bones: string[]
+			} | null
+			materials: {
+				name: string
+				/** Images it has: color, normal, orm, occlusion, emissive… Empty: a plain colour. */
+				maps: string[]
+			}[]
+			/** Levels of detail in the file, 0 first. Empty: none. */
+			lods: {
+				level: number
+				triangles: number
+			}[]
+			/** true: the file says where a hand holds it. */
+			grip: boolean
+			/** Number of face shapes. 0: no face to animate. */
+			face_shapes: number
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. The new asset has the licenses of the model. */
+	material_extract: {
+		input: {
+			/** 3D model of the space of this key, from asset_search. */
+			asset_id: string
+			/** Version read. Left out: the current one. */
+			version?: number
+			/** Name of the material, from element_list. One without any image becomes a plain colour. */
+			material: string
+			/** Only this map of it, which becomes the color of the new texture. Left out: every map it has. */
+			map?: "color" | "normal" | "orm" | "occlusion" | "emissive"
+			/** Name of the new asset. Left out: made from the model and the element. */
+			name?: string
+		}
+		output: Shapes['job/jobResult']
+	}
+	/** Put a texture on a material of a 3D model, from a texture asset of the user: every map it has, or those of maps, to replace one map alone. replace changes the whole material. Makes a new version, which does not become the current one. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. Returns a job of kind import; read it with job_get. */
+	material_update: {
+		input: {
+			/** 3D model of the space of this key whose material changes. */
+			asset_id: string
+			/** Version of the model to start from. Left out: the latest ready one. */
+			version?: number
+			/** Name of the material that receives the texture, from element_list. Every part of the model that has it changes. */
+			material: string
+			/** Texture of the space of this key that is put on it. */
+			from_asset_id: string
+			/** Version of it that is read. Left out: its current one. */
+			from_version?: number
+			/** Maps of the texture that are put. Left out: every map it has. The others stay those of the material, unless replace. */
+			maps?: ("color" | "normal" | "orm" | "emissive")[]
+			/** true: the whole material is replaced, and what the texture does not have is taken off. Left out: false. */
+			replace?: boolean
+			/** Tiles per unit of UV, for a texture that repeats. Left out: from the real size of its tile, else 1. */
+			repeat?: number
+			/** Rotation in degrees, for a texture that repeats. Left out: 0. */
+			turn?: number
+			/** What this version changes. */
+			notes?: string
+		}
+		output: Shapes['job/jobResult']
+	}
 	/** Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the other maps of a texture, the faces of a sky or the .blend of a model. analyze only looks at them and advises. To replace one map only: studio_open. Returns a job of kind import; read it with job_get. */
 	upload_finish: {
 		input: {
