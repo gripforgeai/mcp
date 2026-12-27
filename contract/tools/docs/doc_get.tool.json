@@ -29,8 +29,8 @@
     "fr": "Lire la documentation"
   },
   "description": {
-    "en": "Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search. A recipe per task of several steps: the doc_id guides lists them.",
-    "fr": "Lit une page de la documentation de GripForge, en Markdown. Une page longue donne d'abord son introduction et ses sections : rappeler avec une section. Trouver une page avec doc_search. Une recette par tâche à plusieurs étapes : le doc_id guides les liste."
+    "en": "Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search. A recipe per task of several steps: the doc_id mcp/guides lists them.",
+    "fr": "Lit une page de la documentation de GripForge, en Markdown. Une page longue donne d'abord son introduction et ses sections : rappeler avec une section. Trouver une page avec doc_search. Une recette par tâche à plusieurs étapes : le doc_id mcp/guides les liste."
   },
   "input": {
     "type": "object",
@@ -174,10 +174,10 @@
         "fr": "Lister les recettes"
       },
       "input": {
-        "doc_id": "guides"
+        "doc_id": "mcp/guides"
       },
       "output": {
-        "doc_id": "guides",
+        "doc_id": "mcp/guides",
         "title": "$any",
         "text": "$any",
         "complete": "$any",
@@ -193,11 +193,11 @@
         "fr": "Lire les étapes d'une recette"
       },
       "input": {
-        "doc_id": "guide-generate",
+        "doc_id": "mcp/guides/generate",
         "section": "steps"
       },
       "output": {
-        "doc_id": "guide-generate",
+        "doc_id": "mcp/guides/generate",
         "title": "$any",
         "text": "$any",
         "complete": true,

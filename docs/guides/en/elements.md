@@ -1,12 +1,14 @@
 # Import and export the animations and textures of a 3D model
 
-[Recipes](README.md) · [Version française](../fr/elements.md)
+[Recipes](README.md)
 
-Generated from the contract by `npm run gen`: [do not edit](../README.md).
+[Version française](../fr/elements.md)
 
-An agent reads this page with `doc_get`: its `doc_id` is `guide-elements`.
+Generated from the contract by `npm run gen`: [do not edit](../README.md). An agent reads this page with `doc_get`: its `doc_id` is `mcp/guides/elements`.
 
-> **Planned.** Not available yet: `clip_add`, `clip_extract`, `element_list`, `material_extract`, `material_update`. A step that needs one of them can only be done once the tool is in your list.
+Read what a 3D model holds, export clips or a material, add an animation or a texture to it.
+
+> **Planned.** Not available yet: `clip_add`, `clip_extract`, `element_list`, `material_extract`, `material_update`. A step that calls one of them can only be done once the tool is in your list.
 
 A 3D model holds its elements in its main GLB file: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. `element_list` reads them. Exporting an element makes a new asset and leaves the model as it is. Putting one in makes a new version of the model, which does not become the current one.
 
@@ -51,7 +53,7 @@ A 3D model holds its elements in its main GLB file: clips, skeleton and bones, m
    }
    ```
 
-4. Each export returns a job of kind import. Read it, then save the files of the new asset with `asset_download`: see `guide-export`. The new asset has the licenses of the model.
+4. Each export returns a job of kind import. Read it, then save the files of the new asset with `asset_download`: see `mcp/guides/export`. The new asset has the licenses of the model.
 
    ```json
    {
@@ -62,7 +64,7 @@ A 3D model holds its elements in its main GLB file: clips, skeleton and bones, m
    }
    ```
 
-5. Import an animation into the model. The animation must be an asset of the user first: a file of the computer goes through `guide-import`, a community asset through `asset_add`. `clips` chooses some of its clips; left out, all of them.
+5. Import an animation into the model. The animation must be an asset of the user first: a file of the computer goes through `mcp/guides/import`, a community asset through `asset_add`. `clips` chooses some of its clips; left out, all of them.
 
    ```json
    {
@@ -91,7 +93,7 @@ A 3D model holds its elements in its main GLB file: clips, skeleton and bones, m
    }
    ```
 
-7. Both return a job. Its warnings say what the model cannot play: tell them to the user. The result is a new version: show it, and make it current only if the user accepts it, see `guide-versions`.
+7. Both return a job. Its warnings say what the model cannot play: tell them to the user. The result is a new version: show it, and make it current only if the user accepts it, see `mcp/guides/versions`.
 
    ```json
    {
@@ -102,11 +104,11 @@ A 3D model holds its elements in its main GLB file: clips, skeleton and bones, m
    }
    ```
 
-`$fixture.…` stands for a value read in an answer before, such as an identifier: never a value to guess.
+`$fixture.…` stands for a value read in an answer before, such as an identifier, or given by the user: never a value to guess.
 
 ## Bones and clips
 
-Bones follow one naming, the GripForge one, set when a model or an animation is imported or generated; a custom creature keeps its own. `clip_add` matches bones by name and never renames or translates one. Missing bones or face shapes come as warnings and stop nothing. Only a model with neither skeleton nor face shapes (`asset.not_rigged`), or clips of which nothing is on the model (`asset.clips_incompatible`), is refused: a skeleton is made by a process, see `guide-rig`.
+Bones follow one naming, the GripForge one, set when a model or an animation is imported or generated; a custom creature keeps its own. `clip_add` matches bones by name and never renames or translates one. Missing bones or face shapes come as warnings and stop nothing. Only a model with neither skeleton nor face shapes (`asset.not_rigged`), or clips of which nothing is on the model (`asset.clips_incompatible`), is refused: a skeleton is made by a process, see `mcp/guides/rig`.
 
 ## Textures
 
@@ -114,4 +116,4 @@ Bones follow one naming, the GripForge one, set when a model or an animation is 
 
 ## Skeleton, LOD, grip, face
 
-They are made by processes of `generator_list` and read by `element_list`. They travel with the model: exporting the model exports them, see `guide-export`. To paint a map by hand, or to fit an animation by eye: `guide-studio`.
+They are made by processes of `generator_list` and read by `element_list`. They travel with the model: exporting the model exports them, see `mcp/guides/export`. To paint a map by hand, or to fit an animation by eye: `mcp/guides/studio`.

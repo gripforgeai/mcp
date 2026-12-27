@@ -1,12 +1,14 @@
 # Travailler avec les versions d'un asset
 
-[Recettes](README.md) · [English version](../en/versions.md)
+[Recettes](README.md)
 
-Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
+[English version](../en/versions.md)
 
-Un agent lit cette page avec `doc_get` : son `doc_id` est `guide-versions`.
+Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md). Un agent lit cette page avec `doc_get` : son `doc_id` est `mcp/guides/versions`.
 
-> **Prévu.** Pas encore disponible : `asset_delete`. Une étape qui en demande un ne se fait qu'une fois l'outil dans votre liste.
+Lire une version, la rendre courante si l'utilisateur l'accepte, la noter, supprimer les anciennes en deux temps.
+
+> **Prévu.** Pas encore disponible : `asset_delete`. Une étape qui en appelle un ne se fait qu'une fois l'outil dans votre liste.
 
 Un traitement, un import ou une session de studio ajoute une version à un asset. Cette version ne devient jamais la courante d'elle-même : l'utilisateur décide. D'ici là, `asset_get` et `asset_download` rendent encore la courante, sauf si on leur donne le numéro de la nouvelle.
 
@@ -23,7 +25,7 @@ Un traitement, un import ou une session de studio ajoute une version à un asset
    }
    ```
 
-2. Lire la nouvelle version par son numéro, lu dans le travail qui l'a faite ou dans cette liste : `files` sont alors ceux de cette version.
+2. Lire la nouvelle version par son numéro, lu dans le travail qui l'a faite ou dans cette liste : `files` sont alors ceux de cette version. Une réponse peut porter l'avertissement `asset.version_not_current` : il dit la même chose, et ne bloque rien.
 
    ```json
    {
@@ -89,7 +91,7 @@ Un traitement, un import ou une session de studio ajoute une version à un asset
    }
    ```
 
-`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant : jamais une valeur à deviner.
+`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant, ou donnée par l'utilisateur : jamais une valeur à deviner.
 
 ## Ce qui peut être supprimé
 

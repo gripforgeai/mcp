@@ -4,7 +4,7 @@
 
 **Lire la documentation**
 
-Lit une page de la documentation de GripForge, en Markdown. Une page longue donne d'abord son introduction et ses sections : rappeler avec une section. Trouver une page avec doc_search. Une recette par tâche à plusieurs étapes : le doc_id guides les liste.
+Lit une page de la documentation de GripForge, en Markdown. Une page longue donne d'abord son introduction et ses sections : rappeler avec une section. Trouver une page avec doc_search. Une recette par tâche à plusieurs étapes : le doc_id mcp/guides les liste.
 
 |  |  |
 | --- | --- |
@@ -147,7 +147,7 @@ Appel :
 {
   "name": "doc_get",
   "arguments": {
-    "doc_id": "guides"
+    "doc_id": "mcp/guides"
   }
 }
 ```
@@ -156,7 +156,7 @@ Résultat :
 
 ```json
 {
-  "doc_id": "guides",
+  "doc_id": "mcp/guides",
   "title": "$any",
   "text": "$any",
   "complete": "$any",
@@ -175,7 +175,7 @@ Appel :
 {
   "name": "doc_get",
   "arguments": {
-    "doc_id": "guide-generate",
+    "doc_id": "mcp/guides/generate",
     "section": "steps"
   }
 }
@@ -185,7 +185,7 @@ Résultat :
 
 ```json
 {
-  "doc_id": "guide-generate",
+  "doc_id": "mcp/guides/generate",
   "title": "$any",
   "text": "$any",
   "complete": true,

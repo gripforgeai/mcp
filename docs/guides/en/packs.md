@@ -1,12 +1,16 @@
 # Sort assets into projects and packs
 
-[Recipes](README.md) · [Version française](../fr/packs.md)
+[Recipes](README.md)
 
-Generated from the contract by `npm run gen`: [do not edit](../README.md).
+[Version française](../fr/packs.md)
 
-An agent reads this page with `doc_get`: its `doc_id` is `guide-packs`.
+Generated from the contract by `npm run gen`: [do not edit](../README.md). An agent reads this page with `doc_get`: its `doc_id` is `mcp/guides/packs`.
 
-> **Planned.** Not available yet: `pack_save`, `project_delete`, `project_list`, `project_save`. A step that needs one of them can only be done once the tool is in your list.
+List the projects, move assets into one, then create or change a pack from assets of one same project.
+
+> **Planned.** Not available yet: `pack_save`, `project_list`, `project_save`. A step that calls one of them can only be done once the tool is in your list.
+
+> Not available yet, and only named on this page: `project_delete`. No step calls them.
 
 A project is a folder of "My assets": it is not a game. An asset is in one project or in none. A pack is an asset that holds other assets, all of one same project, and no other pack.
 
@@ -108,7 +112,7 @@ A project is a folder of "My assets": it is not a game. An asset is in one proje
    }
    ```
 
-`$fixture.…` stands for a value read in an answer before, such as an identifier: never a value to guess.
+`$fixture.…` stands for a value read in an answer before, such as an identifier, or given by the user: never a value to guess.
 
 ## Delete a project
 
@@ -116,4 +120,4 @@ A project is a folder of "My assets": it is not a game. An asset is in one proje
 
 ## Packs and the community
 
-`asset_add` copies a community pack with the assets it holds, in a project of its own. Publishing a pack follows `guide-publish`: tell the user the items that nobody else will see. Exporting the items of a pack: `guide-export`.
+`asset_add` copies a community pack with the assets it holds, in a project of its own. Publishing a pack follows `mcp/guides/publish`: tell the user the items that nobody else will see. Exporting the items of a pack: `mcp/guides/export`.

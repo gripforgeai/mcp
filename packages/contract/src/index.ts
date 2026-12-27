@@ -7,7 +7,15 @@ export {
 	type Measure
 } from './contract-rules.js'
 export { citedTools, PRICE } from './cited.js'
-export { docIdOf, GUIDES_DOC_ID, textsOfGuide, toolsOfGuide } from './guide-rules.js'
+export {
+	docIdOf,
+	GUIDES_DOC_ID,
+	namedToolsOfGuide,
+	sectionIdOf,
+	STEPS_SECTION,
+	textsOfGuide,
+	toolsOfGuide
+} from './guide-rules.js'
 export { isObject } from './json-schema.js'
 export { hiddenBy, toolListEntry, type ToolListEntry } from './listing.js'
 export { checkContract, ContractError, loadContract, readContractFiles } from './load.js'

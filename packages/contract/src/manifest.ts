@@ -1,6 +1,6 @@
 // The manifest: the whole contract in one file, for readers that must not run or parse anything else.
 import { createHash } from 'node:crypto'
-import { docIdOf, GUIDES_DOC_ID, toolsOfGuide } from './guide-rules.js'
+import { docIdOf, GUIDES_DOC_ID, namedToolsOfGuide, toolsOfGuide } from './guide-rules.js'
 import { ownParamsOf } from './studio-urls.js'
 import type {
 	Contract,
@@ -14,10 +14,13 @@ import type {
 /** A tool of the manifest: its declaration, where every `$ref` is replaced by what it points to. */
 export type ManifestTool = Omit<ToolDeclaration, 'schema'>
 
-/** A recipe of the manifest: what doc_get serves as the page `doc_id`, and the tools it calls or names. */
+/** A recipe of the manifest: what doc_get serves as the page `doc_id`. */
 export interface ManifestGuide extends Omit<GuideDeclaration, 'schema'> {
 	doc_id: string
+	/** The tools that its steps call. While one is not served, the steps that call it cannot be done. */
 	tools: string[]
+	/** The tools that its texts name and that no step calls. */
+	named: string[]
 }
 
 export interface Manifest extends Omit<
@@ -89,7 +92,8 @@ function manifestGuide(guide: Guide, contract: Contract): ManifestGuide {
 		title,
 		summary,
 		skill,
-		tools: toolsOfGuide(guide, contract),
+		tools: toolsOfGuide(guide),
+		named: namedToolsOfGuide(guide, contract),
 		intro,
 		steps: steps.map(({ text, needs_yes, call }) => ({
 			text,

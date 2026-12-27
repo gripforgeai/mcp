@@ -18,8 +18,10 @@ const list = contract.tools.map(toolListEntry)
   [generated/manifest.json](../../generated/README.md). `fingerprintOf(manifest)` computes its fingerprint
   again.
 - `contract.guides` holds the recipes and `contract.guideIndex` the page that lists them. `docIdOf(id)` gives the id that
-  `doc_get` takes for a recipe, `guides` is the one of the list, `toolsOfGuide(guide, contract)` the tools a recipe calls
-  or names, and `citedTools(text, contract)` the tools that any text names.
+  `doc_get` takes for a recipe, `mcp/guides/<id>`; `mcp/guides` is the one of the list. `sectionIdOf(title)` gives the name
+  of a section, from its English title; the steps are the section `steps`. `toolsOfGuide(guide)` gives the tools that the
+  steps of a recipe call, `namedToolsOfGuide(guide, contract)` those that its texts only name, and
+  `citedTools(text, contract)` the tools that any text names.
 - `checkContract(files, { version, awaited })` returns every problem, the rules about the whole included:
   sizes, instructions, published tools. `npm run guard:contract` uses it.
 - `createValidator()` gives the JSON Schema validator of the contract, and `problemsOf(validate, value)` one
@@ -38,7 +40,8 @@ The only dependency is `ajv`, which validates JSON Schema.
 
 **Français.** Lit et vérifie le [contrat des outils](../../contract/README.md). Non publié seul.
 `contract.guides` porte les recettes et `contract.guideIndex` la page qui les liste ; `docIdOf(id)` donne l'identifiant
-que `doc_get` prend pour une recette, et `toolsOfGuide` les outils qu'elle appelle ou nomme.
+que `doc_get` prend pour une recette, `sectionIdOf(titre)` le nom d'une section, `toolsOfGuide` les outils que ses étapes
+appellent, et `namedToolsOfGuide` ceux que ses textes nomment seulement.
 `loadContract(dossier)` rend les listes, les formes et les outils, chaque `$ref` remplacé par sa forme ; il
 lève une `ContractError` qui liste tous les problèmes. `toolListEntry(outil)` donne un outil tel que
 `tools/list` l'envoie, en anglais seulement et avec la forme courte

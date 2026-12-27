@@ -4,7 +4,7 @@
 
 **Publier ou retirer un asset**
 
-Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version, licences dites (asset_get ; asset_update pose celles choisies). Fichier importé : faire confirmer le droit de partage. Pack : dire d'abord les éléments que nul autre ne verra (published false). Les copies restent après retrait.
+Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version, licences dites. Fichier importé : faire confirmer le droit de partage. Pack : dire d'abord les éléments que nul autre ne verra. Les copies restent après retrait. Recette : doc_get mcp/guides/publish.
 
 |  |  |
 | --- | --- |

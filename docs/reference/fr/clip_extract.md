@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Exporte des clips d'un modèle 3D ou d'une animation en un nouvel asset animation : os, mouvements et expressions du visage, sans le modèle. Donner leurs noms, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite le fichier. Le nouvel asset a les licences du modèle.
+Exporte des clips d'un modèle 3D ou d'une animation en un nouvel asset animation : os, mouvements et expressions du visage, sans le modèle. Donner leurs noms, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite le fichier. Recette : doc_get mcp/guides/elements.
 
 |  |  |
 | --- | --- |
@@ -41,6 +41,7 @@ Exporte des clips d'un modèle 3D ou d'une animation en un nouvel asset animatio
 | `job.cost` | `number \| null` | non | Coût en crédits. Null quand le compte ne voit pas de coût. |
 | `job.charged` | `number \| null` | non | Crédits réellement débités. Un échec ne débite rien. |
 | `job.poll_after_s` | `number \| null` | non | Secondes à attendre avant job_get. Null quand le travail est fini. |
+| `job.created_at` | `string` | non | Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier. |
 | `job.result` | `object \| null` | non |  |
 | `job.result.assets` | `object[]` | oui |  |
 | `job.result.assets[].asset_id` | `string` | oui |  |

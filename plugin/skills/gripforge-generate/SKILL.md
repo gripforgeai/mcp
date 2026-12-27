@@ -5,6 +5,8 @@ description: "Generate a GripForge asset from a text or an image, or process an 
 
 # Generate an asset
 
+Choose a generator, read its parameters, start it; confirm a cost only when the weekly usage does not pay.
+
 A generator makes a new asset, a process makes a new version of an asset: both are started by `generation_start`. There is no quote to ask for. While the weekly usage of the subscription pays, it starts at once. When credits or an included creation would pay, nothing starts: the answer announces the cost, and the same call with `confirm` starts it after a clear yes of the user.
 
 ## Steps
@@ -69,7 +71,7 @@ A generator makes a new asset, a process makes a new version of an asset: both a
    }
    ```
 
-`$fixture.…` stands for a value read in an answer before, such as an identifier: never a value to guess.
+`$fixture.…` stands for a value read in an answer before, such as an identifier, or given by the user: never a value to guess.
 
 ## A 3D model from a text
 
@@ -81,16 +83,16 @@ Each start follows the steps above: a new start, and a new yes when it has a cos
 
 ## Processes on an asset
 
-Skeleton, real size and orientation, LOD, finish, weapon grip, face, edit by a sentence, maps of a texture: each is a generator of `generator_list` that takes an asset. It adds a version, which does not become the current one: see `guide-versions`. The next process starts from the latest ready version unless `params` holds a `versionId`. A skeleton then an animation: `guide-rig`.
+Skeleton, real size and orientation, LOD, finish, weapon grip, face, edit by a sentence, maps of a texture: each is a generator of `generator_list` that takes an asset. It adds a version, which does not become the current one: see `mcp/guides/versions`. The next process starts from the latest ready version unless `params` holds a `versionId`. A skeleton then an animation: `mcp/guides/rig`.
 
 ## Warnings and refusals
 
 - `credits.quota_near`: nothing is blocked. Tell the user the part of the weekly usage that is used, in percent, never as a number of credits.
 - `credits.cannot_pay`: nothing was started. Give the user the message and its link; an agent never buys.
-- What pays, and in which order: `guide-credits`.
+- What pays, and in which order: `mcp/guides/credits`.
 
 ## Let the user start it
 
 `generation_open` opens the page of the site that creates, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. GripForge generates no sound, and does not build or publish a game: say so, and offer the assets.
 
-The server holds the latest version of this text: read it with `doc_get`, `doc_id` `guide-generate`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.
+The server holds the latest version of this text: read it with `doc_get`, `doc_id` `mcp/guides/generate`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.

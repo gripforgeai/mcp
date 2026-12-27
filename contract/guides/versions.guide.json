@@ -33,8 +33,8 @@
     },
     {
       "text": {
-        "en": "Read the new version by its number, from the job that made it or from that list: `files` are then those of that version.",
-        "fr": "Lire la nouvelle version par son numéro, lu dans le travail qui l'a faite ou dans cette liste : `files` sont alors ceux de cette version."
+        "en": "Read the new version by its number, from the job that made it or from that list: `files` are then those of that version. An answer may carry the warning `asset.version_not_current`: it says the same thing, and blocks nothing.",
+        "fr": "Lire la nouvelle version par son numéro, lu dans le travail qui l'a faite ou dans cette liste : `files` sont alors ceux de cette version. Une réponse peut porter l'avertissement `asset.version_not_current` : il dit la même chose, et ne bloque rien."
       },
       "call": {
         "tool": "asset_get",
@@ -111,7 +111,7 @@
   ],
   "sections": [
     {
-      "id": "delete",
+      "id": "what-can-be-deleted",
       "title": {
         "en": "What can be deleted",
         "fr": "Ce qui peut être supprimé"

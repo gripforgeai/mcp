@@ -4,7 +4,7 @@
 
 **Read the documentation**
 
-Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search. A recipe per task of several steps: the doc_id guides lists them.
+Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search. A recipe per task of several steps: the doc_id mcp/guides lists them.
 
 |  |  |
 | --- | --- |
@@ -147,7 +147,7 @@ Call:
 {
   "name": "doc_get",
   "arguments": {
-    "doc_id": "guides"
+    "doc_id": "mcp/guides"
   }
 }
 ```
@@ -156,7 +156,7 @@ Result:
 
 ```json
 {
-  "doc_id": "guides",
+  "doc_id": "mcp/guides",
   "title": "$any",
   "text": "$any",
   "complete": "$any",
@@ -175,7 +175,7 @@ Call:
 {
   "name": "doc_get",
   "arguments": {
-    "doc_id": "guide-generate",
+    "doc_id": "mcp/guides/generate",
     "section": "steps"
   }
 }
@@ -185,7 +185,7 @@ Result:
 
 ```json
 {
-  "doc_id": "guide-generate",
+  "doc_id": "mcp/guides/generate",
   "title": "$any",
   "text": "$any",
   "complete": true,

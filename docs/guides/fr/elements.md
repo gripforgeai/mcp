@@ -1,12 +1,14 @@
 # Importer et exporter les animations et textures d'un modèle 3D
 
-[Recettes](README.md) · [English version](../en/elements.md)
+[Recettes](README.md)
 
-Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
+[English version](../en/elements.md)
 
-Un agent lit cette page avec `doc_get` : son `doc_id` est `guide-elements`.
+Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md). Un agent lit cette page avec `doc_get` : son `doc_id` est `mcp/guides/elements`.
 
-> **Prévu.** Pas encore disponible : `clip_add`, `clip_extract`, `element_list`, `material_extract`, `material_update`. Une étape qui en demande un ne se fait qu'une fois l'outil dans votre liste.
+Lire ce que contient un modèle 3D, exporter des clips ou un matériau, y ajouter une animation ou une texture.
+
+> **Prévu.** Pas encore disponible : `clip_add`, `clip_extract`, `element_list`, `material_extract`, `material_update`. Une étape qui en appelle un ne se fait qu'une fois l'outil dans votre liste.
 
 Un modèle 3D porte ses éléments dans son fichier GLB principal : clips, squelette et os, matériaux et leurs cartes, niveaux de LOD, prise d'arme, formes de visage. `element_list` les lit. Exporter un élément fait un nouvel asset et laisse le modèle tel quel. En mettre un fait une nouvelle version du modèle, qui ne devient pas la courante.
 
@@ -51,7 +53,7 @@ Un modèle 3D porte ses éléments dans son fichier GLB principal : clips, squel
    }
    ```
 
-4. Chaque export rend un travail de type import. Le lire, puis enregistrer les fichiers du nouvel asset avec `asset_download` : voir `guide-export`. Le nouvel asset a les licences du modèle.
+4. Chaque export rend un travail de type import. Le lire, puis enregistrer les fichiers du nouvel asset avec `asset_download` : voir `mcp/guides/export`. Le nouvel asset a les licences du modèle.
 
    ```json
    {
@@ -62,7 +64,7 @@ Un modèle 3D porte ses éléments dans son fichier GLB principal : clips, squel
    }
    ```
 
-5. Importer une animation dans le modèle. L'animation doit d'abord être un asset de l'utilisateur : un fichier de l'ordinateur passe par `guide-import`, un asset de la communauté par `asset_add`. `clips` choisit certains de ses clips ; absent, tous.
+5. Importer une animation dans le modèle. L'animation doit d'abord être un asset de l'utilisateur : un fichier de l'ordinateur passe par `mcp/guides/import`, un asset de la communauté par `asset_add`. `clips` choisit certains de ses clips ; absent, tous.
 
    ```json
    {
@@ -91,7 +93,7 @@ Un modèle 3D porte ses éléments dans son fichier GLB principal : clips, squel
    }
    ```
 
-7. Les deux rendent un travail. Ses avertissements disent ce que le modèle ne peut pas jouer : les dire à l'utilisateur. Le résultat est une nouvelle version : la montrer, et ne la rendre courante que si l'utilisateur l'accepte, voir `guide-versions`.
+7. Les deux rendent un travail. Ses avertissements disent ce que le modèle ne peut pas jouer : les dire à l'utilisateur. Le résultat est une nouvelle version : la montrer, et ne la rendre courante que si l'utilisateur l'accepte, voir `mcp/guides/versions`.
 
    ```json
    {
@@ -102,11 +104,11 @@ Un modèle 3D porte ses éléments dans son fichier GLB principal : clips, squel
    }
    ```
 
-`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant : jamais une valeur à deviner.
+`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant, ou donnée par l'utilisateur : jamais une valeur à deviner.
 
 ## Os et clips
 
-Les os suivent une seule norme de noms, celle de GripForge, posée quand un modèle ou une animation est importé ou généré ; une créature sur mesure garde les siens. `clip_add` associe les os par leur nom et n'en renomme ni n'en traduit aucun. Les os ou formes de visage manquants viennent en avertissements et n'arrêtent rien. Seul un modèle sans squelette ni formes de visage (`asset.not_rigged`), ou des clips dont rien n'est sur le modèle (`asset.clips_incompatible`), est refusé : un squelette se fait par un traitement, voir `guide-rig`.
+Les os suivent une seule norme de noms, celle de GripForge, posée quand un modèle ou une animation est importé ou généré ; une créature sur mesure garde les siens. `clip_add` associe les os par leur nom et n'en renomme ni n'en traduit aucun. Les os ou formes de visage manquants viennent en avertissements et n'arrêtent rien. Seul un modèle sans squelette ni formes de visage (`asset.not_rigged`), ou des clips dont rien n'est sur le modèle (`asset.clips_incompatible`), est refusé : un squelette se fait par un traitement, voir `mcp/guides/rig`.
 
 ## Textures
 
@@ -114,4 +116,4 @@ Les os suivent une seule norme de noms, celle de GripForge, posée quand un mod�
 
 ## Squelette, LOD, prise, visage
 
-Ils sont faits par des traitements de `generator_list` et lus par `element_list`. Ils voyagent avec le modèle : exporter le modèle les exporte, voir `guide-export`. Pour peindre une carte à la main, ou caler une animation à l'œil : `guide-studio`.
+Ils sont faits par des traitements de `generator_list` et lus par `element_list`. Ils voyagent avec le modèle : exporter le modèle les exporte, voir `mcp/guides/export`. Pour peindre une carte à la main, ou caler une animation à l'œil : `mcp/guides/studio`.

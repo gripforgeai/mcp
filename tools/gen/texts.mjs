@@ -108,11 +108,13 @@ export const TEXTS = {
 			readWith: (id) =>
 				`An agent reads this page with \`doc_get\`: its \`doc_id\` is \`${id}\`.`,
 			planned: (tools) =>
-				`**Planned.** Not available yet: ${tools}. A step that needs one of them can only be done once the tool is in your list.`,
+				`**Planned.** Not available yet: ${tools}. A step that calls one of them can only be done once the tool is in your list.`,
+			plannedNamed: (tools) =>
+				`Not available yet, and only named on this page: ${tools}. No step calls them.`,
 			steps: 'Steps',
 			needsYes: '**Only after a clear yes from the user, for this exact action.**',
 			fixture:
-				'`$fixture.…` stands for a value read in an answer before, such as an identifier: never a value to guess.',
+				'`$fixture.…` stands for a value read in an answer before, such as an identifier, or given by the user: never a value to guess.',
 			limits: 'What an agent cannot do',
 			skillSource: (id) =>
 				`The server holds the latest version of this text: read it with \`doc_get\`, \`doc_id\` \`${id}\`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.`
@@ -237,12 +239,14 @@ export const TEXTS = {
 			readWith: (id) =>
 				`Un agent lit cette page avec \`doc_get\` : son \`doc_id\` est \`${id}\`.`,
 			planned: (tools) =>
-				`**Prévu.** Pas encore disponible : ${tools}. Une étape qui en demande un ne se fait qu'une fois l'outil dans votre liste.`,
+				`**Prévu.** Pas encore disponible : ${tools}. Une étape qui en appelle un ne se fait qu'une fois l'outil dans votre liste.`,
+			plannedNamed: (tools) =>
+				`Pas encore disponibles, et seulement nommés dans cette page : ${tools}. Aucune étape ne les appelle.`,
 			steps: 'Étapes',
 			needsYes:
 				"**Seulement après un oui clair de l'utilisateur, pour cette action précise.**",
 			fixture:
-				"`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant : jamais une valeur à deviner.",
+				"`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant, ou donnée par l'utilisateur : jamais une valeur à deviner.",
 			limits: "Ce qu'un agent ne peut pas faire",
 			skillSource: (id) =>
 				`Le serveur détient la dernière version de ce texte : la lire avec \`doc_get\`, \`doc_id\` \`${id}\`, quand un outil répond ce que ce texte n'attend pas. Aucun prix n'est écrit ici : les réponses disent ce que coûte un lancement.`

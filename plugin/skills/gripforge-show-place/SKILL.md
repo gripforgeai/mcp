@@ -5,7 +5,9 @@ description: "Ask the user to show a spot on a GripForge image, texture or 3D mo
 
 # Ask the user to show a place
 
-> **Planned.** Not available yet: `element_list`. A step that needs one of them can only be done once the tool is in your list.
+The user points at a spot of an image or of a 3D model; job_get gives it back as coordinates and a sentence.
+
+> Not available yet, and only named on this page: `element_list`. No step calls them.
 
 **Coming.** The site does not serve this page yet: `studio_open` already takes the tab `place`, and the form below is the one the server will give.
 
@@ -44,7 +46,7 @@ Do not open it when words are enough: "the right hand" needs no page. It is one 
 
 5. Say the place again in one sentence before using it. If what follows has a cost to confirm, the usual rule holds: tell it and get a clear yes.
 
-`$fixture.…` stands for a value read in an answer before, such as an identifier: never a value to guess.
+`$fixture.…` stands for a value read in an answer before, such as an identifier, or given by the user: never a value to guess.
 
 ## What the user can show
 
@@ -152,4 +154,4 @@ makes the request precise.
 - An agent connected to the hosted server alone gets a link, which the user opens on any device. Without a screen, ask for
   words.
 
-The server holds the latest version of this text: read it with `doc_get`, `doc_id` `guide-place`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.
+The server holds the latest version of this text: read it with `doc_get`, `doc_id` `mcp/guides/place`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.

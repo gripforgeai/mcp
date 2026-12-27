@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Changer ce qui paie d'abord une génération (usage de l'abonnement, créations incluses ou crédits), ou la part de l'usage de la semaine à partir de laquelle un avertissement est donné. Seulement quand l'utilisateur le demande explicitement ; jamais pour contourner une réserve vide. Vaut pour tout le compte. Une génération déjà lancée garde son réglage. Rien n'est acheté ni débité.
+Changer ce qui paie d'abord une génération (usage de l'abonnement, créations incluses ou crédits), ou la part de l'usage de la semaine à partir de laquelle un avertissement est donné. Seulement quand l'utilisateur le demande explicitement ; jamais pour contourner une réserve vide. Vaut pour tout le compte. Rien n'est acheté ni débité. Recette : doc_get mcp/guides/credits.
 
 |  |  |
 | --- | --- |

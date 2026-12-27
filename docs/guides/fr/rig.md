@@ -1,12 +1,14 @@
 # Ajouter un squelette à un modèle, puis l'animer
 
-[Recettes](README.md) · [English version](../en/rig.md)
+[Recettes](README.md)
 
-Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
+[English version](../en/rig.md)
 
-Un agent lit cette page avec `doc_get` : son `doc_id` est `guide-rig`.
+Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md). Un agent lit cette page avec `doc_get` : son `doc_id` est `mcp/guides/rig`.
 
-> **Prévu.** Pas encore disponible : `clip_add`. Une étape qui en demande un ne se fait qu'une fois l'outil dans votre liste.
+Vérifier le type du modèle, lancer le traitement du squelette, accepter la version, puis faire une animation.
+
+> Pas encore disponibles, et seulement nommés dans cette page : `clip_add`. Aucune étape ne les appelle.
 
 Un squelette se fait par le traitement `model3d.autorig`, pas à la main dans un studio. Le type de l'asset décide s'il peut partir : il prend les types `humanoid`, `mob` et `creature`. Une animation se fait par `animation.generate`, en nouvel asset.
 
@@ -107,9 +109,9 @@ Un squelette se fait par le traitement `model3d.autorig`, pas à la main dans un
    }
    ```
 
-9. Mettre l'animation sur le modèle : `clip_add` s'il est dans votre liste, voir `guide-elements`. Sinon l'utilisateur le fait à la main : `studio_open` avec l'onglet `animation`, qui prend un modèle avec squelette et sa dernière version.
+9. Mettre l'animation sur le modèle : `clip_add` s'il est dans votre liste, voir `mcp/guides/elements`. Sinon l'utilisateur le fait à la main : `studio_open` avec l'onglet `animation`, qui prend un modèle avec squelette et sa dernière version.
 
-`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant : jamais une valeur à deviner.
+`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant, ou donnée par l'utilisateur : jamais une valeur à deviner.
 
 ## Taille réelle et sens
 

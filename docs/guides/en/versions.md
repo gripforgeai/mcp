@@ -1,12 +1,14 @@
 # Work with the versions of an asset
 
-[Recipes](README.md) · [Version française](../fr/versions.md)
+[Recipes](README.md)
 
-Generated from the contract by `npm run gen`: [do not edit](../README.md).
+[Version française](../fr/versions.md)
 
-An agent reads this page with `doc_get`: its `doc_id` is `guide-versions`.
+Generated from the contract by `npm run gen`: [do not edit](../README.md). An agent reads this page with `doc_get`: its `doc_id` is `mcp/guides/versions`.
 
-> **Planned.** Not available yet: `asset_delete`. A step that needs one of them can only be done once the tool is in your list.
+Read a version, make it the current one once the user accepts it, note it, delete old ones in two steps.
+
+> **Planned.** Not available yet: `asset_delete`. A step that calls one of them can only be done once the tool is in your list.
 
 A process, an import or a studio session adds a version to an asset. That version never becomes the current one by itself: the user decides. Until then `asset_get` and `asset_download` still give the current one, unless they get the number of the new one.
 
@@ -23,7 +25,7 @@ A process, an import or a studio session adds a version to an asset. That versio
    }
    ```
 
-2. Read the new version by its number, from the job that made it or from that list: `files` are then those of that version.
+2. Read the new version by its number, from the job that made it or from that list: `files` are then those of that version. An answer may carry the warning `asset.version_not_current`: it says the same thing, and blocks nothing.
 
    ```json
    {
@@ -89,7 +91,7 @@ A process, an import or a studio session adds a version to an asset. That versio
    }
    ```
 
-`$fixture.…` stands for a value read in an answer before, such as an identifier: never a value to guess.
+`$fixture.…` stands for a value read in an answer before, such as an identifier, or given by the user: never a value to guess.
 
 ## What can be deleted
 

@@ -65,7 +65,7 @@
   ],
   "sections": [
     {
-      "id": "shown",
+      "id": "what-the-user-can-show",
       "title": {
         "en": "What the user can show",
         "fr": "Ce que l'utilisateur peut montrer"
@@ -76,7 +76,7 @@
       }
     },
     {
-      "id": "states",
+      "id": "states-of-the-job",
       "title": {
         "en": "States of the job",
         "fr": "États du travail"
@@ -87,7 +87,7 @@
       }
     },
     {
-      "id": "form",
+      "id": "the-form-gripforge-place-1",
       "title": {
         "en": "The form: `gripforge.place/1`",
         "fr": "La forme : `gripforge.place/1`"
@@ -98,7 +98,7 @@
       }
     },
     {
-      "id": "image",
+      "id": "on-an-image",
       "title": {
         "en": "On an image",
         "fr": "Sur une image"
@@ -109,7 +109,7 @@
       }
     },
     {
-      "id": "model",
+      "id": "on-a-3d-model",
       "title": {
         "en": "On a 3D model",
         "fr": "Sur un modèle 3D"
@@ -120,7 +120,7 @@
       }
     },
     {
-      "id": "capture",
+      "id": "the-annotated-view",
       "title": {
         "en": "The annotated view",
         "fr": "La vue annotée"
@@ -131,7 +131,7 @@
       }
     },
     {
-      "id": "use",
+      "id": "what-to-do-with-a-place",
       "title": {
         "en": "What to do with a place",
         "fr": "Que faire d'un endroit"

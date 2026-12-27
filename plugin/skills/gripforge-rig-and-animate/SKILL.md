@@ -5,7 +5,9 @@ description: "Add a skeleton to a GripForge 3D model, then animate it. Use when 
 
 # Add a skeleton to a model, then animate it
 
-> **Planned.** Not available yet: `clip_add`. A step that needs one of them can only be done once the tool is in your list.
+Check the kind of the model, start the skeleton process, accept the version, then make an animation.
+
+> Not available yet, and only named on this page: `clip_add`. No step calls them.
 
 A skeleton is made by the process `model3d.autorig`, not by hand in a studio. The kind of the asset decides whether it can start: it takes the kinds `humanoid`, `mob` and `creature`. An animation is made by `animation.generate`, as a new asset.
 
@@ -106,9 +108,9 @@ A skeleton is made by the process `model3d.autorig`, not by hand in a studio. Th
    }
    ```
 
-9. Put the animation on the model: `clip_add` when it is in your list, see `guide-elements`. Otherwise the user does it by hand: `studio_open` with the tab `animation`, which takes a rigged model and its latest version.
+9. Put the animation on the model: `clip_add` when it is in your list, see `mcp/guides/elements`. Otherwise the user does it by hand: `studio_open` with the tab `animation`, which takes a rigged model and its latest version.
 
-`$fixture.…` stands for a value read in an answer before, such as an identifier: never a value to guess.
+`$fixture.…` stands for a value read in an answer before, such as an identifier, or given by the user: never a value to guess.
 
 ## Real height and orientation
 
@@ -118,4 +120,4 @@ A skeleton is made by the process `model3d.autorig`, not by hand in a studio. Th
 
 They are processes of `generator_list` too. The face tab of the studio takes a character: an asset of kind `humanoid`, or with the tag `character`.
 
-The server holds the latest version of this text: read it with `doc_get`, `doc_id` `guide-rig`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.
+The server holds the latest version of this text: read it with `doc_get`, `doc_id` `mcp/guides/rig`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.

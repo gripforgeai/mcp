@@ -4,7 +4,7 @@
 
 **Start a generation**
 
-Start a generation or an asset process of generator_list. It starts at once when it costs nothing or when the weekly usage of the subscription pays: do not ask. If credits or an included creation would pay, nothing starts: say the cost of confirmation, get a clear yes from the user, then call again with confirm. Read the job with job_get. A process adds a version, not the current one.
+Start a generation or an asset process of generator_list. It starts at once when it costs nothing or when the weekly usage of the subscription pays: do not ask. If credits or an included creation would pay, nothing starts: say the cost of confirmation, get a clear yes from the user, then call again with confirm. Recipe: doc_get mcp/guides/generate.
 
 |  |  |
 | --- | --- |
@@ -40,6 +40,7 @@ Start a generation or an asset process of generator_list. It starts at once when
 | `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
 | `job.charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
 | `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
+| `job.created_at` | `string` | no | When it was asked for: ISO 8601, UTC. |
 | `job.result` | `object \| null` | no |  |
 | `job.result.assets` | `object[]` | yes |  |
 | `job.result.assets[].asset_id` | `string` | yes |  |

@@ -1,12 +1,14 @@
 # Add a skeleton to a model, then animate it
 
-[Recipes](README.md) · [Version française](../fr/rig.md)
+[Recipes](README.md)
 
-Generated from the contract by `npm run gen`: [do not edit](../README.md).
+[Version française](../fr/rig.md)
 
-An agent reads this page with `doc_get`: its `doc_id` is `guide-rig`.
+Generated from the contract by `npm run gen`: [do not edit](../README.md). An agent reads this page with `doc_get`: its `doc_id` is `mcp/guides/rig`.
 
-> **Planned.** Not available yet: `clip_add`. A step that needs one of them can only be done once the tool is in your list.
+Check the kind of the model, start the skeleton process, accept the version, then make an animation.
+
+> Not available yet, and only named on this page: `clip_add`. No step calls them.
 
 A skeleton is made by the process `model3d.autorig`, not by hand in a studio. The kind of the asset decides whether it can start: it takes the kinds `humanoid`, `mob` and `creature`. An animation is made by `animation.generate`, as a new asset.
 
@@ -107,9 +109,9 @@ A skeleton is made by the process `model3d.autorig`, not by hand in a studio. Th
    }
    ```
 
-9. Put the animation on the model: `clip_add` when it is in your list, see `guide-elements`. Otherwise the user does it by hand: `studio_open` with the tab `animation`, which takes a rigged model and its latest version.
+9. Put the animation on the model: `clip_add` when it is in your list, see `mcp/guides/elements`. Otherwise the user does it by hand: `studio_open` with the tab `animation`, which takes a rigged model and its latest version.
 
-`$fixture.…` stands for a value read in an answer before, such as an identifier: never a value to guess.
+`$fixture.…` stands for a value read in an answer before, such as an identifier, or given by the user: never a value to guess.
 
 ## Real height and orientation
 

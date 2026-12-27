@@ -1,10 +1,12 @@
 # Export the files of an asset
 
-[Recipes](README.md) · [Version française](../fr/export.md)
+[Recipes](README.md)
 
-Generated from the contract by `npm run gen`: [do not edit](../README.md).
+[Version française](../fr/export.md)
 
-An agent reads this page with `doc_get`: its `doc_id` is `guide-export`.
+Generated from the contract by `npm run gen`: [do not edit](../README.md). An agent reads this page with `doc_get`: its `doc_id` is `mcp/guides/export`.
+
+Save the files of a version or get their addresses; lighter textures; the items of a pack.
 
 Get the files of an asset out of GripForge. With the local program, `asset_download` saves them in a folder of the computer and checks each one. Connected to the hosted server alone, `asset_get` gives a temporary address for each file.
 
@@ -78,7 +80,7 @@ Get the files of an asset out of GripForge. With the local program, `asset_downl
    }
    ```
 
-`$fixture.…` stands for a value read in an answer before, such as an identifier: never a value to guess.
+`$fixture.…` stands for a value read in an answer before, such as an identifier, or given by the user: never a value to guess.
 
 ## A pack
 
@@ -90,4 +92,4 @@ Get the files of an asset out of GripForge. With the local program, `asset_downl
 
 ## Only a part of a model
 
-The clips, the materials, the skeleton and the LOD levels of a 3D model are inside its main GLB file: they come with it. To export one animation or one material alone: `guide-elements`.
+The clips, the materials, the skeleton and the LOD levels of a 3D model are inside its main GLB file: they come with it. To export one animation or one material alone: `mcp/guides/elements`.

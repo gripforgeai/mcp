@@ -47,7 +47,7 @@ explained in the pull request.
   can be published until that list is empty. They may also name an argument, or a field of a result.
 - **Recipes.** The instructions are short: the detail of a task is in a recipe of [guides/](guides/README.md), which an
   agent reads with `doc_get`. The instructions, or the description of a tool, name every recipe by its `doc_id`
-  (`guide-<id>`); one that is named and does not exist is refused. Neither the instructions nor a recipe tells a price.
+  (`mcp/guides/<id>`); one that is named and does not exist is refused. A description that names a recipe stays short. Neither the instructions nor a recipe tells a price.
 - **Releases.** The change that prepares a version writes its number and its stable tools in `released.json`.
   A published stable tool may then only leave after one minor version as `deprecated`, counted from the
   version that announces it.
@@ -87,7 +87,7 @@ n'en promet pas un.
   publiée tant que cette liste n'est pas vide. Elles peuvent aussi nommer un argument ou un champ de résultat.
 - **Recettes.** Les consignes sont courtes : le détail d'une tâche est dans une recette de [guides/](guides/README.md), qu'un
   agent lit par `doc_get`. Les consignes, ou la description d'un outil, nomment chaque recette par son `doc_id`
-  (`guide-<id>`) ; une recette nommée qui n'existe pas est refusée. Ni les consignes ni une recette ne disent un prix.
+  (`mcp/guides/<id>`) ; une recette nommée qui n'existe pas est refusée. Une description qui nomme une recette reste courte. Ni les consignes ni une recette ne disent un prix.
 - **Versions.** Le changement qui prépare une version écrit son numéro et ses outils stables dans
   `released.json`. Un outil stable publié ne peut ensuite partir qu'après une version mineure en `deprecated`,
   comptée depuis la version qui l'annonce.

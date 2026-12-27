@@ -122,7 +122,7 @@
   ],
   "sections": [
     {
-      "id": "delete",
+      "id": "delete-a-project",
       "title": {
         "en": "Delete a project",
         "fr": "Supprimer un projet"
@@ -133,14 +133,14 @@
       }
     },
     {
-      "id": "community",
+      "id": "packs-and-the-community",
       "title": {
         "en": "Packs and the community",
         "fr": "Packs et communauté"
       },
       "text": {
-        "en": "`asset_add` copies a community pack with the assets it holds, in a project of its own. Publishing a pack follows `guide-publish`: tell the user the items that nobody else will see. Exporting the items of a pack: `guide-export`.",
-        "fr": "`asset_add` copie un pack de la communauté avec les assets qu'il contient, dans un projet à lui. Publier un pack suit `guide-publish` : dire à l'utilisateur les éléments que personne d'autre ne verra. Exporter les éléments d'un pack : `guide-export`."
+        "en": "`asset_add` copies a community pack with the assets it holds, in a project of its own. Publishing a pack follows `mcp/guides/publish`: tell the user the items that nobody else will see. Exporting the items of a pack: `mcp/guides/export`.",
+        "fr": "`asset_add` copie un pack de la communauté avec les assets qu'il contient, dans un projet à lui. Publier un pack suit `mcp/guides/publish` : dire à l'utilisateur les éléments que personne d'autre ne verra. Exporter les éléments d'un pack : `mcp/guides/export`."
       }
     }
   ]

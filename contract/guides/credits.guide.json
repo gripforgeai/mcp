@@ -37,8 +37,8 @@
     },
     {
       "text": {
-        "en": "Start generations as `guide-generate` says: while the weekly usage pays, ask nothing; when credits or an included creation would pay, the answer announces the cost and waits for a yes.",
-        "fr": "Lancer les générations comme le dit `guide-generate` : tant que l'usage de la semaine paie, ne rien demander ; si des crédits ou une création incluse paieraient, la réponse annonce le coût et attend un oui."
+        "en": "Start generations as `mcp/guides/generate` says: while the weekly usage pays, ask nothing; when credits or an included creation would pay, the answer announces the cost and waits for a yes.",
+        "fr": "Lancer les générations comme le dit `mcp/guides/generate` : tant que l'usage de la semaine paie, ne rien demander ; si des crédits ou une création incluse paieraient, la réponse annonce le coût et attend un oui."
       }
     },
     {
@@ -49,8 +49,8 @@
     },
     {
       "text": {
-        "en": "Change what pays first, or the part of the usage from which the warning is given (`alert_percent`), only when the user explicitly asks for it. Never to work around an empty reserve. It applies to the whole account, in every space; nothing is bought or charged.",
-        "fr": "Changer ce qui paie d'abord, ou la part de l'usage à partir de laquelle l'avertissement est donné (`alert_percent`), seulement quand l'utilisateur le demande explicitement. Jamais pour contourner une réserve vide. Cela vaut pour tout le compte, dans chaque espace ; rien n'est acheté ni débité."
+        "en": "Change what pays first, or the part of the usage from which the warning is given (`alert_percent`), only when the user explicitly asks for it. Never to work around an empty reserve. It applies to the whole account, in every space; a generation already started keeps its setting. Nothing is bought or charged.",
+        "fr": "Changer ce qui paie d'abord, ou la part de l'usage à partir de laquelle l'avertissement est donné (`alert_percent`), seulement quand l'utilisateur le demande explicitement. Jamais pour contourner une réserve vide. Cela vaut pour tout le compte, dans chaque espace ; une génération déjà lancée garde son réglage. Rien n'est acheté ni débité."
       },
       "needs_yes": true,
       "call": {
@@ -63,7 +63,7 @@
   ],
   "sections": [
     {
-      "id": "site",
+      "id": "what-stays-on-the-site",
       "title": {
         "en": "What stays on the site",
         "fr": "Ce qui reste sur le site"

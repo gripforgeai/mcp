@@ -1,12 +1,14 @@
 # Demander à l'utilisateur de montrer un endroit
 
-[Recettes](README.md) · [English version](../en/place.md)
+[Recettes](README.md)
 
-Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
+[English version](../en/place.md)
 
-Un agent lit cette page avec `doc_get` : son `doc_id` est `guide-place`.
+Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md). Un agent lit cette page avec `doc_get` : son `doc_id` est `mcp/guides/place`.
 
-> **Prévu.** Pas encore disponible : `element_list`. Une étape qui en demande un ne se fait qu'une fois l'outil dans votre liste.
+L'utilisateur désigne un endroit d'une image ou d'un modèle 3D ; job_get le rend en coordonnées et en une phrase.
+
+> Pas encore disponibles, et seulement nommés dans cette page : `element_list`. Aucune étape ne les appelle.
 
 **À venir.** Le site ne sert pas encore cette page : `studio_open` prend déjà l'onglet `place`, et la forme ci-dessous est celle que le serveur rendra.
 
@@ -45,7 +47,7 @@ Ne pas l'ouvrir quand des mots suffisent : « la main droite » ne demande aucun
 
 5. Redire l'endroit en une phrase avant de s'en servir. Si la suite a un coût à confirmer, la règle habituelle vaut : le dire et obtenir un oui clair.
 
-`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant : jamais une valeur à deviner.
+`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant, ou donnée par l'utilisateur : jamais une valeur à deviner.
 
 ## Ce que l'utilisateur peut montrer
 

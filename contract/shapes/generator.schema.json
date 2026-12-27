@@ -51,6 +51,11 @@
           "description": "Estimated duration. Null when unknown.",
           "x-fr": "Durée estimée. Null quand elle est inconnue."
         },
+        "use": {
+          "type": "string",
+          "description": "One sentence: what it is for and on what it works, in the language of the request.",
+          "x-fr": "Une phrase : à quoi il sert et sur quoi il marche, dans la langue de la requête."
+        },
         "param_names": {
           "type": "array",
           "items": {

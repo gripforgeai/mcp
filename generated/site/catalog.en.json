@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:f20401ed4d8b0e14c5844f9fffd9ae0c1157a76aa47dcd71e4088473b1cb0cfe",
+  "fingerprint": "sha256:28909375c05d85a565044ffbc98347d18e60a3d5cca4d6f76c85880598048a28",
   "language": "en",
   "categories": [
     {
@@ -11,7 +11,7 @@
         {
           "name": "account_get",
           "title": "Read the account",
-          "description": "Account, space and storage of the current key, and what pays a generation: weekly usage of the subscription in percent, included creations left (X of Y), credits, what pays first. Call it first: it says what the key may do, what blocks the account and where to buy credits. Recipe: doc_get guide-credits.",
+          "description": "Account, space and storage of the current key, and what pays a generation: weekly usage of the subscription in percent, included creations left (X of Y), credits, what pays first. Call it first: it says what the key may do, what blocks the account and where to buy credits. Recipe: doc_get mcp/guides/credits.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -473,7 +473,7 @@
         {
           "name": "account_update",
           "title": "Choose what pays first",
-          "description": "Change what pays a generation first (subscription usage, included creations or credits), or the part of the weekly usage from which a warning is given. Only when the user explicitly asks; never to work around an empty reserve. It applies to the whole account, in every space. A generation already started keeps its setting. Nothing is bought or charged.",
+          "description": "Change what pays a generation first (subscription usage, included creations or credits), or the part of the weekly usage from which a warning is given. Only when the user explicitly asks; never to work around an empty reserve. It applies to the whole account. Nothing is bought or charged. Recipe: doc_get mcp/guides/credits.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -588,7 +588,7 @@
         {
           "name": "member_delete",
           "title": "Remove a member or cancel an invitation",
-          "description": "Remove a member from the space of this key: they lose access to it at once. Or cancel an invitation: its link stops working. Two steps. Without confirm, nothing is done: the answer says who would be removed. Show it, get a clear yes from the user, then call again with its confirm. Each time. The owner is never removed; leaving the space or giving it to someone: on the site.",
+          "description": "Remove a member from the space of this key: they lose access to it at once. Or cancel an invitation: its link stops working. Two steps: without confirm, nothing is done and the answer says who would be removed. Show it, get a clear yes from the user, then call again with its confirm. Each time. The owner is never removed. Recipe: doc_get mcp/guides/team.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -838,7 +838,7 @@
         {
           "name": "member_list",
           "title": "Read the team of the space",
-          "description": "Team of the space of this key: its members with their role, and the invitations still open. can_manage says whether the account of the key may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Changes nothing. The spaces of the user: account_get.",
+          "description": "Team of the space of this key: its members with their role, and the invitations still open. can_manage says whether the account of the key may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Changes nothing. Recipe: doc_get mcp/guides/team.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1005,7 +1005,7 @@
         {
           "name": "member_save",
           "title": "Invite someone or change a role",
-          "description": "Invite someone to the space of this key by e-mail, send an invitation again, or change the role of a member. An invitation sends a real e-mail, and whoever accepts can use every asset of the space. Two steps. Without confirm, nothing is done: the answer says what would change. Show it, get a clear yes from the user, then call again with its confirm. Each time.",
+          "description": "Invite someone to the space by e-mail, send an invitation again, or change a role. An invitation sends a real e-mail, and whoever accepts can use every asset of the space. Two steps: without confirm, nothing is done. Show what the answer says, get a clear yes from the user, then call again with its confirm. Each time. Recipe: doc_get mcp/guides/team.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1542,7 +1542,7 @@
         {
           "name": "asset_delete",
           "title": "Delete versions of an asset",
-          "description": "Delete for good a version of an asset, its old versions, or the original file of a version. Two steps. Without confirm, nothing is deleted: the answer lists what would go, what stays and why, and what will no longer be possible. Show it, get a clear yes from the user, then call again with the confirm it gave. Never the current, published or used version. A whole asset: target asset gives the link.",
+          "description": "Delete for good a version of an asset, its old versions, or the original file of one. Two steps: without confirm, nothing is deleted and the answer lists what would go. Show it, get a clear yes from the user, then call again with its confirm. Never the current, published or used version. A whole asset: target asset gives the link. Recipe: doc_get mcp/guides/versions.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1931,7 +1931,7 @@
         {
           "name": "asset_download",
           "title": "Download an asset",
-          "description": "Save the files of an asset in a folder of this computer. Give asset_id for an asset of the user, or community_id for a published one. Each file is checked before it takes its place. A file that is already there is never replaced, unless overwrite is true. Recipe: doc_get guide-export.",
+          "description": "Save the files of an asset in a folder of this computer. Give asset_id for an asset of the user, or community_id for a published one. Each file is checked before it takes its place. A file that is already there is never replaced, unless overwrite is true. Recipe: doc_get mcp/guides/export.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "local",
@@ -2886,7 +2886,7 @@
         {
           "name": "asset_publish",
           "title": "Publish or withdraw an asset",
-          "description": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before, get a clear yes from the user for this asset and this version, its licenses told (asset_get; asset_update sets those the user chose). Imported file: have them confirm the right to share it. Pack: first tell them the items nobody else will see (published false). Copies stay after withdrawal.",
+          "description": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before, get a clear yes from the user for this asset and this version, its licenses told. Imported file: have them confirm the right to share it. Pack: tell them the items nobody else will see. Copies stay after withdrawal. Recipe: doc_get mcp/guides/publish.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -3472,7 +3472,7 @@
         {
           "name": "asset_update",
           "title": "Change or keep an asset",
-          "description": "Change name, description, tags, category, main type (kind), licenses, current version of an asset, a version's note, or the images of its page (media). model3d.autorig takes kinds humanoid, mob, creature; the studio's face tab, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Pack: pack_save.",
+          "description": "Change name, description, tags, category, main type (kind), licenses, current version of an asset, a version note, or the images of its page (media). model3d.autorig takes humanoid, mob, creature. A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Pack: pack_save. Recipe: doc_get mcp/guides/versions.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -4016,7 +4016,7 @@
         {
           "name": "asset_upload",
           "title": "Upload files",
-          "description": "Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the other maps of a texture, the faces of a sky or the .blend of a model. analyze only looks at them and advises; the next call sends nothing twice. Returns a job of kind import; read it with job_get.",
+          "description": "Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the others. analyze only looks at them and advises: do it first. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/import.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "local",
@@ -4211,6 +4211,12 @@
               "type": "number | null",
               "required": false,
               "description": "Seconds to wait before job_get. Null when the job is over."
+            },
+            {
+              "name": "job.created_at",
+              "type": "string",
+              "required": false,
+              "description": "When it was asked for: ISO 8601, UTC."
             },
             {
               "name": "job.result",
@@ -4791,7 +4797,7 @@
         {
           "name": "clip_add",
           "title": "Put an animation on a model",
-          "description": "Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. What the model cannot play comes as warnings. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. Returns a job of kind import; read it with job_get.",
+          "description": "Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. What the model cannot play comes as warnings. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -4896,6 +4902,12 @@
               "type": "number | null",
               "required": false,
               "description": "Seconds to wait before job_get. Null when the job is over."
+            },
+            {
+              "name": "job.created_at",
+              "type": "string",
+              "required": false,
+              "description": "When it was asked for: ISO 8601, UTC."
             },
             {
               "name": "job.result",
@@ -5184,7 +5196,7 @@
         {
           "name": "clip_extract",
           "title": "Extract clips as an animation",
-          "description": "Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the file. The new asset has the licenses of the model.",
+          "description": "Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the file. Recipe: doc_get mcp/guides/elements.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -5271,6 +5283,12 @@
               "type": "number | null",
               "required": false,
               "description": "Seconds to wait before job_get. Null when the job is over."
+            },
+            {
+              "name": "job.created_at",
+              "type": "string",
+              "required": false,
+              "description": "When it was asked for: ISO 8601, UTC."
             },
             {
               "name": "job.result",
@@ -5550,7 +5568,7 @@
         {
           "name": "element_list",
           "title": "List the elements of a model",
-          "description": "Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. They are all in its main GLB file: asset_get lists the files, this tool what that file holds. Export clips: clip_extract; a material: material_extract. Import an animation into a model: clip_add; a texture onto a material: material_update.",
+          "description": "Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. They are all in its main GLB file: asset_get lists the files, this tool what that file holds. Export: clip_extract, material_extract. Import: clip_add, material_update. Recipe: doc_get mcp/guides/elements.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -5850,7 +5868,7 @@
         {
           "name": "material_extract",
           "title": "Extract a material as a texture",
-          "description": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. The new asset has the licenses of the model.",
+          "description": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -5943,6 +5961,12 @@
               "type": "number | null",
               "required": false,
               "description": "Seconds to wait before job_get. Null when the job is over."
+            },
+            {
+              "name": "job.created_at",
+              "type": "string",
+              "required": false,
+              "description": "When it was asked for: ISO 8601, UTC."
             },
             {
               "name": "job.result",
@@ -6218,7 +6242,7 @@
         {
           "name": "material_update",
           "title": "Put a texture on a material",
-          "description": "Put a texture on a material of a 3D model, from a texture asset of the user: every map it has, or those of maps, to replace one map alone. replace changes the whole material. Makes a new version, which does not become the current one. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. Returns a job of kind import; read it with job_get.",
+          "description": "Put a texture on a material of a 3D model, from a texture asset of the user: every map it has, or those of maps, to replace one map alone. replace changes the whole material. Makes a new version, which does not become the current one. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -6341,6 +6365,12 @@
               "type": "number | null",
               "required": false,
               "description": "Seconds to wait before job_get. Null when the job is over."
+            },
+            {
+              "name": "job.created_at",
+              "type": "string",
+              "required": false,
+              "description": "When it was asked for: ISO 8601, UTC."
             },
             {
               "name": "job.result",
@@ -6855,7 +6885,7 @@
         {
           "name": "pack_save",
           "title": "Create a pack or replace its content",
-          "description": "Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one same project (project_save sorts them), and no pack. To change a pack, read its latest version with asset_get and give back the pack_version_id read: a pack changed since is refused. The version written to an existing pack is not current: asset_update makes it so, if the user accepts.",
+          "description": "Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one same project, and no pack. To change a pack, give back the pack_version_id read with asset_get: a pack changed since is refused. The version written is not current: asset_update makes it so, if the user accepts. Recipe: doc_get mcp/guides/packs.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -7141,7 +7171,7 @@
         {
           "name": "project_delete",
           "title": "Delete a project of My assets",
-          "description": "Delete for good a project of \"My assets\". Its assets are not deleted: they stay, in no project. Two steps. Without confirm, nothing is deleted: the answer lists the assets that leave the project, and the packs that can no longer be changed until they are sorted again. Show it, get a clear yes from the user, then call again with the confirm it gave.",
+          "description": "Delete for good a project of \"My assets\". Its assets are not deleted: they stay, in no project. Two steps: without confirm, nothing is deleted and the answer lists the assets that leave the project and the packs that can no longer be changed. Show it, get a clear yes from the user, then call again with the confirm it gave. Recipe: doc_get mcp/guides/packs.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -7347,7 +7377,7 @@
         {
           "name": "project_list",
           "title": "List the projects of My assets",
-          "description": "List the projects of \"My assets\": the folders in which the user sorts assets. They are not games. A pack only holds assets of one same project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets. Recipe: doc_get guide-packs.",
+          "description": "List the projects of \"My assets\": the folders in which the user sorts assets. They are not games. A pack only holds assets of one same project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets. Recipe: doc_get mcp/guides/packs.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -7469,7 +7499,7 @@
         {
           "name": "project_save",
           "title": "Create or change a project of My assets",
-          "description": "Create a project of \"My assets\", or change one: its name, its theme, the assets sorted into it. Not a game. An asset is in one project or none: asset_ids moves them, and moved says where each was, to put them back. Before taking assets out of a project, get a clear yes from the user: a pack can no longer be changed once its items are not all in its project.",
+          "description": "Create a project of \"My assets\", or change one: its name, its theme, the assets sorted into it. Not a game. An asset is in one project or none: asset_ids moves them. Before taking assets out of a project, get a clear yes from the user: a pack can no longer be changed once its items are not all in its project. Recipe: doc_get mcp/guides/packs.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -7748,7 +7778,7 @@
         {
           "name": "upload_finish",
           "title": "Finish an upload",
-          "description": "Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the other maps of a texture, the faces of a sky or the .blend of a model. analyze only looks at them and advises. To replace one map only: studio_open. Returns a job of kind import; read it with job_get.",
+          "description": "Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the others. analyze only looks at them and advises. To replace one map only: studio_open. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/import.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -7943,6 +7973,12 @@
               "type": "number | null",
               "required": false,
               "description": "Seconds to wait before job_get. Null when the job is over."
+            },
+            {
+              "name": "job.created_at",
+              "type": "string",
+              "required": false,
+              "description": "When it was asked for: ISO 8601, UTC."
             },
             {
               "name": "job.result",
@@ -8511,7 +8547,7 @@
         {
           "name": "upload_start",
           "title": "Start an upload",
-          "description": "Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which imports it; several files: one upload_start each. After a cut, or once the addresses have expired, upload_id alone returns the missing parts, with new addresses. An upload lives 24 hours. Models, textures, images, sounds, HUD archives.",
+          "description": "Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish; several files: one upload_start each. After a cut, upload_id alone returns the missing parts. An upload lives 24 hours. Models, textures, images, sounds, HUD archives. Recipe: doc_get mcp/guides/import.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -8958,7 +8994,7 @@
         {
           "name": "generation_start",
           "title": "Start a generation",
-          "description": "Start a generation or an asset process of generator_list. It starts at once when it costs nothing or when the weekly usage of the subscription pays: do not ask. If credits or an included creation would pay, nothing starts: say the cost of confirmation, get a clear yes from the user, then call again with confirm. Read the job with job_get. A process adds a version, not the current one.",
+          "description": "Start a generation or an asset process of generator_list. It starts at once when it costs nothing or when the weekly usage of the subscription pays: do not ask. If credits or an included creation would pay, nothing starts: say the cost of confirmation, get a clear yes from the user, then call again with confirm. Recipe: doc_get mcp/guides/generate.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -9045,6 +9081,12 @@
               "type": "number | null",
               "required": false,
               "description": "Seconds to wait before job_get. Null when the job is over."
+            },
+            {
+              "name": "job.created_at",
+              "type": "string",
+              "required": false,
+              "description": "When it was asked for: ISO 8601, UTC."
             },
             {
               "name": "job.result",
@@ -9573,6 +9615,12 @@
               "description": "Estimated duration. Null when unknown."
             },
             {
+              "name": "generator.use",
+              "type": "string",
+              "required": false,
+              "description": "One sentence: what it is for and on what it works, in the language of the request."
+            },
+            {
               "name": "generator.param_names",
               "type": "string[]",
               "required": false,
@@ -9767,7 +9815,7 @@
         {
           "name": "generator_list",
           "title": "List what can be generated",
-          "description": "Read this before saying that something cannot be made. New asset: 3D model, texture, sky, animation, image, HUD, visual effect. New version of an asset: skeleton, real size and orientation, edit by a sentence, LOD, finish, weapon grip, face. No sound, no game. Several pages: follow next_cursor. With asset_id: what applies to this asset and kind. Then generator_get. Recipe: doc_get guide-generate.",
+          "description": "Read this before saying that something cannot be made. New asset: 3D model, texture, sky, animation, image, HUD, visual effect. New version of an asset: skeleton, real size and orientation, edit by a sentence, LOD, finish, weapon grip, face. No sound, no game. Pages: follow next_cursor. With asset_id: what applies to this asset and kind. Then generator_get. Recipe: doc_get mcp/guides/generate.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -9848,6 +9896,12 @@
               "type": "number | null",
               "required": true,
               "description": "Estimated duration. Null when unknown."
+            },
+            {
+              "name": "generators[].use",
+              "type": "string",
+              "required": false,
+              "description": "One sentence: what it is for and on what it works, in the language of the request."
             },
             {
               "name": "generators[].param_names",
@@ -10128,6 +10182,12 @@
               "type": "number | null",
               "required": false,
               "description": "Seconds to wait before job_get. Null when the job is over."
+            },
+            {
+              "name": "job.created_at",
+              "type": "string",
+              "required": false,
+              "description": "When it was asked for: ISO 8601, UTC."
             },
             {
               "name": "job.result",
@@ -10501,6 +10561,12 @@
               "type": "number | null",
               "required": false,
               "description": "Seconds to wait before job_get. Null when the job is over."
+            },
+            {
+              "name": "job.created_at",
+              "type": "string",
+              "required": false,
+              "description": "When it was asked for: ISO 8601, UTC."
             },
             {
               "name": "job.result",
@@ -11248,6 +11314,12 @@
               "description": "Seconds to wait before job_get. Null when the job is over."
             },
             {
+              "name": "jobs[].created_at",
+              "type": "string",
+              "required": false,
+              "description": "When it was asked for: ISO 8601, UTC."
+            },
+            {
               "name": "jobs[].result",
               "type": "object | null",
               "required": false,
@@ -11488,7 +11560,7 @@
         {
           "name": "doc_get",
           "title": "Read the documentation",
-          "description": "Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search. A recipe per task of several steps: the doc_id guides lists them.",
+          "description": "Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search. A recipe per task of several steps: the doc_id mcp/guides lists them.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -11661,10 +11733,10 @@
               "id": "recipes",
               "title": "List the recipes",
               "input": {
-                "doc_id": "guides"
+                "doc_id": "mcp/guides"
               },
               "output": {
-                "doc_id": "guides",
+                "doc_id": "mcp/guides",
                 "title": "$any",
                 "text": "$any",
                 "complete": "$any",
@@ -11676,11 +11748,11 @@
               "id": "recipe-steps",
               "title": "Read the steps of a recipe",
               "input": {
-                "doc_id": "guide-generate",
+                "doc_id": "mcp/guides/generate",
                 "section": "steps"
               },
               "output": {
-                "doc_id": "guide-generate",
+                "doc_id": "mcp/guides/generate",
                 "title": "$any",
                 "text": "$any",
                 "complete": true,

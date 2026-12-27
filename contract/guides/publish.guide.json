@@ -33,8 +33,8 @@
     },
     {
       "text": {
-        "en": "Tell the user which asset and which version would be published, and under which licenses. For an imported file, have them confirm that they have the right to share it. For a pack, tell them the items that nobody else will see. If the licenses must change, the user chooses the codes (`doc_search` with \"asset labels\") and `asset_update` sets them.",
-        "fr": "Dire à l'utilisateur quel asset et quelle version seraient publiés, et sous quelles licences. Pour un fichier importé, lui faire confirmer qu'il a le droit de le partager. Pour un pack, lui dire les éléments que personne d'autre ne verra. Si les licences doivent changer, l'utilisateur choisit les codes (`doc_search` avec « étiquettes d'asset ») et `asset_update` les pose."
+        "en": "Tell the user which asset and which version would be published, and under which licenses. For an imported file, have them confirm that they have the right to share it. For a pack, tell them the items that nobody else will see: those whose `published` is false in `pack_items`. If the licenses must change, the user chooses the codes (`doc_search` with \"asset labels\") and `asset_update` sets them.",
+        "fr": "Dire à l'utilisateur quel asset et quelle version seraient publiés, et sous quelles licences. Pour un fichier importé, lui faire confirmer qu'il a le droit de le partager. Pour un pack, lui dire les éléments que personne d'autre ne verra : ceux dont `published` vaut false dans `pack_items`. Si les licences doivent changer, l'utilisateur choisit les codes (`doc_search` avec « étiquettes d'asset ») et `asset_update` les pose."
       }
     },
     {

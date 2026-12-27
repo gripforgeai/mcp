@@ -1,10 +1,12 @@
 # Exporter les fichiers d'un asset
 
-[Recettes](README.md) · [English version](../en/export.md)
+[Recettes](README.md)
 
-Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
+[English version](../en/export.md)
 
-Un agent lit cette page avec `doc_get` : son `doc_id` est `guide-export`.
+Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md). Un agent lit cette page avec `doc_get` : son `doc_id` est `mcp/guides/export`.
+
+Enregistrer les fichiers d'une version ou obtenir leurs adresses ; textures allégées ; éléments d'un pack.
 
 Sortir les fichiers d'un asset de GripForge. Avec le programme local, `asset_download` les enregistre dans un dossier de l'ordinateur et vérifie chacun. Connecté au seul serveur hébergé, `asset_get` donne une adresse temporaire par fichier.
 
@@ -78,7 +80,7 @@ Sortir les fichiers d'un asset de GripForge. Avec le programme local, `asset_dow
    }
    ```
 
-`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant : jamais une valeur à deviner.
+`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant, ou donnée par l'utilisateur : jamais une valeur à deviner.
 
 ## Un pack
 
@@ -90,4 +92,4 @@ Sortir les fichiers d'un asset de GripForge. Avec le programme local, `asset_dow
 
 ## Seulement une partie d'un modèle
 
-Les clips, les matériaux, le squelette et les niveaux de LOD d'un modèle 3D sont dans son fichier GLB principal : ils viennent avec lui. Pour exporter une animation ou un matériau seul : `guide-elements`.
+Les clips, les matériaux, le squelette et les niveaux de LOD d'un modèle 3D sont dans son fichier GLB principal : ils viennent avec lui. Pour exporter une animation ou un matériau seul : `mcp/guides/elements`.

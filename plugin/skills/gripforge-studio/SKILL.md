@@ -5,7 +5,9 @@ description: "Open a GripForge studio so that the user edits an asset by hand: p
 
 # Let the user edit an asset in a studio
 
-Some changes are made by hand, by the user. `studio_open` opens the studio of an asset, on a tab, with the view and the settings already in place. It never edits anything by itself. A skeleton, a real size or LOD levels are not made by hand: they are processes, see `guide-generate`. Without a screen on the side of the user, use the processes too.
+Open the studio of an asset on the right tab, give the link, then read what the user saved.
+
+Some changes are made by hand, by the user. `studio_open` opens the studio of an asset, on a tab, with the view and the settings already in place. It never edits anything by itself. A skeleton, a real size or LOD levels are not made by hand: they are processes, see `mcp/guides/generate`. Without a screen on the side of the user, use the processes too.
 
 ## Steps
 
@@ -59,7 +61,7 @@ Some changes are made by hand, by the user. `studio_open` opens the studio of an
    }
    ```
 
-6. Without a job, the studio opened in the normal page of the site: look at the asset afterwards. What the user saved is a new version, which is not the current one: see `guide-versions`.
+6. Some tabs open without signing in, with a job. Without a job, the studio opened in the normal page of the site: look at the asset afterwards, with `asset_get`. What the user saved is a new version, which is not the current one: see `mcp/guides/versions`.
 
    ```json
    {
@@ -70,7 +72,7 @@ Some changes are made by hand, by the user. `studio_open` opens the studio of an
    }
    ```
 
-`$fixture.…` stands for a value read in an answer before, such as an identifier: never a value to guess.
+`$fixture.…` stands for a value read in an answer before, such as an identifier, or given by the user: never a value to guess.
 
 ## Tabs that ask for something
 
@@ -78,6 +80,6 @@ Some changes are made by hand, by the user. `studio_open` opens the studio of an
 - `animation`: a rigged model.
 - `face`, `dressing`, `animation` and `edit` only open the latest version: another `version` is refused.
 - A visual effect has no tab.
-- `place` edits nothing: the user shows a spot, see `guide-place`.
+- `place` edits nothing: the user shows a spot, see `mcp/guides/place`.
 
-The server holds the latest version of this text: read it with `doc_get`, `doc_id` `guide-studio`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.
+The server holds the latest version of this text: read it with `doc_get`, `doc_id` `mcp/guides/studio`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.

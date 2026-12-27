@@ -60,8 +60,8 @@
     },
     {
       "text": {
-        "en": "Each export returns a job of kind import. Read it, then save the files of the new asset with `asset_download`: see `guide-export`. The new asset has the licenses of the model.",
-        "fr": "Chaque export rend un travail de type import. Le lire, puis enregistrer les fichiers du nouvel asset avec `asset_download` : voir `guide-export`. Le nouvel asset a les licences du modèle."
+        "en": "Each export returns a job of kind import. Read it, then save the files of the new asset with `asset_download`: see `mcp/guides/export`. The new asset has the licenses of the model.",
+        "fr": "Chaque export rend un travail de type import. Le lire, puis enregistrer les fichiers du nouvel asset avec `asset_download` : voir `mcp/guides/export`. Le nouvel asset a les licences du modèle."
       },
       "call": {
         "tool": "job_get",
@@ -72,8 +72,8 @@
     },
     {
       "text": {
-        "en": "Import an animation into the model. The animation must be an asset of the user first: a file of the computer goes through `guide-import`, a community asset through `asset_add`. `clips` chooses some of its clips; left out, all of them.",
-        "fr": "Importer une animation dans le modèle. L'animation doit d'abord être un asset de l'utilisateur : un fichier de l'ordinateur passe par `guide-import`, un asset de la communauté par `asset_add`. `clips` choisit certains de ses clips ; absent, tous."
+        "en": "Import an animation into the model. The animation must be an asset of the user first: a file of the computer goes through `mcp/guides/import`, a community asset through `asset_add`. `clips` chooses some of its clips; left out, all of them.",
+        "fr": "Importer une animation dans le modèle. L'animation doit d'abord être un asset de l'utilisateur : un fichier de l'ordinateur passe par `mcp/guides/import`, un asset de la communauté par `asset_add`. `clips` choisit certains de ses clips ; absent, tous."
       },
       "call": {
         "tool": "clip_add",
@@ -101,8 +101,8 @@
     },
     {
       "text": {
-        "en": "Both return a job. Its warnings say what the model cannot play: tell them to the user. The result is a new version: show it, and make it current only if the user accepts it, see `guide-versions`.",
-        "fr": "Les deux rendent un travail. Ses avertissements disent ce que le modèle ne peut pas jouer : les dire à l'utilisateur. Le résultat est une nouvelle version : la montrer, et ne la rendre courante que si l'utilisateur l'accepte, voir `guide-versions`."
+        "en": "Both return a job. Its warnings say what the model cannot play: tell them to the user. The result is a new version: show it, and make it current only if the user accepts it, see `mcp/guides/versions`.",
+        "fr": "Les deux rendent un travail. Ses avertissements disent ce que le modèle ne peut pas jouer : les dire à l'utilisateur. Le résultat est une nouvelle version : la montrer, et ne la rendre courante que si l'utilisateur l'accepte, voir `mcp/guides/versions`."
       },
       "call": {
         "tool": "job_get",
@@ -114,14 +114,14 @@
   ],
   "sections": [
     {
-      "id": "bones",
+      "id": "bones-and-clips",
       "title": {
         "en": "Bones and clips",
         "fr": "Os et clips"
       },
       "text": {
-        "en": "Bones follow one naming, the GripForge one, set when a model or an animation is imported or generated; a custom creature keeps its own. `clip_add` matches bones by name and never renames or translates one. Missing bones or face shapes come as warnings and stop nothing. Only a model with neither skeleton nor face shapes (`asset.not_rigged`), or clips of which nothing is on the model (`asset.clips_incompatible`), is refused: a skeleton is made by a process, see `guide-rig`.",
-        "fr": "Les os suivent une seule norme de noms, celle de GripForge, posée quand un modèle ou une animation est importé ou généré ; une créature sur mesure garde les siens. `clip_add` associe les os par leur nom et n'en renomme ni n'en traduit aucun. Les os ou formes de visage manquants viennent en avertissements et n'arrêtent rien. Seul un modèle sans squelette ni formes de visage (`asset.not_rigged`), ou des clips dont rien n'est sur le modèle (`asset.clips_incompatible`), est refusé : un squelette se fait par un traitement, voir `guide-rig`."
+        "en": "Bones follow one naming, the GripForge one, set when a model or an animation is imported or generated; a custom creature keeps its own. `clip_add` matches bones by name and never renames or translates one. Missing bones or face shapes come as warnings and stop nothing. Only a model with neither skeleton nor face shapes (`asset.not_rigged`), or clips of which nothing is on the model (`asset.clips_incompatible`), is refused: a skeleton is made by a process, see `mcp/guides/rig`.",
+        "fr": "Les os suivent une seule norme de noms, celle de GripForge, posée quand un modèle ou une animation est importé ou généré ; une créature sur mesure garde les siens. `clip_add` associe les os par leur nom et n'en renomme ni n'en traduit aucun. Les os ou formes de visage manquants viennent en avertissements et n'arrêtent rien. Seul un modèle sans squelette ni formes de visage (`asset.not_rigged`), ou des clips dont rien n'est sur le modèle (`asset.clips_incompatible`), est refusé : un squelette se fait par un traitement, voir `mcp/guides/rig`."
       }
     },
     {
@@ -136,14 +136,14 @@
       }
     },
     {
-      "id": "others",
+      "id": "skeleton-lod-grip-face",
       "title": {
         "en": "Skeleton, LOD, grip, face",
         "fr": "Squelette, LOD, prise, visage"
       },
       "text": {
-        "en": "They are made by processes of `generator_list` and read by `element_list`. They travel with the model: exporting the model exports them, see `guide-export`. To paint a map by hand, or to fit an animation by eye: `guide-studio`.",
-        "fr": "Ils sont faits par des traitements de `generator_list` et lus par `element_list`. Ils voyagent avec le modèle : exporter le modèle les exporte, voir `guide-export`. Pour peindre une carte à la main, ou caler une animation à l'œil : `guide-studio`."
+        "en": "They are made by processes of `generator_list` and read by `element_list`. They travel with the model: exporting the model exports them, see `mcp/guides/export`. To paint a map by hand, or to fit an animation by eye: `mcp/guides/studio`.",
+        "fr": "Ils sont faits par des traitements de `generator_list` et lus par `element_list`. Ils voyagent avec le modèle : exporter le modèle les exporte, voir `mcp/guides/export`. Pour peindre une carte à la main, ou caler une animation à l'œil : `mcp/guides/studio`."
       }
     }
   ]

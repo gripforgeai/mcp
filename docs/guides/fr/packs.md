@@ -1,12 +1,16 @@
 # Ranger des assets en projets et en packs
 
-[Recettes](README.md) · [English version](../en/packs.md)
+[Recettes](README.md)
 
-Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
+[English version](../en/packs.md)
 
-Un agent lit cette page avec `doc_get` : son `doc_id` est `guide-packs`.
+Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md). Un agent lit cette page avec `doc_get` : son `doc_id` est `mcp/guides/packs`.
 
-> **Prévu.** Pas encore disponible : `pack_save`, `project_delete`, `project_list`, `project_save`. Une étape qui en demande un ne se fait qu'une fois l'outil dans votre liste.
+Lister les projets, y ranger des assets, puis créer ou modifier un pack depuis des assets d'un même projet.
+
+> **Prévu.** Pas encore disponible : `pack_save`, `project_list`, `project_save`. Une étape qui en appelle un ne se fait qu'une fois l'outil dans votre liste.
+
+> Pas encore disponibles, et seulement nommés dans cette page : `project_delete`. Aucune étape ne les appelle.
 
 Un projet est un dossier de « Mes assets » : ce n'est pas un jeu. Un asset est dans un projet ou dans aucun. Un pack est un asset qui contient d'autres assets, tous d'un même projet, et aucun autre pack.
 
@@ -108,7 +112,7 @@ Un projet est un dossier de « Mes assets » : ce n'est pas un jeu. Un asset est
    }
    ```
 
-`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant : jamais une valeur à deviner.
+`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant, ou donnée par l'utilisateur : jamais une valeur à deviner.
 
 ## Supprimer un projet
 
@@ -116,4 +120,4 @@ Un projet est un dossier de « Mes assets » : ce n'est pas un jeu. Un asset est
 
 ## Packs et communauté
 
-`asset_add` copie un pack de la communauté avec les assets qu'il contient, dans un projet à lui. Publier un pack suit `guide-publish` : dire à l'utilisateur les éléments que personne d'autre ne verra. Exporter les éléments d'un pack : `guide-export`.
+`asset_add` copie un pack de la communauté avec les assets qu'il contient, dans un projet à lui. Publier un pack suit `mcp/guides/publish` : dire à l'utilisateur les éléments que personne d'autre ne verra. Exporter les éléments d'un pack : `mcp/guides/export`.

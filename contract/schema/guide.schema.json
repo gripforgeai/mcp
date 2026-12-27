@@ -86,7 +86,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-z]+(?:-[a-z]+)*$",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
             "not": {
               "const": "steps"
             }

@@ -88,9 +88,10 @@ holds a token: it goes through the pipe to the browser, and never in an argument
 ## Add or change a recipe
 
 A recipe says how several tools go together: [contract/guides](contract/guides/README.md). Write
-`contract/guides/<id>.guide.json` in both languages, name its `doc_id` (`guide-<id>`) in the instructions or in the
-description of a tool, then run `npm run gen`: it writes its pages and its skill. Keep a description short, and put the detail
-of a task in its recipe.
+`contract/guides/<id>.guide.json` in both languages, then name its `doc_id` (`mcp/guides/<id>`): in the description of the
+tools by which the task starts, and in the list of the instructions once those tools are served. Then run
+`npm run gen`: it writes its pages and its skill. Keep a description short, and put the detail of a task in its recipe: what
+leaves a description must be in the recipe it names.
 
 ## Before you say it is done
 

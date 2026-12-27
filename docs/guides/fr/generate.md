@@ -1,10 +1,12 @@
 # Générer un asset
 
-[Recettes](README.md) · [English version](../en/generate.md)
+[Recettes](README.md)
 
-Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
+[English version](../en/generate.md)
 
-Un agent lit cette page avec `doc_get` : son `doc_id` est `guide-generate`.
+Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md). Un agent lit cette page avec `doc_get` : son `doc_id` est `mcp/guides/generate`.
+
+Choisir un générateur, lire ses paramètres, le lancer ; confirmer un coût si l'usage de la semaine ne paie pas.
 
 Un générateur fait un nouvel asset, un traitement fait une nouvelle version d'un asset : les deux se lancent par `generation_start`. Il n'y a aucun devis à demander. Tant que l'usage de la semaine de l'abonnement paie, cela part tout de suite. Si des crédits ou une création incluse paieraient, rien ne part : la réponse annonce le coût, et le même appel avec `confirm` lance après un oui clair de l'utilisateur.
 
@@ -70,7 +72,7 @@ Un générateur fait un nouvel asset, un traitement fait une nouvelle version d'
    }
    ```
 
-`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant : jamais une valeur à deviner.
+`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant, ou donnée par l'utilisateur : jamais une valeur à deviner.
 
 ## Un modèle 3D depuis un texte
 
@@ -82,13 +84,13 @@ Chaque lancement suit les étapes plus haut : un nouveau lancement, et un nouvea
 
 ## Traitements sur un asset
 
-Squelette, taille réelle et sens, LOD, finition, prise d'arme, visage, retouche par une phrase, cartes d'une texture : chacun est un générateur de `generator_list` qui prend un asset. Il ajoute une version, qui ne devient pas la courante : voir `guide-versions`. Le traitement suivant part de la dernière version prête sauf si `params` porte un `versionId`. Un squelette puis une animation : `guide-rig`.
+Squelette, taille réelle et sens, LOD, finition, prise d'arme, visage, retouche par une phrase, cartes d'une texture : chacun est un générateur de `generator_list` qui prend un asset. Il ajoute une version, qui ne devient pas la courante : voir `mcp/guides/versions`. Le traitement suivant part de la dernière version prête sauf si `params` porte un `versionId`. Un squelette puis une animation : `mcp/guides/rig`.
 
 ## Avertissements et refus
 
 - `credits.quota_near` : rien n'est bloqué. Dire à l'utilisateur la part de l'usage de la semaine qui est consommée, en pourcentage, jamais en nombre de crédits.
 - `credits.cannot_pay` : rien n'a été lancé. Donner à l'utilisateur le message et son lien ; un agent n'achète jamais.
-- Ce qui paie, et dans quel ordre : `guide-credits`.
+- Ce qui paie, et dans quel ordre : `mcp/guides/credits`.
 
 ## Laisser l'utilisateur lancer
 

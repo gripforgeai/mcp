@@ -1,12 +1,14 @@
 # Laisser l'utilisateur retoucher un asset dans un studio
 
-[Recettes](README.md) · [English version](../en/studio.md)
+[Recettes](README.md)
 
-Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
+[English version](../en/studio.md)
 
-Un agent lit cette page avec `doc_get` : son `doc_id` est `guide-studio`.
+Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md). Un agent lit cette page avec `doc_get` : son `doc_id` est `mcp/guides/studio`.
 
-Certains changements se font à la main, par l'utilisateur. `studio_open` ouvre le studio d'un asset, sur un onglet, avec la vue et les réglages déjà en place. Il ne retouche jamais rien de lui-même. Un squelette, une taille réelle ou des niveaux de LOD ne se font pas à la main : ce sont des traitements, voir `guide-generate`. Sans écran du côté de l'utilisateur, utiliser aussi les traitements.
+Ouvrir le studio d'un asset sur le bon onglet, donner le lien, puis lire ce que l'utilisateur a enregistré.
+
+Certains changements se font à la main, par l'utilisateur. `studio_open` ouvre le studio d'un asset, sur un onglet, avec la vue et les réglages déjà en place. Il ne retouche jamais rien de lui-même. Un squelette, une taille réelle ou des niveaux de LOD ne se font pas à la main : ce sont des traitements, voir `mcp/guides/generate`. Sans écran du côté de l'utilisateur, utiliser aussi les traitements.
 
 ## Étapes
 
@@ -60,7 +62,7 @@ Certains changements se font à la main, par l'utilisateur. `studio_open` ouvre 
    }
    ```
 
-6. Sans travail, le studio s'est ouvert dans la page normale du site : regarder l'asset ensuite. Ce que l'utilisateur a enregistré est une nouvelle version, qui n'est pas la courante : voir `guide-versions`.
+6. Certains onglets s'ouvrent sans connexion, avec un travail. Sans travail, le studio s'est ouvert dans la page normale du site : regarder l'asset ensuite, avec `asset_get`. Ce que l'utilisateur a enregistré est une nouvelle version, qui n'est pas la courante : voir `mcp/guides/versions`.
 
    ```json
    {
@@ -71,7 +73,7 @@ Certains changements se font à la main, par l'utilisateur. `studio_open` ouvre 
    }
    ```
 
-`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant : jamais une valeur à deviner.
+`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant, ou donnée par l'utilisateur : jamais une valeur à deviner.
 
 ## Onglets qui demandent quelque chose
 
@@ -79,4 +81,4 @@ Certains changements se font à la main, par l'utilisateur. `studio_open` ouvre 
 - `animation` : un modèle avec squelette.
 - `face`, `dressing`, `animation` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.
 - Un effet visuel n'a pas d'onglet.
-- `place` ne retouche rien : l'utilisateur montre un endroit, voir `guide-place`.
+- `place` ne retouche rien : l'utilisateur montre un endroit, voir `mcp/guides/place`.

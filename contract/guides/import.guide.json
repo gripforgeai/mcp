@@ -52,8 +52,8 @@
     },
     {
       "text": {
-        "en": "Import: the same files, without `analyze`, with `analysis_id` so that nothing is sent or measured twice. Without `licenses`, the asset stays private.",
-        "fr": "Importer : les mêmes fichiers, sans `analyze`, avec `analysis_id` pour que rien ne soit envoyé ni mesuré deux fois. Sans `licenses`, l'asset reste privé."
+        "en": "Import: the same files, without `analyze`, with `analysis_id` so that nothing is sent or measured twice. Add `origin` and `licenses` exactly as the user gave them: none is written in this example, so that none is copied. Without `licenses`, the asset stays private.",
+        "fr": "Importer : les mêmes fichiers, sans `analyze`, avec `analysis_id` pour que rien ne soit envoyé ni mesuré deux fois. Ajouter `origin` et `licenses` exactement comme l'utilisateur les a donnés : aucun n'est écrit dans cet exemple, pour qu'aucun ne soit recopié. Sans `licenses`, l'asset reste privé."
       },
       "call": {
         "tool": "asset_upload",
@@ -61,12 +61,7 @@
           "file_path": "/projects/castle/well.glb",
           "category": "3d",
           "name": "Stone well",
-          "analysis_id": "$fixture.analysis",
-          "origin": {
-            "license": "CC-BY-4.0",
-            "ai_made": "no"
-          },
-          "licenses": ["cc-by-4.0"]
+          "analysis_id": "$fixture.analysis"
         }
       }
     },
@@ -84,8 +79,8 @@
     },
     {
       "text": {
-        "en": "A new version of an asset that exists: give `asset_id` instead of `category` and `name`. The version does not become the current one: see `guide-versions`.",
-        "fr": "Une nouvelle version d'un asset qui existe : donner `asset_id` à la place de `category` et `name`. La version ne devient pas la courante : voir `guide-versions`."
+        "en": "A new version of an asset that exists: give `asset_id` instead of `category` and `name`. The version does not become the current one: see `mcp/guides/versions`.",
+        "fr": "Une nouvelle version d'un asset qui existe : donner `asset_id` à la place de `category` et `name`. La version ne devient pas la courante : voir `mcp/guides/versions`."
       },
       "call": {
         "tool": "asset_upload",
@@ -99,7 +94,7 @@
   ],
   "sections": [
     {
-      "id": "files",
+      "id": "several-files-for-one-asset",
       "title": {
         "en": "Several files for one asset",
         "fr": "Plusieurs fichiers pour un asset"
@@ -110,25 +105,25 @@
       }
     },
     {
-      "id": "hosted",
+      "id": "without-the-local-program",
       "title": {
         "en": "Without the local program",
         "fr": "Sans le programme local"
       },
       "text": {
-        "en": "1. `upload_start` for each file, with `file_name`, `content_type` and `size_bytes`: it returns the addresses of its parts.\n2. Send the bytes of every part to its address with PUT, without any key.\n3. `upload_finish` with the `upload_id` of the main file, and the same arguments as above: `analyze`, then `analysis_id`, `origin`, `licenses`. It returns the same job.\n\nAfter a cut, or once the addresses have expired, `upload_start` with `upload_id` alone returns the parts that are missing. An upload lives 24 hours.",
-        "fr": "1. `upload_start` pour chaque fichier, avec `file_name`, `content_type` et `size_bytes` : il rend les adresses de ses parts.\n2. Envoyer les octets de chaque part à son adresse par PUT, sans aucune clé.\n3. `upload_finish` avec l'`upload_id` du fichier principal, et les mêmes arguments que plus haut : `analyze`, puis `analysis_id`, `origin`, `licenses`. Il rend le même travail.\n\nAprès une coupure, ou une fois les adresses expirées, `upload_start` avec `upload_id` seul rend les parts qui manquent. Un envoi vit 24 heures."
+        "en": "1. `upload_start` for each file, with `file_name`, `content_type` and `size_bytes`: it returns the addresses of its parts.\n2. Send the bytes of every part to its address with PUT, without any key.\n3. `upload_finish` with the `upload_id` of the main file, and the same arguments as above: `analyze`, then `analysis_id`, `origin`, `licenses`. It returns the same job.\n\nAfter a cut, or once the addresses have expired, `upload_start` with `upload_id` alone returns the parts that are missing, with new addresses. An upload lives 24 hours.",
+        "fr": "1. `upload_start` pour chaque fichier, avec `file_name`, `content_type` et `size_bytes` : il rend les adresses de ses parts.\n2. Envoyer les octets de chaque part à son adresse par PUT, sans aucune clé.\n3. `upload_finish` avec l'`upload_id` du fichier principal, et les mêmes arguments que plus haut : `analyze`, puis `analysis_id`, `origin`, `licenses`. Il rend le même travail.\n\nAprès une coupure, ou une fois les adresses expirées, `upload_start` avec `upload_id` seul rend les parts qui manquent, avec de nouvelles adresses. Un envoi vit 24 heures."
       }
     },
     {
-      "id": "after",
+      "id": "after-the-import",
       "title": {
         "en": "After the import",
         "fr": "Après l'import"
       },
       "text": {
-        "en": "- `job_list` is sure to list an import only while its file is converted and a short time after: later, find the asset with `asset_search`.\n- An import publishes nothing. To share the asset with the community: `guide-publish`.\n- An image for the page of an asset is not an import: `media_upload`, or `asset_update` with `media`.\n- An animation or a texture to put inside a 3D model: `guide-elements`.",
-        "fr": "- `job_list` ne liste un import à coup sûr que pendant la conversion de son fichier et peu après : ensuite, retrouver l'asset avec `asset_search`.\n- Un import ne publie rien. Pour partager l'asset avec la communauté : `guide-publish`.\n- Une image pour la page d'un asset n'est pas un import : `media_upload`, ou `asset_update` avec `media`.\n- Une animation ou une texture à mettre dans un modèle 3D : `guide-elements`."
+        "en": "- `job_list` is sure to list an import only while its file is converted and a short time after: later, find the asset with `asset_search`.\n- An import publishes nothing. To share the asset with the community: `mcp/guides/publish`.\n- An image for the page of an asset is not an import: `media_upload`, or `asset_update` with `media`.\n- An animation or a texture to put inside a 3D model: `mcp/guides/elements`.",
+        "fr": "- `job_list` ne liste un import à coup sûr que pendant la conversion de son fichier et peu après : ensuite, retrouver l'asset avec `asset_search`.\n- Un import ne publie rien. Pour partager l'asset avec la communauté : `mcp/guides/publish`.\n- Une image pour la page d'un asset n'est pas un import : `media_upload`, ou `asset_update` avec `media`.\n- Une animation ou une texture à mettre dans un modèle 3D : `mcp/guides/elements`."
       }
     }
   ]

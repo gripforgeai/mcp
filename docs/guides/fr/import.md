@@ -1,12 +1,14 @@
 # Importer un fichier
 
-[Recettes](README.md) · [English version](../en/import.md)
+[Recettes](README.md)
 
-Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
+[English version](../en/import.md)
 
-Un agent lit cette page avec `doc_get` : son `doc_id` est `guide-import`.
+Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md). Un agent lit cette page avec `doc_get` : son `doc_id` est `mcp/guides/import`.
 
-> **Prévu.** Pas encore disponible : `media_upload`. Une étape qui en demande un ne se fait qu'une fois l'outil dans votre liste.
+Analyser les fichiers, demander d'où ils viennent, puis les importer en nouvel asset ou en nouvelle version.
+
+> Pas encore disponibles, et seulement nommés dans cette page : `media_upload`. Aucune étape ne les appelle.
 
 Faire entrer des fichiers de l'utilisateur dans GripForge : un nouvel asset, ou une nouvelle version d'un asset. Avec le programme local, `asset_upload` envoie des fichiers de l'ordinateur. Connecté au seul serveur hébergé, utiliser `upload_start` puis `upload_finish` : voir la section plus bas. Les deux prennent les mêmes arguments.
 
@@ -37,7 +39,7 @@ Faire entrer des fichiers de l'utilisateur dans GripForge : un nouvel asset, ou 
 
 3. Demander à l'utilisateur ce que l'analyse ne peut pas savoir : le nom, la catégorie, d'où vient le fichier (auteur, licence reçue, fait par une IA ou non), et les licences du nouvel asset. Ne jamais deviner une origine ni une licence : une analyse peut en suggérer une, l'utilisateur décide. `doc_search` avec « étiquettes d'asset » trouve les catégories, les types principaux et les codes de licence. Avec une carte normale, demander sa convention pour `normal_format`.
 
-4. Importer : les mêmes fichiers, sans `analyze`, avec `analysis_id` pour que rien ne soit envoyé ni mesuré deux fois. Sans `licenses`, l'asset reste privé.
+4. Importer : les mêmes fichiers, sans `analyze`, avec `analysis_id` pour que rien ne soit envoyé ni mesuré deux fois. Ajouter `origin` et `licenses` exactement comme l'utilisateur les a donnés : aucun n'est écrit dans cet exemple, pour qu'aucun ne soit recopié. Sans `licenses`, l'asset reste privé.
 
    ```json
    {
@@ -46,14 +48,7 @@ Faire entrer des fichiers de l'utilisateur dans GripForge : un nouvel asset, ou 
        "file_path": "/projects/castle/well.glb",
        "category": "3d",
        "name": "Stone well",
-       "analysis_id": "$fixture.analysis",
-       "origin": {
-         "license": "CC-BY-4.0",
-         "ai_made": "no"
-       },
-       "licenses": [
-         "cc-by-4.0"
-       ]
+       "analysis_id": "$fixture.analysis"
      }
    }
    ```
@@ -69,7 +64,7 @@ Faire entrer des fichiers de l'utilisateur dans GripForge : un nouvel asset, ou 
    }
    ```
 
-6. Une nouvelle version d'un asset qui existe : donner `asset_id` à la place de `category` et `name`. La version ne devient pas la courante : voir `guide-versions`.
+6. Une nouvelle version d'un asset qui existe : donner `asset_id` à la place de `category` et `name`. La version ne devient pas la courante : voir `mcp/guides/versions`.
 
    ```json
    {
@@ -82,7 +77,7 @@ Faire entrer des fichiers de l'utilisateur dans GripForge : un nouvel asset, ou 
    }
    ```
 
-`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant : jamais une valeur à deviner.
+`$fixture.…` remplace une valeur lue dans une réponse d'avant, comme un identifiant, ou donnée par l'utilisateur : jamais une valeur à deviner.
 
 ## Plusieurs fichiers pour un asset
 
@@ -96,11 +91,11 @@ Les fichiers d'un appel deviennent un seul asset, jamais plusieurs : un import p
 2. Envoyer les octets de chaque part à son adresse par PUT, sans aucune clé.
 3. `upload_finish` avec l'`upload_id` du fichier principal, et les mêmes arguments que plus haut : `analyze`, puis `analysis_id`, `origin`, `licenses`. Il rend le même travail.
 
-Après une coupure, ou une fois les adresses expirées, `upload_start` avec `upload_id` seul rend les parts qui manquent. Un envoi vit 24 heures.
+Après une coupure, ou une fois les adresses expirées, `upload_start` avec `upload_id` seul rend les parts qui manquent, avec de nouvelles adresses. Un envoi vit 24 heures.
 
 ## Après l'import
 
 - `job_list` ne liste un import à coup sûr que pendant la conversion de son fichier et peu après : ensuite, retrouver l'asset avec `asset_search`.
-- Un import ne publie rien. Pour partager l'asset avec la communauté : `guide-publish`.
+- Un import ne publie rien. Pour partager l'asset avec la communauté : `mcp/guides/publish`.
 - Une image pour la page d'un asset n'est pas un import : `media_upload`, ou `asset_update` avec `media`.
-- Une animation ou une texture à mettre dans un modèle 3D : `guide-elements`.
+- Une animation ou une texture à mettre dans un modèle 3D : `mcp/guides/elements`.

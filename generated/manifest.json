@@ -1,8 +1,8 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:f20401ed4d8b0e14c5844f9fffd9ae0c1157a76aa47dcd71e4088473b1cb0cfe",
+  "fingerprint": "sha256:28909375c05d85a565044ffbc98347d18e60a3d5cca4d6f76c85880598048a28",
   "version": "1.0.0-dev.0",
-  "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate makes a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks an image, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user, or to be shown an unclear spot (tab place): studio_open, if listed. To let the user create on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the exact schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, never block.\nRecipes (doc_get): guide-import, guide-versions, guide-export, guide-elements, guide-publish, guide-generate, guide-rig, guide-studio, guide-place, guide-packs, guide-credits. More: doc_search.",
+  "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. To let the user create on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits. All: mcp/guides. More: doc_search.",
   "categories": [
     {
       "id": "space",
@@ -4206,6 +4206,13 @@
       }
     },
     {
+      "code": "asset.version_not_current",
+      "how_to_fix": {
+        "en": "Nothing is blocked. Version {version} is ready, and version {current} is still the current one: asset_get and asset_download give the current one unless they get the number {version}. Show the new version to the user; make it current with asset_update (current_version) only if they accept it.",
+        "fr": "Rien n'est bloqué. La version {version} est prête, et la version {current} reste la courante : asset_get et asset_download donnent la courante, sauf avec le numéro {version}. Montrer la nouvelle version à l'utilisateur ; la rendre courante avec asset_update (current_version) seulement s'il l'accepte."
+      }
+    },
+    {
       "code": "asset.not_rigged",
       "how_to_fix": {
         "en": "Nothing was made: this model has neither a skeleton nor face shapes, so no clip can move it. If the user agrees, make a skeleton with the generator model3d.autorig, then call again: the latest ready version is taken.",
@@ -4655,6 +4662,11 @@
           "description": "Estimated duration. Null when unknown.",
           "x-fr": "Durée estimée. Null quand elle est inconnue."
         },
+        "use": {
+          "type": "string",
+          "description": "One sentence: what it is for and on what it works, in the language of the request.",
+          "x-fr": "Une phrase : à quoi il sert et sur quoi il marche, dans la langue de la requête."
+        },
         "param_names": {
           "type": "array",
           "items": {
@@ -4753,6 +4765,11 @@
           "minimum": 0,
           "description": "Seconds to wait before job_get. Null when the job is over.",
           "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+        },
+        "created_at": {
+          "type": "string",
+          "description": "When it was asked for: ISO 8601, UTC.",
+          "x-fr": "Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier."
         },
         "result": {
           "x-short": {
@@ -5030,6 +5047,11 @@
               "minimum": 0,
               "description": "Seconds to wait before job_get. Null when the job is over.",
               "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+            },
+            "created_at": {
+              "type": "string",
+              "description": "When it was asked for: ISO 8601, UTC.",
+              "x-fr": "Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier."
             },
             "result": {
               "x-short": {
@@ -5515,6 +5537,11 @@
                   "minimum": 0,
                   "description": "Seconds to wait before job_get. Null when the job is over.",
                   "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                },
+                "created_at": {
+                  "type": "string",
+                  "description": "When it was asked for: ISO 8601, UTC.",
+                  "x-fr": "Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier."
                 },
                 "result": {
                   "x-short": {
@@ -6669,6 +6696,11 @@
                   "description": "Seconds to wait before job_get. Null when the job is over.",
                   "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
                 },
+                "created_at": {
+                  "type": "string",
+                  "description": "When it was asked for: ISO 8601, UTC.",
+                  "x-fr": "Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier."
+                },
                 "result": {
                   "x-short": {
                     "whole_in": "job_get",
@@ -7248,8 +7280,8 @@
         "fr": "Lire le compte"
       },
       "description": {
-        "en": "Account, space and storage of the current key, and what pays a generation: weekly usage of the subscription in percent, included creations left (X of Y), credits, what pays first. Call it first: it says what the key may do, what blocks the account and where to buy credits. Recipe: doc_get guide-credits.",
-        "fr": "Compte, espace et stockage de la clé actuelle, et ce qui paie une génération : usage de la semaine de l'abonnement en pourcentage, créations incluses restantes (X sur Y), crédits, ce qui paie d'abord. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits. Recette : doc_get guide-credits."
+        "en": "Account, space and storage of the current key, and what pays a generation: weekly usage of the subscription in percent, included creations left (X of Y), credits, what pays first. Call it first: it says what the key may do, what blocks the account and where to buy credits. Recipe: doc_get mcp/guides/credits.",
+        "fr": "Compte, espace et stockage de la clé actuelle, et ce qui paie une génération : usage de la semaine de l'abonnement en pourcentage, créations incluses restantes (X sur Y), crédits, ce qui paie d'abord. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits. Recette : doc_get mcp/guides/credits."
       },
       "input": {
         "type": "object",
@@ -7835,8 +7867,8 @@
         "fr": "Choisir ce qui paie d'abord"
       },
       "description": {
-        "en": "Change what pays a generation first (subscription usage, included creations or credits), or the part of the weekly usage from which a warning is given. Only when the user explicitly asks; never to work around an empty reserve. It applies to the whole account, in every space. A generation already started keeps its setting. Nothing is bought or charged.",
-        "fr": "Changer ce qui paie d'abord une génération (usage de l'abonnement, créations incluses ou crédits), ou la part de l'usage de la semaine à partir de laquelle un avertissement est donné. Seulement quand l'utilisateur le demande explicitement ; jamais pour contourner une réserve vide. Vaut pour tout le compte. Une génération déjà lancée garde son réglage. Rien n'est acheté ni débité."
+        "en": "Change what pays a generation first (subscription usage, included creations or credits), or the part of the weekly usage from which a warning is given. Only when the user explicitly asks; never to work around an empty reserve. It applies to the whole account. Nothing is bought or charged. Recipe: doc_get mcp/guides/credits.",
+        "fr": "Changer ce qui paie d'abord une génération (usage de l'abonnement, créations incluses ou crédits), ou la part de l'usage de la semaine à partir de laquelle un avertissement est donné. Seulement quand l'utilisateur le demande explicitement ; jamais pour contourner une réserve vide. Vaut pour tout le compte. Rien n'est acheté ni débité. Recette : doc_get mcp/guides/credits."
       },
       "input": {
         "type": "object",
@@ -7999,8 +8031,8 @@
         "fr": "Retirer un membre ou annuler une invitation"
       },
       "description": {
-        "en": "Remove a member from the space of this key: they lose access to it at once. Or cancel an invitation: its link stops working. Two steps. Without confirm, nothing is done: the answer says who would be removed. Show it, get a clear yes from the user, then call again with its confirm. Each time. The owner is never removed; leaving the space or giving it to someone: on the site.",
-        "fr": "Retire un membre de l'espace de cette clé : il en perd l'accès aussitôt. Ou annule une invitation : son lien ne marche plus. Deux temps. Sans confirm, rien n'est fait : la réponse dit qui serait retiré. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois. Le propriétaire n'est jamais retiré ; quitter l'espace ou le donner : sur le site."
+        "en": "Remove a member from the space of this key: they lose access to it at once. Or cancel an invitation: its link stops working. Two steps: without confirm, nothing is done and the answer says who would be removed. Show it, get a clear yes from the user, then call again with its confirm. Each time. The owner is never removed. Recipe: doc_get mcp/guides/team.",
+        "fr": "Retire un membre de l'espace de cette clé : il en perd l'accès aussitôt. Ou annule une invitation : son lien ne marche plus. Deux temps : sans confirm, rien n'est fait et la réponse dit qui serait retiré. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois. Le propriétaire n'est jamais retiré. Recette : doc_get mcp/guides/team."
       },
       "input": {
         "type": "object",
@@ -8300,8 +8332,8 @@
         "fr": "Lire l'équipe de l'espace"
       },
       "description": {
-        "en": "Team of the space of this key: its members with their role, and the invitations still open. can_manage says whether the account of the key may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Changes nothing. The spaces of the user: account_get.",
-        "fr": "Équipe de l'espace de cette clé : ses membres avec leur rôle, et les invitations encore ouvertes. can_manage dit si le compte de la clé peut inviter, changer un rôle ou retirer quelqu'un. Donne les adresses e-mail d'autres personnes : ne s'en servir que pour ce que l'utilisateur demande. Ne change rien. Les espaces de l'utilisateur : account_get."
+        "en": "Team of the space of this key: its members with their role, and the invitations still open. can_manage says whether the account of the key may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Changes nothing. Recipe: doc_get mcp/guides/team.",
+        "fr": "Équipe de l'espace de cette clé : ses membres avec leur rôle, et les invitations encore ouvertes. can_manage dit si le compte de la clé peut inviter, changer un rôle ou retirer quelqu'un. Donne les adresses e-mail d'autres personnes : ne s'en servir que pour ce que l'utilisateur demande. Ne change rien. Recette : doc_get mcp/guides/team."
       },
       "input": {
         "type": "object",
@@ -8527,8 +8559,8 @@
         "fr": "Inviter quelqu'un ou changer un rôle"
       },
       "description": {
-        "en": "Invite someone to the space of this key by e-mail, send an invitation again, or change the role of a member. An invitation sends a real e-mail, and whoever accepts can use every asset of the space. Two steps. Without confirm, nothing is done: the answer says what would change. Show it, get a clear yes from the user, then call again with its confirm. Each time.",
-        "fr": "Invite quelqu'un dans l'espace de cette clé par e-mail, renvoie une invitation, ou change le rôle d'un membre. Une invitation envoie un vrai e-mail, et qui l'accepte peut utiliser tous les assets de l'espace. Deux temps. Sans confirm, rien n'est fait : la réponse dit ce qui changerait. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois."
+        "en": "Invite someone to the space by e-mail, send an invitation again, or change a role. An invitation sends a real e-mail, and whoever accepts can use every asset of the space. Two steps: without confirm, nothing is done. Show what the answer says, get a clear yes from the user, then call again with its confirm. Each time. Recipe: doc_get mcp/guides/team.",
+        "fr": "Invite quelqu'un dans l'espace de cette clé par e-mail, renvoie une invitation, ou change un rôle. Une invitation envoie un vrai e-mail, et qui l'accepte peut utiliser tous les assets de l'espace. Deux temps : sans confirm, rien n'est fait. Montrer ce que dit la réponse, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois. Recette : doc_get mcp/guides/team."
       },
       "input": {
         "type": "object",
@@ -9149,8 +9181,8 @@
         "fr": "Supprimer des versions d'un asset"
       },
       "description": {
-        "en": "Delete for good a version of an asset, its old versions, or the original file of a version. Two steps. Without confirm, nothing is deleted: the answer lists what would go, what stays and why, and what will no longer be possible. Show it, get a clear yes from the user, then call again with the confirm it gave. Never the current, published or used version. A whole asset: target asset gives the link.",
-        "fr": "Supprime définitivement une version d'un asset, ses anciennes versions, ou l'original d'une version. Sans confirm, rien n'est supprimé : la réponse liste ce qui partirait, ce qui reste et pourquoi, et ce qui sera perdu. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Jamais la version courante, publiée ou utilisée. Asset entier : target asset donne le lien."
+        "en": "Delete for good a version of an asset, its old versions, or the original file of one. Two steps: without confirm, nothing is deleted and the answer lists what would go. Show it, get a clear yes from the user, then call again with its confirm. Never the current, published or used version. A whole asset: target asset gives the link. Recipe: doc_get mcp/guides/versions.",
+        "fr": "Supprime définitivement une version d'un asset, ses anciennes versions, ou l'original d'une version. Deux temps : sans confirm, rien n'est supprimé et la réponse liste ce qui partirait. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Jamais la version courante, publiée ou utilisée. Asset entier : target asset donne le lien. Recette : doc_get mcp/guides/versions."
       },
       "input": {
         "type": "object",
@@ -9607,8 +9639,8 @@
         "fr": "Télécharger un asset"
       },
       "description": {
-        "en": "Save the files of an asset in a folder of this computer. Give asset_id for an asset of the user, or community_id for a published one. Each file is checked before it takes its place. A file that is already there is never replaced, unless overwrite is true. Recipe: doc_get guide-export.",
-        "fr": "Enregistrer les fichiers d'un asset dans un dossier de ce poste. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. Chaque fichier est vérifié avant de prendre sa place. Un fichier déjà là n'est jamais remplacé, sauf si overwrite vaut true. Recette : doc_get guide-export."
+        "en": "Save the files of an asset in a folder of this computer. Give asset_id for an asset of the user, or community_id for a published one. Each file is checked before it takes its place. A file that is already there is never replaced, unless overwrite is true. Recipe: doc_get mcp/guides/export.",
+        "fr": "Enregistrer les fichiers d'un asset dans un dossier de ce poste. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. Chaque fichier est vérifié avant de prendre sa place. Un fichier déjà là n'est jamais remplacé, sauf si overwrite vaut true. Recette : doc_get mcp/guides/export."
       },
       "input": {
         "type": "object",
@@ -10707,8 +10739,8 @@
         "fr": "Publier ou retirer un asset"
       },
       "description": {
-        "en": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before, get a clear yes from the user for this asset and this version, its licenses told (asset_get; asset_update sets those the user chose). Imported file: have them confirm the right to share it. Pack: first tell them the items nobody else will see (published false). Copies stay after withdrawal.",
-        "fr": "Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version, licences dites (asset_get ; asset_update pose celles choisies). Fichier importé : faire confirmer le droit de partage. Pack : dire d'abord les éléments que nul autre ne verra (published false). Les copies restent après retrait."
+        "en": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before, get a clear yes from the user for this asset and this version, its licenses told. Imported file: have them confirm the right to share it. Pack: tell them the items nobody else will see. Copies stay after withdrawal. Recipe: doc_get mcp/guides/publish.",
+        "fr": "Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version, licences dites. Fichier importé : faire confirmer le droit de partage. Pack : dire d'abord les éléments que nul autre ne verra. Les copies restent après retrait. Recette : doc_get mcp/guides/publish."
       },
       "input": {
         "type": "object",
@@ -11408,8 +11440,8 @@
         "fr": "Modifier ou garder un asset"
       },
       "description": {
-        "en": "Change name, description, tags, category, main type (kind), licenses, current version of an asset, a version's note, or the images of its page (media). model3d.autorig takes kinds humanoid, mob, creature; the studio's face tab, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Pack: pack_save.",
-        "fr": "Modifie nom, description, tags, catégorie, type (kind), licences, version courante, note de version ou images de la fiche (media) d'un asset. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit si l'utilisateur accepte. keep garde l'image proposée. Pack : pack_save."
+        "en": "Change name, description, tags, category, main type (kind), licenses, current version of an asset, a version note, or the images of its page (media). model3d.autorig takes humanoid, mob, creature. A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Pack: pack_save. Recipe: doc_get mcp/guides/versions.",
+        "fr": "Modifie nom, description, tags, catégorie, type (kind), licences, version courante, note de version ou images de la fiche (media) d'un asset. model3d.autorig prend humanoid, mob, creature. Une nouvelle version n'est pas courante : current_version la choisit si l'utilisateur accepte. keep garde l'image proposée. Pack : pack_save. Recette : doc_get mcp/guides/versions."
       },
       "input": {
         "type": "object",
@@ -12001,8 +12033,8 @@
         "fr": "Envoyer des fichiers"
       },
       "description": {
-        "en": "Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the other maps of a texture, the faces of a sky or the .blend of a model. analyze only looks at them and advises; the next call sends nothing twice. Returns a job of kind import; read it with job_get.",
-        "fr": "Envoie des fichiers de ce poste : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. file_path est le fichier principal ; files ajoute les autres cartes d'une texture, les faces d'un ciel ou le .blend d'un modèle. analyze les regarde seulement, et conseille ; l'appel suivant ne renvoie rien. Rend un travail import, à lire avec job_get."
+        "en": "Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the others. analyze only looks at them and advises: do it first. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/import.",
+        "fr": "Envoie des fichiers de ce poste : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. file_path est le fichier principal ; files ajoute les autres. analyze les regarde seulement, et conseille : le faire d'abord. Rend un travail import, à lire avec job_get. Recette : doc_get mcp/guides/import."
       },
       "input": {
         "type": "object",
@@ -12273,6 +12305,11 @@
                 "minimum": 0,
                 "description": "Seconds to wait before job_get. Null when the job is over.",
                 "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+              },
+              "created_at": {
+                "type": "string",
+                "description": "When it was asked for: ISO 8601, UTC.",
+                "x-fr": "Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier."
               },
               "result": {
                 "x-short": {
@@ -12912,8 +12949,8 @@
         "fr": "Poser une animation sur un modèle"
       },
       "description": {
-        "en": "Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. What the model cannot play comes as warnings. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. Returns a job of kind import; read it with job_get.",
-        "fr": "Importe une animation dans un modèle 3D : les clips d'une animation de l'utilisateur, corps ou visage, s'y ajoutent, les os appariés par leur nom. Crée une nouvelle version, qui ne devient pas la courante. Ce que le modèle ne joue pas vient en avertissements. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add. Rend un travail import : job_get."
+        "en": "Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. What the model cannot play comes as warnings. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.",
+        "fr": "Importe une animation dans un modèle 3D : les clips d'une animation de l'utilisateur, corps ou visage, s'y ajoutent, les os appariés par leur nom. Crée une nouvelle version, qui ne devient pas la courante. Ce que le modèle ne joue pas vient en avertissements. Rend un travail import : job_get. Recette : doc_get mcp/guides/elements."
       },
       "input": {
         "type": "object",
@@ -13058,6 +13095,11 @@
                 "minimum": 0,
                 "description": "Seconds to wait before job_get. Null when the job is over.",
                 "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+              },
+              "created_at": {
+                "type": "string",
+                "description": "When it was asked for: ISO 8601, UTC.",
+                "x-fr": "Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier."
               },
               "result": {
                 "x-short": {
@@ -13417,8 +13459,8 @@
         "fr": "Extraire des clips en animation"
       },
       "description": {
-        "en": "Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the file. The new asset has the licenses of the model.",
-        "fr": "Exporte des clips d'un modèle 3D ou d'une animation en un nouvel asset animation : os, mouvements et expressions du visage, sans le modèle. Donner leurs noms, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite le fichier. Le nouvel asset a les licences du modèle."
+        "en": "Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the file. Recipe: doc_get mcp/guides/elements.",
+        "fr": "Exporte des clips d'un modèle 3D ou d'une animation en un nouvel asset animation : os, mouvements et expressions du visage, sans le modèle. Donner leurs noms, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite le fichier. Recette : doc_get mcp/guides/elements."
       },
       "input": {
         "type": "object",
@@ -13543,6 +13585,11 @@
                 "minimum": 0,
                 "description": "Seconds to wait before job_get. Null when the job is over.",
                 "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+              },
+              "created_at": {
+                "type": "string",
+                "description": "When it was asked for: ISO 8601, UTC.",
+                "x-fr": "Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier."
               },
               "result": {
                 "x-short": {
@@ -13899,8 +13946,8 @@
         "fr": "Lister les éléments d'un modèle"
       },
       "description": {
-        "en": "Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. They are all in its main GLB file: asset_get lists the files, this tool what that file holds. Export clips: clip_extract; a material: material_extract. Import an animation into a model: clip_add; a texture onto a material: material_update.",
-        "fr": "Éléments d'un modèle 3D ou d'une animation : clips, squelette et os, matériaux et leurs cartes, niveaux de LOD, prise en main, formes du visage. asset_get liste ses fichiers, cet outil ce que contient le GLB principal. Exporter des clips : clip_extract ; un matériau : material_extract. Importer une animation dans un modèle : clip_add ; une texture sur un matériau : material_update."
+        "en": "Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. They are all in its main GLB file: asset_get lists the files, this tool what that file holds. Export: clip_extract, material_extract. Import: clip_add, material_update. Recipe: doc_get mcp/guides/elements.",
+        "fr": "Éléments d'un modèle 3D ou d'une animation : clips, squelette et os, matériaux et leurs cartes, niveaux de LOD, prise en main, formes du visage. asset_get liste ses fichiers, cet outil ce que contient le GLB principal. Exporter : clip_extract, material_extract. Importer : clip_add, material_update. Recette : doc_get mcp/guides/elements."
       },
       "input": {
         "type": "object",
@@ -14256,8 +14303,8 @@
         "fr": "Extraire un matériau en texture"
       },
       "description": {
-        "en": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. The new asset has the licenses of the model.",
-        "fr": "Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, lu dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Le nouvel asset a les licences du modèle."
+        "en": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.",
+        "fr": "Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, lu dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Recette : doc_get mcp/guides/elements."
       },
       "input": {
         "type": "object",
@@ -14388,6 +14435,11 @@
                 "minimum": 0,
                 "description": "Seconds to wait before job_get. Null when the job is over.",
                 "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+              },
+              "created_at": {
+                "type": "string",
+                "description": "When it was asked for: ISO 8601, UTC.",
+                "x-fr": "Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier."
               },
               "result": {
                 "x-short": {
@@ -14736,8 +14788,8 @@
         "fr": "Poser une texture sur un matériau"
       },
       "description": {
-        "en": "Put a texture on a material of a 3D model, from a texture asset of the user: every map it has, or those of maps, to replace one map alone. replace changes the whole material. Makes a new version, which does not become the current one. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. Returns a job of kind import; read it with job_get.",
-        "fr": "Pose une texture sur un matériau d'un modèle 3D, depuis un asset texture de l'utilisateur : toutes ses cartes, ou celles de maps, pour remplacer une seule carte. replace change tout le matériau. Crée une nouvelle version, qui ne devient pas la courante. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add. Rend un travail import : job_get."
+        "en": "Put a texture on a material of a 3D model, from a texture asset of the user: every map it has, or those of maps, to replace one map alone. replace changes the whole material. Makes a new version, which does not become the current one. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.",
+        "fr": "Pose une texture sur un matériau d'un modèle 3D, depuis un asset texture de l'utilisateur : toutes ses cartes, ou celles de maps, pour remplacer une seule carte. replace change tout le matériau. Crée une nouvelle version, qui ne devient pas la courante. Rend un travail import : job_get. Recette : doc_get mcp/guides/elements."
       },
       "input": {
         "type": "object",
@@ -14903,6 +14955,11 @@
                 "minimum": 0,
                 "description": "Seconds to wait before job_get. Null when the job is over.",
                 "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+              },
+              "created_at": {
+                "type": "string",
+                "description": "When it was asked for: ISO 8601, UTC.",
+                "x-fr": "Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier."
               },
               "result": {
                 "x-short": {
@@ -15497,8 +15554,8 @@
         "fr": "Créer un pack ou remplacer son contenu"
       },
       "description": {
-        "en": "Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one same project (project_save sorts them), and no pack. To change a pack, read its latest version with asset_get and give back the pack_version_id read: a pack changed since is refused. The version written to an existing pack is not current: asset_update makes it so, if the user accepts.",
-        "fr": "Crée un pack, ou remplace son contenu : items est la nouvelle liste, dans l'ordre. Un pack prend des assets d'un même projet (project_save les range), et aucun pack. Pour le changer, lire sa dernière version par asset_get et rendre le pack_version_id lu : un pack changé depuis est refusé. La version écrite d'un pack existant n'est pas courante : asset_update la choisit, si l'utilisateur accepte."
+        "en": "Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one same project, and no pack. To change a pack, give back the pack_version_id read with asset_get: a pack changed since is refused. The version written is not current: asset_update makes it so, if the user accepts. Recipe: doc_get mcp/guides/packs.",
+        "fr": "Crée un pack, ou remplace son contenu : items est la nouvelle liste, dans l'ordre. Un pack prend des assets d'un même projet, et aucun pack. Pour le changer, rendre le pack_version_id lu par asset_get : un pack changé depuis est refusé. La version écrite n'est pas courante : asset_update la choisit, si l'utilisateur accepte. Recette : doc_get mcp/guides/packs."
       },
       "input": {
         "type": "object",
@@ -15817,8 +15874,8 @@
         "fr": "Supprimer un projet de Mes assets"
       },
       "description": {
-        "en": "Delete for good a project of \"My assets\". Its assets are not deleted: they stay, in no project. Two steps. Without confirm, nothing is deleted: the answer lists the assets that leave the project, and the packs that can no longer be changed until they are sorted again. Show it, get a clear yes from the user, then call again with the confirm it gave.",
-        "fr": "Supprime définitivement un projet de « Mes assets ». Ses assets ne sont pas supprimés : ils restent, sans projet. Deux temps. Sans confirm, rien n'est supprimé : la réponse liste les assets qui quittent le projet, et les packs qui ne se modifient plus tant qu'ils ne sont pas rangés à nouveau. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm."
+        "en": "Delete for good a project of \"My assets\". Its assets are not deleted: they stay, in no project. Two steps: without confirm, nothing is deleted and the answer lists the assets that leave the project and the packs that can no longer be changed. Show it, get a clear yes from the user, then call again with the confirm it gave. Recipe: doc_get mcp/guides/packs.",
+        "fr": "Supprime définitivement un projet de « Mes assets ». Ses assets ne sont pas supprimés : ils restent, sans projet. Deux temps : sans confirm, rien n'est supprimé et la réponse liste les assets qui quittent le projet et les packs qui ne se modifient plus. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Recette : doc_get mcp/guides/packs."
       },
       "input": {
         "type": "object",
@@ -16067,8 +16124,8 @@
         "fr": "Lister les projets de Mes assets"
       },
       "description": {
-        "en": "List the projects of \"My assets\": the folders in which the user sorts assets. They are not games. A pack only holds assets of one same project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets. Recipe: doc_get guide-packs.",
-        "fr": "Liste les projets de « Mes assets » : les dossiers où l'utilisateur range ses assets. Ce ne sont pas des jeux. Un pack ne réunit que des assets d'un même projet : lire ceci avant pack_save. asset_search avec project_id liste les assets d'un projet ; project_save en crée un ou déplace des assets. Recette : doc_get guide-packs."
+        "en": "List the projects of \"My assets\": the folders in which the user sorts assets. They are not games. A pack only holds assets of one same project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets. Recipe: doc_get mcp/guides/packs.",
+        "fr": "Liste les projets de « Mes assets » : les dossiers où l'utilisateur range ses assets. Ce ne sont pas des jeux. Un pack ne réunit que des assets d'un même projet : lire ceci avant pack_save. asset_search avec project_id liste les assets d'un projet ; project_save en crée un ou déplace des assets. Recette : doc_get mcp/guides/packs."
       },
       "input": {
         "type": "object",
@@ -16233,8 +16290,8 @@
         "fr": "Créer ou modifier un projet de Mes assets"
       },
       "description": {
-        "en": "Create a project of \"My assets\", or change one: its name, its theme, the assets sorted into it. Not a game. An asset is in one project or none: asset_ids moves them, and moved says where each was, to put them back. Before taking assets out of a project, get a clear yes from the user: a pack can no longer be changed once its items are not all in its project.",
-        "fr": "Crée un projet de « Mes assets », ou en modifie un : son nom, son thème, les assets qui y sont rangés. Pas un jeu. Un asset est dans un projet ou aucun : asset_ids les déplace, et moved dit où était chacun, pour les remettre. Avant de sortir des assets d'un projet, obtenir un oui clair de l'utilisateur : un pack ne se modifie plus si ses éléments ne sont plus tous dans son projet."
+        "en": "Create a project of \"My assets\", or change one: its name, its theme, the assets sorted into it. Not a game. An asset is in one project or none: asset_ids moves them. Before taking assets out of a project, get a clear yes from the user: a pack can no longer be changed once its items are not all in its project. Recipe: doc_get mcp/guides/packs.",
+        "fr": "Crée un projet de « Mes assets », ou en modifie un : son nom, son thème, les assets qui y sont rangés. Pas un jeu. Un asset est dans un projet ou aucun : asset_ids les déplace. Avant de sortir des assets d'un projet, obtenir un oui clair de l'utilisateur : un pack ne se modifie plus si ses éléments ne sont plus tous dans son projet. Recette : doc_get mcp/guides/packs."
       },
       "input": {
         "type": "object",
@@ -16591,8 +16648,8 @@
         "fr": "Terminer un envoi"
       },
       "description": {
-        "en": "Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the other maps of a texture, the faces of a sky or the .blend of a model. analyze only looks at them and advises. To replace one map only: studio_open. Returns a job of kind import; read it with job_get.",
-        "fr": "Importe les fichiers envoyés : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. upload_id est le fichier principal ; files ajoute les autres cartes d'une texture, les faces d'un ciel ou le .blend d'un modèle. analyze les regarde seulement, et conseille. Remplacer une seule carte : studio_open. Rend un travail import, à lire avec job_get."
+        "en": "Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the others. analyze only looks at them and advises. To replace one map only: studio_open. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/import.",
+        "fr": "Importe les fichiers envoyés : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. upload_id est le fichier principal ; files ajoute les autres. analyze les regarde seulement, et conseille. Remplacer une seule carte : studio_open. Rend un travail import, à lire avec job_get. Recette : doc_get mcp/guides/import."
       },
       "input": {
         "type": "object",
@@ -16861,6 +16918,11 @@
                 "minimum": 0,
                 "description": "Seconds to wait before job_get. Null when the job is over.",
                 "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+              },
+              "created_at": {
+                "type": "string",
+                "description": "When it was asked for: ISO 8601, UTC.",
+                "x-fr": "Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier."
               },
               "result": {
                 "x-short": {
@@ -17497,8 +17559,8 @@
         "fr": "Commencer un envoi"
       },
       "description": {
-        "en": "Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish, which imports it; several files: one upload_start each. After a cut, or once the addresses have expired, upload_id alone returns the missing parts, with new addresses. An upload lives 24 hours. Models, textures, images, sounds, HUD archives.",
-        "fr": "Envoyer un fichier, première étape : rend les adresses où envoyer ses octets avec PUT, sans aucune clé. Envoyer toutes les parties, puis appeler upload_finish, qui l'importe ; plusieurs fichiers : un upload_start chacun. Après une coupure, ou des adresses expirées, upload_id seul rend les parties manquantes, avec de nouvelles adresses. Un envoi vit 24 heures. Modèles, textures, images, sons, HUD."
+        "en": "Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish; several files: one upload_start each. After a cut, upload_id alone returns the missing parts. An upload lives 24 hours. Models, textures, images, sounds, HUD archives. Recipe: doc_get mcp/guides/import.",
+        "fr": "Envoyer un fichier, première étape : rend les adresses où envoyer ses octets avec PUT, sans aucune clé. Envoyer toutes les parties, puis appeler upload_finish ; plusieurs fichiers : un upload_start chacun. Après une coupure, upload_id seul rend les parties manquantes. Un envoi vit 24 heures. Modèles, textures, images, sons, HUD. Recette : doc_get mcp/guides/import."
       },
       "input": {
         "type": "object",
@@ -18074,8 +18136,8 @@
         "fr": "Lancer une génération"
       },
       "description": {
-        "en": "Start a generation or an asset process of generator_list. It starts at once when it costs nothing or when the weekly usage of the subscription pays: do not ask. If credits or an included creation would pay, nothing starts: say the cost of confirmation, get a clear yes from the user, then call again with confirm. Read the job with job_get. A process adds a version, not the current one.",
-        "fr": "Lance une génération ou un traitement de generator_list. Part aussitôt si cela ne coûte rien ou si l'usage de la semaine de l'abonnement paie : ne rien demander. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût de confirmation, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Lire le travail avec job_get. Un traitement ajoute une version, non courante."
+        "en": "Start a generation or an asset process of generator_list. It starts at once when it costs nothing or when the weekly usage of the subscription pays: do not ask. If credits or an included creation would pay, nothing starts: say the cost of confirmation, get a clear yes from the user, then call again with confirm. Recipe: doc_get mcp/guides/generate.",
+        "fr": "Lance une génération ou un traitement de generator_list. Part aussitôt si cela ne coûte rien ou si l'usage de la semaine de l'abonnement paie : ne rien demander. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût de confirmation, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : doc_get mcp/guides/generate."
       },
       "input": {
         "type": "object",
@@ -18203,6 +18265,11 @@
                     "minimum": 0,
                     "description": "Seconds to wait before job_get. Null when the job is over.",
                     "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "description": "When it was asked for: ISO 8601, UTC.",
+                    "x-fr": "Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier."
                   },
                   "result": {
                     "x-short": {
@@ -18906,6 +18973,11 @@
                 "description": "Estimated duration. Null when unknown.",
                 "x-fr": "Durée estimée. Null quand elle est inconnue."
               },
+              "use": {
+                "type": "string",
+                "description": "One sentence: what it is for and on what it works, in the language of the request.",
+                "x-fr": "Une phrase : à quoi il sert et sur quoi il marche, dans la langue de la requête."
+              },
               "param_names": {
                 "type": "array",
                 "items": {
@@ -19164,8 +19236,8 @@
         "fr": "Lister ce qui peut être généré"
       },
       "description": {
-        "en": "Read this before saying that something cannot be made. New asset: 3D model, texture, sky, animation, image, HUD, visual effect. New version of an asset: skeleton, real size and orientation, edit by a sentence, LOD, finish, weapon grip, face. No sound, no game. Several pages: follow next_cursor. With asset_id: what applies to this asset and kind. Then generator_get. Recipe: doc_get guide-generate.",
-        "fr": "À lire avant de dire « impossible ». Nouvel asset : modèle 3D, texture, ciel, animation, image, HUD, effet visuel. Nouvelle version d'un asset : squelette, taille réelle et sens, retouche par une phrase, LOD, finition, prise d'arme, visage. Ni son ni jeu. Pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset. Puis generator_get. Recette : doc_get guide-generate."
+        "en": "Read this before saying that something cannot be made. New asset: 3D model, texture, sky, animation, image, HUD, visual effect. New version of an asset: skeleton, real size and orientation, edit by a sentence, LOD, finish, weapon grip, face. No sound, no game. Pages: follow next_cursor. With asset_id: what applies to this asset and kind. Then generator_get. Recipe: doc_get mcp/guides/generate.",
+        "fr": "À lire avant de dire « impossible ». Nouvel asset : modèle 3D, texture, ciel, animation, image, HUD, effet visuel. Nouvelle version d'un asset : squelette, taille réelle et sens, retouche par une phrase, LOD, finition, prise d'arme, visage. Ni son ni jeu. Pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset. Puis generator_get. Recette : doc_get mcp/guides/generate."
       },
       "input": {
         "type": "object",
@@ -19271,6 +19343,11 @@
                   "minimum": 0,
                   "description": "Estimated duration. Null when unknown.",
                   "x-fr": "Durée estimée. Null quand elle est inconnue."
+                },
+                "use": {
+                  "type": "string",
+                  "description": "One sentence: what it is for and on what it works, in the language of the request.",
+                  "x-fr": "Une phrase : à quoi il sert et sur quoi il marche, dans la langue de la requête."
                 },
                 "param_names": {
                   "type": "array",
@@ -19743,6 +19820,11 @@
                     "minimum": 0,
                     "description": "Seconds to wait before job_get. Null when the job is over.",
                     "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "description": "When it was asked for: ISO 8601, UTC.",
+                    "x-fr": "Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier."
                   },
                   "result": {
                     "x-short": {
@@ -20261,6 +20343,11 @@
                 "minimum": 0,
                 "description": "Seconds to wait before job_get. Null when the job is over.",
                 "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+              },
+              "created_at": {
+                "type": "string",
+                "description": "When it was asked for: ISO 8601, UTC.",
+                "x-fr": "Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier."
               },
               "result": {
                 "x-short": {
@@ -21181,6 +21268,11 @@
                   "description": "Seconds to wait before job_get. Null when the job is over.",
                   "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
                 },
+                "created_at": {
+                  "type": "string",
+                  "description": "When it was asked for: ISO 8601, UTC.",
+                  "x-fr": "Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier."
+                },
                 "result": {
                   "x-short": {
                     "whole_in": "job_get",
@@ -21517,8 +21609,8 @@
         "fr": "Lire la documentation"
       },
       "description": {
-        "en": "Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search. A recipe per task of several steps: the doc_id guides lists them.",
-        "fr": "Lit une page de la documentation de GripForge, en Markdown. Une page longue donne d'abord son introduction et ses sections : rappeler avec une section. Trouver une page avec doc_search. Une recette par tâche à plusieurs étapes : le doc_id guides les liste."
+        "en": "Read one page of the GripForge documentation, as Markdown. A long page first gives its introduction and its sections: call again with a section. Find a page with doc_search. A recipe per task of several steps: the doc_id mcp/guides lists them.",
+        "fr": "Lit une page de la documentation de GripForge, en Markdown. Une page longue donne d'abord son introduction et ses sections : rappeler avec une section. Trouver une page avec doc_search. Une recette par tâche à plusieurs étapes : le doc_id mcp/guides les liste."
       },
       "input": {
         "type": "object",
@@ -21710,10 +21802,10 @@
             "fr": "Lister les recettes"
           },
           "input": {
-            "doc_id": "guides"
+            "doc_id": "mcp/guides"
           },
           "output": {
-            "doc_id": "guides",
+            "doc_id": "mcp/guides",
             "title": "$any",
             "text": "$any",
             "complete": "$any",
@@ -21729,11 +21821,11 @@
             "fr": "Lire les étapes d'une recette"
           },
           "input": {
-            "doc_id": "guide-generate",
+            "doc_id": "mcp/guides/generate",
             "section": "steps"
           },
           "output": {
-            "doc_id": "guide-generate",
+            "doc_id": "mcp/guides/generate",
             "title": "$any",
             "text": "$any",
             "complete": true,
@@ -21985,18 +22077,18 @@
     }
   ],
   "guideIndex": {
-    "doc_id": "guides",
+    "doc_id": "mcp/guides",
     "title": {
       "en": "Recipes",
       "fr": "Recettes"
     },
     "skill": {
       "name": "gripforge",
-      "description": "What GripForge can make and which tool to use for what: 3D models, textures, skies, animations, images, HUD, visual effects, imports, versions, exports, packs, credits. Use before any work with the GripForge tools, or when the user asks what GripForge can do."
+      "description": "What GripForge can make and which tool to use for what: 3D models, textures, skies, animations, images, HUD, visual effects, imports, versions, exports, packs, credits, team. Use before any work with the GripForge tools, or when the user asks what GripForge can do."
     },
     "intro": {
-      "en": "One recipe per task that takes several tools: the calls in order, what to ask the user and when. Read the one of the task before the first call. A description of a tool says what the tool does; a recipe says how the tools go together.",
-      "fr": "Une recette par tâche qui demande plusieurs outils : les appels dans l'ordre, quoi demander à l'utilisateur et quand. Lire celle de la tâche avant le premier appel. La description d'un outil dit ce qu'il fait ; une recette dit comment les outils s'enchaînent."
+      "en": "One recipe per task that takes several tools: the calls in order, what to ask the user and when. Read the one of the task before the first call, with `doc_get`: its `doc_id` is `mcp/guides/<id>`, and its steps are the section `steps`. A description of a tool says what the tool does; a recipe says how the tools go together.",
+      "fr": "Une recette par tâche qui demande plusieurs outils : les appels dans l'ordre, quoi demander à l'utilisateur et quand. Lire celle de la tâche avant le premier appel, avec `doc_get` : son `doc_id` est `mcp/guides/<id>`, et ses étapes sont la section `steps`. La description d'un outil dit ce qu'il fait ; une recette dit comment les outils s'enchaînent."
     },
     "limits": [
       {
@@ -22028,7 +22120,7 @@
   "guides": [
     {
       "id": "credits",
-      "doc_id": "guide-credits",
+      "doc_id": "mcp/guides/credits",
       "title": {
         "en": "Read and manage what pays a generation",
         "fr": "Lire et gérer ce qui paie une génération"
@@ -22043,7 +22135,9 @@
       },
       "tools": [
         "account_get",
-        "account_update",
+        "account_update"
+      ],
+      "named": [
         "generation_start"
       ],
       "intro": {
@@ -22069,8 +22163,8 @@
         },
         {
           "text": {
-            "en": "Start generations as `guide-generate` says: while the weekly usage pays, ask nothing; when credits or an included creation would pay, the answer announces the cost and waits for a yes.",
-            "fr": "Lancer les générations comme le dit `guide-generate` : tant que l'usage de la semaine paie, ne rien demander ; si des crédits ou une création incluse paieraient, la réponse annonce le coût et attend un oui."
+            "en": "Start generations as `mcp/guides/generate` says: while the weekly usage pays, ask nothing; when credits or an included creation would pay, the answer announces the cost and waits for a yes.",
+            "fr": "Lancer les générations comme le dit `mcp/guides/generate` : tant que l'usage de la semaine paie, ne rien demander ; si des crédits ou une création incluse paieraient, la réponse annonce le coût et attend un oui."
           }
         },
         {
@@ -22081,8 +22175,8 @@
         },
         {
           "text": {
-            "en": "Change what pays first, or the part of the usage from which the warning is given (`alert_percent`), only when the user explicitly asks for it. Never to work around an empty reserve. It applies to the whole account, in every space; nothing is bought or charged.",
-            "fr": "Changer ce qui paie d'abord, ou la part de l'usage à partir de laquelle l'avertissement est donné (`alert_percent`), seulement quand l'utilisateur le demande explicitement. Jamais pour contourner une réserve vide. Cela vaut pour tout le compte, dans chaque espace ; rien n'est acheté ni débité."
+            "en": "Change what pays first, or the part of the usage from which the warning is given (`alert_percent`), only when the user explicitly asks for it. Never to work around an empty reserve. It applies to the whole account, in every space; a generation already started keeps its setting. Nothing is bought or charged.",
+            "fr": "Changer ce qui paie d'abord, ou la part de l'usage à partir de laquelle l'avertissement est donné (`alert_percent`), seulement quand l'utilisateur le demande explicitement. Jamais pour contourner une réserve vide. Cela vaut pour tout le compte, dans chaque espace ; une génération déjà lancée garde son réglage. Rien n'est acheté ni débité."
           },
           "needs_yes": true,
           "call": {
@@ -22095,7 +22189,7 @@
       ],
       "sections": [
         {
-          "id": "site",
+          "id": "what-stays-on-the-site",
           "title": {
             "en": "What stays on the site",
             "fr": "Ce qui reste sur le site"
@@ -22109,7 +22203,7 @@
     },
     {
       "id": "elements",
-      "doc_id": "guide-elements",
+      "doc_id": "mcp/guides/elements",
       "title": {
         "en": "Import and export the animations and textures of a 3D model",
         "fr": "Importer et exporter les animations et textures d'un modèle 3D"
@@ -22123,15 +22217,17 @@
         "description": "Read, export or import the elements inside a GripForge 3D model: animation clips, materials and texture maps, skeleton, LOD levels, weapon grip, face shapes. Use when the user asks to add an animation to a model, extract a clip or a texture from a model, replace a texture map, or list what a model contains."
       },
       "tools": [
-        "asset_add",
-        "asset_download",
         "clip_add",
         "clip_extract",
         "element_list",
-        "generator_list",
         "job_get",
         "material_extract",
         "material_update"
+      ],
+      "named": [
+        "asset_add",
+        "asset_download",
+        "generator_list"
       ],
       "intro": {
         "en": "A 3D model holds its elements in its main GLB file: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. `element_list` reads them. Exporting an element makes a new asset and leaves the model as it is. Putting one in makes a new version of the model, which does not become the current one.",
@@ -22182,8 +22278,8 @@
         },
         {
           "text": {
-            "en": "Each export returns a job of kind import. Read it, then save the files of the new asset with `asset_download`: see `guide-export`. The new asset has the licenses of the model.",
-            "fr": "Chaque export rend un travail de type import. Le lire, puis enregistrer les fichiers du nouvel asset avec `asset_download` : voir `guide-export`. Le nouvel asset a les licences du modèle."
+            "en": "Each export returns a job of kind import. Read it, then save the files of the new asset with `asset_download`: see `mcp/guides/export`. The new asset has the licenses of the model.",
+            "fr": "Chaque export rend un travail de type import. Le lire, puis enregistrer les fichiers du nouvel asset avec `asset_download` : voir `mcp/guides/export`. Le nouvel asset a les licences du modèle."
           },
           "call": {
             "tool": "job_get",
@@ -22194,8 +22290,8 @@
         },
         {
           "text": {
-            "en": "Import an animation into the model. The animation must be an asset of the user first: a file of the computer goes through `guide-import`, a community asset through `asset_add`. `clips` chooses some of its clips; left out, all of them.",
-            "fr": "Importer une animation dans le modèle. L'animation doit d'abord être un asset de l'utilisateur : un fichier de l'ordinateur passe par `guide-import`, un asset de la communauté par `asset_add`. `clips` choisit certains de ses clips ; absent, tous."
+            "en": "Import an animation into the model. The animation must be an asset of the user first: a file of the computer goes through `mcp/guides/import`, a community asset through `asset_add`. `clips` chooses some of its clips; left out, all of them.",
+            "fr": "Importer une animation dans le modèle. L'animation doit d'abord être un asset de l'utilisateur : un fichier de l'ordinateur passe par `mcp/guides/import`, un asset de la communauté par `asset_add`. `clips` choisit certains de ses clips ; absent, tous."
           },
           "call": {
             "tool": "clip_add",
@@ -22225,8 +22321,8 @@
         },
         {
           "text": {
-            "en": "Both return a job. Its warnings say what the model cannot play: tell them to the user. The result is a new version: show it, and make it current only if the user accepts it, see `guide-versions`.",
-            "fr": "Les deux rendent un travail. Ses avertissements disent ce que le modèle ne peut pas jouer : les dire à l'utilisateur. Le résultat est une nouvelle version : la montrer, et ne la rendre courante que si l'utilisateur l'accepte, voir `guide-versions`."
+            "en": "Both return a job. Its warnings say what the model cannot play: tell them to the user. The result is a new version: show it, and make it current only if the user accepts it, see `mcp/guides/versions`.",
+            "fr": "Les deux rendent un travail. Ses avertissements disent ce que le modèle ne peut pas jouer : les dire à l'utilisateur. Le résultat est une nouvelle version : la montrer, et ne la rendre courante que si l'utilisateur l'accepte, voir `mcp/guides/versions`."
           },
           "call": {
             "tool": "job_get",
@@ -22238,14 +22334,14 @@
       ],
       "sections": [
         {
-          "id": "bones",
+          "id": "bones-and-clips",
           "title": {
             "en": "Bones and clips",
             "fr": "Os et clips"
           },
           "text": {
-            "en": "Bones follow one naming, the GripForge one, set when a model or an animation is imported or generated; a custom creature keeps its own. `clip_add` matches bones by name and never renames or translates one. Missing bones or face shapes come as warnings and stop nothing. Only a model with neither skeleton nor face shapes (`asset.not_rigged`), or clips of which nothing is on the model (`asset.clips_incompatible`), is refused: a skeleton is made by a process, see `guide-rig`.",
-            "fr": "Les os suivent une seule norme de noms, celle de GripForge, posée quand un modèle ou une animation est importé ou généré ; une créature sur mesure garde les siens. `clip_add` associe les os par leur nom et n'en renomme ni n'en traduit aucun. Les os ou formes de visage manquants viennent en avertissements et n'arrêtent rien. Seul un modèle sans squelette ni formes de visage (`asset.not_rigged`), ou des clips dont rien n'est sur le modèle (`asset.clips_incompatible`), est refusé : un squelette se fait par un traitement, voir `guide-rig`."
+            "en": "Bones follow one naming, the GripForge one, set when a model or an animation is imported or generated; a custom creature keeps its own. `clip_add` matches bones by name and never renames or translates one. Missing bones or face shapes come as warnings and stop nothing. Only a model with neither skeleton nor face shapes (`asset.not_rigged`), or clips of which nothing is on the model (`asset.clips_incompatible`), is refused: a skeleton is made by a process, see `mcp/guides/rig`.",
+            "fr": "Les os suivent une seule norme de noms, celle de GripForge, posée quand un modèle ou une animation est importé ou généré ; une créature sur mesure garde les siens. `clip_add` associe les os par leur nom et n'en renomme ni n'en traduit aucun. Les os ou formes de visage manquants viennent en avertissements et n'arrêtent rien. Seul un modèle sans squelette ni formes de visage (`asset.not_rigged`), ou des clips dont rien n'est sur le modèle (`asset.clips_incompatible`), est refusé : un squelette se fait par un traitement, voir `mcp/guides/rig`."
           }
         },
         {
@@ -22260,21 +22356,21 @@
           }
         },
         {
-          "id": "others",
+          "id": "skeleton-lod-grip-face",
           "title": {
             "en": "Skeleton, LOD, grip, face",
             "fr": "Squelette, LOD, prise, visage"
           },
           "text": {
-            "en": "They are made by processes of `generator_list` and read by `element_list`. They travel with the model: exporting the model exports them, see `guide-export`. To paint a map by hand, or to fit an animation by eye: `guide-studio`.",
-            "fr": "Ils sont faits par des traitements de `generator_list` et lus par `element_list`. Ils voyagent avec le modèle : exporter le modèle les exporte, voir `guide-export`. Pour peindre une carte à la main, ou caler une animation à l'œil : `guide-studio`."
+            "en": "They are made by processes of `generator_list` and read by `element_list`. They travel with the model: exporting the model exports them, see `mcp/guides/export`. To paint a map by hand, or to fit an animation by eye: `mcp/guides/studio`.",
+            "fr": "Ils sont faits par des traitements de `generator_list` et lus par `element_list`. Ils voyagent avec le modèle : exporter le modèle les exporte, voir `mcp/guides/export`. Pour peindre une carte à la main, ou caler une animation à l'œil : `mcp/guides/studio`."
           }
         }
       ]
     },
     {
       "id": "export",
-      "doc_id": "guide-export",
+      "doc_id": "mcp/guides/export",
       "title": {
         "en": "Export the files of an asset",
         "fr": "Exporter les fichiers d'un asset"
@@ -22288,10 +22384,12 @@
         "description": "Export or download GripForge assets: the files of a version, a model with lighter textures, the items of a pack, a published asset of the community. Use when the user asks to download, export, save or get the files of an asset into a folder or a game project."
       },
       "tools": [
-        "asset_add",
         "asset_download",
         "asset_get",
         "asset_search"
+      ],
+      "named": [
+        "asset_add"
       ],
       "intro": {
         "en": "Get the files of an asset out of GripForge. With the local program, `asset_download` saves them in a folder of the computer and checks each one. Connected to the hosted server alone, `asset_get` gives a temporary address for each file.",
@@ -22374,7 +22472,7 @@
       ],
       "sections": [
         {
-          "id": "pack",
+          "id": "a-pack",
           "title": {
             "en": "A pack",
             "fr": "Un pack"
@@ -22385,7 +22483,7 @@
           }
         },
         {
-          "id": "community",
+          "id": "a-published-asset",
           "title": {
             "en": "A published asset",
             "fr": "Un asset publié"
@@ -22396,21 +22494,21 @@
           }
         },
         {
-          "id": "parts",
+          "id": "only-a-part-of-a-model",
           "title": {
             "en": "Only a part of a model",
             "fr": "Seulement une partie d'un modèle"
           },
           "text": {
-            "en": "The clips, the materials, the skeleton and the LOD levels of a 3D model are inside its main GLB file: they come with it. To export one animation or one material alone: `guide-elements`.",
-            "fr": "Les clips, les matériaux, le squelette et les niveaux de LOD d'un modèle 3D sont dans son fichier GLB principal : ils viennent avec lui. Pour exporter une animation ou un matériau seul : `guide-elements`."
+            "en": "The clips, the materials, the skeleton and the LOD levels of a 3D model are inside its main GLB file: they come with it. To export one animation or one material alone: `mcp/guides/elements`.",
+            "fr": "Les clips, les matériaux, le squelette et les niveaux de LOD d'un modèle 3D sont dans son fichier GLB principal : ils viennent avec lui. Pour exporter une animation ou un matériau seul : `mcp/guides/elements`."
           }
         }
       ]
     },
     {
       "id": "generate",
-      "doc_id": "guide-generate",
+      "doc_id": "mcp/guides/generate",
       "title": {
         "en": "Generate an asset",
         "fr": "Générer un asset"
@@ -22424,13 +22522,15 @@
         "description": "Generate a GripForge asset from a text or an image, or process an existing asset: 3D model, texture, sky, animation, image, HUD, visual effect, LOD, finish, weapon grip, face. Use when the user asks to create, generate or make an asset, or a 3D model from a description."
       },
       "tools": [
-        "asset_search",
-        "asset_update",
-        "generation_open",
         "generation_start",
         "generator_get",
         "generator_list",
         "job_get"
+      ],
+      "named": [
+        "asset_search",
+        "asset_update",
+        "generation_open"
       ],
       "intro": {
         "en": "A generator makes a new asset, a process makes a new version of an asset: both are started by `generation_start`. There is no quote to ask for. While the weekly usage of the subscription pays, it starts at once. When credits or an included creation would pay, nothing starts: the answer announces the cost, and the same call with `confirm` starts it after a clear yes of the user.",
@@ -22510,7 +22610,7 @@
       ],
       "sections": [
         {
-          "id": "text-to-model",
+          "id": "a-3d-model-from-a-text",
           "title": {
             "en": "A 3D model from a text",
             "fr": "Un modèle 3D depuis un texte"
@@ -22521,29 +22621,29 @@
           }
         },
         {
-          "id": "processes",
+          "id": "processes-on-an-asset",
           "title": {
             "en": "Processes on an asset",
             "fr": "Traitements sur un asset"
           },
           "text": {
-            "en": "Skeleton, real size and orientation, LOD, finish, weapon grip, face, edit by a sentence, maps of a texture: each is a generator of `generator_list` that takes an asset. It adds a version, which does not become the current one: see `guide-versions`. The next process starts from the latest ready version unless `params` holds a `versionId`. A skeleton then an animation: `guide-rig`.",
-            "fr": "Squelette, taille réelle et sens, LOD, finition, prise d'arme, visage, retouche par une phrase, cartes d'une texture : chacun est un générateur de `generator_list` qui prend un asset. Il ajoute une version, qui ne devient pas la courante : voir `guide-versions`. Le traitement suivant part de la dernière version prête sauf si `params` porte un `versionId`. Un squelette puis une animation : `guide-rig`."
+            "en": "Skeleton, real size and orientation, LOD, finish, weapon grip, face, edit by a sentence, maps of a texture: each is a generator of `generator_list` that takes an asset. It adds a version, which does not become the current one: see `mcp/guides/versions`. The next process starts from the latest ready version unless `params` holds a `versionId`. A skeleton then an animation: `mcp/guides/rig`.",
+            "fr": "Squelette, taille réelle et sens, LOD, finition, prise d'arme, visage, retouche par une phrase, cartes d'une texture : chacun est un générateur de `generator_list` qui prend un asset. Il ajoute une version, qui ne devient pas la courante : voir `mcp/guides/versions`. Le traitement suivant part de la dernière version prête sauf si `params` porte un `versionId`. Un squelette puis une animation : `mcp/guides/rig`."
           }
         },
         {
-          "id": "warnings",
+          "id": "warnings-and-refusals",
           "title": {
             "en": "Warnings and refusals",
             "fr": "Avertissements et refus"
           },
           "text": {
-            "en": "- `credits.quota_near`: nothing is blocked. Tell the user the part of the weekly usage that is used, in percent, never as a number of credits.\n- `credits.cannot_pay`: nothing was started. Give the user the message and its link; an agent never buys.\n- What pays, and in which order: `guide-credits`.",
-            "fr": "- `credits.quota_near` : rien n'est bloqué. Dire à l'utilisateur la part de l'usage de la semaine qui est consommée, en pourcentage, jamais en nombre de crédits.\n- `credits.cannot_pay` : rien n'a été lancé. Donner à l'utilisateur le message et son lien ; un agent n'achète jamais.\n- Ce qui paie, et dans quel ordre : `guide-credits`."
+            "en": "- `credits.quota_near`: nothing is blocked. Tell the user the part of the weekly usage that is used, in percent, never as a number of credits.\n- `credits.cannot_pay`: nothing was started. Give the user the message and its link; an agent never buys.\n- What pays, and in which order: `mcp/guides/credits`.",
+            "fr": "- `credits.quota_near` : rien n'est bloqué. Dire à l'utilisateur la part de l'usage de la semaine qui est consommée, en pourcentage, jamais en nombre de crédits.\n- `credits.cannot_pay` : rien n'a été lancé. Donner à l'utilisateur le message et son lien ; un agent n'achète jamais.\n- Ce qui paie, et dans quel ordre : `mcp/guides/credits`."
           }
         },
         {
-          "id": "site",
+          "id": "let-the-user-start-it",
           "title": {
             "en": "Let the user start it",
             "fr": "Laisser l'utilisateur lancer"
@@ -22557,7 +22657,7 @@
     },
     {
       "id": "import",
-      "doc_id": "guide-import",
+      "doc_id": "mcp/guides/import",
       "title": {
         "en": "Import a file",
         "fr": "Importer un fichier"
@@ -22571,11 +22671,13 @@
         "description": "Import files into GripForge as a new asset or as a new version of an asset: 3D model, texture maps, sky faces, animation, image, sound, HUD archive. Use when the user asks to import, upload, send or add a file of their computer to GripForge."
       },
       "tools": [
+        "asset_upload",
+        "job_get"
+      ],
+      "named": [
         "asset_search",
         "asset_update",
-        "asset_upload",
         "doc_search",
-        "job_get",
         "job_list",
         "media_upload",
         "upload_finish",
@@ -22619,8 +22721,8 @@
         },
         {
           "text": {
-            "en": "Import: the same files, without `analyze`, with `analysis_id` so that nothing is sent or measured twice. Without `licenses`, the asset stays private.",
-            "fr": "Importer : les mêmes fichiers, sans `analyze`, avec `analysis_id` pour que rien ne soit envoyé ni mesuré deux fois. Sans `licenses`, l'asset reste privé."
+            "en": "Import: the same files, without `analyze`, with `analysis_id` so that nothing is sent or measured twice. Add `origin` and `licenses` exactly as the user gave them: none is written in this example, so that none is copied. Without `licenses`, the asset stays private.",
+            "fr": "Importer : les mêmes fichiers, sans `analyze`, avec `analysis_id` pour que rien ne soit envoyé ni mesuré deux fois. Ajouter `origin` et `licenses` exactement comme l'utilisateur les a donnés : aucun n'est écrit dans cet exemple, pour qu'aucun ne soit recopié. Sans `licenses`, l'asset reste privé."
           },
           "call": {
             "tool": "asset_upload",
@@ -22628,14 +22730,7 @@
               "file_path": "/projects/castle/well.glb",
               "category": "3d",
               "name": "Stone well",
-              "analysis_id": "$fixture.analysis",
-              "origin": {
-                "license": "CC-BY-4.0",
-                "ai_made": "no"
-              },
-              "licenses": [
-                "cc-by-4.0"
-              ]
+              "analysis_id": "$fixture.analysis"
             }
           }
         },
@@ -22653,8 +22748,8 @@
         },
         {
           "text": {
-            "en": "A new version of an asset that exists: give `asset_id` instead of `category` and `name`. The version does not become the current one: see `guide-versions`.",
-            "fr": "Une nouvelle version d'un asset qui existe : donner `asset_id` à la place de `category` et `name`. La version ne devient pas la courante : voir `guide-versions`."
+            "en": "A new version of an asset that exists: give `asset_id` instead of `category` and `name`. The version does not become the current one: see `mcp/guides/versions`.",
+            "fr": "Une nouvelle version d'un asset qui existe : donner `asset_id` à la place de `category` et `name`. La version ne devient pas la courante : voir `mcp/guides/versions`."
           },
           "call": {
             "tool": "asset_upload",
@@ -22668,7 +22763,7 @@
       ],
       "sections": [
         {
-          "id": "files",
+          "id": "several-files-for-one-asset",
           "title": {
             "en": "Several files for one asset",
             "fr": "Plusieurs fichiers pour un asset"
@@ -22679,32 +22774,32 @@
           }
         },
         {
-          "id": "hosted",
+          "id": "without-the-local-program",
           "title": {
             "en": "Without the local program",
             "fr": "Sans le programme local"
           },
           "text": {
-            "en": "1. `upload_start` for each file, with `file_name`, `content_type` and `size_bytes`: it returns the addresses of its parts.\n2. Send the bytes of every part to its address with PUT, without any key.\n3. `upload_finish` with the `upload_id` of the main file, and the same arguments as above: `analyze`, then `analysis_id`, `origin`, `licenses`. It returns the same job.\n\nAfter a cut, or once the addresses have expired, `upload_start` with `upload_id` alone returns the parts that are missing. An upload lives 24 hours.",
-            "fr": "1. `upload_start` pour chaque fichier, avec `file_name`, `content_type` et `size_bytes` : il rend les adresses de ses parts.\n2. Envoyer les octets de chaque part à son adresse par PUT, sans aucune clé.\n3. `upload_finish` avec l'`upload_id` du fichier principal, et les mêmes arguments que plus haut : `analyze`, puis `analysis_id`, `origin`, `licenses`. Il rend le même travail.\n\nAprès une coupure, ou une fois les adresses expirées, `upload_start` avec `upload_id` seul rend les parts qui manquent. Un envoi vit 24 heures."
+            "en": "1. `upload_start` for each file, with `file_name`, `content_type` and `size_bytes`: it returns the addresses of its parts.\n2. Send the bytes of every part to its address with PUT, without any key.\n3. `upload_finish` with the `upload_id` of the main file, and the same arguments as above: `analyze`, then `analysis_id`, `origin`, `licenses`. It returns the same job.\n\nAfter a cut, or once the addresses have expired, `upload_start` with `upload_id` alone returns the parts that are missing, with new addresses. An upload lives 24 hours.",
+            "fr": "1. `upload_start` pour chaque fichier, avec `file_name`, `content_type` et `size_bytes` : il rend les adresses de ses parts.\n2. Envoyer les octets de chaque part à son adresse par PUT, sans aucune clé.\n3. `upload_finish` avec l'`upload_id` du fichier principal, et les mêmes arguments que plus haut : `analyze`, puis `analysis_id`, `origin`, `licenses`. Il rend le même travail.\n\nAprès une coupure, ou une fois les adresses expirées, `upload_start` avec `upload_id` seul rend les parts qui manquent, avec de nouvelles adresses. Un envoi vit 24 heures."
           }
         },
         {
-          "id": "after",
+          "id": "after-the-import",
           "title": {
             "en": "After the import",
             "fr": "Après l'import"
           },
           "text": {
-            "en": "- `job_list` is sure to list an import only while its file is converted and a short time after: later, find the asset with `asset_search`.\n- An import publishes nothing. To share the asset with the community: `guide-publish`.\n- An image for the page of an asset is not an import: `media_upload`, or `asset_update` with `media`.\n- An animation or a texture to put inside a 3D model: `guide-elements`.",
-            "fr": "- `job_list` ne liste un import à coup sûr que pendant la conversion de son fichier et peu après : ensuite, retrouver l'asset avec `asset_search`.\n- Un import ne publie rien. Pour partager l'asset avec la communauté : `guide-publish`.\n- Une image pour la page d'un asset n'est pas un import : `media_upload`, ou `asset_update` avec `media`.\n- Une animation ou une texture à mettre dans un modèle 3D : `guide-elements`."
+            "en": "- `job_list` is sure to list an import only while its file is converted and a short time after: later, find the asset with `asset_search`.\n- An import publishes nothing. To share the asset with the community: `mcp/guides/publish`.\n- An image for the page of an asset is not an import: `media_upload`, or `asset_update` with `media`.\n- An animation or a texture to put inside a 3D model: `mcp/guides/elements`.",
+            "fr": "- `job_list` ne liste un import à coup sûr que pendant la conversion de son fichier et peu après : ensuite, retrouver l'asset avec `asset_search`.\n- Un import ne publie rien. Pour partager l'asset avec la communauté : `mcp/guides/publish`.\n- Une image pour la page d'un asset n'est pas un import : `media_upload`, ou `asset_update` avec `media`.\n- Une animation ou une texture à mettre dans un modèle 3D : `mcp/guides/elements`."
           }
         }
       ]
     },
     {
       "id": "packs",
-      "doc_id": "guide-packs",
+      "doc_id": "mcp/guides/packs",
       "title": {
         "en": "Sort assets into projects and packs",
         "fr": "Ranger des assets en projets et en packs"
@@ -22718,14 +22813,16 @@
         "description": "Sort GripForge assets into projects and build packs of assets. Use when the user asks to create a project or a folder of assets, move assets between projects, make a pack, add or remove items of a pack, or delete a project."
       },
       "tools": [
-        "asset_add",
         "asset_get",
         "asset_search",
-        "asset_update",
         "pack_save",
-        "project_delete",
         "project_list",
         "project_save"
+      ],
+      "named": [
+        "asset_add",
+        "asset_update",
+        "project_delete"
       ],
       "intro": {
         "en": "A project is a folder of \"My assets\": it is not a game. An asset is in one project or in none. A pack is an asset that holds other assets, all of one same project, and no other pack.",
@@ -22838,7 +22935,7 @@
       ],
       "sections": [
         {
-          "id": "delete",
+          "id": "delete-a-project",
           "title": {
             "en": "Delete a project",
             "fr": "Supprimer un projet"
@@ -22849,21 +22946,21 @@
           }
         },
         {
-          "id": "community",
+          "id": "packs-and-the-community",
           "title": {
             "en": "Packs and the community",
             "fr": "Packs et communauté"
           },
           "text": {
-            "en": "`asset_add` copies a community pack with the assets it holds, in a project of its own. Publishing a pack follows `guide-publish`: tell the user the items that nobody else will see. Exporting the items of a pack: `guide-export`.",
-            "fr": "`asset_add` copie un pack de la communauté avec les assets qu'il contient, dans un projet à lui. Publier un pack suit `guide-publish` : dire à l'utilisateur les éléments que personne d'autre ne verra. Exporter les éléments d'un pack : `guide-export`."
+            "en": "`asset_add` copies a community pack with the assets it holds, in a project of its own. Publishing a pack follows `mcp/guides/publish`: tell the user the items that nobody else will see. Exporting the items of a pack: `mcp/guides/export`.",
+            "fr": "`asset_add` copie un pack de la communauté avec les assets qu'il contient, dans un projet à lui. Publier un pack suit `mcp/guides/publish` : dire à l'utilisateur les éléments que personne d'autre ne verra. Exporter les éléments d'un pack : `mcp/guides/export`."
           }
         }
       ]
     },
     {
       "id": "place",
-      "doc_id": "guide-place",
+      "doc_id": "mcp/guides/place",
       "title": {
         "en": "Ask the user to show a place",
         "fr": "Demander à l'utilisateur de montrer un endroit"
@@ -22877,10 +22974,12 @@
         "description": "Ask the user to show a spot on a GripForge image, texture or 3D model, and read it as coordinates. Use when the user says \"there\", \"this part\" or \"here\" about an asset and words are not enough to know where."
       },
       "tools": [
-        "element_list",
-        "generator_get",
         "job_get",
         "studio_open"
+      ],
+      "named": [
+        "element_list",
+        "generator_get"
       ],
       "intro": {
         "en": "**Coming.** The site does not serve this page yet: `studio_open` already takes the tab `place`, and the form below is the one the server will give.\n\nA user says \"add a scratch there\". An agent cannot know where \"there\" is. With the tab `place`, `studio_open` opens a page that shows the asset alone: the user points at the spot, confirms, and `job_get` gives the place back as coordinates and as a sentence.\n\nDo not open it when words are enough: \"the right hand\" needs no page. It is one more way, for a user who has a screen.",
@@ -22933,7 +23032,7 @@
       ],
       "sections": [
         {
-          "id": "shown",
+          "id": "what-the-user-can-show",
           "title": {
             "en": "What the user can show",
             "fr": "Ce que l'utilisateur peut montrer"
@@ -22944,7 +23043,7 @@
           }
         },
         {
-          "id": "states",
+          "id": "states-of-the-job",
           "title": {
             "en": "States of the job",
             "fr": "États du travail"
@@ -22955,7 +23054,7 @@
           }
         },
         {
-          "id": "form",
+          "id": "the-form-gripforge-place-1",
           "title": {
             "en": "The form: `gripforge.place/1`",
             "fr": "La forme : `gripforge.place/1`"
@@ -22966,7 +23065,7 @@
           }
         },
         {
-          "id": "image",
+          "id": "on-an-image",
           "title": {
             "en": "On an image",
             "fr": "Sur une image"
@@ -22977,7 +23076,7 @@
           }
         },
         {
-          "id": "model",
+          "id": "on-a-3d-model",
           "title": {
             "en": "On a 3D model",
             "fr": "Sur un modèle 3D"
@@ -22988,7 +23087,7 @@
           }
         },
         {
-          "id": "capture",
+          "id": "the-annotated-view",
           "title": {
             "en": "The annotated view",
             "fr": "La vue annotée"
@@ -22999,7 +23098,7 @@
           }
         },
         {
-          "id": "use",
+          "id": "what-to-do-with-a-place",
           "title": {
             "en": "What to do with a place",
             "fr": "Que faire d'un endroit"
@@ -23024,7 +23123,7 @@
     },
     {
       "id": "publish",
-      "doc_id": "guide-publish",
+      "doc_id": "mcp/guides/publish",
       "title": {
         "en": "Publish an asset to the community",
         "fr": "Publier un asset dans la communauté"
@@ -23039,7 +23138,9 @@
       },
       "tools": [
         "asset_get",
-        "asset_publish",
+        "asset_publish"
+      ],
+      "named": [
         "asset_update",
         "doc_search"
       ],
@@ -23062,8 +23163,8 @@
         },
         {
           "text": {
-            "en": "Tell the user which asset and which version would be published, and under which licenses. For an imported file, have them confirm that they have the right to share it. For a pack, tell them the items that nobody else will see. If the licenses must change, the user chooses the codes (`doc_search` with \"asset labels\") and `asset_update` sets them.",
-            "fr": "Dire à l'utilisateur quel asset et quelle version seraient publiés, et sous quelles licences. Pour un fichier importé, lui faire confirmer qu'il a le droit de le partager. Pour un pack, lui dire les éléments que personne d'autre ne verra. Si les licences doivent changer, l'utilisateur choisit les codes (`doc_search` avec « étiquettes d'asset ») et `asset_update` les pose."
+            "en": "Tell the user which asset and which version would be published, and under which licenses. For an imported file, have them confirm that they have the right to share it. For a pack, tell them the items that nobody else will see: those whose `published` is false in `pack_items`. If the licenses must change, the user chooses the codes (`doc_search` with \"asset labels\") and `asset_update` sets them.",
+            "fr": "Dire à l'utilisateur quel asset et quelle version seraient publiés, et sous quelles licences. Pour un fichier importé, lui faire confirmer qu'il a le droit de le partager. Pour un pack, lui dire les éléments que personne d'autre ne verra : ceux dont `published` vaut false dans `pack_items`. Si les licences doivent changer, l'utilisateur choisit les codes (`doc_search` avec « étiquettes d'asset ») et `asset_update` les pose."
           }
         },
         {
@@ -23100,7 +23201,7 @@
     },
     {
       "id": "rig",
-      "doc_id": "guide-rig",
+      "doc_id": "mcp/guides/rig",
       "title": {
         "en": "Add a skeleton to a model, then animate it",
         "fr": "Ajouter un squelette à un modèle, puis l'animer"
@@ -23116,11 +23217,13 @@
       "tools": [
         "asset_get",
         "asset_update",
-        "clip_add",
         "generation_start",
         "generator_get",
+        "job_get"
+      ],
+      "named": [
+        "clip_add",
         "generator_list",
-        "job_get",
         "studio_open"
       ],
       "intro": {
@@ -23235,14 +23338,14 @@
         },
         {
           "text": {
-            "en": "Put the animation on the model: `clip_add` when it is in your list, see `guide-elements`. Otherwise the user does it by hand: `studio_open` with the tab `animation`, which takes a rigged model and its latest version.",
-            "fr": "Mettre l'animation sur le modèle : `clip_add` s'il est dans votre liste, voir `guide-elements`. Sinon l'utilisateur le fait à la main : `studio_open` avec l'onglet `animation`, qui prend un modèle avec squelette et sa dernière version."
+            "en": "Put the animation on the model: `clip_add` when it is in your list, see `mcp/guides/elements`. Otherwise the user does it by hand: `studio_open` with the tab `animation`, which takes a rigged model and its latest version.",
+            "fr": "Mettre l'animation sur le modèle : `clip_add` s'il est dans votre liste, voir `mcp/guides/elements`. Sinon l'utilisateur le fait à la main : `studio_open` avec l'onglet `animation`, qui prend un modèle avec squelette et sa dernière version."
           }
         }
       ],
       "sections": [
         {
-          "id": "size",
+          "id": "real-height-and-orientation",
           "title": {
             "en": "Real height and orientation",
             "fr": "Taille réelle et sens"
@@ -23253,7 +23356,7 @@
           }
         },
         {
-          "id": "face",
+          "id": "face-and-weapon-grip",
           "title": {
             "en": "Face and weapon grip",
             "fr": "Visage et prise d'arme"
@@ -23267,7 +23370,7 @@
     },
     {
       "id": "studio",
-      "doc_id": "guide-studio",
+      "doc_id": "mcp/guides/studio",
       "title": {
         "en": "Let the user edit an asset in a studio",
         "fr": "Laisser l'utilisateur retoucher un asset dans un studio"
@@ -23287,9 +23390,10 @@
         "job_get",
         "studio_open"
       ],
+      "named": [],
       "intro": {
-        "en": "Some changes are made by hand, by the user. `studio_open` opens the studio of an asset, on a tab, with the view and the settings already in place. It never edits anything by itself. A skeleton, a real size or LOD levels are not made by hand: they are processes, see `guide-generate`. Without a screen on the side of the user, use the processes too.",
-        "fr": "Certains changements se font à la main, par l'utilisateur. `studio_open` ouvre le studio d'un asset, sur un onglet, avec la vue et les réglages déjà en place. Il ne retouche jamais rien de lui-même. Un squelette, une taille réelle ou des niveaux de LOD ne se font pas à la main : ce sont des traitements, voir `guide-generate`. Sans écran du côté de l'utilisateur, utiliser aussi les traitements."
+        "en": "Some changes are made by hand, by the user. `studio_open` opens the studio of an asset, on a tab, with the view and the settings already in place. It never edits anything by itself. A skeleton, a real size or LOD levels are not made by hand: they are processes, see `mcp/guides/generate`. Without a screen on the side of the user, use the processes too.",
+        "fr": "Certains changements se font à la main, par l'utilisateur. `studio_open` ouvre le studio d'un asset, sur un onglet, avec la vue et les réglages déjà en place. Il ne retouche jamais rien de lui-même. Un squelette, une taille réelle ou des niveaux de LOD ne se font pas à la main : ce sont des traitements, voir `mcp/guides/generate`. Sans écran du côté de l'utilisateur, utiliser aussi les traitements."
       },
       "steps": [
         {
@@ -23352,8 +23456,8 @@
         },
         {
           "text": {
-            "en": "Without a job, the studio opened in the normal page of the site: look at the asset afterwards. What the user saved is a new version, which is not the current one: see `guide-versions`.",
-            "fr": "Sans travail, le studio s'est ouvert dans la page normale du site : regarder l'asset ensuite. Ce que l'utilisateur a enregistré est une nouvelle version, qui n'est pas la courante : voir `guide-versions`."
+            "en": "Some tabs open without signing in, with a job. Without a job, the studio opened in the normal page of the site: look at the asset afterwards, with `asset_get`. What the user saved is a new version, which is not the current one: see `mcp/guides/versions`.",
+            "fr": "Certains onglets s'ouvrent sans connexion, avec un travail. Sans travail, le studio s'est ouvert dans la page normale du site : regarder l'asset ensuite, avec `asset_get`. Ce que l'utilisateur a enregistré est une nouvelle version, qui n'est pas la courante : voir `mcp/guides/versions`."
           },
           "call": {
             "tool": "asset_get",
@@ -23365,21 +23469,155 @@
       ],
       "sections": [
         {
-          "id": "tabs",
+          "id": "tabs-that-ask-for-something",
           "title": {
             "en": "Tabs that ask for something",
             "fr": "Onglets qui demandent quelque chose"
           },
           "text": {
-            "en": "- `face`: a character, an asset of kind `humanoid` or with the tag `character`.\n- `animation`: a rigged model.\n- `face`, `dressing`, `animation` and `edit` only open the latest version: another `version` is refused.\n- A visual effect has no tab.\n- `place` edits nothing: the user shows a spot, see `guide-place`.",
-            "fr": "- `face` : un personnage, un asset de type `humanoid` ou avec l'étiquette `character`.\n- `animation` : un modèle avec squelette.\n- `face`, `dressing`, `animation` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.\n- Un effet visuel n'a pas d'onglet.\n- `place` ne retouche rien : l'utilisateur montre un endroit, voir `guide-place`."
+            "en": "- `face`: a character, an asset of kind `humanoid` or with the tag `character`.\n- `animation`: a rigged model.\n- `face`, `dressing`, `animation` and `edit` only open the latest version: another `version` is refused.\n- A visual effect has no tab.\n- `place` edits nothing: the user shows a spot, see `mcp/guides/place`.",
+            "fr": "- `face` : un personnage, un asset de type `humanoid` ou avec l'étiquette `character`.\n- `animation` : un modèle avec squelette.\n- `face`, `dressing`, `animation` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.\n- Un effet visuel n'a pas d'onglet.\n- `place` ne retouche rien : l'utilisateur montre un endroit, voir `mcp/guides/place`."
+          }
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "doc_id": "mcp/guides/team",
+      "title": {
+        "en": "Manage the team of a space",
+        "fr": "Gérer l'équipe d'un espace"
+      },
+      "summary": {
+        "en": "Read the team, then invite, change a role or remove someone: a preview first, then a clear yes each time.",
+        "fr": "Lire l'équipe, puis inviter, changer un rôle ou retirer quelqu'un : un aperçu d'abord, puis un oui clair à chaque fois."
+      },
+      "skill": {
+        "name": "gripforge-team",
+        "description": "Manage the team of a GripForge space: list its members and invitations, invite someone by e-mail, change a role, remove a member or cancel an invitation. Use when the user asks who is in their space, or to invite, add, promote or remove a person."
+      },
+      "tools": [
+        "member_delete",
+        "member_list",
+        "member_save"
+      ],
+      "named": [
+        "account_get"
+      ],
+      "intro": {
+        "en": "A space has one owner, admins who manage its members, and members who use it. Whoever is in the space can use every asset of it. Change a team only when the user asks for it, one change at a time: `member_save` and `member_delete` work in two steps, and each change waits for its own yes. The key needs the scope `team`.",
+        "fr": "Un espace a un propriétaire, des admins qui gèrent ses membres, et des membres qui l'utilisent. Quiconque est dans l'espace peut utiliser tous ses assets. Changer une équipe seulement quand l'utilisateur le demande, un changement à la fois : `member_save` et `member_delete` marchent en deux temps, et chaque changement attend son propre oui. La clé doit avoir la portée `team`."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Read the team: `members` with their role, and `invitations` still open. `can_manage` says whether the account of the key may change the team: when it is false, say so and change nothing. The answer holds the e-mail addresses of other people: use them only for what the user asks. The spaces of the user are in `account_get`.",
+            "fr": "Lire l'équipe : `members` avec leur rôle, et `invitations` encore ouvertes. `can_manage` dit si le compte de la clé peut changer l'équipe : s'il est faux, le dire et ne rien changer. La réponse porte les adresses e-mail d'autres personnes : ne s'en servir que pour ce que l'utilisateur demande. Les espaces de l'utilisateur sont dans `account_get`."
+          },
+          "call": {
+            "tool": "member_list",
+            "arguments": {}
+          }
+        },
+        {
+          "text": {
+            "en": "Ask the user who, and which role: `admin` manages the name, the members and the invitations of the space, `member` uses it. Never guess an e-mail address: a wrong one opens the space to a stranger.",
+            "fr": "Demander à l'utilisateur qui, et quel rôle : `admin` gère le nom, les membres et les invitations de l'espace, `member` l'utilise. Ne jamais deviner une adresse e-mail : une adresse fausse ouvre l'espace à un inconnu."
+          }
+        },
+        {
+          "text": {
+            "en": "Invite, first step: without `confirm` nothing is done and no e-mail leaves. The answer says what would change, and gives a `confirm`.",
+            "fr": "Inviter, premier temps : sans `confirm` rien n'est fait et aucun e-mail ne part. La réponse dit ce qui changerait, et donne un `confirm`."
+          },
+          "call": {
+            "tool": "member_save",
+            "arguments": {
+              "email": "$fixture.guestEmail",
+              "role": "member"
+            }
+          }
+        },
+        {
+          "text": {
+            "en": "Show that preview to the user. Then call again with the same arguments and that `confirm`: a real e-mail leaves, with a link that works 7 days. One yes covers one change.",
+            "fr": "Montrer cet aperçu à l'utilisateur. Puis rappeler avec les mêmes arguments et ce `confirm` : un vrai e-mail part, avec un lien valable 7 jours. Un oui couvre un seul changement."
+          },
+          "needs_yes": true,
+          "call": {
+            "tool": "member_save",
+            "arguments": {
+              "email": "$fixture.guestEmail",
+              "role": "member",
+              "confirm": "$fixture.inviteConfirm"
+            }
+          }
+        },
+        {
+          "text": {
+            "en": "Remove a member, first step: the answer says who would be removed. Nothing is done.",
+            "fr": "Retirer un membre, premier temps : la réponse dit qui serait retiré. Rien n'est fait."
+          },
+          "call": {
+            "tool": "member_delete",
+            "arguments": {
+              "member_id": "$fixture.member"
+            }
+          }
+        },
+        {
+          "text": {
+            "en": "Show it to the user, then call again with that `confirm`. The member loses access to the space at once.",
+            "fr": "Le montrer à l'utilisateur, puis rappeler avec ce `confirm`. Le membre perd l'accès à l'espace aussitôt."
+          },
+          "needs_yes": true,
+          "call": {
+            "tool": "member_delete",
+            "arguments": {
+              "member_id": "$fixture.member",
+              "confirm": "$fixture.removeConfirm"
+            }
+          }
+        },
+        {
+          "text": {
+            "en": "If the team changed between the preview and the yes, nothing is done (`workspace.team_changed`): a new preview, a new yes. After an answer that is lost (`tool.outcome_unknown`), read the team before anything else: the e-mail may have left.",
+            "fr": "Si l'équipe a changé entre l'aperçu et le oui, rien n'est fait (`workspace.team_changed`) : un nouvel aperçu, un nouveau oui. Après une réponse perdue (`tool.outcome_unknown`), lire l'équipe avant toute autre chose : l'e-mail est peut-être parti."
+          },
+          "call": {
+            "tool": "member_list",
+            "arguments": {}
+          }
+        }
+      ],
+      "sections": [
+        {
+          "id": "what-stays-on-the-site",
+          "title": {
+            "en": "What stays on the site",
+            "fr": "Ce qui reste sur le site"
+          },
+          "text": {
+            "en": "Leaving a space, or giving it to someone else, and changing one's own role are done by the user, on the site: the refusals `workspace.owner_locked` and `workspace.member_self` give the address of the page. The owner is never removed. A key only has the scope `team` when its owner ticked it: without it the answer is `auth.scope`, and keys are managed on the site, by the user.",
+            "fr": "Quitter un espace, ou le donner à quelqu'un d'autre, et changer son propre rôle se font par l'utilisateur, sur le site : les refus `workspace.owner_locked` et `workspace.member_self` donnent l'adresse de la page. Le propriétaire n'est jamais retiré. Une clé n'a la portée `team` que si son propriétaire l'a cochée : sans elle la réponse est `auth.scope`, et les clés se gèrent sur le site, par l'utilisateur."
+          }
+        },
+        {
+          "id": "other-changes",
+          "title": {
+            "en": "Other changes",
+            "fr": "Autres changements"
+          },
+          "text": {
+            "en": "Each one is a preview, then the same call with `confirm` after a clear yes.\n\n| To | Call |\n| --- | --- |\n| change a role | `member_save` with `member_id` and `role` |\n| send an invitation again | `member_save` with `invitation_id`: a new link leaves, the old one stops working |\n| cancel an invitation | `member_delete` with `invitation_id` |\n\nOne change per call: `email`, `member_id` and `invitation_id` never go together. Only the owner or an admin changes the team: otherwise the answer is `workspace.forbidden`, whatever the key.",
+            "fr": "Chacun est un aperçu, puis le même appel avec `confirm` après un oui clair.\n\n| Pour | Appel |\n| --- | --- |\n| changer un rôle | `member_save` avec `member_id` et `role` |\n| renvoyer une invitation | `member_save` avec `invitation_id` : un nouveau lien part, l'ancien ne marche plus |\n| annuler une invitation | `member_delete` avec `invitation_id` |\n\nUn changement par appel : `email`, `member_id` et `invitation_id` ne vont jamais ensemble. Seul le propriétaire ou un admin change l'équipe : sinon la réponse est `workspace.forbidden`, quelle que soit la clé."
           }
         }
       ]
     },
     {
       "id": "versions",
-      "doc_id": "guide-versions",
+      "doc_id": "mcp/guides/versions",
       "title": {
         "en": "Work with the versions of an asset",
         "fr": "Travailler avec les versions d'un asset"
@@ -23394,9 +23632,11 @@
       },
       "tools": [
         "asset_delete",
-        "asset_download",
         "asset_get",
-        "asset_update",
+        "asset_update"
+      ],
+      "named": [
+        "asset_download",
         "generation_start"
       ],
       "intro": {
@@ -23418,8 +23658,8 @@
         },
         {
           "text": {
-            "en": "Read the new version by its number, from the job that made it or from that list: `files` are then those of that version.",
-            "fr": "Lire la nouvelle version par son numéro, lu dans le travail qui l'a faite ou dans cette liste : `files` sont alors ceux de cette version."
+            "en": "Read the new version by its number, from the job that made it or from that list: `files` are then those of that version. An answer may carry the warning `asset.version_not_current`: it says the same thing, and blocks nothing.",
+            "fr": "Lire la nouvelle version par son numéro, lu dans le travail qui l'a faite ou dans cette liste : `files` sont alors ceux de cette version. Une réponse peut porter l'avertissement `asset.version_not_current` : il dit la même chose, et ne bloque rien."
           },
           "call": {
             "tool": "asset_get",
@@ -23496,7 +23736,7 @@
       ],
       "sections": [
         {
-          "id": "delete",
+          "id": "what-can-be-deleted",
           "title": {
             "en": "What can be deleted",
             "fr": "Ce qui peut être supprimé"

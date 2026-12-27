@@ -5,7 +5,9 @@ description: "Import files into GripForge as a new asset or as a new version of 
 
 # Import a file
 
-> **Planned.** Not available yet: `media_upload`. A step that needs one of them can only be done once the tool is in your list.
+Analyze the files, ask where they come from, then import them as a new asset or a new version.
+
+> Not available yet, and only named on this page: `media_upload`. No step calls them.
 
 Bring files of the user into GripForge: a new asset, or a new version of an asset. With the local program, `asset_upload` sends files of the computer. Connected to the hosted server alone, use `upload_start` then `upload_finish`: see the section below. Both take the same arguments.
 
@@ -36,7 +38,7 @@ Bring files of the user into GripForge: a new asset, or a new version of an asse
 
 3. Ask the user what the analysis cannot know: the name, the category, where the file comes from (author, license as received, made by an AI or not), and the licenses of the new asset. Never guess an origin or a license: an analysis may suggest one, the user decides. `doc_search` with "asset labels" finds the categories, main types and license codes. With a normal map, ask its convention for `normal_format`.
 
-4. Import: the same files, without `analyze`, with `analysis_id` so that nothing is sent or measured twice. Without `licenses`, the asset stays private.
+4. Import: the same files, without `analyze`, with `analysis_id` so that nothing is sent or measured twice. Add `origin` and `licenses` exactly as the user gave them: none is written in this example, so that none is copied. Without `licenses`, the asset stays private.
 
    ```json
    {
@@ -45,14 +47,7 @@ Bring files of the user into GripForge: a new asset, or a new version of an asse
        "file_path": "/projects/castle/well.glb",
        "category": "3d",
        "name": "Stone well",
-       "analysis_id": "$fixture.analysis",
-       "origin": {
-         "license": "CC-BY-4.0",
-         "ai_made": "no"
-       },
-       "licenses": [
-         "cc-by-4.0"
-       ]
+       "analysis_id": "$fixture.analysis"
      }
    }
    ```
@@ -68,7 +63,7 @@ Bring files of the user into GripForge: a new asset, or a new version of an asse
    }
    ```
 
-6. A new version of an asset that exists: give `asset_id` instead of `category` and `name`. The version does not become the current one: see `guide-versions`.
+6. A new version of an asset that exists: give `asset_id` instead of `category` and `name`. The version does not become the current one: see `mcp/guides/versions`.
 
    ```json
    {
@@ -81,7 +76,7 @@ Bring files of the user into GripForge: a new asset, or a new version of an asse
    }
    ```
 
-`$fixture.…` stands for a value read in an answer before, such as an identifier: never a value to guess.
+`$fixture.…` stands for a value read in an answer before, such as an identifier, or given by the user: never a value to guess.
 
 ## Several files for one asset
 
@@ -95,13 +90,13 @@ The files of one call become one asset, never several: one import per asset.
 2. Send the bytes of every part to its address with PUT, without any key.
 3. `upload_finish` with the `upload_id` of the main file, and the same arguments as above: `analyze`, then `analysis_id`, `origin`, `licenses`. It returns the same job.
 
-After a cut, or once the addresses have expired, `upload_start` with `upload_id` alone returns the parts that are missing. An upload lives 24 hours.
+After a cut, or once the addresses have expired, `upload_start` with `upload_id` alone returns the parts that are missing, with new addresses. An upload lives 24 hours.
 
 ## After the import
 
 - `job_list` is sure to list an import only while its file is converted and a short time after: later, find the asset with `asset_search`.
-- An import publishes nothing. To share the asset with the community: `guide-publish`.
+- An import publishes nothing. To share the asset with the community: `mcp/guides/publish`.
 - An image for the page of an asset is not an import: `media_upload`, or `asset_update` with `media`.
-- An animation or a texture to put inside a 3D model: `guide-elements`.
+- An animation or a texture to put inside a 3D model: `mcp/guides/elements`.
 
-The server holds the latest version of this text: read it with `doc_get`, `doc_id` `guide-import`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.
+The server holds the latest version of this text: read it with `doc_get`, `doc_id` `mcp/guides/import`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.

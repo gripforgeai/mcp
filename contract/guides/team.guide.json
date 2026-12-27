@@ -1,0 +1,127 @@
+{
+  "$schema": "../schema/guide.schema.json",
+  "schema": "gripforge.mcp-guide/1",
+  "id": "team",
+  "title": {
+    "en": "Manage the team of a space",
+    "fr": "Gérer l'équipe d'un espace"
+  },
+  "summary": {
+    "en": "Read the team, then invite, change a role or remove someone: a preview first, then a clear yes each time.",
+    "fr": "Lire l'équipe, puis inviter, changer un rôle ou retirer quelqu'un : un aperçu d'abord, puis un oui clair à chaque fois."
+  },
+  "skill": {
+    "name": "gripforge-team",
+    "description": "Manage the team of a GripForge space: list its members and invitations, invite someone by e-mail, change a role, remove a member or cancel an invitation. Use when the user asks who is in their space, or to invite, add, promote or remove a person."
+  },
+  "intro": {
+    "en": "A space has one owner, admins who manage its members, and members who use it. Whoever is in the space can use every asset of it. Change a team only when the user asks for it, one change at a time: `member_save` and `member_delete` work in two steps, and each change waits for its own yes. The key needs the scope `team`.",
+    "fr": "Un espace a un propriétaire, des admins qui gèrent ses membres, et des membres qui l'utilisent. Quiconque est dans l'espace peut utiliser tous ses assets. Changer une équipe seulement quand l'utilisateur le demande, un changement à la fois : `member_save` et `member_delete` marchent en deux temps, et chaque changement attend son propre oui. La clé doit avoir la portée `team`."
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "Read the team: `members` with their role, and `invitations` still open. `can_manage` says whether the account of the key may change the team: when it is false, say so and change nothing. The answer holds the e-mail addresses of other people: use them only for what the user asks. The spaces of the user are in `account_get`.",
+        "fr": "Lire l'équipe : `members` avec leur rôle, et `invitations` encore ouvertes. `can_manage` dit si le compte de la clé peut changer l'équipe : s'il est faux, le dire et ne rien changer. La réponse porte les adresses e-mail d'autres personnes : ne s'en servir que pour ce que l'utilisateur demande. Les espaces de l'utilisateur sont dans `account_get`."
+      },
+      "call": {
+        "tool": "member_list",
+        "arguments": {}
+      }
+    },
+    {
+      "text": {
+        "en": "Ask the user who, and which role: `admin` manages the name, the members and the invitations of the space, `member` uses it. Never guess an e-mail address: a wrong one opens the space to a stranger.",
+        "fr": "Demander à l'utilisateur qui, et quel rôle : `admin` gère le nom, les membres et les invitations de l'espace, `member` l'utilise. Ne jamais deviner une adresse e-mail : une adresse fausse ouvre l'espace à un inconnu."
+      }
+    },
+    {
+      "text": {
+        "en": "Invite, first step: without `confirm` nothing is done and no e-mail leaves. The answer says what would change, and gives a `confirm`.",
+        "fr": "Inviter, premier temps : sans `confirm` rien n'est fait et aucun e-mail ne part. La réponse dit ce qui changerait, et donne un `confirm`."
+      },
+      "call": {
+        "tool": "member_save",
+        "arguments": {
+          "email": "$fixture.guestEmail",
+          "role": "member"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Show that preview to the user. Then call again with the same arguments and that `confirm`: a real e-mail leaves, with a link that works 7 days. One yes covers one change.",
+        "fr": "Montrer cet aperçu à l'utilisateur. Puis rappeler avec les mêmes arguments et ce `confirm` : un vrai e-mail part, avec un lien valable 7 jours. Un oui couvre un seul changement."
+      },
+      "needs_yes": true,
+      "call": {
+        "tool": "member_save",
+        "arguments": {
+          "email": "$fixture.guestEmail",
+          "role": "member",
+          "confirm": "$fixture.inviteConfirm"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Remove a member, first step: the answer says who would be removed. Nothing is done.",
+        "fr": "Retirer un membre, premier temps : la réponse dit qui serait retiré. Rien n'est fait."
+      },
+      "call": {
+        "tool": "member_delete",
+        "arguments": {
+          "member_id": "$fixture.member"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Show it to the user, then call again with that `confirm`. The member loses access to the space at once.",
+        "fr": "Le montrer à l'utilisateur, puis rappeler avec ce `confirm`. Le membre perd l'accès à l'espace aussitôt."
+      },
+      "needs_yes": true,
+      "call": {
+        "tool": "member_delete",
+        "arguments": {
+          "member_id": "$fixture.member",
+          "confirm": "$fixture.removeConfirm"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "If the team changed between the preview and the yes, nothing is done (`workspace.team_changed`): a new preview, a new yes. After an answer that is lost (`tool.outcome_unknown`), read the team before anything else: the e-mail may have left.",
+        "fr": "Si l'équipe a changé entre l'aperçu et le oui, rien n'est fait (`workspace.team_changed`) : un nouvel aperçu, un nouveau oui. Après une réponse perdue (`tool.outcome_unknown`), lire l'équipe avant toute autre chose : l'e-mail est peut-être parti."
+      },
+      "call": {
+        "tool": "member_list",
+        "arguments": {}
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-stays-on-the-site",
+      "title": {
+        "en": "What stays on the site",
+        "fr": "Ce qui reste sur le site"
+      },
+      "text": {
+        "en": "Leaving a space, or giving it to someone else, and changing one's own role are done by the user, on the site: the refusals `workspace.owner_locked` and `workspace.member_self` give the address of the page. The owner is never removed. A key only has the scope `team` when its owner ticked it: without it the answer is `auth.scope`, and keys are managed on the site, by the user.",
+        "fr": "Quitter un espace, ou le donner à quelqu'un d'autre, et changer son propre rôle se font par l'utilisateur, sur le site : les refus `workspace.owner_locked` et `workspace.member_self` donnent l'adresse de la page. Le propriétaire n'est jamais retiré. Une clé n'a la portée `team` que si son propriétaire l'a cochée : sans elle la réponse est `auth.scope`, et les clés se gèrent sur le site, par l'utilisateur."
+      }
+    },
+    {
+      "id": "other-changes",
+      "title": {
+        "en": "Other changes",
+        "fr": "Autres changements"
+      },
+      "text": {
+        "en": "Each one is a preview, then the same call with `confirm` after a clear yes.\n\n| To | Call |\n| --- | --- |\n| change a role | `member_save` with `member_id` and `role` |\n| send an invitation again | `member_save` with `invitation_id`: a new link leaves, the old one stops working |\n| cancel an invitation | `member_delete` with `invitation_id` |\n\nOne change per call: `email`, `member_id` and `invitation_id` never go together. Only the owner or an admin changes the team: otherwise the answer is `workspace.forbidden`, whatever the key.",
+        "fr": "Chacun est un aperçu, puis le même appel avec `confirm` après un oui clair.\n\n| Pour | Appel |\n| --- | --- |\n| changer un rôle | `member_save` avec `member_id` et `role` |\n| renvoyer une invitation | `member_save` avec `invitation_id` : un nouveau lien part, l'ancien ne marche plus |\n| annuler une invitation | `member_delete` avec `invitation_id` |\n\nUn changement par appel : `email`, `member_id` et `invitation_id` ne vont jamais ensemble. Seul le propriétaire ou un admin change l'équipe : sinon la réponse est `workspace.forbidden`, quelle que soit la clé."
+      }
+    }
+  ]
+}

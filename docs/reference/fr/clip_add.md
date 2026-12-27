@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Importe une animation dans un modèle 3D : les clips d'une animation de l'utilisateur, corps ou visage, s'y ajoutent, les os appariés par leur nom. Crée une nouvelle version, qui ne devient pas la courante. Ce que le modèle ne joue pas vient en avertissements. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add. Rend un travail import : job_get.
+Importe une animation dans un modèle 3D : les clips d'une animation de l'utilisateur, corps ou visage, s'y ajoutent, les os appariés par leur nom. Crée une nouvelle version, qui ne devient pas la courante. Ce que le modèle ne joue pas vient en avertissements. Rend un travail import : job_get. Recette : doc_get mcp/guides/elements.
 
 |  |  |
 | --- | --- |
@@ -44,6 +44,7 @@ Importe une animation dans un modèle 3D : les clips d'une animation de l'utilis
 | `job.cost` | `number \| null` | non | Coût en crédits. Null quand le compte ne voit pas de coût. |
 | `job.charged` | `number \| null` | non | Crédits réellement débités. Un échec ne débite rien. |
 | `job.poll_after_s` | `number \| null` | non | Secondes à attendre avant job_get. Null quand le travail est fini. |
+| `job.created_at` | `string` | non | Quand il a été demandé : ISO 8601, UTC. Pour retrouver le travail d'hier. |
 | `job.result` | `object \| null` | non |  |
 | `job.result.assets` | `object[]` | oui |  |
 | `job.result.assets[].asset_id` | `string` | oui |  |

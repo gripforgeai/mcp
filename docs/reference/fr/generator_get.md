@@ -36,6 +36,7 @@ Paramètres exacts d'un générateur, en JSON Schema : valeurs, défauts, limite
 | `generator.result` | `"new_asset" \| "new_version" \| "values"` | oui | new_version : une nouvelle version de l'asset donné. values : seulement des valeurs, aucun asset créé. Exemple : les couleurs d'un thème de HUD. |
 | `generator.from_cost` | `number \| null` | oui | Coût avec les paramètres par défaut, en crédits. Null quand le compte ne voit pas de coût. |
 | `generator.duration_s` | `number \| null` | oui | Durée estimée. Null quand elle est inconnue. |
+| `generator.use` | `string` | non | Une phrase : à quoi il sert et sur quoi il marche, dans la langue de la requête. |
 | `generator.param_names` | `string[]` | non | Seulement dans generator_list, avec detailed. |
 | `params_schema` | `object` | oui | JSON Schema de params : noms, valeurs, défauts, limites. Peu ont une description. Une image se donne par son asset_id. |
 | `rules` | `string[]` | oui | Ce que le schéma ne peut pas dire : une phrase par règle, qui commence par le nom du paramètre. |

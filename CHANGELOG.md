@@ -123,10 +123,16 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   Its tabs join the lists, the reference marks it as coming, the manifest names it in `awaitedPages`, and no version is
   published while one remains. Several pages may be shown alone: each one is a page of `studios.json` that its tool reflects.
 - Added: recipes, one per task that takes several tools: import, versions, export, elements of a 3D model, publication,
-  generation, skeleton and animation, studio, place shown, projects and packs, credits. `doc_get` reads one by its id
-  (`guide-import`…), `guides` lists them, and the instructions name them. Each call of a recipe is checked against the schema of
-  its tool, and a recipe that publishes, deletes or confirms a cost without a step that waits for the user is refused. The
-  guide of a place shown is now the recipe `guide-place`.
+  generation, skeleton and animation, studio, place shown, projects and packs, credits, team of a space. `doc_get` reads one by
+  its id (`mcp/guides/import`…) and `mcp/guides` lists them: the ids that the server gives to the pages of `docs/guides`, so a
+  server that holds those pages serves them. The instructions list the recipes whose tools are served, and 23 descriptions end
+  with the recipe of their task. Each call of a recipe is checked against the schema of its tool, and a recipe is refused when
+  it publishes, deletes, changes a team, changes what pays, makes a version current, replaces a file or confirms a cost in a
+  step that does not wait for the user. The guide of a place shown is now the recipe `mcp/guides/place`.
+- Changed: the descriptions that send to a recipe are shorter: the detail of the task is in the recipe.
+- Added: a job tells when it was asked for (`created_at`), a generator what it is for in one sentence (`use`), and the
+  warning `asset.version_not_current` says that a new version is ready while another one is still the current one. No server
+  gives them yet: the two fields may be absent.
 - Added: `plugin/`, a plugin with one skill per recipe and a skill of entry, written from the contract. Not published.
 - Changed: LOD, finish, weapon grip, face and visual effects are no longer announced as unfinished.
 

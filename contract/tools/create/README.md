@@ -2,7 +2,8 @@
 
 Generations and asset processes. Available from version 1.0.0, which is not out yet.
 
-1. [generator_list](generator_list.tool.json): what can be generated, or what applies to an asset.
+1. [generator_list](generator_list.tool.json): what can be generated, or what applies to an asset. `use` is one sentence per
+   generator: what it is for and on what it works. It may be absent: no server gives it yet.
 2. [generator_get](generator_get.tool.json): the exact parameters of one generator, and what the site recommends.
 3. [generation_start](generation_start.tool.json): starts it. The only tool that spends.
 
@@ -57,7 +58,8 @@ depends on the generator: the examples of [job_get](../jobs/job_get.tool.json) s
 **Français.** Les générations et les traitements d'asset. Disponibles à partir de la version 1.0.0, qui n'est pas
 encore sortie.
 
-1. [generator_list](generator_list.tool.json) : ce qui peut être généré, ou ce qui s'applique à un asset.
+1. [generator_list](generator_list.tool.json) : ce qui peut être généré, ou ce qui s'applique à un asset. `use` est une phrase
+   par générateur : à quoi il sert et sur quoi il marche. Il peut manquer : aucun serveur ne le donne encore.
 2. [generator_get](generator_get.tool.json) : les paramètres exacts d'un générateur, et ce que le site conseille.
 3. [generation_start](generation_start.tool.json) : lance. Le seul outil qui dépense.
 

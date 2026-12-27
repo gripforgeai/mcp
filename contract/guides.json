@@ -6,11 +6,11 @@
   },
   "skill": {
     "name": "gripforge",
-    "description": "What GripForge can make and which tool to use for what: 3D models, textures, skies, animations, images, HUD, visual effects, imports, versions, exports, packs, credits. Use before any work with the GripForge tools, or when the user asks what GripForge can do."
+    "description": "What GripForge can make and which tool to use for what: 3D models, textures, skies, animations, images, HUD, visual effects, imports, versions, exports, packs, credits, team. Use before any work with the GripForge tools, or when the user asks what GripForge can do."
   },
   "intro": {
-    "en": "One recipe per task that takes several tools: the calls in order, what to ask the user and when. Read the one of the task before the first call. A description of a tool says what the tool does; a recipe says how the tools go together.",
-    "fr": "Une recette par tâche qui demande plusieurs outils : les appels dans l'ordre, quoi demander à l'utilisateur et quand. Lire celle de la tâche avant le premier appel. La description d'un outil dit ce qu'il fait ; une recette dit comment les outils s'enchaînent."
+    "en": "One recipe per task that takes several tools: the calls in order, what to ask the user and when. Read the one of the task before the first call, with `doc_get`: its `doc_id` is `mcp/guides/<id>`, and its steps are the section `steps`. A description of a tool says what the tool does; a recipe says how the tools go together.",
+    "fr": "Une recette par tâche qui demande plusieurs outils : les appels dans l'ordre, quoi demander à l'utilisateur et quand. Lire celle de la tâche avant le premier appel, avec `doc_get` : son `doc_id` est `mcp/guides/<id>`, et ses étapes sont la section `steps`. La description d'un outil dit ce qu'il fait ; une recette dit comment les outils s'enchaînent."
   },
   "limits": [
     {

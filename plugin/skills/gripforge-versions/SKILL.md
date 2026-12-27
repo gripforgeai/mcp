@@ -5,7 +5,9 @@ description: "Read, compare, accept, annotate or delete the versions of a GripFo
 
 # Work with the versions of an asset
 
-> **Planned.** Not available yet: `asset_delete`. A step that needs one of them can only be done once the tool is in your list.
+Read a version, make it the current one once the user accepts it, note it, delete old ones in two steps.
+
+> **Planned.** Not available yet: `asset_delete`. A step that calls one of them can only be done once the tool is in your list.
 
 A process, an import or a studio session adds a version to an asset. That version never becomes the current one by itself: the user decides. Until then `asset_get` and `asset_download` still give the current one, unless they get the number of the new one.
 
@@ -22,7 +24,7 @@ A process, an import or a studio session adds a version to an asset. That versio
    }
    ```
 
-2. Read the new version by its number, from the job that made it or from that list: `files` are then those of that version.
+2. Read the new version by its number, from the job that made it or from that list: `files` are then those of that version. An answer may carry the warning `asset.version_not_current`: it says the same thing, and blocks nothing.
 
    ```json
    {
@@ -88,7 +90,7 @@ A process, an import or a studio session adds a version to an asset. That versio
    }
    ```
 
-`$fixture.…` stands for a value read in an answer before, such as an identifier: never a value to guess.
+`$fixture.…` stands for a value read in an answer before, such as an identifier, or given by the user: never a value to guess.
 
 ## What can be deleted
 
@@ -101,4 +103,4 @@ A process, an import or a studio session adds a version to an asset. That versio
 
 The current version, a published one, one that a pack or a HUD uses and one being processed are never deleted: they come back in `kept`. The key needs the scope `delete`, which a key only has when its owner ticked it: without it the answer is `auth.scope`, and keys are managed on the site, by the user.
 
-The server holds the latest version of this text: read it with `doc_get`, `doc_id` `guide-versions`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.
+The server holds the latest version of this text: read it with `doc_get`, `doc_id` `mcp/guides/versions`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.

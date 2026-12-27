@@ -4,7 +4,7 @@
 
 **Commencer un envoi**
 
-Envoyer un fichier, première étape : rend les adresses où envoyer ses octets avec PUT, sans aucune clé. Envoyer toutes les parties, puis appeler upload_finish, qui l'importe ; plusieurs fichiers : un upload_start chacun. Après une coupure, ou des adresses expirées, upload_id seul rend les parties manquantes, avec de nouvelles adresses. Un envoi vit 24 heures. Modèles, textures, images, sons, HUD.
+Envoyer un fichier, première étape : rend les adresses où envoyer ses octets avec PUT, sans aucune clé. Envoyer toutes les parties, puis appeler upload_finish ; plusieurs fichiers : un upload_start chacun. Après une coupure, upload_id seul rend les parties manquantes. Un envoi vit 24 heures. Modèles, textures, images, sons, HUD. Recette : doc_get mcp/guides/import.
 
 |  |  |
 | --- | --- |

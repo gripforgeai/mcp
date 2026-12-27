@@ -89,7 +89,7 @@
   ],
   "sections": [
     {
-      "id": "pack",
+      "id": "a-pack",
       "title": {
         "en": "A pack",
         "fr": "Un pack"
@@ -100,7 +100,7 @@
       }
     },
     {
-      "id": "community",
+      "id": "a-published-asset",
       "title": {
         "en": "A published asset",
         "fr": "Un asset publié"
@@ -111,14 +111,14 @@
       }
     },
     {
-      "id": "parts",
+      "id": "only-a-part-of-a-model",
       "title": {
         "en": "Only a part of a model",
         "fr": "Seulement une partie d'un modèle"
       },
       "text": {
-        "en": "The clips, the materials, the skeleton and the LOD levels of a 3D model are inside its main GLB file: they come with it. To export one animation or one material alone: `guide-elements`.",
-        "fr": "Les clips, les matériaux, le squelette et les niveaux de LOD d'un modèle 3D sont dans son fichier GLB principal : ils viennent avec lui. Pour exporter une animation ou un matériau seul : `guide-elements`."
+        "en": "The clips, the materials, the skeleton and the LOD levels of a 3D model are inside its main GLB file: they come with it. To export one animation or one material alone: `mcp/guides/elements`.",
+        "fr": "Les clips, les matériaux, le squelette et les niveaux de LOD d'un modèle 3D sont dans son fichier GLB principal : ils viennent avec lui. Pour exporter une animation ou un matériau seul : `mcp/guides/elements`."
       }
     }
   ]
