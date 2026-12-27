@@ -4,7 +4,7 @@
 
 **Ouvrir un studio**
 
-Ouvre le studio d'un asset, à la main : modèle 3D, texture, ciel, animation, HUD, thème, effet visuel. Rend url pour l'utilisateur sauf si opened = window. Il enregistre. Des onglets 3D s'ouvrent sans connexion avec un travail : job_get dit si c'est enregistré. Sinon job = null. Onglet face : personnage ; animation : modèle riggé. Squelette, taille, LOD sans la main ou sans écran : generator_list.
+Ouvre un asset à la main : modèle 3D, texture, ciel, animation, HUD, thème, effet visuel. Donner url à l'utilisateur sauf si opened = window. Certains s'ouvrent sans connexion : job_get dit ce qui est enregistré ou montré. Onglet place : il montre un endroit (image, texture, modèle). Onglet face : personnage ; animation : riggé. Squelette, taille, LOD sans la main ou sans écran : generator_list.
 
 |  |  |
 | --- | --- |
@@ -15,14 +15,14 @@ Ouvre le studio d'un asset, à la main : modèle 3D, texture, ciel, animation, H
 | Effet | Écrit |
 | Appelé deux fois avec les mêmes arguments | Agit deux fois |
 | Depuis la version | 1.0.0 |
-| Page du site | Studio seul dans sa page, Studio Modèle 3D, Studio Texture et ciel, Studio Animation, Studio HUD, Studio Thème de HUD, Studio VFX |
+| Page du site | Studio seul dans sa page, Studio pour montrer un endroit, Studio Modèle 3D, Studio Texture et ciel, Studio Animation, Studio HUD, Studio Thème de HUD, Studio VFX |
 
 ## Arguments
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `asset_id` | `string` | oui | Asset de l'espace de cette clé, lu dans asset_search. |
-| `tab` | `"mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons"` | non | Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio » les liste. Un effet visuel : ne pas le donner. |
+| `tab` | `"mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons" \| "place"` | non | Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio ». place : l'utilisateur montre un endroit. Un effet visuel : aucun. |
 | `version` | `integer` | non | Version à ouvrir. Absent : la plus récente, la seule que face, dressing, animation et edit ouvrent : une autre rend validation.failed. |
 | `settings` | `object` | non | Vue et réglages déjà en place. Leurs valeurs, par studio et onglet : doc_search « réglages du studio ». Exemple : {"light": "sunset"}. |
 | `settings.*` | `string \| number \| boolean \| any[] \| object` | non |  |
@@ -34,6 +34,7 @@ Ouvre le studio d'un asset, à la main : modèle 3D, texture, ciel, animation, H
 - [Studio Animation : réglages](settings-studio-animation.md)
 - [Studio HUD : réglages](settings-studio-hud.md)
 - [Studio Thème de HUD : réglages](settings-studio-theme.md)
+- [Studio pour montrer un endroit : réglages](settings-studio-place.md) (à venir)
 
 ## Résultat
 
@@ -56,7 +57,7 @@ Ouvre le studio d'un asset, à la main : modèle 3D, texture, ciel, animation, H
 | `job.result.assets[].category` | `string` | oui | 3d, texture, sky, hud, animation… |
 | `job.result.assets[].studio_url` | `string \| null` | non |  |
 | `job.result.assets[].proposal` | `boolean` | non | Vrai pour une image générée qui n'est pas encore gardée. |
-| `job.result.values` | `object` | non | Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import. |
+| `job.result.values` | `object` | non | Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré. |
 | `job.error` | `object \| null` | non |  |
 | `job.error.code` | `string` | oui |  |
 | `job.error.message` | `string` | oui |  |
@@ -105,6 +106,39 @@ Appel :
     "settings": {
       "light": "sunset"
     }
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "studio",
+    "status": "waiting_user",
+    "progress": null
+  },
+  "url": "$any",
+  "opened": "link",
+  "expires_at": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Demander à l'utilisateur de montrer un endroit d'un modèle
+
+Appel :
+
+```json
+{
+  "name": "studio_open",
+  "arguments": {
+    "asset_id": "$fixture.asset3d",
+    "tab": "place"
   }
 }
 ```

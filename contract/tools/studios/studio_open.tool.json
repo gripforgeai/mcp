@@ -12,6 +12,10 @@
       "action": "open a studio on an asset"
     },
     {
+      "page": "studio-place",
+      "action": "show a place"
+    },
+    {
       "page": "studio-3d",
       "action": "open"
     },
@@ -53,8 +57,8 @@
     "fr": "Ouvrir un studio"
   },
   "description": {
-    "en": "Open an asset in its studio, by hand: 3D model, texture, sky, animation, HUD, HUD theme, visual effect. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job: null. Tab face: a character only. Tab animation: add one to a rigged model. Skeleton, real size or LOD not by hand, or no screen: generator_list.",
-    "fr": "Ouvre le studio d'un asset, à la main : modèle 3D, texture, ciel, animation, HUD, thème, effet visuel. Rend url pour l'utilisateur sauf si opened = window. Il enregistre. Des onglets 3D s'ouvrent sans connexion avec un travail : job_get dit si c'est enregistré. Sinon job = null. Onglet face : personnage ; animation : modèle riggé. Squelette, taille, LOD sans la main ou sans écran : generator_list."
+    "en": "Open an asset by hand: 3D model, texture, sky, animation, HUD, theme, visual effect. Unless opened says window, give url to the user. Some tabs open without signing in, with a job: job_get says what was saved or shown. Tab place: the user shows a spot (image, texture, model). Tab face: a character. Animation: a rigged model. Skeleton, size, LOD not by hand, or no screen: generator_list.",
+    "fr": "Ouvre un asset à la main : modèle 3D, texture, ciel, animation, HUD, thème, effet visuel. Donner url à l'utilisateur sauf si opened = window. Certains s'ouvrent sans connexion : job_get dit ce qui est enregistré ou montré. Onglet place : il montre un endroit (image, texture, modèle). Onglet face : personnage ; animation : riggé. Squelette, taille, LOD sans la main ou sans écran : generator_list."
   },
   "input": {
     "type": "object",
@@ -68,8 +72,8 @@
       },
       "tab": {
         "$ref": "../../studio-urls.json#/$defs/tab",
-        "description": "Tab to show first, one of the studio of this asset: doc_search \"studio settings\" lists them. A visual effect: leave it out.",
-        "x-fr": "Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio » les liste. Un effet visuel : ne pas le donner."
+        "description": "Tab to show first, of the studio of this asset: doc_search \"studio settings\". place: the user shows a spot instead. A visual effect: none.",
+        "x-fr": "Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio ». place : l'utilisateur montre un endroit. Un effet visuel : aucun."
       },
       "version": {
         "type": "integer",
@@ -117,6 +121,30 @@
         "settings": {
           "light": "sunset"
         }
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "studio",
+          "status": "waiting_user",
+          "progress": null
+        },
+        "url": "$any",
+        "opened": "link",
+        "expires_at": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "show-a-place",
+      "given": "minimal",
+      "title": {
+        "en": "Ask the user to show a spot on a model",
+        "fr": "Demander à l'utilisateur de montrer un endroit d'un modèle"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "tab": "place"
       },
       "output": {
         "job": {

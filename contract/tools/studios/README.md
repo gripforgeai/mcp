@@ -25,6 +25,14 @@ site opens it from "My assets". It is a normal page: `job` is null. Not served y
 effect. `generation_open` does not open `create-vfx` yet either: its generators are read in the file that the site writes,
 and that page is not in it. Until then, `generation_start` with `vfx.generate` makes an effect.
 
+**Show a place.** With the tab `place`, the page is not the studio of the asset: it shows an image, a flat texture or a 3D
+model alone, and the user points at a spot, a click for a point, a frame on an image, a ball around a point on a model.
+Nothing of the asset changes and nothing is charged. It opens alone, by a short link, with a job: `job_get` then gives the
+place in `result.values`, in the form `gripforge.place/1`, with the view the user saw when it could be made. Any other asset
+gives `validation.failed`. The page is `studio-place` in [studios.json](../../studios.json); the site does not write its
+address yet, so it waits in [studio-urls-awaited.json](../../studio-urls-awaited.json). Not served yet. The whole way is in
+the guide `docs/guides/show-a-place.md`.
+
 In the local package, the page may open in a window: `opened` says so, and a `studio.…` warning says why when it does
 not. A page where the user signs in never opens in that window. That package does not list this tool on a computer
 without a graphical session. The README of `packages/mcp` shows both answers: the examples here are those of the server.
@@ -52,6 +60,15 @@ sont dans [studios.json](../../studios.json). `studio_open` ouvre le studio d'un
 site l'ouvre depuis « Mes assets ». C'est une page normale : `job` est null. Pas encore servi : aujourd'hui le serveur ne donne
 aucun studio à un effet. `generation_open` n'ouvre pas encore `create-vfx` non plus : ses générateurs sont lus dans le fichier
 que le site écrit, et cette page n'y est pas. D'ici là, `generation_start` avec `vfx.generate` fabrique un effet.
+
+**Montrer un endroit.** Avec l'onglet `place`, la page n'est pas le studio de l'asset : elle montre seuls une image, une
+texture à plat ou un modèle 3D, et l'utilisateur désigne un endroit, un clic pour un point, un cadre sur une image, une boule
+autour d'un point sur un modèle. Rien de l'asset ne change et rien n'est débité. Elle s'ouvre seule, par un lien court, avec
+un travail : `job_get` rend ensuite l'endroit dans `result.values`, sous la forme `gripforge.place/1`, avec la vue que
+l'utilisateur voyait quand elle a pu être faite. Tout autre asset rend `validation.failed`. La page est `studio-place` dans
+[studios.json](../../studios.json) ; le site n'écrit pas encore son adresse, elle attend donc dans
+[studio-urls-awaited.json](../../studio-urls-awaited.json). Pas encore servi. Le parcours entier est dans
+le guide `docs/guides/show-a-place.fr.md`.
 
 Dans le paquet local, la page peut s'ouvrir dans une fenêtre : `opened` le dit, et un avertissement `studio.…` dit
 pourquoi quand ce n'est pas le cas. Une page où l'utilisateur se connecte ne s'ouvre jamais dans cette fenêtre. Sur un

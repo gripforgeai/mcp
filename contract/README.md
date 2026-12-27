@@ -5,19 +5,20 @@ is in [packages/contract](../packages/contract/README.md); `npm run guard:contra
 After any change here, `npm run gen` writes the files that come from it: see
 [generated/](../generated/README.md).
 
-| Path                                     | Content                                                                                                       |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| [tools/](tools/README.md)                | One file per tool.                                                                                            |
-| [schema/](schema/README.md)              | The form of a tool file and of the lists below.                                                               |
-| [shapes/](shapes/README.md)              | Results that several tools share: job, error, warning, spend, asset, page.                                    |
-| [categories.json](categories.json)       | The 7 categories and the objects each one may name, in the order of the menu of the site.                     |
-| [verbs.json](verbs.json)                 | The 16 verbs, and the annotations each one imposes.                                                           |
-| [studios.json](studios.json)             | The pages of the site that a tool may mirror. It never says whether a page is shown.                          |
-| [studio-urls.json](studio-urls.json)     | What the addresses of the studios and of the creation pages accept. Written by the site: never edited here.   |
-| [needs.json](needs.json)                 | The needs of an agent that helps to build a game. A need is what may justify a tool, not a promise of a tool. |
-| [errors.json](errors.json)               | The stable codes of errors, warnings and failed jobs, and what to do about each one.                          |
-| [instructions.en.md](instructions.en.md) | The text an agent receives when it connects, sent as it is.                                                   |
-| [released.json](released.json)           | The stable tools of the last published version, to compare with. Empty before the first one.                  |
+| Path                                                 | Content                                                                                                       |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [tools/](tools/README.md)                            | One file per tool.                                                                                            |
+| [schema/](schema/README.md)                          | The form of a tool file and of the lists below.                                                               |
+| [shapes/](shapes/README.md)                          | Results that several tools share: job, error, warning, spend, asset, page.                                    |
+| [categories.json](categories.json)                   | The 7 categories and the objects each one may name, in the order of the menu of the site.                     |
+| [verbs.json](verbs.json)                             | The 16 verbs, and the annotations each one imposes.                                                           |
+| [studios.json](studios.json)                         | The pages of the site that a tool may mirror. It never says whether a page is shown.                          |
+| [studio-urls.json](studio-urls.json)                 | What the addresses of the studios and of the creation pages accept. Written by the site: never edited here.   |
+| [studio-urls-awaited.json](studio-urls-awaited.json) | Pages that the site does not write yet, which a tool already offers. Emptied when the site writes them.       |
+| [needs.json](needs.json)                             | The needs of an agent that helps to build a game. A need is what may justify a tool, not a promise of a tool. |
+| [errors.json](errors.json)                           | The stable codes of errors, warnings and failed jobs, and what to do about each one.                          |
+| [instructions.en.md](instructions.en.md)             | The text an agent receives when it connects, sent as it is.                                                   |
+| [released.json](released.json)                       | The stable tools of the last published version, to compare with. Empty before the first one.                  |
 
 The lists are closed: a name that is not there is refused. Adding an entry is a change of its own, to be
 explained in the pull request.
@@ -34,6 +35,11 @@ explained in the pull request.
   in `generated/`, with a page of the documentation for each page. When the site changes that file, copy it again with
   `npm run copy:urls -- <file>`, never by hand: see [tools/](../tools/README.md). A new page still has to be added to
   `studios.json` and to the `reflects` of its tool: the check says so.
+  A page that the site does not write yet waits in `studio-urls-awaited.json`, in the form the site will give it: its tabs
+  and settings join the lists, the reference marks it as coming, and no version is published while one is there. When the
+  copy brings the page, the check asks to take it out of that file. A page that is shown alone, without signing in, is
+  a page of `studios.json` too: a studio names it in `embed`, several studios may share it, and a page that only exists
+  alone names itself.
 - **Instructions.** They may only name stable tools. While the tools are being built, the names that are
   still waited for are listed in [tools/contract-awaited.json](../tools/contract-awaited.json); no version
   can be published until that list is empty. They may also name an argument, or a field of a result.
@@ -66,6 +72,11 @@ n'en promet pas un.
   documentation par studio et par page Créer. Quand le site change ce fichier, le recopier par
   `npm run copy:urls -- <fichier>`, jamais à la main : voir [tools/](../tools/README.md). Une page nouvelle s'ajoute encore à
   `studios.json` et au `reflects` de son outil : le contrôle le dit.
+  Une page que le site n'écrit pas encore attend dans [studio-urls-awaited.json](studio-urls-awaited.json), sous la forme que
+  le site lui donnera : ses onglets et réglages rejoignent les listes, la référence la marque « à venir », et aucune version
+  n'est publiée tant qu'il en reste une. Quand la recopie apporte la page, le contrôle demande de la retirer de ce fichier.
+  Une page montrée seule, sans connexion, est aussi une page de `studios.json` : un studio la nomme dans `embed`, plusieurs
+  studios peuvent la partager, et une page qui n'existe que seule se nomme elle-même.
 - **Instructions.** Elles ne nomment que des outils stables. Pendant la construction, les noms encore attendus
   sont dans [tools/contract-awaited.json](../tools/contract-awaited.json) ; aucune version ne peut être
   publiée tant que cette liste n'est pas vide. Elles peuvent aussi nommer un argument ou un champ de résultat.

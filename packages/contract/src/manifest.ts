@@ -14,6 +14,8 @@ export interface Manifest extends Omit<Contract, 'verbs' | 'released' | 'tools'>
 	fingerprint: string
 	/** By page of `studioUrls`: the parameters that the server fills. The others are settings. */
 	ownParams: Record<string, string[]>
+	/** Pages of `studioUrls` that the site does not serve yet: a server that reads this must not open them. */
+	awaitedPages: string[]
 	/** Planned tools included: filter them on `availability`. */
 	tools: ManifestTool[]
 }
@@ -21,7 +23,8 @@ export interface Manifest extends Omit<Contract, 'verbs' | 'released' | 'tools'>
 /** The order of everything that is generated: categories as in their list, then names. */
 export function createManifest(contract: Contract, version: string): Manifest {
 	const rank = (tool: Tool) => contract.categories.findIndex(({ id }) => id === tool.category)
-	const { instructions, categories, pages, studioUrls, needs, errors, shapes } = contract
+	const { instructions, categories, pages, studioUrls, awaitedPages } = contract
+	const { needs, errors, shapes } = contract
 	const content = {
 		schema: 'gripforge.mcp-manifest/1' as const,
 		version,
@@ -30,6 +33,7 @@ export function createManifest(contract: Contract, version: string): Manifest {
 		pages,
 		studioUrls,
 		ownParams: Object.fromEntries(studioUrls.pages.map((page) => [page.id, ownParamsOf(page)])),
+		awaitedPages,
 		needs,
 		errors,
 		shapes: Object.fromEntries(

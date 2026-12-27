@@ -72,8 +72,8 @@
                 },
                 "values": {
                   "type": "object",
-                  "description": "What was made or found instead of an asset. Example: a HUD theme, or the advice of an analysis before an import.",
-                  "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset. Exemple : un thème de HUD, ou les conseils d'une analyse avant un import."
+                  "description": "What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                  "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                 }
               }
             },

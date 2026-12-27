@@ -247,6 +247,8 @@ test('a session where a place was shown succeeded; one that showed nothing is ca
 			assert.equal(status, 'cancelled', id)
 			assert.ok(['closed', 'expired'].includes(reason), id)
 			assert.equal(capture, null, id)
+			// The page may never have been opened: it then knows neither a size nor a frame.
+			assert.ok(!('image' in result.values) && !('frame' in result.values), id)
 		}
 	}
 	const reasons = placeExamples().map(({ output }) => output.job.result.values.reason)
@@ -286,12 +288,27 @@ test('the form of a place is closed: coordinates in their range, texts cut, no u
 		['image', 'box', (values, place) => (place.zone.width = -0.1)],
 		['image', 'box', (values, place) => delete place.pixels],
 		['image', 'point', (values) => (values.image = null)],
+		['image', 'point', (values) => delete values.image],
+		['image', 'point', (values) => (values.frame = exampleOf('model3d', 'point').frame)],
+		[
+			'image',
+			'point',
+			(values, place) => Object.assign(place, exampleOf('model3d', 'point').places[0])
+		],
+		['image', 'point', (values) => (values.places = [])],
+		[
+			'image',
+			'point',
+			(values) => values.places.push(values.places[0]) && (values.reason = 'closed')
+		],
 		['model3d', 'point', (values, place) => place.at.push(1)],
 		['model3d', 'point', (values, place) => (place.normal = [0, 1])],
 		['model3d', 'point', (values, place) => (place.in_box.y = 2)],
 		['model3d', 'point', (values, place) => (place.view = 'above')],
 		['model3d', 'point', (values, place) => (place.radius = 0.2)],
 		['model3d', 'point', (values) => (values.frame = null)],
+		['model3d', 'point', (values) => (values.image = { width: 10, height: 10 })],
+		['model3d', 'point', (values, place) => (place.kind = 'box')],
 		['model3d', 'point', (values) => (values.frame.unit = 'cm')],
 		['model3d', 'sphere', (values, place) => (place.radius = 0)],
 		['model3d', 'sphere', (values, place) => delete place.radius],
@@ -303,7 +320,7 @@ test('the form of a place is closed: coordinates in their range, texts cut, no u
 		['image', 'point', (values) => (values.schema = 'gripforge.place/2')],
 		['image', 'point', (values) => (values.reason = 'left')],
 		['image', 'point', (values) => (values.mask = 'data')],
-		['image', 'point', (values) => (values.capture = { url: 'https://example.com/a.jpg' })],
+		['image', 'point', (values) => (values.capture = { url: 'a.jpg' })],
 		['image', 'point', (values) => delete values.version]
 	]
 	cases.forEach(([media, kind, change], index) =>

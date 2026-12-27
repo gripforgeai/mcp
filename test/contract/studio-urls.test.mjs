@@ -37,7 +37,10 @@ function opener(name, properties) {
 		name,
 		category: name.startsWith('studio') ? 'studios' : 'create',
 		annotations: { ...readTool().annotations, readOnlyHint: false },
-		reflects: [{ page: name.startsWith('studio') ? 'studio-3d' : 'create', action: 'open' }],
+		// A studio that also opens alone has two pages: its own, and the one that shows it alone.
+		reflects: (name.startsWith('studio') ? ['studio-3d', 'studio-embed'] : ['create']).map(
+			(page) => ({ page, action: 'open' })
+		),
 		input: { ...readTool().input, required: [], properties },
 		output: shapeRef('open', 'openResult'),
 		examples: [
@@ -116,7 +119,8 @@ test('a tool that opens the pages of the site reflects each one', () => {
 	const elsewhere = pointing().map((opened) => ({ ...opened, reflects: [{ page: 'assets' }] }))
 	assert.deepEqual(messages({ tools: elsewhere }), [
 		'studio-urls: reflects: "create" is missing: this tool opens it',
-		'studio-urls: reflects: "studio-3d" is missing: this tool opens it'
+		'studio-urls: reflects: "studio-3d" is missing: this tool opens it',
+		'studio-urls: reflects: "studio-embed" is missing: this tool opens it'
 	])
 })
 

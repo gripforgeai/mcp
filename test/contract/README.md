@@ -12,6 +12,8 @@
 - `texts.test.mjs`: what an agent reads first: the generators and the tools it names exist, what makes an asset is told from
   what processes one, no price, a clear yes before spending or publishing.
 - `studio-urls.test.mjs`: the addresses of the site, and the tools that open a page with them.
+- `place.test.mjs`: the tab `place` of `studio_open`: a page that the site does not write yet and waits in its own file, the
+  pages shown alone, the place read with `job_get` and its closed form `gripforge.place/1`, the guide that names every field.
 - `short-form.test.mjs`: the short forms (`x-short`) of `tools/list`: size before and after, what stays whole, what is refused.
 - `loading.test.mjs`: the real contract of this repository, and how it loads.
 
@@ -30,5 +32,8 @@ la fiche d'un asset, les pages VFX, et où un agent trouve les catégories, éti
 `texts.test.mjs` vérifie ce qu'un agent lit d'abord : les générateurs et les outils cités existent, ce qui
 crée un asset est distingué de ce qui en traite un, aucun prix, un oui clair avant de dépenser ou de publier.
 `studio-urls.test.mjs` vérifie les adresses du site et les outils qui ouvrent une page avec elles.
+`place.test.mjs` vérifie l'onglet `place` de `studio_open` : une page que le site n'écrit pas encore et qui attend dans son
+fichier, les pages montrées seules, l'endroit lu par `job_get` et sa forme fermée `gripforge.place/1`, le guide qui nomme
+chaque champ.
 `short-form.test.mjs` vérifie les formes courtes (`x-short`) de `tools/list` : taille avant et après, ce qui reste entier.
 `loading.test.mjs` vérifie le vrai contrat du dépôt et son chargement.

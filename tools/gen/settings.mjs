@@ -25,7 +25,9 @@ export function settingsList({ language, t, manifest }, tool) {
 	)
 	if (pages.length === 0) return undefined
 	const line = (page) =>
-		`- [${plain(titleOf(page, { language, t, manifest }))}](${nameOf(page)}.md)`
+		`- [${plain(titleOf(page, { language, t, manifest }))}](${nameOf(page)}.md)${
+			isAwaited(page, manifest) ? ` (${t.settings.comingMark})` : ''
+		}`
 	return pages.map(line).join('\n')
 }
 
@@ -33,9 +35,13 @@ const siteTitle = ({ id }, { language, manifest }) =>
 	manifest.pages.find((page) => page.id === id).title[language]
 const titleOf = (page, context) => context.t.settings.title(siteTitle(page, context))
 
+/** The site does not write this page yet: studio-urls-awaited.json gives it. */
+const isAwaited = ({ id }, { awaitedPages }) => awaitedPages.includes(id)
+
 const head = (page, context, tool) => [
 	`# ${plain(titleOf(page, context))}`,
-	`[${context.t.reference}](README.md) / ${link(tool)}`
+	`[${context.t.reference}](README.md) / ${link(tool)}`,
+	isAwaited(page, context.manifest) && context.t.settings.coming
 ]
 
 /** @param {UrlPage} page @param {Context} context */
