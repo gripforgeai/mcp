@@ -126,10 +126,18 @@
         "items": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["name", "maps"],
+          "required": ["index", "name", "maps"],
           "properties": {
+            "index": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Its rank in the file: it tells one material, even without a name.",
+              "x-fr": "Son rang dans le fichier : il désigne un seul matériau, même sans nom."
+            },
             "name": {
-              "type": "string"
+              "type": ["string", "null"],
+              "description": "Null: it has no name. Two materials may have the same.",
+              "x-fr": "Null : il n'a pas de nom. Deux matériaux peuvent porter le même."
             },
             "maps": {
               "type": "array",
@@ -224,6 +232,7 @@
         },
         "materials": [
           {
+            "index": 0,
             "name": "$any",
             "maps": "$any"
           }

@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.
+Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, or its index, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.
 
 |  |  |
 | --- | --- |
@@ -25,7 +25,8 @@ Export a material of a 3D model as a new texture asset, its maps as files; with 
 | --- | --- | --- | --- |
 | `asset_id` | `string` | yes | 3D model of the space of this key, from asset_search. |
 | `version` | `integer` | no | Version read. Left out: the current one. |
-| `material` | `string` | yes | Name of the material, from element_list. One without any image becomes a plain colour. |
+| `material` | `string` | no | Name of the material, from element_list. One without any image becomes a plain colour. |
+| `material_index` | `integer` | no | Its index in element_list, in place of material: for one without a name, or whose name another one has. |
 | `map` | `"color" \| "normal" \| "orm" \| "occlusion" \| "emissive"` | no | Only this map of it, which becomes the color of the new texture. Left out: every map it has. |
 | `name` | `string` | no | Name of the new asset. Left out: made from the model and the element. |
 
@@ -133,7 +134,7 @@ Result:
 
 `$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
 
-### Only the normal map of a material, in a version
+### Only the normal map of a material, by its index, in a version
 
 Call:
 
@@ -143,7 +144,7 @@ Call:
   "arguments": {
     "asset_id": "$fixture.rigged3d",
     "version": 1,
-    "material": "$fixture.materialName",
+    "material_index": 0,
     "map": "normal"
   }
 }

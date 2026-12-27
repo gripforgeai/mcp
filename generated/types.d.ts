@@ -957,11 +957,14 @@ export interface Tools {
 				rig: string | null
 				bones: string[]
 			} | null
-			materials: {
-				name: string
+			materials: ({
+				/** Its rank in the file: it tells one material, even without a name. */
+				index: number
+				/** Null: it has no name. Two materials may have the same. */
+				name: string | null
 				/** Images it has: color, normal, orm, occlusion, emissive… Empty: a plain colour. */
 				maps: string[]
-			}[]
+			})[]
 			/** Levels of detail in the file, 0 first. Empty: none. */
 			lods: {
 				level: number
@@ -975,7 +978,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements. */
+	/** Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, or its index, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements. */
 	material_extract: {
 		input: {
 			/** 3D model of the space of this key, from asset_search. */
@@ -983,7 +986,9 @@ export interface Tools {
 			/** Version read. Left out: the current one. */
 			version?: number
 			/** Name of the material, from element_list. One without any image becomes a plain colour. */
-			material: string
+			material?: string
+			/** Its index in element_list, in place of material: for one without a name, or whose name another one has. */
+			material_index?: number
 			/** Only this map of it, which becomes the color of the new texture. Left out: every map it has. */
 			map?: "color" | "normal" | "orm" | "occlusion" | "emissive"
 			/** Name of the new asset. Left out: made from the model and the element. */
@@ -999,7 +1004,9 @@ export interface Tools {
 			/** Version of the model to start from. Left out: the latest ready one. */
 			version?: number
 			/** Name of the material that receives the texture, from element_list. Every part of the model that has it changes. */
-			material: string
+			material?: string
+			/** Its index in element_list, in place of material: for one without a name, or whose name another one has. */
+			material_index?: number
 			/** Texture of the space of this key that is put on it. */
 			from_asset_id: string
 			/** Version of it that is read. Left out: its current one. */

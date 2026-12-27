@@ -25,7 +25,8 @@ Put a texture on a material of a 3D model, from a texture asset of the user: eve
 | --- | --- | --- | --- |
 | `asset_id` | `string` | yes | 3D model of the space of this key whose material changes. |
 | `version` | `integer` | no | Version of the model to start from. Left out: the latest ready one. |
-| `material` | `string` | yes | Name of the material that receives the texture, from element_list. Every part of the model that has it changes. |
+| `material` | `string` | no | Name of the material that receives the texture, from element_list. Every part of the model that has it changes. |
+| `material_index` | `integer` | no | Its index in element_list, in place of material: for one without a name, or whose name another one has. |
 | `from_asset_id` | `string` | yes | Texture of the space of this key that is put on it. |
 | `from_version` | `integer` | no | Version of it that is read. Left out: its current one. |
 | `maps` | `("color" \| "normal" \| "orm" \| "emissive")[]` | no | Maps of the texture that are put. Left out: every map it has. The others stay those of the material, unless replace. |
@@ -189,7 +190,7 @@ Result:
 
 `$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
 
-### Replace the whole material, tiled three times and turned
+### Replace the whole material, by its index, tiled three times and turned
 
 Call:
 
@@ -198,7 +199,7 @@ Call:
   "name": "material_update",
   "arguments": {
     "asset_id": "$fixture.asset3d",
-    "material": "$fixture.materialName",
+    "material_index": 0,
     "from_asset_id": "$fixture.texture",
     "replace": true,
     "repeat": 3,

@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, lu dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Recette : doc_get mcp/guides/elements.
+Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, ou son index, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Recette : doc_get mcp/guides/elements.
 
 |  |  |
 | --- | --- |
@@ -25,7 +25,8 @@ Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en f
 | --- | --- | --- | --- |
 | `asset_id` | `string` | oui | Modèle 3D de l'espace de cette clé, lu dans asset_search. |
 | `version` | `integer` | non | Version lue. Absent : la version courante. |
-| `material` | `string` | oui | Nom du matériau, lu dans element_list. Sans aucune image, il devient une couleur unie. |
+| `material` | `string` | non | Nom du matériau, lu dans element_list. Sans aucune image, il devient une couleur unie. |
+| `material_index` | `integer` | non | Son index dans element_list, à la place de material : pour un matériau sans nom, ou dont un autre porte le nom. |
 | `map` | `"color" \| "normal" \| "orm" \| "occlusion" \| "emissive"` | non | Cette seule carte, qui devient la couleur de la nouvelle texture. Absent : toutes ses cartes. |
 | `name` | `string` | non | Nom du nouvel asset. Absent : tiré du modèle et de l'élément. |
 
@@ -133,7 +134,7 @@ Résultat :
 
 `$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
 
-### La seule carte normale d'un matériau, dans une version
+### La seule carte normale d'un matériau, par son index, dans une version
 
 Appel :
 
@@ -143,7 +144,7 @@ Appel :
   "arguments": {
     "asset_id": "$fixture.rigged3d",
     "version": 1,
-    "material": "$fixture.materialName",
+    "material_index": 0,
     "map": "normal"
   }
 }

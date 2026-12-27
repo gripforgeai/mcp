@@ -46,7 +46,8 @@
 | `skeleton.rig` | `string \| null` | oui | humanoid, quadruped, bird ou custom. Null : inconnu. |
 | `skeleton.bones` | `string[]` | oui |  |
 | `materials` | `object[]` | oui |  |
-| `materials[].name` | `string` | oui |  |
+| `materials[].index` | `integer` | oui | Son rang dans le fichier : il désigne un seul matériau, même sans nom. |
+| `materials[].name` | `string \| null` | oui | Null : il n'a pas de nom. Deux matériaux peuvent porter le même. |
 | `materials[].maps` | `string[]` | oui | Images qu'il porte : color, normal, orm, occlusion, emissive… Vide : une couleur unie. |
 | `lods` | `object[]` | oui | Niveaux de détail du fichier, 0 d'abord. Vide : aucun. |
 | `lods[].level` | `integer` | oui |  |
@@ -114,6 +115,7 @@ Résultat :
   },
   "materials": [
     {
+      "index": 0,
       "name": "$any",
       "maps": "$any"
     }

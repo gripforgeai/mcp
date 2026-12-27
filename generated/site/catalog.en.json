@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:d3b0cf07fbb9e11071dc0390f814f915165f365b71f6527ac07769e8038f6f7b",
+  "fingerprint": "sha256:9ab3ea13d48b23d3bf5eeb5bd64ef1b5b430a7a0410895de95355d8b3408f08e",
   "language": "en",
   "categories": [
     {
@@ -5693,10 +5693,16 @@
               "description": ""
             },
             {
-              "name": "materials[].name",
-              "type": "string",
+              "name": "materials[].index",
+              "type": "integer",
               "required": true,
-              "description": ""
+              "description": "Its rank in the file: it tells one material, even without a name."
+            },
+            {
+              "name": "materials[].name",
+              "type": "string | null",
+              "required": true,
+              "description": "Null: it has no name. Two materials may have the same."
             },
             {
               "name": "materials[].maps",
@@ -5828,6 +5834,7 @@
                 },
                 "materials": [
                   {
+                    "index": 0,
                     "name": "$any",
                     "maps": "$any"
                   }
@@ -5868,7 +5875,7 @@
         {
           "name": "material_extract",
           "title": "Extract a material as a texture",
-          "description": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.",
+          "description": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, or its index, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -5891,8 +5898,14 @@
             {
               "name": "material",
               "type": "string",
-              "required": true,
+              "required": false,
               "description": "Name of the material, from element_list. One without any image becomes a plain colour."
+            },
+            {
+              "name": "material_index",
+              "type": "integer",
+              "required": false,
+              "description": "Its index in element_list, in place of material: for one without a name, or whose name another one has."
             },
             {
               "name": "map",
@@ -6207,11 +6220,11 @@
             },
             {
               "id": "one-map",
-              "title": "Only the normal map of a material, in a version",
+              "title": "Only the normal map of a material, by its index, in a version",
               "input": {
                 "asset_id": "$fixture.rigged3d",
                 "version": 1,
-                "material": "$fixture.materialName",
+                "material_index": 0,
                 "map": "normal"
               },
               "output": {
@@ -6265,8 +6278,14 @@
             {
               "name": "material",
               "type": "string",
-              "required": true,
+              "required": false,
               "description": "Name of the material that receives the texture, from element_list. Every part of the model that has it changes."
+            },
+            {
+              "name": "material_index",
+              "type": "integer",
+              "required": false,
+              "description": "Its index in element_list, in place of material: for one without a name, or whose name another one has."
             },
             {
               "name": "from_asset_id",
@@ -6652,10 +6671,10 @@
             },
             {
               "id": "whole-material",
-              "title": "Replace the whole material, tiled three times and turned",
+              "title": "Replace the whole material, by its index, tiled three times and turned",
               "input": {
                 "asset_id": "$fixture.asset3d",
-                "material": "$fixture.materialName",
+                "material_index": 0,
                 "from_asset_id": "$fixture.texture",
                 "replace": true,
                 "repeat": 3,

@@ -46,7 +46,8 @@ Elements inside a 3D model or an animation: clips, skeleton and bones, materials
 | `skeleton.rig` | `string \| null` | yes | humanoid, quadruped, bird or custom. Null: not known. |
 | `skeleton.bones` | `string[]` | yes |  |
 | `materials` | `object[]` | yes |  |
-| `materials[].name` | `string` | yes |  |
+| `materials[].index` | `integer` | yes | Its rank in the file: it tells one material, even without a name. |
+| `materials[].name` | `string \| null` | yes | Null: it has no name. Two materials may have the same. |
 | `materials[].maps` | `string[]` | yes | Images it has: color, normal, orm, occlusion, emissive… Empty: a plain colour. |
 | `lods` | `object[]` | yes | Levels of detail in the file, 0 first. Empty: none. |
 | `lods[].level` | `integer` | yes |  |
@@ -114,6 +115,7 @@ Result:
   },
   "materials": [
     {
+      "index": 0,
       "name": "$any",
       "maps": "$any"
     }

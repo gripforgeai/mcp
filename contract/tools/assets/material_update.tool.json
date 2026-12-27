@@ -35,7 +35,7 @@
   "input": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["asset_id", "material", "from_asset_id"],
+    "required": ["asset_id", "from_asset_id"],
     "properties": {
       "asset_id": {
         "type": "string",
@@ -52,6 +52,12 @@
         "type": "string",
         "description": "Name of the material that receives the texture, from element_list. Every part of the model that has it changes.",
         "x-fr": "Nom du matériau qui reçoit la texture, lu dans element_list. Toutes les parties du modèle qui le portent changent."
+      },
+      "material_index": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Its index in element_list, in place of material: for one without a name, or whose name another one has.",
+        "x-fr": "Son index dans element_list, à la place de material : pour un matériau sans nom, ou dont un autre porte le nom."
       },
       "from_asset_id": {
         "type": "string",
@@ -144,7 +150,12 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
         },
         "warnings": []
       }
@@ -178,7 +189,12 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
         },
         "warnings": []
       }
@@ -187,12 +203,12 @@
       "id": "whole-material",
       "given": "minimal",
       "title": {
-        "en": "Replace the whole material, tiled three times and turned",
-        "fr": "Remplacer tout le matériau, répété trois fois et tourné"
+        "en": "Replace the whole material, by its index, tiled three times and turned",
+        "fr": "Remplacer tout le matériau, par son index, répété trois fois et tourné"
       },
       "input": {
         "asset_id": "$fixture.asset3d",
-        "material": "$fixture.materialName",
+        "material_index": 0,
         "from_asset_id": "$fixture.texture",
         "replace": true,
         "repeat": 3,
@@ -211,7 +227,12 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
         },
         "warnings": []
       }

@@ -14,7 +14,7 @@ A 3D model holds its elements in its main GLB file: clips, skeleton and bones, m
 
 ## Steps
 
-1. Read what the model holds. Every name used below comes from this answer: never guess the name of a clip or of a material.
+1. Read what the model holds. Every name used below comes from this answer: never guess the name of a clip or of a material. A material without a name, or with the name of another one, is given by its `index`, as `material_index`.
 
    ```json
    {

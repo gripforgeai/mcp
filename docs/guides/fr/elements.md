@@ -14,7 +14,7 @@ Un modèle 3D porte ses éléments dans son fichier GLB principal : clips, squel
 
 ## Étapes
 
-1. Lire ce que contient le modèle. Tous les noms utilisés ensuite viennent de cette réponse : ne jamais deviner le nom d'un clip ou d'un matériau.
+1. Lire ce que contient le modèle. Tous les noms utilisés ensuite viennent de cette réponse : ne jamais deviner le nom d'un clip ou d'un matériau. Un matériau sans nom, ou qui porte le nom d'un autre, se donne par son `index`, dans `material_index`.
 
    ```json
    {

@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:d3b0cf07fbb9e11071dc0390f814f915165f365b71f6527ac07769e8038f6f7b",
+  "fingerprint": "sha256:9ab3ea13d48b23d3bf5eeb5bd64ef1b5b430a7a0410895de95355d8b3408f08e",
   "language": "fr",
   "categories": [
     {
@@ -5693,10 +5693,16 @@
               "description": ""
             },
             {
-              "name": "materials[].name",
-              "type": "string",
+              "name": "materials[].index",
+              "type": "integer",
               "required": true,
-              "description": ""
+              "description": "Son rang dans le fichier : il désigne un seul matériau, même sans nom."
+            },
+            {
+              "name": "materials[].name",
+              "type": "string | null",
+              "required": true,
+              "description": "Null : il n'a pas de nom. Deux matériaux peuvent porter le même."
             },
             {
               "name": "materials[].maps",
@@ -5828,6 +5834,7 @@
                 },
                 "materials": [
                   {
+                    "index": 0,
                     "name": "$any",
                     "maps": "$any"
                   }
@@ -5868,7 +5875,7 @@
         {
           "name": "material_extract",
           "title": "Extraire un matériau en texture",
-          "description": "Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, lu dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Recette : doc_get mcp/guides/elements.",
+          "description": "Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, ou son index, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Recette : doc_get mcp/guides/elements.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -5891,8 +5898,14 @@
             {
               "name": "material",
               "type": "string",
-              "required": true,
+              "required": false,
               "description": "Nom du matériau, lu dans element_list. Sans aucune image, il devient une couleur unie."
+            },
+            {
+              "name": "material_index",
+              "type": "integer",
+              "required": false,
+              "description": "Son index dans element_list, à la place de material : pour un matériau sans nom, ou dont un autre porte le nom."
             },
             {
               "name": "map",
@@ -6207,11 +6220,11 @@
             },
             {
               "id": "one-map",
-              "title": "La seule carte normale d'un matériau, dans une version",
+              "title": "La seule carte normale d'un matériau, par son index, dans une version",
               "input": {
                 "asset_id": "$fixture.rigged3d",
                 "version": 1,
-                "material": "$fixture.materialName",
+                "material_index": 0,
                 "map": "normal"
               },
               "output": {
@@ -6265,8 +6278,14 @@
             {
               "name": "material",
               "type": "string",
-              "required": true,
+              "required": false,
               "description": "Nom du matériau qui reçoit la texture, lu dans element_list. Toutes les parties du modèle qui le portent changent."
+            },
+            {
+              "name": "material_index",
+              "type": "integer",
+              "required": false,
+              "description": "Son index dans element_list, à la place de material : pour un matériau sans nom, ou dont un autre porte le nom."
             },
             {
               "name": "from_asset_id",
@@ -6652,10 +6671,10 @@
             },
             {
               "id": "whole-material",
-              "title": "Remplacer tout le matériau, répété trois fois et tourné",
+              "title": "Remplacer tout le matériau, par son index, répété trois fois et tourné",
               "input": {
                 "asset_id": "$fixture.asset3d",
-                "material": "$fixture.materialName",
+                "material_index": 0,
                 "from_asset_id": "$fixture.texture",
                 "replace": true,
                 "repeat": 3,

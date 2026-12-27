@@ -29,13 +29,13 @@
     "fr": "Extraire un matériau en texture"
   },
   "description": {
-    "en": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.",
-    "fr": "Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, lu dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Recette : doc_get mcp/guides/elements."
+    "en": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, or its index, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.",
+    "fr": "Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, ou son index, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Recette : doc_get mcp/guides/elements."
   },
   "input": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["asset_id", "material"],
+    "required": ["asset_id"],
     "properties": {
       "asset_id": {
         "type": "string",
@@ -52,6 +52,12 @@
         "type": "string",
         "description": "Name of the material, from element_list. One without any image becomes a plain colour.",
         "x-fr": "Nom du matériau, lu dans element_list. Sans aucune image, il devient une couleur unie."
+      },
+      "material_index": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Its index in element_list, in place of material: for one without a name, or whose name another one has.",
+        "x-fr": "Son index dans element_list, à la place de material : pour un matériau sans nom, ou dont un autre porte le nom."
       },
       "map": {
         "type": "string",
@@ -111,7 +117,12 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
         },
         "warnings": []
       }
@@ -120,13 +131,13 @@
       "id": "one-map",
       "given": "minimal",
       "title": {
-        "en": "Only the normal map of a material, in a version",
-        "fr": "La seule carte normale d'un matériau, dans une version"
+        "en": "Only the normal map of a material, by its index, in a version",
+        "fr": "La seule carte normale d'un matériau, par son index, dans une version"
       },
       "input": {
         "asset_id": "$fixture.rigged3d",
         "version": 1,
-        "material": "$fixture.materialName",
+        "material_index": 0,
         "map": "normal"
       },
       "output": {
@@ -142,7 +153,12 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
         },
         "warnings": []
       }

@@ -21,8 +21,8 @@
   "steps": [
     {
       "text": {
-        "en": "Read what the model holds. Every name used below comes from this answer: never guess the name of a clip or of a material.",
-        "fr": "Lire ce que contient le modèle. Tous les noms utilisés ensuite viennent de cette réponse : ne jamais deviner le nom d'un clip ou d'un matériau."
+        "en": "Read what the model holds. Every name used below comes from this answer: never guess the name of a clip or of a material. A material without a name, or with the name of another one, is given by its `index`, as `material_index`.",
+        "fr": "Lire ce que contient le modèle. Tous les noms utilisés ensuite viennent de cette réponse : ne jamais deviner le nom d'un clip ou d'un matériau. Un matériau sans nom, ou qui porte le nom d'un autre, se donne par son `index`, dans `material_index`."
       },
       "call": {
         "tool": "element_list",

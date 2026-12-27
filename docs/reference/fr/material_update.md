@@ -25,7 +25,8 @@ Pose une texture sur un matériau d'un modèle 3D, depuis un asset texture de l'
 | --- | --- | --- | --- |
 | `asset_id` | `string` | oui | Modèle 3D de l'espace de cette clé dont le matériau change. |
 | `version` | `integer` | non | Version du modèle dont partir. Absent : la dernière prête. |
-| `material` | `string` | oui | Nom du matériau qui reçoit la texture, lu dans element_list. Toutes les parties du modèle qui le portent changent. |
+| `material` | `string` | non | Nom du matériau qui reçoit la texture, lu dans element_list. Toutes les parties du modèle qui le portent changent. |
+| `material_index` | `integer` | non | Son index dans element_list, à la place de material : pour un matériau sans nom, ou dont un autre porte le nom. |
 | `from_asset_id` | `string` | oui | Texture de l'espace de cette clé qui y est posée. |
 | `from_version` | `integer` | non | Sa version lue. Absent : sa version courante. |
 | `maps` | `("color" \| "normal" \| "orm" \| "emissive")[]` | non | Cartes de la texture qui sont posées. Absent : toutes celles qu'elle a. Les autres restent celles du matériau, sauf replace. |
@@ -189,7 +190,7 @@ Résultat :
 
 `$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
 
-### Remplacer tout le matériau, répété trois fois et tourné
+### Remplacer tout le matériau, par son index, répété trois fois et tourné
 
 Appel :
 
@@ -198,7 +199,7 @@ Appel :
   "name": "material_update",
   "arguments": {
     "asset_id": "$fixture.asset3d",
-    "material": "$fixture.materialName",
+    "material_index": 0,
     "from_asset_id": "$fixture.texture",
     "replace": true,
     "repeat": 3,

@@ -190,10 +190,24 @@ test('the weekly usage asks nothing; a cost to confirm, a publication and a dele
 	)
 	assert.match(instructions, /One yes, one start/)
 	assert.match(instructions, /Never buy\./)
-	for (const name of ['generation_start', 'asset_publish', 'asset_delete']) {
-		const { description } = tool(name)
-		assert.match(description.en, /a clear yes from the user/, name)
-		assert.match(description.fr, /un oui clair de l'utilisateur/, name)
+	// Every tool that may spend, publish or delete, and every one that changes the team: not a list of names, so that
+	// the next one is held too. Changing what pays is the only one that is asked for by the user instead.
+	const asking = tools.filter(
+		({ access: { scope }, annotations: { readOnlyHint } }) =>
+			['spend', 'publish', 'delete'].includes(scope) || (scope === 'team' && !readOnlyHint)
+	)
+	for (const name of ['generation_start', 'asset_publish', 'asset_delete'])
+		assert.ok(
+			asking.some((tool) => tool.name === name),
+			name
+		)
+	for (const { name, description } of asking) {
+		const [en, fr] =
+			name === 'account_update'
+				? [/Only when the user explicitly asks/, /Seulement quand l'utilisateur le demande/]
+				: [/a clear yes from the user/, /un oui clair de l'utilisateur/]
+		assert.match(description.en, en, name)
+		assert.match(description.fr, fr, name)
 	}
 	const { description } = tool('generation_start')
 	assert.match(description.en, /weekly usage of the subscription pays: do not ask/)

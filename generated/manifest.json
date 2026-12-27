@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:d3b0cf07fbb9e11071dc0390f814f915165f365b71f6527ac07769e8038f6f7b",
+  "fingerprint": "sha256:9ab3ea13d48b23d3bf5eeb5bd64ef1b5b430a7a0410895de95355d8b3408f08e",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. To let the user create on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits. All: mcp/guides. More: doc_search.",
   "categories": [
@@ -14081,12 +14081,24 @@
               "type": "object",
               "additionalProperties": false,
               "required": [
+                "index",
                 "name",
                 "maps"
               ],
               "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Its rank in the file: it tells one material, even without a name.",
+                  "x-fr": "Son rang dans le fichier : il désigne un seul matériau, même sans nom."
+                },
                 "name": {
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Null: it has no name. Two materials may have the same.",
+                  "x-fr": "Null : il n'a pas de nom. Deux matériaux peuvent porter le même."
                 },
                 "maps": {
                   "type": "array",
@@ -14217,6 +14229,7 @@
             },
             "materials": [
               {
+                "index": 0,
                 "name": "$any",
                 "maps": "$any"
               }
@@ -14287,15 +14300,14 @@
         "fr": "Extraire un matériau en texture"
       },
       "description": {
-        "en": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.",
-        "fr": "Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, lu dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Recette : doc_get mcp/guides/elements."
+        "en": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, or its index, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.",
+        "fr": "Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, ou son index, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Recette : doc_get mcp/guides/elements."
       },
       "input": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "asset_id",
-          "material"
+          "asset_id"
         ],
         "properties": {
           "asset_id": {
@@ -14313,6 +14325,12 @@
             "type": "string",
             "description": "Name of the material, from element_list. One without any image becomes a plain colour.",
             "x-fr": "Nom du matériau, lu dans element_list. Sans aucune image, il devient une couleur unie."
+          },
+          "material_index": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Its index in element_list, in place of material: for one without a name, or whose name another one has.",
+            "x-fr": "Son index dans element_list, à la place de material : pour un matériau sans nom, ou dont un autre porte le nom."
           },
           "map": {
             "type": "string",
@@ -14709,13 +14727,13 @@
           "id": "one-map",
           "given": "minimal",
           "title": {
-            "en": "Only the normal map of a material, in a version",
-            "fr": "La seule carte normale d'un matériau, dans une version"
+            "en": "Only the normal map of a material, by its index, in a version",
+            "fr": "La seule carte normale d'un matériau, par son index, dans une version"
           },
           "input": {
             "asset_id": "$fixture.rigged3d",
             "version": 1,
-            "material": "$fixture.materialName",
+            "material_index": 0,
             "map": "normal"
           },
           "output": {
@@ -14780,7 +14798,6 @@
         "additionalProperties": false,
         "required": [
           "asset_id",
-          "material",
           "from_asset_id"
         ],
         "properties": {
@@ -14799,6 +14816,12 @@
             "type": "string",
             "description": "Name of the material that receives the texture, from element_list. Every part of the model that has it changes.",
             "x-fr": "Nom du matériau qui reçoit la texture, lu dans element_list. Toutes les parties du modèle qui le portent changent."
+          },
+          "material_index": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Its index in element_list, in place of material: for one without a name, or whose name another one has.",
+            "x-fr": "Son index dans element_list, à la place de material : pour un matériau sans nom, ou dont un autre porte le nom."
           },
           "from_asset_id": {
             "type": "string",
@@ -15271,12 +15294,12 @@
           "id": "whole-material",
           "given": "minimal",
           "title": {
-            "en": "Replace the whole material, tiled three times and turned",
-            "fr": "Remplacer tout le matériau, répété trois fois et tourné"
+            "en": "Replace the whole material, by its index, tiled three times and turned",
+            "fr": "Remplacer tout le matériau, par son index, répété trois fois et tourné"
           },
           "input": {
             "asset_id": "$fixture.asset3d",
-            "material": "$fixture.materialName",
+            "material_index": 0,
             "from_asset_id": "$fixture.texture",
             "replace": true,
             "repeat": 3,
@@ -22220,8 +22243,8 @@
       "steps": [
         {
           "text": {
-            "en": "Read what the model holds. Every name used below comes from this answer: never guess the name of a clip or of a material.",
-            "fr": "Lire ce que contient le modèle. Tous les noms utilisés ensuite viennent de cette réponse : ne jamais deviner le nom d'un clip ou d'un matériau."
+            "en": "Read what the model holds. Every name used below comes from this answer: never guess the name of a clip or of a material. A material without a name, or with the name of another one, is given by its `index`, as `material_index`.",
+            "fr": "Lire ce que contient le modèle. Tous les noms utilisés ensuite viennent de cette réponse : ne jamais deviner le nom d'un clip ou d'un matériau. Un matériau sans nom, ou qui porte le nom d'un autre, se donne par son `index`, dans `material_index`."
           },
           "call": {
             "tool": "element_list",

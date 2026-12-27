@@ -1,6 +1,8 @@
 // What this repository declares, tool by tool: the rules themselves are tested elsewhere.
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { loadContract } from '@gripforgeai/mcp-contract'
 import { CONTRACT } from '#support/contract.mjs'
 
@@ -368,6 +370,18 @@ test('generation_start starts at once, or announces a cost and starts nothing: n
 		// A cost is never announced to a call that already carries the yes of the user.
 		if (answer.confirmation) assert.ok(!('confirm' in input), id)
 	}
+})
+
+test('a confirm that is unknown, too old or given with other arguments is never a yes', () => {
+	const readme = readFileSync(join(CONTRACT, 'tools', 'create', 'README.md'), 'utf8')
+	assert.match(
+		readme,
+		/does not know, that is too old,[^.]*another `generator` or other `params`, is never a yes\. Nothing\s+starts, and the answer is a new `confirmation`/
+	)
+	assert.match(
+		readme,
+		/il n'est jamais\s+un oui\. Rien n'est lancé, et la réponse est une nouvelle `confirmation`/
+	)
 })
 
 test('within the weekly usage of a subscription, or for nothing, a start asks nothing', () => {
@@ -844,7 +858,15 @@ test('element_list names what a version of a model holds: clips, skeleton, mater
 	assert.deepEqual(Object.keys(output.properties.clips.items.properties), [
 		...['name', 'duration_s', 'loop', 'root_motion', 'kind']
 	])
-	assert.deepEqual(Object.keys(output.properties.materials.items.properties), ['name', 'maps'])
+	// As on the site, a material is told by its rank: it may have no name, or the name of another one.
+	const material = output.properties.materials.items
+	assert.deepEqual(Object.keys(material.properties), ['index', 'name', 'maps'])
+	assert.deepEqual(material.required, ['index', 'name', 'maps'])
+	assert.deepEqual(material.properties.name.type, ['string', 'null'])
+	assert.deepEqual(
+		[material.properties.index.type, material.properties.index.minimum],
+		['integer', 0]
+	)
 	assert.deepEqual(Object.keys(output.properties.lods.items.properties), ['level', 'triangles'])
 	// It names every tool that takes an element out or puts one in.
 	for (const name of [...EXTRACTS, ...PUTS]) assert.match(description.en, new RegExp(name))
@@ -883,11 +905,33 @@ test('clip_extract makes a new animation from clips, face included, and changes 
 
 const MAPS = ['color', 'normal', 'orm', 'occlusion', 'emissive']
 
+test('a material without a name, or with the name of another one, is reached by its rank', () => {
+	for (const name of ['material_extract', 'material_update']) {
+		const { input, examples, errors } = tool(name)
+		const { material, material_index: rank } = input.properties
+		assert.equal(material.type, 'string', name)
+		assert.deepEqual([rank.type, rank.minimum], ['integer', 0], name)
+		assert.match(rank.description, /in place of material/, name)
+		assert.match(rank['x-fr'], /à la place de material/, name)
+		// One of the two, never both: each example gives exactly one, and one of them gives the rank.
+		for (const { id, input: given } of examples)
+			assert.equal('material' in given, !('material_index' in given), `${name} ${id}`)
+		assert.ok(
+			examples.some(({ input: given }) => 'material_index' in given),
+			name
+		)
+		assert.ok(errors.includes('validation.failed'), name)
+	}
+	const readme = readFileSync(join(CONTRACT, 'tools', 'assets', 'README.md'), 'utf8')
+	assert.match(readme, /a name that several materials have, answer `validation\.failed`/)
+	assert.match(readme, /un nom que plusieurs matériaux portent, rendent `validation\.failed`/)
+})
+
 test('material_extract makes a new texture from a material, or from one map of it alone', () => {
 	const { input, description, examples } = tool('material_extract')
-	assert.deepEqual(input.required, ['asset_id', 'material'])
+	assert.deepEqual(input.required, ['asset_id'])
 	assert.deepEqual(Object.keys(input.properties), [
-		...['asset_id', 'version', 'material', 'map', 'name']
+		...['asset_id', 'version', 'material', 'material_index', 'map', 'name']
 	])
 	assert.deepEqual(input.properties.map.enum, MAPS)
 	assert.match(description.en, /new texture asset/)
@@ -923,9 +967,9 @@ test('clip_add puts the clips of an animation of the user on a model: a new vers
 
 test('material_update puts a texture on a material as the site does: chosen maps, whole material, repeat and turn', () => {
 	const { input, description } = tool('material_update')
-	assert.deepEqual(input.required, ['asset_id', 'material', 'from_asset_id'])
+	assert.deepEqual(input.required, ['asset_id', 'from_asset_id'])
 	assert.deepEqual(Object.keys(input.properties), [
-		...['asset_id', 'version', 'material', 'from_asset_id', 'from_version'],
+		...['asset_id', 'version', 'material', 'material_index', 'from_asset_id', 'from_version'],
 		...['maps', 'replace', 'repeat', 'turn', 'notes']
 	])
 	const { maps, replace, repeat, turn, version } = input.properties

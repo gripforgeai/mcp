@@ -22,6 +22,9 @@ There is no quote, and no step before a start. `generation_start` is called dire
 After the yes of the user, the second call is the first one again, with the same `idempotency_key`, plus `confirm`: the value
 that `confirmation` gave. One yes covers one start. If the cost or what pays changed in between, nothing starts either: the
 answer is a new `confirmation`, to announce again. A `confirm` given when nothing is to confirm changes nothing: it starts.
+A `confirm` is the yes to one announced cost of one call: one that the server does not know, that is too old, that already
+started a job with another `idempotency_key`, or that comes with another `generator` or other `params`, is never a yes. Nothing
+starts, and the answer is a new `confirmation`, to announce again. Nothing outside the weekly usage is ever spent without it.
 
 - `confirmation.pays` is `credits` or `included`. With `credits`, `credits` is the number to say, and nothing is charged above
   it: the charge is made when the work succeeds, in whole credits. With `included`, `units` says what it takes (`count` of a
@@ -72,7 +75,10 @@ oui clair. Si rien ne peut payer, l'erreur est `credits.cannot_pay`.
 Après le oui de l'utilisateur, le second appel reprend le premier, avec la même `idempotency_key`, plus `confirm` : la valeur
 donnée par `confirmation`. Un oui vaut un lancement. Si le coût ou ce qui paie a changé entre-temps, rien n'est lancé non plus :
 la réponse est une nouvelle `confirmation`, à annoncer de nouveau. Un `confirm` donné quand rien n'est à confirmer ne change
-rien : le travail part.
+rien : le travail part. Un `confirm` est le oui à un coût annoncé, pour un appel : inconnu du serveur, trop ancien, déjà
+suivi d'un travail avec une autre `idempotency_key`, ou donné avec un autre `generator` ou d'autres `params`, il n'est jamais
+un oui. Rien n'est lancé, et la réponse est une nouvelle `confirmation`, à annoncer de nouveau. Rien n'est dépensé hors de
+l'usage de la semaine sans lui.
 
 `confirmation.pays` vaut `credits` ou `included`. Avec `credits`, `credits` est le nombre à dire, et rien n'est débité au-delà :
 le débit est fait quand le travail réussit, en crédits entiers. Avec `included`, `units` dit ce que cela prend (`count` d'un

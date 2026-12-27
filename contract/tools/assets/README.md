@@ -244,7 +244,9 @@ one gesture each:
 - **Textures.** `maps` chooses the maps that are put, among those of the texture: `color`, `normal`, `orm` (occlusion,
   roughness, metal) and `emissive`. Without `replace`, the material keeps its other maps. `repeat` and `turn` only act on a
   texture that repeats; another one is put once. Every part of the model that has the material changes, and a material without
-  UV answers `asset.material_no_uv`. The textures of a model are kept uncompressed for the web; `asset_download` with
+  UV answers `asset.material_no_uv`. A material is given by its name (`material`) or, as on the site, by its rank in the file
+  (`material_index`, the `index` of `element_list`): the rank reaches one that has no name, or the name of another one.
+  Neither of the two, both, or a name that several materials have, answer `validation.failed`. The textures of a model are kept uncompressed for the web; `asset_download` with
   `textures: compressed` gives the model with their lighter copy.
 - The skeleton itself, the levels of detail, the grip and the face are made by generators (`generator_list`): these tools
   read them, and they travel with the model. To paint a map by hand, or to fit an animation by eye: `studio_open`.
@@ -503,7 +505,10 @@ allégées : `asset_download` avec `textures: compressed`.
 - **Textures.** `maps` choisit les cartes posées, parmi celles de la texture : `color`, `normal`, `orm` (occlusion, rugosité,
   métal) et `emissive`. Sans `replace`, le matériau garde ses autres cartes. `repeat` et `turn` n'agissent que sur une texture
   qui se répète ; une autre est posée une fois. Toutes les parties du modèle qui portent le matériau changent, et un matériau
-  sans dépliage (UV) rend `asset.material_no_uv`. Les textures d'un modèle sont gardées non compressées pour le web ; `asset_download`
+  sans dépliage (UV) rend `asset.material_no_uv`. Un matériau se donne par son nom (`material`) ou, comme sur le site, par
+  son rang dans le fichier (`material_index`, l'`index` d'`element_list`) : le rang atteint un matériau sans nom, ou qui porte
+  le nom d'un autre. Aucun des deux, les deux, ou un nom que plusieurs matériaux portent, rendent `validation.failed`. Les
+  textures d'un modèle sont gardées non compressées pour le web ; `asset_download`
   avec `textures: compressed` donne le modèle avec leur copie allégée.
 - Le squelette lui-même, les niveaux de détail, la prise et le visage sont faits par des générateurs (`generator_list`) : ces
   outils les lisent, et ils voyagent avec le modèle. Peindre une carte à la main, ou ajuster une animation à l'œil :
