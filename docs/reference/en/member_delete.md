@@ -25,7 +25,7 @@ Remove a member from the space of this key: they lose access to it at once. Or c
 | --- | --- | --- | --- |
 | `member_id` | `string` | no | Member to remove, from member_list. Never the owner, nor the account of this key. Not with invitation_id. |
 | `invitation_id` | `string` | no | Invitation to cancel, pending or expired, from member_list. Not with member_id. |
-| `confirm` | `string` | no | Left out: a preview. To remove: the confirm of the preview that the user accepted. An empty one is refused. |
+| `confirm` | `string` | no | Left out: a preview. To remove: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused. |
 
 ## Result
 

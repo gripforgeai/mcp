@@ -32,6 +32,7 @@ test('the closed lists hold what the documentation says', () => {
 		'job/jobResult',
 		'media/media',
 		'member/invitation',
+		'member/invitationPreview',
 		'member/member',
 		'open/openResult',
 		'open/opened',

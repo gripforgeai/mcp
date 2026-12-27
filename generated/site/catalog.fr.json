@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:5abebcb7ccab640baea45add49e5b34441726dda179758edc247f279e45e1419",
+  "fingerprint": "sha256:40bc28b3a40f56c470efdba239592c9d17c643d44d3d3890dcd7001ca72d42f5",
   "language": "fr",
   "categories": [
     {
@@ -612,7 +612,7 @@
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Absent : un aperçu. Pour retirer : le confirm de l'aperçu que l'utilisateur a accepté. Vide : refusé."
+              "description": "Absent : un aperçu. Pour retirer : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
             }
           ],
           "result": [
@@ -888,7 +888,7 @@
               "name": "invitations",
               "type": "object[]",
               "required": true,
-              "description": "Invitations pas encore acceptées, en attente ou expirées, les plus récentes d'abord : 100 au plus, données avec la première page seulement."
+              "description": "Invitations pas encore acceptées, en attente ou expirées, les plus récentes d'abord : 100 au plus, avec la première page seulement. Vide sans can_manage."
             },
             {
               "name": "invitations[].invitation_id",
@@ -1017,31 +1017,31 @@
               "name": "email",
               "type": "string",
               "required": false,
-              "description": "Pour inviter : l'adresse e-mail donnée par l'utilisateur, jamais devinée. Va avec role. Son lien marche 7 jours."
+              "description": "Pour inviter : l'adresse donnée par l'utilisateur, jamais devinée. Avec role. Pas avec member_id ni invitation_id. Son lien marche 7 jours."
             },
             {
               "name": "member_id",
               "type": "string",
               "required": false,
-              "description": "Pour changer un rôle : membre lu dans member_list. Va avec role. Jamais le propriétaire, ni le compte de cette clé."
+              "description": "Pour changer un rôle : membre lu dans member_list. Avec role. Pas avec email ni invitation_id. Jamais le propriétaire, ni le compte de cette clé."
             },
             {
               "name": "invitation_id",
               "type": "string",
               "required": false,
-              "description": "Pour renvoyer une invitation, seul : lu dans member_list. Un nouveau lien part pour 7 jours, et l'ancien ne marche plus."
+              "description": "Pour renvoyer : invitation lue dans member_list. Pas avec email, member_id ni role. Un nouveau lien part pour 7 jours, et l'ancien ne marche plus."
             },
             {
               "name": "role",
               "type": "\"admin\" | \"member\"",
               "required": false,
-              "description": "admin gère le nom, les membres et les invitations de l'espace. member utilise l'espace. Choisi par l'utilisateur."
+              "description": "admin gère le nom, les membres et les invitations de l'espace. member utilise l'espace. Choisi par l'utilisateur. Avec email ou member_id."
             },
             {
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Absent : un aperçu. Pour le faire : le confirm de l'aperçu que l'utilisateur a accepté. Vide : refusé."
+              "description": "Absent : un aperçu. Pour le faire : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
             }
           ],
           "result": [
@@ -1085,13 +1085,13 @@
               "name": "invitation",
               "type": "object | null",
               "required": true,
-              "description": "Invitation faite ou renvoyée, telle qu'elle est ou serait. Null pour un changement de rôle."
+              "description": "Invitation faite ou renvoyée, telle qu'elle est ou serait : celle qui n'existe pas encore n'a pas d'identifiant. Null pour un changement de rôle."
             },
             {
               "name": "invitation.invitation_id",
-              "type": "string",
+              "type": "string | null",
               "required": true,
-              "description": ""
+              "description": "Null dans l'aperçu d'une nouvelle invitation : elle n'existe pas encore. Seul confirm se renvoie."
             },
             {
               "name": "invitation.email",
@@ -1113,9 +1113,9 @@
             },
             {
               "name": "invitation.expires_at",
-              "type": "string",
+              "type": "string | null",
               "required": true,
-              "description": "Quand son lien cesse de marcher (ISO 8601) : 7 jours après son envoi."
+              "description": "Null dans l'aperçu d'une nouvelle invitation : ses 7 jours partent à l'envoi. Sinon quand son lien cesse de marcher (ISO 8601)."
             },
             {
               "name": "previous_role",
@@ -1232,11 +1232,11 @@
                 "saved": false,
                 "member": null,
                 "invitation": {
-                  "invitation_id": "$any",
+                  "invitation_id": null,
                   "email": "$fixture.guestEmail",
                   "role": "member",
                   "status": "pending",
-                  "expires_at": "$any"
+                  "expires_at": null
                 },
                 "previous_role": null,
                 "confirm": "$any",
@@ -3759,6 +3759,10 @@
             {
               "code": "asset.media_video",
               "how_to_fix": "Rien n'a été changé : cette adresse n'est pas une vidéo que le site sait montrer. Le message nomme les sites qu'il prend. Demander à l'utilisateur l'adresse de la page de la vidéo ; un fichier vidéo n'est jamais envoyé."
+            },
+            {
+              "code": "asset.media_cover",
+              "how_to_fix": "Rien n'a été changé : une vidéo n'est jamais l'image de la carte d'un asset. Donner cover à une image de la fiche (kind image dans asset_get), ou en ajouter une avec upload_id."
             },
             {
               "code": "upload.not_found",
@@ -10031,7 +10035,7 @@
         {
           "name": "studio_open",
           "title": "Ouvrir un studio",
-          "description": "Ouvre un asset dans son studio, à la main : modèle 3D, texture, ciel, animation, HUD, thème, effet visuel. Rend url, pour l'utilisateur sauf si opened = window. Il enregistre. Des onglets 3D s'ouvrent sans connexion et ont un travail : job_get dit si c'est enregistré. Sinon job = null. Onglet face : un personnage ; animation : un modèle riggé. Squelette, taille, LOD sans la main : generator_list.",
+          "description": "Ouvre le studio d'un asset, à la main : modèle 3D, texture, ciel, animation, HUD, thème, effet visuel. Rend url pour l'utilisateur sauf si opened = window. Il enregistre. Des onglets 3D s'ouvrent sans connexion avec un travail : job_get dit si c'est enregistré. Sinon job = null. Onglet face : personnage ; animation : modèle riggé. Squelette, taille, LOD sans la main ou sans écran : generator_list.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",

@@ -142,7 +142,7 @@
     {
       "file": "contract/shapes/member.schema.json",
       "rule": "admin",
-      "count": 4,
+      "count": 5,
       "reason": "Not an administration tool: admin is a role of a member in a space, as the page Team of the site names it."
     },
     {

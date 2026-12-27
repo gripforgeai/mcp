@@ -23,11 +23,11 @@ Invite quelqu'un dans l'espace de cette clé par e-mail, renvoie une invitation,
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `email` | `string` | non | Pour inviter : l'adresse e-mail donnée par l'utilisateur, jamais devinée. Va avec role. Son lien marche 7 jours. |
-| `member_id` | `string` | non | Pour changer un rôle : membre lu dans member_list. Va avec role. Jamais le propriétaire, ni le compte de cette clé. |
-| `invitation_id` | `string` | non | Pour renvoyer une invitation, seul : lu dans member_list. Un nouveau lien part pour 7 jours, et l'ancien ne marche plus. |
-| `role` | `"admin" \| "member"` | non | admin gère le nom, les membres et les invitations de l'espace. member utilise l'espace. Choisi par l'utilisateur. |
-| `confirm` | `string` | non | Absent : un aperçu. Pour le faire : le confirm de l'aperçu que l'utilisateur a accepté. Vide : refusé. |
+| `email` | `string` | non | Pour inviter : l'adresse donnée par l'utilisateur, jamais devinée. Avec role. Pas avec member_id ni invitation_id. Son lien marche 7 jours. |
+| `member_id` | `string` | non | Pour changer un rôle : membre lu dans member_list. Avec role. Pas avec email ni invitation_id. Jamais le propriétaire, ni le compte de cette clé. |
+| `invitation_id` | `string` | non | Pour renvoyer : invitation lue dans member_list. Pas avec email, member_id ni role. Un nouveau lien part pour 7 jours, et l'ancien ne marche plus. |
+| `role` | `"admin" \| "member"` | non | admin gère le nom, les membres et les invitations de l'espace. member utilise l'espace. Choisi par l'utilisateur. Avec email ou member_id. |
+| `confirm` | `string` | non | Absent : un aperçu. Pour le faire : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé. |
 
 ## Résultat
 
@@ -39,12 +39,12 @@ Invite quelqu'un dans l'espace de cette clé par e-mail, renvoie une invitation,
 | `member.email` | `string` | oui |  |
 | `member.name` | `string \| null` | oui |  |
 | `member.role` | `"owner" \| "admin" \| "member"` | oui | owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace. |
-| `invitation` | `object \| null` | oui | Invitation faite ou renvoyée, telle qu'elle est ou serait. Null pour un changement de rôle. |
-| `invitation.invitation_id` | `string` | oui |  |
+| `invitation` | `object \| null` | oui | Invitation faite ou renvoyée, telle qu'elle est ou serait : celle qui n'existe pas encore n'a pas d'identifiant. Null pour un changement de rôle. |
+| `invitation.invitation_id` | `string \| null` | oui | Null dans l'aperçu d'une nouvelle invitation : elle n'existe pas encore. Seul confirm se renvoie. |
 | `invitation.email` | `string` | oui |  |
 | `invitation.role` | `"admin" \| "member"` | oui | Rôle que la personne reçoit quand elle accepte. |
 | `invitation.status` | `"pending" \| "expired"` | oui | expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau. |
-| `invitation.expires_at` | `string` | oui | Quand son lien cesse de marcher (ISO 8601) : 7 jours après son envoi. |
+| `invitation.expires_at` | `string \| null` | oui | Null dans l'aperçu d'une nouvelle invitation : ses 7 jours partent à l'envoi. Sinon quand son lien cesse de marcher (ISO 8601). |
 | `previous_role` | `string \| null` | oui | Changement de rôle : le rôle d'avant, pour dire « de member à admin ». Null sinon. |
 | `confirm` | `string \| null` | oui | Aperçu : ce qu'il faut renvoyer pour faire exactement cela. Null une fois que c'est fait. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
@@ -96,11 +96,11 @@ Résultat :
   "saved": false,
   "member": null,
   "invitation": {
-    "invitation_id": "$any",
+    "invitation_id": null,
     "email": "$fixture.guestEmail",
     "role": "member",
     "status": "pending",
-    "expires_at": "$any"
+    "expires_at": null
   },
   "previous_role": null,
   "confirm": "$any",

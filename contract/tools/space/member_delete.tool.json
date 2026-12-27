@@ -51,8 +51,8 @@
       "confirm": {
         "type": "string",
         "minLength": 1,
-        "description": "Left out: a preview. To remove: the confirm of the preview that the user accepted. An empty one is refused.",
-        "x-fr": "Absent : un aperçu. Pour retirer : le confirm de l'aperçu que l'utilisateur a accepté. Vide : refusé."
+        "description": "Left out: a preview. To remove: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused.",
+        "x-fr": "Absent : un aperçu. Pour retirer : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
       }
     }
   },

@@ -101,6 +101,17 @@ export interface Shapes {
 		/** When its link stops working (ISO 8601): 7 days after it was sent. */
 		expires_at: string
 	}
+	'member/invitationPreview': {
+		/** Null in the preview of a new invitation: it does not exist yet. Nothing but confirm is sent back. */
+		invitation_id: string | null
+		email: string
+		/** Role that the person gets when they accept. */
+		role: "admin" | "member"
+		/** expired: its link no longer works. member_save with invitation_id sends a new one. */
+		status: "pending" | "expired"
+		/** Null in the preview of a new invitation: its 7 days start when it is sent. Else when its link stops working (ISO 8601). */
+		expires_at: string | null
+	}
 	'member/member': {
 		member_id: string
 		email: string
@@ -309,7 +320,7 @@ export interface Tools {
 			member_id?: string
 			/** Invitation to cancel, pending or expired, from member_list. Not with member_id. */
 			invitation_id?: string
-			/** Left out: a preview. To remove: the confirm of the preview that the user accepted. An empty one is refused. */
+			/** Left out: a preview. To remove: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused. */
 			confirm?: string
 		}
 		output: {
@@ -334,7 +345,7 @@ export interface Tools {
 		output: {
 			/** Members of the space, the owner first. A long team comes page by page. */
 			members: Shapes['member/member'][]
-			/** Invitations not accepted yet, pending or expired, the latest first: 100 at most, given with the first page only. */
+			/** Invitations not accepted yet, pending or expired, the latest first: 100 at most, with the first page only. Empty unless can_manage. */
 			invitations: Shapes['member/invitation'][]
 			/** True when the account of the key is owner or admin of the space: member_save and member_delete can work. */
 			can_manage: boolean
@@ -347,15 +358,15 @@ export interface Tools {
 	/** Invite someone to the space of this key by e-mail, send an invitation again, or change the role of a member. An invitation sends a real e-mail, and whoever accepts can use every asset of the space. Two steps. Without confirm, nothing is done: the answer says what would change. Show it, get a clear yes from the user, then call again with its confirm. Each time. */
 	member_save: {
 		input: {
-			/** To invite: the e-mail address that the user gave, never a guessed one. Goes with role. Its link works 7 days. */
+			/** To invite: the address that the user gave, never a guessed one. With role. Not with member_id nor invitation_id. Its link works 7 days. */
 			email?: string
-			/** To change a role: member from member_list. Goes with role. Never the owner, nor the account of this key. */
+			/** To change a role: member from member_list. With role. Not with email nor invitation_id. Never the owner, nor the account of this key. */
 			member_id?: string
-			/** To send an invitation again, alone: from member_list. A new link leaves for 7 days, and the old one stops working. */
+			/** To send again: invitation from member_list. Not with email, member_id nor role. A new link leaves for 7 days, and the old one stops working. */
 			invitation_id?: string
-			/** admin manages the name, the members and the invitations of the space. member uses the space. Chosen by the user. */
+			/** admin manages the name, the members and the invitations of the space. member uses the space. Chosen by the user. With email or member_id. */
 			role?: "admin" | "member"
-			/** Left out: a preview. To do it: the confirm of the preview that the user accepted. An empty one is refused. */
+			/** Left out: a preview. To do it: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused. */
 			confirm?: string
 		}
 		output: {
@@ -363,8 +374,8 @@ export interface Tools {
 			saved: boolean
 			/** Role change: the member, with the role asked for. Null for an invitation. */
 			member: Shapes['member/member'] | null
-			/** Invitation made or sent again, as it is or would be. Null for a role change. */
-			invitation: Shapes['member/invitation'] | null
+			/** Invitation made or sent again, as it is or would be: one that does not exist yet has no identifier. Null for a role change. */
+			invitation: Shapes['member/invitationPreview'] | null
 			/** Role change: the role before, to say "from member to admin". Null otherwise. */
 			previous_role: string | null
 			/** Preview: what to send back to do exactly this. Null once it is done. */
@@ -1143,7 +1154,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Open an asset in its studio, for work by hand: 3D model, texture, sky, animation, HUD, HUD theme, visual effect. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job is null. Tab face: a character only. Tab animation: add one to a rigged 3D model. Skeleton, real size or LOD not by hand: generator_list. */
+	/** Open an asset in its studio, by hand: 3D model, texture, sky, animation, HUD, HUD theme, visual effect. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job: null. Tab face: a character only. Tab animation: add one to a rigged model. Skeleton, real size or LOD not by hand, or no screen: generator_list. */
 	studio_open: {
 		input: {
 			/** Asset of the space of this key, from asset_search. */

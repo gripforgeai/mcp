@@ -77,7 +77,9 @@ list of changes, done in the order given. What is not named stays as it is: noth
   `asset.media_video`, whose message names the sites it takes.
 - **Removing** an image deletes its file for good. It needs the scope `write` and no more, as on the site, where the right to
   change an asset is enough: the scope `delete` is for versions, originals and projects. An agent removes one only when the
-  user asks for it.
+  user asks for it. This is why `asset_update` is announced as a tool that may destroy, and as one whose second call is not
+  the same as the first: a `video_url` sent twice adds the video twice.
+- **The cover is an image.** `cover: true` on a video is refused with `asset.media_cover`, and nothing is changed.
 - A page that is full gives `asset.media_limit`, and changes nothing: remove some in the same call, before the ones to add.
 - The images of the page are not the files of the asset: `files` of `asset_get` and `asset_download` never give them.
 
@@ -351,7 +353,9 @@ par oubli.
   montrer rend `asset.media_video`, dont le message nomme les sites qu'il prend.
 - **Retirer** une image supprime son fichier définitivement. Il faut la portée `write`, et rien de plus, comme sur le site, où
   le droit de modifier un asset suffit : la portée `delete` sert aux versions, aux originaux et aux projets. Un agent n'en
-  retire une que si l'utilisateur le demande.
+  retire une que si l'utilisateur le demande. C'est pourquoi `asset_update` est annoncé comme un outil qui peut détruire, et
+  dont un second appel n'est pas le premier : une `video_url` envoyée deux fois ajoute la vidéo deux fois.
+- **La couverture est une image.** `cover: true` sur une vidéo est refusé par `asset.media_cover`, et rien n'est changé.
 - Une fiche pleine rend `asset.media_limit`, et ne change rien : en retirer dans le même appel, avant celles à ajouter.
 - Les images de la fiche ne sont pas les fichiers de l'asset : `files` d'`asset_get` et `asset_download` ne les donnent jamais.
 

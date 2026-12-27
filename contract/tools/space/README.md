@@ -61,6 +61,14 @@ the scope `team`, which no key has unless its owner ticks it: reading the team g
   answer says what would change, and gives a `confirm`. The agent shows it to the user, with the address and the role, gets a
   clear yes, then calls again with the same arguments and that `confirm`. One yes covers one change. If the team changed in
   between, nothing is done either (`workspace.team_changed`): a new preview, a new yes.
+- **One gesture per call.** The table above gives every set of arguments that is accepted, with or without `confirm`. Any
+  other one is refused with `validation.failed`, and nothing is done: `confirm` alone, `role` alone, `email` without `role`,
+  `role` with `invitation_id`, or two of `email`, `member_id` and `invitation_id` together. The schema of the arguments does
+  not say it, here as in the other tools: the description of each argument says what it goes with, and the server checks it
+  before anything else.
+- **The preview of a new invitation has no identifier.** Nothing exists yet: `invitation_id` and `expires_at` are `null` in it,
+  and only `confirm` is sent back, with the same `email` and `role`. They are filled once the invitation is sent, and in the
+  preview of one that is sent again or cancelled, which exists.
 - **An invitation sends a real e-mail** to the address, with a link that works 7 days. The address comes from the user, never
   from a guess: a wrong one opens the space to a stranger. An invitation already open for an address is not made twice
   (`workspace.invitation_open`); sending it again makes a new link, and the old one stops working. When the e-mail could not
@@ -70,6 +78,8 @@ the scope `team`, which no key has unless its owner ticks it: reading the team g
 - **What an agent never does**, and that the user does on the page Team of the site: giving the space to another member, and
   leaving the space or changing one's own role, since the key of the agent belongs to that account. The refusals
   `workspace.owner_locked` and `workspace.member_self` give the address of the page.
+- **Who reads the invitations.** As on the site, only those who manage the team see them: for a simple member, `can_manage` is
+  false and `invitations` is empty, whatever is open.
 - After an answer that is lost (`tool.outcome_unknown`), read `member_list` before anything else: the e-mail may have left.
 
 In the examples, `given: "team"` is a space with its owner, the account of the key, which manages it, the member
@@ -116,6 +126,13 @@ lire l'équipe donne les adresses e-mail d'autres personnes. Les portées de cet
   qui changerait, et donne un `confirm`. L'agent la montre à l'utilisateur, avec l'adresse et le rôle, obtient un oui clair,
   puis rappelle avec les mêmes arguments et ce `confirm`. Un oui vaut pour un changement. Si l'équipe a changé entre-temps, rien
   n'est fait non plus (`workspace.team_changed`) : nouvel aperçu, nouveau oui.
+- **Un geste par appel.** Les jeux d'arguments acceptés, avec ou sans `confirm`, sont ceux de la ligne précédente. Tout autre
+  est refusé par `validation.failed`, et rien n'est fait : `confirm` seul, `role` seul, `email` sans `role`, `role` avec
+  `invitation_id`, ou deux parmi `email`, `member_id` et `invitation_id`. Le schéma des arguments ne le dit pas, ici comme
+  dans les autres outils : la description de chaque argument dit avec quoi il va, et le serveur le vérifie avant tout.
+- **L'aperçu d'une nouvelle invitation n'a pas d'identifiant.** Rien n'existe encore : `invitation_id` et `expires_at` y sont
+  `null`, et seul `confirm` se renvoie, avec les mêmes `email` et `role`. Ils sont remplis une fois l'invitation envoyée, et
+  dans l'aperçu d'une invitation renvoyée ou annulée, qui existe.
 - **Une invitation envoie un vrai e-mail** à l'adresse, avec un lien qui marche 7 jours. L'adresse vient de l'utilisateur,
   jamais d'une supposition : une erreur ouvre l'espace à un inconnu. Une invitation déjà ouverte pour une adresse n'est pas
   refaite (`workspace.invitation_open`) ; la renvoyer fait un nouveau lien, et l'ancien ne marche plus. Quand l'e-mail n'a pas pu
@@ -125,6 +142,8 @@ lire l'équipe donne les adresses e-mail d'autres personnes. Les portées de cet
 - **Ce qu'un agent ne fait jamais**, et que l'utilisateur fait sur la page Équipe du site : donner l'espace à un autre membre,
   quitter l'espace, ou changer son propre rôle, car la clé de l'agent appartient à ce compte. Les refus
   `workspace.owner_locked` et `workspace.member_self` donnent l'adresse de la page.
+- **Qui lit les invitations.** Comme sur le site, seuls ceux qui gèrent l'équipe les voient : pour un simple membre,
+  `can_manage` est faux et `invitations` est vide, quoi qu'il y ait d'ouvert.
 - Après une réponse perdue (`tool.outcome_unknown`), lire `member_list` avant tout : l'e-mail est peut-être parti.
 
 Dans les exemples, `given: "team"` est un espace avec son propriétaire, le compte de la clé, qui le gère, le membre

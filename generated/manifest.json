@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:5abebcb7ccab640baea45add49e5b34441726dda179758edc247f279e45e1419",
+  "fingerprint": "sha256:40bc28b3a40f56c470efdba239592c9d17c643d44d3d3890dcd7001ca72d42f5",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate makes a new asset. The user puts an animation on a rigged model by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks an image, then model3d.generate.\n- Visual effect: vfx.generate makes a new asset. LOD, finish, weapon grip, face: processes of generator_list. All still being completed: tell the user that they may fail.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face): studio_open, if listed. opened says window or link. When it gives no job, look with asset_get. For the user to create on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the exact schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made. Warnings advise, never block.\nMore: doc_search.",
   "categories": [
@@ -4194,6 +4194,13 @@
       }
     },
     {
+      "code": "asset.media_cover",
+      "how_to_fix": {
+        "en": "Nothing was changed: a video is never the image of the card of an asset. Give cover to an image of the page (kind image in asset_get), or add one with upload_id.",
+        "fr": "Rien n'a été changé : une vidéo n'est jamais l'image de la carte d'un asset. Donner cover à une image de la fiche (kind image dans asset_get), ou en ajouter une avec upload_id."
+      }
+    },
+    {
       "code": "asset.media_video",
       "how_to_fix": {
         "en": "Nothing was changed: this address is not a video that the site can show. The message names the sites it takes. Ask the user for the address of the page of the video there; a video file is never sent.",
@@ -5284,6 +5291,56 @@
           "type": "string",
           "description": "When its link stops working (ISO 8601): 7 days after it was sent.",
           "x-fr": "Quand son lien cesse de marcher (ISO 8601) : 7 jours après son envoi."
+        }
+      }
+    },
+    "member/invitationPreview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invitation_id",
+        "email",
+        "role",
+        "status",
+        "expires_at"
+      ],
+      "properties": {
+        "invitation_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Null in the preview of a new invitation: it does not exist yet. Nothing but confirm is sent back.",
+          "x-fr": "Null dans l'aperçu d'une nouvelle invitation : elle n'existe pas encore. Seul confirm se renvoie."
+        },
+        "email": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "member"
+          ],
+          "description": "Role that the person gets when they accept.",
+          "x-fr": "Rôle que la personne reçoit quand elle accepte."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "expired"
+          ],
+          "description": "expired: its link no longer works. member_save with invitation_id sends a new one.",
+          "x-fr": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Null in the preview of a new invitation: its 7 days start when it is sent. Else when its link stops working (ISO 8601).",
+          "x-fr": "Null dans l'aperçu d'une nouvelle invitation : ses 7 jours partent à l'envoi. Sinon quand son lien cesse de marcher (ISO 8601)."
         }
       }
     },
@@ -7249,8 +7306,8 @@
           "confirm": {
             "type": "string",
             "minLength": 1,
-            "description": "Left out: a preview. To remove: the confirm of the preview that the user accepted. An empty one is refused.",
-            "x-fr": "Absent : un aperçu. Pour retirer : le confirm de l'aperçu que l'utilisateur a accepté. Vide : refusé."
+            "description": "Left out: a preview. To remove: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused.",
+            "x-fr": "Absent : un aperçu. Pour retirer : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
           }
         }
       },
@@ -7638,8 +7695,8 @@
               }
             },
             "maxItems": 100,
-            "description": "Invitations not accepted yet, pending or expired, the latest first: 100 at most, given with the first page only.",
-            "x-fr": "Invitations pas encore acceptées, en attente ou expirées, les plus récentes d'abord : 100 au plus, données avec la première page seulement."
+            "description": "Invitations not accepted yet, pending or expired, the latest first: 100 at most, with the first page only. Empty unless can_manage.",
+            "x-fr": "Invitations pas encore acceptées, en attente ou expirées, les plus récentes d'abord : 100 au plus, avec la première page seulement. Vide sans can_manage."
           },
           "can_manage": {
             "type": "boolean",
@@ -7767,19 +7824,19 @@
           "email": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 254,
-            "description": "To invite: the e-mail address that the user gave, never a guessed one. Goes with role. Its link works 7 days.",
-            "x-fr": "Pour inviter : l'adresse e-mail donnée par l'utilisateur, jamais devinée. Va avec role. Son lien marche 7 jours."
+            "maxLength": 320,
+            "description": "To invite: the address that the user gave, never a guessed one. With role. Not with member_id nor invitation_id. Its link works 7 days.",
+            "x-fr": "Pour inviter : l'adresse donnée par l'utilisateur, jamais devinée. Avec role. Pas avec member_id ni invitation_id. Son lien marche 7 jours."
           },
           "member_id": {
             "type": "string",
-            "description": "To change a role: member from member_list. Goes with role. Never the owner, nor the account of this key.",
-            "x-fr": "Pour changer un rôle : membre lu dans member_list. Va avec role. Jamais le propriétaire, ni le compte de cette clé."
+            "description": "To change a role: member from member_list. With role. Not with email nor invitation_id. Never the owner, nor the account of this key.",
+            "x-fr": "Pour changer un rôle : membre lu dans member_list. Avec role. Pas avec email ni invitation_id. Jamais le propriétaire, ni le compte de cette clé."
           },
           "invitation_id": {
             "type": "string",
-            "description": "To send an invitation again, alone: from member_list. A new link leaves for 7 days, and the old one stops working.",
-            "x-fr": "Pour renvoyer une invitation, seul : lu dans member_list. Un nouveau lien part pour 7 jours, et l'ancien ne marche plus."
+            "description": "To send again: invitation from member_list. Not with email, member_id nor role. A new link leaves for 7 days, and the old one stops working.",
+            "x-fr": "Pour renvoyer : invitation lue dans member_list. Pas avec email, member_id ni role. Un nouveau lien part pour 7 jours, et l'ancien ne marche plus."
           },
           "role": {
             "type": "string",
@@ -7787,14 +7844,14 @@
               "admin",
               "member"
             ],
-            "description": "admin manages the name, the members and the invitations of the space. member uses the space. Chosen by the user.",
-            "x-fr": "admin gère le nom, les membres et les invitations de l'espace. member utilise l'espace. Choisi par l'utilisateur."
+            "description": "admin manages the name, the members and the invitations of the space. member uses the space. Chosen by the user. With email or member_id.",
+            "x-fr": "admin gère le nom, les membres et les invitations de l'espace. member utilise l'espace. Choisi par l'utilisateur. Avec email ou member_id."
           },
           "confirm": {
             "type": "string",
             "minLength": 1,
-            "description": "Left out: a preview. To do it: the confirm of the preview that the user accepted. An empty one is refused.",
-            "x-fr": "Absent : un aperçu. Pour le faire : le confirm de l'aperçu que l'utilisateur a accepté. Vide : refusé."
+            "description": "Left out: a preview. To do it: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused.",
+            "x-fr": "Absent : un aperçu. Pour le faire : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
           }
         }
       },
@@ -7872,7 +7929,12 @@
                 ],
                 "properties": {
                   "invitation_id": {
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Null in the preview of a new invitation: it does not exist yet. Nothing but confirm is sent back.",
+                    "x-fr": "Null dans l'aperçu d'une nouvelle invitation : elle n'existe pas encore. Seul confirm se renvoie."
                   },
                   "email": {
                     "type": "string"
@@ -7896,9 +7958,12 @@
                     "x-fr": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
                   },
                   "expires_at": {
-                    "type": "string",
-                    "description": "When its link stops working (ISO 8601): 7 days after it was sent.",
-                    "x-fr": "Quand son lien cesse de marcher (ISO 8601) : 7 jours après son envoi."
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Null in the preview of a new invitation: its 7 days start when it is sent. Else when its link stops working (ISO 8601).",
+                    "x-fr": "Null dans l'aperçu d'une nouvelle invitation : ses 7 jours partent à l'envoi. Sinon quand son lien cesse de marcher (ISO 8601)."
                   }
                 }
               },
@@ -7906,8 +7971,8 @@
                 "type": "null"
               }
             ],
-            "description": "Invitation made or sent again, as it is or would be. Null for a role change.",
-            "x-fr": "Invitation faite ou renvoyée, telle qu'elle est ou serait. Null pour un changement de rôle."
+            "description": "Invitation made or sent again, as it is or would be: one that does not exist yet has no identifier. Null for a role change.",
+            "x-fr": "Invitation faite ou renvoyée, telle qu'elle est ou serait : celle qui n'existe pas encore n'a pas d'identifiant. Null pour un changement de rôle."
           },
           "previous_role": {
             "type": [
@@ -7997,11 +8062,11 @@
             "saved": false,
             "member": null,
             "invitation": {
-              "invitation_id": "$any",
+              "invitation_id": null,
               "email": "$fixture.guestEmail",
               "role": "member",
               "status": "pending",
-              "expires_at": "$any"
+              "expires_at": null
             },
             "previous_role": null,
             "confirm": "$any",
@@ -10619,8 +10684,8 @@
       "always_load": false,
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
-        "idempotentHint": true,
+        "destructiveHint": true,
+        "idempotentHint": false,
         "openWorldHint": false
       },
       "title": {
@@ -10936,6 +11001,7 @@
         "asset.media_not_found",
         "asset.media_limit",
         "asset.media_video",
+        "asset.media_cover",
         "upload.not_found",
         "upload.incomplete",
         "upload.not_pending",
@@ -18736,8 +18802,8 @@
         "fr": "Ouvrir un studio"
       },
       "description": {
-        "en": "Open an asset in its studio, for work by hand: 3D model, texture, sky, animation, HUD, HUD theme, visual effect. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job is null. Tab face: a character only. Tab animation: add one to a rigged 3D model. Skeleton, real size or LOD not by hand: generator_list.",
-        "fr": "Ouvre un asset dans son studio, à la main : modèle 3D, texture, ciel, animation, HUD, thème, effet visuel. Rend url, pour l'utilisateur sauf si opened = window. Il enregistre. Des onglets 3D s'ouvrent sans connexion et ont un travail : job_get dit si c'est enregistré. Sinon job = null. Onglet face : un personnage ; animation : un modèle riggé. Squelette, taille, LOD sans la main : generator_list."
+        "en": "Open an asset in its studio, by hand: 3D model, texture, sky, animation, HUD, HUD theme, visual effect. Unless opened says window, give url to the user, who saves. Some 3D tabs open without signing in, with a job: job_get says when it is saved. Else job: null. Tab face: a character only. Tab animation: add one to a rigged model. Skeleton, real size or LOD not by hand, or no screen: generator_list.",
+        "fr": "Ouvre le studio d'un asset, à la main : modèle 3D, texture, ciel, animation, HUD, thème, effet visuel. Rend url pour l'utilisateur sauf si opened = window. Il enregistre. Des onglets 3D s'ouvrent sans connexion avec un travail : job_get dit si c'est enregistré. Sinon job = null. Onglet face : personnage ; animation : modèle riggé. Squelette, taille, LOD sans la main ou sans écran : generator_list."
       },
       "input": {
         "type": "object",

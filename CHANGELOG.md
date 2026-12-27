@@ -101,10 +101,12 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   instead of 24, 88 KiB for `tools/list` instead of 76, 11 KiB of descriptions instead of 9.
 - Added: planned, the team of a space, with a key that has the new scope `team`. `member_list` reads the members and the open
   invitations; `member_save` invites by e-mail, sends an invitation again or changes a role; `member_delete` removes a member
-  or cancels an invitation. Both act in two steps, a preview then `confirm`, each time. Giving a space to someone, and leaving
-  it, stay on the site. Not served yet.
+  or cancels an invitation. Both act in two steps, a preview then `confirm`, each time, and take one gesture per call: any
+  other set of arguments is refused. The preview of a new invitation has no identifier. Giving a space to someone, and
+  leaving it, stay on the site. Not served yet.
 - Added: the images and videos of an asset page. `asset_get` gives them in `media`, and `asset_update` adds, captions, orders
-  and removes them with `media`, and chooses the cover; removing one needs the scope `write` only, as on the site.
+  and removes them with `media`, and chooses the cover; removing one needs the scope `write` only, as on the site, and
+  deletes the image for good: `asset_update` is now announced as a tool that may destroy, and that is not idempotent.
   `upload_start` takes `use: "media"` for an image of a page, and the local package has `media_upload`, planned, which sends an
   image of the computer and adds it to a page. Not served yet.
 - Added: the pages `create-vfx` and `studio-vfx` of the site are known, and `studio_open` opens the studio of a visual effect.

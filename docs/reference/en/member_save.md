@@ -23,11 +23,11 @@ Invite someone to the space of this key by e-mail, send an invitation again, or 
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `email` | `string` | no | To invite: the e-mail address that the user gave, never a guessed one. Goes with role. Its link works 7 days. |
-| `member_id` | `string` | no | To change a role: member from member_list. Goes with role. Never the owner, nor the account of this key. |
-| `invitation_id` | `string` | no | To send an invitation again, alone: from member_list. A new link leaves for 7 days, and the old one stops working. |
-| `role` | `"admin" \| "member"` | no | admin manages the name, the members and the invitations of the space. member uses the space. Chosen by the user. |
-| `confirm` | `string` | no | Left out: a preview. To do it: the confirm of the preview that the user accepted. An empty one is refused. |
+| `email` | `string` | no | To invite: the address that the user gave, never a guessed one. With role. Not with member_id nor invitation_id. Its link works 7 days. |
+| `member_id` | `string` | no | To change a role: member from member_list. With role. Not with email nor invitation_id. Never the owner, nor the account of this key. |
+| `invitation_id` | `string` | no | To send again: invitation from member_list. Not with email, member_id nor role. A new link leaves for 7 days, and the old one stops working. |
+| `role` | `"admin" \| "member"` | no | admin manages the name, the members and the invitations of the space. member uses the space. Chosen by the user. With email or member_id. |
+| `confirm` | `string` | no | Left out: a preview. To do it: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused. |
 
 ## Result
 
@@ -39,12 +39,12 @@ Invite someone to the space of this key by e-mail, send an invitation again, or 
 | `member.email` | `string` | yes |  |
 | `member.name` | `string \| null` | yes |  |
 | `member.role` | `"owner" \| "admin" \| "member"` | yes | owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space. |
-| `invitation` | `object \| null` | yes | Invitation made or sent again, as it is or would be. Null for a role change. |
-| `invitation.invitation_id` | `string` | yes |  |
+| `invitation` | `object \| null` | yes | Invitation made or sent again, as it is or would be: one that does not exist yet has no identifier. Null for a role change. |
+| `invitation.invitation_id` | `string \| null` | yes | Null in the preview of a new invitation: it does not exist yet. Nothing but confirm is sent back. |
 | `invitation.email` | `string` | yes |  |
 | `invitation.role` | `"admin" \| "member"` | yes | Role that the person gets when they accept. |
 | `invitation.status` | `"pending" \| "expired"` | yes | expired: its link no longer works. member_save with invitation_id sends a new one. |
-| `invitation.expires_at` | `string` | yes | When its link stops working (ISO 8601): 7 days after it was sent. |
+| `invitation.expires_at` | `string \| null` | yes | Null in the preview of a new invitation: its 7 days start when it is sent. Else when its link stops working (ISO 8601). |
 | `previous_role` | `string \| null` | yes | Role change: the role before, to say "from member to admin". Null otherwise. |
 | `confirm` | `string \| null` | yes | Preview: what to send back to do exactly this. Null once it is done. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
@@ -96,11 +96,11 @@ Result:
   "saved": false,
   "member": null,
   "invitation": {
-    "invitation_id": "$any",
+    "invitation_id": null,
     "email": "$fixture.guestEmail",
     "role": "member",
     "status": "pending",
-    "expires_at": "$any"
+    "expires_at": null
   },
   "previous_role": null,
   "confirm": "$any",

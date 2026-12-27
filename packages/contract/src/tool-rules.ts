@@ -25,10 +25,14 @@ function checkName({ name, category: id, annotations, file }: Tool, contract: Co
 		add('name', `"${object}" is not an object of the category "${id}"`)
 	const verb = contract.verbs.find((item) => item.id === verbId)
 	if (!verb) return add('name', `"${verbId}" is not in verbs.json`)
-	for (const hint of ['readOnlyHint', 'destructiveHint'] as const) {
-		if (annotations[hint] !== verb[hint])
-			add('annotations', `${hint} must be ${verb[hint]} for the verb "${verbId}"`)
-	}
+	if (annotations.readOnlyHint !== verb.readOnlyHint)
+		add('annotations', `readOnlyHint must be ${verb.readOnlyHint} for the verb "${verbId}"`)
+	// A verb that destroys always says so. A tool may say it beyond its verb, when one of its arguments deletes for
+	// good; a tool that only reads never does.
+	if (verb.destructiveHint && !annotations.destructiveHint)
+		add('annotations', `destructiveHint must be true for the verb "${verbId}"`)
+	else if (annotations.destructiveHint && annotations.readOnlyHint)
+		add('annotations', 'destructiveHint must be false for a tool that only reads')
 }
 
 function checkReferences(tool: Tool, contract: Contract, add: Add) {

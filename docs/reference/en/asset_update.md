@@ -12,8 +12,8 @@ Change name, description, tags, category, main type (kind), licenses, current ve
 | Scope of the key | `write` |
 | Cost | Free |
 | Answer | At once |
-| Effect | Writes |
-| Called twice with the same arguments | Same effect as once |
+| Effect | Deletes or stops something |
+| Called twice with the same arguments | Acts twice |
 | Since version | 1.0.0 |
 | Page of the site | Edit an asset, Asset page, Create a 3D model |
 
@@ -81,6 +81,7 @@ Change name, description, tags, category, main type (kind), licenses, current ve
 | `asset.media_not_found` | There is no such image or video on the page of this asset. Read media_id with asset_get, then call again. Nothing was changed. |
 | `asset.media_limit` | Nothing was changed: the page of an asset holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call. |
 | `asset.media_video` | Nothing was changed: this address is not a video that the site can show. The message names the sites it takes. Ask the user for the address of the page of the video there; a video file is never sent. |
+| `asset.media_cover` | Nothing was changed: a video is never the image of the card of an asset. Give cover to an image of the page (kind image in asset_get), or add one with upload_id. |
 | `upload.not_found` | Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package. |
 | `upload.incomplete` | Some parts are missing. Send every part to its address, then call upload_finish again with the same upload_id. In the local package: call asset_upload again. |
 | `upload.not_pending` | This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again. |

@@ -41,31 +41,31 @@
       "email": {
         "type": "string",
         "minLength": 3,
-        "maxLength": 254,
-        "description": "To invite: the e-mail address that the user gave, never a guessed one. Goes with role. Its link works 7 days.",
-        "x-fr": "Pour inviter : l'adresse e-mail donnée par l'utilisateur, jamais devinée. Va avec role. Son lien marche 7 jours."
+        "maxLength": 320,
+        "description": "To invite: the address that the user gave, never a guessed one. With role. Not with member_id nor invitation_id. Its link works 7 days.",
+        "x-fr": "Pour inviter : l'adresse donnée par l'utilisateur, jamais devinée. Avec role. Pas avec member_id ni invitation_id. Son lien marche 7 jours."
       },
       "member_id": {
         "type": "string",
-        "description": "To change a role: member from member_list. Goes with role. Never the owner, nor the account of this key.",
-        "x-fr": "Pour changer un rôle : membre lu dans member_list. Va avec role. Jamais le propriétaire, ni le compte de cette clé."
+        "description": "To change a role: member from member_list. With role. Not with email nor invitation_id. Never the owner, nor the account of this key.",
+        "x-fr": "Pour changer un rôle : membre lu dans member_list. Avec role. Pas avec email ni invitation_id. Jamais le propriétaire, ni le compte de cette clé."
       },
       "invitation_id": {
         "type": "string",
-        "description": "To send an invitation again, alone: from member_list. A new link leaves for 7 days, and the old one stops working.",
-        "x-fr": "Pour renvoyer une invitation, seul : lu dans member_list. Un nouveau lien part pour 7 jours, et l'ancien ne marche plus."
+        "description": "To send again: invitation from member_list. Not with email, member_id nor role. A new link leaves for 7 days, and the old one stops working.",
+        "x-fr": "Pour renvoyer : invitation lue dans member_list. Pas avec email, member_id ni role. Un nouveau lien part pour 7 jours, et l'ancien ne marche plus."
       },
       "role": {
         "type": "string",
         "enum": ["admin", "member"],
-        "description": "admin manages the name, the members and the invitations of the space. member uses the space. Chosen by the user.",
-        "x-fr": "admin gère le nom, les membres et les invitations de l'espace. member utilise l'espace. Choisi par l'utilisateur."
+        "description": "admin manages the name, the members and the invitations of the space. member uses the space. Chosen by the user. With email or member_id.",
+        "x-fr": "admin gère le nom, les membres et les invitations de l'espace. member utilise l'espace. Choisi par l'utilisateur. Avec email ou member_id."
       },
       "confirm": {
         "type": "string",
         "minLength": 1,
-        "description": "Left out: a preview. To do it: the confirm of the preview that the user accepted. An empty one is refused.",
-        "x-fr": "Absent : un aperçu. Pour le faire : le confirm de l'aperçu que l'utilisateur a accepté. Vide : refusé."
+        "description": "Left out: a preview. To do it: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused.",
+        "x-fr": "Absent : un aperçu. Pour le faire : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
       }
     }
   },
@@ -94,14 +94,14 @@
       "invitation": {
         "anyOf": [
           {
-            "$ref": "../../shapes/member.schema.json#/$defs/invitation"
+            "$ref": "../../shapes/member.schema.json#/$defs/invitationPreview"
           },
           {
             "type": "null"
           }
         ],
-        "description": "Invitation made or sent again, as it is or would be. Null for a role change.",
-        "x-fr": "Invitation faite ou renvoyée, telle qu'elle est ou serait. Null pour un changement de rôle."
+        "description": "Invitation made or sent again, as it is or would be: one that does not exist yet has no identifier. Null for a role change.",
+        "x-fr": "Invitation faite ou renvoyée, telle qu'elle est ou serait : celle qui n'existe pas encore n'a pas d'identifiant. Null pour un changement de rôle."
       },
       "previous_role": {
         "type": ["string", "null"],
@@ -152,11 +152,11 @@
         "saved": false,
         "member": null,
         "invitation": {
-          "invitation_id": "$any",
+          "invitation_id": null,
           "email": "$fixture.guestEmail",
           "role": "member",
           "status": "pending",
-          "expires_at": "$any"
+          "expires_at": null
         },
         "previous_role": null,
         "confirm": "$any",

@@ -28,8 +28,8 @@
   "always_load": false,
   "annotations": {
     "readOnlyHint": false,
-    "destructiveHint": false,
-    "idempotentHint": true,
+    "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "title": {
@@ -217,6 +217,7 @@
     "asset.media_not_found",
     "asset.media_limit",
     "asset.media_video",
+    "asset.media_cover",
     "upload.not_found",
     "upload.incomplete",
     "upload.not_pending",

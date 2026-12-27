@@ -33,7 +33,7 @@ Team of the space of this key: its members with their role, and the invitations 
 | `members[].email` | `string` | yes |  |
 | `members[].name` | `string \| null` | yes |  |
 | `members[].role` | `"owner" \| "admin" \| "member"` | yes | owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space. |
-| `invitations` | `object[]` | yes | Invitations not accepted yet, pending or expired, the latest first: 100 at most, given with the first page only. |
+| `invitations` | `object[]` | yes | Invitations not accepted yet, pending or expired, the latest first: 100 at most, with the first page only. Empty unless can_manage. |
 | `invitations[].invitation_id` | `string` | yes |  |
 | `invitations[].email` | `string` | yes |  |
 | `invitations[].role` | `"admin" \| "member"` | yes | Role that the person gets when they accept. |

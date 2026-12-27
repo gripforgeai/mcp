@@ -33,7 +33,7 @@
 | `members[].email` | `string` | oui |  |
 | `members[].name` | `string \| null` | oui |  |
 | `members[].role` | `"owner" \| "admin" \| "member"` | oui | owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace. |
-| `invitations` | `object[]` | oui | Invitations pas encore acceptées, en attente ou expirées, les plus récentes d'abord : 100 au plus, données avec la première page seulement. |
+| `invitations` | `object[]` | oui | Invitations pas encore acceptées, en attente ou expirées, les plus récentes d'abord : 100 au plus, avec la première page seulement. Vide sans can_manage. |
 | `invitations[].invitation_id` | `string` | oui |  |
 | `invitations[].email` | `string` | oui |  |
 | `invitations[].role` | `"admin" \| "member"` | oui | Rôle que la personne reçoit quand elle accepte. |

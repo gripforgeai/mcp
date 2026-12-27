@@ -12,8 +12,8 @@ Modifie nom, description, tags, catégorie, type (kind), licences, version coura
 | Portée de la clé | `write` |
 | Coût | Gratuit |
 | Réponse | Tout de suite |
-| Effet | Écrit |
-| Appelé deux fois avec les mêmes arguments | Même effet qu'une fois |
+| Effet | Supprime ou arrête quelque chose |
+| Appelé deux fois avec les mêmes arguments | Agit deux fois |
 | Depuis la version | 1.0.0 |
 | Page du site | Modifier un asset, Fiche d'un asset, Créer un modèle 3D |
 
@@ -81,6 +81,7 @@ Modifie nom, description, tags, catégorie, type (kind), licences, version coura
 | `asset.media_not_found` | Cette image ou cette vidéo n'est pas sur la fiche de cet asset. Lire media_id avec asset_get, puis rappeler. Rien n'a été changé. |
 | `asset.media_limit` | Rien n'a été changé : la fiche d'un asset contient 30 images et vidéos au plus. Demander à l'utilisateur lesquelles retirer, et les envoyer avec remove dans le même appel. |
 | `asset.media_video` | Rien n'a été changé : cette adresse n'est pas une vidéo que le site sait montrer. Le message nomme les sites qu'il prend. Demander à l'utilisateur l'adresse de la page de la vidéo ; un fichier vidéo n'est jamais envoyé. |
+| `asset.media_cover` | Rien n'a été changé : une vidéo n'est jamais l'image de la carte d'un asset. Donner cover à une image de la fiche (kind image dans asset_get), ou en ajouter une avec upload_id. |
 | `upload.not_found` | Ne pas renvoyer le fichier tout de suite : cet envoi est peut-être déjà devenu un asset. Regarder d'abord avec job_list, puis asset_search. Seulement si rien n'y est, il a été nettoyé ou n'a jamais existé : recommencer avec upload_start, ou asset_upload dans le paquet local. |
 | `upload.incomplete` | Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler upload_finish avec le même upload_id. Dans le paquet local : rappeler asset_upload. |
 | `upload.not_pending` | Cet envoi est déjà terminé ou refusé. Chercher son import avec job_list, puis son asset avec asset_search, avant d'envoyer de nouveau le fichier. |

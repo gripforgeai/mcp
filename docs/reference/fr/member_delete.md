@@ -25,7 +25,7 @@ Retire un membre de l'espace de cette clé : il en perd l'accès aussitôt. Ou a
 | --- | --- | --- | --- |
 | `member_id` | `string` | non | Membre à retirer, lu dans member_list. Jamais le propriétaire, ni le compte de cette clé. Pas avec invitation_id. |
 | `invitation_id` | `string` | non | Invitation à annuler, en attente ou expirée, lue dans member_list. Pas avec member_id. |
-| `confirm` | `string` | non | Absent : un aperçu. Pour retirer : le confirm de l'aperçu que l'utilisateur a accepté. Vide : refusé. |
+| `confirm` | `string` | non | Absent : un aperçu. Pour retirer : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé. |
 
 ## Résultat
 

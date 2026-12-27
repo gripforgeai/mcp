@@ -71,6 +71,84 @@ test('a member and an invitation have one form everywhere', () => {
 	// The owner is never given by an invitation: the space is transferred on the site.
 	assert.deepEqual(shape('invitation').properties.role.enum, ['admin', 'member'])
 	assert.deepEqual(shape('invitation').properties.status.enum, ['pending', 'expired'])
+	// What member_list gives always exists: its identifier and its end are never null.
+	assert.equal(shape('invitation').properties.invitation_id.type, 'string')
+	assert.equal(shape('invitation').properties.expires_at.type, 'string')
+})
+
+test('the preview of a new invitation gives no identifier: nothing exists that an agent could send back', () => {
+	const preview = contract.shapes['member/invitationPreview']
+	const invitation = contract.shapes['member/invitation']
+	// Same fields as an invitation: only the two that do not exist yet may be null.
+	assert.deepEqual(preview.required, invitation.required)
+	assert.deepEqual(Object.keys(preview.properties), Object.keys(invitation.properties))
+	assert.deepEqual(preview.properties.invitation_id.type, ['string', 'null'])
+	assert.deepEqual(preview.properties.expires_at.type, ['string', 'null'])
+	for (const name of ['invitation_id', 'expires_at']) {
+		assert.match(
+			preview.properties[name].description,
+			/^Null in the preview of a new invitation/,
+			name
+		)
+		assert.match(
+			preview.properties[name]['x-fr'],
+			/^Null dans l'aperçu d'une nouvelle invitation/,
+			name
+		)
+	}
+	for (const name of ['email', 'role', 'status'])
+		assert.deepEqual(preview.properties[name], invitation.properties[name], name)
+	const { output, examples } = tool('member_save')
+	assert.deepEqual(output.properties.invitation.anyOf[0], preview)
+	const shown = (id) => examples.find((example) => example.id === id).output.invitation
+	assert.deepEqual(
+		[shown('invite-preview').invitation_id, shown('invite-preview').expires_at],
+		[null, null]
+	)
+	// Once it is sent, and for one that is sent again, the invitation exists.
+	assert.notEqual(shown('invite-confirmed').invitation_id, null)
+	assert.notEqual(shown('send-again').invitation_id, null)
+	// member_delete and member_list only show invitations that exist.
+	const strict = contract.shapes['member/invitation']
+	assert.deepEqual(tool('member_delete').output.properties.invitation.anyOf[0], strict)
+	assert.deepEqual(tool('member_list').output.properties.invitations.items, strict)
+})
+
+test('one gesture per call: each argument of member_save and member_delete says what it goes with, and the rest is refused', () => {
+	const save = tool('member_save').input.properties
+	assert.match(save.email.description, /With role\. Not with member_id nor invitation_id/)
+	assert.match(save.email['x-fr'], /Avec role\. Pas avec member_id ni invitation_id/)
+	assert.match(save.member_id.description, /With role\. Not with email nor invitation_id/)
+	assert.match(save.member_id['x-fr'], /Avec role\. Pas avec email ni invitation_id/)
+	assert.match(save.invitation_id.description, /Not with email, member_id nor role/)
+	assert.match(save.invitation_id['x-fr'], /Pas avec email, member_id ni role/)
+	assert.match(save.role.description, /With email or member_id/)
+	assert.match(save.role['x-fr'], /Avec email ou member_id/)
+	const remove = tool('member_delete').input.properties
+	assert.match(remove.member_id.description, /Not with invitation_id/)
+	assert.match(remove.invitation_id.description, /Not with member_id/)
+	for (const name of TWO_STEPS) {
+		const { confirm } = tool(name).input.properties
+		// A confirm alone names nothing: it goes with the arguments of its preview.
+		assert.match(confirm.description, /with the same arguments/, name)
+		assert.match(confirm['x-fr'], /avec les mêmes arguments/, name)
+		assert.ok(tool(name).errors.includes('validation.failed'), name)
+		// Every example shows one gesture, and only one.
+		for (const { id, input } of tool(name).examples) {
+			const named = ['email', 'member_id', 'invitation_id'].filter((key) => key in input)
+			assert.equal(named.length, 1, id)
+			if (name === 'member_save')
+				assert.equal('role' in input, !('invitation_id' in input), id)
+		}
+	}
+	// An address as long as the site takes.
+	assert.equal(save.email.maxLength, 320)
+})
+
+test('member_list says that a simple member reads no invitation', () => {
+	const { invitations } = tool('member_list').output.properties
+	assert.match(invitations.description, /Empty unless can_manage/)
+	assert.match(invitations['x-fr'], /Vide sans can_manage/)
 })
 
 test('member_save and member_delete act in two steps: a preview, then the yes of the user, each time', () => {
@@ -168,6 +246,29 @@ test('the pages of the VFX are known, and studio_open opens the studio of a visu
 	assert.match(description.fr, /effet visuel/)
 })
 
+test('studio_open still sends an agent that has no screen to generator_list', () => {
+	const { description } = tool('studio_open')
+	assert.match(description.en, /not by hand, or no screen: generator_list/)
+	assert.match(description.fr, /sans la main ou sans écran : generator_list/)
+	// Nothing left for it: the page, the tabs and the job are still said.
+	for (const said of [
+		/visual effect/,
+		/Tab face: a character/,
+		/rigged/,
+		/job_get/,
+		/opened says window/
+	])
+		assert.match(description.en, said)
+	for (const said of [
+		/effet visuel/,
+		/Onglet face : personnage/,
+		/riggé/,
+		/job_get/,
+		/opened = window/
+	])
+		assert.match(description.fr, said)
+})
+
 test('generation_open waits for the site to list the VFX page: its generators are read there, never written here', () => {
 	const urls = contract.studioUrls
 	const listed = urls.pages.some(({ id }) => id === 'create-vfx')
@@ -208,6 +309,19 @@ test('the images and videos of an asset page are read by asset_get and changed b
 	assert.ok(shown.some((given) => 'video_url' in given))
 	assert.ok(shown.some((given) => 'media_id' in given && 'position' in given))
 	assert.ok(shown.some((given) => 'media_id' in given && given.remove === true))
+})
+
+test('asset_update says what it may do to the images: one is deleted for good, a video is added twice by two calls', () => {
+	const { annotations, input, errors } = tool('asset_update')
+	assert.deepEqual(
+		[annotations.readOnlyHint, annotations.destructiveHint, annotations.idempotentHint],
+		[false, true, false]
+	)
+	assert.match(input.properties.media.items.properties.remove.description, /for good/)
+	// A video is never the image of the card: the refusal has its own code.
+	assert.ok(errors.includes('asset.media_cover'))
+	assert.match(fix('asset.media_cover').en, /^Nothing was changed.*video.*kind image/s)
+	assert.match(fix('asset.media_cover').fr, /^Rien n'a été changé.*vidéo.*kind image/s)
 })
 
 test('an image of an asset page is sent as such: upload_start says its use, media_upload does it all from the computer', () => {
