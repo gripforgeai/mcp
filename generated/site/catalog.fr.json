@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:e42f552f5380f5f284027afbab018e3f4df26de53b08984c0d8dcb29dd4573b5",
+  "fingerprint": "sha256:5d3a8b2282b4ac1e76797859f50a78279df773388125324bfdab13b63fe888d8",
   "language": "fr",
   "categories": [
     {
@@ -40,9 +40,9 @@
             },
             {
               "name": "key.scopes",
-              "type": "(\"read\" | \"write\" | \"spend\" | \"publish\")[]",
+              "type": "string[]",
               "required": true,
-              "description": "Ce que cette clé permet."
+              "description": "Ce que cette clé permet : read, write, spend, publish. Toute autre valeur : plus récente que cette liste."
             },
             {
               "name": "workspace",
@@ -451,7 +451,13 @@
               "name": "roles",
               "type": "string[]",
               "required": false,
-              "description": "Seulement les fichiers de ces rôles, donnés par asset_get. Exemple : main. Absent : tous les fichiers."
+              "description": "Seulement les fichiers de ces rôles, donnés par asset_get. main : l'asset lui-même. compiled : le HUD prêt pour le jeu. Absent : tous les fichiers."
+            },
+            {
+              "name": "textures",
+              "type": "\"normal\" | \"compressed\"",
+              "required": false,
+              "description": "compressed, avec asset_id : le GLB principal d'un modèle, aux textures allégées (KTX2). Les autres fichiers ne changent pas."
             },
             {
               "name": "overwrite",
@@ -588,6 +594,14 @@
               "how_to_fix": "Lire l'état de la version avec asset_get. Si elle est en préparation, attendre ; sinon rappeler ne changerait rien : dire à l'utilisateur quel fichier est concerné, la page de l'asset sur https://gripforge.ai le montre. Avec roles, les autres fichiers peuvent être enregistrés."
             },
             {
+              "code": "asset.compressed_preparing",
+              "how_to_fix": "La copie compressée de ce modèle est en préparation. Attendre une minute, puis rappeler avec les mêmes arguments. Si cela dure, ou si l'utilisateur ne peut pas attendre, prendre le modèle normal avec textures : normal."
+            },
+            {
+              "code": "asset.compressed_unavailable",
+              "how_to_fix": "La copie compressée de ce modèle ne peut pas être faite pour le moment. Ne pas la redemander tout de suite : prendre le modèle normal avec textures : normal, et le dire à l'utilisateur."
+            },
+            {
               "code": "file.exists",
               "how_to_fix": "Aucun de ces fichiers n'a été remplacé, mais d'autres de cet asset ont pu être enregistrés. Choisir un autre dossier, ou obtenir l'accord de l'utilisateur pour remplacer ces fichiers, puis rappeler avec overwrite : true."
             },
@@ -680,13 +694,46 @@
                 ],
                 "warnings": []
               }
+            },
+            {
+              "id": "compressed",
+              "title": "Le modèle seul, aux textures compressées",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "folder": "/projects/castle/assets",
+                "roles": [
+                  "main"
+                ],
+                "textures": "compressed"
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.asset3d",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "3d",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "files": [
+                  {
+                    "file_id": "$any",
+                    "role": "main",
+                    "path": "/projects/castle/assets/well-ktx2.glb",
+                    "size_bytes": "$any",
+                    "sha256": "$any",
+                    "verified": "$any"
+                  }
+                ],
+                "warnings": []
+              }
             }
           ]
         },
         {
           "name": "asset_get",
           "title": "Lire un asset",
-          "description": "Fiche d'un asset : description, étiquettes, type, versions, fichiers, lien du studio. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. Sans version, les fichiers sont ceux de la courante : après un traitement, donner le numéro de la nouvelle. licenses ne vient qu'avec community_id. download_urls ajoute une adresse temporaire à chaque fichier téléchargeable.",
+          "description": "Fiche d'un asset : description, étiquettes, type, licences, versions, fichiers, lien du studio, contenu d'un pack. Donner asset_id (asset de l'utilisateur) ou community_id (asset publié). Fichiers de la version courante. Un traitement ajoute une version non courante : donner son numéro pour la lire. Le traitement suivant part de la dernière version prête, sauf s'il reçoit un version_id.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -716,7 +763,19 @@
               "name": "download_urls",
               "type": "boolean",
               "required": false,
-              "description": "true : donner une adresse à chaque fichier."
+              "description": "true : donner une adresse temporaire à chaque fichier listé. Chacune compte comme un téléchargement : choisir avec roles."
+            },
+            {
+              "name": "roles",
+              "type": "string[]",
+              "required": false,
+              "description": "Seulement les fichiers de ces rôles. Exemple : main. Absent : tous les fichiers."
+            },
+            {
+              "name": "textures",
+              "type": "\"normal\" | \"compressed\"",
+              "required": false,
+              "description": "compressed, avec asset_id et download_urls : le GLB principal d'un modèle, aux textures allégées (KTX2). Les autres fichiers ne changent pas."
             }
           ],
           "result": [
@@ -796,19 +855,25 @@
               "name": "licenses",
               "type": "string[]",
               "required": false,
-              "description": ""
+              "description": "Codes de ses licences. Exemple : cc0."
             },
             {
               "name": "versions",
               "type": "object[]",
               "required": true,
-              "description": "Les 20 dernières, la plus récente en premier. Seulement celle lue, pour un asset publié."
+              "description": "Les 50 dernières, la plus récente en premier. Seulement celle lue, pour un asset publié."
             },
             {
               "name": "versions[].version",
               "type": "integer",
               "required": true,
               "description": ""
+            },
+            {
+              "name": "versions[].version_id",
+              "type": "string",
+              "required": true,
+              "description": "Id de la version : ce que prend versionId dans les params d'un générateur."
             },
             {
               "name": "versions[].status",
@@ -841,10 +906,46 @@
               "description": ""
             },
             {
+              "name": "versions[].size_bytes",
+              "type": "integer",
+              "required": false,
+              "description": "Tous ses fichiers."
+            },
+            {
+              "name": "versions[].used_by",
+              "type": "object[]",
+              "required": false,
+              "description": "Ce qui utilise cette version. Seulement pour un asset de l'utilisateur."
+            },
+            {
+              "name": "versions[].used_by[].kind",
+              "type": "string",
+              "required": true,
+              "description": "pack, hud…"
+            },
+            {
+              "name": "versions[].used_by[].name",
+              "type": "string | null",
+              "required": true,
+              "description": "Null s'il est dans un autre espace."
+            },
+            {
+              "name": "versions[].original_removed",
+              "type": "boolean",
+              "required": false,
+              "description": "true : l'utilisateur a supprimé le fichier d'origine."
+            },
+            {
+              "name": "versions[].error",
+              "type": "string | null",
+              "required": false,
+              "description": "Pourquoi elle a échoué."
+            },
+            {
               "name": "files",
               "type": "object[]",
               "required": true,
-              "description": "Fichiers de la version lue."
+              "description": "Fichiers de la version lue, de ces rôles s'il en a été donné."
             },
             {
               "name": "files[].file_id",
@@ -862,7 +963,13 @@
               "name": "files[].role",
               "type": "string",
               "required": true,
-              "description": "main : l'asset lui-même. Autres : original, preview, thumbnail, texture, lod…"
+              "description": "main : l'asset lui-même. compiled : le HUD prêt pour le jeu. Autres : original, preview, thumbnail, texture, lod…"
+            },
+            {
+              "name": "files[].map",
+              "type": "string | null",
+              "required": false,
+              "description": "Carte d'une texture (color, normal, roughness, orm…) ou face d'un ciel (px, nx…) qu'il porte."
             },
             {
               "name": "files[].content_type",
@@ -886,13 +993,55 @@
               "name": "files[].url",
               "type": "string | null",
               "required": false,
-              "description": "Ne pas y envoyer la clé. Null quand ce fichier ne se télécharge pas, ou tant que sa version est en préparation."
+              "description": "Ne pas y envoyer la clé. Null si ce fichier ne se télécharge pas, ou est en préparation. Compressé : name, size_bytes et sha256 sont les siens."
             },
             {
               "name": "files[].url_expires_at",
               "type": "string | null",
               "required": false,
-              "description": "ISO 8601."
+              "description": "ISO 8601. Ensuite, redemander une adresse."
+            },
+            {
+              "name": "pack_items",
+              "type": "object[]",
+              "required": false,
+              "description": "Seulement pour un pack : son contenu, à lire un par un avec asset_id et version, ou community_id. Les deux sont null pour un asset supprimé."
+            },
+            {
+              "name": "pack_items[].asset_id",
+              "type": "string | null",
+              "required": true,
+              "description": "Asset de cet espace."
+            },
+            {
+              "name": "pack_items[].community_id",
+              "type": "string | null",
+              "required": true,
+              "description": "Version publiée d'un autre espace."
+            },
+            {
+              "name": "pack_items[].version",
+              "type": "integer | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "pack_items[].name",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "pack_items[].category",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "pack_items[].licenses",
+              "type": "string[]",
+              "required": true,
+              "description": ""
             },
             {
               "name": "warnings",
@@ -974,14 +1123,22 @@
                 "description": null,
                 "kind": "$any",
                 "tags": [],
+                "licenses": [
+                  "gripforge-only"
+                ],
                 "versions": [
                   {
                     "version": 1,
+                    "version_id": "$any",
                     "status": "ready",
                     "is_current": true,
                     "is_published": false,
                     "notes": null,
-                    "created_at": "$any"
+                    "created_at": "$any",
+                    "size_bytes": "$any",
+                    "used_by": [],
+                    "original_removed": false,
+                    "error": null
                   }
                 ],
                 "files": [
@@ -989,6 +1146,7 @@
                     "file_id": "$any",
                     "name": "$any",
                     "role": "main",
+                    "map": null,
                     "content_type": "model/gltf-binary",
                     "size_bytes": "$any",
                     "sha256": "$any",
@@ -1024,6 +1182,7 @@
                 "versions": [
                   {
                     "version": 1,
+                    "version_id": "$fixture.communityTexture",
                     "status": "ready",
                     "is_current": true,
                     "is_published": true,
@@ -1036,9 +1195,105 @@
                     "file_id": "$any",
                     "name": "$any",
                     "role": "main",
+                    "map": "$any",
                     "content_type": "$any",
                     "size_bytes": "$any",
                     "sha256": "$any"
+                  }
+                ],
+                "warnings": []
+              }
+            },
+            {
+              "id": "compressed",
+              "title": "Le modèle seul, aux textures compressées",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "download_urls": true,
+                "roles": [
+                  "main"
+                ],
+                "textures": "compressed"
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.asset3d",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "3d",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "community_id": null,
+                "description": null,
+                "kind": "$any",
+                "tags": [],
+                "licenses": [
+                  "gripforge-only"
+                ],
+                "versions": [
+                  {
+                    "version": 1,
+                    "version_id": "$any",
+                    "status": "ready",
+                    "is_current": true,
+                    "is_published": false,
+                    "notes": null,
+                    "created_at": "$any",
+                    "size_bytes": "$any",
+                    "used_by": [],
+                    "original_removed": false,
+                    "error": null
+                  }
+                ],
+                "files": [
+                  {
+                    "file_id": "$any",
+                    "name": "$any",
+                    "role": "main",
+                    "map": null,
+                    "content_type": "model/gltf-binary",
+                    "size_bytes": "$any",
+                    "sha256": "$any",
+                    "url": "$any",
+                    "url_expires_at": "$any"
+                  }
+                ],
+                "warnings": "$any"
+              }
+            },
+            {
+              "id": "pack",
+              "title": "Ce que contient un pack",
+              "input": {
+                "asset_id": "$fixture.pack"
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.pack",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "pack",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "community_id": null,
+                "description": null,
+                "kind": null,
+                "tags": [],
+                "licenses": "$any",
+                "versions": "$any",
+                "files": [],
+                "pack_items": [
+                  {
+                    "asset_id": "$any",
+                    "community_id": null,
+                    "version": 1,
+                    "name": "$any",
+                    "category": "3d",
+                    "licenses": [
+                      "gripforge-only"
+                    ]
                   }
                 ],
                 "warnings": []
@@ -1582,7 +1837,7 @@
         {
           "name": "asset_update",
           "title": "Modifier ou garder un asset",
-          "description": "Modifie le nom, la description, les étiquettes, la catégorie, le type (kind) ou la version courante d'un asset. model3d.autorig prend humanoid, mob ou creature ; l'onglet face du studio, un personnage (type humanoid ou étiquette character). current_version rend une version courante, si l'utilisateur l'accepte. keep garde une image proposée. L'absent reste. Licences, images, packs : sur le site.",
+          "description": "Modifie nom, description, tags, catégorie, type (kind) ou version courante d'un asset, ou la note d'une version. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit, si l'utilisateur l'accepte. keep garde une image proposée. Licences, images, packs : sur le site.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1594,7 +1849,7 @@
               "name": "asset_id",
               "type": "string",
               "required": true,
-              "description": "Asset de l'espace de cette clé, lu dans asset_search."
+              "description": "Asset de l'espace de cette clé, lu dans asset_search. Ce qui est absent ne change pas."
             },
             {
               "name": "name",
@@ -1631,6 +1886,18 @@
               "type": "integer",
               "required": false,
               "description": "Version montrée et utilisée par défaut. Elle doit être prête."
+            },
+            {
+              "name": "notes",
+              "type": "string | null",
+              "required": false,
+              "description": "Nouvelle note de la version notes_version, publiée ou non. null la retire."
+            },
+            {
+              "name": "notes_version",
+              "type": "integer",
+              "required": false,
+              "description": "Version dont la note change. Va avec notes."
             },
             {
               "name": "keep",
@@ -1824,6 +2091,28 @@
               }
             },
             {
+              "id": "note",
+              "title": "Changer la note d'une version",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "notes": "Lighter roof",
+                "notes_version": 1
+              },
+              "output": {
+                "asset": {
+                  "asset_id": "$fixture.asset3d",
+                  "version": 1,
+                  "name": "$any",
+                  "category": "3d",
+                  "studio_url": "$any",
+                  "proposal": false
+                },
+                "description": null,
+                "tags": "$any",
+                "warnings": []
+              }
+            },
+            {
               "id": "keep-image",
               "title": "Garder une image proposée",
               "input": {
@@ -1872,7 +2161,7 @@
               "name": "asset_id",
               "type": "string",
               "required": false,
-              "description": "Asset qui reçoit une nouvelle version. Absent : un nouvel asset."
+              "description": "Asset qui reçoit une nouvelle version, qui ne devient pas la courante. Absent : un nouvel asset."
             },
             {
               "name": "category",
@@ -2295,7 +2584,7 @@
               "name": "asset_id",
               "type": "string",
               "required": false,
-              "description": "Asset qui reçoit une nouvelle version. Absent : un nouvel asset."
+              "description": "Asset qui reçoit une nouvelle version, qui ne devient pas la courante. Absent : un nouvel asset."
             },
             {
               "name": "category",
@@ -3088,7 +3377,7 @@
               "name": "params",
               "type": "object",
               "required": true,
-              "description": "Paramètres de ce générateur. Leur schéma vient de generator_get."
+              "description": "Paramètres de ce générateur : generator_get donne leur schéma. versionId prend un version_id d'asset_get ; absent : la dernière version prête."
             }
           ],
           "result": [
@@ -3289,7 +3578,7 @@
               "name": "params",
               "type": "object",
               "required": true,
-              "description": "Paramètres de ce générateur. Leur schéma vient de generator_get."
+              "description": "Paramètres de ce générateur : generator_get donne leur schéma. versionId prend un version_id d'asset_get ; absent : la dernière version prête."
             },
             {
               "name": "max_cost",

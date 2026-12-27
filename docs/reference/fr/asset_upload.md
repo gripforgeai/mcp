@@ -23,7 +23,7 @@ Envoyer un fichier de ce poste : il devient un asset (donner category et name) o
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `file_path` | `string` | oui | Chemin absolu du fichier. Son extension donne son type. Un lien est refusé. |
-| `asset_id` | `string` | non | Asset qui reçoit une nouvelle version. Absent : un nouvel asset. |
+| `asset_id` | `string` | non | Asset qui reçoit une nouvelle version, qui ne devient pas la courante. Absent : un nouvel asset. |
 | `category` | `string` | non | Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, image, sound. |
 | `name` | `string` | non | Nécessaire pour un nouvel asset. |
 | `kind` | `string` | non | Nouvel asset seulement : type principal dans la catégorie. Exemple : humanoid. |

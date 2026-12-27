@@ -219,6 +219,34 @@
       }
     },
     {
+      "code": "asset.compressed_preparing",
+      "how_to_fix": {
+        "en": "The compressed copy of this model is being made. Wait a minute, then call again with the same arguments. If it lasts, or the user cannot wait, take the normal model with textures: normal.",
+        "fr": "La copie compressée de ce modèle est en préparation. Attendre une minute, puis rappeler avec les mêmes arguments. Si cela dure, ou si l'utilisateur ne peut pas attendre, prendre le modèle normal avec textures : normal."
+      }
+    },
+    {
+      "code": "asset.compressed_unavailable",
+      "how_to_fix": {
+        "en": "The compressed copy of this model cannot be made for the moment. Do not ask for it again at once: take the normal model with textures: normal, and tell the user.",
+        "fr": "La copie compressée de ce modèle ne peut pas être faite pour le moment. Ne pas la redemander tout de suite : prendre le modèle normal avec textures : normal, et le dire à l'utilisateur."
+      }
+    },
+    {
+      "code": "asset.compressed_not_needed",
+      "how_to_fix": {
+        "en": "There is no compressed copy: this asset is not a model, or would gain nothing. Use the normal file, the one given: asking again would change nothing.",
+        "fr": "Il n'y a pas de copie compressée : cet asset n'est pas un modèle, ou n'y gagnerait rien. Utiliser le fichier normal, celui donné : redemander ne changerait rien."
+      }
+    },
+    {
+      "code": "asset.pack_items_hidden",
+      "how_to_fix": {
+        "en": "Tell the user that {count} items of this pack are missing from pack_items: they are not published, and only their own space can read them.",
+        "fr": "Dire à l'utilisateur que {count} éléments de ce pack manquent dans pack_items : ils ne sont pas publiés, et seul leur espace peut les lire."
+      }
+    },
+    {
       "code": "asset.category_not_found",
       "how_to_fix": {
         "en": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound.",

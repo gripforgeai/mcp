@@ -68,8 +68,15 @@
           "type": "string"
         },
         "minItems": 1,
-        "description": "Only the files with these roles, as asset_get gives them. Example: main. Left out: every file.",
-        "x-fr": "Seulement les fichiers de ces rôles, donnés par asset_get. Exemple : main. Absent : tous les fichiers."
+        "description": "Only the files with these roles, as asset_get gives them. main: the asset itself. compiled: the HUD as the game takes it. Left out: every file.",
+        "x-fr": "Seulement les fichiers de ces rôles, donnés par asset_get. main : l'asset lui-même. compiled : le HUD prêt pour le jeu. Absent : tous les fichiers."
+      },
+      "textures": {
+        "type": "string",
+        "enum": ["normal", "compressed"],
+        "default": "normal",
+        "description": "compressed, with asset_id: the main GLB of a model with lighter textures (KTX2). The other files stay as they are.",
+        "x-fr": "compressed, avec asset_id : le GLB principal d'un modèle, aux textures allégées (KTX2). Les autres fichiers ne changent pas."
       },
       "overwrite": {
         "type": "boolean",
@@ -134,6 +141,8 @@
     "asset.not_found",
     "asset.version_not_found",
     "asset.file_not_downloadable",
+    "asset.compressed_preparing",
+    "asset.compressed_unavailable",
     "file.exists",
     "file.write_failed",
     "transfer.failed",
@@ -205,6 +214,41 @@
             "size_bytes": "$any",
             "sha256": "$any",
             "verified": true
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "compressed",
+      "given": "minimal",
+      "title": {
+        "en": "The model alone, with compressed textures",
+        "fr": "Le modèle seul, aux textures compressées"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "folder": "/projects/castle/assets",
+        "roles": ["main"],
+        "textures": "compressed"
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "$any",
+          "category": "3d",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "files": [
+          {
+            "file_id": "$any",
+            "role": "main",
+            "path": "/projects/castle/assets/well-ktx2.glb",
+            "size_bytes": "$any",
+            "sha256": "$any",
+            "verified": "$any"
           }
         ],
         "warnings": []

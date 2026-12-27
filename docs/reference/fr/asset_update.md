@@ -4,7 +4,7 @@
 
 **Modifier ou garder un asset**
 
-Modifie le nom, la description, les étiquettes, la catégorie, le type (kind) ou la version courante d'un asset. model3d.autorig prend humanoid, mob ou creature ; l'onglet face du studio, un personnage (type humanoid ou étiquette character). current_version rend une version courante, si l'utilisateur l'accepte. keep garde une image proposée. L'absent reste. Licences, images, packs : sur le site.
+Modifie nom, description, tags, catégorie, type (kind) ou version courante d'un asset, ou la note d'une version. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit, si l'utilisateur l'accepte. keep garde une image proposée. Licences, images, packs : sur le site.
 
 |  |  |
 | --- | --- |
@@ -21,13 +21,15 @@ Modifie le nom, la description, les étiquettes, la catégorie, le type (kind) o
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `asset_id` | `string` | oui | Asset de l'espace de cette clé, lu dans asset_search. |
+| `asset_id` | `string` | oui | Asset de l'espace de cette clé, lu dans asset_search. Ce qui est absent ne change pas. |
 | `name` | `string` | non | Nouveau nom. |
 | `description` | `string \| null` | non | Nouvelle description, dans la langue du compte. null la retire. |
 | `tags` | `string[]` | non | Remplace toute la liste. Avec keep : ajoutées à la liste, et il en faut au moins une. |
 | `category` | `string` | non | Range l'asset dans cette catégorie, sauf pack. Le type doit lui convenir : donner aussi kind, ou null. |
 | `kind` | `string \| null` | non | Nouveau type principal dans la catégorie. Exemple : humanoid. null le retire. |
 | `current_version` | `integer` | non | Version montrée et utilisée par défaut. Elle doit être prête. |
+| `notes` | `string \| null` | non | Nouvelle note de la version notes_version, publiée ou non. null la retire. |
+| `notes_version` | `integer` | non | Version dont la note change. Va avec notes. |
 | `keep` | `true` | non | Enregistre une image proposée. Demande des tags qui disent son usage (exemple : 3d, humanoid) ; name est facultatif ; aucun autre argument. |
 
 ## Résultat
@@ -119,6 +121,41 @@ Appel :
   "arguments": {
     "asset_id": "$fixture.asset3d",
     "kind": "humanoid"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "asset": {
+    "asset_id": "$fixture.asset3d",
+    "version": 1,
+    "name": "$any",
+    "category": "3d",
+    "studio_url": "$any",
+    "proposal": false
+  },
+  "description": null,
+  "tags": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Changer la note d'une version
+
+Appel :
+
+```json
+{
+  "name": "asset_update",
+  "arguments": {
+    "asset_id": "$fixture.asset3d",
+    "notes": "Lighter roof",
+    "notes_version": 1
   }
 }
 ```

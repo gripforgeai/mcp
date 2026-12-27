@@ -187,3 +187,29 @@ test('spending and publishing each ask for a clear yes, and nothing changes a pa
 		assert.match(description.fr, /un oui clair de l'utilisateur/, name)
 	}
 })
+
+test('a new version is never said to replace the current one, nor to be where a process starts by default', () => {
+	assert.match(instructions, /does not become the current one/)
+	assert.match(instructions, /starts from the latest ready version.*give versionId/)
+	const { description } = tool('asset_get')
+	assert.match(description.en, /not current.*starts from the latest ready version.*version_id/s)
+	assert.match(description.fr, /non courante.*part de la dernière version prête.*version_id/s)
+	assert.match(tool('asset_update').description.en, /A new version is not current/)
+	assert.match(tool('asset_update').description.fr, /Une nouvelle version n'est pas courante/)
+	for (const name of ['upload_finish', 'asset_upload']) {
+		const { asset_id } = tool(name).input.properties
+		assert.match(asset_id.description, /does not become the current one/, name)
+		assert.match(asset_id['x-fr'], /ne devient pas la courante/, name)
+	}
+})
+
+test('compiled is said to be the file for the game wherever roles are chosen or shown', () => {
+	const texts = [
+		tool('asset_get').output.properties.files.items.properties.role,
+		tool('asset_download').input.properties.roles
+	]
+	for (const text of texts) {
+		assert.match(text.description, /compiled: the HUD as the game takes it/)
+		assert.match(text['x-fr'], /compiled : le HUD prêt pour le jeu/)
+	}
+})

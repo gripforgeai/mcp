@@ -28,7 +28,7 @@ Aucun.
 | `account` | `object` | oui |  |
 | `account.email` | `string` | oui |  |
 | `key` | `object` | oui |  |
-| `key.scopes` | `("read" \| "write" \| "spend" \| "publish")[]` | oui | Ce que cette clé permet. |
+| `key.scopes` | `string[]` | oui | Ce que cette clé permet : read, write, spend, publish. Toute autre valeur : plus récente que cette liste. |
 | `workspace` | `object` | oui | L'espace de la clé. Tous les outils y travaillent. |
 | `workspace.workspace_id` | `string` | oui |  |
 | `workspace.name` | `string` | oui |  |

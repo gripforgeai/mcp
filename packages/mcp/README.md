@@ -65,7 +65,8 @@ Two tools work on your computer.
   archive: a file with another extension is never sent, nor is what a link leads to. An archive is sent without being
   opened: know what is inside.
 - `asset_download` writes **in the folder that the agent names**, never outside it. A file of the same name is
-  replaced only when the agent says so, and it is told to ask you first.
+  replaced only when the agent says so, and it is told to ask you first. It can take some files only, or a model with
+  compressed textures.
 
 The bytes go straight to the storage, at the temporary addresses that GripForge gives. Your key is not sent there.
 
@@ -188,7 +189,8 @@ par `[key]` si le serveur la cite.
   archive `.zip` : un fichier d'une autre extension ne part jamais, ni ce que vise un lien. Une archive part sans être
   ouverte : sachez ce qu'elle contient.
 - `asset_download` écrit **dans le dossier que l'agent nomme**, jamais en dehors. Un fichier du même nom n'est remplacé
-  que si l'agent le demande, et il lui est dit d'obtenir d'abord votre accord.
+  que si l'agent le demande, et il lui est dit d'obtenir d'abord votre accord. Il peut ne prendre que certains fichiers, ou un
+  modèle aux textures compressées.
 
 Les octets vont droit au stockage, aux adresses temporaires que donne GripForge. Votre clé n'y est pas envoyée.
 

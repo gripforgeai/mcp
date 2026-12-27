@@ -56,6 +56,13 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Changed: Node.js 22.13 or later will be required.
 - Changed: the list of the tools is about 8 KB shorter. Only `job_get` describes a job and the warnings in full; the other tools
   refer to it. The answers do not change.
+- Added: `asset_get` gives the last 50 versions with their `version_id`, size, uses and error, the licenses of an asset of the user,
+  the map that each file holds, and the content of a pack. `roles` limits the files, and the addresses made. A process can start
+  from a chosen version, with its `version_id`.
+- Added: `textures: compressed` on `asset_get` and `asset_download`, for the main GLB of a model.
+- Added: `asset_update` changes the note of a version.
+- Changed: `asset_download` only asks for the addresses of the files it saves, and asks again for one that has expired.
+- Changed: `account_get` accepts a scope of the key that this version does not know.
 - Fixed: the studio page no longer freezes, at times, after the window has refused to open another one.
 - Added: the explorer, a static page that shows the tools of the server to a person, with their forms and examples, links
   each one to its documentation page, and opens a studio by the address the server gives. It reads and opens; it does not

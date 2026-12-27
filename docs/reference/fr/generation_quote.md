@@ -22,7 +22,7 @@ Coût d'une génération avant de la lancer, et si le compte peut payer. Rien n'
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `generator` | `string` | oui | Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate. |
-| `params` | `object` | oui | Paramètres de ce générateur. Leur schéma vient de generator_get. |
+| `params` | `object` | oui | Paramètres de ce générateur : generator_get donne leur schéma. versionId prend un version_id d'asset_get ; absent : la dernière version prête. |
 
 ## Résultat
 

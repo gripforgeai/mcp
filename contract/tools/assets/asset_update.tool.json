@@ -13,7 +13,7 @@
     },
     {
       "page": "asset",
-      "action": "choose the current version"
+      "action": "choose the current version, change the note of a version"
     },
     {
       "page": "create",
@@ -37,8 +37,8 @@
     "fr": "Modifier ou garder un asset"
   },
   "description": {
-    "en": "Change the name, description, tags, category, main type (kind) or current version of an asset. model3d.autorig takes the kinds humanoid, mob and creature; the face tab of the studio needs a character (kind humanoid, or tag character). A new version becomes current with current_version, if the user accepts it. keep saves a proposed image. Fields left out stay. Licenses, images, packs: on the site.",
-    "fr": "Modifie le nom, la description, les étiquettes, la catégorie, le type (kind) ou la version courante d'un asset. model3d.autorig prend humanoid, mob ou creature ; l'onglet face du studio, un personnage (type humanoid ou étiquette character). current_version rend une version courante, si l'utilisateur l'accepte. keep garde une image proposée. L'absent reste. Licences, images, packs : sur le site."
+    "en": "Change the name, description, tags, category, main type (kind) or current version of an asset, or a version's note. model3d.autorig takes the kinds humanoid, mob, creature; the face tab of the studio, a character (kind humanoid or tag character). A new version is not current: current_version makes it so, if the user accepts it. keep saves a proposed image. Licenses, images, packs: on the site.",
+    "fr": "Modifie nom, description, tags, catégorie, type (kind) ou version courante d'un asset, ou la note d'une version. model3d.autorig prend humanoid, mob, creature ; l'onglet face du studio, un personnage (humanoid ou tag character). Une nouvelle version n'est pas courante : current_version la choisit, si l'utilisateur l'accepte. keep garde une image proposée. Licences, images, packs : sur le site."
   },
   "input": {
     "type": "object",
@@ -47,8 +47,8 @@
     "properties": {
       "asset_id": {
         "type": "string",
-        "description": "Asset of the space of this key, from asset_search.",
-        "x-fr": "Asset de l'espace de cette clé, lu dans asset_search."
+        "description": "Asset of the space of this key, from asset_search. What is left out does not change.",
+        "x-fr": "Asset de l'espace de cette clé, lu dans asset_search. Ce qui est absent ne change pas."
       },
       "name": {
         "type": "string",
@@ -88,6 +88,18 @@
         "minimum": 1,
         "description": "Version shown and used by default. It must be ready.",
         "x-fr": "Version montrée et utilisée par défaut. Elle doit être prête."
+      },
+      "notes": {
+        "type": ["string", "null"],
+        "maxLength": 2000,
+        "description": "New note of the version notes_version, published or not. null removes it.",
+        "x-fr": "Nouvelle note de la version notes_version, publiée ou non. null la retire."
+      },
+      "notes_version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version whose note changes. Goes with notes.",
+        "x-fr": "Version dont la note change. Va avec notes."
       },
       "keep": {
         "type": "boolean",
@@ -171,6 +183,32 @@
       "input": {
         "asset_id": "$fixture.asset3d",
         "kind": "humanoid"
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "$any",
+          "category": "3d",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "description": null,
+        "tags": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "note",
+      "given": "minimal",
+      "title": {
+        "en": "Change the note of a version",
+        "fr": "Changer la note d'une version"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "notes": "Lighter roof",
+        "notes_version": 1
       },
       "output": {
         "asset": {

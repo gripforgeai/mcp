@@ -85,11 +85,10 @@
           "scopes": {
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": ["read", "write", "spend", "publish"]
+              "type": "string"
             },
-            "description": "What this key may do.",
-            "x-fr": "Ce que cette clé permet."
+            "description": "What this key may do: read, write, spend, publish. Any other value: newer than this list.",
+            "x-fr": "Ce que cette clé permet : read, write, spend, publish. Toute autre valeur : plus récente que cette liste."
           }
         }
       },

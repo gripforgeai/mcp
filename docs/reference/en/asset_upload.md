@@ -23,7 +23,7 @@ Upload a file of this computer: it becomes a new asset (give category and name) 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `file_path` | `string` | yes | Absolute path of the file. Its extension gives its type. A link is refused. |
-| `asset_id` | `string` | no | Asset that receives a new version. Left out: a new asset. |
+| `asset_id` | `string` | no | Asset that receives a new version, which does not become the current one. Left out: a new asset. |
 | `category` | `string` | no | Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound. |
 | `name` | `string` | no | Needed for a new asset. |
 | `kind` | `string` | no | New asset only: main type inside the category. Example: humanoid. |

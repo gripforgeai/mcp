@@ -104,11 +104,11 @@ test('every way to call a tool that is described with conditions has an example'
 	const shows = (name, argument) => inputs(name).some((keys) => keys.includes(argument))
 	for (const [name, ...ways] of [
 		['asset_search', 'scope', 'proposals'],
-		['asset_get', 'asset_id', 'community_id'],
-		['asset_update', 'name', 'keep', 'kind'],
+		['asset_get', 'asset_id', 'community_id', 'roles', 'textures'],
+		['asset_update', 'name', 'keep', 'kind', 'notes'],
 		['upload_finish', 'asset_id', 'category'],
 		['asset_upload', 'asset_id', 'category'],
-		['asset_download', 'asset_id', 'community_id', 'roles'],
+		['asset_download', 'asset_id', 'community_id', 'roles', 'textures'],
 		['generator_list', 'asset_id'],
 		['generation_open', 'params', 'asset_id', 'job_id'],
 		['studio_open', 'tab', 'settings', 'version'],
@@ -329,4 +329,49 @@ test('asset_upload takes what upload_finish takes, and gives the same job', () =
 	assert.deepEqual(shared, expected)
 	assert.deepEqual(upload.output, finish.output)
 	for (const code of finish.errors) assert.ok(upload.errors.includes(code), code)
+})
+
+test('a version is shown with the id that a process takes, and what keeps it', () => {
+	const { versions } = tool('asset_get').output.properties
+	assert.ok(versions.items.required.includes('version_id'))
+	const [own, published] = tool('asset_get').examples.map(({ output }) => output.versions[0])
+	const ownOnly = ['size_bytes', 'used_by', 'original_removed', 'error']
+	for (const name of ownOnly) {
+		assert.ok(name in own, name)
+		// The page of a published asset does not say it: a server that leaves it out keeps to the contract.
+		assert.ok(!(name in published) && !versions.items.required.includes(name), name)
+	}
+	const { params } = tool('generation_start').input.properties
+	assert.match(params.description, /versionId.*version_id of asset_get.*latest ready version/)
+	assert.match(params['x-fr'], /versionId.*version_id d'asset_get.*dernière version prête/)
+})
+
+test('a file may be compressed, or a map, and a pack shows its content', () => {
+	const { files, pack_items } = tool('asset_get').output.properties
+	assert.ok('map' in files.items.properties)
+	for (const name of ['asset_get', 'asset_download'])
+		assert.deepEqual(tool(name).input.properties.textures.enum, ['normal', 'compressed'], name)
+	// Both can be null: the asset of an item may have been deleted.
+	for (const name of ['asset_id', 'community_id'])
+		assert.deepEqual(pack_items.items.properties[name].type, ['string', 'null'])
+	for (const state of ['preparing', 'unavailable', 'not_needed']) fix(`asset.compressed_${state}`)
+	assert.match(fix('asset.compressed_preparing').en, /call again with the same arguments/)
+	assert.match(fix('asset.compressed_unavailable').en, /Do not ask for it again at once/)
+	for (const language of ['en', 'fr'])
+		assert.match(fix('asset.pack_items_hidden')[language], /\{count\}/)
+})
+
+test('asset_update changes the note of a version, and never a license', () => {
+	const { notes, notes_version, ...others } = tool('asset_update').input.properties
+	assert.deepEqual(notes.type, ['string', 'null'])
+	assert.equal(notes.maxLength, tool('upload_finish').input.properties.notes.maxLength)
+	assert.equal(notes_version.type, 'integer')
+	assert.ok(!('licenses' in others))
+})
+
+test('a key may have a scope that this list does not know yet', () => {
+	const { scopes } = tool('account_get').output.properties.key.properties
+	assert.deepEqual(scopes.items, { type: 'string' })
+	for (const text of [scopes.description, scopes['x-fr']])
+		assert.match(text, /read, write, spend, publish\./)
 })
