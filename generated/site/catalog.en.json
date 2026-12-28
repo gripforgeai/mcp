@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:d959c9c8c96e632726ff0784e74ab8ad6c4b122fcd08eb0cad6b9fbb8805e2d2",
+  "fingerprint": "sha256:5754d74371dc49d5a172cecd0900d9508379232b9fbddd9f711097131bdc4811",
   "language": "en",
   "categories": [
     {
@@ -1447,6 +1447,22 @@
             {
               "code": "asset.pack_copy",
               "how_to_fix": "Nothing was copied. A pack of the user is not copied: pack_save with the same items makes a second pack. A community pack takes no project_id: call again without it, then move the pack and its items together with project_save."
+            },
+            {
+              "code": "asset.category_not_found",
+              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses. If asset_add, clip_extract, material_extract or pack_save answers this, nothing was made: the site has closed the category that the new asset needs. Tell the user."
+            },
+            {
+              "code": "asset.kind_category",
+              "how_to_fix": "Use a main type of this category, or leave \"kind\" out: the message lists those it takes, and doc_search \"asset labels\" lists them for every category. If asset_add answers this, nothing was made: the site has closed the main type of the asset to copy. Tell the user."
+            },
+            {
+              "code": "asset.license_invalid",
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After asset_add, clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
+            },
+            {
+              "code": "asset.license_conflict",
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After asset_add, clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
             },
             {
               "code": "disk_usage.over",
@@ -3033,11 +3049,11 @@
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After asset_add, clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
             },
             {
               "code": "asset.license_conflict",
-              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After asset_add, clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
             },
             {
               "code": "asset.license_source",
@@ -3344,7 +3360,7 @@
             },
             {
               "code": "asset.category_not_found",
-              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses."
+              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses. If asset_add, clip_extract, material_extract or pack_save answers this, nothing was made: the site has closed the category that the new asset needs. Tell the user."
             },
             {
               "code": "asset.asset_project_not_found",
@@ -3741,19 +3757,19 @@
             },
             {
               "code": "asset.category_not_found",
-              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses."
+              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses. If asset_add, clip_extract, material_extract or pack_save answers this, nothing was made: the site has closed the category that the new asset needs. Tell the user."
             },
             {
               "code": "asset.kind_category",
-              "how_to_fix": "Use a main type of this category, or leave \"kind\" out: the message lists those it takes, and doc_search \"asset labels\" lists them for every category."
+              "how_to_fix": "Use a main type of this category, or leave \"kind\" out: the message lists those it takes, and doc_search \"asset labels\" lists them for every category. If asset_add answers this, nothing was made: the site has closed the main type of the asset to copy. Tell the user."
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After asset_add, clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
             },
             {
               "code": "asset.license_conflict",
-              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After asset_add, clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
             },
             {
               "code": "asset.license_source",
@@ -3785,15 +3801,23 @@
             },
             {
               "code": "upload.not_pending",
-              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again."
+              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media."
             },
             {
               "code": "upload.wrong_use",
               "how_to_fix": "This upload was started for another use. An image of an asset page starts with upload_start and use \"media\", then goes to asset_update (media), never to upload_finish. A file to import starts without use, then goes to upload_finish. Start the right upload and send the file again."
             },
             {
+              "code": "upload.content_refused",
+              "how_to_fix": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media."
+            },
+            {
               "code": "disk_usage.over",
               "how_to_fix": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again."
+            },
+            {
+              "code": "disk_usage.quota_exceeded",
+              "how_to_fix": "There is not enough storage left for this file. Ask the user to free space or to get more, then call again."
             },
             {
               "code": "auth.scope",
@@ -4403,7 +4427,7 @@
             },
             {
               "code": "upload.not_pending",
-              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again."
+              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media."
             },
             {
               "code": "upload.content_refused",
@@ -4419,11 +4443,11 @@
             },
             {
               "code": "asset.category_not_found",
-              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses."
+              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses. If asset_add, clip_extract, material_extract or pack_save answers this, nothing was made: the site has closed the category that the new asset needs. Tell the user."
             },
             {
               "code": "asset.kind_category",
-              "how_to_fix": "Use a main type of this category, or leave \"kind\" out: the message lists those it takes, and doc_search \"asset labels\" lists them for every category."
+              "how_to_fix": "Use a main type of this category, or leave \"kind\" out: the message lists those it takes, and doc_search \"asset labels\" lists them for every category. If asset_add answers this, nothing was made: the site has closed the main type of the asset to copy. Tell the user."
             },
             {
               "code": "asset.format_to_convert",
@@ -4443,11 +4467,11 @@
             },
             {
               "code": "asset.conversion_unavailable",
-              "how_to_fix": "Do not send the file again at once: files cannot be converted for the moment. Look first with job_list and asset_search whether the asset was made, tell the user, and try later."
+              "how_to_fix": "Do not send the file again at once: files cannot be converted for the moment. Look first with job_list and asset_search whether the asset was made, tell the user, and try later. If material_extract answers this, nothing was made: call it again later."
             },
             {
               "code": "asset.conversion_failed",
-              "how_to_fix": "Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double."
+              "how_to_fix": "Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double. If clip_add, clip_extract, material_extract or material_update itself answers this, nothing was made: tell the user, and call it again later."
             },
             {
               "code": "asset.analysis_unavailable",
@@ -4455,11 +4479,11 @@
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After asset_add, clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
             },
             {
               "code": "asset.license_conflict",
-              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After asset_add, clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
             },
             {
               "code": "disk_usage.over",
@@ -5105,6 +5129,10 @@
               "how_to_fix": "Nothing was made: no bone and no face shape of these clips is on this model. Compare both with element_list and tell the user; another animation may fit. No tool renames bones: an animation is stored under the GripForge names when it is imported."
             },
             {
+              "code": "asset.conversion_failed",
+              "how_to_fix": "Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double. If clip_add, clip_extract, material_extract or material_update itself answers this, nothing was made: tell the user, and call it again later."
+            },
+            {
               "code": "disk_usage.over",
               "how_to_fix": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again."
             },
@@ -5478,12 +5506,20 @@
               "how_to_fix": "Nothing was made: the version read has no clip, material or map of that name. Read the exact names with element_list, then call again."
             },
             {
+              "code": "asset.category_not_found",
+              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses. If asset_add, clip_extract, material_extract or pack_save answers this, nothing was made: the site has closed the category that the new asset needs. Tell the user."
+            },
+            {
+              "code": "asset.conversion_failed",
+              "how_to_fix": "Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double. If clip_add, clip_extract, material_extract or material_update itself answers this, nothing was made: tell the user, and call it again later."
+            },
+            {
               "code": "asset.license_invalid",
-              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After asset_add, clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
             },
             {
               "code": "asset.license_conflict",
-              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After asset_add, clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
             },
             {
               "code": "disk_usage.over",
@@ -6184,12 +6220,24 @@
               "how_to_fix": "Nothing was made: the version read has no clip, material or map of that name. Read the exact names with element_list, then call again."
             },
             {
+              "code": "asset.category_not_found",
+              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses. If asset_add, clip_extract, material_extract or pack_save answers this, nothing was made: the site has closed the category that the new asset needs. Tell the user."
+            },
+            {
+              "code": "asset.conversion_unavailable",
+              "how_to_fix": "Do not send the file again at once: files cannot be converted for the moment. Look first with job_list and asset_search whether the asset was made, tell the user, and try later. If material_extract answers this, nothing was made: call it again later."
+            },
+            {
+              "code": "asset.conversion_failed",
+              "how_to_fix": "Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double. If clip_add, clip_extract, material_extract or material_update itself answers this, nothing was made: tell the user, and call it again later."
+            },
+            {
               "code": "asset.license_invalid",
-              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After asset_add, clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
             },
             {
               "code": "asset.license_conflict",
-              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After asset_add, clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
             },
             {
               "code": "disk_usage.over",
@@ -6606,6 +6654,10 @@
               "how_to_fix": "Nothing was made: this material has no UV, so no image can be put on it. Tell the user, and offer another material from element_list."
             },
             {
+              "code": "asset.conversion_failed",
+              "how_to_fix": "Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double. If clip_add, clip_extract, material_extract or material_update itself answers this, nothing was made: tell the user, and call it again later."
+            },
+            {
               "code": "disk_usage.over",
               "how_to_fix": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again."
             },
@@ -6866,7 +6918,7 @@
             },
             {
               "code": "upload.not_pending",
-              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again."
+              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media."
             },
             {
               "code": "upload.content_refused",
@@ -7101,6 +7153,10 @@
             {
               "code": "asset.pack_item_not_found",
               "how_to_fix": "Nothing was written: an item is not an asset of the space of this key; \"fields\" says which one. Take it out of items, or copy it first with asset_add when it is a published asset."
+            },
+            {
+              "code": "asset.category_not_found",
+              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses. If asset_add, clip_extract, material_extract or pack_save answers this, nothing was made: the site has closed the category that the new asset needs. Tell the user."
             },
             {
               "code": "auth.scope",
@@ -8199,7 +8255,7 @@
             },
             {
               "code": "upload.not_pending",
-              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again."
+              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media."
             },
             {
               "code": "upload.content_refused",
@@ -8211,11 +8267,11 @@
             },
             {
               "code": "asset.category_not_found",
-              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses."
+              "how_to_fix": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses. If asset_add, clip_extract, material_extract or pack_save answers this, nothing was made: the site has closed the category that the new asset needs. Tell the user."
             },
             {
               "code": "asset.kind_category",
-              "how_to_fix": "Use a main type of this category, or leave \"kind\" out: the message lists those it takes, and doc_search \"asset labels\" lists them for every category."
+              "how_to_fix": "Use a main type of this category, or leave \"kind\" out: the message lists those it takes, and doc_search \"asset labels\" lists them for every category. If asset_add answers this, nothing was made: the site has closed the main type of the asset to copy. Tell the user."
             },
             {
               "code": "asset.format_to_convert",
@@ -8235,11 +8291,11 @@
             },
             {
               "code": "asset.conversion_unavailable",
-              "how_to_fix": "Do not send the file again at once: files cannot be converted for the moment. Look first with job_list and asset_search whether the asset was made, tell the user, and try later."
+              "how_to_fix": "Do not send the file again at once: files cannot be converted for the moment. Look first with job_list and asset_search whether the asset was made, tell the user, and try later. If material_extract answers this, nothing was made: call it again later."
             },
             {
               "code": "asset.conversion_failed",
-              "how_to_fix": "Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double."
+              "how_to_fix": "Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double. If clip_add, clip_extract, material_extract or material_update itself answers this, nothing was made: tell the user, and call it again later."
             },
             {
               "code": "asset.analysis_unavailable",
@@ -8247,11 +8303,11 @@
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After asset_add, clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
             },
             {
               "code": "asset.license_conflict",
-              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After asset_add, clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
             },
             {
               "code": "disk_usage.over",
@@ -8716,7 +8772,7 @@
             },
             {
               "code": "upload.not_pending",
-              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again."
+              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media."
             },
             {
               "code": "upload.not_found",

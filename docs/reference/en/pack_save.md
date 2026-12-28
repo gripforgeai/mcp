@@ -59,6 +59,7 @@ Create a pack, or replace the whole content of one: items is the new list, in or
 | `asset.pack_version_invalid` | Nothing was written: the version given for an item does not exist or is not ready; "fields" says which item. Read its versions with asset_get, or give null for the latest ready one. |
 | `asset.pack_nested` | Nothing was written: a pack is not added to a pack; "fields" says which item. Take it out of items, or list the assets that it holds instead. |
 | `asset.pack_item_not_found` | Nothing was written: an item is not an asset of the space of this key; "fields" says which one. Take it out of items, or copy it first with asset_add when it is a published asset. |
+| `asset.category_not_found` | Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search "asset labels" gives their main types and licenses. If asset_add, clip_extract, material_extract or pack_save answers this, nothing was made: the site has closed the category that the new asset needs. Tell the user. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |

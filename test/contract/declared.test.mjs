@@ -1263,13 +1263,14 @@ test('an image of a page that is refused goes back to the page, never to an impo
 		'upload.type_refused',
 		'upload.too_large',
 		'upload.not_found',
+		'upload.not_pending',
 		'upload.content_refused'
 	]
 	for (const code of codes) {
 		// These codes are shared: a file to import keeps its way, an image of a page has its own.
 		assert.ok(tool('media_upload').errors.includes(code), code)
 		const { en, fr } = fix(code)
-		assert.match(en, /upload_start, or asset_upload/, code)
+		if (code !== 'upload.not_pending') assert.match(en, /upload_start, or asset_upload/, code)
 		assert.match(en, /For an image of an asset page.*media_upload/, code)
 		assert.match(fr, /Pour une image de fiche.*media_upload/, code)
 		assert.match(en, /upload_start with use: media/, code)
@@ -1277,6 +1278,54 @@ test('an image of a page that is refused goes back to the page, never to an impo
 	}
 	assert.match(fix('upload.type_refused').en, /import nothing.*PNG, JPEG or WebP/)
 	assert.match(fix('upload.type_refused').fr, /ne rien importer.*PNG, JPEG ou WebP/)
+})
+
+test('every refusal a server can answer is declared by the tool that gives it', () => {
+	const refusals = {
+		// The image it puts on the page is checked and stored by the same call.
+		asset_update: ['upload.content_refused', 'disk_usage.quota_exceeded'],
+		// The copy is a new asset: the site may have closed what the first one was given.
+		asset_add: [
+			'asset.category_not_found',
+			'asset.kind_category',
+			'asset.license_invalid',
+			'asset.license_conflict'
+		],
+		clip_add: ['asset.conversion_failed'],
+		clip_extract: ['asset.category_not_found', 'asset.conversion_failed'],
+		material_extract: [
+			'asset.category_not_found',
+			'asset.conversion_unavailable',
+			'asset.conversion_failed'
+		],
+		material_update: ['asset.conversion_failed'],
+		pack_save: ['asset.category_not_found']
+	}
+	for (const [name, codes] of Object.entries(refusals))
+		for (const code of codes) assert.ok(tool(name).errors.includes(code), `${name}, ${code}`)
+	// These codes were written for a file to import: without a file nor a choice, the way out is another one.
+	const said = {
+		'asset.category_not_found': ['asset_add', 'clip_extract', 'material_extract', 'pack_save'],
+		'asset.kind_category': ['asset_add'],
+		'asset.license_invalid': ['asset_add'],
+		'asset.license_conflict': ['asset_add'],
+		'asset.conversion_unavailable': ['material_extract'],
+		'asset.conversion_failed': [
+			'clip_add',
+			'clip_extract',
+			'material_extract',
+			'material_update'
+		]
+	}
+	for (const [code, names] of Object.entries(said))
+		for (const [lang, nothing] of [
+			['en', /nothing was made/],
+			['fr', /rien n'a été créé/]
+		]) {
+			assert.match(fix(code)[lang], nothing, code)
+			for (const name of names)
+				assert.ok(fix(code)[lang].includes(name), `${code}, ${lang}, ${name}`)
+		}
 })
 
 test('an item of a pack from another space is read with community_id alone', () => {

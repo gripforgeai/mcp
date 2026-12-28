@@ -189,6 +189,11 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   only sent to the tools that import an asset.
 - Fixed: in the explorer, the help of a field always shows. It went when the field lost the focus, the button moved, and the first
   press was lost.
+- Fixed: the tools declare refusals the server could already give. `asset_update`: `upload.content_refused` and
+  `disk_usage.quota_exceeded`. `asset_add`: a category, a main type or a license the site has closed. `clip_add`, `clip_extract`,
+  `material_extract` and `material_update`: a conversion that cannot start. `pack_save`, `clip_extract` and `material_extract`: a
+  closed category. The texts of these errors say what to do in each case.
+- Fixed: `upload.not_pending` also says what to do for an image of an asset page, not only for an import.
 
 ## 0.1.168
 

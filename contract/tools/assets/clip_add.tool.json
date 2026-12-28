@@ -97,6 +97,7 @@
     "asset.element_not_found",
     "asset.not_rigged",
     "asset.clips_incompatible",
+    "asset.conversion_failed",
     "disk_usage.over",
     "disk_usage.quota_exceeded",
     "auth.scope",

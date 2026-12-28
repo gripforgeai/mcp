@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:d959c9c8c96e632726ff0784e74ab8ad6c4b122fcd08eb0cad6b9fbb8805e2d2",
+  "fingerprint": "sha256:5754d74371dc49d5a172cecd0900d9508379232b9fbddd9f711097131bdc4811",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job: job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team. All: mcp/guides. More: doc_search.",
   "categories": [
@@ -4346,15 +4346,15 @@
     {
       "code": "asset.category_not_found",
       "how_to_fix": {
-        "en": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses.",
-        "fr": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound : le message les liste, et doc_search « étiquettes d'asset » donne leurs types principaux et leurs licences."
+        "en": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses. If asset_add, clip_extract, material_extract or pack_save answers this, nothing was made: the site has closed the category that the new asset needs. Tell the user.",
+        "fr": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound : le message les liste, et doc_search « étiquettes d'asset » donne leurs types principaux et leurs licences. Si asset_add, clip_extract, material_extract ou pack_save répond cela, rien n'a été créé : le site a fermé la catégorie dont le nouvel asset a besoin. Le dire à l'utilisateur."
       }
     },
     {
       "code": "asset.kind_category",
       "how_to_fix": {
-        "en": "Use a main type of this category, or leave \"kind\" out: the message lists those it takes, and doc_search \"asset labels\" lists them for every category.",
-        "fr": "Utiliser un type principal de cette catégorie, ou ne pas donner « kind » : le message liste ceux qu'elle prend, et doc_search « étiquettes d'asset » les liste pour chaque catégorie."
+        "en": "Use a main type of this category, or leave \"kind\" out: the message lists those it takes, and doc_search \"asset labels\" lists them for every category. If asset_add answers this, nothing was made: the site has closed the main type of the asset to copy. Tell the user.",
+        "fr": "Utiliser un type principal de cette catégorie, ou ne pas donner « kind » : le message liste ceux qu'elle prend, et doc_search « étiquettes d'asset » les liste pour chaque catégorie. Si asset_add répond cela, rien n'a été créé : le site a fermé le type principal de l'asset à copier. Le dire à l'utilisateur."
       }
     },
     {
@@ -4479,8 +4479,8 @@
     {
       "code": "asset.conversion_failed",
       "how_to_fix": {
-        "en": "Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double.",
-        "fr": "Ne pas renvoyer le fichier de soi-même. L'asset est peut-être là, avec une version en échec : regarder avec asset_search. Dire à l'utilisateur ce que dit le message. Pour réessayer plus tard, ou avec un fichier corrigé, donner l'asset_id de cet asset : il reçoit une nouvelle version, pas un double."
+        "en": "Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double. If clip_add, clip_extract, material_extract or material_update itself answers this, nothing was made: tell the user, and call it again later.",
+        "fr": "Ne pas renvoyer le fichier de soi-même. L'asset est peut-être là, avec une version en échec : regarder avec asset_search. Dire à l'utilisateur ce que dit le message. Pour réessayer plus tard, ou avec un fichier corrigé, donner l'asset_id de cet asset : il reçoit une nouvelle version, pas un double. Si clip_add, clip_extract, material_extract ou material_update répond cela lui-même, rien n'a été créé : le dire à l'utilisateur, et rappeler l'outil plus tard."
       }
     },
     {
@@ -4500,8 +4500,8 @@
     {
       "code": "asset.conversion_unavailable",
       "how_to_fix": {
-        "en": "Do not send the file again at once: files cannot be converted for the moment. Look first with job_list and asset_search whether the asset was made, tell the user, and try later.",
-        "fr": "Ne pas renvoyer le fichier tout de suite : la conversion est indisponible pour le moment. Regarder d'abord avec job_list et asset_search si l'asset a été créé, le dire à l'utilisateur, et réessayer plus tard."
+        "en": "Do not send the file again at once: files cannot be converted for the moment. Look first with job_list and asset_search whether the asset was made, tell the user, and try later. If material_extract answers this, nothing was made: call it again later.",
+        "fr": "Ne pas renvoyer le fichier tout de suite : la conversion est indisponible pour le moment. Regarder d'abord avec job_list et asset_search si l'asset a été créé, le dire à l'utilisateur, et réessayer plus tard. Si material_extract répond cela, rien n'a été créé : le rappeler plus tard."
       }
     },
     {
@@ -4521,15 +4521,15 @@
     {
       "code": "asset.license_invalid",
       "how_to_fix": {
-        "en": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user.",
-        "fr": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import. Après clip_extract ou material_extract, rien n'a été créé : le nouvel asset ne peut pas prendre une licence de l'asset dont il vient. Le dire à l'utilisateur."
+        "en": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After asset_add, clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user.",
+        "fr": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import. Après asset_add, clip_extract ou material_extract, rien n'a été créé : le nouvel asset ne peut pas prendre une licence de l'asset dont il vient. Le dire à l'utilisateur."
       }
     },
     {
       "code": "asset.license_conflict",
       "how_to_fix": {
-        "en": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from.",
-        "fr": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD. Après clip_extract ou material_extract, rien n'a été créé : ces licences sont celles de l'asset donné et de ce dont il vient."
+        "en": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After asset_add, clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from.",
+        "fr": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD. Après asset_add, clip_extract ou material_extract, rien n'a été créé : ces licences sont celles de l'asset donné et de ce dont il vient."
       }
     },
     {
@@ -4714,8 +4714,8 @@
     {
       "code": "upload.not_pending",
       "how_to_fix": {
-        "en": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again.",
-        "fr": "Cet envoi est déjà terminé ou refusé. Chercher son import avec job_list, puis son asset avec asset_search, avant d'envoyer de nouveau le fichier."
+        "en": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media.",
+        "fr": "Cet envoi est déjà terminé ou refusé. Chercher son import avec job_list, puis son asset avec asset_search, avant d'envoyer de nouveau le fichier. Pour une image de fiche, regarder plutôt la fiche avec asset_get ; si elle n'y est pas, la renvoyer avec media_upload, ou upload_start avec use : media."
       }
     },
     {
@@ -9516,6 +9516,10 @@
         "asset.not_found",
         "asset.asset_project_not_found",
         "asset.pack_copy",
+        "asset.category_not_found",
+        "asset.kind_category",
+        "asset.license_invalid",
+        "asset.license_conflict",
         "disk_usage.over",
         "disk_usage.quota_exceeded",
         "auth.scope",
@@ -12210,7 +12214,9 @@
         "upload.incomplete",
         "upload.not_pending",
         "upload.wrong_use",
+        "upload.content_refused",
         "disk_usage.over",
+        "disk_usage.quota_exceeded",
         "auth.scope",
         "http.forbidden",
         "rate.limited",
@@ -13796,6 +13802,7 @@
         "asset.element_not_found",
         "asset.not_rigged",
         "asset.clips_incompatible",
+        "asset.conversion_failed",
         "disk_usage.over",
         "disk_usage.quota_exceeded",
         "auth.scope",
@@ -14284,6 +14291,8 @@
         "asset.version_not_ready",
         "asset.element_source",
         "asset.element_not_found",
+        "asset.category_not_found",
+        "asset.conversion_failed",
         "asset.license_invalid",
         "asset.license_conflict",
         "disk_usage.over",
@@ -15161,6 +15170,9 @@
         "asset.version_not_ready",
         "asset.element_source",
         "asset.element_not_found",
+        "asset.category_not_found",
+        "asset.conversion_unavailable",
+        "asset.conversion_failed",
         "asset.license_invalid",
         "asset.license_conflict",
         "disk_usage.over",
@@ -15689,6 +15701,7 @@
         "asset.element_source",
         "asset.element_not_found",
         "asset.material_no_uv",
+        "asset.conversion_failed",
         "disk_usage.over",
         "disk_usage.quota_exceeded",
         "auth.scope",
@@ -16220,6 +16233,7 @@
         "asset.pack_version_invalid",
         "asset.pack_nested",
         "asset.pack_item_not_found",
+        "asset.category_not_found",
         "auth.scope",
         "http.forbidden",
         "rate.limited",

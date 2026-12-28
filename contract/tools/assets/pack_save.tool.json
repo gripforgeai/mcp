@@ -120,6 +120,7 @@
     "asset.pack_version_invalid",
     "asset.pack_nested",
     "asset.pack_item_not_found",
+    "asset.category_not_found",
     "auth.scope",
     "http.forbidden",
     "rate.limited",
