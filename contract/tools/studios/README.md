@@ -29,8 +29,8 @@ no tool copies them.
 
 **Visual effects.** The studio of an effect, `studio-vfx`, has two tabs, `editor` and `source`. Both open alone, with a job;
 without `tab`, `editor` opens. The setting `request` opens the normal page instead. The studio saves in two steps: the version, then its
-adjustments. It announces `saved` between the two, so an agent reads the version again, with `job_get` then `asset_get`,
-before using it. `create-vfx` is the page of `vfx.generate`: `generation_open` opens it, and it takes no setting, so the
+adjustments. The job reads `succeeded` between the two, and `asset_get` does not show the adjustments: an agent has the user
+confirm that the studio has finished before it starts anything else on that version. `create-vfx` is the page of `vfx.generate`: `generation_open` opens it, and it takes no setting, so the
 warning `page.not_filled` names what the user must enter. The whole way is in the recipe `mcp/guides/studio`.
 
 **Show a place.** With the tab `place`, the page is not the studio of the asset: it shows an image, a flat texture or a 3D
@@ -74,8 +74,8 @@ se font dans le studio, à la main ; aucun outil ne les recopie.
 
 **Effets visuels.** Le studio d'un effet, `studio-vfx`, a deux onglets, `editor` et `source`. Les deux s'ouvrent seuls, avec un
 travail ; sans `tab`, `editor` s'ouvre. Le réglage `request` ouvre la page normale à la place. Le studio enregistre en deux temps : la
-version, puis ses corrections. Il annonce `saved` entre les deux : un agent relit donc la version, avec `job_get` puis
-`asset_get`, avant de l'utiliser. `create-vfx` est la page de `vfx.generate` : `generation_open` l'ouvre, et elle ne prend
+version, puis ses corrections. Le travail passe à `succeeded` entre les deux, et `asset_get` ne montre pas les corrections : un
+agent fait confirmer à l'utilisateur que le studio a fini avant de relancer autre chose sur cette version. `create-vfx` est la page de `vfx.generate` : `generation_open` l'ouvre, et elle ne prend
 aucun réglage, l'avertissement `page.not_filled` nomme donc ce que l'utilisateur doit saisir. Le parcours entier est dans la
 recette `mcp/guides/studio`.
 

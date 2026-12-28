@@ -412,14 +412,22 @@ test('an effect is created, edited and saved: the tools and the recipe of the st
 	const { sections } = contract.guides.find(({ id }) => id === 'studio')
 	const { text } = sections.find(({ id }) => id === 'a-visual-effect')
 	for (const said of [text.en, text.fr]) {
-		for (const named of ['vfx.generate', 'vfx.edit', 'editor', 'source', 'saved'])
+		for (const named of ['vfx.generate', 'vfx.edit', 'editor', 'source', 'succeeded'])
 			assert.ok(said.includes(`\`${named}\``), named)
-		// `saved` leaves before the last write of the studio: the job, then the asset, are read again.
-		assert.ok(said.lastIndexOf('`job_get`') > said.indexOf('`saved`'))
-		assert.ok(said.lastIndexOf('`asset_get`') > said.lastIndexOf('`job_get`'))
+		// What the studio tells its page, an agent never sees: it reads the job.
+		assert.ok(!said.includes('`saved`'))
 	}
 	for (const { text: other } of sections) {
 		assert.doesNotMatch(other.en, /visual effect has no tab/)
+	// The job ends before the last write of the studio, and nothing shows that write: the user says it is done.
+	assert.match(
+		text.en,
+		/`succeeded`.*before.*settings.*`asset_get` does not show them.*ask the user/s
+	)
+	assert.match(
+		text.fr,
+		/`succeeded`.*avant.*réglages.*`asset_get` ne les montre pas.*demander à l'utilisateur/s
+	)
 		assert.doesNotMatch(other.fr, /effet visuel n'a pas d'onglet/)
 	}
 })
