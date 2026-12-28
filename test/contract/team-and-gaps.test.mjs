@@ -419,15 +419,16 @@ test('an effect is created, edited and saved: the tools and the recipe of the st
 		// What the studio tells its page, an agent never sees: it reads the job.
 		assert.ok(!said.includes('`saved`'))
 	}
-	// The job ends before the last write of the studio, and nothing shows that write: the user says it is done.
-	assert.match(
-		text.en,
-		/`succeeded`.*before.*settings.*`asset_get` does not show them.*ask the user/s
-	)
-	assert.match(
-		text.fr,
-		/`succeeded`.*avant.*réglages.*`asset_get` ne les montre pas.*demander à l'utilisateur/s
-	)
+	// One save: the version comes with its settings, and a refused one makes nothing. Its file may still fail later.
+	assert.match(text.en, /`succeeded`: the new version exists, its settings included/)
+	assert.match(text.fr, /`succeeded` : la nouvelle version existe, réglages compris/)
+	assert.match(text.en, /refused.*makes nothing.*stays open.*`asset_get`.*`ready`.*`failed`/s)
+	assert.match(text.fr, /refusé.*ne crée rien.*reste ouvert.*`asset_get`.*`ready`.*`failed`/s)
+	for (const said of [text.en, text.fr])
+		assert.doesNotMatch(
+			said,
+			/ask the user whether|demander à l'utilisateur si|does not show|ne les montre pas/
+		)
 	for (const { text: other } of sections) {
 		assert.doesNotMatch(other.en, /visual effect has no tab/)
 		assert.doesNotMatch(other.fr, /effet visuel n'a pas d'onglet/)

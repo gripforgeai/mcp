@@ -182,8 +182,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   `asset.license_invalid`), and `asset.element_source` also covers files of more than 256 MiB.
 - Changed: the texts say that the yes to a change of the team works 10 minutes, and that `workspace.team_changed` may mean that it
   is too old or was already used.
-- Fixed: the recipe `studio` says what an agent sees when a visual effect is saved: the job ends before the settings are written,
-  so the user confirms that the studio has finished.
+- Fixed: the recipe `studio` says what `succeeded` means when a visual effect is saved: the new version exists, its settings
+  included. Its file is prepared afterwards, and `asset_get` says whether that failed.
 
 ## 0.1.168
 
