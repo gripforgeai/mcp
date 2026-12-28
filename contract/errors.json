@@ -215,6 +215,13 @@
       }
     },
     {
+      "code": "credits.payment_changed",
+      "how_to_fix": {
+        "en": "Nothing was started nor charged: what would pay changed while it was being started. Call again with the same arguments and the same idempotency_key, without confirm. If it has a cost to confirm, the answer announces it: tell the user, and confirm only once they agree.",
+        "fr": "Rien n'a été lancé ni débité : ce qui devait payer a changé pendant le lancement. Rappeler avec les mêmes arguments et la même idempotency_key, sans confirm. S'il y a un coût à confirmer, la réponse l'annonce : le dire à l'utilisateur, et confirmer seulement après son accord."
+      }
+    },
+    {
       "code": "credits.quota_near",
       "how_to_fix": {
         "en": "Nothing is blocked. Tell the user that {percent} % of the weekly usage of their subscription is used, never as a number of credits. Once it is used up, credits or included creations pay, and each start then waits for their yes.",
@@ -440,6 +447,13 @@
       "how_to_fix": {
         "en": "Nothing was made: a HUD is a ZIP, not a picture. To keep this picture as a HUD concept, finish the same upload (or call asset_upload again) as a new asset, with category: image and tags: [\"hud\"], and without asset_id.",
         "fr": "Rien n'a été créé : un HUD est un ZIP, pas une image. Pour garder cette image comme concept de HUD, terminer le même envoi (ou rappeler asset_upload) en un nouvel asset, avec category : image et tags : [\"hud\"], sans asset_id."
+      }
+    },
+    {
+      "code": "asset.sky_shape",
+      "how_to_fix": {
+        "en": "Nothing was made: a sky is a sphere (a panorama twice as wide as high, 2:1) or a cube (six faces). Send a file of that shape as a new upload. If it is a plain texture, finish the same upload (or call asset_upload again) as a new asset, with category: texture, and without asset_id.",
+        "fr": "Rien n'a été créé : un ciel est une sphère (un panorama deux fois plus large que haut, 2:1) ou un cube (six faces). Envoyer un fichier de cette forme dans un nouvel envoi. Si c'est une simple texture, terminer le même envoi (ou rappeler asset_upload) en un nouvel asset, avec category : texture, sans asset_id."
       }
     },
     {

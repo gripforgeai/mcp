@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:5754d74371dc49d5a172cecd0900d9508379232b9fbddd9f711097131bdc4811",
+  "fingerprint": "sha256:433cbf0f671a5c292eb924ce716f77ba6630d4a3b2dad694fcd44a317a332841",
   "language": "en",
   "categories": [
     {
@@ -4466,6 +4466,10 @@
               "how_to_fix": "Nothing was made. Correct in the file what the message lists, then send the corrected file as a new upload."
             },
             {
+              "code": "asset.sky_shape",
+              "how_to_fix": "Nothing was made: a sky is a sphere (a panorama twice as wide as high, 2:1) or a cube (six faces). Send a file of that shape as a new upload. If it is a plain texture, finish the same upload (or call asset_upload again) as a new asset, with category: texture, and without asset_id."
+            },
+            {
               "code": "asset.conversion_unavailable",
               "how_to_fix": "Do not send the file again at once: files cannot be converted for the moment. Look first with job_list and asset_search whether the asset was made, tell the user, and try later. If material_extract answers this, nothing was made: call it again later."
             },
@@ -8290,6 +8294,10 @@
               "how_to_fix": "Nothing was made. Correct in the file what the message lists, then send the corrected file as a new upload."
             },
             {
+              "code": "asset.sky_shape",
+              "how_to_fix": "Nothing was made: a sky is a sphere (a panorama twice as wide as high, 2:1) or a cube (six faces). Send a file of that shape as a new upload. If it is a plain texture, finish the same upload (or call asset_upload again) as a new asset, with category: texture, and without asset_id."
+            },
+            {
               "code": "asset.conversion_unavailable",
               "how_to_fix": "Do not send the file again at once: files cannot be converted for the moment. Look first with job_list and asset_search whether the asset was made, tell the user, and try later. If material_extract answers this, nothing was made: call it again later."
             },
@@ -9458,6 +9466,10 @@
             {
               "code": "credits.cannot_pay",
               "how_to_fix": "Nothing was started. Give the user the message and the link in \"url\" to unblock the account, then call again with the same arguments."
+            },
+            {
+              "code": "credits.payment_changed",
+              "how_to_fix": "Nothing was started nor charged: what would pay changed while it was being started. Call again with the same arguments and the same idempotency_key, without confirm. If it has a cost to confirm, the answer announces it: tell the user, and confirm only once they agree."
             },
             {
               "code": "disk_usage.over",

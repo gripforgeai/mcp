@@ -194,6 +194,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   `material_extract` and `material_update`: a conversion that cannot start. `pack_save`, `clip_extract` and `material_extract`: a
   closed category. The texts of these errors say what to do in each case.
 - Fixed: `upload.not_pending` also says what to do for an image of an asset page, not only for an import.
+- Added: `asset.sky_shape`, when a file sent as a sky is neither a sphere nor a cube, and `credits.payment_changed`, when what pays
+  for a generation changes while it starts. The agent only read that the service was not available.
 
 ## 0.1.168
 

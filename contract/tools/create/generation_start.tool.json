@@ -107,6 +107,7 @@
     "generation.option_inactive",
     "generation.category_unavailable",
     "credits.cannot_pay",
+    "credits.payment_changed",
     "disk_usage.over",
     "auth.scope",
     "http.forbidden",

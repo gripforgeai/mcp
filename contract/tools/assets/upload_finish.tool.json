@@ -124,6 +124,7 @@
     "asset.pack_route",
     "asset.hud_image",
     "asset.vfx_invalid",
+    "asset.sky_shape",
     "asset.conversion_unavailable",
     "asset.conversion_failed",
     "asset.analysis_unavailable",

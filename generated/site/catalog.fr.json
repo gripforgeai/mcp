@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:5754d74371dc49d5a172cecd0900d9508379232b9fbddd9f711097131bdc4811",
+  "fingerprint": "sha256:433cbf0f671a5c292eb924ce716f77ba6630d4a3b2dad694fcd44a317a332841",
   "language": "fr",
   "categories": [
     {
@@ -4466,6 +4466,10 @@
               "how_to_fix": "Rien n'a été créé. Corriger dans le fichier ce que liste le message, puis envoyer le fichier corrigé dans un nouvel envoi."
             },
             {
+              "code": "asset.sky_shape",
+              "how_to_fix": "Rien n'a été créé : un ciel est une sphère (un panorama deux fois plus large que haut, 2:1) ou un cube (six faces). Envoyer un fichier de cette forme dans un nouvel envoi. Si c'est une simple texture, terminer le même envoi (ou rappeler asset_upload) en un nouvel asset, avec category : texture, sans asset_id."
+            },
+            {
               "code": "asset.conversion_unavailable",
               "how_to_fix": "Ne pas renvoyer le fichier tout de suite : la conversion est indisponible pour le moment. Regarder d'abord avec job_list et asset_search si l'asset a été créé, le dire à l'utilisateur, et réessayer plus tard. Si material_extract répond cela, rien n'a été créé : le rappeler plus tard."
             },
@@ -8290,6 +8294,10 @@
               "how_to_fix": "Rien n'a été créé. Corriger dans le fichier ce que liste le message, puis envoyer le fichier corrigé dans un nouvel envoi."
             },
             {
+              "code": "asset.sky_shape",
+              "how_to_fix": "Rien n'a été créé : un ciel est une sphère (un panorama deux fois plus large que haut, 2:1) ou un cube (six faces). Envoyer un fichier de cette forme dans un nouvel envoi. Si c'est une simple texture, terminer le même envoi (ou rappeler asset_upload) en un nouvel asset, avec category : texture, sans asset_id."
+            },
+            {
               "code": "asset.conversion_unavailable",
               "how_to_fix": "Ne pas renvoyer le fichier tout de suite : la conversion est indisponible pour le moment. Regarder d'abord avec job_list et asset_search si l'asset a été créé, le dire à l'utilisateur, et réessayer plus tard. Si material_extract répond cela, rien n'a été créé : le rappeler plus tard."
             },
@@ -9458,6 +9466,10 @@
             {
               "code": "credits.cannot_pay",
               "how_to_fix": "Rien n'a été lancé. Donner à l'utilisateur le message et le lien de « url » pour débloquer le compte, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "credits.payment_changed",
+              "how_to_fix": "Rien n'a été lancé ni débité : ce qui devait payer a changé pendant le lancement. Rappeler avec les mêmes arguments et la même idempotency_key, sans confirm. S'il y a un coût à confirmer, la réponse l'annonce : le dire à l'utilisateur, et confirmer seulement après son accord."
             },
             {
               "code": "disk_usage.over",

@@ -321,6 +321,28 @@ test('a file that cannot become a HUD or a visual effect has its error code', ()
 	}
 })
 
+test('a file that has not the shape of a sky says which shapes do, and where a plain texture goes', () => {
+	assert.deepEqual(
+		namesWhere(({ errors }) => errors.includes('asset.sky_shape')),
+		['asset_upload', 'upload_finish']
+	)
+	const { en, fr } = fix('asset.sky_shape')
+	assert.match(en, /^Nothing was made.*2:1.*six faces.*new upload.*category: texture/s)
+	assert.match(fr, /^Rien n'a été créé.*2:1.*six faces.*nouvel envoi.*category : texture/s)
+})
+
+test('when what pays has changed, nothing was charged and the same key starts again without the old agreement', () => {
+	assert.deepEqual(
+		namesWhere(({ errors }) => errors.includes('credits.payment_changed')),
+		['generation_start']
+	)
+	const { en, fr } = fix('credits.payment_changed')
+	assert.match(en, /^Nothing was started nor charged.*same idempotency_key.*without confirm/s)
+	assert.match(fr, /^Rien n'a été lancé ni débité.*même idempotency_key.*sans confirm/s)
+	assert.match(en, /only once they agree/)
+	assert.match(fr, /seulement après son accord/)
+})
+
 test('a tool that starts a job shows all of it, with the call that follows it', () => {
 	// The date is the only field that an example may leave out: no server gives it yet.
 	const fields = Object.keys(tool('job_get').output.properties.job.properties)

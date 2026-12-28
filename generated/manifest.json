@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:5754d74371dc49d5a172cecd0900d9508379232b9fbddd9f711097131bdc4811",
+  "fingerprint": "sha256:433cbf0f671a5c292eb924ce716f77ba6630d4a3b2dad694fcd44a317a332841",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job: job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team. All: mcp/guides. More: doc_search.",
   "categories": [
@@ -4242,6 +4242,13 @@
       }
     },
     {
+      "code": "credits.payment_changed",
+      "how_to_fix": {
+        "en": "Nothing was started nor charged: what would pay changed while it was being started. Call again with the same arguments and the same idempotency_key, without confirm. If it has a cost to confirm, the answer announces it: tell the user, and confirm only once they agree.",
+        "fr": "Rien n'a été lancé ni débité : ce qui devait payer a changé pendant le lancement. Rappeler avec les mêmes arguments et la même idempotency_key, sans confirm. S'il y a un coût à confirmer, la réponse l'annonce : le dire à l'utilisateur, et confirmer seulement après son accord."
+      }
+    },
+    {
       "code": "credits.quota_near",
       "how_to_fix": {
         "en": "Nothing is blocked. Tell the user that {percent} % of the weekly usage of their subscription is used, never as a number of credits. Once it is used up, credits or included creations pay, and each start then waits for their yes.",
@@ -4467,6 +4474,13 @@
       "how_to_fix": {
         "en": "Nothing was made: a HUD is a ZIP, not a picture. To keep this picture as a HUD concept, finish the same upload (or call asset_upload again) as a new asset, with category: image and tags: [\"hud\"], and without asset_id.",
         "fr": "Rien n'a été créé : un HUD est un ZIP, pas une image. Pour garder cette image comme concept de HUD, terminer le même envoi (ou rappeler asset_upload) en un nouvel asset, avec category : image et tags : [\"hud\"], sans asset_id."
+      }
+    },
+    {
+      "code": "asset.sky_shape",
+      "how_to_fix": {
+        "en": "Nothing was made: a sky is a sphere (a panorama twice as wide as high, 2:1) or a cube (six faces). Send a file of that shape as a new upload. If it is a plain texture, finish the same upload (or call asset_upload again) as a new asset, with category: texture, and without asset_id.",
+        "fr": "Rien n'a été créé : un ciel est une sphère (un panorama deux fois plus large que haut, 2:1) ou un cube (six faces). Envoyer un fichier de cette forme dans un nouvel envoi. Si c'est une simple texture, terminer le même envoi (ou rappeler asset_upload) en un nouvel asset, avec category : texture, sans asset_id."
       }
     },
     {
@@ -13019,6 +13033,7 @@
         "asset.pack_route",
         "asset.hud_image",
         "asset.vfx_invalid",
+        "asset.sky_shape",
         "asset.conversion_unavailable",
         "asset.conversion_failed",
         "asset.analysis_unavailable",
@@ -17671,6 +17686,7 @@
         "asset.pack_route",
         "asset.hud_image",
         "asset.vfx_invalid",
+        "asset.sky_shape",
         "asset.conversion_unavailable",
         "asset.conversion_failed",
         "asset.analysis_unavailable",
@@ -19166,6 +19182,7 @@
         "generation.option_inactive",
         "generation.category_unavailable",
         "credits.cannot_pay",
+        "credits.payment_changed",
         "disk_usage.over",
         "auth.scope",
         "http.forbidden",
