@@ -98,8 +98,19 @@
         "fr": "Onglets qui demandent quelque chose"
       },
       "text": {
-        "en": "- `face`: a character, an asset of kind `humanoid` or with the tag `character`.\n- `animation`: a rigged model.\n- `dressing` and `edit` only open the latest version: another `version` is refused.\n- A visual effect has no tab.\n- `place` edits nothing: the user shows a spot, see `mcp/guides/place`.",
-        "fr": "- `face` : un personnage, un asset de type `humanoid` ou avec l'étiquette `character`.\n- `animation` : un modèle avec squelette.\n- `dressing` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.\n- Un effet visuel n'a pas d'onglet.\n- `place` ne retouche rien : l'utilisateur montre un endroit, voir `mcp/guides/place`."
+        "en": "- `face`: a character, an asset of kind `humanoid` or with the tag `character`.\n- `animation`: a rigged model.\n- `dressing` and `edit` only open the latest version: another `version` is refused.\n- `place` edits nothing: the user shows a spot, see `mcp/guides/place`.",
+        "fr": "- `face` : un personnage, un asset de type `humanoid` ou avec l'étiquette `character`.\n- `animation` : un modèle avec squelette.\n- `dressing` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.\n- `place` ne retouche rien : l'utilisateur montre un endroit, voir `mcp/guides/place`."
+      }
+    },
+    {
+      "id": "a-visual-effect",
+      "title": {
+        "en": "A visual effect",
+        "fr": "Un effet visuel"
+      },
+      "text": {
+        "en": "- Create: `generation_start` with `vfx.generate` makes a new asset from a sentence, as in `mcp/guides/generate`. `generation_open` only opens its page: give the user the sentence to write there.\n- Edit by hand: `studio_open` on the tab `editor`, the effect and its settings, or `source`, its files. Both open alone, with a job.\n- Edit by a sentence: `generation_start` with `vfx.edit`. It adds a version. The setting `request` of the studio only opens the normal page, and the user writes the sentence there.\n- Save: the user saves in the studio, which adds a version, then writes the settings of the effect in it. The studio announces `saved` just before that last write: do not use the version on that word. Read it again, with `job_get` then `asset_get`, before exporting it or making it the current one.",
+        "fr": "- Créer : `generation_start` avec `vfx.generate` fabrique un nouvel asset depuis une phrase, comme dans `mcp/guides/generate`. `generation_open` ouvre seulement sa page : donner à l'utilisateur la phrase à y écrire.\n- Retoucher à la main : `studio_open` sur l'onglet `editor`, l'effet et ses réglages, ou `source`, ses fichiers. Les deux s'ouvrent seuls, avec un travail.\n- Retoucher par une phrase : `generation_start` avec `vfx.edit`. Il ajoute une version. Le réglage `request` du studio ouvre seulement la page normale, et l'utilisateur y écrit la phrase.\n- Enregistrer : l'utilisateur enregistre dans le studio, qui ajoute une version, puis y écrit les réglages de l'effet. Le studio annonce `saved` juste avant cette dernière écriture : ne pas utiliser la version sur ce mot. La relire, avec `job_get` puis `asset_get`, avant de l'exporter ou d'en faire la courante."
       }
     }
   ]

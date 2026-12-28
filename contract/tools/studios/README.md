@@ -7,8 +7,8 @@ One tool, not one per studio: the category of the asset says which one opens. Th
 gives a tab and names of settings, from closed lists. Two ways, that the server chooses:
 
 - the tabs that the site shows alone open in their own page, by a short link that needs no sign-in: those of a 3D model but
-  dressing, retouch in words and preview, those of a texture, a sky, a HUD and a theme but the request in words. A job says
-  when the user has saved, and which version was created. A setting that only the normal page reads, such as
+  dressing, retouch in words and preview, those of a texture, a sky, a HUD and a theme but the request in words, and those of a
+  visual effect. A job says when the user has saved, and which version was created. A setting that only the normal page reads, such as
   `paint: phrase`, opens the normal page instead;
 - everything else, the studio of an animation included, opens in the normal page of the site, where the user is signed in, in
   the space of the key. No job follows it: `job` is null, and the warning `page.login_required` says so. Read the asset
@@ -18,7 +18,7 @@ The page of each studio in the documentation says which tabs open alone: it come
 first tab of the page counts: a HUD opens on its request, which is not shown alone, so its link has no job.
 
 **A request in words.** The setting `request` is a free text. It is never written in an address: only the session of a page
-shown alone could carry it, and the tabs that take a request do not open alone yet. So the normal page opens, the warning
+shown alone could carry it, and no page shown alone takes a request yet. So the normal page opens, the warning
 `page.not_filled` names `request`, and the agent gives the text to the user, who enters it. Nothing starts.
 
 The values of the settings, studio by studio, are in the documentation (`docs/reference/en/settings-….md`). A value
@@ -27,13 +27,11 @@ an image or a sound, and an older `version`, in a tab that only opens the latest
 work, for a user with a screen: without one, the other tools do the job. Free edits happen in the studio, by hand;
 no tool copies them.
 
-**Visual effects.** The site has a studio for a visual effect, `studio-vfx`, and a page that creates one, `create-vfx`: both
-are in [studios.json](../../studios.json), and neither is in the file of the addresses that the site writes. `studio_open`
-opens the studio of an effect of the user, without `tab` nor `settings`: nothing says what that address accepts, so there is
-nothing to choose. It is a normal page: `job` is null. Not served yet: today the server gives no studio to an effect.
-`generation_open` does not open `create-vfx` either: its generators are read in that file. Until then, `generation_start`
-with `vfx.generate` makes an effect. The day the site writes the two pages, the copy of its file brings the tabs, the
-settings and the generator, and the check asks for `create-vfx` in the `reflects` of `generation_open`.
+**Visual effects.** The studio of an effect, `studio-vfx`, has two tabs, `editor` and `source`. Both open alone, with a job;
+without `tab`, `editor` opens. The setting `request` opens the normal page instead. The studio saves in two steps: the version, then its
+adjustments. It announces `saved` between the two, so an agent reads the version again, with `job_get` then `asset_get`,
+before using it. `create-vfx` is the page of `vfx.generate`: `generation_open` opens it, and it takes no setting, so the
+warning `page.not_filled` names what the user must enter. The whole way is in the recipe `mcp/guides/studio`.
 
 **Show a place.** With the tab `place`, the page is not the studio of the asset: it shows an image, a flat texture or a 3D
 model alone, and the user points at a spot, a click for a point, a frame on an image, a ball around a point on a model.
@@ -53,7 +51,7 @@ donne un onglet et des noms de réglages, pris dans des listes fermées. Deux vo
 
 - les onglets que le site montre seuls s'ouvrent dans leur page, par un lien court sans connexion : ceux d'un modèle 3D sauf
   l'habillage, la retouche en mots et l'aperçu, ceux d'une texture, d'un ciel, d'un HUD et d'un thème sauf la demande en
-  mots. Un travail dit quand l'utilisateur a enregistré, et quelle version a été créée. Un réglage que seule la page normale
+  mots, et ceux d'un effet visuel. Un travail dit quand l'utilisateur a enregistré, et quelle version a été créée. Un réglage que seule la page normale
   lit, comme `paint: phrase`, ouvre la page normale à la place ;
 - tout le reste, studio d'une animation compris, s'ouvre dans la page normale du site, où l'utilisateur est connecté, dans
   l'espace de la clé. Aucun travail ne la suit : `job` est null, et l'avertissement `page.login_required` le dit. Relire
@@ -64,7 +62,7 @@ le premier onglet de la page compte : un HUD s'ouvre sur sa demande, qui ne se m
 travail.
 
 **Une demande en mots.** Le réglage `request` est un texte libre. Il n'est jamais écrit dans une adresse : seule la session
-d'une page montrée seule pourrait le porter, et les onglets qui prennent une demande ne s'ouvrent pas encore seuls. La page
+d'une page montrée seule pourrait le porter, et aucune page montrée seule ne prend encore de demande. La page
 normale s'ouvre donc, l'avertissement `page.not_filled` nomme `request`, et l'agent donne le texte à l'utilisateur, qui le
 saisit. Rien n'est lancé.
 
@@ -74,14 +72,12 @@ un son, et une `version` plus ancienne aussi, dans un onglet qui n'ouvre que la 
 voie de plus, pour un utilisateur qui a un écran : sans écran, les autres outils suffisent. Les retouches gratuites
 se font dans le studio, à la main ; aucun outil ne les recopie.
 
-**Effets visuels.** Le site a un studio pour un effet visuel, `studio-vfx`, et une page qui en crée un, `create-vfx` : les deux
-sont dans [studios.json](../../studios.json), et aucune n'est dans le fichier des adresses que le site écrit. `studio_open`
-ouvre le studio d'un effet de l'utilisateur, sans `tab` ni `settings` : rien ne dit ce que cette adresse accepte, il n'y a donc
-rien à choisir. C'est une page normale : `job` est null. Pas encore servi : aujourd'hui le serveur ne donne aucun studio à un
-effet. `generation_open` n'ouvre pas `create-vfx` non plus : ses générateurs sont lus dans ce fichier. D'ici là,
-`generation_start` avec `vfx.generate` fabrique un effet. Le jour où le site écrit les deux pages, la recopie de son fichier
-apporte les onglets, les réglages et le générateur, et le contrôle demande `create-vfx` dans le `reflects` de
-`generation_open`.
+**Effets visuels.** Le studio d'un effet, `studio-vfx`, a deux onglets, `editor` et `source`. Les deux s'ouvrent seuls, avec un
+travail ; sans `tab`, `editor` s'ouvre. Le réglage `request` ouvre la page normale à la place. Le studio enregistre en deux temps : la
+version, puis ses corrections. Il annonce `saved` entre les deux : un agent relit donc la version, avec `job_get` puis
+`asset_get`, avant de l'utiliser. `create-vfx` est la page de `vfx.generate` : `generation_open` l'ouvre, et elle ne prend
+aucun réglage, l'avertissement `page.not_filled` nomme donc ce que l'utilisateur doit saisir. Le parcours entier est dans la
+recette `mcp/guides/studio`.
 
 **Montrer un endroit.** Avec l'onglet `place`, la page n'est pas le studio de l'asset : elle montre seuls une image, une
 texture à plat ou un modèle 3D, et l'utilisateur désigne un endroit, un clic pour un point, un cadre sur une image, une boule

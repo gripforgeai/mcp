@@ -28,7 +28,7 @@ Upload files of this computer: a new asset (give category and name) or a new ver
 | `files[].path` | `string` | no | Instead of a file: path of an image inside the main file, a ZIP of maps. Then every map is given this way, color included. |
 | `files[].as` | `"color" \| "normal" \| "height" \| "roughness" \| "gloss" \| "metallic" \| "occlusion" \| "opacity" \| "emissive" \| "orm" \| "px" \| "nx" \| "py" \| "ny" \| "pz" \| "nz" \| "blend"` | no | What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze. |
 | `asset_id` | `string` | no | Asset that receives a new version, which does not become the current one. Left out: a new asset. |
-| `category` | `string` | no | Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound. |
+| `category` | `string` | no | Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, vfx, image, sound. |
 | `name` | `string` | no | Needed for a new asset. |
 | `kind` | `string` | no | New asset only: main type inside the category. Example: humanoid. |
 | `tags` | `string[]` | no | New asset only. |

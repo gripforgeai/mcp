@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:6099b43b40ef317b7cacdc4799fc4fe78d1ff69980190fa7d470a6063607b6ed",
+  "fingerprint": "sha256:4d4d5be7f801c841cb8ef5ab04665005c5f9d86e83e0d11cc2b962ee759f0f89",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job: job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team. All: mcp/guides. More: doc_search.",
   "categories": [
@@ -3023,6 +3023,109 @@
         ]
       },
       {
+        "id": "studio-vfx",
+        "route": "/studios/vfx/[id]/[tab]/",
+        "tabs": [
+          {
+            "id": "editor",
+            "segment": "editor"
+          },
+          {
+            "id": "source",
+            "segment": "source"
+          }
+        ],
+        "embed": {
+          "route": "/embed/studio/[id]/",
+          "tabs": [
+            "editor",
+            "source"
+          ],
+          "params": [
+            {
+              "name": "tab",
+              "type": "choice",
+              "values": [
+                "editor",
+                "source"
+              ],
+              "prepares": false,
+              "effect": {
+                "en": "Tab opened: the editor (layers, timeline, preview) or the source files of the effect; any other tab opens `editor`.",
+                "fr": "Onglet ouvert : l’éditeur (calques, timeline, aperçu) ou les fichiers source de l’effet ; tout autre onglet ouvre `editor`."
+              }
+            },
+            {
+              "name": "save",
+              "type": "flag",
+              "prepares": false,
+              "effect": {
+                "en": "Shows the Save button; it saves nothing by itself.",
+                "fr": "Montre le bouton « Enregistrer » ; n’enregistre rien tout seul."
+              }
+            },
+            {
+              "name": "close",
+              "type": "flag",
+              "prepares": false,
+              "effect": {
+                "en": "Shows the Close button.",
+                "fr": "Montre le bouton « Fermer »."
+              }
+            },
+            {
+              "name": "returnTo",
+              "type": "name",
+              "pattern": "^(?:\\/(?![/\\\\])|https?:\\/\\/)",
+              "flags": "",
+              "prepares": false,
+              "effect": {
+                "en": "Where Close goes back to: a path of the site or an address of an allowed origin; it also shows Close.",
+                "fr": "Où « Fermer » revient : un chemin du site ou une adresse d’une origine admise ; montre aussi « Fermer »."
+              }
+            },
+            {
+              "name": "origin",
+              "type": "name",
+              "pattern": "^https?:\\/\\/[^/]+$",
+              "flags": "",
+              "prepares": false,
+              "effect": {
+                "en": "Origin of the caller, for messages when the browser does not give it; it must be allowed.",
+                "fr": "Origine de l’appelant, pour les messages quand le navigateur ne la donne pas ; elle doit être admise."
+              }
+            }
+          ]
+        },
+        "params": [
+          {
+            "name": "version",
+            "type": "name",
+            "pattern": "^(?:\\d{1,6}|[0-9a-f-]{36})$",
+            "flags": "i",
+            "prepares": false,
+            "effect": {
+              "en": "Version opened, by number or id; the latest ready one when absent or unknown.",
+              "fr": "Version ouverte, par son numéro ou son identifiant ; la dernière prête si elle est absente ou inconnue."
+            }
+          },
+          {
+            "name": "request",
+            "tabs": [
+              "editor"
+            ],
+            "embed": false,
+            "type": "text",
+            "max": 500,
+            "prepares": true,
+            "effect": {
+              "en": "What to change on the effect, in words. Free text, placed in the field: carried by the session of the embedded page, never by the address. Nothing is launched.",
+              "fr": "Ce qu’il faut changer sur l’effet, en mots. Texte libre, posé dans le champ : porté par la session de la page intégrée, jamais par l’adresse. Rien n’est lancé."
+            }
+          }
+        ]
+      },
+      {
         "id": "studio-place",
         "route": "/embed/place/[id]/",
         "embed": {
@@ -3785,6 +3888,17 @@
             }
           }
         ]
+      },
+      {
+        "id": "create-vfx",
+        "route": "/create/vfx/",
+        "generators": [
+          {
+            "tag": "vfx.generate",
+            "with": {}
+          }
+        ],
+        "params": []
       }
     ]
   },
@@ -3803,6 +3917,9 @@
       "version",
       "tab",
       "generation"
+    ],
+    "studio-vfx": [
+      "version"
     ],
     "studio-place": [
       "tab",
@@ -3827,7 +3944,8 @@
       "tab",
       "generation"
     ],
-    "create-animation": []
+    "create-animation": [],
+    "create-vfx": []
   },
   "awaitedPages": [],
   "needs": [
@@ -7374,8 +7492,8 @@
     },
     "upload/category": {
       "type": "string",
-      "description": "Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound.",
-      "x-fr": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, image, sound."
+      "description": "Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, vfx, image, sound.",
+      "x-fr": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, vfx, image, sound."
     },
     "upload/fileAs": {
       "type": "string",
@@ -12445,8 +12563,8 @@
           },
           "category": {
             "type": "string",
-            "description": "Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound.",
-            "x-fr": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, image, sound."
+            "description": "Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, vfx, image, sound.",
+            "x-fr": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, vfx, image, sound."
           },
           "name": {
             "type": "string",
@@ -17088,8 +17206,8 @@
           },
           "category": {
             "type": "string",
-            "description": "Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound.",
-            "x-fr": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, image, sound."
+            "description": "Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, vfx, image, sound.",
+            "x-fr": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, vfx, image, sound."
           },
           "name": {
             "type": "string",
@@ -18218,6 +18336,10 @@
           "action": "open with its settings"
         },
         {
+          "page": "create-vfx",
+          "action": "open"
+        },
+        {
           "need": "page"
         }
       ],
@@ -18238,8 +18360,8 @@
         "fr": "Ouvrir une page Créer"
       },
       "description": {
-        "en": "Open the page of the site that creates a model, a texture, a sky, an animation, a HUD or a HUD theme, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_start.",
-        "fr": "Ouvre la page du site qui crée un modèle, une texture, un ciel, une animation, un HUD ou un thème de HUD, ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance lui-même. Un texte n'est jamais mis dans l'adresse : un avertissement nomme ce qui reste à saisir. Pour lancer soi-même, prendre generation_start."
+        "en": "Open the page of the site that creates a model, a texture, a sky, an animation, a HUD, a HUD theme or a visual effect, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_start.",
+        "fr": "Ouvre la page du site qui crée un modèle, une texture, un ciel, une animation, un HUD, un thème de HUD ou un effet visuel, ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance lui-même. Un texte n'est jamais mis dans l'adresse : un avertissement nomme ce qui reste à saisir. Pour lancer soi-même, prendre generation_start."
       },
       "input": {
         "type": "object",
@@ -18258,7 +18380,8 @@
               "hud.concept",
               "hud.detect",
               "hud.theme",
-              "animation.generate"
+              "animation.generate",
+              "vfx.generate"
             ],
             "description": "Generator whose page is opened.",
             "x-fr": "Générateur dont la page est ouverte."
@@ -18394,6 +18517,36 @@
               "prompt": "A wooden health bar",
               "variantes": "3",
               "design": "free"
+            }
+          },
+          "output": {
+            "url": "$any",
+            "opened": "link",
+            "warnings": [
+              {
+                "code": "page.login_required",
+                "message": "$any",
+                "how_to_fix": "$any"
+              },
+              {
+                "code": "page.not_filled",
+                "message": "$any",
+                "how_to_fix": "$any"
+              }
+            ]
+          }
+        },
+        {
+          "id": "effect-from-text",
+          "given": "minimal",
+          "title": {
+            "en": "A visual effect: its page takes no setting, the text is left to the user",
+            "fr": "Un effet visuel : sa page ne prend aucun réglage, le texte reste à l'utilisateur"
+          },
+          "input": {
+            "generator": "vfx.generate",
+            "params": {
+              "prompt": "Blue sparks that burst from the ground"
             }
           },
           "output": {
@@ -20025,10 +20178,12 @@
               "shapes",
               "texts",
               "icons",
+              "editor",
+              "source",
               "place"
             ],
-            "description": "Tab to show first, of the studio of this asset: doc_search \"studio settings\". place: the user shows a spot instead. A visual effect: none.",
-            "x-fr": "Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio ». place : l'utilisateur montre un endroit. Un effet visuel : aucun."
+            "description": "Tab to show first, of the studio of this asset: doc_search \"studio settings\". place: the user shows a spot instead.",
+            "x-fr": "Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio ». place : l'utilisateur montre un endroit."
           },
           "version": {
             "type": "integer",
@@ -20597,20 +20752,20 @@
             "fr": "Laisser l'utilisateur modifier un effet visuel"
           },
           "input": {
-            "asset_id": "$fixture.vfx"
+            "asset_id": "$fixture.vfx",
+            "tab": "editor"
           },
           "output": {
-            "job": null,
+            "job": {
+              "id": "$any",
+              "kind": "studio",
+              "status": "waiting_user",
+              "progress": null
+            },
             "url": "$any",
             "opened": "link",
-            "expires_at": null,
-            "warnings": [
-              {
-                "code": "page.login_required",
-                "message": "$any",
-                "how_to_fix": "$any"
-              }
-            ]
+            "expires_at": "$any",
+            "warnings": []
           }
         }
       ]
@@ -23041,8 +23196,8 @@
             "fr": "Traitements sur un asset"
           },
           "text": {
-            "en": "Skeleton, real size and orientation, LOD, finish, weapon grip, face, edit by a sentence, maps of a texture: each is a generator of `generator_list` that takes an asset. It adds a version, which does not become the current one: see `mcp/guides/versions`. The next process starts from the latest ready version unless `params` holds a `versionId`. A skeleton then an animation: `mcp/guides/rig`.",
-            "fr": "Squelette, taille réelle et sens, LOD, finition, prise d'arme, visage, retouche par une phrase, cartes d'une texture : chacun est un générateur de `generator_list` qui prend un asset. Il ajoute une version, qui ne devient pas la courante : voir `mcp/guides/versions`. Le traitement suivant part de la dernière version prête sauf si `params` porte un `versionId`. Un squelette puis une animation : `mcp/guides/rig`."
+            "en": "Skeleton, real size and orientation, LOD, finish, weapon grip, face, edit by a sentence, maps of a texture: each is a generator of `generator_list` that takes an asset. It adds a version, which does not become the current one: see `mcp/guides/versions`. The next process starts from the latest ready version unless `params` holds a `versionId`. A skeleton then an animation: `mcp/guides/rig`. A visual effect: `mcp/guides/studio`.",
+            "fr": "Squelette, taille réelle et sens, LOD, finition, prise d'arme, visage, retouche par une phrase, cartes d'une texture : chacun est un générateur de `generator_list` qui prend un asset. Il ajoute une version, qui ne devient pas la courante : voir `mcp/guides/versions`. Le traitement suivant part de la dernière version prête sauf si `params` porte un `versionId`. Un squelette puis une animation : `mcp/guides/rig`. Un effet visuel : `mcp/guides/studio`."
           }
         },
         {
@@ -23082,7 +23237,7 @@
       },
       "skill": {
         "name": "gripforge-import",
-        "description": "Import files into GripForge as a new asset or as a new version of an asset: 3D model, texture maps, sky faces, animation, image, sound, HUD archive. Use when the user asks to import, upload, send or add a file of their computer to GripForge."
+        "description": "Import files into GripForge as a new asset or as a new version of an asset: 3D model, texture maps, sky faces, animation, visual effect, image, sound, HUD archive. Use when the user asks to import, upload, send or add a file of their computer to GripForge."
       },
       "tools": [
         "asset_upload",
@@ -23183,8 +23338,8 @@
             "fr": "Plusieurs fichiers pour un asset"
           },
           "text": {
-            "en": "`file_path` is the main file: the model, the color of a texture, the face `px` of a sky, or a ZIP. `files` adds the others, each with `as`: a map of a texture (`color`, `normal`, `roughness`, `orm`…), a face of a sky (`px`, `nx`, `py`, `ny`, `pz`, `nz`), or `blend`, the Blender source of a model. In a ZIP of maps, every map is named by its `path` inside the archive.\n\nThe files of one call become one asset, never several: one import per asset.",
-            "fr": "`file_path` est le fichier principal : le modèle, la couleur d'une texture, la face `px` d'un ciel, ou un ZIP. `files` ajoute les autres, chacun avec `as` : une carte de texture (`color`, `normal`, `roughness`, `orm`…), une face de ciel (`px`, `nx`, `py`, `ny`, `pz`, `nz`), ou `blend`, la source Blender d'un modèle. Dans un ZIP de cartes, chaque carte est nommée par son `path` dans l'archive.\n\nLes fichiers d'un appel deviennent un seul asset, jamais plusieurs : un import par asset."
+            "en": "`file_path` is the main file: the model, the color of a texture, the face `px` of a sky, or a ZIP. `files` adds the others, each with `as`: a map of a texture (`color`, `normal`, `roughness`, `orm`…), a face of a sky (`px`, `nx`, `py`, `ny`, `pz`, `nz`), or `blend`, the Blender source of a model. In a ZIP of maps, every map is named by its `path` inside the archive.\n\nA visual effect, category `vfx`, is a GLB: send it, a ZIP that holds it, or a Blender or FBX file, which is converted. A JSON file is refused.\n\nThe files of one call become one asset, never several: one import per asset.",
+            "fr": "`file_path` est le fichier principal : le modèle, la couleur d'une texture, la face `px` d'un ciel, ou un ZIP. `files` ajoute les autres, chacun avec `as` : une carte de texture (`color`, `normal`, `roughness`, `orm`…), une face de ciel (`px`, `nx`, `py`, `ny`, `pz`, `nz`), ou `blend`, la source Blender d'un modèle. Dans un ZIP de cartes, chaque carte est nommée par son `path` dans l'archive.\n\nUn effet visuel, catégorie `vfx`, est un GLB : l'envoyer, ou un ZIP qui le contient, ou un fichier Blender ou FBX, qui est converti. Un fichier JSON est refusé.\n\nLes fichiers d'un appel deviennent un seul asset, jamais plusieurs : un import par asset."
           }
         },
         {
@@ -23805,7 +23960,10 @@
         "job_get",
         "studio_open"
       ],
-      "named": [],
+      "named": [
+        "generation_open",
+        "generation_start"
+      ],
       "intro": {
         "en": "Some changes are made by hand, by the user. `studio_open` opens the studio of an asset, on a tab, with the view and the settings already in place. It never edits anything by itself. A skeleton, a real size or LOD levels are not made by hand: they are processes, see `mcp/guides/generate`. Without a screen on the side of the user, use the processes too.",
         "fr": "Certains changements se font à la main, par l'utilisateur. `studio_open` ouvre le studio d'un asset, sur un onglet, avec la vue et les réglages déjà en place. Il ne retouche jamais rien de lui-même. Un squelette, une taille réelle ou des niveaux de LOD ne se font pas à la main : ce sont des traitements, voir `mcp/guides/generate`. Sans écran du côté de l'utilisateur, utiliser aussi les traitements."
@@ -23890,8 +24048,19 @@
             "fr": "Onglets qui demandent quelque chose"
           },
           "text": {
-            "en": "- `face`: a character, an asset of kind `humanoid` or with the tag `character`.\n- `animation`: a rigged model.\n- `dressing` and `edit` only open the latest version: another `version` is refused.\n- A visual effect has no tab.\n- `place` edits nothing: the user shows a spot, see `mcp/guides/place`.",
-            "fr": "- `face` : un personnage, un asset de type `humanoid` ou avec l'étiquette `character`.\n- `animation` : un modèle avec squelette.\n- `dressing` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.\n- Un effet visuel n'a pas d'onglet.\n- `place` ne retouche rien : l'utilisateur montre un endroit, voir `mcp/guides/place`."
+            "en": "- `face`: a character, an asset of kind `humanoid` or with the tag `character`.\n- `animation`: a rigged model.\n- `dressing` and `edit` only open the latest version: another `version` is refused.\n- `place` edits nothing: the user shows a spot, see `mcp/guides/place`.",
+            "fr": "- `face` : un personnage, un asset de type `humanoid` ou avec l'étiquette `character`.\n- `animation` : un modèle avec squelette.\n- `dressing` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.\n- `place` ne retouche rien : l'utilisateur montre un endroit, voir `mcp/guides/place`."
+          }
+        },
+        {
+          "id": "a-visual-effect",
+          "title": {
+            "en": "A visual effect",
+            "fr": "Un effet visuel"
+          },
+          "text": {
+            "en": "- Create: `generation_start` with `vfx.generate` makes a new asset from a sentence, as in `mcp/guides/generate`. `generation_open` only opens its page: give the user the sentence to write there.\n- Edit by hand: `studio_open` on the tab `editor`, the effect and its settings, or `source`, its files. Both open alone, with a job.\n- Edit by a sentence: `generation_start` with `vfx.edit`. It adds a version. The setting `request` of the studio only opens the normal page, and the user writes the sentence there.\n- Save: the user saves in the studio, which adds a version, then writes the settings of the effect in it. The studio announces `saved` just before that last write: do not use the version on that word. Read it again, with `job_get` then `asset_get`, before exporting it or making it the current one.",
+            "fr": "- Créer : `generation_start` avec `vfx.generate` fabrique un nouvel asset depuis une phrase, comme dans `mcp/guides/generate`. `generation_open` ouvre seulement sa page : donner à l'utilisateur la phrase à y écrire.\n- Retoucher à la main : `studio_open` sur l'onglet `editor`, l'effet et ses réglages, ou `source`, ses fichiers. Les deux s'ouvrent seuls, avec un travail.\n- Retoucher par une phrase : `generation_start` avec `vfx.edit`. Il ajoute une version. Le réglage `request` du studio ouvre seulement la page normale, et l'utilisateur y écrit la phrase.\n- Enregistrer : l'utilisateur enregistre dans le studio, qui ajoute une version, puis y écrit les réglages de l'effet. Le studio annonce `saved` juste avant cette dernière écriture : ne pas utiliser la version sur ce mot. La relire, avec `job_get` puis `asset_get`, avant de l'exporter ou d'en faire la courante."
           }
         }
       ]

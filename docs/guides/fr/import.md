@@ -81,6 +81,8 @@ Faire entrer des fichiers de l'utilisateur dans GripForge : un nouvel asset, ou 
 
 `file_path` est le fichier principal : le modèle, la couleur d'une texture, la face `px` d'un ciel, ou un ZIP. `files` ajoute les autres, chacun avec `as` : une carte de texture (`color`, `normal`, `roughness`, `orm`…), une face de ciel (`px`, `nx`, `py`, `ny`, `pz`, `nz`), ou `blend`, la source Blender d'un modèle. Dans un ZIP de cartes, chaque carte est nommée par son `path` dans l'archive.
 
+Un effet visuel, catégorie `vfx`, est un GLB : l'envoyer, ou un ZIP qui le contient, ou un fichier Blender ou FBX, qui est converti. Un fichier JSON est refusé.
+
 Les fichiers d'un appel deviennent un seul asset, jamais plusieurs : un import par asset.
 
 ## Sans le programme local

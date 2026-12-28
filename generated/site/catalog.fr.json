@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:6099b43b40ef317b7cacdc4799fc4fe78d1ff69980190fa7d470a6063607b6ed",
+  "fingerprint": "sha256:4d4d5be7f801c841cb8ef5ab04665005c5f9d86e83e0d11cc2b962ee759f0f89",
   "language": "fr",
   "categories": [
     {
@@ -4075,7 +4075,7 @@
               "name": "category",
               "type": "string",
               "required": false,
-              "description": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, image, sound."
+              "description": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, vfx, image, sound."
             },
             {
               "name": "name",
@@ -7863,7 +7863,7 @@
               "name": "category",
               "type": "string",
               "required": false,
-              "description": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, image, sound."
+              "description": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, vfx, image, sound."
             },
             {
               "name": "name",
@@ -8842,7 +8842,7 @@
         {
           "name": "generation_open",
           "title": "Ouvrir une page Créer",
-          "description": "Ouvre la page du site qui crée un modèle, une texture, un ciel, une animation, un HUD ou un thème de HUD, ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance lui-même. Un texte n'est jamais mis dans l'adresse : un avertissement nomme ce qui reste à saisir. Pour lancer soi-même, prendre generation_start.",
+          "description": "Ouvre la page du site qui crée un modèle, une texture, un ciel, une animation, un HUD, un thème de HUD ou un effet visuel, ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance lui-même. Un texte n'est jamais mis dans l'adresse : un avertissement nomme ce qui reste à saisir. Pour lancer soi-même, prendre generation_start.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -8852,7 +8852,7 @@
           "arguments": [
             {
               "name": "generator",
-              "type": "\"model3d.generate\" | \"image.generate\" | \"texture.generate\" | \"sky.generate\" | \"hud.concept\" | \"hud.detect\" | \"hud.theme\" | \"animation.generate\"",
+              "type": "\"model3d.generate\" | \"image.generate\" | \"texture.generate\" | \"sky.generate\" | \"hud.concept\" | \"hud.detect\" | \"hud.theme\" | \"animation.generate\" | \"vfx.generate\"",
               "required": true,
               "description": "Générateur dont la page est ouverte."
             },
@@ -8988,6 +8988,32 @@
                   "prompt": "A wooden health bar",
                   "variantes": "3",
                   "design": "free"
+                }
+              },
+              "output": {
+                "url": "$any",
+                "opened": "link",
+                "warnings": [
+                  {
+                    "code": "page.login_required",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  },
+                  {
+                    "code": "page.not_filled",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "effect-from-text",
+              "title": "Un effet visuel : sa page ne prend aucun réglage, le texte reste à l'utilisateur",
+              "input": {
+                "generator": "vfx.generate",
+                "params": {
+                  "prompt": "Blue sparks that burst from the ground"
                 }
               },
               "output": {
@@ -10142,9 +10168,9 @@
             },
             {
               "name": "tab",
-              "type": "\"preview\" | \"mesh\" | \"texture\" | \"rig\" | \"face\" | \"dressing\" | \"animation\" | \"export\" | \"pinceau\" | \"cartes\" | \"phrase\" | \"edit\" | \"request\" | \"settings\" | \"code\" | \"colors\" | \"shapes\" | \"texts\" | \"icons\" | \"place\"",
+              "type": "\"preview\" | \"mesh\" | \"texture\" | \"rig\" | \"face\" | \"dressing\" | \"animation\" | \"export\" | \"pinceau\" | \"cartes\" | \"phrase\" | \"edit\" | \"request\" | \"settings\" | \"code\" | \"colors\" | \"shapes\" | \"texts\" | \"icons\" | \"editor\" | \"source\" | \"place\"",
               "required": false,
-              "description": "Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio ». place : l'utilisateur montre un endroit. Un effet visuel : aucun."
+              "description": "Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio ». place : l'utilisateur montre un endroit."
             },
             {
               "name": "version",
@@ -10521,20 +10547,20 @@
               "id": "edit-an-effect",
               "title": "Laisser l'utilisateur modifier un effet visuel",
               "input": {
-                "asset_id": "$fixture.vfx"
+                "asset_id": "$fixture.vfx",
+                "tab": "editor"
               },
               "output": {
-                "job": null,
+                "job": {
+                  "id": "$any",
+                  "kind": "studio",
+                  "status": "waiting_user",
+                  "progress": null
+                },
                 "url": "$any",
                 "opened": "link",
-                "expires_at": null,
-                "warnings": [
-                  {
-                    "code": "page.login_required",
-                    "message": "$any",
-                    "how_to_fix": "$any"
-                  }
-                ]
+                "expires_at": "$any",
+                "warnings": []
               }
             }
           ]

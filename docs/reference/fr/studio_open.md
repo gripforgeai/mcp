@@ -22,7 +22,7 @@ Ouvre un asset à la main : modèle 3D, texture, ciel, animation, HUD, thème, e
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `asset_id` | `string` | oui | Asset de l'espace de cette clé, lu dans asset_search. |
-| `tab` | `"preview" \| "mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons" \| "place"` | non | Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio ». place : l'utilisateur montre un endroit. Un effet visuel : aucun. |
+| `tab` | `"preview" \| "mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons" \| "editor" \| "source" \| "place"` | non | Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio ». place : l'utilisateur montre un endroit. |
 | `version` | `integer` | non | Version à ouvrir. Absent : la plus récente, la seule que dressing et edit ouvrent : une autre rend validation.failed. |
 | `settings` | `object` | non | Vue et réglages déjà en place. Leurs valeurs, par studio et onglet : doc_search « réglages du studio ». Exemple : {"light": "sunset"}. |
 | `settings.*` | `string \| number \| boolean \| any[] \| object` | non |  |
@@ -34,6 +34,7 @@ Ouvre un asset à la main : modèle 3D, texture, ciel, animation, HUD, thème, e
 - [Studio Animation : réglages](settings-studio-animation.md)
 - [Studio HUD : réglages](settings-studio-hud.md)
 - [Studio Thème de HUD : réglages](settings-studio-theme.md)
+- [Studio VFX : réglages](settings-studio-vfx.md)
 - [Studio pour montrer un endroit : réglages](settings-studio-place.md)
 
 ## Résultat
@@ -241,7 +242,8 @@ Appel :
 {
   "name": "studio_open",
   "arguments": {
-    "asset_id": "$fixture.vfx"
+    "asset_id": "$fixture.vfx",
+    "tab": "editor"
   }
 }
 ```
@@ -250,17 +252,16 @@ Résultat :
 
 ```json
 {
-  "job": null,
+  "job": {
+    "id": "$any",
+    "kind": "studio",
+    "status": "waiting_user",
+    "progress": null
+  },
   "url": "$any",
   "opened": "link",
-  "expires_at": null,
-  "warnings": [
-    {
-      "code": "page.login_required",
-      "message": "$any",
-      "how_to_fix": "$any"
-    }
-  ]
+  "expires_at": "$any",
+  "warnings": []
 }
 ```
 

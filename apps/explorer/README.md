@@ -57,9 +57,12 @@ A page that shows the studio itself, in a frame next to the closed one, can ask 
 One connection has one key. Another key, or "Forget the key", ends the first connection: its requests are given up, and what
 the server would still answer is not shown, neither by the page nor by the frame.
 
-The server has 60 seconds to answer in full (`timeout` in [explorer.json](explorer.json), in milliseconds). Past that, the
+The server has 45 seconds to answer in full (`timeout` in [explorer.json](explorer.json), in milliseconds). Past that, the
 request is given up, the page and the sheet of the tool say so, and the button works again. The server may still have done
 what was asked: here, it only reads, or opens a studio. "Cancel", in the sheet, gives the request up before that, and a late answer is not shown.
+
+The third-party tool gives a request up by itself after 60 seconds, and has no option for it. `timeout` stays 10 seconds under that at
+least: otherwise the tool ends first, and nobody reads what the page says. A test reads the time of the tool in its script.
 
 ## Build
 
@@ -211,10 +214,11 @@ la relecture quand le studio dit avoir enregistré : voir [src/host](src/host/RE
 
 **Une autre clé, ou pas de réponse.** Une connexion a une clé. Une autre clé, ou « Oublier la clé », met fin à la première : ses
 demandes sont abandonnées, et ce que le serveur répondrait encore ne se montre ni dans la page ni dans le cadre. Le serveur a
-60 secondes pour répondre en entier (`timeout` dans [explorer.json](explorer.json), en millisecondes). Ensuite, la demande
+45 secondes pour répondre en entier (`timeout` dans [explorer.json](explorer.json), en millisecondes). Ensuite, la demande
 est abandonnée, la page et la fiche de l'outil le disent, et le bouton remarche. Le serveur peut avoir fait ce qui était
 demandé : ici, il ne fait que lire, ou ouvrir un studio. « Annuler », dans la fiche, abandonne la demande avant, et une réponse tardive ne se
-montre pas.
+montre pas. L'outil tiers abandonne de lui-même une demande après 60 secondes, sans option pour le changer : `timeout` reste au moins 10 secondes en
+dessous, sinon l'outil finit le premier et personne ne lit ce que dit la page. Un test lit le délai de l'outil dans son script.
 
 **Construire.** `npm ci` dans ce dossier, puis `node build.mjs`, qui écrit `dist/`. Options : `--server` (le seul
 serveur que la page peut joindre ; un chemin comme `/mcp` désigne le site qui sert la page), `--docs` (où chaque outil

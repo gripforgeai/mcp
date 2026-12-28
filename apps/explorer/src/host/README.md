@@ -23,7 +23,7 @@ nothing for a page of another origin, when the browser says who drew the frame.
 
 One relay is one connection: make another one with `createRelay` for each key, with a `signal` that is aborted when the key
 changes or is forgotten. Without it, a late answer of the first key reaches the page while the second one is in use. `timeout`
-is the time the server has to answer, 60 seconds without it; `onNoAnswer` says that it passed, and `texts.noAnswer` is the
+is the time the server has to answer, 45 seconds without it, and 50 at most: the third-party tool gives up at 60; `onNoAnswer` says that it passed, and `texts.noAnswer` is the
 error the frame then reads.
 
 `handle(request, { signal })` cancels one request with its own `signal`: on `cancel`, abort the one of the `fetch` that has this
@@ -61,7 +61,7 @@ qu'il lit ne peut pas sortir, et `clean.js` n'est pas ce qui protège. `policy.j
 de ce qui passe et la règle qui dit si un outil se joue. `studio.js` juge où mène une adresse donnée par le serveur, et écrit le
 message qui fait relire un asset par le cadre. `texts.js` porte tous les textes, en anglais et en français. `build.mjs` ajoute `data.js`. Un relais vaut pour une connexion : en faire un par
 clé avec `createRelay`, avec un `signal` interrompu quand la clé change ou est oubliée ; sans lui, une réponse tardive de la
-première clé atteint la page quand la deuxième sert. `timeout` est le temps laissé au serveur, 60 secondes sans lui, `onNoAnswer`
+première clé atteint la page quand la deuxième sert. `timeout` est le temps laissé au serveur, 45 secondes sans lui, et 50 au plus : l'outil tiers abandonne à 60 ; `onNoAnswer`
 dit qu'il est passé, et `texts.noAnswer` est l'erreur que lit alors le cadre. `handle(request, { signal })` annule une seule demande : à la réception
 de `cancel`, interrompre celle du `fetch` qui a cet `id` et pas encore de réponse, et ignorer tout autre `id`. Un client
 d'un protocole antérieur à 2026 envoie plutôt `notifications/cancelled`, dans un `fetch` : le relais abandonne alors de
