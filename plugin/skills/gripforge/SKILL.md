@@ -36,7 +36,7 @@ One recipe per task that takes several tools: the calls in order, what to ask th
 - Import a file (`mcp/guides/import`, skill `gripforge-import`): Analyze the files, ask where they come from, then import them as a new asset or a new version.
 - Sort assets into projects and packs (`mcp/guides/packs`, skill `gripforge-projects-packs`): List the projects, move assets into one, then create or change a pack from assets of one same project.
 - Ask the user to show a place (`mcp/guides/place`, skill `gripforge-show-place`): The user points at a spot of an image or of a 3D model; job_get gives it back as coordinates and a sentence.
-- Publish an asset to the community (`mcp/guides/publish`, skill `gripforge-publish`): Tell the version and its licenses, get a clear yes, then publish or withdraw one version.
+- Publish an asset to the community (`mcp/guides/publish`, skill `gripforge-publish`): Have the user choose the licenses, get a clear yes, then publish or withdraw one version.
 - Add a skeleton to a model, then animate it (`mcp/guides/rig`, skill `gripforge-rig-and-animate`): Check the kind of the model, start the skeleton process, accept the version, then make an animation.
 - Let the user edit an asset in a studio (`mcp/guides/studio`, skill `gripforge-studio`): Open the studio of an asset on the right tab, give the link, then read what the user saved.
 - Manage the team of a space (`mcp/guides/team`, skill `gripforge-team`): Read the team, then invite, change a role or remove someone: a preview first, then a clear yes each time.

@@ -4,7 +4,7 @@
 
 **Publier ou retirer un asset**
 
-Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version, licences dites. Fichier importé : faire confirmer le droit de partage. Pack : dire d'abord les éléments que nul autre ne verra. Les copies restent après retrait. Recette : doc_get mcp/guides/publish.
+Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, l'utilisateur choisit ses licences ; puis obtenir un oui clair de l'utilisateur pour cet asset et cette version. Fichier importé : faire confirmer le droit de partage. Pack : dire d'abord les éléments que nul autre ne verra. Les copies restent après retrait. Recette : doc_get mcp/guides/publish.
 
 |  |  |
 | --- | --- |
@@ -53,7 +53,7 @@ Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute,
 | `asset.not_found` | Cet asset n'existe pas dans l'espace de cette clé. Lire son asset_id avec asset_search, puis rappeler. |
 | `asset.version_not_found` | Cette version n'existe pas, ou n'est plus publiée. Lire les versions avec asset_get, ou un community_id actuel avec asset_search. |
 | `asset.version_not_ready` | Cette version est encore en préparation, ou sa préparation a échoué. Lire son état avec asset_get, puis utiliser une version prête. |
-| `asset.license_private` | La licence de cet asset le garde privé. Le dire à l'utilisateur. S'il choisit des licences qui permettent le partage, les poser avec asset_update (licenses), puis publier de nouveau. |
+| `asset.license_private` | Rien n'a été publié : cet asset a la licence private-only, qui l'interdit. Le dire à l'utilisateur. S'il choisit d'autres licences, les poser avec asset_update (licenses), puis publier de nouveau. |
 | `asset.license_invalid` | Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import. |
 | `asset.license_conflict` | Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD. |
 | `asset.license_source` | Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas. |

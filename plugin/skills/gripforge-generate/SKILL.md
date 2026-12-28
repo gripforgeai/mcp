@@ -75,11 +75,13 @@ A generator makes a new asset, a process makes a new version of an asset: both a
 
 ## A 3D model from a text
 
-1. `image.generate` proposes images from the text.
-2. The user picks one. The images proposed and not kept yet are listed by `asset_search` with `proposals: true`; `asset_update` with `keep` saves one.
+1. `image.generate` draws images from the text. Read them in `result.assets` of its job: they are saved among the assets of the user, as concepts of a 3D model.
+2. The user picks one.
 3. `model3d.generate` makes the model from that image.
 
 Each start follows the steps above: a new start, and a new yes when it has a cost to confirm.
+
+An image of `result.assets` with `proposal: true`, such as those of `hud.concept`, is not saved yet: once the user picks it, `asset_update` with `keep` and `tags`, at least one that says its use, saves it. `asset_search` with `proposals: true` finds those images again, and only those.
 
 ## Processes on an asset
 

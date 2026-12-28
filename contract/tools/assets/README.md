@@ -6,7 +6,7 @@ Assets of the user and of the community. Available from version 1.0.0, which is 
   images proposed by a generation and not kept yet.
 - [asset_get](asset_get.tool.json): details, licenses, versions, files, content of a pack, temporary addresses on request.
 - [asset_update](asset_update.tool.json): name, description, tags, category, main type, licenses, current version, note
-  of a version. `keep` saves a proposed image. `media` changes the images and videos of its page: see "Images of the page"
+  of a version. `keep` saves a proposed image, with the `tags` that say its use: at least one. `media` changes the images and videos of its page: see "Images of the page"
   below. The content of a pack is changed by `pack_save`.
 - [asset_publish](asset_publish.tool.json): publishes a version, or withdraws it.
 - [asset_add](asset_add.tool.json): copies a community asset, or an asset of the user, into the assets of the user, and into a
@@ -130,7 +130,7 @@ and updating an item are the same call. Every item gives its `version`: the numb
   first with `asset_add`. A version that is not ready: `asset.pack_version_invalid`. `fields` names the item.
 - **What a published pack hides.** An item that is not published is seen by nobody else. `pack_items[].published` says which
   ones, so the agent tells the user before the yes; `pack_save` and `asset_publish` also count them in the warning
-  `asset.pack_items_unpublished`, and `asset.pack_items_private` counts those that `gripforge-only` keeps private. An item
+  `asset.pack_items_unpublished`, and `asset.pack_items_private` counts those whose license is `private-only`. An item
   whose asset was deleted cannot be listed again: `asset.pack_items_dropped`.
 - **Old versions of a pack keep versions of assets.** A version of an asset that any version of a pack holds is in use:
   `asset_delete` keeps it (`asset.version_in_use`), and `used_by` names the pack. To free it: three steps. `pack_save` writes
@@ -188,7 +188,9 @@ server writes that page from what the site holds. A code that does not exist is 
 the ones that do: `asset.category_not_found`, `asset.kind_category`, `asset.license_invalid`.
 
 **Licenses.** They are codes, which add up, and each category has its own list. Without any, a new asset gets
-`gripforge-only`, which keeps it private. `asset_update` replaces the list with the codes that the user chose; once a version
+`gripforge-only`: usable only in projects made with GripForge. It does not stop a publication, and nothing else does: an agent has
+the user choose the licenses before `asset_publish`. `private-only` is the only one that forbids it: `asset_publish` answers
+`asset.license_private`. `asset_update` replaces the list with the codes that the user chose; once a version
 is published the change shows at once in the community, so the key also needs the scope `publish`. A code that the category
 does not take answers `asset.license_invalid`, whose message lists the codes it takes. An asset that holds content taken from
 other assets must have their licenses before it is published: `asset_publish` answers `asset.license_source` otherwise, and its
@@ -282,7 +284,7 @@ pas encore sortie.
   images proposées par une génération et pas encore gardées.
 - [asset_get](asset_get.tool.json) : fiche, licences, versions, fichiers, contenu d'un pack, adresses temporaires à la demande.
 - [asset_update](asset_update.tool.json) : nom, description, étiquettes, catégorie, type principal, licences, version
-  courante, note d'une version. `keep` enregistre une image proposée. `media` change les images et vidéos de sa fiche : voir
+  courante, note d'une version. `keep` enregistre une image proposée, avec les `tags` qui disent son usage : au moins une. `media` change les images et vidéos de sa fiche : voir
   « Images de la fiche ». Le contenu d'un pack se change par `pack_save`.
 - [asset_publish](asset_publish.tool.json) : publie une version, ou la retire.
 - [asset_add](asset_add.tool.json) : copie un asset de la communauté, ou un asset de l'utilisateur, dans ceux de l'utilisateur,
@@ -400,7 +402,7 @@ le laisse tel quel, `null` prend sa dernière version prête (`latest_version` d
   `asset.pack_version_invalid`. `fields` nomme l'élément.
 - **Ce qu'un pack publié cache.** Un élément qui n'est pas publié n'est vu par personne d'autre. `pack_items[].published` dit
   lesquels, pour que l'agent le dise à l'utilisateur avant son oui ; `pack_save` et `asset_publish` les comptent aussi dans
-  l'avertissement `asset.pack_items_unpublished`, et `asset.pack_items_private` compte ceux que `gripforge-only` garde privés.
+  l'avertissement `asset.pack_items_unpublished`, et `asset.pack_items_private` compte ceux dont la licence est `private-only`.
   Un élément dont l'asset a été supprimé ne peut pas être listé à nouveau : `asset.pack_items_dropped`.
 - **Les anciennes versions d'un pack retiennent des versions d'assets.** Une version d'asset que contient une version de pack,
   même ancienne, est utilisée : `asset_delete` la garde (`asset.version_in_use`), et `used_by` nomme le pack. Pour la
@@ -444,7 +446,9 @@ n'existe pas est refusé, et le message du refus liste ceux qui existent : `asse
 `asset.license_invalid`.
 
 **Licences.** Des codes, qui se cumulent, et dont chaque catégorie a sa liste. Sans aucun, un nouvel asset reçoit
-`gripforge-only`, qui le garde privé. `asset_update` remplace la liste par les codes choisis par l'utilisateur ; dès qu'une
+`gripforge-only` : utilisable seulement dans les projets faits avec GripForge. Elle n'empêche pas une publication, et rien
+d'autre ne le fait : un agent fait choisir les licences à l'utilisateur avant `asset_publish`. `private-only` est la seule qui
+l'interdit : `asset_publish` rend `asset.license_private`. `asset_update` remplace la liste par les codes choisis par l'utilisateur ; dès qu'une
 version est publiée, le changement se voit aussitôt dans la communauté : la clé doit donc avoir aussi la portée `publish`. Un
 code que la catégorie ne prend pas rend `asset.license_invalid`, dont le message liste les codes permis. Un asset qui contient
 un contenu pris à d'autres assets doit porter leurs licences avant d'être publié : sinon `asset_publish` rend

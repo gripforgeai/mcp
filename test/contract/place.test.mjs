@@ -202,7 +202,8 @@ test('studio_open shows a place with a job to read, and nothing to pay', () => {
 		id: '$any',
 		kind: 'studio',
 		status: 'waiting_user',
-		progress: null
+		progress: null,
+		poll_after_s: 30
 	})
 	assert.deepEqual(shown.output.warnings, [])
 	assert.equal(tool('studio_open').cost, 'free')

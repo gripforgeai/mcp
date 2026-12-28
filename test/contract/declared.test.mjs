@@ -626,7 +626,17 @@ test('an agent sets the licenses that the user chose, and needs the right to pub
 			/^New asset only: license codes chosen by the user/,
 			name
 		)
-		assert.match(atImport.description, /gripforge-only/, name)
+		// The one given by default can be published: only the other one forbids it.
+		assert.match(
+			atImport.description,
+			/gripforge-only, which can be published; private-only cannot/,
+			name
+		)
+		assert.match(
+			atImport['x-fr'],
+			/gripforge-only, publiable ; private-only ne l'est pas/,
+			name
+		)
 	}
 	// Nothing says any more that a license is changed on the site only.
 	const said = JSON.stringify([
@@ -638,8 +648,15 @@ test('an agent sets the licenses that the user chose, and needs the right to pub
 		said,
 		/only they can|lui seul peut|unless changed on the site|Licenses, images/
 	)
-	// The description says that the licenses are told; how to change them is in the recipe it sends to.
-	assert.match(tool('asset_publish').description.en, /its licenses told.*mcp\/guides\/publish/)
+	// The description says that the user chooses the licenses; how to set them is in the recipe it sends to.
+	assert.match(
+		tool('asset_publish').description.en,
+		/the user chooses its licenses.*clear yes.*mcp\/guides\/publish/
+	)
+	assert.match(
+		tool('asset_publish').description.fr,
+		/l'utilisateur choisit ses licences.*oui clair.*mcp\/guides\/publish/
+	)
 	assert.match(
 		contract.guides.find(({ id }) => id === 'publish').steps[1].text.en,
 		/the user chooses the codes.*`asset_update` sets them/
@@ -1158,4 +1175,58 @@ test('two examples that share a set of test data agree on what it holds', () => 
 	)
 	// asset_search gives a thumbnail to this published texture: it is an image of its page.
 	assert.ok('media' in example('asset_get', 'published-texture').output)
+})
+
+test('nothing says that gripforge-only keeps an asset private: private-only does, and the user chooses before publishing', () => {
+	const PRIVATE = /private(?!-only)|privés?/
+	for (const { file, text } of [
+		...contract.errors.map(({ code, how_to_fix }) => ({ file: code, text: how_to_fix })),
+		...contract.guides.flatMap(({ id, steps, sections = [] }) =>
+			[...steps, ...sections].map(({ text }) => ({ file: id, text }))
+		)
+	])
+		for (const said of [text.en, text.fr])
+			for (const sentence of said.split(/[.:;](?:\s|$)/))
+				if (sentence.includes('gripforge-only'))
+					assert.doesNotMatch(sentence, PRIVATE, file)
+	const readme = readFileSync(join(CONTRACT, 'tools/assets/README.md'), 'utf8').replace(
+		/\s+/g,
+		' '
+	)
+	assert.doesNotMatch(readme, /gripforge-only`[^.;]{0,20}(?:keeps|garde)/)
+	for (const code of ['asset.pack_items_private', 'asset.license_private'])
+		for (const language of ['en', 'fr']) {
+			assert.match(fix(code)[language], /private-only/, code)
+			assert.doesNotMatch(fix(code)[language], /gripforge-only/, code)
+		}
+
+	const { steps } = contract.guides.find(({ id }) => id === 'publish')
+	const publish = steps.findIndex(({ call }) => call?.arguments.published === true)
+	const choice = steps.findIndex(({ text }) => /which license/.test(text.en))
+	assert.ok(choice >= 0 && choice < publish, 'the choice comes before the publication')
+	for (const said of Object.values(steps[choice].text))
+		for (const named of ['`gripforge-only`', '`private-only`'])
+			assert.ok(said.includes(named), named)
+	assert.match(steps[choice].text.en, /by default.*does not stop.*publication/s)
+	assert.match(steps[choice].text.fr, /par défaut.*n'empêche pas.*publication/s)
+	// At the import too: leaving the licenses out protects nothing.
+	const { steps: imports } = contract.guides.find(({ id }) => id === 'import')
+	assert.ok(
+		imports.some(({ text }) => /`private-only`/.test(text.en) && /`private-only`/.test(text.fr))
+	)
+})
+
+test('a studio job says when to read it, as every other job that runs', () => {
+	for (const { id, output } of tool('studio_open').examples)
+		if (output.job) assert.ok(output.job.poll_after_s > 0, id)
+})
+
+test('the images of a generation are read in its job, and keep is told with the tags it needs', () => {
+	const { sections } = contract.guides.find(({ id }) => id === 'generate')
+	const { text } = sections.find(({ id }) => id === 'a-3d-model-from-a-text')
+	for (const said of Object.values(text)) {
+		assert.match(said, /`result\.assets`/)
+		assert.ok(said.indexOf('`result.assets`') < said.indexOf('`proposals: true`'))
+		assert.match(said, /`keep`[^.]*`tags`/)
+	}
 })

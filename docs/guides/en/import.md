@@ -37,7 +37,7 @@ Bring files of the user into GripForge: a new asset, or a new version of an asse
 
 3. Ask the user what the analysis cannot know: the name, the category, where the file comes from (author, license as received, made by an AI or not), and the licenses of the new asset. Never guess an origin or a license: an analysis may suggest one, the user decides. `doc_search` with "asset labels" finds the categories, main types and license codes. With a normal map, ask its convention for `normal_format`.
 
-4. Import: the same files, without `analyze`, with `analysis_id` so that nothing is sent or measured twice. Add `origin` and `licenses` exactly as the user gave them: none is written in this example, so that none is copied. Without `licenses`, the asset stays private.
+4. Import: the same files, without `analyze`, with `analysis_id` so that nothing is sent or measured twice. Add `origin` and `licenses` exactly as the user gave them: none is written in this example, so that none is copied. Without `licenses`, the asset gets `gripforge-only`, which can be published later: `private-only` is the one that forbids it.
 
    ```json
    {

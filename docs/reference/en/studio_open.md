@@ -120,7 +120,8 @@ Result:
     "id": "$any",
     "kind": "studio",
     "status": "waiting_user",
-    "progress": null
+    "progress": null,
+    "poll_after_s": 30
   },
   "url": "$any",
   "opened": "link",
@@ -153,7 +154,8 @@ Result:
     "id": "$any",
     "kind": "studio",
     "status": "waiting_user",
-    "progress": null
+    "progress": null,
+    "poll_after_s": 30
   },
   "url": "$any",
   "opened": "link",
@@ -190,7 +192,8 @@ Result:
     "id": "$any",
     "kind": "studio",
     "status": "waiting_user",
-    "progress": null
+    "progress": null,
+    "poll_after_s": 30
   },
   "url": "$any",
   "opened": "link",
@@ -256,7 +259,8 @@ Result:
     "id": "$any",
     "kind": "studio",
     "status": "waiting_user",
-    "progress": null
+    "progress": null,
+    "poll_after_s": 30
   },
   "url": "$any",
   "opened": "link",

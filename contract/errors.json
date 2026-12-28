@@ -424,8 +424,8 @@
     {
       "code": "asset.pack_items_private",
       "how_to_fix": {
-        "en": "Tell the user that {count} items of this pack have the license gripforge-only, which keeps them private: they cannot be published until asset_update gives them the licenses that the user chooses.",
-        "fr": "Dire à l'utilisateur que {count} éléments de ce pack ont la licence gripforge-only, qui les garde privés : ils ne peuvent pas être publiés tant qu'asset_update ne leur donne pas les licences que l'utilisateur choisit."
+        "en": "Tell the user that {count} items of this pack have the license private-only: they cannot be published until asset_update gives them the licenses that the user chooses.",
+        "fr": "Dire à l'utilisateur que {count} éléments de ce pack ont la licence private-only : ils ne peuvent pas être publiés tant qu'asset_update ne leur donne pas les licences que l'utilisateur choisit."
       }
     },
     {
@@ -487,8 +487,8 @@
     {
       "code": "asset.license_private",
       "how_to_fix": {
-        "en": "The license of this asset keeps it private. Tell the user. If they choose licenses that allow sharing, set them with asset_update (licenses), then publish again.",
-        "fr": "La licence de cet asset le garde privé. Le dire à l'utilisateur. S'il choisit des licences qui permettent le partage, les poser avec asset_update (licenses), puis publier de nouveau."
+        "en": "Nothing was published: this asset has the license private-only, which forbids it. Tell the user. If they choose other licenses, set them with asset_update (licenses), then publish again.",
+        "fr": "Rien n'a été publié : cet asset a la licence private-only, qui l'interdit. Le dire à l'utilisateur. S'il choisit d'autres licences, les poser avec asset_update (licenses), puis publier de nouveau."
       }
     },
     {

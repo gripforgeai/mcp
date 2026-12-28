@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:4d4d5be7f801c841cb8ef5ab04665005c5f9d86e83e0d11cc2b962ee759f0f89",
+  "fingerprint": "sha256:0f6961284348ab462c85260924d5f258293b7eb9b4e274486b177fd9985d7ffd",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job: job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team. All: mcp/guides. More: doc_search.",
   "categories": [
@@ -4451,8 +4451,8 @@
     {
       "code": "asset.pack_items_private",
       "how_to_fix": {
-        "en": "Tell the user that {count} items of this pack have the license gripforge-only, which keeps them private: they cannot be published until asset_update gives them the licenses that the user chooses.",
-        "fr": "Dire à l'utilisateur que {count} éléments de ce pack ont la licence gripforge-only, qui les garde privés : ils ne peuvent pas être publiés tant qu'asset_update ne leur donne pas les licences que l'utilisateur choisit."
+        "en": "Tell the user that {count} items of this pack have the license private-only: they cannot be published until asset_update gives them the licenses that the user chooses.",
+        "fr": "Dire à l'utilisateur que {count} éléments de ce pack ont la licence private-only : ils ne peuvent pas être publiés tant qu'asset_update ne leur donne pas les licences que l'utilisateur choisit."
       }
     },
     {
@@ -4514,8 +4514,8 @@
     {
       "code": "asset.license_private",
       "how_to_fix": {
-        "en": "The license of this asset keeps it private. Tell the user. If they choose licenses that allow sharing, set them with asset_update (licenses), then publish again.",
-        "fr": "La licence de cet asset le garde privé. Le dire à l'utilisateur. S'il choisit des licences qui permettent le partage, les poser avec asset_update (licenses), puis publier de nouveau."
+        "en": "Nothing was published: this asset has the license private-only, which forbids it. Tell the user. If they choose other licenses, set them with asset_update (licenses), then publish again.",
+        "fr": "Rien n'a été publié : cet asset a la licence private-only, qui l'interdit. Le dire à l'utilisateur. S'il choisit d'autres licences, les poser avec asset_update (licenses), puis publier de nouveau."
       }
     },
     {
@@ -7531,8 +7531,8 @@
       },
       "minItems": 1,
       "maxItems": 10,
-      "description": "New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private.",
-      "x-fr": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Exemple : cc-by-4.0. Absent : gripforge-only, qui le garde privé."
+      "description": "New asset only: license codes chosen by the user, which add up. Left out: gripforge-only, which can be published; private-only cannot.",
+      "x-fr": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Absent : gripforge-only, publiable ; private-only ne l'est pas."
     },
     "upload/name": {
       "type": "string",
@@ -11196,8 +11196,8 @@
         "fr": "Publier ou retirer un asset"
       },
       "description": {
-        "en": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before, get a clear yes from the user for this asset and this version, its licenses told. Imported file: have them confirm the right to share it. Pack: tell them the items nobody else will see. Copies stay after withdrawal. Recipe: doc_get mcp/guides/publish.",
-        "fr": "Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version, licences dites. Fichier importé : faire confirmer le droit de partage. Pack : dire d'abord les éléments que nul autre ne verra. Les copies restent après retrait. Recette : doc_get mcp/guides/publish."
+        "en": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. First the user chooses its licenses; then get a clear yes from the user for this asset and version. Imported file: have them confirm the right to share it. Pack: tell them the items nobody else will see. Copies stay after withdrawal. Recipe: doc_get mcp/guides/publish.",
+        "fr": "Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, l'utilisateur choisit ses licences ; puis obtenir un oui clair de l'utilisateur pour cet asset et cette version. Fichier importé : faire confirmer le droit de partage. Pack : dire d'abord les éléments que nul autre ne verra. Les copies restent après retrait. Recette : doc_get mcp/guides/publish."
       },
       "input": {
         "type": "object",
@@ -12672,8 +12672,8 @@
             },
             "minItems": 1,
             "maxItems": 10,
-            "description": "New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private.",
-            "x-fr": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Exemple : cc-by-4.0. Absent : gripforge-only, qui le garde privé."
+            "description": "New asset only: license codes chosen by the user, which add up. Left out: gripforge-only, which can be published; private-only cannot.",
+            "x-fr": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Absent : gripforge-only, publiable ; private-only ne l'est pas."
           }
         }
       },
@@ -17315,8 +17315,8 @@
             },
             "minItems": 1,
             "maxItems": 10,
-            "description": "New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private.",
-            "x-fr": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Exemple : cc-by-4.0. Absent : gripforge-only, qui le garde privé."
+            "description": "New asset only: license codes chosen by the user, which add up. Left out: gripforge-only, which can be published; private-only cannot.",
+            "x-fr": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Absent : gripforge-only, publiable ; private-only ne l'est pas."
           }
         }
       },
@@ -20660,7 +20660,8 @@
               "id": "$any",
               "kind": "studio",
               "status": "waiting_user",
-              "progress": null
+              "progress": null,
+              "poll_after_s": 30
             },
             "url": "$any",
             "opened": "link",
@@ -20684,7 +20685,8 @@
               "id": "$any",
               "kind": "studio",
               "status": "waiting_user",
-              "progress": null
+              "progress": null,
+              "poll_after_s": 30
             },
             "url": "$any",
             "opened": "link",
@@ -20712,7 +20714,8 @@
               "id": "$any",
               "kind": "studio",
               "status": "waiting_user",
-              "progress": null
+              "progress": null,
+              "poll_after_s": 30
             },
             "url": "$any",
             "opened": "link",
@@ -20760,7 +20763,8 @@
               "id": "$any",
               "kind": "studio",
               "status": "waiting_user",
-              "progress": null
+              "progress": null,
+              "poll_after_s": 30
             },
             "url": "$any",
             "opened": "link",
@@ -23185,8 +23189,8 @@
             "fr": "Un modèle 3D depuis un texte"
           },
           "text": {
-            "en": "1. `image.generate` proposes images from the text.\n2. The user picks one. The images proposed and not kept yet are listed by `asset_search` with `proposals: true`; `asset_update` with `keep` saves one.\n3. `model3d.generate` makes the model from that image.\n\nEach start follows the steps above: a new start, and a new yes when it has a cost to confirm.",
-            "fr": "1. `image.generate` propose des images depuis le texte.\n2. L'utilisateur en choisit une. Les images proposées et pas encore gardées sont listées par `asset_search` avec `proposals: true` ; `asset_update` avec `keep` en garde une.\n3. `model3d.generate` fait le modèle depuis cette image.\n\nChaque lancement suit les étapes plus haut : un nouveau lancement, et un nouveau oui quand il a un coût à confirmer."
+            "en": "1. `image.generate` draws images from the text. Read them in `result.assets` of its job: they are saved among the assets of the user, as concepts of a 3D model.\n2. The user picks one.\n3. `model3d.generate` makes the model from that image.\n\nEach start follows the steps above: a new start, and a new yes when it has a cost to confirm.\n\nAn image of `result.assets` with `proposal: true`, such as those of `hud.concept`, is not saved yet: once the user picks it, `asset_update` with `keep` and `tags`, at least one that says its use, saves it. `asset_search` with `proposals: true` finds those images again, and only those.",
+            "fr": "1. `image.generate` dessine des images depuis le texte. Les lire dans `result.assets` de son travail : elles sont rangées dans les assets de l'utilisateur, en concepts de modèle 3D.\n2. L'utilisateur en choisit une.\n3. `model3d.generate` fait le modèle depuis cette image.\n\nChaque lancement suit les étapes plus haut : un nouveau lancement, et un nouveau oui quand il a un coût à confirmer.\n\nUne image de `result.assets` avec `proposal: true`, comme celles de `hud.concept`, n'est pas encore gardée : une fois choisie par l'utilisateur, `asset_update` avec `keep` et `tags`, au moins une qui dit son usage, la garde. `asset_search` avec `proposals: true` retrouve ces images, et elles seules."
           }
         },
         {
@@ -23290,8 +23294,8 @@
         },
         {
           "text": {
-            "en": "Import: the same files, without `analyze`, with `analysis_id` so that nothing is sent or measured twice. Add `origin` and `licenses` exactly as the user gave them: none is written in this example, so that none is copied. Without `licenses`, the asset stays private.",
-            "fr": "Importer : les mêmes fichiers, sans `analyze`, avec `analysis_id` pour que rien ne soit envoyé ni mesuré deux fois. Ajouter `origin` et `licenses` exactement comme l'utilisateur les a donnés : aucun n'est écrit dans cet exemple, pour qu'aucun ne soit recopié. Sans `licenses`, l'asset reste privé."
+            "en": "Import: the same files, without `analyze`, with `analysis_id` so that nothing is sent or measured twice. Add `origin` and `licenses` exactly as the user gave them: none is written in this example, so that none is copied. Without `licenses`, the asset gets `gripforge-only`, which can be published later: `private-only` is the one that forbids it.",
+            "fr": "Importer : les mêmes fichiers, sans `analyze`, avec `analysis_id` pour que rien ne soit envoyé ni mesuré deux fois. Ajouter `origin` et `licenses` exactement comme l'utilisateur les a donnés : aucun n'est écrit dans cet exemple, pour qu'aucun ne soit recopié. Sans `licenses`, l'asset reçoit `gripforge-only`, qui peut être publiée plus tard : c'est `private-only` qui l'interdit."
           },
           "call": {
             "tool": "asset_upload",
@@ -23699,8 +23703,8 @@
         "fr": "Publier un asset dans la communauté"
       },
       "summary": {
-        "en": "Tell the version and its licenses, get a clear yes, then publish or withdraw one version.",
-        "fr": "Dire la version et ses licences, obtenir un oui clair, puis publier ou retirer une version."
+        "en": "Have the user choose the licenses, get a clear yes, then publish or withdraw one version.",
+        "fr": "Faire choisir les licences à l'utilisateur, obtenir un oui clair, puis publier ou retirer une version."
       },
       "skill": {
         "name": "gripforge-publish",
@@ -23733,8 +23737,14 @@
         },
         {
           "text": {
-            "en": "Tell the user which asset and which version would be published, and under which licenses. For an imported file, have them confirm that they have the right to share it. For a pack, tell them the items that nobody else will see: those whose `published` is false in `pack_items`. If the licenses must change, the user chooses the codes (`doc_search` with \"asset labels\") and `asset_update` sets them.",
-            "fr": "Dire à l'utilisateur quel asset et quelle version seraient publiés, et sous quelles licences. Pour un fichier importé, lui faire confirmer qu'il a le droit de le partager. Pour un pack, lui dire les éléments que personne d'autre ne verra : ceux dont `published` vaut false dans `pack_items`. Si les licences doivent changer, l'utilisateur choisit les codes (`doc_search` avec « étiquettes d'asset ») et `asset_update` les pose."
+            "en": "Ask the user which license they want for this asset, even when it already has one: `gripforge-only` is set by default, so it says nothing of their choice, and it does not stop the publication. It lets anyone use the asset, only in projects made with GripForge. `private-only` forbids publishing: stop there. `doc_search` with \"asset labels\" says what each license allows. If the licenses must change, the user chooses the codes and `asset_update` sets them.",
+            "fr": "Demander à l'utilisateur quelle licence il veut pour cet asset, même s'il en a déjà une : `gripforge-only` est posée par défaut, elle ne dit donc rien de son choix, et elle n'empêche pas la publication. Elle laisse chacun utiliser l'asset, seulement dans des projets faits avec GripForge. `private-only` interdit de publier : s'arrêter là. `doc_search` avec « étiquettes d'asset » dit ce que permet chaque licence. Si les licences doivent changer, l'utilisateur choisit les codes et `asset_update` les pose."
+          }
+        },
+        {
+          "text": {
+            "en": "Tell the user which asset and which version would be published, and under which licenses. For an imported file, have them confirm that they have the right to share it. For a pack, tell them the items that nobody else will see: those whose `published` is false in `pack_items`.",
+            "fr": "Dire à l'utilisateur quel asset et quelle version seraient publiés, et sous quelles licences. Pour un fichier importé, lui faire confirmer qu'il a le droit de le partager. Pour un pack, lui dire les éléments que personne d'autre ne verra : ceux dont `published` vaut false dans `pack_items`."
           }
         },
         {

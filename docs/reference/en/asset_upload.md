@@ -43,7 +43,7 @@ Upload files of this computer: a new asset (give category and name) or a new ver
 | `origin.copyright` | `string` | no | Copyright notice. |
 | `origin.ai_made` | `"yes" \| "no" \| "unknown"` | no | Made by an AI. |
 | `origin.ai_tool` | `string` | no | AI or software that made it. |
-| `licenses` | `string[]` | no | New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private. |
+| `licenses` | `string[]` | no | New asset only: license codes chosen by the user, which add up. Left out: gripforge-only, which can be published; private-only cannot. |
 
 ## Result
 

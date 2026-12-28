@@ -327,7 +327,7 @@ export interface Shapes {
 	'upload/fileAs': "color" | "normal" | "height" | "roughness" | "gloss" | "metallic" | "occlusion" | "opacity" | "emissive" | "orm" | "px" | "nx" | "py" | "ny" | "pz" | "nz" | "blend"
 	/** New asset only: main type inside the category. Example: humanoid. */
 	'upload/kind': string
-	/** New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private. */
+	/** New asset only: license codes chosen by the user, which add up. Left out: gripforge-only, which can be published; private-only cannot. */
 	'upload/licenses': string[]
 	/** Needed for a new asset. */
 	'upload/name': string
@@ -726,7 +726,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before, get a clear yes from the user for this asset and this version, its licenses told. Imported file: have them confirm the right to share it. Pack: tell them the items nobody else will see. Copies stay after withdrawal. Recipe: doc_get mcp/guides/publish. */
+	/** Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. First the user chooses its licenses; then get a clear yes from the user for this asset and version. Imported file: have them confirm the right to share it. Pack: tell them the items nobody else will see. Copies stay after withdrawal. Recipe: doc_get mcp/guides/publish. */
 	asset_publish: {
 		input: {
 			/** Asset of the space of this key, from asset_search. */
@@ -893,7 +893,7 @@ export interface Tools {
 			analysis_id?: string
 			/** New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it. */
 			origin?: Shapes['upload/origin']
-			/** New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private. */
+			/** New asset only: license codes chosen by the user, which add up. Left out: gripforge-only, which can be published; private-only cannot. */
 			licenses?: Shapes['upload/licenses']
 		}
 		output: Shapes['job/jobResult']
@@ -1180,7 +1180,7 @@ export interface Tools {
 			analysis_id?: string
 			/** New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it. */
 			origin?: Shapes['upload/origin']
-			/** New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private. */
+			/** New asset only: license codes chosen by the user, which add up. Left out: gripforge-only, which can be published; private-only cannot. */
 			licenses?: Shapes['upload/licenses']
 		}
 		output: Shapes['job/jobResult']

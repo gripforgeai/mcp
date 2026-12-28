@@ -43,7 +43,7 @@ Envoie des fichiers de ce poste : nouvel asset (donner category et name) ou nouv
 | `origin.copyright` | `string` | non | Mention de copyright. |
 | `origin.ai_made` | `"yes" \| "no" \| "unknown"` | non | Fait par une IA. |
 | `origin.ai_tool` | `string` | non | IA ou logiciel qui l'a fait. |
-| `licenses` | `string[]` | non | Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Exemple : cc-by-4.0. Absent : gripforge-only, qui le garde privé. |
+| `licenses` | `string[]` | non | Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Absent : gripforge-only, publiable ; private-only ne l'est pas. |
 
 ## Résultat
 

@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:4d4d5be7f801c841cb8ef5ab04665005c5f9d86e83e0d11cc2b962ee759f0f89",
+  "fingerprint": "sha256:0f6961284348ab462c85260924d5f258293b7eb9b4e274486b177fd9985d7ffd",
   "language": "fr",
   "categories": [
     {
@@ -2897,7 +2897,7 @@
         {
           "name": "asset_publish",
           "title": "Publier ou retirer un asset",
-          "description": "Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version, licences dites. Fichier importé : faire confirmer le droit de partage. Pack : dire d'abord les éléments que nul autre ne verra. Les copies restent après retrait. Recette : doc_get mcp/guides/publish.",
+          "description": "Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, l'utilisateur choisit ses licences ; puis obtenir un oui clair de l'utilisateur pour cet asset et cette version. Fichier importé : faire confirmer le droit de partage. Pack : dire d'abord les éléments que nul autre ne verra. Les copies restent après retrait. Recette : doc_get mcp/guides/publish.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -3029,7 +3029,7 @@
             },
             {
               "code": "asset.license_private",
-              "how_to_fix": "La licence de cet asset le garde privé. Le dire à l'utilisateur. S'il choisit des licences qui permettent le partage, les poser avec asset_update (licenses), puis publier de nouveau."
+              "how_to_fix": "Rien n'a été publié : cet asset a la licence private-only, qui l'interdit. Le dire à l'utilisateur. S'il choisit d'autres licences, les poser avec asset_update (licenses), puis publier de nouveau."
             },
             {
               "code": "asset.license_invalid",
@@ -4165,7 +4165,7 @@
               "name": "licenses",
               "type": "string[]",
               "required": false,
-              "description": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Exemple : cc-by-4.0. Absent : gripforge-only, qui le garde privé."
+              "description": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Absent : gripforge-only, publiable ; private-only ne l'est pas."
             }
           ],
           "result": [
@@ -7953,7 +7953,7 @@
               "name": "licenses",
               "type": "string[]",
               "required": false,
-              "description": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Exemple : cc-by-4.0. Absent : gripforge-only, qui le garde privé."
+              "description": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Absent : gripforge-only, publiable ; private-only ne l'est pas."
             }
           ],
           "result": [
@@ -10471,7 +10471,8 @@
                   "id": "$any",
                   "kind": "studio",
                   "status": "waiting_user",
-                  "progress": null
+                  "progress": null,
+                  "poll_after_s": 30
                 },
                 "url": "$any",
                 "opened": "link",
@@ -10491,7 +10492,8 @@
                   "id": "$any",
                   "kind": "studio",
                   "status": "waiting_user",
-                  "progress": null
+                  "progress": null,
+                  "poll_after_s": 30
                 },
                 "url": "$any",
                 "opened": "link",
@@ -10515,7 +10517,8 @@
                   "id": "$any",
                   "kind": "studio",
                   "status": "waiting_user",
-                  "progress": null
+                  "progress": null,
+                  "poll_after_s": 30
                 },
                 "url": "$any",
                 "opened": "link",
@@ -10555,7 +10558,8 @@
                   "id": "$any",
                   "kind": "studio",
                   "status": "waiting_user",
-                  "progress": null
+                  "progress": null,
+                  "poll_after_s": 30
                 },
                 "url": "$any",
                 "opened": "link",

@@ -277,7 +277,9 @@ test('what nobody else will see in a published pack is told before the yes, and 
 	assert.match(description.en, /Pack: tell them the items nobody else will see/)
 	assert.match(description.fr, /Pack : dire d'abord les éléments que nul autre ne verra/)
 	// Which field says it is in the recipe that the description sends to.
-	const [, asked] = contract.guides.find(({ id }) => id === 'publish').steps
+	const { steps } = contract.guides.find(({ id }) => id === 'publish')
+	const asked = steps.find(({ text }) => /`pack_items`/.test(text.en))
+	assert.ok(steps.indexOf(asked) < steps.findIndex(({ needs_yes }) => needs_yes))
 	assert.match(asked.text.en, /those whose `published` is false in `pack_items`/)
 	assert.match(asked.text.fr, /ceux dont `published` vaut false dans `pack_items`/)
 	assert.ok([...description.en].length <= 400 && [...description.fr].length <= 400)

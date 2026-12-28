@@ -5,7 +5,7 @@ description: "Publish one version of a GripForge asset or pack to the community,
 
 # Publish an asset to the community
 
-Tell the version and its licenses, get a clear yes, then publish or withdraw one version.
+Have the user choose the licenses, get a clear yes, then publish or withdraw one version.
 
 Publishing shows one version of an asset to everyone: anyone may see it and add it to their own assets, and those copies stay after a withdrawal. It is never part of another task: an import or a generation publishes nothing.
 
@@ -22,9 +22,11 @@ Publishing shows one version of an asset to everyone: anyone may see it and add 
    }
    ```
 
-2. Tell the user which asset and which version would be published, and under which licenses. For an imported file, have them confirm that they have the right to share it. For a pack, tell them the items that nobody else will see: those whose `published` is false in `pack_items`. If the licenses must change, the user chooses the codes (`doc_search` with "asset labels") and `asset_update` sets them.
+2. Ask the user which license they want for this asset, even when it already has one: `gripforge-only` is set by default, so it says nothing of their choice, and it does not stop the publication. It lets anyone use the asset, only in projects made with GripForge. `private-only` forbids publishing: stop there. `doc_search` with "asset labels" says what each license allows. If the licenses must change, the user chooses the codes and `asset_update` sets them.
 
-3. **Only after a clear yes from the user, for this exact action.** Publish that version. The answer gives the address of its page in the community.
+3. Tell the user which asset and which version would be published, and under which licenses. For an imported file, have them confirm that they have the right to share it. For a pack, tell them the items that nobody else will see: those whose `published` is false in `pack_items`.
+
+4. **Only after a clear yes from the user, for this exact action.** Publish that version. The answer gives the address of its page in the community.
 
    ```json
    {
@@ -37,7 +39,7 @@ Publishing shows one version of an asset to everyone: anyone may see it and add 
    }
    ```
 
-4. **Only after a clear yes from the user, for this exact action.** Withdraw it the same way, with `published: false`. Tell the user that the copies already taken stay.
+5. **Only after a clear yes from the user, for this exact action.** Withdraw it the same way, with `published: false`. Tell the user that the copies already taken stay.
 
    ```json
    {
