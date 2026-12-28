@@ -8,6 +8,7 @@ declare module '*/data.js' {
 		colors: Record<string, string>
 		addressParams: string[]
 		reread: string | null
+		timeout: number
 		tools: import('./src/host/policy.js').ToolSheets
 	}
 	export default data

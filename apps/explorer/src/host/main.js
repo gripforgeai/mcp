@@ -43,23 +43,40 @@ let reread = null
 
 const status = (text) => ($('status').textContent = text)
 
-const relay = createRelay({
-	server,
-	key: () => key,
-	sheets: data.tools,
-	studioOrigins: data.studioOrigins.map((origin) => new URL(origin, location.href).origin),
-	texts,
-	onTools(names) {
-		listed = new Set(names)
-		status(fill(texts.listed, { n: names.length }))
-	},
-	onStatus(code) {
-		if (code === 401 || code === 403) status(texts.refusedKey)
-		else if (code >= 400) status(fill(texts.failed, { status: code }))
-	},
-	onOpened: showStudio,
-	onLinks: showLinks
-})
+/** What the server had to say in time, or not. */
+const noAnswer = fill(texts.noAnswer, { seconds: Math.round(data.timeout / 1000) })
+
+/**
+ * The connection in use: a key, its frame and its relay. Another key makes another one, and `end` closes the first: what
+ * the server answers to it later is not shown, since the buttons of the page would then act with the new key.
+ * @type {{ relay: ReturnType<typeof createRelay>, end: () => void } | null}
+ */
+let connection = null
+
+function openConnection() {
+	const life = new AbortController()
+	const relay = createRelay({
+		server,
+		key: () => key,
+		sheets: data.tools,
+		studioOrigins: data.studioOrigins.map((origin) => new URL(origin, location.href).origin),
+		texts: { ...texts, noAnswer },
+		signal: life.signal,
+		timeout: data.timeout,
+		onTools(names) {
+			listed = new Set(names)
+			status(fill(texts.listed, { n: names.length }))
+		},
+		onStatus(code) {
+			if (code === 401 || code === 403) status(texts.refusedKey)
+			else if (code >= 400) status(fill(texts.failed, { status: code }))
+		},
+		onNoAnswer: () => status(noAnswer),
+		onOpened: showStudio,
+		onLinks: showLinks
+	})
+	return { relay, end: () => life.abort() }
+}
 
 /** The address of the documentation page of a tool, on the site. The frame only names the tool. */
 const docs = new URL(data.docs, location.href).href
@@ -135,13 +152,24 @@ function showDoc(tool) {
 	window.open(address, '_blank', 'noopener,noreferrer')
 }
 
-async function onFrameMessage({ data: message }) {
-	if (!port || !message || typeof message !== 'object') return
+/** What the frame says of a reading the page asked for: these three words, and no other. */
+const REREAD = Object.freeze({
+	started: texts.rereadStarted,
+	waiting: texts.rereadWaiting,
+	missed: texts.rereadMissed
+})
+
+async function onFrameMessage({ data: message, target }) {
+	if (!port || target !== port || !connection || !message || typeof message !== 'object') return
 	if (message.type === 'doc') return showDoc(message.tool)
+	if (message.type === 'reread') {
+		if (Object.hasOwn(REREAD, message.state)) status(REREAD[message.state])
+		return
+	}
 	if (message.type !== 'fetch' || typeof message.id !== 'number') return
 	const answerTo = port
 	try {
-		const response = await relay.handle({
+		const response = await connection.relay.handle({
 			url: String(message.url),
 			method: String(message.method),
 			headers: Array.isArray(message.headers) ? message.headers : [],
@@ -156,6 +184,8 @@ async function onFrameMessage({ data: message }) {
 
 /** Closes the frame and forgets the key. */
 function forget(reason = texts.idle) {
+	connection?.end()
+	connection = null
 	key = ''
 	listed = new Set()
 	reread = null
@@ -175,6 +205,7 @@ function forget(reason = texts.idle) {
 function connect(typed) {
 	forget(texts.connecting)
 	key = typed
+	connection = openConnection()
 	$('forget').hidden = false
 	const created = document.createElement('iframe')
 	frame = created
@@ -249,7 +280,6 @@ $('connection').addEventListener('submit', (event) => {
 })
 $('forget').addEventListener('click', () => forget())
 $('studio-reread').addEventListener('click', () => {
-	if (!port || !reread) return
-	port.postMessage(reread)
-	status(texts.rereadAsked)
+	// The frame answers what became of it: started, waiting for its turn, or not done.
+	if (port && reread) port.postMessage(reread)
 })

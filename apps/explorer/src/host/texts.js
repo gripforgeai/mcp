@@ -25,7 +25,12 @@ export const TEXTS = {
 		openStudio: 'Open the studio',
 		expires: 'Valid until {time}.',
 		reread: 'Read the asset again',
-		rereadAsked: 'The asset is read again below.',
+		rereadStarted: 'The asset is being read again: the answer shows below.',
+		rereadWaiting: 'The asset will be read again below in a moment.',
+		rereadMissed:
+			'The asset was not read again: the tool that reads it is not ready below. Wait for the list of tools, or connect again.',
+		noAnswer:
+			'The server did not answer within {seconds} seconds: the request was given up. Try again.',
 		linkRefused: 'The server gave an address that this page does not open.',
 		links: 'Addresses of the last answer',
 		linksHelp:
@@ -60,7 +65,12 @@ export const TEXTS = {
 		openStudio: 'Ouvrir le studio',
 		expires: "Valable jusqu'à {time}.",
 		reread: "Relire l'asset",
-		rereadAsked: "L'asset est relu ci-dessous.",
+		rereadStarted: "Relecture de l'asset lancée : la réponse s'affiche ci-dessous.",
+		rereadWaiting: "L'asset va être relu ci-dessous dans un instant.",
+		rereadMissed:
+			"L'asset n'a pas été relu : l'outil qui le lit n'est pas prêt ci-dessous. Attends la liste des outils, ou reconnecte.",
+		noAnswer:
+			"Le serveur n'a pas répondu en {seconds} secondes : la demande est abandonnée. Réessaie.",
 		linkRefused: "Le serveur a donné une adresse que cette page n'ouvre pas.",
 		links: 'Adresses de la dernière réponse',
 		linksHelp:

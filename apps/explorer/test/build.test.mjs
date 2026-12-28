@@ -379,8 +379,9 @@ test('the tool that reads an asset again is one the explorer plays, and only rea
 })
 
 /**
- * sheets.js in a page of one tool, `a_get`, whose button is `run`. `later(ms)` moves the time forward; `runs` holds the
- * asset of each call.
+ * sheets.js in a page of one tool, `a_get`. As the third-party tool does, a click on its button starts a call and disables
+ * the button until the end of the call. `later(ms)` ends that call, then moves the time forward; `runs` holds the asset of
+ * each call, and `said` what the frame told the page. `replace()` destroys the sheet, button included, and draws another.
  */
 function sheetsInPage() {
 	let now = 0
@@ -389,11 +390,30 @@ function sheetsInPage() {
 	const searched = []
 	const runs = []
 	const field = { value: 'left by the user', dataset: { field: 'asset_id' }, dispatchEvent() {} }
-	const run = { disabled: false, isConnected: true, click: () => runs.push(field.value) }
+	const said = []
+	let calling = false
+	let starts = true
+	const draw = () => {
+		const button = {
+			disabled: false,
+			isConnected: true,
+			click() {
+				if (!starts) return
+				runs.push(field.value)
+				calling = button.disabled = true
+			}
+		}
+		return button
+	}
+	let run = draw()
 	const pane = {
 		dataset: { item: 'a_get' },
 		querySelector: (selector) => (selector === '.mcpi-run' ? run : null),
 		querySelectorAll: (selector) => (selector.includes('data-field') ? [field] : [])
+	}
+	const busy = (disabled) => {
+		run.disabled = disabled
+		for (const observer of [...observers]) if (observer.target === run) observer.heard()
 	}
 	const context = {
 		document: {
@@ -412,6 +432,7 @@ function sheetsInPage() {
 				this.heard = heard
 			}
 			observe(target) {
+				this.target = target
 				if (target === run) observers.add(this)
 			}
 			disconnect() {
@@ -422,30 +443,38 @@ function sheetsInPage() {
 	context.window = context
 	vm.runInNewContext(readFileSync(join(here, 'src/frame/sheets.js'), 'utf8'), context)
 	const { reread } = context.gfxSheets({
-		port: {},
+		port: { postMessage: ({ type, state }) => said.push(`${type} ${state}`) },
 		options: { sheets: { plays: { a_get: 'read', a_open: 'open', a_save: null }, texts: {} } }
 	})
 	searched.length = 0
 	return {
 		reread,
 		runs,
+		said,
 		searched,
 		later(ms) {
+			if (calling) {
+				calling = false
+				busy(false)
+			}
 			now += ms
 			const due = timers.filter(({ at }) => at <= now)
 			timers = timers.filter(({ at }) => at > now)
 			for (const { action } of due) action()
 		},
-		busy(disabled) {
-			run.disabled = disabled
-			for (const observer of [...observers]) observer.heard()
-		}
+		busy,
+		replace() {
+			run.isConnected = false
+			run = draw()
+		},
+		breakButton: () => (starts = false),
+		removeSheet: () => (pane.dataset.item = 'another')
 	}
 }
 const asked = (asset) => ({ tool: 'a_get', args: { asset_id: asset } })
 
 test('the frame only obeys the page to run a tool that reads, with plain texts', () => {
-	const { reread, searched, runs } = sheetsInPage()
+	const { reread, searched, runs, said } = sheetsInPage()
 	for (const message of [
 		{ tool: 'a_open', args: { asset_id: 'a1' } },
 		{ tool: 'a_save', args: { asset_id: 'a1' } },
@@ -457,6 +486,7 @@ test('the frame only obeys the page to run a tool that reads, with plain texts',
 	])
 		reread(message)
 	assert.deepEqual(searched, [], 'the frame looked for a tool to run')
+	assert.deepEqual(new Set(said), new Set(['reread missed']))
 	reread(asked('a1'))
 	assert.deepEqual(runs, ['a1'])
 })
@@ -492,6 +522,41 @@ test('a reading asked while the tool is running waits for its end, and only one 
 	busy(true)
 	busy(false)
 	assert.deepEqual(runs, ['a3'])
+})
+
+test('a reading does not wait for ever for a button destroyed during its call', () => {
+	const { reread, runs, busy, replace } = sheetsInPage()
+	busy(true)
+	reread(asked('a1'))
+	assert.deepEqual(runs, [])
+	// The sheet is drawn again, and the end of the call is never seen on the button that went away.
+	replace()
+	reread(asked('a2'))
+	assert.deepEqual(runs, ['a2'])
+})
+
+test('the frame tells the page what became of a reading: started, waiting, or not done', () => {
+	const paced = sheetsInPage()
+	paced.reread(asked('a1'))
+	paced.reread(asked('a2'))
+	assert.deepEqual(paced.said, ['reread started', 'reread waiting'])
+	paced.later(2000)
+	assert.deepEqual(paced.said, ['reread started', 'reread waiting', 'reread started'])
+
+	const running = sheetsInPage()
+	running.busy(true)
+	running.reread(asked('a1'))
+	assert.deepEqual(running.said, ['reread waiting'])
+
+	// No sheet for this tool on the screen, or a button that starts nothing: nothing was read, and nothing waits.
+	for (const spoil of ['removeSheet', 'breakButton']) {
+		const page = sheetsInPage()
+		page[spoil]()
+		page.reread(asked('a1'))
+		page.later(10_000)
+		assert.deepEqual(page.said, ['reread missed'], spoil)
+		assert.deepEqual(page.runs, [], spoil)
+	}
 })
 
 test('no page that the explorer opens can reach back to it, and no other window is listened to', (t) => {

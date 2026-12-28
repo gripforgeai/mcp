@@ -44,21 +44,30 @@ window.gfxSheets = ({ port, options }) => {
 	let last = -Infinity
 	/** Whether something already brings back to `next`: the end of the pause, or the end of a call. */
 	let waiting = false
+	/** The end of a call that is waited for, on the button that started it. @type {{ run: Element, stop: () => void } | null} */
+	let call = null
+	/** What became of what the page asked: `started`, `waiting` for its turn, or `missed`. The page has the words. */
+	const say = (state) => port.postMessage({ type: 'reread', state })
 
 	/**
 	 * The page asks to run a tool that only reads. Whatever the page sends, and however often, one reading at most waits and
 	 * two of them are never closer than PAUSE: the server is not called in a loop.
 	 */
 	function reread({ tool, args }) {
-		if (!Object.hasOwn(plays, tool) || plays[tool] !== 'read') return
-		if (!args || !Object.values(args).every((value) => typeof value === 'string')) return
+		if (!Object.hasOwn(plays, tool) || plays[tool] !== 'read') return say('missed')
+		if (!args || !Object.values(args).every((value) => typeof value === 'string'))
+			return say('missed')
 		next = { tool, args }
-		if (!waiting) readNext()
+		// A button that is no longer in the page may never say that its call ended.
+		if (!waiting || (call && !call.run.isConnected)) readNext()
+		if (next) say('waiting')
 	}
 
 	/** Runs the tool with these arguments and no other, as the user would: on its sheet, by its button. */
 	function readNext() {
 		waiting = false
+		call?.stop()
+		call = null
 		if (!next) return
 		const left = last + PAUSE - performance.now()
 		if (left > 0) {
@@ -76,7 +85,7 @@ window.gfxSheets = ({ port, options }) => {
 		const run = pane?.querySelector('.mcpi-run')
 		if (run?.disabled) return afterCall(run)
 		next = null
-		if (!run) return
+		if (!run) return say('missed')
 		last = performance.now()
 		// What the user had left in the form, such as an older version, is not what was asked.
 		for (const field of pane.querySelectorAll('.mcpi-form [data-field]')) {
@@ -84,17 +93,18 @@ window.gfxSheets = ({ port, options }) => {
 			field.dispatchEvent(new Event('input', { bubbles: true }))
 		}
 		run.click()
+		// The tool disables its button for the time of the call: without that, nothing was asked.
+		say(run.disabled ? 'started' : 'missed')
 	}
 
 	/** A call of this tool is on its way: its answer may be older than what is asked. The reading comes right after it. */
 	function afterCall(run) {
 		waiting = true
 		const end = new MutationObserver(() => {
-			if (run.disabled) return
-			end.disconnect()
-			readNext()
+			if (!run.disabled) readNext()
 		})
 		end.observe(run, { attributes: true, attributeFilter: ['disabled'] })
+		call = { run, stop: () => end.disconnect() }
 	}
 	return { reread }
 }

@@ -254,6 +254,7 @@ const hostHtml = (server) => `<!doctype html>
  * @param {string} [options.server] address of the MCP server, absolute, or a path of the site that serves the page
  * @param {string} [options.docs] address under which each tool has its documentation page
  * @param {string[]} [options.studioOrigins] origins where an opened studio may be
+ * @param {number} [options.timeout] time the server has to answer, in milliseconds, in place of the one of explorer.json
  * @param {import('./src/host/policy.js').NotPlayed} [options.notPlayed] in place of the one of explorer.json
  * @param {{ tools: any[], version: string }} [options.manifest]
  * @param {object} [options.pinned] in place of vendor.json, for its test
@@ -318,6 +319,7 @@ export function build(options = {}) {
 		docs: options.docs ?? settings.docs,
 		studioOrigins: options.studioOrigins ?? settings.studioOrigins,
 		colors: settings.colors,
+		timeout: options.timeout ?? settings.timeout,
 		reread: rereadToolOf(manifest, {
 			reread: settings.reread,
 			notPlayed: options.notPlayed ?? settings.notPlayed

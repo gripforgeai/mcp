@@ -21,9 +21,15 @@ A page that draws the frame itself keeps these duties: `sandbox="allow-scripts"`
 with `relay.js`; a frame that loads twice is closed. It must be of the site that serves `frame.html`: the bridge starts
 nothing for a page of another origin, when the browser says who drew the frame.
 
+One relay is one connection: make another one with `createRelay` for each key, with a `signal` that is aborted when the key
+changes or is forgotten. Without it, a late answer of the first key reaches the page while the second one is in use. `timeout`
+is the time the server has to answer, 60 seconds without it; `onNoAnswer` says that it passed, and `texts.noAnswer` is the
+error the frame then reads.
+
 Messages between the page and the frame: the frame says `gfx:ready`; the page answers `gfx:init` with a private channel
 and the options (language, texts, colours, address of the server, examples). On that channel the frame sends `fetch`
-(a request to pass on) and `doc` (the name of a tool whose documentation the user asked for); the page sends `response`,
+(a request to pass on), `doc` (the name of a tool whose documentation the user asked for) and `reread` (`{ type, state }`: what
+became of a reading the page asked for, `started`, `waiting` or `missed`); the page sends `response`,
 `refused`, `reread` (`{ type, tool, args }`: run this tool, which only reads, with these arguments) or `stop`. Nothing else.
 
 The explorer sends `reread` when the user clicks its button. A page that shows the studio itself, in a frame of its own next to
@@ -48,7 +54,11 @@ déclare comme adresse et de chaque texte qui commence par `http://` ou `https:/
 une seule forme ; il garde les adresses d'une réponse pour la page, qui les liste. Le cadre n'a aucun réseau : ce
 qu'il lit ne peut pas sortir, et `clean.js` n'est pas ce qui protège. `policy.js` tient la liste fermée
 de ce qui passe et la règle qui dit si un outil se joue. `studio.js` juge où mène une adresse donnée par le serveur, et écrit le
-message qui fait relire un asset par le cadre. `texts.js` porte tous les textes, en anglais et en français. `build.mjs` ajoute `data.js`. La page envoie au cadre
+message qui fait relire un asset par le cadre. `texts.js` porte tous les textes, en anglais et en français. `build.mjs` ajoute `data.js`. Un relais vaut pour une connexion : en faire un par
+clé avec `createRelay`, avec un `signal` interrompu quand la clé change ou est oubliée ; sans lui, une réponse tardive de la
+première clé atteint la page quand la deuxième sert. `timeout` est le temps laissé au serveur, 60 secondes sans lui, `onNoAnswer`
+dit qu'il est passé, et `texts.noAnswer` est l'erreur que lit alors le cadre. Le cadre envoie `fetch`, `doc`, et `reread` (ce que
+devient une relecture demandée : `started`, `waiting` ou `missed`). La page envoie au cadre
 `response`, `refused`, `reread` (lancer cet outil, qui ne fait que lire, avec ces arguments) ou `stop`, et rien d'autre. L'explorateur envoie
 `reread` quand l'utilisateur clique sur son bouton. Une page qui montre elle-même le studio, dans un cadre à elle, peut l'envoyer
 quand le studio dit avoir enregistré. Elle **doit** contrôler les deux, à chaque message : `event.source` est la fenêtre du

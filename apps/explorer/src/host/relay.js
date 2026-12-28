@@ -21,17 +21,24 @@ import { ASSET, studioLink } from './studio.js'
  * `server` is the only address a request may reach. `key` gives the key at the moment of a request: it is never kept
  * here. `studioOrigins` says where the page accepts to lead. `onTools` gets the tools the server listed, `onStatus`
  * the HTTP status of each of its answers, and `onLinks` the addresses of an answer, which the frame read as handles.
+ *
+ * One relay serves one connection, with one key. `signal` ends it: its requests are given up, and an answer that comes later
+ * is told to nobody. `timeout` is the time the server has to answer in full, in milliseconds; past it the request is given
+ * up, the frame reads an error, and `onNoAnswer` is called.
  * @typedef {{
  *   server: string,
  *   key: () => string,
  *   sheets: ToolSheets,
  *   studioOrigins: readonly string[],
- *   texts: { notPlayed: string, notRelayed: string },
+ *   texts: { notPlayed: string, notRelayed: string, noAnswer?: string },
+ *   signal?: AbortSignal,
+ *   timeout?: number,
  *   fetch?: typeof fetch,
  *   onTools?: (names: string[]) => void,
  *   onOpened?: (opened: Opened) => void,
  *   onLinks?: (links: Link[]) => void,
- *   onStatus?: (status: number) => void
+ *   onStatus?: (status: number) => void,
+ *   onNoAnswer?: () => void
  * }} RelayOptions
  */
 
@@ -92,7 +99,12 @@ const json = (status, message) => ({
 	body: message ? JSON.stringify(message) : ''
 })
 
-/** Thrown to the frame as a failed request: it reached nothing. */
+/** Time the server has to answer, in milliseconds, unless the page says another one. */
+export const PATIENCE = 60_000
+/** The code of a JSON-RPC error for a request that got no answer in time, as the MCP SDK writes it. */
+const NO_ANSWER = -32001
+
+/** Thrown to the frame as a failed request: it reached nothing, or its connection is over. */
 export class Refused extends Error {}
 
 /**
@@ -100,7 +112,7 @@ export class Refused extends Error {}
  * @returns {{ handle: (request: FrameRequest) => Promise<FrameResponse> }}
  */
 export function createRelay(options) {
-	const { sheets, studioOrigins, texts } = options
+	const { sheets, studioOrigins, texts, signal, timeout = PATIENCE } = options
 	const send = options.fetch ?? ((...args) => globalThis.fetch(...args))
 	const server = new URL(options.server).href
 	/** Handles given so far: each one names one address of one answer. */
@@ -111,6 +123,7 @@ export function createRelay(options) {
 	 * @returns {Promise<FrameResponse>}
 	 */
 	async function handle(request) {
+		if (signal?.aborted) throw new Refused('connection')
 		let target
 		try {
 			target = new URL(request.url).href
@@ -129,6 +142,8 @@ export function createRelay(options) {
 		let asset
 		/** @type {string | undefined} */
 		let sent
+		/** What a JSON-RPC answer repeats. @type {unknown} */
+		let id
 		if (method === 'POST') {
 			let message
 			try {
@@ -141,6 +156,7 @@ export function createRelay(options) {
 			// The server gets the message that was judged, written again: never the text of the frame, which could
 			// say something else to a server that reads it another way (a name written twice, for one).
 			sent = JSON.stringify(message)
+			id = message.id
 			asset = message.params?.arguments?.[ASSET]
 		}
 
@@ -149,18 +165,47 @@ export function createRelay(options) {
 		for (const [name, value] of request.headers)
 			if (SENT_HEADERS.includes(String(name).toLowerCase())) headers.set(name, value)
 		if (key) headers.set('authorization', `Bearer ${key}`)
-		const response = await send(server, {
-			method,
-			headers,
-			body: sent,
-			credentials: 'omit',
-			redirect: 'error',
-			referrerPolicy: 'no-referrer',
-			cache: 'no-store'
-		})
+		const giveUp = new AbortController()
+		const end = () => giveUp.abort()
+		let late = false
+		const timer = setTimeout(() => {
+			late = true
+			end()
+		}, timeout)
+		signal?.addEventListener('abort', end)
+		let response, text
+		try {
+			response = await send(server, {
+				method,
+				headers,
+				body: sent,
+				credentials: 'omit',
+				redirect: 'error',
+				referrerPolicy: 'no-referrer',
+				cache: 'no-store',
+				signal: giveUp.signal
+			})
+			text = await response.text()
+		} catch (error) {
+			if (signal?.aborted) throw new Refused('connection', { cause: error })
+			if (!late) throw error
+			options.onNoAnswer?.()
+			if (id === undefined || !texts.noAnswer)
+				throw new Refused('no answer', { cause: error })
+			return json(200, {
+				jsonrpc: '2.0',
+				id,
+				error: { code: NO_ANSWER, message: texts.noAnswer }
+			})
+		} finally {
+			clearTimeout(timer)
+			signal?.removeEventListener('abort', end)
+		}
+		// The connection may have ended while the answer was read: the page and the frame are then those of another one.
+		if (signal?.aborted) throw new Refused('connection')
 		options.onStatus?.(response.status)
 		const contentType = response.headers.get('content-type') ?? ''
-		const { stream, parts } = partsOf(await response.text(), contentType)
+		const { stream, parts } = partsOf(text, contentType)
 		// The frame reads what the page wrote again from each message: without the key, wherever a server would
 		// repeat it, and with a handle in place of each address. The page keeps the addresses.
 		/** @type {Map<string, string>} */

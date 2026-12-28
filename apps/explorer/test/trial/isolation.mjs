@@ -18,6 +18,8 @@ const TOKEN = ['one', 'time', 'token', '81c3e5d7a9'].join('-')
 
 /** The whole trial, in milliseconds. A little before, the browser is closed: the trial then fails at once. */
 const TIMEOUT = 240_000
+/** The time the page of the trial gives to the server, in milliseconds: shorter than the real one, to see it end. */
+const PATIENCE = 8000
 
 /**
  * Written in a page: a peer connection that asks the outside for its address, as a script that wants out would.
@@ -54,7 +56,13 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 		})
 	})
 	t.after(() => site.close())
-	const built = build({ out, server: '/mcp', docs: '/mcp-docs/', studioOrigins: [site.studio] })
+	const built = build({
+		out,
+		server: '/mcp',
+		docs: '/mcp-docs/',
+		studioOrigins: [site.studio],
+		timeout: PATIENCE
+	})
 
 	const chrome = await startChrome(program)
 	// The browser never outlives the trial: closed when it ends, and before the time given to the trial runs out.
@@ -610,8 +618,12 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 			await run(`document.getElementById('studio-reread').textContent`),
 			'Read the asset again'
 		)
+		const status = () => run(`document.getElementById('status').textContent`)
 		await run(`document.getElementById('studio-reread').click()`)
 		await until('the asset read again', async () => calls().length > before)
+		await until('what the page says of it', status, (text) =>
+			/^The asset is being read/.test(text)
+		)
 		// One click, one reading: nothing asks again by itself.
 		await wait(3000)
 		const [call, ...others] = calls().slice(before)
@@ -635,7 +647,11 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 		// Fifty clicks at once: one reading now, one after the pause of the frame, and no more.
 		const once = calls().length
 		await run(`for (let i = 0; i < 50; i++) document.getElementById('studio-reread').click()`)
-		await wait(6000)
+		// The second one waits, and the page does not say that it was read.
+		await until('a reading that waits', status, (text) => /will be read again/.test(text))
+		assert.equal(calls().length - once, 1)
+		await until('the second reading', status, (text) => /^The asset is being read/.test(text))
+		await wait(4000)
 		assert.equal(calls().length - once, 2)
 		// Back to the sheet the next steps look at.
 		await run(
@@ -758,6 +774,90 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 		assert.equal(await run(`document.getElementById('frame')`), null)
 		assert.equal(await run(`document.getElementById('status').textContent`), 'Not connected.')
 	})
+
+	/** In the sheet of studio_open, an asset and a click on "Run". */
+	const openStudio = async () => {
+		const pane = `document.querySelector('.mcpi-pane[data-item="studio_open"]')`
+		await run(
+			`[...document.querySelectorAll('.mcpi-pick')].find((pick) => pick.textContent === 'studio_open').click()`,
+			frame
+		)
+		await until('the sheet of studio_open', () =>
+			run(`Boolean(${pane}?.querySelector('.mcpi-run'))`, frame)
+		)
+		await run(
+			`(() => {
+				const field = ${pane}.querySelector('[data-field="asset_id"]')
+				field.value = 'a1'
+				field.dispatchEvent(new Event('input', { bubbles: true }))
+				${pane}.querySelector('.mcpi-run').click()
+			})()`,
+			frame
+		)
+		return pane
+	}
+	const isOpening = (body) => body.includes('"studio_open"')
+	const openings = () => site.sent.filter(({ body }) => isOpening(body)).length
+
+	await t.test(
+		'an answer of a connection that was replaced or forgotten changes nothing',
+		async () => {
+			for (const replaced of [true, false]) {
+				frame = await connect()
+				let answer = () => {}
+				site.gate.hold = (body) =>
+					isOpening(body) ? new Promise((resolve) => (answer = resolve)) : undefined
+				const before = openings()
+				await openStudio()
+				await until('the call of the first connection', async () => openings() > before)
+				if (replaced) frame = await connect()
+				else await run(`document.getElementById('forget').click()`)
+				answer()
+				await wait(700)
+				site.gate.hold = () => undefined
+				assert.equal(await run(`document.getElementById('studio').hidden`), true)
+				assert.equal(await run(`document.getElementById('links').hidden`), true)
+				const read = () =>
+					site.sent.filter(({ body }) => body.includes('"asset_get"')).length
+				const once = read()
+				await run(`document.getElementById('studio-reread').click()`)
+				await wait(300)
+				assert.equal(read(), once)
+				const said = await run(`document.getElementById('status').textContent`)
+				assert.match(said, replaced ? /tools read from the server/ : /^Not connected\.$/)
+			}
+		}
+	)
+
+	await t.test(
+		'a silent server is given up, the page says it, and the next call works',
+		async () => {
+			frame = await connect()
+			let answer = () => {}
+			site.gate.hold = (body) =>
+				isOpening(body) ? new Promise((resolve) => (answer = resolve)) : undefined
+			const pane = await openStudio()
+			await until(
+				'the end of the wait',
+				() => run(`document.getElementById('status').textContent`),
+				(text) => /did not answer within 8 seconds/.test(text)
+			)
+			await until('the button again', () =>
+				run(`!${pane}.querySelector('.mcpi-run').disabled`, frame)
+			)
+			assert.match(
+				await run(`${pane}.querySelector('.mcpi-res').textContent`, frame),
+				/did not answer within 8 seconds/
+			)
+			answer()
+			site.gate.hold = () => undefined
+			assert.equal(await run(`document.getElementById('studio').hidden`), true)
+			await openStudio()
+			await until('the studio, at the next call', () =>
+				run(`!document.getElementById('studio').hidden`)
+			)
+		}
+	)
 
 	await t.test(
 		'frame.html outside of a closed frame: the third-party tool is not even loaded',

@@ -20,6 +20,9 @@ opens no window. Everything stays on the computer: the fake MCP server, a site t
   `Cross-Origin-Embedder-Policy: credentialless`), has no `opener` in its tab and does not learn where it was opened from;
 - the button "Read the asset again" makes the frame read it once, without what the user had left in the form; fifty clicks
   at once make two readings; the message of a studio that saved, sent to the page, asks for nothing;
+- the page says that a reading started, or that it waits;
+- the answer to a call of a key that was replaced, or forgotten, shows nothing, and no reading leaves with the other key;
+- a server that does not answer is given up, the page and the sheet say it, and the next call works;
 - the documentation of a tool is opened by the page, for a tool the server listed only;
 - a frame that tries to leave is closed, and the key forgotten; the same for another address of the site itself;
 - `frame.html` opened by itself, or in a frame that is not closed, never loads the third-party tool; in a closed
@@ -36,7 +39,7 @@ et liste les outils du serveur ; que le cadre n'a ni origine, ni stockage, ni co
 est sur chaque demande reçue par le serveur et nulle part dans le cadre ; que rien ne sort du cadre (demandes, images,
 scripts, feuilles, sockets, cadres, formulaires, fenêtres, déplacement de la page ou du cadre, connexions pair à pair,
 indices de préconnexion, ping d'un lien) ; qu'un studio s'ouvre par
-l'adresse du serveur, dont le cadre lit une poignée et la page montre le lien ; que ce studio, envoyé avec les en-têtes d'isolation du vrai, n'a pas d'`opener` dans son onglet ; que le bouton « Relire l'asset » fait relire l'asset une fois par le cadre, et cinquante clics d'un coup deux fois ; que la documentation d'un outil est ouverte par la page ; qu'un
+l'adresse du serveur, dont le cadre lit une poignée et la page montre le lien ; que ce studio, envoyé avec les en-têtes d'isolation du vrai, n'a pas d'`opener` dans son onglet ; que le bouton « Relire l'asset » fait relire l'asset une fois par le cadre, et cinquante clics d'un coup deux fois ; que la réponse d'une clé remplacée ou oubliée ne montre rien ; qu'un serveur muet est abandonné, et que l'appel suivant marche ; que la documentation d'un outil est ouverte par la page ; qu'un
 cadre qui tente de partir est fermé et la clé oubliée, y compris vers une autre adresse du site ; que `frame.html`
 ouvert seul ne charge jamais l'outil tiers, et que dessiné dans un cadre fermé par une page d'un autre site il ne dit
 rien. `chrome.mjs` pilote le navigateur par son protocole de débogage,

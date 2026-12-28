@@ -517,3 +517,122 @@ test('a refused key is said to the page, and a server that repeats the key is no
 	assert.equal(answer.body, '{"echo":"Bearer hidden","again":"hidden"}')
 	assert.deepEqual(answer.headers, [['content-type', 'application/json']])
 })
+
+/** A server that answers when the test says so, or when the request is given up, as `fetch` does. */
+function slowServer() {
+	const waiting = []
+	const fetch = (address, { signal, headers }) =>
+		new Promise((resolve, reject) => {
+			const answer = (message) =>
+				resolve(
+					new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, ...message }), {
+						headers: { 'content-type': 'application/json' }
+					})
+				)
+			waiting.push({ answer, signal, headers })
+			signal?.addEventListener('abort', () => reject(signal.reason))
+		})
+	return { fetch, waiting }
+}
+const ADDRESS = 'https://gripforge.ai/mcp'
+const openStudio = (id = 1) => ({
+	url: ADDRESS,
+	method: 'POST',
+	headers: [],
+	body: JSON.stringify({
+		jsonrpc: '2.0',
+		...(id === null ? {} : { id }),
+		method: 'tools/call',
+		params: { name: 'studio_open', arguments: { asset_id: 'a1' } }
+	})
+})
+async function slowPage(options) {
+	const { readManifest } = await fakeBackend()
+	const { waiting, fetch } = slowServer()
+	const heard = []
+	const hear = (name) => () => heard.push(name)
+	const relay = createRelay({
+		server: ADDRESS,
+		key: () => KEY,
+		sheets: sheetsOf(readManifest()),
+		studioOrigins: [STUDIO],
+		texts: { ...texts, noAnswer: 'no answer in time' },
+		fetch,
+		onTools: hear('tools'),
+		onOpened: hear('opened'),
+		onLinks: hear('links'),
+		onStatus: hear('status'),
+		onNoAnswer: hear('no answer'),
+		...options
+	})
+	return { relay, waiting, heard }
+}
+const OPENED = { result: { structuredContent: { url: `${STUDIO}/embed/?token=x`, job: null } } }
+
+test('a connection that ended learns nothing more: its requests are given up, a late answer is dropped', async () => {
+	const ended = new AbortController()
+	const { relay, waiting, heard } = await slowPage({ signal: ended.signal })
+	const given = assert.rejects(relay.handle(openStudio()), Refused)
+	ended.abort()
+	await given
+	assert.equal(waiting[0].signal.aborted, true)
+	// Nothing is sent any more, with any key.
+	await assert.rejects(relay.handle(openStudio()), Refused)
+	assert.equal(waiting.length, 1)
+	assert.deepEqual(heard, [])
+
+	// Even a request that nothing can stop: the answer is there, and the page does not hear it.
+	const deaf = new AbortController()
+	const slow = slowServer()
+	const second = await slowPage({
+		signal: deaf.signal,
+		fetch: (address, init) => slow.fetch(address, { ...init, signal: undefined })
+	})
+	const dropped = assert.rejects(second.relay.handle(openStudio()), Refused)
+	deaf.abort()
+	slow.waiting[0].answer(OPENED)
+	await dropped
+	assert.deepEqual(second.heard, [])
+})
+
+test('a silent server is given up after a time: the frame reads an error, the page is told', async () => {
+	const { relay, waiting, heard } = await slowPage({ timeout: 40 })
+	const answer = await relay.handle(openStudio(7))
+	assert.equal(waiting[0].signal.aborted, true)
+	assert.deepEqual(heard, ['no answer'])
+	assert.equal(answer.status, 200)
+	assert.deepEqual(JSON.parse(answer.body), {
+		jsonrpc: '2.0',
+		id: 7,
+		error: { code: -32001, message: 'no answer in time' }
+	})
+	// A message that waits for no answer gets none.
+	await assert.rejects(relay.handle(openStudio(null)))
+
+	// An answer that starts and never ends is the same silence.
+	const cut = await slowPage({
+		timeout: 40,
+		fetch: async (address, { signal }) =>
+			new Response(
+				new ReadableStream({
+					start(stream) {
+						stream.enqueue(new TextEncoder().encode('{"jsonrpc":'))
+						signal.addEventListener('abort', () => stream.error(signal.reason))
+					}
+				}),
+				{ headers: { 'content-type': 'application/json' } }
+			)
+	})
+	assert.match((await cut.relay.handle(openStudio(8))).body, /no answer in time/)
+	assert.deepEqual(cut.heard, ['no answer'])
+})
+
+test('an answer in time is read, and the time given ends with it', async () => {
+	const { relay, waiting, heard } = await slowPage({ timeout: 60 })
+	const asked = relay.handle(openStudio())
+	waiting[0].answer(OPENED)
+	assert.match((await asked).body, /link:1/)
+	await new Promise((resolve) => setTimeout(resolve, 120))
+	assert.equal(waiting[0].signal.aborted, false)
+	assert.deepEqual(heard, ['status', 'opened', 'links'])
+})

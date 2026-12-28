@@ -46,9 +46,20 @@ needs nothing but an asset; without one, the button is not there.
 
 The frame runs the tool on its sheet, and the request goes through the page like any other. It leaves two seconds at least
 between two readings, and one at most waits, the last one asked: whatever the page sends, the server is not called in a loop.
+It tells the page what became of the click, and the page says it: the reading started, waits for its turn, or could not be
+done.
 
 A page that shows the studio itself, in a frame next to the closed one, can ask when the studio says it saved: see
 [src/host](src/host/README.md).
+
+## Another key, or no answer
+
+One connection has one key. Another key, or "Forget the key", ends the first connection: its requests are given up, and what
+the server would still answer is not shown, neither by the page nor by the frame.
+
+The server has 60 seconds to answer in full (`timeout` in [explorer.json](explorer.json), in milliseconds). Past that, the
+request is given up, the page and the sheet of the tool say so, and the button works again. The server may still have done
+what was asked: here, it only reads, or opens a studio. "Cancel", in the sheet, stops waiting before that.
 
 ## Build
 
@@ -64,7 +75,7 @@ node build.mjs               # writes dist/
 | `--studio-origin <origin>` | `https://gripforge.ai` and `https://embed.gripforge.ai` | Where an opened studio may be. May be given several times.                                     |
 | `--out <folder>`           | `dist`                                                  | Folder to write. It is emptied first.                                                          |
 
-The defaults are in [explorer.json](explorer.json), with `notPlayed` and `reread` (see above) and `colors`: values for the
+The defaults are in [explorer.json](explorer.json), with `notPlayed`, `reread` and `timeout` (see above) and `colors`: values for the
 `--mcpi-*` properties, sent to the frame, for a site that wants its own colours without touching the sheet.
 
 `dist/` is a folder of static files. Nothing in this repository deploys it.
@@ -194,13 +205,20 @@ lien, le bouton « Relire l'asset » demande au cadre de lancer l'outil nommé p
 sur l'asset que le cadre a demandé d'ouvrir. Un clic demande une fois, et rien n'est demandé sans clic. La construction ne garde
 cet outil que s'il se joue, ne fait que lire, et n'a besoin que d'un asset ; sans lui, pas de bouton. Le cadre laisse deux
 secondes au moins entre deux relectures, et une seule attend au plus, la dernière demandée : quoi que la page envoie, le
-serveur n'est pas appelé en boucle. Une page qui montre elle-même le studio, dans un cadre à côté du cadre fermé, peut demander
+serveur n'est pas appelé en boucle. Il dit à la page ce que devient le clic, et la page le dit : relecture lancée, en attente
+de son tour, ou pas faite. Une page qui montre elle-même le studio, dans un cadre à côté du cadre fermé, peut demander
 la relecture quand le studio dit avoir enregistré : voir [src/host](src/host/README.md).
+
+**Une autre clé, ou pas de réponse.** Une connexion a une clé. Une autre clé, ou « Oublier la clé », met fin à la première : ses
+demandes sont abandonnées, et ce que le serveur répondrait encore ne se montre ni dans la page ni dans le cadre. Le serveur a
+60 secondes pour répondre en entier (`timeout` dans [explorer.json](explorer.json), en millisecondes). Ensuite, la demande
+est abandonnée, la page et la fiche de l'outil le disent, et le bouton remarche. Le serveur peut avoir fait ce qui était
+demandé : ici, il ne fait que lire, ou ouvrir un studio. « Annuler », dans la fiche, cesse d'attendre avant.
 
 **Construire.** `npm ci` dans ce dossier, puis `node build.mjs`, qui écrit `dist/`. Options : `--server` (le seul
 serveur que la page peut joindre ; un chemin comme `/mcp` désigne le site qui sert la page), `--docs` (où chaque outil
 a sa page : `<adresse><outil>/`), `--studio-origin` (où un studio ouvert peut se trouver, plusieurs fois possible),
-`--out`. Les valeurs par défaut sont dans [explorer.json](explorer.json), avec `notPlayed`, `reread` et `colors`, pour changer
+`--out`. Les valeurs par défaut sont dans [explorer.json](explorer.json), avec `notPlayed`, `reread`, `timeout` et `colors`, pour changer
 les couleurs sans toucher à la feuille. Rien dans ce dépôt ne déploie `dist/`.
 
 **Servir.** Le serveur doit accepter les demandes de l'origine de la page (CORS, en-tête `authorization`), ou être sur
