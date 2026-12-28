@@ -1,6 +1,7 @@
 /*
  * GripForge colours over the third-party tool. This sheet is the only place where its look is changed: it sets the
- * custom properties the tool reads (--mcpi-*), and hides what the explorer does not offer. No rule of the tool is copied.
+ * custom properties the tool reads (--mcpi-*), hides what the explorer does not offer, and keeps the help of a field in
+ * view. No rule of the tool is copied.
  * The page may send other colours for the same properties: see README.md.
  */
 :root {
@@ -76,4 +77,12 @@ body {
 }
 .mcpi a {
 	color: var(--mcpi-accent);
+}
+
+/*
+ * The tool shows the help of a field only while it has the focus. Pressing a button took the focus away, the help went,
+ * and the button moved from under the mouse: the press was lost. The help always shows, so that nothing moves.
+ */
+.mcpi-field .mcpi-hint:not([hidden]) {
+	display: block;
 }

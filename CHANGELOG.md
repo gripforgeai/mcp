@@ -187,6 +187,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Fixed: the recipe `export` says that an item of a pack from another space is given with `community_id` alone, without `version`.
 - Fixed: an image refused by `media_upload` (type, size, content, unknown upload) is sent again as an image of the page: the texts
   only sent to the tools that import an asset.
+- Fixed: in the explorer, the help of a field always shows. It went when the field lost the focus, the button moved, and the first
+  press was lost.
 
 ## 0.1.168
 

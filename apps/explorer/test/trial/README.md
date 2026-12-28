@@ -24,6 +24,8 @@ opens no window. Everything stays on the computer: the fake MCP server, a site t
 - the answer to a call of a key that was replaced, or forgotten, shows nothing, and no reading leaves with the other key;
 - a server that does not answer is given up, the page and the sheet say it, and the next call works;
 - the same with the page as it is delivered, with its real time and the one of the third-party tool: the page ends first;
+- after a field of `studio_open` was filled, pressing the button moves nothing and makes one call, at the first press: dark and
+  light, wide and narrow;
 - "Cancel" gives the request up: no studio shows, and the page does not speak of a silent server;
 - the documentation of a tool is opened by the page, for a tool the server listed only;
 - a frame that tries to leave is closed, and the key forgotten; the same for another address of the site itself;
@@ -41,7 +43,7 @@ et liste les outils du serveur ; que le cadre n'a ni origine, ni stockage, ni co
 est sur chaque demande reçue par le serveur et nulle part dans le cadre ; que rien ne sort du cadre (demandes, images,
 scripts, feuilles, sockets, cadres, formulaires, fenêtres, déplacement de la page ou du cadre, connexions pair à pair,
 indices de préconnexion, ping d'un lien) ; qu'un studio s'ouvre par
-l'adresse du serveur, dont le cadre lit une poignée et la page montre le lien ; que ce studio, envoyé avec les en-têtes d'isolation du vrai, n'a pas d'`opener` dans son onglet ; que le bouton « Relire l'asset » fait relire l'asset une fois par le cadre, et cinquante clics d'un coup deux fois ; que la réponse d'une clé remplacée ou oubliée ne montre rien ; qu'« Annuler » abandonne la demande ; qu'un serveur muet est abandonné, et que l'appel suivant marche ; qu'avec les vrais délais de la page et de l'outil tiers, la page finit la première ; que la documentation d'un outil est ouverte par la page ; qu'un
+l'adresse du serveur, dont le cadre lit une poignée et la page montre le lien ; que ce studio, envoyé avec les en-têtes d'isolation du vrai, n'a pas d'`opener` dans son onglet ; que le bouton « Relire l'asset » fait relire l'asset une fois par le cadre, et cinquante clics d'un coup deux fois ; que la réponse d'une clé remplacée ou oubliée ne montre rien ; qu'après avoir rempli un champ de `studio_open`, appuyer sur le bouton ne déplace rien et fait un seul appel, au premier appui, en clair et en sombre, large et étroit ; qu'« Annuler » abandonne la demande ; qu'un serveur muet est abandonné, et que l'appel suivant marche ; qu'avec les vrais délais de la page et de l'outil tiers, la page finit la première ; que la documentation d'un outil est ouverte par la page ; qu'un
 cadre qui tente de partir est fermé et la clé oubliée, y compris vers une autre adresse du site ; que `frame.html`
 ouvert seul ne charge jamais l'outil tiers, et que dessiné dans un cadre fermé par une page d'un autre site il ne dit
 rien. `chrome.mjs` pilote le navigateur par son protocole de débogage,

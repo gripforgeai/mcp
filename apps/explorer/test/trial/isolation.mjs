@@ -909,6 +909,143 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 	)
 
 	await t.test(
+		'leaving a field moves nothing: the first press of the button makes the call',
+		async () => {
+			const pane = `document.querySelector('.mcpi-pane[data-item="studio_open"]')`
+			const mouse = (type, { x, y }) =>
+				send(
+					'Input.dispatchMouseEvent',
+					{ type, x, y, button: 'left', clickCount: 1 },
+					sessionId
+				)
+			/** Where the mouse finds an element of the frame in the page: its middle, or just above its lower edge. */
+			const place = async (selector, low = false) => {
+				const at = await run(
+					`(() => {
+						const box = ${pane}.querySelector(${JSON.stringify(selector)}).getBoundingClientRect()
+						return { x: box.x + box.width / 2, y: ${low} ? box.bottom - 4 : box.y + box.height / 2 }
+					})()`,
+					frame
+				)
+				const around = await run(
+					`(() => { const { x, y } = document.getElementById('frame').getBoundingClientRect(); return { x, y } })()`
+				)
+				return { x: at.x + around.x, y: at.y + around.y }
+			}
+			const top = () =>
+				run(`${pane}.querySelector('.mcpi-run').getBoundingClientRect().top`, frame)
+			// The studio opened in a tab of its own: the mouse only works in the page that is in front.
+			await send('Page.bringToFront', {}, sessionId)
+			const moved = []
+			for (const scheme of ['dark', 'light'])
+				for (const width of [1280, 380])
+					for (const [field, value] of [
+						['settings', '{"light":"sunset"}'],
+						['version', '2']
+					]) {
+						const where = `${field}, ${scheme}, ${width} pixels`
+						await send(
+							'Emulation.setDeviceMetricsOverride',
+							{ width, height: 1200, deviceScaleFactor: 1, mobile: false },
+							sessionId
+						)
+						frame = await connect()
+						for (const session of new Set([sessionId, frame.sessionId ?? sessionId]))
+							await send(
+								'Emulation.setEmulatedMedia',
+								{ features: [{ name: 'prefers-color-scheme', value: scheme }] },
+								session
+							)
+						await until(where, () =>
+							run(`matchMedia('(prefers-color-scheme: ${scheme})').matches`, frame)
+						)
+						await run(
+							`[...document.querySelectorAll('.mcpi-pick')].find((pick) => pick.textContent === 'studio_open').click()`,
+							frame
+						)
+						await until('the sheet of studio_open', () =>
+							run(`Boolean(${pane}?.querySelector('.mcpi-run'))`, frame)
+						)
+						// Every field is in view, and there is room below the button: nothing else can hold it in place.
+						await run(
+							`(() => {
+								for (const more of ${pane}.querySelectorAll('details')) more.open = true
+								const asset = ${pane}.querySelector('[data-field="asset_id"]')
+								asset.value = 'a1'
+								asset.dispatchEvent(new Event('input', { bubbles: true }))
+								const room = document.createElement('div')
+								room.style.height = '1500px'
+								${pane}.append(room)
+								${pane}.querySelector('[data-field="${field}"]').scrollIntoView({ block: 'center' })
+							})()`,
+							frame
+						)
+						await wait(200)
+						const input = await place(`[data-field="${field}"]`)
+						await mouse('mousePressed', input)
+						await mouse('mouseReleased', input)
+						await until(`the focus on ${where}`, () =>
+							run(`document.activeElement?.dataset.field === '${field}'`, frame)
+						)
+						await send(
+							'Input.insertText',
+							{ text: value },
+							frame.sessionId ?? sessionId
+						)
+						assert.equal(await run(`document.activeElement.value`, frame), value, where)
+						await run(
+							`${pane}.querySelector('.mcpi-run').scrollIntoView({ block: 'center' })`,
+							frame
+						)
+						await wait(200)
+
+						const calls = openings()
+						const before = await top()
+						// Its lower edge: the smallest move takes it away from the mouse.
+						const button = await place('.mcpi-run', true)
+						await mouse('mouseMoved', button)
+						await mouse('mousePressed', button)
+						const pressed = await top()
+						await mouse('mouseReleased', button)
+						await wait(700)
+						moved.push({
+							where,
+							by: Math.round(pressed - before),
+							calls: openings() - calls
+						})
+						// The help is there without the focus, and what the tool hides stays hidden.
+						const seen = await run(
+							`(() => {
+								const shown = (hint) => hint.getClientRects().length > 0
+								const hints = [...document.querySelectorAll('.mcpi-field .mcpi-hint')]
+								return {
+									help: shown(${pane}.querySelector('[data-field="${field}"]').parentElement.querySelector('.mcpi-hint')),
+									hidden: [...document.querySelectorAll('[hidden]')].filter(shown).length,
+									wide: document.documentElement.scrollWidth - innerWidth,
+									hints: hints.length
+								}
+							})()`,
+							frame
+						)
+						moved.at(-1).seen = seen
+					}
+			await send('Emulation.setEmulatedMedia', { features: [] }, sessionId)
+			await send(
+				'Emulation.setDeviceMetricsOverride',
+				{ width: 1280, height: 900, deviceScaleFactor: 1, mobile: false },
+				sessionId
+			)
+			for (const { where, by, calls, seen } of moved) {
+				t.diagnostic(`${where}: ${by} px, ${calls} call(s)`)
+				assert.deepEqual({ by, calls }, { by: 0, calls: 1 }, where)
+				assert.ok(seen.help && seen.hints > 1, `${where}: the help is gone`)
+				assert.equal(seen.hidden, 0, `${where}: something hidden is shown`)
+				assert.ok(seen.wide <= 0, `${where}: the sheet is too wide`)
+			}
+		}
+	)
+
+	await t.test(
 		'frame.html outside of a closed frame: the third-party tool is not even loaded',
 		async () => {
 			// In a frame of the page that is not closed: it has the origin of the site.
