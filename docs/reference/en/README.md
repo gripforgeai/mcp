@@ -77,7 +77,7 @@ The tools of version 1.0.0-dev.0 of the contract, by category.
 - [Animation studio: settings](settings-studio-animation.md)
 - [HUD studio: settings](settings-studio-hud.md)
 - [HUD theme studio: settings](settings-studio-theme.md)
-- [Studio to show a place: settings](settings-studio-place.md)
+- [Studio to show a place: settings](settings-studio-place.md) (coming)
 - [Create a 3D model: settings](settings-create.md)
 - [Create a texture or a sky: settings](settings-create-texture.md)
 - [Create a HUD: settings](settings-create-hud.md)

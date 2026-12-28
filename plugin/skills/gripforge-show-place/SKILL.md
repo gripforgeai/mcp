@@ -9,6 +9,8 @@ The user points at a spot of an image or of a 3D model; job_get gives it back as
 
 > Not available yet, and only named on this page: `element_list`. No step calls them.
 
+**Coming.** No server opens this page yet: `studio_open` already takes the tab `place`, and the form below is the one the server will give.
+
 A user says "add a scratch there". An agent cannot know where "there" is. With the tab `place`, `studio_open` opens a page that shows the asset alone: the user points at the spot, confirms, and `job_get` gives the place back as coordinates and as a sentence.
 
 Do not open it when words are enough: "the right hand" needs no page. It is one more way, for a user who has a screen.

@@ -31,6 +31,8 @@ export interface Page {
 	id: string
 	path: string
 	title: Texts
+	/** The site has this page, and no server opens it yet. */
+	availability?: 'planned'
 }
 
 /** One value that the address of a page accepts. The site may add keys that are not read here. */

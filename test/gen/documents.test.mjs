@@ -208,6 +208,23 @@ test('settings: a free text says how long it may be', () => {
 	)
 })
 
+test('settings: a page that no server opens yet says so, in its page and in the index', () => {
+	const files = listWith('studios.json', ({ pages }) => {
+		pages.find(({ id }) => id === 'studio-3d').availability = 'planned'
+	})
+	const pages = new Map(referencePages(createManifest(contractOf({ files }), '1.0.0')))
+	assert.match(
+		pages.get('docs/reference/en/settings-studio-3d.md'),
+		/\n\n\*\*Coming\.\*\* No server opens this page yet\./
+	)
+	assert.match(
+		pages.get('docs/reference/fr/settings-studio-3d.md'),
+		/\n\n\*\*À venir\.\*\* Aucun serveur n'ouvre encore cette page\./
+	)
+	assert.match(pages.get('docs/reference/en/README.md'), /\(settings-studio-3d\.md\) \(coming\)/)
+	assert.doesNotMatch(page('en/settings-studio-3d', readTool()), /Coming/)
+})
+
 test('settings: a free text that no page takes yet says what the agent does with it', () => {
 	const textOf = (change) => {
 		const files = listWith('studio-urls.json', ({ pages }) => {

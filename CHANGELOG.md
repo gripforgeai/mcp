@@ -146,14 +146,15 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   reaches a material without a name, or one that has the name of another.
 - Changed: the file of the addresses may declare a setting of type `text`, a free text with its longest length.
 - Changed: the addresses follow the site again. The tabs `rig` and `animation` of a 3D model, and the studios of a texture, a
-  sky, a HUD and a theme, open alone, without signing in and with a job. The site writes the page that shows a place: nothing
-  is awaited any more. `generation_open` takes `kind: face` for an animation of the face, which costs nothing. A visual effect
+  sky, a HUD and a theme, open alone, without signing in and with a job. The site writes the page that shows a place:
+  nothing is awaited from it any more. No server opens that page yet, and the reference still marks it as coming. `generation_open` takes `kind: face` for an animation of the face, which costs nothing. A visual effect
   still has no address of its own there.
 - Added: `studio_open` takes the setting `request`, a request in words. No page carries it yet: the warning `page.not_filled`
   names it, and the reference says so.
 - Changed: the schema of a start refuses a job and a cost to confirm together, and neither of them. The answers do not change.
-- Added: in the explorer, a studio that saves makes the page read its asset again, with a tool that only reads. The closed
-  frame stays as closed as before.
+- Added: in the explorer, a button reads the asset of an opened studio again, once per click, with a tool that only reads. A page
+  that shows the studio itself may ask the same of the closed frame when the studio says it saved. The frame leaves two seconds
+  at least between two readings. The tab of a studio still cannot reach the explorer.
 
 ## 0.1.168
 

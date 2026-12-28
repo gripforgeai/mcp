@@ -60,6 +60,8 @@ export const TEXTS = {
 			pages: 'Settings of each page',
 			title: (page) => `${page}: settings`,
 			coming: '**Coming.** The site does not serve this page yet. What follows is what it will take.',
+			notOpened:
+				'**Coming.** No server opens this page yet. What follows is what it will take.',
 			comingMark: 'coming',
 			studio: 'What `studio_open` can put in place: a tab in `tab`, the rest by name in `settings`. GripForge checks the values and writes the address. A value outside this list gives `validation.failed`. Nothing here saves anything.',
 			creation:
@@ -190,6 +192,8 @@ export const TEXTS = {
 			pages: 'Réglages de chaque page',
 			title: (page) => `${page} : réglages`,
 			coming: "**À venir.** Le site ne sert pas encore cette page. Ce qui suit est ce qu'elle prendra.",
+			notOpened:
+				"**À venir.** Aucun serveur n'ouvre encore cette page. Ce qui suit est ce qu'elle prendra.",
 			comingMark: 'à venir',
 			studio: "Ce que `studio_open` peut mettre en place : un onglet dans `tab`, le reste par son nom dans `settings`. GripForge vérifie les valeurs et écrit l'adresse. Une valeur hors de cette liste rend `validation.failed`. Rien ici n'enregistre quoi que ce soit.",
 			creation:

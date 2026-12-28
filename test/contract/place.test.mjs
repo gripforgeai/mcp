@@ -174,13 +174,13 @@ test('studio_open offers the tab place, on a page that the site writes', () => {
 	const open = tool('studio_open')
 	assert.ok(open.input.properties.tab.enum.includes('place'))
 	assert.ok(open.reflects.some((item) => item.page === PLACE && item.action))
-	// The copy of the file of the site brings the page: nothing is awaited, and no text says it is coming.
+	// The copy of the file of the site brings the page: nothing is awaited from the site. No server opens it yet, and every
+	// text that sends there says so. The day one does, `availability` goes from studios.json, and these words with it.
 	assert.deepEqual(contract.awaitedPages, [])
+	assert.equal(contract.pages.find(({ id }) => id === PLACE).availability, 'planned')
 	const guide = contract.guides.find(({ id }) => id === 'place')
-	assert.doesNotMatch(
-		JSON.stringify(guide),
-		/\*\*Coming|\*\*À venir|not serve this page|ne sert pas encore/
-	)
+	assert.match(guide.intro.en, /^\*\*Coming\.\*\* No server opens this page yet/)
+	assert.match(guide.intro.fr, /^\*\*À venir\.\*\* Aucun serveur n'ouvre encore cette page/)
 	const page = contract.studioUrls.pages.find(({ id }) => id === PLACE)
 	assert.equal(page.route, contract.pages.find(({ id }) => id === PLACE).path)
 	assert.equal(page.embed.route, page.route)

@@ -34,7 +34,7 @@ Ouvre un asset à la main : modèle 3D, texture, ciel, animation, HUD, thème, e
 - [Studio Animation : réglages](settings-studio-animation.md)
 - [Studio HUD : réglages](settings-studio-hud.md)
 - [Studio Thème de HUD : réglages](settings-studio-theme.md)
-- [Studio pour montrer un endroit : réglages](settings-studio-place.md)
+- [Studio pour montrer un endroit : réglages](settings-studio-place.md) (à venir)
 
 ## Résultat
 

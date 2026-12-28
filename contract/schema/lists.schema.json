@@ -98,6 +98,10 @@
               },
               "title": {
                 "$ref": "tool.schema.json#/$defs/texts"
+              },
+              "availability": {
+                "description": "The site has this page, and no server opens it yet. The reference marks it as coming.",
+                "const": "planned"
               }
             }
           }

@@ -237,34 +237,28 @@ test('the page that creates models shows a drawing again, or a model, each for i
 	)
 })
 
-test('what the server fills by itself is never offered as a setting of a creation page', () => {
-	const creation = contract.studioUrls.pages.filter((page) => page.generators)
-	const offered = (page) => [...new Set(settingsOf(page).map(({ name }) => name))]
-	for (const page of creation) {
-		// What opens a generator of this page, what `asset_id` gives, what `job_id` gives.
-		const filled = page.generators.flatMap((generator) => Object.keys(generator.with))
-		for (const name of [...filled, 'concept', 'variant', 'generation', 'g'])
-			assert.ok(!offered(page).includes(name), `${page.id}: ${name}`)
-	}
-	// The choices of the page itself, page by page: a list closed here, since the site alone writes them. The same name is
-	// filled by the server on one page (`kind`: a sky) and chosen on another (`kind`: an animation of the face).
-	const own = creation.map((page) => [
-		page.id,
-		offered(page).filter((name) =>
-			page.params.some((param) => param.name === name && !param.catalog)
-		)
-	])
-	assert.deepEqual(Object.fromEntries(own), {
-		create: [],
-		'create-texture': [],
-		'create-hud': [],
-		'create-theme': ['start'],
-		'create-animation': ['kind']
+test('the parameters of a creation page are shared between the server and the agent as listed here', () => {
+	// The site alone writes these parameters: a new one fails here, until somebody says who fills it. `filled`: by the
+	// server, from the generator, `asset_id` or `job_id`. `chosen`: by the agent, in `params`, without being a parameter of
+	// the generator. The same name may be on both sides: `kind` is a sky on one page, an animation of the face on another.
+	const shared = contract.studioUrls.pages
+		.filter((page) => page.generators)
+		.map((page) => [
+			page.id,
+			{
+				filled: ownParamsOf(page),
+				chosen: settingsOf(page)
+					.filter(({ catalog }) => !catalog)
+					.map(({ name }) => name)
+			}
+		])
+	assert.deepEqual(Object.fromEntries(shared), {
+		create: { filled: ['source', 'concept', 'generation', 'g'], chosen: [] },
+		'create-texture': { filled: ['kind', 'variant'], chosen: [] },
+		'create-hud': { filled: ['source', 'concept', 'generation'], chosen: [] },
+		'create-theme': { filled: ['tab', 'generation'], chosen: ['start'] },
+		'create-animation': { filled: [], chosen: ['kind'] }
 	})
-	assert.ok(
-		ownParamsOf(creation.find(({ id }) => id === 'create-texture')).includes('kind'),
-		'the server opens a sky by itself'
-	)
 })
 
 test('an example of studio_open has a job when the page shown alone takes what is asked, and none otherwise', () => {

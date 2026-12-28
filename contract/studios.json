@@ -199,7 +199,8 @@
       "title": {
         "en": "Studio to show a place",
         "fr": "Studio pour montrer un endroit"
-      }
+      },
+      "availability": "planned"
     },
     {
       "id": "generations",

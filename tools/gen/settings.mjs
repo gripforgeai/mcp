@@ -33,7 +33,9 @@ export function settingsList({ language, t, manifest }, tool) {
 	if (pages.length === 0) return undefined
 	const line = (page) =>
 		`- [${plain(titleOf(page, { language, t, manifest }))}](${nameOf(page)}.md)${
-			isAwaited(page, manifest) ? ` (${t.settings.comingMark})` : ''
+			isAwaited(page, manifest) || isPlanned(page, manifest)
+				? ` (${t.settings.comingMark})`
+				: ''
 		}`
 	return pages.map(line).join('\n')
 }
@@ -45,10 +47,16 @@ const titleOf = (page, context) => context.t.settings.title(siteTitle(page, cont
 /** The site does not write this page yet: studio-urls-awaited.json gives it. */
 const isAwaited = ({ id }, { awaitedPages }) => awaitedPages.includes(id)
 
+/** The site has this page, and no server opens it yet: studios.json says so. */
+const isPlanned = ({ id }, { pages }) =>
+	pages.find((page) => page.id === id).availability === 'planned'
+
 const head = (page, context, tool) => [
 	`# ${plain(titleOf(page, context))}`,
 	`[${context.t.reference}](README.md) / ${link(tool)}`,
-	isAwaited(page, context.manifest) && context.t.settings.coming
+	isAwaited(page, context.manifest)
+		? context.t.settings.coming
+		: isPlanned(page, context.manifest) && context.t.settings.notOpened
 ]
 
 /** @param {UrlPage} page @param {Context} context */

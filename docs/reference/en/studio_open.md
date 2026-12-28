@@ -34,7 +34,7 @@ Open an asset by hand: 3D model, texture, sky, animation, HUD, theme, visual eff
 - [Animation studio: settings](settings-studio-animation.md)
 - [HUD studio: settings](settings-studio-hud.md)
 - [HUD theme studio: settings](settings-studio-theme.md)
-- [Studio to show a place: settings](settings-studio-place.md)
+- [Studio to show a place: settings](settings-studio-place.md) (coming)
 
 ## Result
 

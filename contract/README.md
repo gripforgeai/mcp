@@ -12,7 +12,7 @@ After any change here, `npm run gen` writes the files that come from it: see
 | [shapes/](shapes/README.md)                          | Results that several tools share: job, error, warning, spend, asset, page.                                        |
 | [categories.json](categories.json)                   | The 7 categories and the objects each one may name, in the order of the menu of the site.                         |
 | [verbs.json](verbs.json)                             | The 16 verbs, and the annotations each one imposes.                                                               |
-| [studios.json](studios.json)                         | The pages of the site that a tool may mirror. It never says whether a page is shown.                              |
+| [studios.json](studios.json)                         | The pages of the site that a tool may mirror. `availability: planned`: no server opens it yet.                    |
 | [studio-urls.json](studio-urls.json)                 | What the addresses of the studios and of the creation pages accept. Written by the site: never edited here.       |
 | [studio-urls-awaited.json](studio-urls-awaited.json) | Pages that the site does not write yet, which a tool already offers. Emptied when the site writes them.           |
 | [needs.json](needs.json)                             | The needs of an agent that helps to build a game. A need is what may justify a tool, not a promise of a tool.     |
@@ -59,7 +59,7 @@ viennent : voir [generated/](../generated/README.md). Un fichier par outil dans 
 `schema/`, les résultats partagés dans `shapes/`.
 
 Les listes sont fermées : un nom absent est refusé, et ajouter une entrée s'explique dans la PR.
-`studios.json` liste les pages du site qu'un outil peut refléter, sans jamais dire si une page est affichée.
+`studios.json` liste les pages du site qu'un outil peut refléter, et dit d'une page qu'aucun serveur ne l'ouvre encore (`availability: planned`).
 `needs.json` liste les besoins d'un agent qui aide à créer un jeu : un besoin peut justifier un outil, il
 n'en promet pas un.
 

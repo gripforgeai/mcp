@@ -10,6 +10,8 @@ L'utilisateur désigne un endroit d'une image ou d'un modèle 3D ; job_get le re
 
 > Pas encore disponibles, et seulement nommés dans cette page : `element_list`. Aucune étape ne les appelle.
 
+**À venir.** Aucun serveur n'ouvre encore cette page : `studio_open` prend déjà l'onglet `place`, et la forme ci-dessous est celle que le serveur rendra.
+
 Un utilisateur dit « ajoute une rayure là ». Un agent ne peut pas savoir où est « là ». Avec l'onglet `place`, `studio_open` ouvre une page qui montre l'asset seul : l'utilisateur désigne l'endroit, valide, et `job_get` rend l'endroit en coordonnées et en une phrase.
 
 Ne pas l'ouvrir quand des mots suffisent : « la main droite » ne demande aucune page. C'est une voie de plus, pour un utilisateur qui a un écran.
