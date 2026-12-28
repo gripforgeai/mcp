@@ -43,15 +43,20 @@ import { ASSET, studioLink } from './studio.js'
  */
 
 /**
- * Headers of the frame that go to the server: these four, and no other. Never `authorization` nor `cookie`: the page
- * writes the key itself.
+ * Headers of the frame that go to the server: these six, and no other. Never `authorization` nor `cookie`: the page
+ * writes the key itself. The current protocol asks for `mcp-method` and `mcp-name`, which repeat the message, and refuses
+ * them when they say something else: the page writes both from the message it judged, never from what the frame gave.
  */
 export const SENT_HEADERS = Object.freeze([
 	'accept',
 	'content-type',
+	'mcp-method',
+	'mcp-name',
 	'mcp-protocol-version',
 	'mcp-session-id'
 ])
+/** Those the page writes from the message. */
+const REPEATED = ['mcp-method', 'mcp-name']
 /** What the frame reads as the type of an answer: one of these texts, written here. */
 const CONTENT_TYPES = [
 	'application/json',
@@ -156,6 +161,8 @@ export function createRelay(options) {
 		let asset
 		/** @type {string | undefined} */
 		let sent
+		/** The headers that repeat the message. @type {Record<string, string | undefined>} */
+		let repeated = {}
 		/** What a JSON-RPC answer repeats. @type {unknown} */
 		let id
 		if (method === 'POST') {
@@ -171,6 +178,7 @@ export function createRelay(options) {
 			// say something else to a server that reads it another way (a name written twice, for one).
 			sent = JSON.stringify(message)
 			id = message.id
+			repeated = { 'mcp-method': message.method, 'mcp-name': verdict.tool }
 			if (message.method === 'notifications/cancelled')
 				running.get(message.params?.requestId)?.abort()
 			asset = message.params?.arguments?.[ASSET]
@@ -178,8 +186,12 @@ export function createRelay(options) {
 
 		const key = options.key()
 		const headers = new Headers()
-		for (const [name, value] of request.headers)
-			if (SENT_HEADERS.includes(String(name).toLowerCase())) headers.set(name, value)
+		for (const [given, value] of request.headers) {
+			const name = String(given).toLowerCase()
+			if (!SENT_HEADERS.includes(name)) continue
+			const written = REPEATED.includes(name) ? repeated[name] : value
+			if (written !== undefined) headers.set(name, written)
+		}
 		if (key) headers.set('authorization', `Bearer ${key}`)
 		const giveUp = new AbortController()
 		const end = () => giveUp.abort()

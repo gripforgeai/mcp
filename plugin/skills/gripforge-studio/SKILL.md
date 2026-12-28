@@ -86,6 +86,6 @@ Some changes are made by hand, by the user. `studio_open` opens the studio of an
 - Create: `generation_start` with `vfx.generate` makes a new asset from a sentence, as in `mcp/guides/generate`. `generation_open` only opens its page: give the user the sentence to write there.
 - Edit by hand: `studio_open` on the tab `editor`, the effect and its settings, or `source`, its files. Both open alone, with a job.
 - Edit by a sentence: `generation_start` with `vfx.edit`. It adds a version. The setting `request` of the studio only opens the normal page, and the user writes the sentence there.
-- Save: the user saves in the studio, which adds a version, then writes the settings of the effect in it. The studio announces `saved` just before that last write: do not use the version on that word. Read it again, with `job_get` then `asset_get`, before exporting it or making it the current one.
+- Save: the user saves in the studio, which adds a version. The job then reads `succeeded`: the new version exists, its settings included. A save that is refused makes nothing, and the studio stays open. The file of the version is prepared afterwards, which may still fail: `asset_get` gives its `status`. Wait for `ready` before you export it or make it the current one; `failed` comes with its `error`.
 
 The server holds the latest version of this text: read it with `doc_get`, `doc_id` `mcp/guides/studio`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.

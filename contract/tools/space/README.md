@@ -59,8 +59,9 @@ the scope `team`, which no key has unless its owner ticks it: reading the team g
 
 - **A clear yes, each time.** `member_save` and `member_delete` work in two steps. Without `confirm`, nothing is done: the
   answer says what would change, and gives a `confirm`. The agent shows it to the user, with the address and the role, gets a
-  clear yes, then calls again with the same arguments and that `confirm`. One yes covers one change. If the team changed in
-  between, nothing is done either (`workspace.team_changed`): a new preview, a new yes.
+  clear yes, then calls again with the same arguments and that `confirm`. One yes covers one change, once, and
+  works 10 minutes after the preview. Later, or if the team changed in between, nothing is done either
+  (`workspace.team_changed`): a new preview, a new yes.
 - **One gesture per call.** The table above gives every set of arguments that is accepted, with or without `confirm`. Any
   other one is refused with `validation.failed`, and nothing is done: `confirm` alone, `role` alone, `email` without `role`,
   `role` with `invitation_id`, or two of `email`, `member_id` and `invitation_id` together. The schema of the arguments does
@@ -124,8 +125,8 @@ lire l'équipe donne les adresses e-mail d'autres personnes. Les portées de cet
   `role`). `member_delete` retire un membre (`member_id`) ou annule une invitation (`invitation_id`).
 - **Un oui clair, à chaque fois.** Ces deux outils agissent en deux temps. Sans `confirm`, rien n'est fait : la réponse dit ce
   qui changerait, et donne un `confirm`. L'agent la montre à l'utilisateur, avec l'adresse et le rôle, obtient un oui clair,
-  puis rappelle avec les mêmes arguments et ce `confirm`. Un oui vaut pour un changement. Si l'équipe a changé entre-temps, rien
-  n'est fait non plus (`workspace.team_changed`) : nouvel aperçu, nouveau oui.
+  puis rappelle avec les mêmes arguments et ce `confirm`. Un oui vaut pour un changement, une seule fois, et
+  pendant 10 minutes après l'aperçu. Plus tard, ou si l'équipe a changé entre-temps, rien n'est fait non plus (`workspace.team_changed`) : nouvel aperçu, nouveau oui.
 - **Un geste par appel.** Les jeux d'arguments acceptés, avec ou sans `confirm`, sont ceux de la ligne précédente. Tout autre
   est refusé par `validation.failed`, et rien n'est fait : `confirm` seul, `role` seul, `email` sans `role`, `role` avec
   `invitation_id`, ou deux parmi `email`, `member_id` et `invitation_id`. Le schéma des arguments ne le dit pas, ici comme

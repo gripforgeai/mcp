@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:4d4d5be7f801c841cb8ef5ab04665005c5f9d86e83e0d11cc2b962ee759f0f89",
+  "fingerprint": "sha256:9d6afd6ec4071264432fba4533bdd3fddeadb6971c147ed23ce32294c6140e4e",
   "language": "fr",
   "categories": [
     {
@@ -612,7 +612,7 @@
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Absent : un aperçu. Pour retirer : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
+              "description": "Absent : un aperçu. Pour retirer : le confirm de l'aperçu accepté par l'utilisateur, de 10 minutes au plus, avec les mêmes arguments. Vide : refusé."
             }
           ],
           "result": [
@@ -750,7 +750,7 @@
             },
             {
               "code": "workspace.team_changed",
-              "how_to_fix": "Rien n'a été changé : l'équipe n'est plus ce que l'utilisateur a accepté. Rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
+              "how_to_fix": "Cet appel n'a rien changé : le confirm a plus de 10 minutes, a déjà servi, ou l'équipe ou les arguments ne sont plus ce que l'utilisateur a accepté. Lire l'équipe avec member_list : le changement est peut-être déjà fait. Sinon, rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
             },
             {
               "code": "auth.scope",
@@ -1041,7 +1041,7 @@
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Absent : un aperçu. Pour le faire : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
+              "description": "Absent : un aperçu. Pour le faire : le confirm de l'aperçu accepté par l'utilisateur, de 10 minutes au plus, avec les mêmes arguments. Vide : refusé."
             }
           ],
           "result": [
@@ -1197,7 +1197,7 @@
             },
             {
               "code": "workspace.team_changed",
-              "how_to_fix": "Rien n'a été changé : l'équipe n'est plus ce que l'utilisateur a accepté. Rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
+              "how_to_fix": "Cet appel n'a rien changé : le confirm a plus de 10 minutes, a déjà servi, ou l'équipe ou les arguments ne sont plus ce que l'utilisateur a accepté. Lire l'équipe avec member_list : le changement est peut-être déjà fait. Sinon, rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
             },
             {
               "code": "auth.scope",
@@ -2897,7 +2897,7 @@
         {
           "name": "asset_publish",
           "title": "Publier ou retirer un asset",
-          "description": "Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, obtenir un oui clair de l'utilisateur pour cet asset et cette version, licences dites. Fichier importé : faire confirmer le droit de partage. Pack : dire d'abord les éléments que nul autre ne verra. Les copies restent après retrait. Recette : doc_get mcp/guides/publish.",
+          "description": "Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, l'utilisateur choisit ses licences ; puis obtenir un oui clair de l'utilisateur pour cet asset et cette version. Fichier importé : faire confirmer le droit de partage. Pack : dire d'abord les éléments que nul autre ne verra. Les copies restent après retrait. Recette : doc_get mcp/guides/publish.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -3029,19 +3029,19 @@
             },
             {
               "code": "asset.license_private",
-              "how_to_fix": "La licence de cet asset le garde privé. Le dire à l'utilisateur. S'il choisit des licences qui permettent le partage, les poser avec asset_update (licenses), puis publier de nouveau."
+              "how_to_fix": "Rien n'a été publié : cet asset a la licence private-only, qui l'interdit. Le dire à l'utilisateur. S'il choisit d'autres licences, les poser avec asset_update (licenses), puis publier de nouveau."
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
+              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import. Après clip_extract ou material_extract, rien n'a été créé : le nouvel asset ne peut pas prendre une licence de l'asset dont il vient. Le dire à l'utilisateur."
             },
             {
               "code": "asset.license_conflict",
-              "how_to_fix": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD."
+              "how_to_fix": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD. Après clip_extract ou material_extract, rien n'a été créé : ces licences sont celles de l'asset donné et de ce dont il vient."
             },
             {
               "code": "asset.license_source",
-              "how_to_fix": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
+              "how_to_fix": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Si private-only en fait partie, ne pas l'ajouter : l'asset ne peut pas être publié avec ce contenu. Sinon, pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
             },
             {
               "code": "asset.hud_use_unpublished",
@@ -3749,15 +3749,15 @@
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
+              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import. Après clip_extract ou material_extract, rien n'a été créé : le nouvel asset ne peut pas prendre une licence de l'asset dont il vient. Le dire à l'utilisateur."
             },
             {
               "code": "asset.license_conflict",
-              "how_to_fix": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD."
+              "how_to_fix": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD. Après clip_extract ou material_extract, rien n'a été créé : ces licences sont celles de l'asset donné et de ce dont il vient."
             },
             {
               "code": "asset.license_source",
-              "how_to_fix": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
+              "how_to_fix": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Si private-only en fait partie, ne pas l'ajouter : l'asset ne peut pas être publié avec ce contenu. Sinon, pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
             },
             {
               "code": "asset.media_not_found",
@@ -4165,7 +4165,7 @@
               "name": "licenses",
               "type": "string[]",
               "required": false,
-              "description": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Exemple : cc-by-4.0. Absent : gripforge-only, qui le garde privé."
+              "description": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Absent : gripforge-only, publiable ; private-only ne l'est pas."
             }
           ],
           "result": [
@@ -4455,11 +4455,11 @@
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
+              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import. Après clip_extract ou material_extract, rien n'a été créé : le nouvel asset ne peut pas prendre une licence de l'asset dont il vient. Le dire à l'utilisateur."
             },
             {
               "code": "asset.license_conflict",
-              "how_to_fix": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD."
+              "how_to_fix": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD. Après clip_extract ou material_extract, rien n'a été créé : ces licences sont celles de l'asset donné et de ce dont il vient."
             },
             {
               "code": "disk_usage.over",
@@ -5090,7 +5090,7 @@
             },
             {
               "code": "asset.element_source",
-              "how_to_fix": "Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add."
+              "how_to_fix": "Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend, son fichier ne se lit pas, ou les fichiers pèsent ensemble plus de 256 Mio : le message le dit alors, et seul le studio (studio_open) peut le faire. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add."
             },
             {
               "code": "asset.element_not_found",
@@ -5471,11 +5471,19 @@
             },
             {
               "code": "asset.element_source",
-              "how_to_fix": "Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add."
+              "how_to_fix": "Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend, son fichier ne se lit pas, ou les fichiers pèsent ensemble plus de 256 Mio : le message le dit alors, et seul le studio (studio_open) peut le faire. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add."
             },
             {
               "code": "asset.element_not_found",
               "how_to_fix": "Rien n'a été créé : la version lue n'a aucun clip, matériau ou carte de ce nom. Lire les noms exacts avec element_list, puis rappeler."
+            },
+            {
+              "code": "asset.license_invalid",
+              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import. Après clip_extract ou material_extract, rien n'a été créé : le nouvel asset ne peut pas prendre une licence de l'asset dont il vient. Le dire à l'utilisateur."
+            },
+            {
+              "code": "asset.license_conflict",
+              "how_to_fix": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD. Après clip_extract ou material_extract, rien n'a été créé : ces licences sont celles de l'asset donné et de ce dont il vient."
             },
             {
               "code": "disk_usage.over",
@@ -5795,7 +5803,7 @@
             },
             {
               "code": "asset.element_source",
-              "how_to_fix": "Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add."
+              "how_to_fix": "Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend, son fichier ne se lit pas, ou les fichiers pèsent ensemble plus de 256 Mio : le message le dit alors, et seul le studio (studio_open) peut le faire. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add."
             },
             {
               "code": "auth.scope",
@@ -6169,11 +6177,19 @@
             },
             {
               "code": "asset.element_source",
-              "how_to_fix": "Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add."
+              "how_to_fix": "Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend, son fichier ne se lit pas, ou les fichiers pèsent ensemble plus de 256 Mio : le message le dit alors, et seul le studio (studio_open) peut le faire. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add."
             },
             {
               "code": "asset.element_not_found",
               "how_to_fix": "Rien n'a été créé : la version lue n'a aucun clip, matériau ou carte de ce nom. Lire les noms exacts avec element_list, puis rappeler."
+            },
+            {
+              "code": "asset.license_invalid",
+              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import. Après clip_extract ou material_extract, rien n'a été créé : le nouvel asset ne peut pas prendre une licence de l'asset dont il vient. Le dire à l'utilisateur."
+            },
+            {
+              "code": "asset.license_conflict",
+              "how_to_fix": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD. Après clip_extract ou material_extract, rien n'a été créé : ces licences sont celles de l'asset donné et de ce dont il vient."
             },
             {
               "code": "disk_usage.over",
@@ -6579,7 +6595,7 @@
             },
             {
               "code": "asset.element_source",
-              "how_to_fix": "Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add."
+              "how_to_fix": "Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend, son fichier ne se lit pas, ou les fichiers pèsent ensemble plus de 256 Mio : le message le dit alors, et seul le studio (studio_open) peut le faire. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add."
             },
             {
               "code": "asset.element_not_found",
@@ -7953,7 +7969,7 @@
               "name": "licenses",
               "type": "string[]",
               "required": false,
-              "description": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Exemple : cc-by-4.0. Absent : gripforge-only, qui le garde privé."
+              "description": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Absent : gripforge-only, publiable ; private-only ne l'est pas."
             }
           ],
           "result": [
@@ -8231,11 +8247,11 @@
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
+              "how_to_fix": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import. Après clip_extract ou material_extract, rien n'a été créé : le nouvel asset ne peut pas prendre une licence de l'asset dont il vient. Le dire à l'utilisateur."
             },
             {
               "code": "asset.license_conflict",
-              "how_to_fix": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD."
+              "how_to_fix": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD. Après clip_extract ou material_extract, rien n'a été créé : ces licences sont celles de l'asset donné et de ce dont il vient."
             },
             {
               "code": "disk_usage.over",
@@ -10471,7 +10487,8 @@
                   "id": "$any",
                   "kind": "studio",
                   "status": "waiting_user",
-                  "progress": null
+                  "progress": null,
+                  "poll_after_s": 30
                 },
                 "url": "$any",
                 "opened": "link",
@@ -10491,7 +10508,8 @@
                   "id": "$any",
                   "kind": "studio",
                   "status": "waiting_user",
-                  "progress": null
+                  "progress": null,
+                  "poll_after_s": 30
                 },
                 "url": "$any",
                 "opened": "link",
@@ -10515,7 +10533,8 @@
                   "id": "$any",
                   "kind": "studio",
                   "status": "waiting_user",
-                  "progress": null
+                  "progress": null,
+                  "poll_after_s": 30
                 },
                 "url": "$any",
                 "opened": "link",
@@ -10555,7 +10574,8 @@
                   "id": "$any",
                   "kind": "studio",
                   "status": "waiting_user",
-                  "progress": null
+                  "progress": null,
+                  "poll_after_s": 30
                 },
                 "url": "$any",
                 "opened": "link",

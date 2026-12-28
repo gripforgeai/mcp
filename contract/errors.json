@@ -203,8 +203,8 @@
     {
       "code": "workspace.team_changed",
       "how_to_fix": {
-        "en": "Nothing was changed: the team is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes.",
-        "fr": "Rien n'a été changé : l'équipe n'est plus ce que l'utilisateur a accepté. Rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
+        "en": "This call changed nothing: the confirm is older than 10 minutes, was already used, or the team or the arguments are no longer what the user accepted. Read the team with member_list: the change may be done already. If not, call again without confirm, show the new preview to the user, and get a new clear yes.",
+        "fr": "Cet appel n'a rien changé : le confirm a plus de 10 minutes, a déjà servi, ou l'équipe ou les arguments ne sont plus ce que l'utilisateur a accepté. Lire l'équipe avec member_list : le changement est peut-être déjà fait. Sinon, rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
       }
     },
     {
@@ -424,8 +424,8 @@
     {
       "code": "asset.pack_items_private",
       "how_to_fix": {
-        "en": "Tell the user that {count} items of this pack have the license gripforge-only, which keeps them private: they cannot be published until asset_update gives them the licenses that the user chooses.",
-        "fr": "Dire à l'utilisateur que {count} éléments de ce pack ont la licence gripforge-only, qui les garde privés : ils ne peuvent pas être publiés tant qu'asset_update ne leur donne pas les licences que l'utilisateur choisit."
+        "en": "Tell the user that {count} items of this pack have the license private-only: they cannot be published until asset_update gives them the licenses that the user chooses.",
+        "fr": "Dire à l'utilisateur que {count} éléments de ce pack ont la licence private-only : ils ne peuvent pas être publiés tant qu'asset_update ne leur donne pas les licences que l'utilisateur choisit."
       }
     },
     {
@@ -487,29 +487,29 @@
     {
       "code": "asset.license_private",
       "how_to_fix": {
-        "en": "The license of this asset keeps it private. Tell the user. If they choose licenses that allow sharing, set them with asset_update (licenses), then publish again.",
-        "fr": "La licence de cet asset le garde privé. Le dire à l'utilisateur. S'il choisit des licences qui permettent le partage, les poser avec asset_update (licenses), puis publier de nouveau."
+        "en": "Nothing was published: this asset has the license private-only, which forbids it. Tell the user. If they choose other licenses, set them with asset_update (licenses), then publish again.",
+        "fr": "Rien n'a été publié : cet asset a la licence private-only, qui l'interdit. Le dire à l'utilisateur. S'il choisit d'autres licences, les poser avec asset_update (licenses), puis publier de nouveau."
       }
     },
     {
       "code": "asset.license_invalid",
       "how_to_fix": {
-        "en": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import.",
-        "fr": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import."
+        "en": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user.",
+        "fr": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import. Après clip_extract ou material_extract, rien n'a été créé : le nouvel asset ne peut pas prendre une licence de l'asset dont il vient. Le dire à l'utilisateur."
       }
     },
     {
       "code": "asset.license_conflict",
       "how_to_fix": {
-        "en": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio.",
-        "fr": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD."
+        "en": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from.",
+        "fr": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD. Après clip_extract ou material_extract, rien n'a été créé : ces licences sont celles de l'asset donné et de ce dont il vient."
       }
     },
     {
       "code": "asset.license_source",
       "how_to_fix": {
-        "en": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. To publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off.",
-        "fr": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
+        "en": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. If private-only is among them, do not add it: the asset cannot be published with this content. Otherwise, to publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off.",
+        "fr": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Si private-only en fait partie, ne pas l'ajouter : l'asset ne peut pas être publié avec ce contenu. Sinon, pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
       }
     },
     {
@@ -599,8 +599,8 @@
     {
       "code": "asset.element_source",
       "how_to_fix": {
-        "en": "Nothing was made: an asset given is not of the kind that this tool takes. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add.",
-        "fr": "Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add."
+        "en": "Nothing was made: an asset given is not of the kind that this tool takes, its file cannot be read, or the files weigh more than 256 MiB together: the message then says so, and only the studio (studio_open) can do it. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add.",
+        "fr": "Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend, son fichier ne se lit pas, ou les fichiers pèsent ensemble plus de 256 Mio : le message le dit alors, et seul le studio (studio_open) peut le faire. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add."
       }
     },
     {

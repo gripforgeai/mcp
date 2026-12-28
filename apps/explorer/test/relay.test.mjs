@@ -51,8 +51,8 @@ async function setUp(t, { answers = {}, scopes = ['read', 'write'], key = KEY } 
 		page.toFrame.push(answer)
 		return new Response(answer.status === 204 ? null : answer.body, answer)
 	}
-	const connect = async () => {
-		const client = new Client({ name: 'frame', version: '1.0.0' })
+	const connect = async (options) => {
+		const client = new Client({ name: 'frame', version: '1.0.0' }, options)
 		await client.connect(
 			new StreamableHTTPClientTransport(new URL(backend.url), { fetch: frameFetch })
 		)
@@ -91,6 +91,29 @@ test('the frame lists the tools of the server and reads, through the page', asyn
 	}
 })
 
+test('a client that asks for the current protocol gets it, and calls a tool with it', async (t) => {
+	const { page, connect, backend } = await setUp(t)
+	// As the third-party tool does: server/discover first, the earlier handshake only when it is refused.
+	const client = await connect({ versionNegotiation: { mode: 'auto' } })
+	assert.equal(client.getProtocolEra(), 'modern')
+	assert.ok((await client.listTools()).tools.length > 0)
+	const search = await client.callTool({
+		name: 'asset_search',
+		arguments: { scope: 'mine', category: '3d' }
+	})
+	assert.equal(search.structuredContent.assets[0].category, '3d')
+	assert.ok(
+		page.statuses.every((status) => status === 200),
+		String(page.statuses)
+	)
+	const said = backend.requests.map((headers) => [headers['mcp-method'], headers['mcp-name']])
+	assert.ok(
+		said.every(([method]) => method && method !== 'initialize'),
+		JSON.stringify(said)
+	)
+	assert.deepEqual(said.at(-1), ['tools/call', 'asset_search'])
+})
+
 test('what the frame adds to its requests does not reach the server', async (t) => {
 	const { frameFetch, backend, page } = await setUp(t)
 	const answer = await frameFetch(backend.url, {
@@ -104,6 +127,8 @@ test('what the frame adds to its requests does not reach the server', async (t) 
 			'x-forwarded-for': 'elsewhere',
 			'mcp-evil': 'of-the-frame',
 			'mcp-method': 'tools/call',
+			'mcp-name': 'asset_publish',
+			'mcp-param-scope': 'mine',
 			'last-event-id': '7',
 			'mcp-protocol-version': '2025-06-18'
 		},
@@ -117,15 +142,20 @@ test('what the frame adds to its requests does not reach the server', async (t) 
 		'x-api-key',
 		'x-forwarded-for',
 		'mcp-evil',
-		'mcp-method',
+		'mcp-name',
+		'mcp-param-scope',
 		'last-event-id'
 	])
 		assert.equal(sent[name], undefined, name)
+	// What the message is, as the page judged it: never what the frame says of it.
+	assert.equal(sent['mcp-method'], 'tools/list')
 	assert.equal(page.toServer.length, 1)
-	// A closed list: these four names, the key the page adds, and nothing else.
+	// A closed list: these six names, the key the page adds, and nothing else.
 	assert.deepEqual(SENT_HEADERS, [
 		'accept',
 		'content-type',
+		'mcp-method',
+		'mcp-name',
 		'mcp-protocol-version',
 		'mcp-session-id'
 	])
@@ -133,6 +163,7 @@ test('what the frame adds to its requests does not reach the server', async (t) 
 		'accept',
 		'authorization',
 		'content-type',
+		'mcp-method',
 		'mcp-protocol-version'
 	])
 	assert.deepEqual(Object.keys(READ_HEADERS), [

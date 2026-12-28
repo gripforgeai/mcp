@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:4d4d5be7f801c841cb8ef5ab04665005c5f9d86e83e0d11cc2b962ee759f0f89",
+  "fingerprint": "sha256:9d6afd6ec4071264432fba4533bdd3fddeadb6971c147ed23ce32294c6140e4e",
   "language": "en",
   "categories": [
     {
@@ -612,7 +612,7 @@
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Left out: a preview. To remove: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused."
+              "description": "Left out: a preview. To remove: the confirm of the preview that the user accepted, at most 10 minutes old, with the same arguments. Empty: refused."
             }
           ],
           "result": [
@@ -750,7 +750,7 @@
             },
             {
               "code": "workspace.team_changed",
-              "how_to_fix": "Nothing was changed: the team is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes."
+              "how_to_fix": "This call changed nothing: the confirm is older than 10 minutes, was already used, or the team or the arguments are no longer what the user accepted. Read the team with member_list: the change may be done already. If not, call again without confirm, show the new preview to the user, and get a new clear yes."
             },
             {
               "code": "auth.scope",
@@ -1041,7 +1041,7 @@
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Left out: a preview. To do it: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused."
+              "description": "Left out: a preview. To do it: the confirm of the preview that the user accepted, at most 10 minutes old, with the same arguments. Empty: refused."
             }
           ],
           "result": [
@@ -1197,7 +1197,7 @@
             },
             {
               "code": "workspace.team_changed",
-              "how_to_fix": "Nothing was changed: the team is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes."
+              "how_to_fix": "This call changed nothing: the confirm is older than 10 minutes, was already used, or the team or the arguments are no longer what the user accepted. Read the team with member_list: the change may be done already. If not, call again without confirm, show the new preview to the user, and get a new clear yes."
             },
             {
               "code": "auth.scope",
@@ -2897,7 +2897,7 @@
         {
           "name": "asset_publish",
           "title": "Publish or withdraw an asset",
-          "description": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before, get a clear yes from the user for this asset and this version, its licenses told. Imported file: have them confirm the right to share it. Pack: tell them the items nobody else will see. Copies stay after withdrawal. Recipe: doc_get mcp/guides/publish.",
+          "description": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. First the user chooses its licenses; then get a clear yes from the user for this asset and version. Imported file: have them confirm the right to share it. Pack: tell them the items nobody else will see. Copies stay after withdrawal. Recipe: doc_get mcp/guides/publish.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -3029,19 +3029,19 @@
             },
             {
               "code": "asset.license_private",
-              "how_to_fix": "The license of this asset keeps it private. Tell the user. If they choose licenses that allow sharing, set them with asset_update (licenses), then publish again."
+              "how_to_fix": "Nothing was published: this asset has the license private-only, which forbids it. Tell the user. If they choose other licenses, set them with asset_update (licenses), then publish again."
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import."
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
             },
             {
               "code": "asset.license_conflict",
-              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio."
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
             },
             {
               "code": "asset.license_source",
-              "how_to_fix": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. To publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off."
+              "how_to_fix": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. If private-only is among them, do not add it: the asset cannot be published with this content. Otherwise, to publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off."
             },
             {
               "code": "asset.hud_use_unpublished",
@@ -3749,15 +3749,15 @@
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import."
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
             },
             {
               "code": "asset.license_conflict",
-              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio."
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
             },
             {
               "code": "asset.license_source",
-              "how_to_fix": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. To publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off."
+              "how_to_fix": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. If private-only is among them, do not add it: the asset cannot be published with this content. Otherwise, to publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off."
             },
             {
               "code": "asset.media_not_found",
@@ -4165,7 +4165,7 @@
               "name": "licenses",
               "type": "string[]",
               "required": false,
-              "description": "New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private."
+              "description": "New asset only: license codes chosen by the user, which add up. Left out: gripforge-only, which can be published; private-only cannot."
             }
           ],
           "result": [
@@ -4455,11 +4455,11 @@
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import."
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
             },
             {
               "code": "asset.license_conflict",
-              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio."
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
             },
             {
               "code": "disk_usage.over",
@@ -5090,7 +5090,7 @@
             },
             {
               "code": "asset.element_source",
-              "how_to_fix": "Nothing was made: an asset given is not of the kind that this tool takes. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add."
+              "how_to_fix": "Nothing was made: an asset given is not of the kind that this tool takes, its file cannot be read, or the files weigh more than 256 MiB together: the message then says so, and only the studio (studio_open) can do it. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add."
             },
             {
               "code": "asset.element_not_found",
@@ -5471,11 +5471,19 @@
             },
             {
               "code": "asset.element_source",
-              "how_to_fix": "Nothing was made: an asset given is not of the kind that this tool takes. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add."
+              "how_to_fix": "Nothing was made: an asset given is not of the kind that this tool takes, its file cannot be read, or the files weigh more than 256 MiB together: the message then says so, and only the studio (studio_open) can do it. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add."
             },
             {
               "code": "asset.element_not_found",
               "how_to_fix": "Nothing was made: the version read has no clip, material or map of that name. Read the exact names with element_list, then call again."
+            },
+            {
+              "code": "asset.license_invalid",
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
+            },
+            {
+              "code": "asset.license_conflict",
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
             },
             {
               "code": "disk_usage.over",
@@ -5795,7 +5803,7 @@
             },
             {
               "code": "asset.element_source",
-              "how_to_fix": "Nothing was made: an asset given is not of the kind that this tool takes. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add."
+              "how_to_fix": "Nothing was made: an asset given is not of the kind that this tool takes, its file cannot be read, or the files weigh more than 256 MiB together: the message then says so, and only the studio (studio_open) can do it. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add."
             },
             {
               "code": "auth.scope",
@@ -6169,11 +6177,19 @@
             },
             {
               "code": "asset.element_source",
-              "how_to_fix": "Nothing was made: an asset given is not of the kind that this tool takes. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add."
+              "how_to_fix": "Nothing was made: an asset given is not of the kind that this tool takes, its file cannot be read, or the files weigh more than 256 MiB together: the message then says so, and only the studio (studio_open) can do it. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add."
             },
             {
               "code": "asset.element_not_found",
               "how_to_fix": "Nothing was made: the version read has no clip, material or map of that name. Read the exact names with element_list, then call again."
+            },
+            {
+              "code": "asset.license_invalid",
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
+            },
+            {
+              "code": "asset.license_conflict",
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
             },
             {
               "code": "disk_usage.over",
@@ -6579,7 +6595,7 @@
             },
             {
               "code": "asset.element_source",
-              "how_to_fix": "Nothing was made: an asset given is not of the kind that this tool takes. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add."
+              "how_to_fix": "Nothing was made: an asset given is not of the kind that this tool takes, its file cannot be read, or the files weigh more than 256 MiB together: the message then says so, and only the studio (studio_open) can do it. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add."
             },
             {
               "code": "asset.element_not_found",
@@ -7953,7 +7969,7 @@
               "name": "licenses",
               "type": "string[]",
               "required": false,
-              "description": "New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private."
+              "description": "New asset only: license codes chosen by the user, which add up. Left out: gripforge-only, which can be published; private-only cannot."
             }
           ],
           "result": [
@@ -8231,11 +8247,11 @@
             },
             {
               "code": "asset.license_invalid",
-              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import."
+              "how_to_fix": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user."
             },
             {
               "code": "asset.license_conflict",
-              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio."
+              "how_to_fix": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from."
             },
             {
               "code": "disk_usage.over",
@@ -10471,7 +10487,8 @@
                   "id": "$any",
                   "kind": "studio",
                   "status": "waiting_user",
-                  "progress": null
+                  "progress": null,
+                  "poll_after_s": 30
                 },
                 "url": "$any",
                 "opened": "link",
@@ -10491,7 +10508,8 @@
                   "id": "$any",
                   "kind": "studio",
                   "status": "waiting_user",
-                  "progress": null
+                  "progress": null,
+                  "poll_after_s": 30
                 },
                 "url": "$any",
                 "opened": "link",
@@ -10515,7 +10533,8 @@
                   "id": "$any",
                   "kind": "studio",
                   "status": "waiting_user",
-                  "progress": null
+                  "progress": null,
+                  "poll_after_s": 30
                 },
                 "url": "$any",
                 "opened": "link",
@@ -10555,7 +10574,8 @@
                   "id": "$any",
                   "kind": "studio",
                   "status": "waiting_user",
-                  "progress": null
+                  "progress": null,
+                  "poll_after_s": 30
                 },
                 "url": "$any",
                 "opened": "link",

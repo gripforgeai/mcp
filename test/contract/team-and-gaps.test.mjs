@@ -269,6 +269,8 @@ test('member_save and member_delete act in two steps: a preview, then the yes of
 			name
 		)
 		assert.match(input.properties.confirm.description, /^Left out: a preview/, name)
+		assert.match(input.properties.confirm.description, /10 minutes/, name)
+		assert.match(input.properties.confirm['x-fr'], /10 minutes/, name)
 		assert.ok(!input.required.includes('confirm'), name)
 		assert.deepEqual(output.properties.confirm.type, ['string', 'null'], name)
 		assert.match(description.en, /Two steps/, name)
@@ -412,12 +414,21 @@ test('an effect is created, edited and saved: the tools and the recipe of the st
 	const { sections } = contract.guides.find(({ id }) => id === 'studio')
 	const { text } = sections.find(({ id }) => id === 'a-visual-effect')
 	for (const said of [text.en, text.fr]) {
-		for (const named of ['vfx.generate', 'vfx.edit', 'editor', 'source', 'saved'])
+		for (const named of ['vfx.generate', 'vfx.edit', 'editor', 'source', 'succeeded'])
 			assert.ok(said.includes(`\`${named}\``), named)
-		// `saved` leaves before the last write of the studio: the job, then the asset, are read again.
-		assert.ok(said.lastIndexOf('`job_get`') > said.indexOf('`saved`'))
-		assert.ok(said.lastIndexOf('`asset_get`') > said.lastIndexOf('`job_get`'))
+		// What the studio tells its page, an agent never sees: it reads the job.
+		assert.ok(!said.includes('`saved`'))
 	}
+	// One save: the version comes with its settings, and a refused one makes nothing. Its file may still fail later.
+	assert.match(text.en, /`succeeded`: the new version exists, its settings included/)
+	assert.match(text.fr, /`succeeded` : la nouvelle version existe, réglages compris/)
+	assert.match(text.en, /refused.*makes nothing.*stays open.*`asset_get`.*`ready`.*`failed`/s)
+	assert.match(text.fr, /refusé.*ne crée rien.*reste ouvert.*`asset_get`.*`ready`.*`failed`/s)
+	for (const said of [text.en, text.fr])
+		assert.doesNotMatch(
+			said,
+			/ask the user whether|demander à l'utilisateur si|does not show|ne les montre pas/
+		)
 	for (const { text: other } of sections) {
 		assert.doesNotMatch(other.en, /visual effect has no tab/)
 		assert.doesNotMatch(other.fr, /effet visuel n'a pas d'onglet/)
@@ -511,4 +522,12 @@ test('an agent finds the categories, types, tags and licenses that exist instead
 		assert.match(fix(code).en, /doc_search "asset labels"/, code)
 		assert.match(fix(code).fr, /doc_search « étiquettes d'asset »/, code)
 	}
+})
+
+test('a team change that is refused says that its yes may be too old, or used already', () => {
+	const { en, fr } = fix('workspace.team_changed')
+	assert.match(en, /10 minutes.*already used.*team.*member_list.*without confirm.*clear yes/s)
+	assert.match(fr, /10 minutes.*déjà servi.*équipe.*member_list.*sans confirm.*oui clair/s)
+	const { steps } = contract.guides.find(({ id }) => id === 'team')
+	assert.ok(steps.some(({ text }) => /10 minutes/.test(text.en) && /10 minutes/.test(text.fr)))
 })

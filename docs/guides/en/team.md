@@ -71,7 +71,7 @@ A space has one owner, admins who manage its members, and members who use it. Wh
    }
    ```
 
-7. If the team changed between the preview and the yes, nothing is done (`workspace.team_changed`): a new preview, a new yes. After an answer that is lost (`tool.outcome_unknown`), read the team before anything else: the e-mail may have left.
+7. A yes works 10 minutes after its preview, and once. Too late, used already, or a team that changed in between: nothing is done (`workspace.team_changed`), so a new preview and a new yes. After an answer that is lost (`tool.outcome_unknown`), read the team before anything else: the e-mail may have left.
 
    ```json
    {

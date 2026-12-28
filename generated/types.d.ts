@@ -327,7 +327,7 @@ export interface Shapes {
 	'upload/fileAs': "color" | "normal" | "height" | "roughness" | "gloss" | "metallic" | "occlusion" | "opacity" | "emissive" | "orm" | "px" | "nx" | "py" | "ny" | "pz" | "nz" | "blend"
 	/** New asset only: main type inside the category. Example: humanoid. */
 	'upload/kind': string
-	/** New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private. */
+	/** New asset only: license codes chosen by the user, which add up. Left out: gripforge-only, which can be published; private-only cannot. */
 	'upload/licenses': string[]
 	/** Needed for a new asset. */
 	'upload/name': string
@@ -461,7 +461,7 @@ export interface Tools {
 			member_id?: string
 			/** Invitation to cancel, pending or expired, from member_list. Not with member_id. */
 			invitation_id?: string
-			/** Left out: a preview. To remove: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused. */
+			/** Left out: a preview. To remove: the confirm of the preview that the user accepted, at most 10 minutes old, with the same arguments. Empty: refused. */
 			confirm?: string
 		}
 		output: {
@@ -507,7 +507,7 @@ export interface Tools {
 			invitation_id?: string
 			/** admin manages the name, the members and the invitations of the space. member uses the space. Chosen by the user. With email or member_id. */
 			role?: "admin" | "member"
-			/** Left out: a preview. To do it: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused. */
+			/** Left out: a preview. To do it: the confirm of the preview that the user accepted, at most 10 minutes old, with the same arguments. Empty: refused. */
 			confirm?: string
 		}
 		output: {
@@ -726,7 +726,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. Before, get a clear yes from the user for this asset and this version, its licenses told. Imported file: have them confirm the right to share it. Pack: tell them the items nobody else will see. Copies stay after withdrawal. Recipe: doc_get mcp/guides/publish. */
+	/** Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. First the user chooses its licenses; then get a clear yes from the user for this asset and version. Imported file: have them confirm the right to share it. Pack: tell them the items nobody else will see. Copies stay after withdrawal. Recipe: doc_get mcp/guides/publish. */
 	asset_publish: {
 		input: {
 			/** Asset of the space of this key, from asset_search. */
@@ -893,7 +893,7 @@ export interface Tools {
 			analysis_id?: string
 			/** New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it. */
 			origin?: Shapes['upload/origin']
-			/** New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private. */
+			/** New asset only: license codes chosen by the user, which add up. Left out: gripforge-only, which can be published; private-only cannot. */
 			licenses?: Shapes['upload/licenses']
 		}
 		output: Shapes['job/jobResult']
@@ -1180,7 +1180,7 @@ export interface Tools {
 			analysis_id?: string
 			/** New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it. */
 			origin?: Shapes['upload/origin']
-			/** New asset only: license codes chosen by the user, which add up. Example: cc-by-4.0. Left out: gripforge-only, which keeps it private. */
+			/** New asset only: license codes chosen by the user, which add up. Left out: gripforge-only, which can be published; private-only cannot. */
 			licenses?: Shapes['upload/licenses']
 		}
 		output: Shapes['job/jobResult']

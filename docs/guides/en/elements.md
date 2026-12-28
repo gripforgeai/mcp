@@ -106,7 +106,7 @@ A 3D model holds its elements in its main GLB file: clips, skeleton and bones, m
 
 ## Bones and clips
 
-Bones follow one naming, the GripForge one, set when a model or an animation is imported or generated; a custom creature keeps its own. `clip_add` matches bones by name and never renames or translates one. Missing bones or face shapes stop nothing: what moves them is left out. The warning `asset.clips_bones_missing` may name the bones; `element_list` on both tells the rest. Only a model with neither skeleton nor face shapes (`asset.not_rigged`), or clips of which nothing is on the model (`asset.clips_incompatible`), is refused: a skeleton is made by a process, see `mcp/guides/rig`.
+Bones follow one naming, the GripForge one, set when a model or an animation is imported or generated; a custom creature keeps its own. `clip_add` matches bones by name and never renames or translates one. Missing bones or face shapes stop nothing: what moves them is left out. The warning `asset.clips_bones_missing` names the bones; `element_list` only says how many face shapes each one has, not which. Only a model with neither skeleton nor face shapes (`asset.not_rigged`), or clips of which nothing is on the model (`asset.clips_incompatible`), is refused: a skeleton is made by a process, see `mcp/guides/rig`.
 
 ## Textures
 

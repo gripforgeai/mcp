@@ -76,11 +76,13 @@ Un générateur fait un nouvel asset, un traitement fait une nouvelle version d'
 
 ## Un modèle 3D depuis un texte
 
-1. `image.generate` propose des images depuis le texte.
-2. L'utilisateur en choisit une. Les images proposées et pas encore gardées sont listées par `asset_search` avec `proposals: true` ; `asset_update` avec `keep` en garde une.
+1. `image.generate` dessine des images depuis le texte. Les lire dans `result.assets` de son travail : elles sont rangées dans les assets de l'utilisateur, en concepts de modèle 3D.
+2. L'utilisateur en choisit une.
 3. `model3d.generate` fait le modèle depuis cette image.
 
 Chaque lancement suit les étapes plus haut : un nouveau lancement, et un nouveau oui quand il a un coût à confirmer.
+
+Une image de `result.assets` avec `proposal: true`, comme celles de `hud.concept`, n'est pas encore gardée : une fois choisie par l'utilisateur, `asset_update` avec `keep` et `tags`, au moins une qui dit son usage, la garde. `asset_search` avec `proposals: true` retrouve ces images, et elles seules.
 
 ## Traitements sur un asset
 

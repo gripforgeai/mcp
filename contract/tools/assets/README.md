@@ -6,7 +6,7 @@ Assets of the user and of the community. Available from version 1.0.0, which is 
   images proposed by a generation and not kept yet.
 - [asset_get](asset_get.tool.json): details, licenses, versions, files, content of a pack, temporary addresses on request.
 - [asset_update](asset_update.tool.json): name, description, tags, category, main type, licenses, current version, note
-  of a version. `keep` saves a proposed image. `media` changes the images and videos of its page: see "Images of the page"
+  of a version. `keep` saves a proposed image, with the `tags` that say its use: at least one. `media` changes the images and videos of its page: see "Images of the page"
   below. The content of a pack is changed by `pack_save`.
 - [asset_publish](asset_publish.tool.json): publishes a version, or withdraws it.
 - [asset_add](asset_add.tool.json): copies a community asset, or an asset of the user, into the assets of the user, and into a
@@ -130,7 +130,7 @@ and updating an item are the same call. Every item gives its `version`: the numb
   first with `asset_add`. A version that is not ready: `asset.pack_version_invalid`. `fields` names the item.
 - **What a published pack hides.** An item that is not published is seen by nobody else. `pack_items[].published` says which
   ones, so the agent tells the user before the yes; `pack_save` and `asset_publish` also count them in the warning
-  `asset.pack_items_unpublished`, and `asset.pack_items_private` counts those that `gripforge-only` keeps private. An item
+  `asset.pack_items_unpublished`, and `asset.pack_items_private` counts those whose license is `private-only`. An item
   whose asset was deleted cannot be listed again: `asset.pack_items_dropped`.
 - **Old versions of a pack keep versions of assets.** A version of an asset that any version of a pack holds is in use:
   `asset_delete` keeps it (`asset.version_in_use`), and `used_by` names the pack. To free it: three steps. `pack_save` writes
@@ -188,7 +188,9 @@ server writes that page from what the site holds. A code that does not exist is 
 the ones that do: `asset.category_not_found`, `asset.kind_category`, `asset.license_invalid`.
 
 **Licenses.** They are codes, which add up, and each category has its own list. Without any, a new asset gets
-`gripforge-only`, which keeps it private. `asset_update` replaces the list with the codes that the user chose; once a version
+`gripforge-only`: usable only in projects made with GripForge. It does not stop a publication: an agent has
+the user choose the licenses before `asset_publish`. `private-only` is the only one that forbids it: `asset_publish` answers
+`asset.license_private`. `asset_update` replaces the list with the codes that the user chose; once a version
 is published the change shows at once in the community, so the key also needs the scope `publish`. A code that the category
 does not take answers `asset.license_invalid`, whose message lists the codes it takes. An asset that holds content taken from
 other assets must have their licenses before it is published: `asset_publish` answers `asset.license_source` otherwise, and its
@@ -218,7 +220,7 @@ one gesture each:
   have them, see `asset.license_source` above.
 - **Clips.** A clip of the model that has the same name is replaced, or both are kept (`same_name`). What the model cannot play,
   missing bones or face shapes, is left out and stops nothing. The answer of `clip_add` names the bones by the warning
-  `asset.clips_bones_missing`. No server sends it yet, and nothing tells the face shapes. Only a model with neither skeleton nor face
+  `asset.clips_bones_missing`; nothing tells the face shapes. Only a model with neither skeleton nor face
   shapes (`asset.not_rigged`), or clips of which no bone and no face shape is on the model (`asset.clips_incompatible`), is
   refused. A face take is recorded by the user, with a camera, in the studio (`studio_open`): once saved it is an animation asset
   like any other.
@@ -235,7 +237,8 @@ one gesture each:
   `textures: compressed` gives the model with their lighter copy.
 - The skeleton itself, the levels of detail, the grip and the face are made by generators (`generator_list`): these tools
   read them, and they travel with the model. To paint a map by hand, or to fit an animation by eye: `studio_open`.
-- An asset that is neither a 3D model nor, where the tool takes one, an animation answers `asset.element_source`.
+- An asset that is neither a 3D model nor, where the tool takes one, an animation answers `asset.element_source`. So does a file
+  that cannot be read, or files of more than 256 MiB together: that work is for the studio.
 
 **Deleting.** [asset_delete](asset_delete.tool.json) needs a key with the scope `delete`, which no key has unless its owner
 ticked it. It works in two steps, and the first one deletes nothing:
@@ -282,7 +285,7 @@ pas encore sortie.
   images proposées par une génération et pas encore gardées.
 - [asset_get](asset_get.tool.json) : fiche, licences, versions, fichiers, contenu d'un pack, adresses temporaires à la demande.
 - [asset_update](asset_update.tool.json) : nom, description, étiquettes, catégorie, type principal, licences, version
-  courante, note d'une version. `keep` enregistre une image proposée. `media` change les images et vidéos de sa fiche : voir
+  courante, note d'une version. `keep` enregistre une image proposée, avec les `tags` qui disent son usage : au moins une. `media` change les images et vidéos de sa fiche : voir
   « Images de la fiche ». Le contenu d'un pack se change par `pack_save`.
 - [asset_publish](asset_publish.tool.json) : publie une version, ou la retire.
 - [asset_add](asset_add.tool.json) : copie un asset de la communauté, ou un asset de l'utilisateur, dans ceux de l'utilisateur,
@@ -400,7 +403,7 @@ le laisse tel quel, `null` prend sa dernière version prête (`latest_version` d
   `asset.pack_version_invalid`. `fields` nomme l'élément.
 - **Ce qu'un pack publié cache.** Un élément qui n'est pas publié n'est vu par personne d'autre. `pack_items[].published` dit
   lesquels, pour que l'agent le dise à l'utilisateur avant son oui ; `pack_save` et `asset_publish` les comptent aussi dans
-  l'avertissement `asset.pack_items_unpublished`, et `asset.pack_items_private` compte ceux que `gripforge-only` garde privés.
+  l'avertissement `asset.pack_items_unpublished`, et `asset.pack_items_private` compte ceux dont la licence est `private-only`.
   Un élément dont l'asset a été supprimé ne peut pas être listé à nouveau : `asset.pack_items_dropped`.
 - **Les anciennes versions d'un pack retiennent des versions d'assets.** Une version d'asset que contient une version de pack,
   même ancienne, est utilisée : `asset_delete` la garde (`asset.version_in_use`), et `used_by` nomme le pack. Pour la
@@ -444,7 +447,9 @@ n'existe pas est refusé, et le message du refus liste ceux qui existent : `asse
 `asset.license_invalid`.
 
 **Licences.** Des codes, qui se cumulent, et dont chaque catégorie a sa liste. Sans aucun, un nouvel asset reçoit
-`gripforge-only`, qui le garde privé. `asset_update` remplace la liste par les codes choisis par l'utilisateur ; dès qu'une
+`gripforge-only` : utilisable seulement dans les projets faits avec GripForge. Elle n'empêche pas une publication :
+un agent fait choisir les licences à l'utilisateur avant `asset_publish`. `private-only` est la seule qui
+l'interdit : `asset_publish` rend `asset.license_private`. `asset_update` remplace la liste par les codes choisis par l'utilisateur ; dès qu'une
 version est publiée, le changement se voit aussitôt dans la communauté : la clé doit donc avoir aussi la portée `publish`. Un
 code que la catégorie ne prend pas rend `asset.license_invalid`, dont le message liste les codes permis. Un asset qui contient
 un contenu pris à d'autres assets doit porter leurs licences avant d'être publié : sinon `asset_publish` rend
@@ -475,7 +480,7 @@ le studio 3D, un geste chacun :
   doit les porter, voir `asset.license_source` plus haut.
 - **Clips.** Un clip du modèle qui porte le même nom est remplacé, ou les deux sont gardés (`same_name`). Ce que le modèle ne
   peut pas jouer, os ou formes du visage qui manquent, est laissé de côté et n'arrête rien. La réponse de `clip_add` nomme les os
-  par l'avertissement `asset.clips_bones_missing`. Aucun serveur ne l'envoie encore, et rien ne dit les formes du visage. Seul un modèle sans
+  par l'avertissement `asset.clips_bones_missing` ; rien ne dit les formes du visage. Seul un modèle sans
   squelette ni formes du visage (`asset.not_rigged`), ou des clips dont aucun os ni aucune forme du visage n'est sur le modèle
   (`asset.clips_incompatible`), est refusé. Une prise du visage est filmée par l'utilisateur, à la caméra, dans le studio
   (`studio_open`) : une fois enregistrée, c'est un asset animation comme un autre.
@@ -494,7 +499,8 @@ le studio 3D, un geste chacun :
 - Le squelette lui-même, les niveaux de détail, la prise et le visage sont faits par des générateurs (`generator_list`) : ces
   outils les lisent, et ils voyagent avec le modèle. Peindre une carte à la main, ou ajuster une animation à l'œil :
   `studio_open`.
-- Un asset qui n'est ni un modèle 3D ni, quand l'outil en prend une, une animation rend `asset.element_source`.
+- Un asset qui n'est ni un modèle 3D ni, quand l'outil en prend une, une animation rend `asset.element_source`. De
+  même un fichier illisible, ou des fichiers de plus de 256 Mio ensemble : ce travail se fait dans le studio.
 
 **Supprimer.** [asset_delete](asset_delete.tool.json) demande une clé qui a la portée `delete`, qu'aucune clé n'a sans que
 son propriétaire l'ait cochée. Deux temps, et le premier ne supprime rien. Sans `confirm` : `removed` est ce qui partirait,

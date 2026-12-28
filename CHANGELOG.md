@@ -157,7 +157,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   model, the projects, the packs, the deletion of versions, the team, and what pays first. The page that shows a place is
   served too. The instructions list the recipes `elements`, `packs` and `team`.
 - Added: the warning `asset.clips_bones_missing`: `clip_add` names the bones that the model does not have, whose movement is
-  left out. No server sends it yet.
+  left out.
 - Fixed: examples follow the server: a job that the subscription pays has neither `cost` nor `charged`; a HUD opened without a
   tab gives the normal page, without a job; a rigged model lists its two clips, a pack its two items, a published texture the
   images of its page.
@@ -172,6 +172,18 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   gives the request up, and its late answer does not show.
 - Fixed: in the explorer, the message about a server that does not answer is the one shown: the page gives up at 45 seconds, before
   the third-party tool does at 60. A test reads the time of the tool, and asks for 10 seconds between the two.
+- Fixed: `gripforge-only`, the license an asset gets by default, does not keep it private: it can be published. `private-only`
+  forbids it. The texts said the contrary. The recipe `publish` has the user choose the licenses before the yes.
+- Fixed: the recipe `generate` reads the images in the result of the job: those of `image.generate` are saved at once, and
+  `proposals` does not list them. `keep` is told with the `tags` it needs.
+- Changed: the job of `studio_open` says when to read it (`poll_after_s`), as the other jobs do.
+- Fixed: the explorer speaks the current protocol: the page passes `mcp-method` and `mcp-name`, written from the message it judged.
+- Fixed: `clip_extract` and `material_extract` declare the licenses that do not go together (`asset.license_conflict`,
+  `asset.license_invalid`), and `asset.element_source` also covers files of more than 256 MiB.
+- Changed: the texts say that the yes to a change of the team works 10 minutes, and that `workspace.team_changed` may mean that it
+  is too old or was already used.
+- Fixed: the recipe `studio` says what `succeeded` means when a visual effect is saved: the new version exists, its settings
+  included. Its file is prepared afterwards, and `asset_get` says whether that failed.
 
 ## 0.1.168
 

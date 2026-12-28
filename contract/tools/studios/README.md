@@ -28,9 +28,9 @@ work, for a user with a screen: without one, the other tools do the job. Free ed
 no tool copies them.
 
 **Visual effects.** The studio of an effect, `studio-vfx`, has two tabs, `editor` and `source`. Both open alone, with a job;
-without `tab`, `editor` opens. The setting `request` opens the normal page instead. The studio saves in two steps: the version, then its
-adjustments. It announces `saved` between the two, so an agent reads the version again, with `job_get` then `asset_get`,
-before using it. `create-vfx` is the page of `vfx.generate`: `generation_open` opens it, and it takes no setting, so the
+without `tab`, `editor` opens. The setting `request` opens the normal page instead. The studio saves once:
+when the job reads `succeeded`, the new version exists, its settings included; a save that is refused makes nothing and leaves the
+studio open. The file is prepared afterwards, and `asset_get` says whether that failed. `create-vfx` is the page of `vfx.generate`: `generation_open` opens it, and it takes no setting, so the
 warning `page.not_filled` names what the user must enter. The whole way is in the recipe `mcp/guides/studio`.
 
 **Show a place.** With the tab `place`, the page is not the studio of the asset: it shows an image, a flat texture or a 3D
@@ -73,9 +73,9 @@ voie de plus, pour un utilisateur qui a un écran : sans écran, les autres outi
 se font dans le studio, à la main ; aucun outil ne les recopie.
 
 **Effets visuels.** Le studio d'un effet, `studio-vfx`, a deux onglets, `editor` et `source`. Les deux s'ouvrent seuls, avec un
-travail ; sans `tab`, `editor` s'ouvre. Le réglage `request` ouvre la page normale à la place. Le studio enregistre en deux temps : la
-version, puis ses corrections. Il annonce `saved` entre les deux : un agent relit donc la version, avec `job_get` puis
-`asset_get`, avant de l'utiliser. `create-vfx` est la page de `vfx.generate` : `generation_open` l'ouvre, et elle ne prend
+travail ; sans `tab`, `editor` s'ouvre. Le réglage `request` ouvre la page normale à la place. Le studio
+enregistre en une fois : quand le travail passe à `succeeded`, la nouvelle version existe, réglages compris ; un enregistrement
+refusé ne crée rien et laisse le studio ouvert. Le fichier est préparé ensuite, et `asset_get` dit si cela a échoué. `create-vfx` est la page de `vfx.generate` : `generation_open` l'ouvre, et elle ne prend
 aucun réglage, l'avertissement `page.not_filled` nomme donc ce que l'utilisateur doit saisir. Le parcours entier est dans la
 recette `mcp/guides/studio`.
 

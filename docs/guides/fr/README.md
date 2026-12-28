@@ -15,7 +15,7 @@ Une recette par tâche qui demande plusieurs outils : les appels dans l'ordre, q
 | [Importer un fichier](import.md) | `mcp/guides/import` | Analyser les fichiers, demander d'où ils viennent, puis les importer en nouvel asset ou en nouvelle version. |
 | [Ranger des assets en projets et en packs](packs.md) | `mcp/guides/packs` | Lister les projets, y ranger des assets, puis créer ou modifier un pack depuis des assets d'un même projet. |
 | [Demander à l'utilisateur de montrer un endroit](place.md) | `mcp/guides/place` | L'utilisateur désigne un endroit d'une image ou d'un modèle 3D ; job_get le rend en coordonnées et en une phrase. |
-| [Publier un asset dans la communauté](publish.md) | `mcp/guides/publish` | Dire la version et ses licences, obtenir un oui clair, puis publier ou retirer une version. |
+| [Publier un asset dans la communauté](publish.md) | `mcp/guides/publish` | Faire choisir les licences à l'utilisateur, obtenir un oui clair, puis publier ou retirer une version. |
 | [Ajouter un squelette à un modèle, puis l'animer](rig.md) | `mcp/guides/rig` | Vérifier le type du modèle, lancer le traitement du squelette, accepter la version, puis faire une animation. |
 | [Laisser l'utilisateur retoucher un asset dans un studio](studio.md) | `mcp/guides/studio` | Ouvrir le studio d'un asset sur le bon onglet, donner le lien, puis lire ce que l'utilisateur a enregistré. |
 | [Gérer l'équipe d'un espace](team.md) | `mcp/guides/team` | Lire l'équipe, puis inviter, changer un rôle ou retirer quelqu'un : un aperçu d'abord, puis un oui clair à chaque fois. |

@@ -83,6 +83,8 @@
     "asset.version_not_ready",
     "asset.element_source",
     "asset.element_not_found",
+    "asset.license_invalid",
+    "asset.license_conflict",
     "disk_usage.over",
     "disk_usage.quota_exceeded",
     "auth.scope",

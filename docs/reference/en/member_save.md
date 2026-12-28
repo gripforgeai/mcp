@@ -25,7 +25,7 @@ Invite someone to the space by e-mail, send an invitation again, or change a rol
 | `member_id` | `string` | no | To change a role: member from member_list. With role. Not with email nor invitation_id. Never the owner, nor the account of this key. |
 | `invitation_id` | `string` | no | To send again: invitation from member_list. Not with email, member_id nor role. A new link leaves for 7 days, and the old one stops working. |
 | `role` | `"admin" \| "member"` | no | admin manages the name, the members and the invitations of the space. member uses the space. Chosen by the user. With email or member_id. |
-| `confirm` | `string` | no | Left out: a preview. To do it: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused. |
+| `confirm` | `string` | no | Left out: a preview. To do it: the confirm of the preview that the user accepted, at most 10 minutes old, with the same arguments. Empty: refused. |
 
 ## Result
 
@@ -64,7 +64,7 @@ Invite someone to the space by e-mail, send an invitation again, or change a rol
 | `workspace.invitation_mail_failed` | The e-mail could not be sent, and the invitation is kept: the person has received no link. Tell the user. Later, read its invitation_id with member_list and send it again with member_save, after a new yes. |
 | `workspace.owner_locked` | Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site: https://gripforge.ai/account/team/. An agent never does it. |
 | `workspace.member_self` | Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site: https://gripforge.ai/account/team/. |
-| `workspace.team_changed` | Nothing was changed: the team is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes. |
+| `workspace.team_changed` | This call changed nothing: the confirm is older than 10 minutes, was already used, or the team or the arguments are no longer what the user accepted. Read the team with member_list: the change may be done already. If not, call again without confirm, show the new preview to the user, and get a new clear yes. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
