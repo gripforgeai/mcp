@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:cf967c0f5d664202a8a3a9ddb186d8ad1e9496c5882d49a515bd620325a32048",
+  "fingerprint": "sha256:8c3510860869a8bff33f1f15525148bd6aa7105ba65e67a41d8be00fe716b0c0",
   "language": "en",
   "categories": [
     {
@@ -612,7 +612,7 @@
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Left out: a preview. To remove: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused."
+              "description": "Left out: a preview. To remove: the confirm of the preview that the user accepted, at most 10 minutes old, with the same arguments. Empty: refused."
             }
           ],
           "result": [
@@ -750,7 +750,7 @@
             },
             {
               "code": "workspace.team_changed",
-              "how_to_fix": "Nothing was changed: the team is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes."
+              "how_to_fix": "This call changed nothing: the confirm is older than 10 minutes, was already used, or the team or the arguments are no longer what the user accepted. Read the team with member_list: the change may be done already. If not, call again without confirm, show the new preview to the user, and get a new clear yes."
             },
             {
               "code": "auth.scope",
@@ -1041,7 +1041,7 @@
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Left out: a preview. To do it: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused."
+              "description": "Left out: a preview. To do it: the confirm of the preview that the user accepted, at most 10 minutes old, with the same arguments. Empty: refused."
             }
           ],
           "result": [
@@ -1197,7 +1197,7 @@
             },
             {
               "code": "workspace.team_changed",
-              "how_to_fix": "Nothing was changed: the team is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes."
+              "how_to_fix": "This call changed nothing: the confirm is older than 10 minutes, was already used, or the team or the arguments are no longer what the user accepted. Read the team with member_list: the change may be done already. If not, call again without confirm, show the new preview to the user, and get a new clear yes."
             },
             {
               "code": "auth.scope",

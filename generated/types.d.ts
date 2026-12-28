@@ -461,7 +461,7 @@ export interface Tools {
 			member_id?: string
 			/** Invitation to cancel, pending or expired, from member_list. Not with member_id. */
 			invitation_id?: string
-			/** Left out: a preview. To remove: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused. */
+			/** Left out: a preview. To remove: the confirm of the preview that the user accepted, at most 10 minutes old, with the same arguments. Empty: refused. */
 			confirm?: string
 		}
 		output: {
@@ -507,7 +507,7 @@ export interface Tools {
 			invitation_id?: string
 			/** admin manages the name, the members and the invitations of the space. member uses the space. Chosen by the user. With email or member_id. */
 			role?: "admin" | "member"
-			/** Left out: a preview. To do it: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused. */
+			/** Left out: a preview. To do it: the confirm of the preview that the user accepted, at most 10 minutes old, with the same arguments. Empty: refused. */
 			confirm?: string
 		}
 		output: {

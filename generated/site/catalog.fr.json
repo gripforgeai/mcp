@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:cf967c0f5d664202a8a3a9ddb186d8ad1e9496c5882d49a515bd620325a32048",
+  "fingerprint": "sha256:8c3510860869a8bff33f1f15525148bd6aa7105ba65e67a41d8be00fe716b0c0",
   "language": "fr",
   "categories": [
     {
@@ -612,7 +612,7 @@
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Absent : un aperçu. Pour retirer : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
+              "description": "Absent : un aperçu. Pour retirer : le confirm de l'aperçu accepté par l'utilisateur, de 10 minutes au plus, avec les mêmes arguments. Vide : refusé."
             }
           ],
           "result": [
@@ -750,7 +750,7 @@
             },
             {
               "code": "workspace.team_changed",
-              "how_to_fix": "Rien n'a été changé : l'équipe n'est plus ce que l'utilisateur a accepté. Rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
+              "how_to_fix": "Cet appel n'a rien changé : le confirm a plus de 10 minutes, a déjà servi, ou l'équipe ou les arguments ne sont plus ce que l'utilisateur a accepté. Lire l'équipe avec member_list : le changement est peut-être déjà fait. Sinon, rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
             },
             {
               "code": "auth.scope",
@@ -1041,7 +1041,7 @@
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Absent : un aperçu. Pour le faire : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
+              "description": "Absent : un aperçu. Pour le faire : le confirm de l'aperçu accepté par l'utilisateur, de 10 minutes au plus, avec les mêmes arguments. Vide : refusé."
             }
           ],
           "result": [
@@ -1197,7 +1197,7 @@
             },
             {
               "code": "workspace.team_changed",
-              "how_to_fix": "Rien n'a été changé : l'équipe n'est plus ce que l'utilisateur a accepté. Rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
+              "how_to_fix": "Cet appel n'a rien changé : le confirm a plus de 10 minutes, a déjà servi, ou l'équipe ou les arguments ne sont plus ce que l'utilisateur a accepté. Lire l'équipe avec member_list : le changement est peut-être déjà fait. Sinon, rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
             },
             {
               "code": "auth.scope",

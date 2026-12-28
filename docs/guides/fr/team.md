@@ -71,7 +71,7 @@ Un espace a un propriétaire, des admins qui gèrent ses membres, et des membres
    }
    ```
 
-7. Si l'équipe a changé entre l'aperçu et le oui, rien n'est fait (`workspace.team_changed`) : un nouvel aperçu, un nouveau oui. Après une réponse perdue (`tool.outcome_unknown`), lire l'équipe avant toute autre chose : l'e-mail est peut-être parti.
+7. Un oui vaut 10 minutes après son aperçu, et une seule fois. Trop tard, déjà utilisé, ou une équipe qui a changé entre-temps : rien n'est fait (`workspace.team_changed`), donc un nouvel aperçu et un nouveau oui. Après une réponse perdue (`tool.outcome_unknown`), lire l'équipe avant toute autre chose : l'e-mail est peut-être parti.
 
    ```json
    {

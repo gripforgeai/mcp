@@ -23,7 +23,7 @@ Remove a member from the space of this key: they lose access to it at once. Or c
 | --- | --- | --- | --- |
 | `member_id` | `string` | no | Member to remove, from member_list. Never the owner, nor the account of this key. Not with invitation_id. |
 | `invitation_id` | `string` | no | Invitation to cancel, pending or expired, from member_list. Not with member_id. |
-| `confirm` | `string` | no | Left out: a preview. To remove: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused. |
+| `confirm` | `string` | no | Left out: a preview. To remove: the confirm of the preview that the user accepted, at most 10 minutes old, with the same arguments. Empty: refused. |
 
 ## Result
 
@@ -58,7 +58,7 @@ Remove a member from the space of this key: they lose access to it at once. Or c
 | `workspace.invitation_closed` | This invitation was already accepted or cancelled: nothing was changed. Read member_list: the person may be a member now. To invite again, call member_save with the e-mail address. |
 | `workspace.owner_locked` | Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site: https://gripforge.ai/account/team/. An agent never does it. |
 | `workspace.member_self` | Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site: https://gripforge.ai/account/team/. |
-| `workspace.team_changed` | Nothing was changed: the team is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes. |
+| `workspace.team_changed` | This call changed nothing: the confirm is older than 10 minutes, was already used, or the team or the arguments are no longer what the user accepted. Read the team with member_list: the change may be done already. If not, call again without confirm, show the new preview to the user, and get a new clear yes. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |

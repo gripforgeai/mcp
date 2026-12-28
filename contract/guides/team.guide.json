@@ -91,8 +91,8 @@
     },
     {
       "text": {
-        "en": "If the team changed between the preview and the yes, nothing is done (`workspace.team_changed`): a new preview, a new yes. After an answer that is lost (`tool.outcome_unknown`), read the team before anything else: the e-mail may have left.",
-        "fr": "Si l'équipe a changé entre l'aperçu et le oui, rien n'est fait (`workspace.team_changed`) : un nouvel aperçu, un nouveau oui. Après une réponse perdue (`tool.outcome_unknown`), lire l'équipe avant toute autre chose : l'e-mail est peut-être parti."
+        "en": "A yes works 10 minutes after its preview, and once. Too late, used already, or a team that changed in between: nothing is done (`workspace.team_changed`), so a new preview and a new yes. After an answer that is lost (`tool.outcome_unknown`), read the team before anything else: the e-mail may have left.",
+        "fr": "Un oui vaut 10 minutes après son aperçu, et une seule fois. Trop tard, déjà utilisé, ou une équipe qui a changé entre-temps : rien n'est fait (`workspace.team_changed`), donc un nouvel aperçu et un nouveau oui. Après une réponse perdue (`tool.outcome_unknown`), lire l'équipe avant toute autre chose : l'e-mail est peut-être parti."
       },
       "call": {
         "tool": "member_list",
