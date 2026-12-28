@@ -8,8 +8,6 @@ Generated from the contract by `npm run gen`: [do not edit](../README.md). An ag
 
 Check the kind of the model, start the skeleton process, accept the version, then make an animation.
 
-> Not available yet, and only named on this page: `clip_add`. No step calls them.
-
 A skeleton is made by the process `model3d.autorig`, not by hand in a studio. The kind of the asset decides whether it can start: it takes the kinds `humanoid`, `mob` and `creature`. An animation is made by `animation.generate`, as a new asset.
 
 ## Steps

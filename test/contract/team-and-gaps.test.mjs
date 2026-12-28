@@ -41,7 +41,7 @@ test('the team has its own scope, that no other tool asks for', () => {
 		} = tool(name)
 		assert.deepEqual(
 			[category, availability, runs, cost, long, always],
-			['space', 'planned', 'hosted', 'free', 'none', false],
+			['space', 'stable', 'hosted', 'free', 'none', false],
 			name
 		)
 		assert.deepEqual(
@@ -441,7 +441,7 @@ test('an image of an asset page is sent as such: upload_start says its use, medi
 	const local = tool('media_upload')
 	assert.deepEqual(
 		[local.category, local.runs, local.availability, local.access.scope, local.long],
-		['assets', 'local', 'planned', 'write', 'none']
+		['assets', 'local', 'stable', 'write', 'none']
 	)
 	assert.deepEqual(local.input.required, ['file_path', 'asset_id'])
 	assert.deepEqual(Object.keys(local.input.properties), [

@@ -4,8 +4,6 @@
 
 **Extraire un matériau en texture**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, ou son index, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Recette : doc_get mcp/guides/elements.
 
 |  |  |
@@ -41,7 +39,7 @@ Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en f
 | `job.progress` | `number \| null` | oui |  |
 | `job.title` | `string \| null` | non | Nom pour l'utilisateur, dans la langue de la requête. |
 | `job.cost` | `number \| null` | non | Coût en crédits. Null quand le compte ne voit pas de coût. |
-| `job.charged` | `number \| null` | non | Crédits réellement débités. Un échec ne débite rien. |
+| `job.charged` | `number \| null` | non | Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie. |
 | `job.poll_after_s` | `number \| null` | non | Secondes à attendre avant job_get. Null quand le travail est fini. |
 | `job.created_at` | `string` | non | Quand il a été demandé : ISO 8601, UTC. |
 | `job.result` | `object \| null` | non |  |

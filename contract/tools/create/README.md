@@ -22,7 +22,7 @@ There is no quote, and no step before a start. `generation_start` is called dire
 After the yes of the user, the second call is the first one again, with the same `idempotency_key`, plus `confirm`: the value
 that `confirmation` gave. One yes covers one start. If the cost or what pays changed in between, nothing starts either: the
 answer is a new `confirmation`, to announce again. A `confirm` given when nothing is to confirm changes nothing: it starts.
-A `confirm` is the yes to one announced cost of one call: one that the server does not know, that is too old, that already
+A `confirm` is the yes to one announced cost of one call: one that the server does not know, that is more than one hour old, that already
 started a job with another `idempotency_key`, or that comes with another `generator` or other `params`, is never a yes. Nothing
 starts, and the answer is a new `confirmation`, to announce again. Nothing outside the weekly usage is ever spent without it.
 
@@ -32,7 +32,7 @@ starts, and the answer is a new `confirmation`, to announce again. Nothing outsi
 - `out_of_pack` lists the options asked for that stop an included creation from paying: credits then pay, and the user may
   prefer to drop the option.
 - One source pays a generation, never two. The order is a setting of the account: see [space](../space/README.md).
-- A subscriber never reads the weekly usage as a number of credits: the `cost` of a job is then null. When the usage comes
+- A subscriber never reads the weekly usage as a number of credits: the `cost` and the `charged` of a job are then null. When the usage comes
   near its limit, the answers carry the warning `credits.quota_near`, with the part used, in percent. It never blocks.
 
 [generation_open](generation_open.tool.json) is the other way: it opens the page of the site with its settings already
@@ -75,7 +75,7 @@ oui clair. Si rien ne peut payer, l'erreur est `credits.cannot_pay`.
 Après le oui de l'utilisateur, le second appel reprend le premier, avec la même `idempotency_key`, plus `confirm` : la valeur
 donnée par `confirmation`. Un oui vaut un lancement. Si le coût ou ce qui paie a changé entre-temps, rien n'est lancé non plus :
 la réponse est une nouvelle `confirmation`, à annoncer de nouveau. Un `confirm` donné quand rien n'est à confirmer ne change
-rien : le travail part. Un `confirm` est le oui à un coût annoncé, pour un appel : inconnu du serveur, trop ancien, déjà
+rien : le travail part. Un `confirm` est le oui à un coût annoncé, pour un appel : inconnu du serveur, vieux de plus d'une heure, déjà
 suivi d'un travail avec une autre `idempotency_key`, ou donné avec un autre `generator` ou d'autres `params`, il n'est jamais
 un oui. Rien n'est lancé, et la réponse est une nouvelle `confirmation`, à annoncer de nouveau. Rien n'est dépensé hors de
 l'usage de la semaine sans lui.
@@ -85,7 +85,7 @@ le débit est fait quand le travail réussit, en crédits entiers. Avec `include
 `kind`), combien il en reste maintenant (`left`) et sur combien (`total`). `out_of_pack` liste les options demandées qui
 empêchent une création incluse de payer : les crédits paient alors, et l'utilisateur peut préférer retirer l'option. Une seule
 réserve paie une génération, jamais deux ; l'ordre est un réglage du compte, voir [space](../space/README.md). Un abonné ne lit
-jamais l'usage de la semaine en nombre de crédits : le `cost` d'un travail est alors null. Quand l'usage approche de sa limite,
+jamais l'usage de la semaine en nombre de crédits : le `cost` et le `charged` d'un travail sont alors null. Quand l'usage approche de sa limite,
 les réponses portent l'avertissement `credits.quota_near`, avec la part consommée, en pourcentage. Il ne bloque jamais.
 
 [generation_open](generation_open.tool.json) est l'autre voie : il ouvre la page du site avec ses réglages déjà choisis, et

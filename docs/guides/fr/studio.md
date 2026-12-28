@@ -62,7 +62,7 @@ Certains changements se font à la main, par l'utilisateur. `studio_open` ouvre 
    }
    ```
 
-6. Certains onglets s'ouvrent sans connexion, avec un travail. Sans travail, le studio s'est ouvert dans la page normale du site : regarder l'asset ensuite, avec `asset_get`. Ce que l'utilisateur a enregistré est une nouvelle version, qui n'est pas la courante : voir `mcp/guides/versions`.
+6. Certains onglets s'ouvrent sans connexion, avec un travail. Sans travail, le studio s'est ouvert dans la page normale du site, comme pour un HUD quand aucun `tab` n'est donné : regarder l'asset ensuite, avec `asset_get`. Ce que l'utilisateur a enregistré est une nouvelle version, qui n'est pas la courante : voir `mcp/guides/versions`.
 
    ```json
    {

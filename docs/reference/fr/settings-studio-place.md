@@ -2,8 +2,6 @@
 
 [Référence des outils](README.md) / [studio_open](studio_open.md)
 
-**À venir.** Aucun serveur n'ouvre encore cette page. Ce qui suit est ce qu'elle prendra.
-
 Ce que `studio_open` peut mettre en place : un onglet dans `tab`, le reste par son nom dans `settings`. GripForge vérifie les valeurs et écrit l'adresse. Une valeur hors de cette liste rend `validation.failed`. Rien ici n'enregistre quoi que ce soit.
 
 ## Onglets

@@ -62,7 +62,7 @@ Some changes are made by hand, by the user. `studio_open` opens the studio of an
    }
    ```
 
-6. Some tabs open without signing in, with a job. Without a job, the studio opened in the normal page of the site: look at the asset afterwards, with `asset_get`. What the user saved is a new version, which is not the current one: see `mcp/guides/versions`.
+6. Some tabs open without signing in, with a job. Without a job, the studio opened in the normal page of the site, as for a HUD when no `tab` is given: look at the asset afterwards, with `asset_get`. What the user saved is a new version, which is not the current one: see `mcp/guides/versions`.
 
    ```json
    {

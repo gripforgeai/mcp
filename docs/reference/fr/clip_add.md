@@ -4,9 +4,7 @@
 
 **Poser une animation sur un modèle**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
-Importe une animation dans un modèle 3D : les clips d'une animation de l'utilisateur, corps ou visage, s'y ajoutent, les os appariés par leur nom. Crée une nouvelle version, qui ne devient pas la courante. Ce que le modèle ne joue pas vient en avertissements. Rend un travail import : job_get. Recette : doc_get mcp/guides/elements.
+Importe une animation dans un modèle 3D : les clips d'une animation de l'utilisateur, corps ou visage, s'y ajoutent, les os appariés par leur nom. Crée une nouvelle version, qui ne devient pas la courante. Les os absents du modèle sont laissés de côté. Rend un travail import : job_get. Recette : doc_get mcp/guides/elements.
 
 |  |  |
 | --- | --- |
@@ -42,7 +40,7 @@ Importe une animation dans un modèle 3D : les clips d'une animation de l'utilis
 | `job.progress` | `number \| null` | oui |  |
 | `job.title` | `string \| null` | non | Nom pour l'utilisateur, dans la langue de la requête. |
 | `job.cost` | `number \| null` | non | Coût en crédits. Null quand le compte ne voit pas de coût. |
-| `job.charged` | `number \| null` | non | Crédits réellement débités. Un échec ne débite rien. |
+| `job.charged` | `number \| null` | non | Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie. |
 | `job.poll_after_s` | `number \| null` | non | Secondes à attendre avant job_get. Null quand le travail est fini. |
 | `job.created_at` | `string` | non | Quand il a été demandé : ISO 8601, UTC. |
 | `job.result` | `object \| null` | non |  |

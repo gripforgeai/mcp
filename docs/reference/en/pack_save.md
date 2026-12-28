@@ -4,8 +4,6 @@
 
 **Create a pack or replace its content**
 
-> **Planned.** This tool is not available yet.
-
 Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one same project, and no pack. To change a pack, give back the pack_version_id read with asset_get: a pack changed since is refused. The version written is not current: asset_update makes it so, if the user accepts. Recipe: doc_get mcp/guides/packs.
 
 |  |  |

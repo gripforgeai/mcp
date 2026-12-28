@@ -4,8 +4,6 @@
 
 **List the elements of a model**
 
-> **Planned.** This tool is not available yet.
-
 Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. They are all in its main GLB file: asset_get lists the files, this tool what that file holds. Export: clip_extract, material_extract. Import: clip_add, material_update. Recipe: doc_get mcp/guides/elements.
 
 |  |  |
@@ -107,6 +105,13 @@ Result:
       "loop": true,
       "root_motion": "$any",
       "kind": "walk"
+    },
+    {
+      "name": "run",
+      "duration_s": "$any",
+      "loop": "$any",
+      "root_motion": "$any",
+      "kind": "run"
     }
   ],
   "skeleton": {

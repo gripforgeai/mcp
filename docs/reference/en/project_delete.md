@@ -4,8 +4,6 @@
 
 **Delete a project of My assets**
 
-> **Planned.** This tool is not available yet.
-
 Delete for good a project of "My assets". Its assets are not deleted: they stay, in no project. Two steps: without confirm, nothing is deleted and the answer lists the assets that leave the project and the packs that can no longer be changed. Show it, get a clear yes from the user, then call again with the confirm it gave. Recipe: doc_get mcp/guides/packs.
 
 |  |  |
@@ -24,7 +22,7 @@ Delete for good a project of "My assets". Its assets are not deleted: they stay,
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `project_id` | `string` | yes | Project of the space of this key, from project_list. |
-| `confirm` | `string` | no | Left out: a preview. To delete: the confirm of the preview that the user accepted. An empty one is refused. |
+| `confirm` | `string` | no | Left out: a preview. To delete: the confirm of the preview that the user accepted. Project changed since: asset.delete_changed. |
 
 ## Result
 

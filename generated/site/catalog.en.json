@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:1b28c422514db7dee133abae4dca4d67b7d38b90ce72cde00e077d71e3181fb6",
+  "fingerprint": "sha256:6099b43b40ef317b7cacdc4799fc4fe78d1ff69980190fa7d470a6063607b6ed",
   "language": "en",
   "categories": [
     {
@@ -474,7 +474,7 @@
           "name": "account_update",
           "title": "Choose what pays first",
           "description": "Change what pays a generation first (subscription usage, included creations or credits), or the part of the weekly usage from which a warning is given. Only when the user explicitly asks; never to work around an empty reserve. It applies to the whole account. Nothing is bought or charged. Recipe: doc_get mcp/guides/credits.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "spend",
@@ -589,7 +589,7 @@
           "name": "member_delete",
           "title": "Remove a member or cancel an invitation",
           "description": "Remove a member from the space of this key: they lose access to it at once. Or cancel an invitation: its link stops working. Two steps: without confirm, nothing is done and the answer says who would be removed. Show it, get a clear yes from the user, then call again with its confirm. Each time. The owner is never removed. Recipe: doc_get mcp/guides/team.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "team",
@@ -839,7 +839,7 @@
           "name": "member_list",
           "title": "Read the team of the space",
           "description": "Team of the space of this key: its members with their role, and the invitations still open. can_manage says whether the account of the key may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Changes nothing. Recipe: doc_get mcp/guides/team.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "team",
@@ -1006,7 +1006,7 @@
           "name": "member_save",
           "title": "Invite someone or change a role",
           "description": "Invite someone to the space by e-mail, send an invitation again, or change a role. An invitation sends a real e-mail, and whoever accepts can use every asset of the space. Two steps: without confirm, nothing is done. Show what the answer says, get a clear yes from the user, then call again with its confirm. Each time. Recipe: doc_get mcp/guides/team.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "team",
@@ -1543,7 +1543,7 @@
           "name": "asset_delete",
           "title": "Delete versions of an asset",
           "description": "Delete for good a version of an asset, its old versions, or the original file of one. Two steps: without confirm, nothing is deleted and the answer lists what would go. Show it, get a clear yes from the user, then call again with its confirm. Never the current, published or used version. A whole asset: target asset gives the link. Recipe: doc_get mcp/guides/versions.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "delete",
@@ -2778,6 +2778,7 @@
                     "sha256": "$any"
                   }
                 ],
+                "media": "$any",
                 "warnings": []
               }
             },
@@ -2874,6 +2875,16 @@
                     "licenses": [
                       "gripforge-only"
                     ],
+                    "latest_version": "$any",
+                    "published": "$any"
+                  },
+                  {
+                    "asset_id": "$any",
+                    "community_id": null,
+                    "version": 1,
+                    "name": "$any",
+                    "category": "texture",
+                    "licenses": "$any",
                     "latest_version": "$any",
                     "published": "$any"
                   }
@@ -4204,7 +4215,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Credits really charged. Nothing is charged for a failure."
+              "description": "Credits really charged, nothing for a failure. Null when the subscription pays."
             },
             {
               "name": "job.poll_after_s",
@@ -4797,8 +4808,8 @@
         {
           "name": "clip_add",
           "title": "Put an animation on a model",
-          "description": "Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. What the model cannot play comes as warnings. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.",
-          "availability": "planned",
+          "description": "Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. Bones that the model lacks are left out. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -4895,7 +4906,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Credits really charged. Nothing is charged for a failure."
+              "description": "Credits really charged, nothing for a failure. Null when the subscription pays."
             },
             {
               "name": "job.poll_after_s",
@@ -5197,7 +5208,7 @@
           "name": "clip_extract",
           "title": "Extract clips as an animation",
           "description": "Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the file. Recipe: doc_get mcp/guides/elements.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -5276,7 +5287,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Credits really charged. Nothing is charged for a failure."
+              "description": "Credits really charged, nothing for a failure. Null when the subscription pays."
             },
             {
               "name": "job.poll_after_s",
@@ -5569,7 +5580,7 @@
           "name": "element_list",
           "title": "List the elements of a model",
           "description": "Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. They are all in its main GLB file: asset_get lists the files, this tool what that file holds. Export: clip_extract, material_extract. Import: clip_add, material_update. Recipe: doc_get mcp/guides/elements.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",
@@ -5826,6 +5837,13 @@
                     "loop": true,
                     "root_motion": "$any",
                     "kind": "walk"
+                  },
+                  {
+                    "name": "run",
+                    "duration_s": "$any",
+                    "loop": "$any",
+                    "root_motion": "$any",
+                    "kind": "run"
                   }
                 ],
                 "skeleton": {
@@ -5876,7 +5894,7 @@
           "name": "material_extract",
           "title": "Extract a material as a texture",
           "description": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, or its index, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -5967,7 +5985,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Credits really charged. Nothing is charged for a failure."
+              "description": "Credits really charged, nothing for a failure. Null when the subscription pays."
             },
             {
               "name": "job.poll_after_s",
@@ -6256,7 +6274,7 @@
           "name": "material_update",
           "title": "Put a texture on a material",
           "description": "Put a texture on a material of a 3D model, from a texture asset of the user: every map it has, or those of maps, to replace one map alone. replace changes the whole material. Makes a new version, which does not become the current one. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -6377,7 +6395,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Credits really charged. Nothing is charged for a failure."
+              "description": "Credits really charged, nothing for a failure. Null when the subscription pays."
             },
             {
               "name": "job.poll_after_s",
@@ -6709,7 +6727,7 @@
           "name": "media_upload",
           "title": "Add an image of this computer to an asset page",
           "description": "Send an image of this computer and add it to the page of an asset of the user, after the ones already there: what people see of it in \"My assets\" and, once published, in the community. cover makes it the image of its card. Returns every image and video of the page. To order, caption, remove, or add a video: asset_update (media). It is not an import: a file to work on goes with asset_upload.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "local",
           "scope": "write",
@@ -6905,7 +6923,7 @@
           "name": "pack_save",
           "title": "Create a pack or replace its content",
           "description": "Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one same project, and no pack. To change a pack, give back the pack_version_id read with asset_get: a pack changed since is refused. The version written is not current: asset_update makes it so, if the user accepts. Recipe: doc_get mcp/guides/packs.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -7191,7 +7209,7 @@
           "name": "project_delete",
           "title": "Delete a project of My assets",
           "description": "Delete for good a project of \"My assets\". Its assets are not deleted: they stay, in no project. Two steps: without confirm, nothing is deleted and the answer lists the assets that leave the project and the packs that can no longer be changed. Show it, get a clear yes from the user, then call again with the confirm it gave. Recipe: doc_get mcp/guides/packs.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "delete",
@@ -7208,7 +7226,7 @@
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Left out: a preview. To delete: the confirm of the preview that the user accepted. An empty one is refused."
+              "description": "Left out: a preview. To delete: the confirm of the preview that the user accepted. Project changed since: asset.delete_changed."
             }
           ],
           "result": [
@@ -7397,7 +7415,7 @@
           "name": "project_list",
           "title": "List the projects of My assets",
           "description": "List the projects of \"My assets\": the folders in which the user sorts assets. They are not games. A pack only holds assets of one same project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets. Recipe: doc_get mcp/guides/packs.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",
@@ -7519,7 +7537,7 @@
           "name": "project_save",
           "title": "Create or change a project of My assets",
           "description": "Create a project of \"My assets\", or change one: its name, its theme, the assets sorted into it. Not a game. An asset is in one project or none: asset_ids moves them. Before taking assets out of a project, get a clear yes from the user: a pack can no longer be changed once its items are not all in its project. Recipe: doc_get mcp/guides/packs.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -7985,7 +8003,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Credits really charged. Nothing is charged for a failure."
+              "description": "Credits really charged, nothing for a failure. Null when the subscription pays."
             },
             {
               "name": "job.poll_after_s",
@@ -9037,7 +9055,7 @@
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Only after an answer that has confirmation, and a clear yes of the user to that cost: its confirm value. One yes covers one start."
+              "description": "Only after an answer that has confirmation, and a clear yes of the user to that cost: its confirm value. One yes covers one start, for one hour."
             },
             {
               "name": "idempotency_key",
@@ -9093,7 +9111,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Credits really charged. Nothing is charged for a failure."
+              "description": "Credits really charged, nothing for a failure. Null when the subscription pays."
             },
             {
               "name": "job.poll_after_s",
@@ -9423,7 +9441,7 @@
                   "progress": 0,
                   "title": "$any",
                   "cost": null,
-                  "charged": 0,
+                  "charged": null,
                   "poll_after_s": 20,
                   "result": null,
                   "error": null,
@@ -10194,7 +10212,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Credits really charged. Nothing is charged for a failure."
+              "description": "Credits really charged, nothing for a failure. Null when the subscription pays."
             },
             {
               "name": "job.poll_after_s",
@@ -10480,6 +10498,26 @@
               }
             },
             {
+              "id": "hud-without-tab",
+              "title": "A HUD, without a tab: the normal page of the site, on the request, and no job",
+              "input": {
+                "asset_id": "$fixture.hud"
+              },
+              "output": {
+                "job": null,
+                "url": "$any",
+                "opened": "link",
+                "expires_at": null,
+                "warnings": [
+                  {
+                    "code": "page.login_required",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  }
+                ]
+              }
+            },
+            {
               "id": "edit-an-effect",
               "title": "Let the user change a visual effect",
               "input": {
@@ -10572,7 +10610,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Credits really charged. Nothing is charged for a failure."
+              "description": "Credits really charged, nothing for a failure. Null when the subscription pays."
             },
             {
               "name": "job.poll_after_s",
@@ -11323,7 +11361,7 @@
               "name": "jobs[].charged",
               "type": "number | null",
               "required": false,
-              "description": "Credits really charged. Nothing is charged for a failure."
+              "description": "Credits really charged, nothing for a failure. Null when the subscription pays."
             },
             {
               "name": "jobs[].poll_after_s",

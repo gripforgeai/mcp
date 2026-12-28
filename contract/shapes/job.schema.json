@@ -40,8 +40,8 @@
         "charged": {
           "type": ["number", "null"],
           "minimum": 0,
-          "description": "Credits really charged. Nothing is charged for a failure.",
-          "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+          "description": "Credits really charged, nothing for a failure. Null when the subscription pays.",
+          "x-fr": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
         },
         "poll_after_s": {
           "type": ["number", "null"],

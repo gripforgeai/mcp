@@ -62,7 +62,7 @@ export interface Shapes {
 		title?: string | null
 		/** Cost in credits. Null when the account sees no cost. */
 		cost?: number | null
-		/** Credits really charged. Nothing is charged for a failure. */
+		/** Credits really charged, nothing for a failure. Null when the subscription pays. */
 		charged?: number | null
 		/** Seconds to wait before job_get. Null when the job is over. */
 		poll_after_s?: number | null
@@ -898,7 +898,7 @@ export interface Tools {
 		}
 		output: Shapes['job/jobResult']
 	}
-	/** Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. What the model cannot play comes as warnings. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements. */
+	/** Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. Bones that the model lacks are left out. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements. */
 	clip_add: {
 		input: {
 			/** 3D model of the space of this key that receives them. */
@@ -1079,7 +1079,7 @@ export interface Tools {
 		input: {
 			/** Project of the space of this key, from project_list. */
 			project_id: string
-			/** Left out: a preview. To delete: the confirm of the preview that the user accepted. An empty one is refused. */
+			/** Left out: a preview. To delete: the confirm of the preview that the user accepted. Project changed since: asset.delete_changed. */
 			confirm?: string
 		}
 		output: {
@@ -1244,7 +1244,7 @@ export interface Tools {
 			generator: string
 			/** Parameters of this generator: generator_get gives their schema. versionId takes a version_id of asset_get; left out: the latest ready version. */
 			params: Record<string, unknown>
-			/** Only after an answer that has confirmation, and a clear yes of the user to that cost: its confirm value. One yes covers one start. */
+			/** Only after an answer that has confirmation, and a clear yes of the user to that cost: its confirm value. One yes covers one start, for one hour. */
 			confirm?: string
 			/** Any unique string, the same in the call that confirms. Same key = same job, never charged twice. */
 			idempotency_key: string

@@ -8,8 +8,6 @@ Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
 
 Analyser les fichiers, demander d'où ils viennent, puis les importer en nouvel asset ou en nouvelle version.
 
-> Pas encore disponibles, et seulement nommés dans cette page : `media_upload`. Aucune étape ne les appelle.
-
 Faire entrer des fichiers de l'utilisateur dans GripForge : un nouvel asset, ou une nouvelle version d'un asset. Avec le programme local, `asset_upload` envoie des fichiers de l'ordinateur. Connecté au seul serveur hébergé, utiliser `upload_start` puis `upload_finish` : voir la section plus bas. Les deux prennent les mêmes arguments.
 
 ## Étapes

@@ -2,9 +2,9 @@
 
 - [account_get](account_get.tool.json): account, space and storage of the key, and what pays a generation.
   Available from version 1.0.0, which is not out yet.
-- [account_update](account_update.tool.json): chooses what pays first, and from when to be warned. **Planned**: not served yet.
+- [account_update](account_update.tool.json): chooses what pays first, and from when to be warned.
 - [member_list](member_list.tool.json), [member_save](member_save.tool.json) and [member_delete](member_delete.tool.json):
-  the team of the space of the key. **Planned**: not served yet. See "The team" below.
+  the team of the space of the key. See "The team" below.
 
 ## What pays
 
@@ -95,8 +95,7 @@ reçoit sa propre version dans `latest`, et `outdated` vaut false : il n'est jam
 client, ou une version illisible, donne null. `key.scopes` est une liste ouverte : une clé peut avoir une portée que cette
 version du contrat ne connaît pas, et se lit quand même.
 
-[account_update](account_update.tool.json) choisit ce qui paie d'abord, et à partir de quand prévenir. **Prévu** : pas encore
-servi. Trois réserves peuvent payer une génération : l'usage de la semaine d'un abonnement (`quota`, par défaut), les créations
+[account_update](account_update.tool.json) choisit ce qui paie d'abord, et à partir de quand prévenir. Trois réserves peuvent payer une génération : l'usage de la semaine d'un abonnement (`quota`, par défaut), les créations
 incluses, par type (`included`), les crédits achetés (`credits`). `spend_first` donne l'ordre : `quota` : usage, créations,
 crédits ; `included` : créations, usage, crédits ; `credits` : crédits, usage, créations. Une seule réserve paie une génération,
 jamais deux ; les créations du mois passent avant celles achetées une fois. `credits.pays` est la première réserve de cet ordre
@@ -114,7 +113,7 @@ le sien. L'utilisateur décide : un agent ne change ce qui paie d'abord que sur 
 vide. Un agent n'achète jamais : abonnement, crédits et packs s'achètent par l'utilisateur, sur la page que donne `buy_url`.
 
 [member_list](member_list.tool.json), [member_save](member_save.tool.json) et [member_delete](member_delete.tool.json) lisent
-et changent l'équipe de l'espace de la clé. **Prévus** : pas encore servis. Un espace a un propriétaire, qui le paie, des admins,
+et changent l'équipe de l'espace de la clé. Un espace a un propriétaire, qui le paie, des admins,
 qui gèrent son nom, ses membres et ses invitations, et des membres, qui l'utilisent ; qui est dans l'espace peut utiliser tous
 ses assets. Les trois outils demandent une clé qui a la portée `team`, qu'aucune clé n'a sans que son propriétaire la coche :
 lire l'équipe donne les adresses e-mail d'autres personnes. Les portées de cette version sont `read`, `write`, `spend`,

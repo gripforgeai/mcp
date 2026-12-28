@@ -228,6 +228,7 @@ Result:
       "sha256": "$any"
     }
   ],
+  "media": "$any",
   "warnings": []
 }
 ```
@@ -350,6 +351,16 @@ Result:
       "licenses": [
         "gripforge-only"
       ],
+      "latest_version": "$any",
+      "published": "$any"
+    },
+    {
+      "asset_id": "$any",
+      "community_id": null,
+      "version": 1,
+      "name": "$any",
+      "category": "texture",
+      "licenses": "$any",
       "latest_version": "$any",
       "published": "$any"
     }

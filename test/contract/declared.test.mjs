@@ -45,7 +45,7 @@ const HOSTED = {
 	docs: ['doc_get', 'doc_search']
 }
 
-test('the tools are declared in their category, and fifteen are still planned', () => {
+test('the tools are declared in their category, and every one of them is served', () => {
 	for (const [id, names] of Object.entries(HOSTED))
 		assert.deepEqual(
 			namesWhere(({ category, runs }) => category === id && runs === 'hosted'),
@@ -56,14 +56,10 @@ test('the tools are declared in their category, and fifteen are still planned', 
 		LOCAL
 	)
 	assert.equal(tools.length, Object.values(HOSTED).flat().length + LOCAL.length)
+	// Each one has its code and its tests on the hosted server, or in the local program: none is announced as coming.
 	assert.deepEqual(
 		namesWhere(({ availability }) => availability !== 'stable'),
-		[
-			...['account_update', 'asset_delete', 'clip_add', 'clip_extract'],
-			...['element_list', 'material_extract', 'material_update', 'media_upload'],
-			...['member_delete', 'member_list', 'member_save', 'pack_save'],
-			...['project_delete', 'project_list', 'project_save']
-		]
+		[]
 	)
 })
 
@@ -391,15 +387,15 @@ test('the schema of a start refuses a job with a cost to confirm, and neither of
 	}
 })
 
-test('a confirm that is unknown, too old or given with other arguments is never a yes', () => {
+test('a confirm that is unknown, more than one hour old or given with other arguments is never a yes', () => {
 	const readme = readFileSync(join(CONTRACT, 'tools', 'create', 'README.md'), 'utf8')
 	assert.match(
 		readme,
-		/does not know, that is too old,[^.]*another `generator` or other `params`, is never a yes\. Nothing\s+starts, and the answer is a new `confirmation`/
+		/does not know, that is more than one hour old,[^.]*another `generator` or other `params`, is never a yes\. Nothing\s+starts, and the answer is a new `confirmation`/
 	)
 	assert.match(
 		readme,
-		/il n'est jamais\s+un oui\. Rien n'est lancé, et la réponse est une nouvelle `confirmation`/
+		/vieux de plus d'une heure,[^.]*il n'est jamais\s+un oui\. Rien n'est lancé, et la réponse est une nouvelle `confirmation`/
 	)
 })
 
@@ -840,7 +836,7 @@ test('the elements of a 3D model have their own tools, one per gesture: read, ta
 		const { category, availability, runs, cost, annotations, reflects } = tool(name)
 		assert.deepEqual(
 			[category, availability, runs, cost],
-			['assets', 'planned', 'hosted', 'free']
+			['assets', 'stable', 'hosted', 'free']
 		)
 		assert.equal(annotations.destructiveHint, false, name)
 		assert.ok(
@@ -980,8 +976,9 @@ test('clip_add puts the clips of an animation of the user on a model: a new vers
 	assert.match(input.properties.version.description, /latest ready one/)
 	// As on the site: a clip of the same name is replaced, or both are kept.
 	assert.deepEqual(input.properties.same_name.enum, ['replace', 'keep_both'])
-	// What the model cannot play is said, and stops nothing.
-	assert.match(description.en, /warnings/)
+	// What the model cannot play stops nothing.
+	assert.match(description.en, /Bones that the model lacks are left out/)
+	assert.match(description.fr, /Les os absents du modèle sont laissés de côté/)
 })
 
 test('material_update puts a texture on a material as the site does: chosen maps, whole material, repeat and turn', () => {
@@ -1103,15 +1100,62 @@ test('a job tells when it was asked for, and a generator what it is for: both ma
 		assert.match(JSON.stringify(tool(name).output), /"use":/, name)
 })
 
-test('a new version that is not the current one is told by a warning that blocks nothing and offers no change by itself', () => {
-	const { en, fr } = fix('asset.version_not_current')
-	assert.match(
-		en,
-		/^Nothing is blocked\. Version \{version\} is ready, and version \{current\} is still the current one/
+test('no code says that a version is not the current one: the versions of asset_get do', () => {
+	assert.ok(!contract.errors.some(({ code }) => code === 'asset.version_not_current'))
+	const { required } = tool('asset_get').output.properties.versions.items
+	assert.ok(required.includes('is_current'))
+})
+
+test('clip_add tells the bones that the model lacks, by a warning that blocks nothing', () => {
+	const { en, fr } = fix('asset.clips_bones_missing')
+	assert.match(en, /^The clips were added.*\{count\}.*\{names\}/)
+	assert.match(fr, /^Les clips ont été ajoutés.*\{count\}.*\{names\}/)
+	assert.match(en, /Tell the user/)
+	// It is advice in a result that succeeded, never a refusal of the tool.
+	assert.ok(!tool('clip_add').errors.includes('asset.clips_bones_missing'))
+	const readme = readFileSync(join(CONTRACT, 'tools/assets/README.md'), 'utf8').replace(
+		/\s+/g,
+		' '
 	)
-	assert.match(fr, /^Rien n'est bloqué\./)
-	// It sends to readings; making the version current stays the decision of the user.
-	assert.match(en, /asset_get and asset_download/)
-	assert.match(en, /asset_update \(current_version\) only if they accept it/)
-	assert.match(fr, /seulement s'il l'accepte/)
+	assert.match(readme, /`asset\.clips_bones_missing`[^.]*\. No server sends it yet/)
+	assert.match(readme, /`asset\.clips_bones_missing`[^.]*\. Aucun serveur ne l'envoie encore/)
+})
+
+test('a job that the subscription pays shows neither a cost nor a charge', () => {
+	const { output } = tool('generation_start').examples.find(({ id }) => id === 'usage-pays')
+	assert.deepEqual([output.job.cost, output.job.charged], [null, null])
+})
+
+test('the yes to a cost is worth one hour, and the agent reads it where it sends it', () => {
+	const { confirm } = tool('generation_start').input.properties
+	assert.match(confirm.description, /one hour/)
+	assert.match(confirm['x-fr'], /une heure/)
+	const { en, fr } = contract.guides.find(({ id }) => id === 'generate').steps[4].text
+	assert.match(en, /one hour/)
+	assert.match(fr, /une heure/)
+})
+
+test('project_delete refuses a yes given to a preview that is no longer true', () => {
+	const { errors, input } = tool('project_delete')
+	assert.ok(errors.includes('asset.delete_changed'))
+	assert.match(input.properties.confirm.description, /asset\.delete_changed/)
+	assert.match(input.properties.confirm['x-fr'], /asset\.delete_changed/)
+	const texts = JSON.stringify(contract.guides.find(({ id }) => id === 'packs'))
+	assert.equal(texts.split('asset.delete_changed').length - 1, 2)
+})
+
+test('two examples that share a set of test data agree on what it holds', () => {
+	const example = (name, id) => tool(name).examples.find((item) => item.id === id)
+	// clip_extract takes walk and run from this model.
+	assert.deepEqual(
+		example('element_list', 'rigged-model').output.clips.map(({ name }) => name),
+		['walk', 'run']
+	)
+	// The pack that pack_save reorders holds a model and a texture.
+	assert.deepEqual(
+		example('asset_get', 'pack').output.pack_items.map(({ category }) => category),
+		['3d', 'texture']
+	)
+	// asset_search gives a thumbnail to this published texture: it is an image of its page.
+	assert.ok('media' in example('asset_get', 'published-texture').output)
 })

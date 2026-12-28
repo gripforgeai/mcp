@@ -8,8 +8,6 @@ Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
 
 Lire ce que contient un modèle 3D, exporter des clips ou un matériau, y ajouter une animation ou une texture.
 
-> **Prévu.** Pas encore disponible : `clip_add`, `clip_extract`, `element_list`, `material_extract`, `material_update`. Une étape qui en appelle un ne se fait qu'une fois l'outil dans votre liste.
-
 Un modèle 3D porte ses éléments dans son fichier GLB principal : clips, squelette et os, matériaux et leurs cartes, niveaux de LOD, prise d'arme, formes de visage. `element_list` les lit. Exporter un élément fait un nouvel asset et laisse le modèle tel quel. En mettre un fait une nouvelle version du modèle, qui ne devient pas la courante.
 
 ## Étapes
@@ -93,7 +91,7 @@ Un modèle 3D porte ses éléments dans son fichier GLB principal : clips, squel
    }
    ```
 
-7. Les deux rendent un travail. Ses avertissements disent ce que le modèle ne peut pas jouer : les dire à l'utilisateur. Le résultat est une nouvelle version : la montrer, et ne la rendre courante que si l'utilisateur l'accepte, voir `mcp/guides/versions`.
+7. Les deux rendent un travail. Dire à l'utilisateur les avertissements de la réponse, comme les os d'un clip que le modèle n'a pas. Le résultat est une nouvelle version : la montrer, et ne la rendre courante que si l'utilisateur l'accepte, voir `mcp/guides/versions`.
 
    ```json
    {
@@ -108,7 +106,7 @@ Un modèle 3D porte ses éléments dans son fichier GLB principal : clips, squel
 
 ## Os et clips
 
-Les os suivent une seule norme de noms, celle de GripForge, posée quand un modèle ou une animation est importé ou généré ; une créature sur mesure garde les siens. `clip_add` associe les os par leur nom et n'en renomme ni n'en traduit aucun. Les os ou formes de visage manquants viennent en avertissements et n'arrêtent rien. Seul un modèle sans squelette ni formes de visage (`asset.not_rigged`), ou des clips dont rien n'est sur le modèle (`asset.clips_incompatible`), est refusé : un squelette se fait par un traitement, voir `mcp/guides/rig`.
+Les os suivent une seule norme de noms, celle de GripForge, posée quand un modèle ou une animation est importé ou généré ; une créature sur mesure garde les siens. `clip_add` associe les os par leur nom et n'en renomme ni n'en traduit aucun. Les os ou formes de visage manquants n'arrêtent rien : ce qui les anime est laissé de côté. L'avertissement `asset.clips_bones_missing` peut nommer les os ; `element_list` sur les deux dit le reste. Seul un modèle sans squelette ni formes de visage (`asset.not_rigged`), ou des clips dont rien n'est sur le modèle (`asset.clips_incompatible`), est refusé : un squelette se fait par un traitement, voir `mcp/guides/rig`.
 
 ## Textures
 

@@ -4,8 +4,6 @@
 
 **Retirer un membre ou annuler une invitation**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Retire un membre de l'espace de cette clé : il en perd l'accès aussitôt. Ou annule une invitation : son lien ne marche plus. Deux temps : sans confirm, rien n'est fait et la réponse dit qui serait retiré. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois. Le propriétaire n'est jamais retiré. Recette : doc_get mcp/guides/team.
 
 |  |  |

@@ -24,7 +24,7 @@ Lance une génération ou un traitement de generator_list. Part aussitôt si cel
 | --- | --- | --- | --- |
 | `generator` | `string` | oui | Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate. |
 | `params` | `object` | oui | Paramètres de ce générateur : generator_get donne leur schéma. versionId prend un version_id d'asset_get ; absent : la dernière version prête. |
-| `confirm` | `string` | non | Seulement après une réponse qui porte confirmation, et un oui clair de l'utilisateur à ce coût : sa valeur confirm. Un oui vaut un lancement. |
+| `confirm` | `string` | non | Seulement après une réponse qui porte confirmation, et un oui clair de l'utilisateur à ce coût : sa valeur confirm. Un oui vaut un lancement, une heure. |
 | `idempotency_key` | `string` | oui | Une chaîne unique, la même dans l'appel qui confirme. Même clé = même travail, jamais débité deux fois. |
 
 ## Résultat
@@ -38,7 +38,7 @@ Lance une génération ou un traitement de generator_list. Part aussitôt si cel
 | `job.progress` | `number \| null` | oui |  |
 | `job.title` | `string \| null` | non | Nom pour l'utilisateur, dans la langue de la requête. |
 | `job.cost` | `number \| null` | non | Coût en crédits. Null quand le compte ne voit pas de coût. |
-| `job.charged` | `number \| null` | non | Crédits réellement débités. Un échec ne débite rien. |
+| `job.charged` | `number \| null` | non | Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie. |
 | `job.poll_after_s` | `number \| null` | non | Secondes à attendre avant job_get. Null quand le travail est fini. |
 | `job.created_at` | `string` | non | Quand il a été demandé : ISO 8601, UTC. |
 | `job.result` | `object \| null` | non |  |
@@ -173,7 +173,7 @@ Résultat :
     "progress": 0,
     "title": "$any",
     "cost": null,
-    "charged": 0,
+    "charged": null,
     "poll_after_s": 20,
     "result": null,
     "error": null,

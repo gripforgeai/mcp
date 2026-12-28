@@ -4,8 +4,6 @@
 
 **Add an image of this computer to an asset page**
 
-> **Planned.** This tool is not available yet.
-
 Send an image of this computer and add it to the page of an asset of the user, after the ones already there: what people see of it in "My assets" and, once published, in the community. cover makes it the image of its card. Returns every image and video of the page. To order, caption, remove, or add a video: asset_update (media). It is not an import: a file to work on goes with asset_upload.
 
 |  |  |

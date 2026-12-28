@@ -4,8 +4,6 @@
 
 **Lister les éléments d'un modèle**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Éléments d'un modèle 3D ou d'une animation : clips, squelette et os, matériaux et leurs cartes, niveaux de LOD, prise en main, formes du visage. asset_get liste ses fichiers, cet outil ce que contient le GLB principal. Exporter : clip_extract, material_extract. Importer : clip_add, material_update. Recette : doc_get mcp/guides/elements.
 
 |  |  |
@@ -107,6 +105,13 @@ Résultat :
       "loop": true,
       "root_motion": "$any",
       "kind": "walk"
+    },
+    {
+      "name": "run",
+      "duration_s": "$any",
+      "loop": "$any",
+      "root_motion": "$any",
+      "kind": "run"
     }
   ],
   "skeleton": {

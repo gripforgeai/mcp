@@ -8,8 +8,6 @@ Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
 
 Dire ce qui paie, prévenir quand l'usage de la semaine s'épuise, changer ce qui paie d'abord sur demande seulement.
 
-> **Prévu.** Pas encore disponible : `account_update`. Une étape qui en appelle un ne se fait qu'une fois l'outil dans votre liste.
-
 Trois réserves peuvent payer une génération : l'usage de la semaine de l'abonnement, les créations incluses, et les crédits achetés. Le serveur choisit, dans l'ordre que le compte a réglé. Un agent n'achète jamais rien et ne demande aucun devis : `generation_start` dit lui-même quand un coût est à confirmer.
 
 ## Étapes

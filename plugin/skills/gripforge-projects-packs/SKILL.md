@@ -7,10 +7,6 @@ description: "Sort GripForge assets into projects and build packs of assets. Use
 
 List the projects, move assets into one, then create or change a pack from assets of one same project.
 
-> **Planned.** Not available yet: `pack_save`, `project_list`, `project_save`. A step that calls one of them can only be done once the tool is in your list.
-
-> Not available yet, and only named on this page: `project_delete`. No step calls them.
-
 A project is a folder of "My assets": it is not a game. An asset is in one project or in none. A pack is an asset that holds other assets, all of one same project, and no other pack.
 
 ## Steps
@@ -115,7 +111,7 @@ A project is a folder of "My assets": it is not a game. An asset is in one proje
 
 ## Delete a project
 
-`project_delete` works in two steps. Without `confirm`, nothing is deleted: the answer lists the assets that leave the project and the packs that can no longer be changed. Show it, get a clear yes from the user, then call again with that `confirm`. The assets are never deleted: they stay, in no project.
+`project_delete` works in two steps. Without `confirm`, nothing is deleted: the answer lists the assets that leave the project and the packs that can no longer be changed. Show it, get a clear yes from the user, then call again with that `confirm`. If the project changed since, nothing is deleted (`asset.delete_changed`): show a new preview. The assets are never deleted: they stay, in no project.
 
 ## Packs and the community
 

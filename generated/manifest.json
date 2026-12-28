@@ -1,8 +1,8 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:1b28c422514db7dee133abae4dca4d67b7d38b90ce72cde00e077d71e3181fb6",
+  "fingerprint": "sha256:6099b43b40ef317b7cacdc4799fc4fe78d1ff69980190fa7d470a6063607b6ed",
   "version": "1.0.0-dev.0",
-  "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. To let the user create on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job. Read it with job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits. All: mcp/guides. More: doc_search.",
+  "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job: job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team. All: mcp/guides. More: doc_search.",
   "categories": [
     {
       "id": "space",
@@ -284,8 +284,7 @@
       "title": {
         "en": "Studio to show a place",
         "fr": "Studio pour montrer un endroit"
-      },
-      "availability": "planned"
+      }
     },
     {
       "id": "generations",
@@ -4514,13 +4513,6 @@
       }
     },
     {
-      "code": "asset.version_not_current",
-      "how_to_fix": {
-        "en": "Nothing is blocked. Version {version} is ready, and version {current} is still the current one: asset_get and asset_download give the current one unless they get the number {version}. Show the new version to the user; make it current with asset_update (current_version) only if they accept it.",
-        "fr": "Rien n'est bloqué. La version {version} est prête, et la version {current} reste la courante : asset_get et asset_download donnent la courante, sauf avec le numéro {version}. Montrer la nouvelle version à l'utilisateur ; la rendre courante avec asset_update (current_version) seulement s'il l'accepte."
-      }
-    },
-    {
       "code": "asset.not_rigged",
       "how_to_fix": {
         "en": "Nothing was made: this model has neither a skeleton nor face shapes, so no clip can move it. If the user agrees, make a skeleton with the generator model3d.autorig, then call again: the latest ready version is taken.",
@@ -4532,6 +4524,13 @@
       "how_to_fix": {
         "en": "Nothing was made: no bone and no face shape of these clips is on this model. Compare both with element_list and tell the user; another animation may fit. No tool renames bones: an animation is stored under the GripForge names when it is imported.",
         "fr": "Rien n'a été créé : aucun os ni aucune forme du visage de ces clips n'est sur ce modèle. Comparer les deux avec element_list et le dire à l'utilisateur ; une autre animation peut convenir. Aucun outil ne renomme les os : une animation est rangée sous les noms GripForge à son import."
+      }
+    },
+    {
+      "code": "asset.clips_bones_missing",
+      "how_to_fix": {
+        "en": "The clips were added, without what moves {count} bones that this model does not have: {names}. Tell the user, and show the new version before it becomes the current one. Compare both with element_list; another animation may fit better.",
+        "fr": "Les clips ont été ajoutés, sans ce qui anime {count} os que ce modèle n'a pas : {names}. Le dire à l'utilisateur, et lui montrer la nouvelle version avant qu'elle devienne la courante. Comparer les deux avec element_list ; une autre animation peut mieux convenir."
       }
     },
     {
@@ -5062,8 +5061,8 @@
             "null"
           ],
           "minimum": 0,
-          "description": "Credits really charged. Nothing is charged for a failure.",
-          "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+          "description": "Credits really charged, nothing for a failure. Null when the subscription pays.",
+          "x-fr": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
         },
         "poll_after_s": {
           "type": [
@@ -5344,8 +5343,8 @@
                 "null"
               ],
               "minimum": 0,
-              "description": "Credits really charged. Nothing is charged for a failure.",
-              "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+              "description": "Credits really charged, nothing for a failure. Null when the subscription pays.",
+              "x-fr": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
             },
             "poll_after_s": {
               "type": [
@@ -5834,8 +5833,8 @@
                     "null"
                   ],
                   "minimum": 0,
-                  "description": "Credits really charged. Nothing is charged for a failure.",
-                  "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+                  "description": "Credits really charged, nothing for a failure. Null when the subscription pays.",
+                  "x-fr": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
                 },
                 "poll_after_s": {
                   "type": [
@@ -6992,8 +6991,8 @@
                     "null"
                   ],
                   "minimum": 0,
-                  "description": "Credits really charged. Nothing is charged for a failure.",
-                  "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+                  "description": "Credits really charged, nothing for a failure. Null when the subscription pays.",
+                  "x-fr": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
                 },
                 "poll_after_s": {
                   "type": [
@@ -8171,7 +8170,7 @@
       "name": "account_update",
       "category": "space",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -8335,7 +8334,7 @@
       "name": "member_delete",
       "category": "space",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -8636,7 +8635,7 @@
       "name": "member_list",
       "category": "space",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -8863,7 +8862,7 @@
       "name": "member_save",
       "category": "space",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -9485,7 +9484,7 @@
       "name": "asset_delete",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -10923,6 +10922,7 @@
                 "sha256": "$any"
               }
             ],
+            "media": "$any",
             "warnings": []
           }
         },
@@ -11027,6 +11027,16 @@
                 "licenses": [
                   "gripforge-only"
                 ],
+                "latest_version": "$any",
+                "published": "$any"
+              },
+              {
+                "asset_id": "$any",
+                "community_id": null,
+                "version": 1,
+                "name": "$any",
+                "category": "texture",
+                "licenses": "$any",
                 "latest_version": "$any",
                 "published": "$any"
               }
@@ -12623,8 +12633,8 @@
                   "null"
                 ],
                 "minimum": 0,
-                "description": "Credits really charged. Nothing is charged for a failure.",
-                "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+                "description": "Credits really charged, nothing for a failure. Null when the subscription pays.",
+                "x-fr": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
               },
               "poll_after_s": {
                 "type": [
@@ -13249,7 +13259,7 @@
       "name": "clip_add",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -13278,8 +13288,8 @@
         "fr": "Poser une animation sur un modèle"
       },
       "description": {
-        "en": "Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. What the model cannot play comes as warnings. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.",
-        "fr": "Importe une animation dans un modèle 3D : les clips d'une animation de l'utilisateur, corps ou visage, s'y ajoutent, les os appariés par leur nom. Crée une nouvelle version, qui ne devient pas la courante. Ce que le modèle ne joue pas vient en avertissements. Rend un travail import : job_get. Recette : doc_get mcp/guides/elements."
+        "en": "Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. Bones that the model lacks are left out. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.",
+        "fr": "Importe une animation dans un modèle 3D : les clips d'une animation de l'utilisateur, corps ou visage, s'y ajoutent, les os appariés par leur nom. Crée une nouvelle version, qui ne devient pas la courante. Les os absents du modèle sont laissés de côté. Rend un travail import : job_get. Recette : doc_get mcp/guides/elements."
       },
       "input": {
         "type": "object",
@@ -13413,8 +13423,8 @@
                   "null"
                 ],
                 "minimum": 0,
-                "description": "Credits really charged. Nothing is charged for a failure.",
-                "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+                "description": "Credits really charged, nothing for a failure. Null when the subscription pays.",
+                "x-fr": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
               },
               "poll_after_s": {
                 "type": [
@@ -13759,7 +13769,7 @@
       "name": "clip_extract",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -13903,8 +13913,8 @@
                   "null"
                 ],
                 "minimum": 0,
-                "description": "Credits really charged. Nothing is charged for a failure.",
-                "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+                "description": "Credits really charged, nothing for a failure. Null when the subscription pays.",
+                "x-fr": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
               },
               "poll_after_s": {
                 "type": [
@@ -14246,7 +14256,7 @@
       "name": "element_list",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -14566,6 +14576,13 @@
                 "loop": true,
                 "root_motion": "$any",
                 "kind": "walk"
+              },
+              {
+                "name": "run",
+                "duration_s": "$any",
+                "loop": "$any",
+                "root_motion": "$any",
+                "kind": "run"
               }
             ],
             "skeleton": {
@@ -14620,7 +14637,7 @@
       "name": "material_extract",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -14771,8 +14788,8 @@
                   "null"
                 ],
                 "minimum": 0,
-                "description": "Credits really charged. Nothing is charged for a failure.",
-                "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+                "description": "Credits really charged, nothing for a failure. Null when the subscription pays.",
+                "x-fr": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
               },
               "poll_after_s": {
                 "type": [
@@ -15110,7 +15127,7 @@
       "name": "material_update",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -15296,8 +15313,8 @@
                   "null"
                 ],
                 "minimum": 0,
-                "description": "Credits really charged. Nothing is charged for a failure.",
-                "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+                "description": "Credits really charged, nothing for a failure. Null when the subscription pays.",
+                "x-fr": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
               },
               "poll_after_s": {
                 "type": [
@@ -15679,7 +15696,7 @@
       "name": "media_upload",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "local",
       "reflects": [
         {
@@ -15881,7 +15898,7 @@
       "name": "pack_save",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -16201,7 +16218,7 @@
       "name": "project_delete",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -16244,8 +16261,8 @@
           "confirm": {
             "type": "string",
             "minLength": 1,
-            "description": "Left out: a preview. To delete: the confirm of the preview that the user accepted. An empty one is refused.",
-            "x-fr": "Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté. Vide : refusé."
+            "description": "Left out: a preview. To delete: the confirm of the preview that the user accepted. Project changed since: asset.delete_changed.",
+            "x-fr": "Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté. Projet changé depuis : asset.delete_changed."
           }
         }
       },
@@ -16451,7 +16468,7 @@
       "name": "project_list",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -16617,7 +16634,7 @@
       "name": "project_save",
       "category": "assets",
       "since": "1.0.0",
-      "availability": "planned",
+      "availability": "stable",
       "runs": "hosted",
       "reflects": [
         {
@@ -17259,8 +17276,8 @@
                   "null"
                 ],
                 "minimum": 0,
-                "description": "Credits really charged. Nothing is charged for a failure.",
-                "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+                "description": "Credits really charged, nothing for a failure. Null when the subscription pays.",
+                "x-fr": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
               },
               "poll_after_s": {
                 "type": [
@@ -18515,8 +18532,8 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200,
-            "description": "Only after an answer that has confirmation, and a clear yes of the user to that cost: its confirm value. One yes covers one start.",
-            "x-fr": "Seulement après une réponse qui porte confirmation, et un oui clair de l'utilisateur à ce coût : sa valeur confirm. Un oui vaut un lancement."
+            "description": "Only after an answer that has confirmation, and a clear yes of the user to that cost: its confirm value. One yes covers one start, for one hour.",
+            "x-fr": "Seulement après une réponse qui porte confirmation, et un oui clair de l'utilisateur à ce coût : sa valeur confirm. Un oui vaut un lancement, une heure."
           },
           "idempotency_key": {
             "type": "string",
@@ -18606,8 +18623,8 @@
                       "null"
                     ],
                     "minimum": 0,
-                    "description": "Credits really charged. Nothing is charged for a failure.",
-                    "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+                    "description": "Credits really charged, nothing for a failure. Null when the subscription pays.",
+                    "x-fr": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
                   },
                   "poll_after_s": {
                     "type": [
@@ -19048,7 +19065,7 @@
               "progress": 0,
               "title": "$any",
               "cost": null,
-              "charged": 0,
+              "charged": null,
               "poll_after_s": 20,
               "result": null,
               "error": null,
@@ -20183,8 +20200,8 @@
                       "null"
                     ],
                     "minimum": 0,
-                    "description": "Credits really charged. Nothing is charged for a failure.",
-                    "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+                    "description": "Credits really charged, nothing for a failure. Null when the subscription pays.",
+                    "x-fr": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
                   },
                   "poll_after_s": {
                     "type": [
@@ -20549,6 +20566,30 @@
           }
         },
         {
+          "id": "hud-without-tab",
+          "given": "minimal",
+          "title": {
+            "en": "A HUD, without a tab: the normal page of the site, on the request, and no job",
+            "fr": "Un HUD, sans onglet : la page normale du site, sur la demande, et aucun travail"
+          },
+          "input": {
+            "asset_id": "$fixture.hud"
+          },
+          "output": {
+            "job": null,
+            "url": "$any",
+            "opened": "link",
+            "expires_at": null,
+            "warnings": [
+              {
+                "code": "page.login_required",
+                "message": "$any",
+                "how_to_fix": "$any"
+              }
+            ]
+          }
+        },
+        {
           "id": "edit-an-effect",
           "given": "minimal",
           "title": {
@@ -20705,8 +20746,8 @@
                   "null"
                 ],
                 "minimum": 0,
-                "description": "Credits really charged. Nothing is charged for a failure.",
-                "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+                "description": "Credits really charged, nothing for a failure. Null when the subscription pays.",
+                "x-fr": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
               },
               "poll_after_s": {
                 "type": [
@@ -21629,8 +21670,8 @@
                     "null"
                   ],
                   "minimum": 0,
-                  "description": "Credits really charged. Nothing is charged for a failure.",
-                  "x-fr": "Crédits réellement débités. Un échec ne débite rien."
+                  "description": "Credits really charged, nothing for a failure. Null when the subscription pays.",
+                  "x-fr": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
                 },
                 "poll_after_s": {
                   "type": [
@@ -22694,8 +22735,8 @@
         },
         {
           "text": {
-            "en": "Both return a job. Its warnings say what the model cannot play: tell them to the user. The result is a new version: show it, and make it current only if the user accepts it, see `mcp/guides/versions`.",
-            "fr": "Les deux rendent un travail. Ses avertissements disent ce que le modèle ne peut pas jouer : les dire à l'utilisateur. Le résultat est une nouvelle version : la montrer, et ne la rendre courante que si l'utilisateur l'accepte, voir `mcp/guides/versions`."
+            "en": "Both return a job. Tell the user the warnings of the answer, such as the bones of a clip that the model does not have. The result is a new version: show it, and make it current only if the user accepts it, see `mcp/guides/versions`.",
+            "fr": "Les deux rendent un travail. Dire à l'utilisateur les avertissements de la réponse, comme les os d'un clip que le modèle n'a pas. Le résultat est une nouvelle version : la montrer, et ne la rendre courante que si l'utilisateur l'accepte, voir `mcp/guides/versions`."
           },
           "call": {
             "tool": "job_get",
@@ -22713,8 +22754,8 @@
             "fr": "Os et clips"
           },
           "text": {
-            "en": "Bones follow one naming, the GripForge one, set when a model or an animation is imported or generated; a custom creature keeps its own. `clip_add` matches bones by name and never renames or translates one. Missing bones or face shapes come as warnings and stop nothing. Only a model with neither skeleton nor face shapes (`asset.not_rigged`), or clips of which nothing is on the model (`asset.clips_incompatible`), is refused: a skeleton is made by a process, see `mcp/guides/rig`.",
-            "fr": "Les os suivent une seule norme de noms, celle de GripForge, posée quand un modèle ou une animation est importé ou généré ; une créature sur mesure garde les siens. `clip_add` associe les os par leur nom et n'en renomme ni n'en traduit aucun. Les os ou formes de visage manquants viennent en avertissements et n'arrêtent rien. Seul un modèle sans squelette ni formes de visage (`asset.not_rigged`), ou des clips dont rien n'est sur le modèle (`asset.clips_incompatible`), est refusé : un squelette se fait par un traitement, voir `mcp/guides/rig`."
+            "en": "Bones follow one naming, the GripForge one, set when a model or an animation is imported or generated; a custom creature keeps its own. `clip_add` matches bones by name and never renames or translates one. Missing bones or face shapes stop nothing: what moves them is left out. The warning `asset.clips_bones_missing` may name the bones; `element_list` on both tells the rest. Only a model with neither skeleton nor face shapes (`asset.not_rigged`), or clips of which nothing is on the model (`asset.clips_incompatible`), is refused: a skeleton is made by a process, see `mcp/guides/rig`.",
+            "fr": "Les os suivent une seule norme de noms, celle de GripForge, posée quand un modèle ou une animation est importé ou généré ; une créature sur mesure garde les siens. `clip_add` associe les os par leur nom et n'en renomme ni n'en traduit aucun. Les os ou formes de visage manquants n'arrêtent rien : ce qui les anime est laissé de côté. L'avertissement `asset.clips_bones_missing` peut nommer les os ; `element_list` sur les deux dit le reste. Seul un modèle sans squelette ni formes de visage (`asset.not_rigged`), ou des clips dont rien n'est sur le modèle (`asset.clips_incompatible`), est refusé : un squelette se fait par un traitement, voir `mcp/guides/rig`."
           }
         },
         {
@@ -22954,8 +22995,8 @@
         },
         {
           "text": {
-            "en": "Call again with the same arguments, the same `idempotency_key`, and the `confirm` of that answer. One yes covers one start.",
-            "fr": "Rappeler avec les mêmes arguments, la même `idempotency_key`, et le `confirm` de cette réponse. Un oui vaut pour un lancement."
+            "en": "Call again with the same arguments, the same `idempotency_key`, and the `confirm` of that answer. One yes covers one start, within one hour: later, the cost is announced again.",
+            "fr": "Rappeler avec les mêmes arguments, la même `idempotency_key`, et le `confirm` de cette réponse. Un oui vaut pour un lancement, pendant une heure : ensuite, le coût est annoncé de nouveau."
           },
           "needs_yes": true,
           "call": {
@@ -23315,8 +23356,8 @@
             "fr": "Supprimer un projet"
           },
           "text": {
-            "en": "`project_delete` works in two steps. Without `confirm`, nothing is deleted: the answer lists the assets that leave the project and the packs that can no longer be changed. Show it, get a clear yes from the user, then call again with that `confirm`. The assets are never deleted: they stay, in no project.",
-            "fr": "`project_delete` marche en deux temps. Sans `confirm`, rien n'est supprimé : la réponse liste les assets qui quittent le projet et les packs qui ne pourront plus être modifiés. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec ce `confirm`. Les assets ne sont jamais supprimés : ils restent, dans aucun projet."
+            "en": "`project_delete` works in two steps. Without `confirm`, nothing is deleted: the answer lists the assets that leave the project and the packs that can no longer be changed. Show it, get a clear yes from the user, then call again with that `confirm`. If the project changed since, nothing is deleted (`asset.delete_changed`): show a new preview. The assets are never deleted: they stay, in no project.",
+            "fr": "`project_delete` marche en deux temps. Sans `confirm`, rien n'est supprimé : la réponse liste les assets qui quittent le projet et les packs qui ne pourront plus être modifiés. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec ce `confirm`. Si le projet a changé depuis, rien n'est supprimé (`asset.delete_changed`) : montrer un nouvel aperçu. Les assets ne sont jamais supprimés : ils restent, dans aucun projet."
           }
         },
         {
@@ -23356,8 +23397,8 @@
         "generator_get"
       ],
       "intro": {
-        "en": "**Coming.** No server opens this page yet: `studio_open` already takes the tab `place`, and the form below is the one the server will give.\n\nA user says \"add a scratch there\". An agent cannot know where \"there\" is. With the tab `place`, `studio_open` opens a page that shows the asset alone: the user points at the spot, confirms, and `job_get` gives the place back as coordinates and as a sentence.\n\nDo not open it when words are enough: \"the right hand\" needs no page. It is one more way, for a user who has a screen.",
-        "fr": "**À venir.** Aucun serveur n'ouvre encore cette page : `studio_open` prend déjà l'onglet `place`, et la forme ci-dessous est celle que le serveur rendra.\n\nUn utilisateur dit « ajoute une rayure là ». Un agent ne peut pas savoir où est « là ». Avec l'onglet `place`, `studio_open` ouvre une page qui montre l'asset seul : l'utilisateur désigne l'endroit, valide, et `job_get` rend l'endroit en coordonnées et en une phrase.\n\nNe pas l'ouvrir quand des mots suffisent : « la main droite » ne demande aucune page. C'est une voie de plus, pour un utilisateur qui a un écran."
+        "en": "A user says \"add a scratch there\". An agent cannot know where \"there\" is. With the tab `place`, `studio_open` opens a page that shows the asset alone: the user points at the spot, confirms, and `job_get` gives the place back as coordinates and as a sentence.\n\nDo not open it when words are enough: \"the right hand\" needs no page. It is one more way, for a user who has a screen.",
+        "fr": "Un utilisateur dit « ajoute une rayure là ». Un agent ne peut pas savoir où est « là ». Avec l'onglet `place`, `studio_open` ouvre une page qui montre l'asset seul : l'utilisateur désigne l'endroit, valide, et `job_get` rend l'endroit en coordonnées et en une phrase.\n\nNe pas l'ouvrir quand des mots suffisent : « la main droite » ne demande aucune page. C'est une voie de plus, pour un utilisateur qui a un écran."
       },
       "steps": [
         {
@@ -23830,8 +23871,8 @@
         },
         {
           "text": {
-            "en": "Some tabs open without signing in, with a job. Without a job, the studio opened in the normal page of the site: look at the asset afterwards, with `asset_get`. What the user saved is a new version, which is not the current one: see `mcp/guides/versions`.",
-            "fr": "Certains onglets s'ouvrent sans connexion, avec un travail. Sans travail, le studio s'est ouvert dans la page normale du site : regarder l'asset ensuite, avec `asset_get`. Ce que l'utilisateur a enregistré est une nouvelle version, qui n'est pas la courante : voir `mcp/guides/versions`."
+            "en": "Some tabs open without signing in, with a job. Without a job, the studio opened in the normal page of the site, as for a HUD when no `tab` is given: look at the asset afterwards, with `asset_get`. What the user saved is a new version, which is not the current one: see `mcp/guides/versions`.",
+            "fr": "Certains onglets s'ouvrent sans connexion, avec un travail. Sans travail, le studio s'est ouvert dans la page normale du site, comme pour un HUD quand aucun `tab` n'est donné : regarder l'asset ensuite, avec `asset_get`. Ce que l'utilisateur a enregistré est une nouvelle version, qui n'est pas la courante : voir `mcp/guides/versions`."
           },
           "call": {
             "tool": "asset_get",
@@ -24032,8 +24073,8 @@
         },
         {
           "text": {
-            "en": "Read the new version by its number, from the job that made it or from that list: `files` are then those of that version. An answer may carry the warning `asset.version_not_current`: it says the same thing, and blocks nothing.",
-            "fr": "Lire la nouvelle version par son numéro, lu dans le travail qui l'a faite ou dans cette liste : `files` sont alors ceux de cette version. Une réponse peut porter l'avertissement `asset.version_not_current` : il dit la même chose, et ne bloque rien."
+            "en": "Read the new version by its number, from the job that made it or from that list: `files` are then those of that version.",
+            "fr": "Lire la nouvelle version par son numéro, lu dans le travail qui l'a faite ou dans cette liste : `files` sont alors ceux de cette version."
           },
           "call": {
             "tool": "asset_get",

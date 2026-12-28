@@ -265,6 +265,7 @@ test('an example of studio_open has a job when the page shown alone takes what i
 	const STUDIOS = {
 		'$fixture.asset3d': 'studio-3d',
 		'$fixture.texture': 'studio-texture',
+		'$fixture.hud': 'studio-hud',
 		'$fixture.vfx': 'studio-vfx'
 	}
 	for (const { id, input, output } of tool('studio_open').examples) {
@@ -272,7 +273,8 @@ test('an example of studio_open has a job when the page shown alone takes what i
 		const pageId = tab === 'place' ? 'studio-place' : STUDIOS[asset_id]
 		assert.ok(pageId, `${id}: which studio opens ${asset_id}?`)
 		const page = contract.studioUrls.pages.find((candidate) => candidate.id === pageId)
-		const shown = tab ?? page?.embed?.tabs?.[0]
+		// Without a tab, a HUD opens on `request`, the first tab of its page, which the page shown alone does not have.
+		const shown = tab ?? page?.tabs?.[0]?.id ?? page?.embed?.tabs?.[0]
 		const alone =
 			Boolean(page?.embed) &&
 			isAlone(page, shown) &&
@@ -285,7 +287,19 @@ test('an example of studio_open has a job when the page shown alone takes what i
 				)
 			)
 		assert.equal(output.job !== null, alone, id)
+		if (!alone) {
+			assert.equal(output.expires_at, null, id)
+			assert.deepEqual(
+				output.warnings.map(({ code }) => code),
+				['page.login_required'],
+				id
+			)
+		}
 	}
+	const hud = tool('studio_open').examples.find(({ input }) => input.asset_id === '$fixture.hud')
+	assert.ok(hud, 'an example with a HUD')
+	assert.equal(hud.input.tab, undefined)
+	assert.equal(hud.output.job, null)
 })
 
 test('a tab opens alone when the page shown alone takes it: by its list, or by its parameter tab', () => {

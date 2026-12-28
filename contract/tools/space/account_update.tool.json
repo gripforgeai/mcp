@@ -4,7 +4,7 @@
   "name": "account_update",
   "category": "space",
   "since": "1.0.0",
-  "availability": "planned",
+  "availability": "stable",
   "runs": "hosted",
   "reflects": [
     {

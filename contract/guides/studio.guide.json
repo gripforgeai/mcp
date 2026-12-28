@@ -79,8 +79,8 @@
     },
     {
       "text": {
-        "en": "Some tabs open without signing in, with a job. Without a job, the studio opened in the normal page of the site: look at the asset afterwards, with `asset_get`. What the user saved is a new version, which is not the current one: see `mcp/guides/versions`.",
-        "fr": "Certains onglets s'ouvrent sans connexion, avec un travail. Sans travail, le studio s'est ouvert dans la page normale du site : regarder l'asset ensuite, avec `asset_get`. Ce que l'utilisateur a enregistré est une nouvelle version, qui n'est pas la courante : voir `mcp/guides/versions`."
+        "en": "Some tabs open without signing in, with a job. Without a job, the studio opened in the normal page of the site, as for a HUD when no `tab` is given: look at the asset afterwards, with `asset_get`. What the user saved is a new version, which is not the current one: see `mcp/guides/versions`.",
+        "fr": "Certains onglets s'ouvrent sans connexion, avec un travail. Sans travail, le studio s'est ouvert dans la page normale du site, comme pour un HUD quand aucun `tab` n'est donné : regarder l'asset ensuite, avec `asset_get`. Ce que l'utilisateur a enregistré est une nouvelle version, qui n'est pas la courante : voir `mcp/guides/versions`."
       },
       "call": {
         "tool": "asset_get",

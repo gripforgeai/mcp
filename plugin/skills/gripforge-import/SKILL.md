@@ -7,8 +7,6 @@ description: "Import files into GripForge as a new asset or as a new version of 
 
 Analyze the files, ask where they come from, then import them as a new asset or a new version.
 
-> Not available yet, and only named on this page: `media_upload`. No step calls them.
-
 Bring files of the user into GripForge: a new asset, or a new version of an asset. With the local program, `asset_upload` sends files of the computer. Connected to the hosted server alone, use `upload_start` then `upload_finish`: see the section below. Both take the same arguments.
 
 ## Steps

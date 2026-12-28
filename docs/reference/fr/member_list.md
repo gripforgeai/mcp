@@ -4,8 +4,6 @@
 
 **Lire l'équipe de l'espace**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Équipe de l'espace de cette clé : ses membres avec leur rôle, et les invitations encore ouvertes. can_manage dit si le compte de la clé peut inviter, changer un rôle ou retirer quelqu'un. Donne les adresses e-mail d'autres personnes : ne s'en servir que pour ce que l'utilisateur demande. Ne change rien. Recette : doc_get mcp/guides/team.
 
 |  |  |

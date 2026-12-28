@@ -36,7 +36,7 @@ Jobs of the account of this key, in its space, latest first: generations, import
 | `jobs[].progress` | `number \| null` | yes |  |
 | `jobs[].title` | `string \| null` | no | Name for the user, in the language of the request. |
 | `jobs[].cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
-| `jobs[].charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
+| `jobs[].charged` | `number \| null` | no | Credits really charged, nothing for a failure. Null when the subscription pays. |
 | `jobs[].poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
 | `jobs[].created_at` | `string` | no | When it was asked for: ISO 8601, UTC. |
 | `jobs[].result` | `object \| null` | no |  |

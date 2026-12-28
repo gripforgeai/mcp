@@ -4,8 +4,6 @@
 
 **Ajouter une image du poste à la fiche d'un asset**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Envoie une image du poste et l'ajoute à la fiche d'un asset de l'utilisateur, après celles déjà là : ce qu'on en voit dans « Mes assets » et, publié, dans la communauté. cover en fait l'image de sa carte. Rend toutes les images et vidéos de la fiche. Ordonner, légender, retirer, ajouter une vidéo : asset_update (media). Ce n'est pas un import : un fichier à travailler part avec asset_upload.
 
 |  |  |

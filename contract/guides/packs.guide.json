@@ -129,8 +129,8 @@
         "fr": "Supprimer un projet"
       },
       "text": {
-        "en": "`project_delete` works in two steps. Without `confirm`, nothing is deleted: the answer lists the assets that leave the project and the packs that can no longer be changed. Show it, get a clear yes from the user, then call again with that `confirm`. The assets are never deleted: they stay, in no project.",
-        "fr": "`project_delete` marche en deux temps. Sans `confirm`, rien n'est supprimé : la réponse liste les assets qui quittent le projet et les packs qui ne pourront plus être modifiés. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec ce `confirm`. Les assets ne sont jamais supprimés : ils restent, dans aucun projet."
+        "en": "`project_delete` works in two steps. Without `confirm`, nothing is deleted: the answer lists the assets that leave the project and the packs that can no longer be changed. Show it, get a clear yes from the user, then call again with that `confirm`. If the project changed since, nothing is deleted (`asset.delete_changed`): show a new preview. The assets are never deleted: they stay, in no project.",
+        "fr": "`project_delete` marche en deux temps. Sans `confirm`, rien n'est supprimé : la réponse liste les assets qui quittent le projet et les packs qui ne pourront plus être modifiés. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec ce `confirm`. Si le projet a changé depuis, rien n'est supprimé (`asset.delete_changed`) : montrer un nouvel aperçu. Les assets ne sont jamais supprimés : ils restent, dans aucun projet."
       }
     },
     {

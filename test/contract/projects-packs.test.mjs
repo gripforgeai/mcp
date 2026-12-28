@@ -14,7 +14,7 @@ const inputs = (name) => tool(name).examples.map(({ input }) => input)
 const PROJECT_TOOLS = ['project_list', 'project_save', 'project_delete']
 const NEW_TOOLS = [...PROJECT_TOOLS, 'pack_save']
 
-test('projects and packs have their own tools, one per gesture, planned until they are served', () => {
+test('projects and packs have their own tools, one per gesture', () => {
 	const { objects } = contract.categories.find(({ id }) => id === 'assets')
 	assert.ok(objects.includes('project') && objects.includes('pack'))
 	const save = contract.verbs.find(({ id }) => id === 'save')
@@ -23,7 +23,7 @@ test('projects and packs have their own tools, one per gesture, planned until th
 		const { category, availability, runs, cost, long, always_load: always } = tool(name)
 		assert.deepEqual(
 			[category, availability, runs, cost, long, always],
-			['assets', 'planned', 'hosted', 'free', 'none', false],
+			['assets', 'stable', 'hosted', 'free', 'none', false],
 			name
 		)
 	}
@@ -362,11 +362,12 @@ test('an example is played alone, on test data that say where the assets are: in
 		)
 })
 
-test('the README of the assets names the tools that are planned, and the three steps that free a version', () => {
+test('the README of the assets calls no tool planned, and gives the three steps that free a version', () => {
 	const readme = readFileSync(join(CONTRACT, 'tools', 'assets', 'README.md'), 'utf8')
-	assert.doesNotMatch(readme, /All three tools are planned|Les trois outils sont prévus/)
-	assert.match(readme, /`project_list`, `project_save` and `project_delete` are planned/)
-	assert.match(readme, /`project_list`, `project_save` et `project_delete` sont prévus/)
+	assert.doesNotMatch(
+		readme,
+		/\bplanned\b|[Pp]révus?\b|Ahead of the server|En avance sur le serveur/
+	)
 	assert.match(
 		readme,
 		/To free it:.*`pack_save`.*`asset_update`.*`current_version`.*`asset_delete`/s

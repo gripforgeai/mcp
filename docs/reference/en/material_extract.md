@@ -4,8 +4,6 @@
 
 **Extract a material as a texture**
 
-> **Planned.** This tool is not available yet.
-
 Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, or its index, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.
 
 |  |  |
@@ -41,7 +39,7 @@ Export a material of a 3D model as a new texture asset, its maps as files; with 
 | `job.progress` | `number \| null` | yes |  |
 | `job.title` | `string \| null` | no | Name for the user, in the language of the request. |
 | `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
-| `job.charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
+| `job.charged` | `number \| null` | no | Credits really charged, nothing for a failure. Null when the subscription pays. |
 | `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
 | `job.created_at` | `string` | no | When it was asked for: ISO 8601, UTC. |
 | `job.result` | `object \| null` | no |  |

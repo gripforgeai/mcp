@@ -4,8 +4,6 @@
 
 **Inviter quelqu'un ou changer un rôle**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Invite quelqu'un dans l'espace de cette clé par e-mail, renvoie une invitation, ou change un rôle. Une invitation envoie un vrai e-mail, et qui l'accepte peut utiliser tous les assets de l'espace. Deux temps : sans confirm, rien n'est fait. Montrer ce que dit la réponse, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois. Recette : doc_get mcp/guides/team.
 
 |  |  |

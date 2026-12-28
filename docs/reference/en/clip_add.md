@@ -4,9 +4,7 @@
 
 **Put an animation on a model**
 
-> **Planned.** This tool is not available yet.
-
-Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. What the model cannot play comes as warnings. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.
+Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. Bones that the model lacks are left out. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.
 
 |  |  |
 | --- | --- |
@@ -42,7 +40,7 @@ Import an animation into a 3D model: clips of an animation asset of the user, bo
 | `job.progress` | `number \| null` | yes |  |
 | `job.title` | `string \| null` | no | Name for the user, in the language of the request. |
 | `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
-| `job.charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
+| `job.charged` | `number \| null` | no | Credits really charged, nothing for a failure. Null when the subscription pays. |
 | `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
 | `job.created_at` | `string` | no | When it was asked for: ISO 8601, UTC. |
 | `job.result` | `object \| null` | no |  |

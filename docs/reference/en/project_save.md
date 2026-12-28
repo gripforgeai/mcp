@@ -4,8 +4,6 @@
 
 **Create or change a project of My assets**
 
-> **Planned.** This tool is not available yet.
-
 Create a project of "My assets", or change one: its name, its theme, the assets sorted into it. Not a game. An asset is in one project or none: asset_ids moves them. Before taking assets out of a project, get a clear yes from the user: a pack can no longer be changed once its items are not all in its project. Recipe: doc_get mcp/guides/packs.
 
 |  |  |

@@ -34,7 +34,7 @@ Open an asset by hand: 3D model, texture, sky, animation, HUD, theme, visual eff
 - [Animation studio: settings](settings-studio-animation.md)
 - [HUD studio: settings](settings-studio-hud.md)
 - [HUD theme studio: settings](settings-studio-theme.md)
-- [Studio to show a place: settings](settings-studio-place.md) (coming)
+- [Studio to show a place: settings](settings-studio-place.md)
 
 ## Result
 
@@ -47,7 +47,7 @@ Open an asset by hand: 3D model, texture, sky, animation, HUD, theme, visual eff
 | `job.progress` | `number \| null` | yes |  |
 | `job.title` | `string \| null` | no | Name for the user, in the language of the request. |
 | `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
-| `job.charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
+| `job.charged` | `number \| null` | no | Credits really charged, nothing for a failure. Null when the subscription pays. |
 | `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
 | `job.created_at` | `string` | no | When it was asked for: ISO 8601, UTC. |
 | `job.result` | `object \| null` | no |  |
@@ -195,6 +195,39 @@ Result:
   "opened": "link",
   "expires_at": "$any",
   "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### A HUD, without a tab: the normal page of the site, on the request, and no job
+
+Call:
+
+```json
+{
+  "name": "studio_open",
+  "arguments": {
+    "asset_id": "$fixture.hud"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": null,
+  "url": "$any",
+  "opened": "link",
+  "expires_at": null,
+  "warnings": [
+    {
+      "code": "page.login_required",
+      "message": "$any",
+      "how_to_fix": "$any"
+    }
+  ]
 }
 ```
 

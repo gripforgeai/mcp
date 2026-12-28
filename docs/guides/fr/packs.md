@@ -8,10 +8,6 @@ Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
 
 Lister les projets, y ranger des assets, puis créer ou modifier un pack depuis des assets d'un même projet.
 
-> **Prévu.** Pas encore disponible : `pack_save`, `project_list`, `project_save`. Une étape qui en appelle un ne se fait qu'une fois l'outil dans votre liste.
-
-> Pas encore disponibles, et seulement nommés dans cette page : `project_delete`. Aucune étape ne les appelle.
-
 Un projet est un dossier de « Mes assets » : ce n'est pas un jeu. Un asset est dans un projet ou dans aucun. Un pack est un asset qui contient d'autres assets, tous d'un même projet, et aucun autre pack.
 
 ## Étapes
@@ -116,7 +112,7 @@ Un projet est un dossier de « Mes assets » : ce n'est pas un jeu. Un asset est
 
 ## Supprimer un projet
 
-`project_delete` marche en deux temps. Sans `confirm`, rien n'est supprimé : la réponse liste les assets qui quittent le projet et les packs qui ne pourront plus être modifiés. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec ce `confirm`. Les assets ne sont jamais supprimés : ils restent, dans aucun projet.
+`project_delete` marche en deux temps. Sans `confirm`, rien n'est supprimé : la réponse liste les assets qui quittent le projet et les packs qui ne pourront plus être modifiés. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec ce `confirm`. Si le projet a changé depuis, rien n'est supprimé (`asset.delete_changed`) : montrer un nouvel aperçu. Les assets ne sont jamais supprimés : ils restent, dans aucun projet.
 
 ## Packs et communauté
 

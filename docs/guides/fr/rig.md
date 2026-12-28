@@ -8,8 +8,6 @@ Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
 
 Vérifier le type du modèle, lancer le traitement du squelette, accepter la version, puis faire une animation.
 
-> Pas encore disponibles, et seulement nommés dans cette page : `clip_add`. Aucune étape ne les appelle.
-
 Un squelette se fait par le traitement `model3d.autorig`, pas à la main dans un studio. Le type de l'asset décide s'il peut partir : il prend les types `humanoid`, `mob` et `creature`. Une animation se fait par `animation.generate`, en nouvel asset.
 
 ## Étapes

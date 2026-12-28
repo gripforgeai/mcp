@@ -7,8 +7,6 @@ description: "Manage the team of a GripForge space: list its members and invitat
 
 Read the team, then invite, change a role or remove someone: a preview first, then a clear yes each time.
 
-> **Planned.** Not available yet: `member_delete`, `member_list`, `member_save`. A step that calls one of them can only be done once the tool is in your list.
-
 A space has one owner, admins who manage its members, and members who use it. Whoever is in the space can use every asset of it. Change a team only when the user asks for it, one change at a time: `member_save` and `member_delete` work in two steps, and each change waits for its own yes. The key needs the scope `team`.
 
 ## Steps

@@ -7,8 +7,6 @@ description: "Read what pays a GripForge generation and manage it: weekly usage 
 
 Say what pays, warn when the weekly usage runs low, change what pays first only when the user asks.
 
-> **Planned.** Not available yet: `account_update`. A step that calls one of them can only be done once the tool is in your list.
-
 Three reserves may pay a generation: the weekly usage of the subscription, the included creations, and the purchased credits. The server chooses, in the order that the account set. An agent never buys anything and asks for no quote: `generation_start` itself says when a cost must be confirmed.
 
 ## Steps

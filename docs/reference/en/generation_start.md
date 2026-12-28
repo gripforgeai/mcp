@@ -24,7 +24,7 @@ Start a generation or an asset process of generator_list. It starts at once when
 | --- | --- | --- | --- |
 | `generator` | `string` | yes | Generator id from generator_list. Example: model3d.generate. |
 | `params` | `object` | yes | Parameters of this generator: generator_get gives their schema. versionId takes a version_id of asset_get; left out: the latest ready version. |
-| `confirm` | `string` | no | Only after an answer that has confirmation, and a clear yes of the user to that cost: its confirm value. One yes covers one start. |
+| `confirm` | `string` | no | Only after an answer that has confirmation, and a clear yes of the user to that cost: its confirm value. One yes covers one start, for one hour. |
 | `idempotency_key` | `string` | yes | Any unique string, the same in the call that confirms. Same key = same job, never charged twice. |
 
 ## Result
@@ -38,7 +38,7 @@ Start a generation or an asset process of generator_list. It starts at once when
 | `job.progress` | `number \| null` | yes |  |
 | `job.title` | `string \| null` | no | Name for the user, in the language of the request. |
 | `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
-| `job.charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
+| `job.charged` | `number \| null` | no | Credits really charged, nothing for a failure. Null when the subscription pays. |
 | `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
 | `job.created_at` | `string` | no | When it was asked for: ISO 8601, UTC. |
 | `job.result` | `object \| null` | no |  |
@@ -173,7 +173,7 @@ Result:
     "progress": 0,
     "title": "$any",
     "cost": null,
-    "charged": 0,
+    "charged": null,
     "poll_after_s": 20,
     "result": null,
     "error": null,

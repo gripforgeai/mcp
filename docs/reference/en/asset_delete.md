@@ -4,8 +4,6 @@
 
 **Delete versions of an asset**
 
-> **Planned.** This tool is not available yet.
-
 Delete for good a version of an asset, its old versions, or the original file of one. Two steps: without confirm, nothing is deleted and the answer lists what would go. Show it, get a clear yes from the user, then call again with its confirm. Never the current, published or used version. A whole asset: target asset gives the link. Recipe: doc_get mcp/guides/versions.
 
 |  |  |

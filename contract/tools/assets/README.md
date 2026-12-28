@@ -13,32 +13,16 @@ Assets of the user and of the community. Available from version 1.0.0, which is 
   project if one is given.
 - [upload_start](upload_start.tool.json), then [upload_finish](upload_finish.tool.json): sends files, which
   become a new asset or a new version. The bytes go straight to the addresses returned, never through a tool.
-- [asset_delete](asset_delete.tool.json), planned: deletes a version, the old versions, or the original file of a version.
-- [element_list](element_list.tool.json), planned: what a 3D model holds. Then one tool per gesture, planned too:
+- [asset_delete](asset_delete.tool.json): deletes a version, the old versions, or the original file of a version.
+- [element_list](element_list.tool.json): what a 3D model holds. Then one tool per gesture:
   [clip_extract](clip_extract.tool.json) and [material_extract](material_extract.tool.json) take clips or a material out as a
   new asset, [clip_add](clip_add.tool.json) and [material_update](material_update.tool.json) put an animation or a texture
   in. See "Elements of a model" below.
 - [project_list](project_list.tool.json), [project_save](project_save.tool.json) and
-  [project_delete](project_delete.tool.json), planned: the projects of "My assets", which sort assets. See "Projects" below.
-- [pack_save](pack_save.tool.json), planned: creates a pack, or replaces its content. See "Packs" below.
-- [media_upload](media_upload.tool.json), planned, in the local package: sends an image of the computer and adds it to the
+  [project_delete](project_delete.tool.json): the projects of "My assets", which sort assets. See "Projects" below.
+- [pack_save](pack_save.tool.json): creates a pack, or replaces its content. See "Packs" below.
+- [media_upload](media_upload.tool.json), in the local package: sends an image of the computer and adds it to the
   page of an asset. See "Images of the page" below.
-
-**Ahead of the server.** Projects and packs also add arguments and results to tools that are declared stable. They are
-planned like the four tools above, and no mark says so in the reference, which has one state per tool. Until the server
-answers them, do not count on:
-
-| Tool            | Not served yet                                                                                           |
-| --------------- | -------------------------------------------------------------------------------------------------------- |
-| `asset_search`  | `project_id`, the orders `oldest`, `name_desc`, `kind`, `size`, `status`, and `project_id` of each asset |
-| `asset_get`     | `project_id`, `pack_version_id`, `latest_version` and `published` of each item of `pack_items`           |
-| `asset_add`     | `asset_id` and `project_id`: `community_id` is still required, and the copy is in no project             |
-| `asset_publish` | the warnings `asset.pack_items_unpublished` and `asset.pack_items_private`                               |
-| `asset_get`     | `media`                                                                                                  |
-| `asset_update`  | `media`, in the arguments and in the result                                                              |
-| `upload_start`  | `use`: every upload is still taken for a file to import                                                  |
-
-A line leaves this table in the pull request that follows the server.
 
 **Versions.** A new version, from a process or from a file, does not become the current one: `asset_get` keeps showing the files
 of the current one until `asset_update` changes it with `current_version`. A process starts from the latest version that is
@@ -90,7 +74,7 @@ list of changes, done in the order given. What is not named stays as it is: noth
 
 **Projects.** A project of "My assets" is a folder that sorts assets. It is not a game, and it holds no file. An asset is in one
 project or in none: `asset_get` and `asset_search` give its `project_id`, and `asset_search` filters with `project_id`, or
-`"none"` for the assets that are in no project. `project_list`, `project_save` and `project_delete` are planned.
+`"none"` for the assets that are in no project.
 
 | To                                  | Call                                                                       |
 | ----------------------------------- | -------------------------------------------------------------------------- |
@@ -120,7 +104,7 @@ project or in none: `asset_get` and `asset_search` give its `project_id`, and `a
 content, one version of each asset, in order. Each item is read by itself, with `asset_id` and `version`, or `community_id`
 when it belongs to another space. The items that this key may not see are counted by the warning `asset.pack_items_hidden`.
 
-`pack_save`, planned, creates a pack or replaces its whole content: `items` is the new list, so adding, taking off, reordering
+`pack_save` creates a pack or replaces its whole content: `items` is the new list, so adding, taking off, reordering
 and updating an item are the same call. Every item gives its `version`: the number read in `pack_items` leaves it as it is,
 `null` takes its latest ready version (`latest_version` says when there is one). The whole path:
 
@@ -211,7 +195,7 @@ other assets must have their licenses before it is published: `asset_publish` an
 message names the missing ones. `asset_update` answers the same when it would take off a license that a published version needs.
 
 **Elements of a model.** A 3D model is one GLB file: its clips, its skeleton, its materials and their images, its levels of
-detail, its grip and its face are inside, so `asset_get` does not list them. Five tools, planned, do what the 3D studio does,
+detail, its grip and its face are inside, so `asset_get` does not list them. Five tools do what the 3D studio does,
 one gesture each:
 
 | To                                            | Call                                                                                |
@@ -233,7 +217,8 @@ one gesture each:
   deleted with `asset_delete`. The model does not get the licenses of what is put in by itself: before it is published it must
   have them, see `asset.license_source` above.
 - **Clips.** A clip of the model that has the same name is replaced, or both are kept (`same_name`). What the model cannot play,
-  missing bones or face shapes, comes as warnings of the job and stops nothing. Only a model with neither skeleton nor face
+  missing bones or face shapes, is left out and stops nothing. The answer of `clip_add` names the bones by the warning
+  `asset.clips_bones_missing`. No server sends it yet, and nothing tells the face shapes. Only a model with neither skeleton nor face
   shapes (`asset.not_rigged`), or clips of which no bone and no face shape is on the model (`asset.clips_incompatible`), is
   refused. A face take is recorded by the user, with a camera, in the studio (`studio_open`): once saved it is an animation asset
   like any other.
@@ -304,27 +289,17 @@ pas encore sortie.
   et dans un projet s'il en est donné un.
 - [upload_start](upload_start.tool.json), puis [upload_finish](upload_finish.tool.json) : envoie des fichiers, qui
   deviennent un nouvel asset ou une nouvelle version. Les octets vont droit aux adresses rendues, jamais par un outil.
-- [asset_delete](asset_delete.tool.json), prévu : supprime une version, les anciennes versions, ou le fichier d'origine
+- [asset_delete](asset_delete.tool.json) : supprime une version, les anciennes versions, ou le fichier d'origine
   d'une version.
-- [element_list](element_list.tool.json), prévu : ce qu'un modèle 3D contient. Puis un outil par geste, prévus aussi :
+- [element_list](element_list.tool.json) : ce qu'un modèle 3D contient. Puis un outil par geste :
   [clip_extract](clip_extract.tool.json) et [material_extract](material_extract.tool.json) sortent des clips ou un matériau en
   un nouvel asset, [clip_add](clip_add.tool.json) et [material_update](material_update.tool.json) posent une animation ou une
   texture. Voir « Éléments d'un modèle » plus bas.
 - [project_list](project_list.tool.json), [project_save](project_save.tool.json) et
-  [project_delete](project_delete.tool.json), prévus : les projets de « Mes assets », qui rangent les assets. Voir « Projets ».
-- [pack_save](pack_save.tool.json), prévu : crée un pack, ou remplace son contenu. Voir « Packs ».
-- [media_upload](media_upload.tool.json), prévu, dans le paquet local : envoie une image du poste et l'ajoute à la fiche d'un
+  [project_delete](project_delete.tool.json) : les projets de « Mes assets », qui rangent les assets. Voir « Projets ».
+- [pack_save](pack_save.tool.json) : crée un pack, ou remplace son contenu. Voir « Packs ».
+- [media_upload](media_upload.tool.json), dans le paquet local : envoie une image du poste et l'ajoute à la fiche d'un
   asset. Voir « Images de la fiche ».
-
-**En avance sur le serveur.** Les projets et les packs ajoutent aussi des arguments et des résultats à des outils déclarés
-stables. Ils sont prévus, comme les quatre outils ci-dessus, et rien ne le marque dans la référence, qui n'a qu'un état par
-outil. Tant que le serveur n'y répond pas, ne pas compter sur : pour `asset_search`, `project_id`, les tris `oldest`,
-`name_desc`, `kind`, `size`, `status`, et le `project_id` de chaque asset ; pour `asset_get`, `project_id`,
-`pack_version_id`, `latest_version` et `published` de chaque élément de `pack_items` ; pour `asset_add`, `asset_id` et
-`project_id` : `community_id` reste obligatoire, et la copie est sans projet ; pour `asset_publish`, les avertissements
-`asset.pack_items_unpublished` et `asset.pack_items_private` ; pour `asset_get` et `asset_update`, `media` ; pour
-`upload_start`, `use` : tout envoi est encore pris pour un fichier à importer. Une ligne quitte cette liste dans la demande de
-fusion qui suit le serveur.
 
 **Versions.** Une nouvelle version, née d'un traitement ou d'un fichier, ne devient pas la courante : `asset_get` montre
 les fichiers de la courante jusqu'à ce qu'`asset_update` la change avec `current_version`. Un traitement part de la dernière
@@ -373,7 +348,7 @@ par oubli.
 
 **Projets.** Un projet de « Mes assets » est un dossier qui range des assets. Ce n'est pas un jeu, et il n'a aucun fichier. Un
 asset est dans un projet ou dans aucun : `asset_get` et `asset_search` donnent son `project_id`, et `asset_search` filtre avec
-`project_id`, ou `"none"` pour les assets sans projet. `project_list`, `project_save` et `project_delete` sont prévus. Voir les projets : `project_list`. Voir
+`project_id`, ou `"none"` pour les assets sans projet. Voir les projets : `project_list`. Voir
 les assets d'un projet : `asset_search` avec `project_id`. Créer un projet : `project_save` avec `name`, et `asset_ids` pour
 y ranger des assets du même coup. Le renommer ou choisir son thème : `project_save` avec `project_id` et `name` ou
 `theme_asset_id`. Ranger des assets : `project_save` avec `project_id` et `asset_ids`. Les sortir de leur projet :
@@ -398,7 +373,7 @@ Supprimer un projet, dont les assets restent : `project_delete`, un aperçu puis
 `version`, ou `community_id` s'il est à un autre espace. L'avertissement `asset.pack_items_hidden` compte ceux que cette clé ne
 peut pas voir.
 
-`pack_save`, prévu, crée un pack ou remplace tout son contenu : `items` est la nouvelle liste, donc ajouter, retirer,
+`pack_save` crée un pack ou remplace tout son contenu : `items` est la nouvelle liste, donc ajouter, retirer,
 réordonner et mettre à jour un élément sont le même appel. Chaque élément donne sa `version` : le numéro lu dans `pack_items`
 le laisse tel quel, `null` prend sa dernière version prête (`latest_version` dit s'il y en a une). Le parcours complet :
 
@@ -477,7 +452,7 @@ un contenu pris à d'autres assets doit porter leurs licences avant d'être publ
 qu'exige une version publiée.
 
 **Éléments d'un modèle.** Un modèle 3D est un seul fichier GLB : ses clips, son squelette, ses matériaux et leurs images, ses
-niveaux de détail, sa prise et son visage sont dedans, `asset_get` ne les liste donc pas. Cinq outils, prévus, font ce que fait
+niveaux de détail, sa prise et son visage sont dedans, `asset_get` ne les liste donc pas. Cinq outils font ce que fait
 le studio 3D, un geste chacun :
 
 | Pour                                             | Appeler                                                                          |
@@ -499,7 +474,8 @@ le studio 3D, un geste chacun :
   ou se supprime par `asset_delete`. Le modèle ne reçoit pas tout seul les licences de ce qu'on y pose : avant d'être publié il
   doit les porter, voir `asset.license_source` plus haut.
 - **Clips.** Un clip du modèle qui porte le même nom est remplacé, ou les deux sont gardés (`same_name`). Ce que le modèle ne
-  peut pas jouer, os ou formes du visage qui manquent, vient en avertissements du travail et n'arrête rien. Seul un modèle sans
+  peut pas jouer, os ou formes du visage qui manquent, est laissé de côté et n'arrête rien. La réponse de `clip_add` nomme les os
+  par l'avertissement `asset.clips_bones_missing`. Aucun serveur ne l'envoie encore, et rien ne dit les formes du visage. Seul un modèle sans
   squelette ni formes du visage (`asset.not_rigged`), ou des clips dont aucun os ni aucune forme du visage n'est sur le modèle
   (`asset.clips_incompatible`), est refusé. Une prise du visage est filmée par l'utilisateur, à la caméra, dans le studio
   (`studio_open`) : une fois enregistrée, c'est un asset animation comme un autre.

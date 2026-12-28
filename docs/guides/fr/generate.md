@@ -47,7 +47,7 @@ Un générateur fait un nouvel asset, un traitement fait une nouvelle version d'
 
 4. Si la réponse porte `confirmation` à la place, rien n'est parti. Dire ce coût à l'utilisateur avec ses mots : « N crédits » si des crédits paient, ou « 1 modèle, reste 4 sur 5 » si une création incluse paie. Attendre un oui clair à ce coût.
 
-5. **Seulement après un oui clair de l'utilisateur, pour cette action précise.** Rappeler avec les mêmes arguments, la même `idempotency_key`, et le `confirm` de cette réponse. Un oui vaut pour un lancement.
+5. **Seulement après un oui clair de l'utilisateur, pour cette action précise.** Rappeler avec les mêmes arguments, la même `idempotency_key`, et le `confirm` de cette réponse. Un oui vaut pour un lancement, pendant une heure : ensuite, le coût est annoncé de nouveau.
 
    ```json
    {

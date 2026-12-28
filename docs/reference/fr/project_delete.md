@@ -4,8 +4,6 @@
 
 **Supprimer un projet de Mes assets**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Supprime définitivement un projet de « Mes assets ». Ses assets ne sont pas supprimés : ils restent, sans projet. Deux temps : sans confirm, rien n'est supprimé et la réponse liste les assets qui quittent le projet et les packs qui ne se modifient plus. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Recette : doc_get mcp/guides/packs.
 
 |  |  |
@@ -24,7 +22,7 @@ Supprime définitivement un projet de « Mes assets ». Ses assets ne sont pas s
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `project_id` | `string` | oui | Projet de l'espace de cette clé, lu dans project_list. |
-| `confirm` | `string` | non | Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté. Vide : refusé. |
+| `confirm` | `string` | non | Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté. Projet changé depuis : asset.delete_changed. |
 
 ## Résultat
 

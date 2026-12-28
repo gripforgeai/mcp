@@ -8,8 +8,6 @@ Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
 
 Lire l'équipe, puis inviter, changer un rôle ou retirer quelqu'un : un aperçu d'abord, puis un oui clair à chaque fois.
 
-> **Prévu.** Pas encore disponible : `member_delete`, `member_list`, `member_save`. Une étape qui en appelle un ne se fait qu'une fois l'outil dans votre liste.
-
 Un espace a un propriétaire, des admins qui gèrent ses membres, et des membres qui l'utilisent. Quiconque est dans l'espace peut utiliser tous ses assets. Changer une équipe seulement quand l'utilisateur le demande, un changement à la fois : `member_save` et `member_delete` marchent en deux temps, et chaque changement attend son propre oui. La clé doit avoir la portée `team`.
 
 ## Étapes

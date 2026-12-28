@@ -349,10 +349,7 @@ const { guides, instructions, tools } = contract
 const recipe = (searched) => guides.find(({ id }) => id === searched)
 const everyText = (item) => textsOfGuide(item).flatMap(([, { en, fr }]) => [en, fr])
 
-/** The recipes whose every call is to a planned tool: the description of those tools names them, not the instructions. */
-const NOT_SERVED_YET = ['elements', 'packs', 'team']
-
-test('one recipe per task asked for, each named in the instructions or by the tools of its task', () => {
+test('one recipe per task asked for, each named in the instructions', () => {
 	assert.deepEqual(guides.map(({ id }) => id).sort(), [
 		'credits',
 		'elements',
@@ -370,23 +367,7 @@ test('one recipe per task asked for, each named in the instructions or by the to
 	const [, listed] = instructions.match(
 		/\nRecipes \(doc_get mcp\/guides\/<name>\): ([^.]*)\. All: mcp\/guides\./
 	)
-	assert.deepEqual(
-		listed.split(', ').sort(),
-		guides
-			.map(({ id }) => id)
-			.filter((id) => !NOT_SERVED_YET.includes(id))
-			.sort()
-	)
-	for (const id of NOT_SERVED_YET) {
-		const called = recipe(id).steps.flatMap(({ call }) => (call ? [call.tool] : []))
-		const planned = called.filter(
-			(name) => tools.find((tool) => tool.name === name).availability === 'planned'
-		)
-		assert.ok(planned.length > 0, id)
-		const naming = tools.filter(({ description }) => description.en.includes(docIdOf(id)))
-		assert.ok(naming.length > 0, id)
-		for (const { name, availability } of naming) assert.equal(availability, 'planned', name)
-	}
+	assert.deepEqual(listed.split(', ').sort(), guides.map(({ id }) => id).sort())
 	const { description } = tools.find(({ name }) => name === 'doc_get')
 	assert.match(
 		description.en,

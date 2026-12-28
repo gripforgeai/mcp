@@ -188,6 +188,30 @@
       }
     },
     {
+      "id": "hud-without-tab",
+      "given": "minimal",
+      "title": {
+        "en": "A HUD, without a tab: the normal page of the site, on the request, and no job",
+        "fr": "Un HUD, sans onglet : la page normale du site, sur la demande, et aucun travail"
+      },
+      "input": {
+        "asset_id": "$fixture.hud"
+      },
+      "output": {
+        "job": null,
+        "url": "$any",
+        "opened": "link",
+        "expires_at": null,
+        "warnings": [
+          {
+            "code": "page.login_required",
+            "message": "$any",
+            "how_to_fix": "$any"
+          }
+        ]
+      }
+    },
+    {
       "id": "edit-an-effect",
       "given": "minimal",
       "title": {

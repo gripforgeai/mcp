@@ -4,7 +4,7 @@
   "name": "project_delete",
   "category": "assets",
   "since": "1.0.0",
-  "availability": "planned",
+  "availability": "stable",
   "runs": "hosted",
   "reflects": [
     {
@@ -45,8 +45,8 @@
       "confirm": {
         "type": "string",
         "minLength": 1,
-        "description": "Left out: a preview. To delete: the confirm of the preview that the user accepted. An empty one is refused.",
-        "x-fr": "Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté. Vide : refusé."
+        "description": "Left out: a preview. To delete: the confirm of the preview that the user accepted. Project changed since: asset.delete_changed.",
+        "x-fr": "Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté. Projet changé depuis : asset.delete_changed."
       }
     }
   },

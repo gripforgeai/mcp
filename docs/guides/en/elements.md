@@ -8,8 +8,6 @@ Generated from the contract by `npm run gen`: [do not edit](../README.md). An ag
 
 Read what a 3D model holds, export clips or a material, add an animation or a texture to it.
 
-> **Planned.** Not available yet: `clip_add`, `clip_extract`, `element_list`, `material_extract`, `material_update`. A step that calls one of them can only be done once the tool is in your list.
-
 A 3D model holds its elements in its main GLB file: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. `element_list` reads them. Exporting an element makes a new asset and leaves the model as it is. Putting one in makes a new version of the model, which does not become the current one.
 
 ## Steps
@@ -93,7 +91,7 @@ A 3D model holds its elements in its main GLB file: clips, skeleton and bones, m
    }
    ```
 
-7. Both return a job. Its warnings say what the model cannot play: tell them to the user. The result is a new version: show it, and make it current only if the user accepts it, see `mcp/guides/versions`.
+7. Both return a job. Tell the user the warnings of the answer, such as the bones of a clip that the model does not have. The result is a new version: show it, and make it current only if the user accepts it, see `mcp/guides/versions`.
 
    ```json
    {
@@ -108,7 +106,7 @@ A 3D model holds its elements in its main GLB file: clips, skeleton and bones, m
 
 ## Bones and clips
 
-Bones follow one naming, the GripForge one, set when a model or an animation is imported or generated; a custom creature keeps its own. `clip_add` matches bones by name and never renames or translates one. Missing bones or face shapes come as warnings and stop nothing. Only a model with neither skeleton nor face shapes (`asset.not_rigged`), or clips of which nothing is on the model (`asset.clips_incompatible`), is refused: a skeleton is made by a process, see `mcp/guides/rig`.
+Bones follow one naming, the GripForge one, set when a model or an animation is imported or generated; a custom creature keeps its own. `clip_add` matches bones by name and never renames or translates one. Missing bones or face shapes stop nothing: what moves them is left out. The warning `asset.clips_bones_missing` may name the bones; `element_list` on both tells the rest. Only a model with neither skeleton nor face shapes (`asset.not_rigged`), or clips of which nothing is on the model (`asset.clips_incompatible`), is refused: a skeleton is made by a process, see `mcp/guides/rig`.
 
 ## Textures
 

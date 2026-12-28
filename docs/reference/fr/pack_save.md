@@ -4,8 +4,6 @@
 
 **Créer un pack ou remplacer son contenu**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
-
 Crée un pack, ou remplace son contenu : items est la nouvelle liste, dans l'ordre. Un pack prend des assets d'un même projet, et aucun pack. Pour le changer, rendre le pack_version_id lu par asset_get : un pack changé depuis est refusé. La version écrite n'est pas courante : asset_update la choisit, si l'utilisateur accepte. Recette : doc_get mcp/guides/packs.
 
 |  |  |

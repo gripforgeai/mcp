@@ -14,7 +14,8 @@ gives a tab and names of settings, from closed lists. Two ways, that the server 
   the space of the key. No job follows it: `job` is null, and the warning `page.login_required` says so. Read the asset
   again with `asset_get`.
 
-The page of each studio in the documentation says which tabs open alone: it comes from the file of the site.
+The page of each studio in the documentation says which tabs open alone: it comes from the file of the site. Without `tab`, the
+first tab of the page counts: a HUD opens on its request, which is not shown alone, so its link has no job.
 
 **A request in words.** The setting `request` is a free text. It is never written in an address: only the session of a page
 shown alone could carry it, and the tabs that take a request do not open alone yet. So the normal page opens, the warning
@@ -39,7 +40,7 @@ model alone, and the user points at a spot, a click for a point, a frame on an i
 Nothing of the asset changes and nothing is charged. It opens alone, by a short link, with a job: `job_get` then gives the
 place in `result.values`, in the form `gripforge.place/1`, with the view the user saw when it could be made. Any other asset
 gives `validation.failed`. The page is `studio-place` in [studios.json](../../studios.json), and its address comes from the
-file of the site like the others. Not served yet. The whole way is in the recipe `mcp/guides/place` (`docs/guides/en/place.md`).
+file of the site like the others. The whole way is in the recipe `mcp/guides/place` (`docs/guides/en/place.md`).
 
 In the local package, the page may open in a window: `opened` says so, and a `studio.…` warning says why when it does
 not. A page where the user signs in never opens in that window. That package does not list this tool on a computer
@@ -58,7 +59,9 @@ donne un onglet et des noms de réglages, pris dans des listes fermées. Deux vo
   l'espace de la clé. Aucun travail ne la suit : `job` est null, et l'avertissement `page.login_required` le dit. Relire
   l'asset avec `asset_get`.
 
-La page de chaque studio dans la documentation dit quels onglets s'ouvrent seuls : elle vient du fichier du site.
+La page de chaque studio dans la documentation dit quels onglets s'ouvrent seuls : elle vient du fichier du site. Sans `tab`,
+le premier onglet de la page compte : un HUD s'ouvre sur sa demande, qui ne se montre pas seule, son lien n'a donc pas de
+travail.
 
 **Une demande en mots.** Le réglage `request` est un texte libre. Il n'est jamais écrit dans une adresse : seule la session
 d'une page montrée seule pourrait le porter, et les onglets qui prennent une demande ne s'ouvrent pas encore seuls. La page
@@ -85,7 +88,7 @@ texture à plat ou un modèle 3D, et l'utilisateur désigne un endroit, un clic 
 autour d'un point sur un modèle. Rien de l'asset ne change et rien n'est débité. Elle s'ouvre seule, par un lien court, avec
 un travail : `job_get` rend ensuite l'endroit dans `result.values`, sous la forme `gripforge.place/1`, avec la vue que
 l'utilisateur voyait quand elle a pu être faite. Tout autre asset rend `validation.failed`. La page est `studio-place` dans
-[studios.json](../../studios.json), et son adresse vient du fichier du site comme les autres. Pas encore servi. Le parcours entier est dans la
+[studios.json](../../studios.json), et son adresse vient du fichier du site comme les autres. Le parcours entier est dans la
 recette `mcp/guides/place` (`docs/guides/fr/place.md`).
 
 Dans le paquet local, la page peut s'ouvrir dans une fenêtre : `opened` le dit, et un avertissement `studio.…` dit

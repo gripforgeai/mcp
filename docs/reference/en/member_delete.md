@@ -4,8 +4,6 @@
 
 **Remove a member or cancel an invitation**
 
-> **Planned.** This tool is not available yet.
-
 Remove a member from the space of this key: they lose access to it at once. Or cancel an invitation: its link stops working. Two steps: without confirm, nothing is done and the answer says who would be removed. Show it, get a clear yes from the user, then call again with its confirm. Each time. The owner is never removed. Recipe: doc_get mcp/guides/team.
 
 |  |  |

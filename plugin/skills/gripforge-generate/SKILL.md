@@ -46,7 +46,7 @@ A generator makes a new asset, a process makes a new version of an asset: both a
 
 4. If the answer has `confirmation` instead, nothing started. Tell the user that cost in its own words: "N credits" when credits pay, or "1 model, 4 of 5 left" when an included creation pays. Wait for a clear yes to that cost.
 
-5. **Only after a clear yes from the user, for this exact action.** Call again with the same arguments, the same `idempotency_key`, and the `confirm` of that answer. One yes covers one start.
+5. **Only after a clear yes from the user, for this exact action.** Call again with the same arguments, the same `idempotency_key`, and the `confirm` of that answer. One yes covers one start, within one hour: later, the cost is announced again.
 
    ```json
    {

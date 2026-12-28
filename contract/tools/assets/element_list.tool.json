@@ -4,7 +4,7 @@
   "name": "element_list",
   "category": "assets",
   "since": "1.0.0",
-  "availability": "planned",
+  "availability": "stable",
   "runs": "hosted",
   "reflects": [
     {
@@ -224,6 +224,13 @@
             "loop": true,
             "root_motion": "$any",
             "kind": "walk"
+          },
+          {
+            "name": "run",
+            "duration_s": "$any",
+            "loop": "$any",
+            "root_motion": "$any",
+            "kind": "run"
           }
         ],
         "skeleton": {

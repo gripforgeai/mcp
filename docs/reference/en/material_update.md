@@ -4,8 +4,6 @@
 
 **Put a texture on a material**
 
-> **Planned.** This tool is not available yet.
-
 Put a texture on a material of a 3D model, from a texture asset of the user: every map it has, or those of maps, to replace one map alone. replace changes the whole material. Makes a new version, which does not become the current one. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.
 
 |  |  |
@@ -46,7 +44,7 @@ Put a texture on a material of a 3D model, from a texture asset of the user: eve
 | `job.progress` | `number \| null` | yes |  |
 | `job.title` | `string \| null` | no | Name for the user, in the language of the request. |
 | `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
-| `job.charged` | `number \| null` | no | Credits really charged. Nothing is charged for a failure. |
+| `job.charged` | `number \| null` | no | Credits really charged, nothing for a failure. Null when the subscription pays. |
 | `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
 | `job.created_at` | `string` | no | When it was asked for: ISO 8601, UTC. |
 | `job.result` | `object \| null` | no |  |

@@ -73,7 +73,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   announces the cost in `confirmation`; a second call with `confirm`, after the yes of the user, starts it.
 - Added: `account_get` says what pays (`pays`, `spend_first`), the included creations left out of how many (`units`) and the
   threshold `alert_percent`. From 80 % of the weekly usage by default, the answers carry the warning `credits.quota_near`.
-- Added: planned, `account_update` chooses what pays first and sets that threshold. Only when the user asks. Not served yet.
+- Added: `account_update` chooses what pays first and sets that threshold. Only when the user asks.
 - Added: an import takes several files at once: the separate maps of a texture, a ZIP of maps, the six faces of a sky, a model
   with its `.blend`, the HUDs that a HUD uses. `files` says what each one is, in `upload_finish` and in `asset_upload`, which
   no longer send the user to the Import page.
@@ -85,44 +85,44 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   published, the key also needs the scope `publish`.
 - Added: the code `asset.license_source`: a publication is refused while the asset lacks a license of the content it holds, and
   a license that a published version needs is not taken off.
-- Added: planned, `asset_delete` deletes a version, the old versions or the original file of a version, in two steps: a
+- Added: `asset_delete` deletes a version, the old versions or the original file of a version, in two steps: a
   preview, then `confirm`. It needs a key with the new scope `delete`. A whole asset is still deleted on the site: the tool
-  gives the link. Not served yet.
-- Added: planned, five tools reach the elements inside a 3D model, one gesture each. `element_list` reads its clips, its
+  gives the link.
+- Added: five tools reach the elements inside a 3D model, one gesture each. `element_list` reads its clips, its
   skeleton, its materials and their maps, its levels of detail, its grip and its face. `clip_extract` and `material_extract`
   export clips or a material as a new asset. `clip_add` and `material_update` import an animation or a texture of the user into
-  a model, as a new version; `material_update` may replace one map alone, or the whole material. Not served yet.
+  a model, as a new version; `material_update` may replace one map alone, or the whole material.
 - Changed: the ceiling of `tools/list` bears on the longest list that one client receives, hosted or local, not on every tool
   together. The ceiling goes from 60 to 76 KiB, and that of the descriptions from 8 to 9 KiB: the elements of a 3D model have
   one tool per gesture, five in all, instead of three tools with arguments that only go with some cases.
-- Added: planned, the projects of "My assets" and the packs. `project_list`, `project_save` and `project_delete` read, create,
+- Added: the projects of "My assets" and the packs. `project_list`, `project_save` and `project_delete` read, create,
   rename and delete the folders that sort assets, and move assets between them; `pack_save` creates a pack or replaces its
   content, from the version that was read (`base_version_id`), so that no change overwrites another. `asset_search` filters by
   project and has the seven orders of the site; `asset_get` gives the project of an asset and, for a pack, the id of the version
   read, the latest version of each item and whether it is published; `asset_add` copies into a project, and copies an asset of
-  the user. Not served yet.
+  the user.
 - Changed: the ceilings go up again for the projects and the packs, which have one tool per gesture too: 28 hosted tools
   instead of 24, 88 KiB for `tools/list` instead of 76, 11 KiB of descriptions instead of 9.
-- Added: planned, the team of a space, with a key that has the new scope `team`. `member_list` reads the members and the open
+- Added: the team of a space, with a key that has the new scope `team`. `member_list` reads the members and the open
   invitations; `member_save` invites by e-mail, sends an invitation again or changes a role; `member_delete` removes a member
   or cancels an invitation. Both act in two steps, a preview then `confirm`, each time, and take one gesture per call: any
   other set of arguments is refused. The preview of a new invitation has no identifier. Giving a space to someone, and
-  leaving it, stay on the site. Not served yet.
+  leaving it, stay on the site.
 - Added: the images and videos of an asset page. `asset_get` gives them in `media`, and `asset_update` adds, captions, orders
   and removes them with `media`, and chooses the cover; removing one needs the scope `write` only, as on the site, and
   deletes the image for good: `asset_update` is now announced as a tool that may destroy, and that is not idempotent.
-  `upload_start` takes `use: "media"` for an image of a page, and the local package has `media_upload`, planned, which sends an
-  image of the computer and adds it to a page. Not served yet.
+  `upload_start` takes `use: "media"` for an image of a page, and the local package has `media_upload`, which sends an
+  image of the computer and adds it to a page.
 - Added: the pages `create-vfx` and `studio-vfx` of the site are known, and `studio_open` opens the studio of a visual effect.
   `generation_open` waits for the site to list what the page that creates an effect accepts. Not served yet.
 - Added: `doc_search` with "asset labels" finds the categories, main types, tags and license codes that exist; `asset_update`
-  and the refusals of an unknown code send an agent there instead of letting it guess. Not served yet.
+  and the refusals of an unknown code send an agent there instead of letting it guess.
 - Changed: the ceilings go up for the team of a space and the images of an asset page: 34 tools instead of 30, 31 hosted
   tools instead of 28, 100 KiB for `tools/list` instead of 88, 12 KiB of descriptions instead of 11.
 - Added: `studio_open` takes the tab `place`: the user shows a spot of an image, a flat texture or a 3D model, a point or a
   zone, and changes nothing. `job_get` gives it in `result.values`, in the closed form `gripforge.place/1`, with the view the
   user saw when it could be made; the session ends `cancelled`, with the reason, when nothing was shown. A guide describes it
-  in `docs/guides`. Not served yet.
+  in `docs/guides`.
 - Added: `contract/studio-urls-awaited.json` holds a page that the site does not write yet, in the form the site will give it.
   Its tabs join the lists, the reference marks it as coming, the manifest names it in `awaitedPages`, and no version is
   published while one remains. Several pages may be shown alone: each one is a page of `studios.json` that its tool reflects.
@@ -134,8 +134,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   it publishes, deletes, changes a team, changes what pays, makes a version current, replaces a file or confirms a cost in a
   step that does not wait for the user. The guide of a place shown is now the recipe `mcp/guides/place`.
 - Changed: the descriptions that send to a recipe are shorter: the detail of the task is in the recipe.
-- Added: a job tells when it was asked for (`created_at`), a generator what it is for in one sentence (`use`), and the
-  warning `asset.version_not_current` says that a new version is ready while another one is still the current one. No server
+- Added: a job tells when it was asked for (`created_at`), and a generator what it is for in one sentence (`use`). No server
   gives them yet: the two fields may be absent.
 - Added: `plugin/`, a plugin with one skill per recipe and a skill of entry, written from the contract. Not published.
 - Changed: LOD, finish, weapon grip, face and visual effects are no longer announced as unfinished.
@@ -147,7 +146,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Changed: the file of the addresses may declare a setting of type `text`, a free text with its longest length.
 - Changed: the addresses follow the site again. The tabs `rig` and `animation` of a 3D model, and the studios of a texture, a
   sky, a HUD and a theme, open alone, without signing in and with a job. The site writes the page that shows a place:
-  nothing is awaited from it any more. No server opens that page yet, and the reference still marks it as coming. `generation_open` takes `kind: face` for an animation of the face, which costs nothing. A visual effect
+  nothing is awaited from it any more. `generation_open` takes `kind: face` for an animation of the face, which costs nothing. A visual effect
   still has no address of its own there.
 - Added: `studio_open` takes the setting `request`, a request in words. No page carries it yet: the warning `page.not_filled`
   names it, and the reference says so.
@@ -156,6 +155,16 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   that shows the studio itself may ask the same of the closed frame when the studio says it saved. The frame leaves two seconds
   at least between two readings. The tab of a studio still cannot reach the explorer.
 - Changed: no version is published while a served tool sends to a page that no server opens yet.
+- Changed: the fifteen tools that were planned are served and declared `stable`: the images of a page, the elements of a 3D
+  model, the projects, the packs, the deletion of versions, the team, and what pays first. The page that shows a place is
+  served too. The instructions list the recipes `elements`, `packs` and `team`.
+- Added: the warning `asset.clips_bones_missing`: `clip_add` names the bones that the model does not have, whose movement is
+  left out. No server sends it yet.
+- Fixed: examples follow the server: a job that the subscription pays has neither `cost` nor `charged`; a HUD opened without a
+  tab gives the normal page, without a job; a rigged model lists its two clips, a pack its two items, a published texture the
+  images of its page.
+- Changed: the texts say that the yes to a cost is worth one hour, and that `project_delete` refuses a project that changed
+  since its preview (`asset.delete_changed`).
 - Fixed: in the explorer, the answer to a call of a key that was replaced or forgotten no longer shows; the page says whether a
   reading started, waits or was not done; a server that does not answer is given up after 60 seconds; "Cancel"
   gives the request up, and its late answer does not show.

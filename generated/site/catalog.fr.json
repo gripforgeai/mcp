@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:1b28c422514db7dee133abae4dca4d67b7d38b90ce72cde00e077d71e3181fb6",
+  "fingerprint": "sha256:6099b43b40ef317b7cacdc4799fc4fe78d1ff69980190fa7d470a6063607b6ed",
   "language": "fr",
   "categories": [
     {
@@ -474,7 +474,7 @@
           "name": "account_update",
           "title": "Choisir ce qui paie d'abord",
           "description": "Changer ce qui paie d'abord une génération (usage de l'abonnement, créations incluses ou crédits), ou la part de l'usage de la semaine à partir de laquelle un avertissement est donné. Seulement quand l'utilisateur le demande explicitement ; jamais pour contourner une réserve vide. Vaut pour tout le compte. Rien n'est acheté ni débité. Recette : doc_get mcp/guides/credits.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "spend",
@@ -589,7 +589,7 @@
           "name": "member_delete",
           "title": "Retirer un membre ou annuler une invitation",
           "description": "Retire un membre de l'espace de cette clé : il en perd l'accès aussitôt. Ou annule une invitation : son lien ne marche plus. Deux temps : sans confirm, rien n'est fait et la réponse dit qui serait retiré. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois. Le propriétaire n'est jamais retiré. Recette : doc_get mcp/guides/team.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "team",
@@ -839,7 +839,7 @@
           "name": "member_list",
           "title": "Lire l'équipe de l'espace",
           "description": "Équipe de l'espace de cette clé : ses membres avec leur rôle, et les invitations encore ouvertes. can_manage dit si le compte de la clé peut inviter, changer un rôle ou retirer quelqu'un. Donne les adresses e-mail d'autres personnes : ne s'en servir que pour ce que l'utilisateur demande. Ne change rien. Recette : doc_get mcp/guides/team.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "team",
@@ -1006,7 +1006,7 @@
           "name": "member_save",
           "title": "Inviter quelqu'un ou changer un rôle",
           "description": "Invite quelqu'un dans l'espace de cette clé par e-mail, renvoie une invitation, ou change un rôle. Une invitation envoie un vrai e-mail, et qui l'accepte peut utiliser tous les assets de l'espace. Deux temps : sans confirm, rien n'est fait. Montrer ce que dit la réponse, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois. Recette : doc_get mcp/guides/team.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "team",
@@ -1543,7 +1543,7 @@
           "name": "asset_delete",
           "title": "Supprimer des versions d'un asset",
           "description": "Supprime définitivement une version d'un asset, ses anciennes versions, ou l'original d'une version. Deux temps : sans confirm, rien n'est supprimé et la réponse liste ce qui partirait. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Jamais la version courante, publiée ou utilisée. Asset entier : target asset donne le lien. Recette : doc_get mcp/guides/versions.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "delete",
@@ -2778,6 +2778,7 @@
                     "sha256": "$any"
                   }
                 ],
+                "media": "$any",
                 "warnings": []
               }
             },
@@ -2874,6 +2875,16 @@
                     "licenses": [
                       "gripforge-only"
                     ],
+                    "latest_version": "$any",
+                    "published": "$any"
+                  },
+                  {
+                    "asset_id": "$any",
+                    "community_id": null,
+                    "version": 1,
+                    "name": "$any",
+                    "category": "texture",
+                    "licenses": "$any",
                     "latest_version": "$any",
                     "published": "$any"
                   }
@@ -4204,7 +4215,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Crédits réellement débités. Un échec ne débite rien."
+              "description": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
             },
             {
               "name": "job.poll_after_s",
@@ -4797,8 +4808,8 @@
         {
           "name": "clip_add",
           "title": "Poser une animation sur un modèle",
-          "description": "Importe une animation dans un modèle 3D : les clips d'une animation de l'utilisateur, corps ou visage, s'y ajoutent, les os appariés par leur nom. Crée une nouvelle version, qui ne devient pas la courante. Ce que le modèle ne joue pas vient en avertissements. Rend un travail import : job_get. Recette : doc_get mcp/guides/elements.",
-          "availability": "planned",
+          "description": "Importe une animation dans un modèle 3D : les clips d'une animation de l'utilisateur, corps ou visage, s'y ajoutent, les os appariés par leur nom. Crée une nouvelle version, qui ne devient pas la courante. Les os absents du modèle sont laissés de côté. Rend un travail import : job_get. Recette : doc_get mcp/guides/elements.",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -4895,7 +4906,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Crédits réellement débités. Un échec ne débite rien."
+              "description": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
             },
             {
               "name": "job.poll_after_s",
@@ -5197,7 +5208,7 @@
           "name": "clip_extract",
           "title": "Extraire des clips en animation",
           "description": "Exporte des clips d'un modèle 3D ou d'une animation en un nouvel asset animation : os, mouvements et expressions du visage, sans le modèle. Donner leurs noms, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite le fichier. Recette : doc_get mcp/guides/elements.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -5276,7 +5287,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Crédits réellement débités. Un échec ne débite rien."
+              "description": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
             },
             {
               "name": "job.poll_after_s",
@@ -5569,7 +5580,7 @@
           "name": "element_list",
           "title": "Lister les éléments d'un modèle",
           "description": "Éléments d'un modèle 3D ou d'une animation : clips, squelette et os, matériaux et leurs cartes, niveaux de LOD, prise en main, formes du visage. asset_get liste ses fichiers, cet outil ce que contient le GLB principal. Exporter : clip_extract, material_extract. Importer : clip_add, material_update. Recette : doc_get mcp/guides/elements.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",
@@ -5826,6 +5837,13 @@
                     "loop": true,
                     "root_motion": "$any",
                     "kind": "walk"
+                  },
+                  {
+                    "name": "run",
+                    "duration_s": "$any",
+                    "loop": "$any",
+                    "root_motion": "$any",
+                    "kind": "run"
                   }
                 ],
                 "skeleton": {
@@ -5876,7 +5894,7 @@
           "name": "material_extract",
           "title": "Extraire un matériau en texture",
           "description": "Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, ou son index, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Recette : doc_get mcp/guides/elements.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -5967,7 +5985,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Crédits réellement débités. Un échec ne débite rien."
+              "description": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
             },
             {
               "name": "job.poll_after_s",
@@ -6256,7 +6274,7 @@
           "name": "material_update",
           "title": "Poser une texture sur un matériau",
           "description": "Pose une texture sur un matériau d'un modèle 3D, depuis un asset texture de l'utilisateur : toutes ses cartes, ou celles de maps, pour remplacer une seule carte. replace change tout le matériau. Crée une nouvelle version, qui ne devient pas la courante. Rend un travail import : job_get. Recette : doc_get mcp/guides/elements.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -6377,7 +6395,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Crédits réellement débités. Un échec ne débite rien."
+              "description": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
             },
             {
               "name": "job.poll_after_s",
@@ -6709,7 +6727,7 @@
           "name": "media_upload",
           "title": "Ajouter une image du poste à la fiche d'un asset",
           "description": "Envoie une image du poste et l'ajoute à la fiche d'un asset de l'utilisateur, après celles déjà là : ce qu'on en voit dans « Mes assets » et, publié, dans la communauté. cover en fait l'image de sa carte. Rend toutes les images et vidéos de la fiche. Ordonner, légender, retirer, ajouter une vidéo : asset_update (media). Ce n'est pas un import : un fichier à travailler part avec asset_upload.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "local",
           "scope": "write",
@@ -6905,7 +6923,7 @@
           "name": "pack_save",
           "title": "Créer un pack ou remplacer son contenu",
           "description": "Crée un pack, ou remplace son contenu : items est la nouvelle liste, dans l'ordre. Un pack prend des assets d'un même projet, et aucun pack. Pour le changer, rendre le pack_version_id lu par asset_get : un pack changé depuis est refusé. La version écrite n'est pas courante : asset_update la choisit, si l'utilisateur accepte. Recette : doc_get mcp/guides/packs.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -7191,7 +7209,7 @@
           "name": "project_delete",
           "title": "Supprimer un projet de Mes assets",
           "description": "Supprime définitivement un projet de « Mes assets ». Ses assets ne sont pas supprimés : ils restent, sans projet. Deux temps : sans confirm, rien n'est supprimé et la réponse liste les assets qui quittent le projet et les packs qui ne se modifient plus. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Recette : doc_get mcp/guides/packs.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "delete",
@@ -7208,7 +7226,7 @@
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté. Vide : refusé."
+              "description": "Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté. Projet changé depuis : asset.delete_changed."
             }
           ],
           "result": [
@@ -7397,7 +7415,7 @@
           "name": "project_list",
           "title": "Lister les projets de Mes assets",
           "description": "Liste les projets de « Mes assets » : les dossiers où l'utilisateur range ses assets. Ce ne sont pas des jeux. Un pack ne réunit que des assets d'un même projet : lire ceci avant pack_save. asset_search avec project_id liste les assets d'un projet ; project_save en crée un ou déplace des assets. Recette : doc_get mcp/guides/packs.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",
@@ -7519,7 +7537,7 @@
           "name": "project_save",
           "title": "Créer ou modifier un projet de Mes assets",
           "description": "Crée un projet de « Mes assets », ou en modifie un : son nom, son thème, les assets qui y sont rangés. Pas un jeu. Un asset est dans un projet ou aucun : asset_ids les déplace. Avant de sortir des assets d'un projet, obtenir un oui clair de l'utilisateur : un pack ne se modifie plus si ses éléments ne sont plus tous dans son projet. Recette : doc_get mcp/guides/packs.",
-          "availability": "planned",
+          "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -7985,7 +8003,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Crédits réellement débités. Un échec ne débite rien."
+              "description": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
             },
             {
               "name": "job.poll_after_s",
@@ -9037,7 +9055,7 @@
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Seulement après une réponse qui porte confirmation, et un oui clair de l'utilisateur à ce coût : sa valeur confirm. Un oui vaut un lancement."
+              "description": "Seulement après une réponse qui porte confirmation, et un oui clair de l'utilisateur à ce coût : sa valeur confirm. Un oui vaut un lancement, une heure."
             },
             {
               "name": "idempotency_key",
@@ -9093,7 +9111,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Crédits réellement débités. Un échec ne débite rien."
+              "description": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
             },
             {
               "name": "job.poll_after_s",
@@ -9423,7 +9441,7 @@
                   "progress": 0,
                   "title": "$any",
                   "cost": null,
-                  "charged": 0,
+                  "charged": null,
                   "poll_after_s": 20,
                   "result": null,
                   "error": null,
@@ -10194,7 +10212,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Crédits réellement débités. Un échec ne débite rien."
+              "description": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
             },
             {
               "name": "job.poll_after_s",
@@ -10480,6 +10498,26 @@
               }
             },
             {
+              "id": "hud-without-tab",
+              "title": "Un HUD, sans onglet : la page normale du site, sur la demande, et aucun travail",
+              "input": {
+                "asset_id": "$fixture.hud"
+              },
+              "output": {
+                "job": null,
+                "url": "$any",
+                "opened": "link",
+                "expires_at": null,
+                "warnings": [
+                  {
+                    "code": "page.login_required",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  }
+                ]
+              }
+            },
+            {
               "id": "edit-an-effect",
               "title": "Laisser l'utilisateur modifier un effet visuel",
               "input": {
@@ -10572,7 +10610,7 @@
               "name": "job.charged",
               "type": "number | null",
               "required": false,
-              "description": "Crédits réellement débités. Un échec ne débite rien."
+              "description": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
             },
             {
               "name": "job.poll_after_s",
@@ -11323,7 +11361,7 @@
               "name": "jobs[].charged",
               "type": "number | null",
               "required": false,
-              "description": "Crédits réellement débités. Un échec ne débite rien."
+              "description": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
             },
             {
               "name": "jobs[].poll_after_s",

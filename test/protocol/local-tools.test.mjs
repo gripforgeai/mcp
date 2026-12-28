@@ -25,14 +25,9 @@ import { connectProgram, leaveDuringCall, REVISIONS } from '#support/mcp-client.
 const KEY = ['gf', 'test', 'only'].join('_')
 const manifest = readManifest()
 const REAL = manifest
-/** media_upload is planned, so the program leaves it out: here it is served, to try what is written. */
-const WITH_MEDIA = {
-	...manifest,
-	tools: manifest.tools.map((tool) =>
-		tool.name === 'media_upload' ? { ...tool, availability: 'stable' } : tool
-	)
-}
 const entry = (name) => toolListEntry(manifest.tools.find((tool) => tool.name === name))
+/** The tools that run on the computer. */
+const ON_DISK = ['asset_download', 'asset_upload', 'media_upload']
 const checkError = createValidator().compile(manifest.shapes['error/errorResult'])
 const env = (url) => ({ GRIPFORGE_API_URL: url, GRIPFORGE_API_KEY: KEY })
 const NEW_ASSET = { category: '3d', name: 'Stone well' }
@@ -92,9 +87,9 @@ for (const revision of Object.keys(REVISIONS)) {
 			const { tools } = await client.listTools()
 			assert.deepEqual(
 				tools.map(({ name }) => name),
-				[...expected, 'asset_download', 'asset_upload']
+				[...expected, ...ON_DISK]
 			)
-			for (const name of ['asset_download', 'asset_upload'])
+			for (const name of ON_DISK)
 				assert.deepEqual(
 					tools.find((tool) => tool.name === name),
 					entry(name)
@@ -105,7 +100,7 @@ for (const revision of Object.keys(REVISIONS)) {
 
 test('every tool of the computer of the contract is in the program', () => {
 	const names = [...createLocalTools({ manifest }).keys()]
-	assert.deepEqual(names, ['asset_download', 'asset_upload'])
+	assert.deepEqual(names, ON_DISK)
 	const planned = manifest.tools.map((tool) => ({ ...tool, availability: 'planned' }))
 	const none = createLocalTools({ manifest: { ...manifest, tools: planned } })
 	assert.deepEqual([...none.keys()], [])
@@ -113,14 +108,6 @@ test('every tool of the computer of the contract is in the program', () => {
 	assert.throws(
 		() => createLocalTools({ manifest: { ...manifest, tools: unknown } }),
 		/not a tool/
-	)
-})
-
-test('media_upload waits for its turn: planned, it is not in the program; served, it is', () => {
-	assert.ok(!createLocalTools({ manifest }).has('media_upload'))
-	assert.deepEqual(
-		[...createLocalTools({ manifest: WITH_MEDIA }).keys()],
-		['asset_download', 'asset_upload', 'media_upload']
 	)
 })
 
@@ -171,7 +158,6 @@ function pageOf(storage, calls) {
 test('media_upload sends the image as an image of a page, then adds it to the page: no import', async (t) => {
 	const calls = []
 	const context = await setUp(t, {
-		manifest: WITH_MEDIA,
 		storage: { partSize: 1000 },
 		answers: {
 			upload_start: (input) => answers.upload_start(input),
@@ -220,7 +206,6 @@ test('media_upload sends the image as an image of a page, then adds it to the pa
 test('media_upload without caption nor cover sends neither, and a file that is no image sends nothing', async (t) => {
 	const calls = []
 	const context = await setUp(t, {
-		manifest: WITH_MEDIA,
 		storage: { partSize: 1000 },
 		answers: {
 			upload_start: (input) => answers.upload_start(input),
@@ -238,7 +223,6 @@ test('media_upload without caption nor cover sends neither, and a file that is n
 
 test('media_upload gives the refusal of the page as it is: a page that is full gets no image', async (t) => {
 	const { storage, folder, call } = await setUp(t, {
-		manifest: WITH_MEDIA,
 		storage: { partSize: 1000 },
 		failures: { asset_update: { code: 'asset.media_limit' } }
 	})

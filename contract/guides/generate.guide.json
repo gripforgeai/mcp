@@ -63,8 +63,8 @@
     },
     {
       "text": {
-        "en": "Call again with the same arguments, the same `idempotency_key`, and the `confirm` of that answer. One yes covers one start.",
-        "fr": "Rappeler avec les mêmes arguments, la même `idempotency_key`, et le `confirm` de cette réponse. Un oui vaut pour un lancement."
+        "en": "Call again with the same arguments, the same `idempotency_key`, and the `confirm` of that answer. One yes covers one start, within one hour: later, the cost is announced again.",
+        "fr": "Rappeler avec les mêmes arguments, la même `idempotency_key`, et le `confirm` de cette réponse. Un oui vaut pour un lancement, pendant une heure : ensuite, le coût est annoncé de nouveau."
       },
       "needs_yes": true,
       "call": {
