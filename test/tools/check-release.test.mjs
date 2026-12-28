@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import test from 'node:test'
-import { checkNpm, checkRelease, checkVersion } from '#tools/check-release.mjs'
+import { checkNpm, checkRelease, checkVersion, readRelease } from '#tools/check-release.mjs'
 
 const release = (changes = {}) => ({
 	tag: 'v1.2.3',
@@ -9,6 +12,7 @@ const release = (changes = {}) => ({
 	released: { version: '1.2.3' },
 	awaited: [],
 	awaitedPages: [],
+	plannedPages: [],
 	...changes
 })
 const files = (findings) => findings.map(({ file }) => file)
@@ -53,6 +57,43 @@ test('instructions that name a tool not served yet are refused', () => {
 
 test('a page that the site does not serve yet is refused', () => {
 	refused({ awaitedPages: ['studio-place'] }, ['contract/studio-urls-awaited.json'])
+})
+
+test('a page that no server opens yet is refused, with its name and the one of its tool', () => {
+	const plannedPages = [{ page: 'studio-place', tools: ['job_get', 'studio_open'] }]
+	refused({ plannedPages }, ['contract/studios.json'])
+	const [{ message }] = checkVersion(release({ plannedPages }))
+	assert.match(message, /^no server opens studio-place yet, .*\(job_get, studio_open\)/)
+})
+
+test('a planned page counts when a tool that is served offers it, and only then', (t) => {
+	const root = mkdtempSync(join(tmpdir(), 'release-'))
+	t.after(() => rmSync(root, { recursive: true, force: true }))
+	const write = (path, value) => {
+		mkdirSync(dirname(join(root, path)), { recursive: true })
+		writeFileSync(join(root, path), JSON.stringify(value))
+	}
+	const tool = (name, availability, ...pages) =>
+		write(`contract/tools/studios/${name}.tool.json`, {
+			name,
+			availability,
+			reflects: [...pages.map((page) => ({ page, action: 'open' })), { need: 'docs' }]
+		})
+	write('packages/mcp/package.json', { version: '1.2.3' })
+	write('server.json', { version: '1.2.3', packages: [] })
+	write('contract/released.json', { version: '1.2.3' })
+	write('tools/contract-awaited.json', [])
+	assert.deepEqual(readRelease(root, 'v1.2.3').plannedPages, [])
+	write('contract/studios.json', {
+		pages: [{ id: 'ready' }, { id: 'later', availability: 'planned' }]
+	})
+	tool('a_open', 'stable', 'ready')
+	tool('b_open', 'planned', 'later')
+	assert.deepEqual(readRelease(root, 'v1.2.3').plannedPages, [])
+	tool('c_open', 'stable', 'ready', 'later', 'later')
+	assert.deepEqual(readRelease(root, 'v1.2.3').plannedPages, [
+		{ page: 'later', tools: ['c_open'] }
+	])
 })
 
 test('a private package is refused by npm only', () => {

@@ -155,6 +155,9 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: in the explorer, a button reads the asset of an opened studio again, once per click, with a tool that only reads. A page
   that shows the studio itself may ask the same of the closed frame when the studio says it saved. The frame leaves two seconds
   at least between two readings. The tab of a studio still cannot reach the explorer.
+- Changed: no version is published while a served tool sends to a page that no server opens yet.
+- Fixed: in the explorer, the answer to a call of a key that was replaced or forgotten no longer shows; the page says whether a
+  reading started, waits or was not done; a server that does not answer is given up after 60 seconds.
 
 ## 0.1.168
 

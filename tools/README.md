@@ -66,8 +66,9 @@ than the one its README announces is refused too: compile it on an older system.
 `check-release.mjs` keeps two lists apart:
 
 - **every version**, for the ZIP as for npm: a version `X.Y.Z`, the same in the tag, the package and `server.json`,
-  recorded in `contract/released.json`, no tool still waited for, and no page still waited for in
-  `contract/studio-urls-awaited.json`;
+  recorded in `contract/released.json`, no tool still waited for, no page still waited for in
+  `contract/studio-urls-awaited.json`, and no page marked `availability: planned` in `contract/studios.json` that a served
+  tool sends to: an agent would open it, and no server answers. Take the mark out the day a server opens the page;
 - **npm only**: a package that is not `private`, and whose internal packages are bundled.
 
 `publish.yml` asks for both, `npm run zip -- --tag` for the first one only. Both also apply `check-contract.mjs`, which reads
@@ -145,6 +146,8 @@ dans les dépendances de développement pour leur licence seulement.
 `contract-awaited.json` liste les outils que les instructions du contrat nomment avant qu'ils soient stables :
 un nom sort de la liste dès que l'outil est stable, et une version ne se publie que liste vide. Il en va de même des pages
 de `contract/studio-urls-awaited.json`, que le site n'écrit pas encore : `check-release.mjs` refuse une version tant qu'il en reste.
+Il refuse aussi une version tant qu'une page de `contract/studios.json` porte `availability: planned` alors qu'un outil servi y
+mène : la marque part le jour où un serveur ouvre la page.
 `public-allow.json` est la liste d'autorisation : tout ce qui n'y est pas est refusé. Une `exception` accepte
 un nombre exact de constats d'une règle dans un fichier, avec sa raison ; elle échoue si ce nombre change.
 Ni les exceptions ni les scripts ne répètent la valeur trouvée : ce serait la publier une fois de plus.
@@ -167,7 +170,8 @@ Ce que chaque contrôle refuse :
   une copie des adresses modifiée à la main ;
 - `check-release.mjs` (`publish.yml`, et `npm run zip -- --tag` pour la première liste) :
   - pour toute version, ZIP ou npm : une version qui n'est pas `X.Y.Z`, ou qui diffère entre le tag, le paquet et
-    `server.json`, un contrat qui ne l'enregistre pas, un outil encore attendu ;
+    `server.json`, un contrat qui ne l'enregistre pas, un outil ou une page encore attendus, une page qu'aucun serveur
+    n'ouvre alors qu'un outil servi y mène ;
   - pour npm seulement : un paquet `private`, un paquet interne qui n'est pas embarqué.
 
   Les deux appliquent aussi `check-contract.mjs`, qui lit la liste d'outils de `contract/released.json` : `publish.yml` par

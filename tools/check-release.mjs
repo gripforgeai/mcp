@@ -1,14 +1,15 @@
 // The checks of a version. `checkVersion` holds for every output of a tag, and `npm run zip -- --tag` applies
 // it. `checkNpm` adds what only npm needs. publish.yml runs both before anything is installed: this file
 // only reads JSON files.
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { isMain, report } from './lib/report.mjs'
 
 /** @typedef {import('./lib/report.mjs').Finding} Finding */
-/** @typedef {{ tag: string | undefined, manifest: any, server: any, released: any, awaited: string[], awaitedPages: string[] }} Release */
+/** @typedef {{ tag: string | undefined, manifest: any, server: any, released: any, awaited: string[], awaitedPages: string[], plannedPages: { page: string, tools: string[] }[] }} Release */
 
 const PACKAGE = 'packages/mcp/package.json'
+const PAGES = 'contract/studios.json'
 const AWAITED_PAGES = 'contract/studio-urls-awaited.json'
 
 const finding = (file, message) => ({ file, rule: 'release', message })
@@ -19,7 +20,8 @@ const finding = (file, message) => ({ file, rule: 'release', message })
  * @param {Release} release
  * @returns {Finding[]}
  */
-export function checkVersion({ tag, manifest, server, released, awaited, awaitedPages }) {
+export function checkVersion(release) {
+	const { tag, manifest, server, released, awaited, awaitedPages, plannedPages } = release
 	const { version } = manifest
 	/** @type {Finding[]} */
 	const findings = []
@@ -40,6 +42,13 @@ export function checkVersion({ tag, manifest, server, released, awaited, awaited
 	if (awaitedPages.length > 0)
 		findings.push(
 			finding(AWAITED_PAGES, 'a tool offers pages that the site does not serve yet')
+		)
+	for (const { page, tools } of plannedPages)
+		findings.push(
+			finding(
+				PAGES,
+				`no server opens ${page} yet, and tools that are served name it (${tools.join(', ')}): take \`availability\` out once one does`
+			)
 		)
 	return findings
 }
@@ -86,8 +95,30 @@ export function readRelease(root, tag) {
 		// The file is absent when nothing is awaited.
 		awaitedPages: existsSync(join(root, AWAITED_PAGES))
 			? read(AWAITED_PAGES).pages.map(({ id }) => id)
-			: []
+			: [],
+		plannedPages: plannedPagesOf(root, read)
 	}
+}
+
+/** The pages marked `planned` in studios.json that served tools name, each with these tools. */
+function plannedPagesOf(root, read) {
+	if (!existsSync(join(root, PAGES))) return []
+	const planned = read(PAGES).pages.filter(({ availability }) => availability === 'planned')
+	const folder = 'contract/tools'
+	const tools = existsSync(join(root, folder))
+		? readdirSync(join(root, folder), { recursive: true })
+				.map(String)
+				.filter((file) => file.endsWith('.tool.json'))
+				.sort()
+				.map((file) => read(join(folder, file)))
+				.filter(({ availability }) => availability !== 'planned')
+		: []
+	return planned.flatMap(({ id }) => {
+		const names = tools
+			.filter(({ reflects }) => reflects.some(({ page }) => page === id))
+			.map(({ name }) => name)
+		return names.length > 0 ? [{ page: id, tools: names }] : []
+	})
 }
 
 if (isMain(import.meta)) {
