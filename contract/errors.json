@@ -662,8 +662,8 @@
     {
       "code": "upload.type_refused",
       "how_to_fix": {
-        "en": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package.",
-        "fr": "Ce type de fichier n'est pas accepté. Convertir le fichier dans un des types donnés par le message, puis l'envoyer avec upload_start, ou asset_upload dans le paquet local."
+        "en": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package. For an image of an asset page, import nothing: call media_upload, or upload_start with use: media, again with a PNG, JPEG or WebP image.",
+        "fr": "Ce type de fichier n'est pas accepté. Convertir le fichier dans un des types donnés par le message, puis l'envoyer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, ne rien importer : rappeler media_upload, ou upload_start avec use : media, avec une image PNG, JPEG ou WebP."
       },
       "message": {
         "en": "This type of file cannot be sent.",
@@ -673,15 +673,15 @@
     {
       "code": "upload.too_large",
       "how_to_fix": {
-        "en": "The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package.",
-        "fr": "Le fichier dépasse la taille donnée par le message. L'alléger, puis le renvoyer avec upload_start, ou asset_upload dans le paquet local."
+        "en": "The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media.",
+        "fr": "Le fichier dépasse la taille donnée par le message. L'alléger, puis le renvoyer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, avec media_upload, ou upload_start avec use : media."
       }
     },
     {
       "code": "upload.not_found",
       "how_to_fix": {
-        "en": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package.",
-        "fr": "Ne pas renvoyer le fichier tout de suite : cet envoi est peut-être déjà devenu un asset. Regarder d'abord avec job_list, puis asset_search. Seulement si rien n'y est, il a été nettoyé ou n'a jamais existé : recommencer avec upload_start, ou asset_upload dans le paquet local."
+        "en": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media.",
+        "fr": "Ne pas renvoyer le fichier tout de suite : cet envoi est peut-être déjà devenu un asset. Regarder d'abord avec job_list, puis asset_search. Seulement si rien n'y est, il a été nettoyé ou n'a jamais existé : recommencer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, regarder plutôt la fiche avec asset_get ; si elle n'y est pas, la renvoyer avec media_upload, ou upload_start avec use : media."
       }
     },
     {
@@ -701,8 +701,8 @@
     {
       "code": "upload.content_refused",
       "how_to_fix": {
-        "en": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package.",
-        "fr": "Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local."
+        "en": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media.",
+        "fr": "Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, avec media_upload, ou upload_start avec use : media."
       }
     },
     {

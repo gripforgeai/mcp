@@ -95,8 +95,8 @@
         "fr": "Un pack"
       },
       "text": {
-        "en": "`asset_get` on a pack lists `pack_items`: each item with its asset, the version that the pack shows and its licenses. Export the items one by one, each with its `asset_id` and that `version`. An item of another space has a `community_id` instead.",
-        "fr": "`asset_get` sur un pack liste `pack_items` : chaque élément avec son asset, la version que le pack montre et ses licences. Exporter les éléments un par un, chacun avec son `asset_id` et cette `version`. Un élément d'un autre espace a un `community_id` à la place."
+        "en": "`asset_get` on a pack lists `pack_items`: each item with its asset, the version that the pack shows and its licenses. Export the items one by one, each with its `asset_id` and that `version`. An item of another space has no `asset_id`: give its `community_id` alone, without `version`, since it already names one version.",
+        "fr": "`asset_get` sur un pack liste `pack_items` : chaque élément avec son asset, la version que le pack montre et ses licences. Exporter les éléments un par un, chacun avec son `asset_id` et cette `version`. Un élément d'un autre espace n'a pas d'`asset_id` : donner son `community_id` seul, sans `version`, car il désigne déjà une version."
       }
     },
     {

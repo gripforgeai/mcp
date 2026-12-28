@@ -1257,3 +1257,31 @@ test('the images of a generation are read in its job, and keep is told with the 
 		assert.match(said, /`keep`[^.]*`tags`/)
 	}
 })
+
+test('an image of a page that is refused goes back to the page, never to an import', () => {
+	const codes = [
+		'upload.type_refused',
+		'upload.too_large',
+		'upload.not_found',
+		'upload.content_refused'
+	]
+	for (const code of codes) {
+		// These codes are shared: a file to import keeps its way, an image of a page has its own.
+		assert.ok(tool('media_upload').errors.includes(code), code)
+		const { en, fr } = fix(code)
+		assert.match(en, /upload_start, or asset_upload/, code)
+		assert.match(en, /For an image of an asset page.*media_upload/, code)
+		assert.match(fr, /Pour une image de fiche.*media_upload/, code)
+		assert.match(en, /upload_start with use: media/, code)
+		assert.match(fr, /upload_start avec use : media/, code)
+	}
+	assert.match(fix('upload.type_refused').en, /import nothing.*PNG, JPEG or WebP/)
+	assert.match(fix('upload.type_refused').fr, /ne rien importer.*PNG, JPEG ou WebP/)
+})
+
+test('an item of a pack from another space is read with community_id alone', () => {
+	const { sections } = contract.guides.find(({ id }) => id === 'export')
+	const { text } = sections.find(({ id }) => id === 'a-pack')
+	assert.match(text.en, /give its `community_id` alone, without `version`/)
+	assert.match(text.fr, /donner son `community_id` seul, sans `version`/)
+})

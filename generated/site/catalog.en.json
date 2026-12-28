@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:9d6afd6ec4071264432fba4533bdd3fddeadb6971c147ed23ce32294c6140e4e",
+  "fingerprint": "sha256:d959c9c8c96e632726ff0784e74ab8ad6c4b122fcd08eb0cad6b9fbb8805e2d2",
   "language": "en",
   "categories": [
     {
@@ -3777,7 +3777,7 @@
             },
             {
               "code": "upload.not_found",
-              "how_to_fix": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package."
+              "how_to_fix": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media."
             },
             {
               "code": "upload.incomplete",
@@ -4387,15 +4387,15 @@
             },
             {
               "code": "upload.type_refused",
-              "how_to_fix": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package."
+              "how_to_fix": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package. For an image of an asset page, import nothing: call media_upload, or upload_start with use: media, again with a PNG, JPEG or WebP image."
             },
             {
               "code": "upload.too_large",
-              "how_to_fix": "The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package."
+              "how_to_fix": "The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media."
             },
             {
               "code": "upload.not_found",
-              "how_to_fix": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package."
+              "how_to_fix": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media."
             },
             {
               "code": "upload.incomplete",
@@ -4407,7 +4407,7 @@
             },
             {
               "code": "upload.content_refused",
-              "how_to_fix": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package."
+              "how_to_fix": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media."
             },
             {
               "code": "transfer.failed",
@@ -6850,15 +6850,15 @@
             },
             {
               "code": "upload.type_refused",
-              "how_to_fix": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package."
+              "how_to_fix": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package. For an image of an asset page, import nothing: call media_upload, or upload_start with use: media, again with a PNG, JPEG or WebP image."
             },
             {
               "code": "upload.too_large",
-              "how_to_fix": "The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package."
+              "how_to_fix": "The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media."
             },
             {
               "code": "upload.not_found",
-              "how_to_fix": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package."
+              "how_to_fix": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media."
             },
             {
               "code": "upload.incomplete",
@@ -6870,7 +6870,7 @@
             },
             {
               "code": "upload.content_refused",
-              "how_to_fix": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package."
+              "how_to_fix": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media."
             },
             {
               "code": "upload.wrong_use",
@@ -8191,7 +8191,7 @@
             },
             {
               "code": "upload.not_found",
-              "how_to_fix": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package."
+              "how_to_fix": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media."
             },
             {
               "code": "upload.incomplete",
@@ -8203,7 +8203,7 @@
             },
             {
               "code": "upload.content_refused",
-              "how_to_fix": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package."
+              "how_to_fix": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media."
             },
             {
               "code": "asset.not_found",
@@ -8708,11 +8708,11 @@
             },
             {
               "code": "upload.type_refused",
-              "how_to_fix": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package."
+              "how_to_fix": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package. For an image of an asset page, import nothing: call media_upload, or upload_start with use: media, again with a PNG, JPEG or WebP image."
             },
             {
               "code": "upload.too_large",
-              "how_to_fix": "The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package."
+              "how_to_fix": "The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media."
             },
             {
               "code": "upload.not_pending",
@@ -8720,7 +8720,7 @@
             },
             {
               "code": "upload.not_found",
-              "how_to_fix": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package."
+              "how_to_fix": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media."
             },
             {
               "code": "disk_usage.over",

@@ -84,7 +84,7 @@ Sortir les fichiers d'un asset de GripForge. Avec le programme local, `asset_dow
 
 ## Un pack
 
-`asset_get` sur un pack liste `pack_items` : chaque élément avec son asset, la version que le pack montre et ses licences. Exporter les éléments un par un, chacun avec son `asset_id` et cette `version`. Un élément d'un autre espace a un `community_id` à la place.
+`asset_get` sur un pack liste `pack_items` : chaque élément avec son asset, la version que le pack montre et ses licences. Exporter les éléments un par un, chacun avec son `asset_id` et cette `version`. Un élément d'un autre espace n'a pas d'`asset_id` : donner son `community_id` seul, sans `version`, car il désigne déjà une version.
 
 ## Un asset publié
 

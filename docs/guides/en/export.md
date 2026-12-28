@@ -84,7 +84,7 @@ Get the files of an asset out of GripForge. With the local program, `asset_downl
 
 ## A pack
 
-`asset_get` on a pack lists `pack_items`: each item with its asset, the version that the pack shows and its licenses. Export the items one by one, each with its `asset_id` and that `version`. An item of another space has a `community_id` instead.
+`asset_get` on a pack lists `pack_items`: each item with its asset, the version that the pack shows and its licenses. Export the items one by one, each with its `asset_id` and that `version`. An item of another space has no `asset_id`: give its `community_id` alone, without `version`, since it already names one version.
 
 ## A published asset
 

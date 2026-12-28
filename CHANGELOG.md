@@ -184,6 +184,9 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   is too old or was already used.
 - Fixed: the recipe `studio` says what `succeeded` means when a visual effect is saved: the new version exists, its settings
   included. Its file is prepared afterwards, and `asset_get` says whether that failed.
+- Fixed: the recipe `export` says that an item of a pack from another space is given with `community_id` alone, without `version`.
+- Fixed: an image refused by `media_upload` (type, size, content, unknown upload) is sent again as an image of the page: the texts
+  only sent to the tools that import an asset.
 
 ## 0.1.168
 
