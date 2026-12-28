@@ -1134,8 +1134,11 @@ test('clip_add tells the bones that the model lacks, by a warning that blocks no
 		/\s+/g,
 		' '
 	)
-	assert.match(readme, /`asset\.clips_bones_missing`[^.]*\. No server sends it yet/)
-	assert.match(readme, /`asset\.clips_bones_missing`[^.]*\. Aucun serveur ne l'envoie encore/)
+	assert.doesNotMatch(readme, /No server sends it yet|Aucun serveur ne l'envoie encore/)
+	const { sections } = contract.guides.find(({ id }) => id === 'elements')
+	const { text } = sections.find(({ text }) => text.en.includes('asset.clips_bones_missing'))
+	assert.match(text.en, /`asset\.clips_bones_missing` names the bones/)
+	assert.match(text.fr, /`asset\.clips_bones_missing` nomme les os/)
 })
 
 test('a job that the subscription pays shows neither a cost nor a charge', () => {

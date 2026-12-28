@@ -157,7 +157,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   model, the projects, the packs, the deletion of versions, the team, and what pays first. The page that shows a place is
   served too. The instructions list the recipes `elements`, `packs` and `team`.
 - Added: the warning `asset.clips_bones_missing`: `clip_add` names the bones that the model does not have, whose movement is
-  left out. No server sends it yet.
+  left out.
 - Fixed: examples follow the server: a job that the subscription pays has neither `cost` nor `charged`; a HUD opened without a
   tab gives the normal page, without a job; a rigged model lists its two clips, a pack its two items, a published texture the
   images of its page.

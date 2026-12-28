@@ -220,7 +220,7 @@ one gesture each:
   have them, see `asset.license_source` above.
 - **Clips.** A clip of the model that has the same name is replaced, or both are kept (`same_name`). What the model cannot play,
   missing bones or face shapes, is left out and stops nothing. The answer of `clip_add` names the bones by the warning
-  `asset.clips_bones_missing`. No server sends it yet, and nothing tells the face shapes. Only a model with neither skeleton nor face
+  `asset.clips_bones_missing`; nothing tells the face shapes. Only a model with neither skeleton nor face
   shapes (`asset.not_rigged`), or clips of which no bone and no face shape is on the model (`asset.clips_incompatible`), is
   refused. A face take is recorded by the user, with a camera, in the studio (`studio_open`): once saved it is an animation asset
   like any other.
@@ -479,7 +479,7 @@ le studio 3D, un geste chacun :
   doit les porter, voir `asset.license_source` plus haut.
 - **Clips.** Un clip du modèle qui porte le même nom est remplacé, ou les deux sont gardés (`same_name`). Ce que le modèle ne
   peut pas jouer, os ou formes du visage qui manquent, est laissé de côté et n'arrête rien. La réponse de `clip_add` nomme les os
-  par l'avertissement `asset.clips_bones_missing`. Aucun serveur ne l'envoie encore, et rien ne dit les formes du visage. Seul un modèle sans
+  par l'avertissement `asset.clips_bones_missing` ; rien ne dit les formes du visage. Seul un modèle sans
   squelette ni formes du visage (`asset.not_rigged`), ou des clips dont aucun os ni aucune forme du visage n'est sur le modèle
   (`asset.clips_incompatible`), est refusé. Une prise du visage est filmée par l'utilisateur, à la caméra, dans le studio
   (`studio_open`) : une fois enregistrée, c'est un asset animation comme un autre.
