@@ -1090,6 +1090,9 @@ test('a publication is refused while the asset lacks a license of what it holds,
 	// The user chooses: an agent never adds a license by itself.
 	assert.match(en, /if the user agrees/)
 	assert.match(fr, /si l'utilisateur est d'accord/)
+	// Adding that one leads nowhere: it forbids the publication itself.
+	assert.match(en, /private-only is among them.*cannot be published with this content/)
+	assert.match(fr, /private-only en fait partie.*ne peut pas être publié avec ce contenu/)
 })
 
 test('both ways to import show the same cases, whoever sends the bytes', () => {
@@ -1148,6 +1151,12 @@ test('clip_add tells the bones that the model lacks, by a warning that blocks no
 	const { text } = sections.find(({ text }) => text.en.includes('asset.clips_bones_missing'))
 	assert.match(text.en, /`asset\.clips_bones_missing` names the bones/)
 	assert.match(text.fr, /`asset\.clips_bones_missing` nomme les os/)
+	// element_list gives a number of face shapes, not their names.
+	assert.match(text.en, /`element_list` only says how many face shapes each one has, not which/)
+	assert.match(
+		text.fr,
+		/`element_list` dit seulement combien de formes de visage chacun a, pas lesquelles/
+	)
 })
 
 test('a job that the subscription pays shows neither a cost nor a charge', () => {
@@ -1223,6 +1232,12 @@ test('nothing says that gripforge-only keeps an asset private: private-only does
 	assert.match(steps[choice].text.fr, /par défaut.*n'empêche pas.*publication/s)
 	// At the import too: leaving the licenses out protects nothing.
 	const { steps: imports } = contract.guides.find(({ id }) => id === 'import')
+	assert.ok(
+		imports.some(({ text }) => /`gripforge-only`: the asset can be published/.test(text.en))
+	)
+	assert.ok(
+		imports.some(({ text }) => /`gripforge-only` : l'asset peut être publié/.test(text.fr))
+	)
 	assert.ok(
 		imports.some(({ text }) => /`private-only`/.test(text.en) && /`private-only`/.test(text.fr))
 	)

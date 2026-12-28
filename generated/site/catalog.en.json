@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:8a8f6ddfa42abe604e31619e17aee1a9736bc7dfb4070d0144a574b52d53a1d4",
+  "fingerprint": "sha256:200f576fe117ea67c152c654245d139328767bdb3cec3c0db78cfcd724908e14",
   "language": "en",
   "categories": [
     {
@@ -3041,7 +3041,7 @@
             },
             {
               "code": "asset.license_source",
-              "how_to_fix": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. To publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off."
+              "how_to_fix": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. If private-only is among them, do not add it: the asset cannot be published with this content. Otherwise, to publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off."
             },
             {
               "code": "asset.hud_use_unpublished",
@@ -3757,7 +3757,7 @@
             },
             {
               "code": "asset.license_source",
-              "how_to_fix": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. To publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off."
+              "how_to_fix": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. If private-only is among them, do not add it: the asset cannot be published with this content. Otherwise, to publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off."
             },
             {
               "code": "asset.media_not_found",

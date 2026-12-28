@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:8a8f6ddfa42abe604e31619e17aee1a9736bc7dfb4070d0144a574b52d53a1d4",
+  "fingerprint": "sha256:200f576fe117ea67c152c654245d139328767bdb3cec3c0db78cfcd724908e14",
   "language": "fr",
   "categories": [
     {
@@ -3041,7 +3041,7 @@
             },
             {
               "code": "asset.license_source",
-              "how_to_fix": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
+              "how_to_fix": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Si private-only en fait partie, ne pas l'ajouter : l'asset ne peut pas être publié avec ce contenu. Sinon, pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
             },
             {
               "code": "asset.hud_use_unpublished",
@@ -3757,7 +3757,7 @@
             },
             {
               "code": "asset.license_source",
-              "how_to_fix": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
+              "how_to_fix": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Si private-only en fait partie, ne pas l'ajouter : l'asset ne peut pas être publié avec ce contenu. Sinon, pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
             },
             {
               "code": "asset.media_not_found",

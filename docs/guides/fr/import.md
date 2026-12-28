@@ -37,7 +37,7 @@ Faire entrer des fichiers de l'utilisateur dans GripForge : un nouvel asset, ou 
 
 3. Demander à l'utilisateur ce que l'analyse ne peut pas savoir : le nom, la catégorie, d'où vient le fichier (auteur, licence reçue, fait par une IA ou non), et les licences du nouvel asset. Ne jamais deviner une origine ni une licence : une analyse peut en suggérer une, l'utilisateur décide. `doc_search` avec « étiquettes d'asset » trouve les catégories, les types principaux et les codes de licence. Avec une carte normale, demander sa convention pour `normal_format`.
 
-4. Importer : les mêmes fichiers, sans `analyze`, avec `analysis_id` pour que rien ne soit envoyé ni mesuré deux fois. Ajouter `origin` et `licenses` exactement comme l'utilisateur les a donnés : aucun n'est écrit dans cet exemple, pour qu'aucun ne soit recopié. Sans `licenses`, l'asset reçoit `gripforge-only`, qui peut être publiée plus tard : c'est `private-only` qui l'interdit.
+4. Importer : les mêmes fichiers, sans `analyze`, avec `analysis_id` pour que rien ne soit envoyé ni mesuré deux fois. Ajouter `origin` et `licenses` exactement comme l'utilisateur les a donnés : aucun n'est écrit dans cet exemple, pour qu'aucun ne soit recopié. Sans `licenses`, l'asset reçoit `gripforge-only` : l'asset peut être publié plus tard. C'est la licence `private-only` qui l'interdit.
 
    ```json
    {
