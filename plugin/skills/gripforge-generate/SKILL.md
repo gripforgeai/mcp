@@ -83,7 +83,7 @@ Each start follows the steps above: a new start, and a new yes when it has a cos
 
 ## Processes on an asset
 
-Skeleton, real size and orientation, LOD, finish, weapon grip, face, edit by a sentence, maps of a texture: each is a generator of `generator_list` that takes an asset. It adds a version, which does not become the current one: see `mcp/guides/versions`. The next process starts from the latest ready version unless `params` holds a `versionId`. A skeleton then an animation: `mcp/guides/rig`.
+Skeleton, real size and orientation, LOD, finish, weapon grip, face, edit by a sentence, maps of a texture: each is a generator of `generator_list` that takes an asset. It adds a version, which does not become the current one: see `mcp/guides/versions`. The next process starts from the latest ready version unless `params` holds a `versionId`. A skeleton then an animation: `mcp/guides/rig`. A visual effect: `mcp/guides/studio`.
 
 ## Warnings and refusals
 

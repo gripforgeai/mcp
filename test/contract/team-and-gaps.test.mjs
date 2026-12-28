@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
-import { loadContract } from '@gripforgeai/mcp-contract'
+import { isAlone, loadContract, tabsOf } from '@gripforgeai/mcp-contract'
 import { CONTRACT } from '#support/contract.mjs'
 
 const contract = loadContract(CONTRACT)
@@ -377,12 +377,58 @@ test('studio_open still sends an agent that has no screen to generator_list', ()
 		assert.match(description.fr, said)
 })
 
-test('generation_open waits for the site to list the VFX page: its generators are read there, never written here', () => {
-	const urls = contract.studioUrls
-	const listed = urls.pages.some(({ id }) => id === 'create-vfx')
-	const reflected = tool('generation_open').reflects.some(({ page }) => page === 'create-vfx')
-	// Both at once, or neither: a page that the tool cannot open is not promised.
-	assert.equal(reflected, listed)
+test('the site gives the addresses of the VFX: both tabs of the studio open alone, and the page that creates takes no setting', () => {
+	const page = (searched) => contract.studioUrls.pages.find(({ id }) => id === searched)
+	const studio = page('studio-vfx')
+	assert.deepEqual(tabsOf(studio), ['editor', 'source'])
+	for (const tab of ['editor', 'source']) assert.equal(isAlone(studio, tab), true, tab)
+	assert.deepEqual(
+		studio.params.map(({ name, embed }) => [name, embed !== false]),
+		[
+			['version', true],
+			['request', false]
+		]
+	)
+	const create = page('create-vfx')
+	assert.deepEqual(create.generators, [{ tag: 'vfx.generate', with: {} }])
+	assert.deepEqual(create.params, [])
+})
+
+test('an effect is created, edited and saved: the tools and the recipe of the studios say how', () => {
+	const open = tool('generation_open')
+	assert.ok(open.reflects.some(({ page }) => page === 'create-vfx'))
+	assert.match(open.description.en, /visual effect/)
+	assert.match(open.description.fr, /effet visuel/)
+	const page = open.examples.find(({ input }) => input.generator === 'vfx.generate')
+	// The page takes no setting: the sentence is left to the user, and the answer says so.
+	assert.deepEqual(
+		page.output.warnings.map(({ code }) => code),
+		['page.login_required', 'page.not_filled']
+	)
+	const { tab } = tool('studio_open').input.properties
+	assert.doesNotMatch(tab.description, /visual effect: none/)
+	assert.doesNotMatch(tab['x-fr'], /effet visuel : aucun/)
+
+	const { sections } = contract.guides.find(({ id }) => id === 'studio')
+	const { text } = sections.find(({ id }) => id === 'a-visual-effect')
+	for (const said of [text.en, text.fr]) {
+		for (const named of ['vfx.generate', 'vfx.edit', 'editor', 'source', 'saved'])
+			assert.ok(said.includes(`\`${named}\``), named)
+		// `saved` leaves before the last write of the studio: the job, then the asset, are read again.
+		assert.ok(said.lastIndexOf('`job_get`') > said.indexOf('`saved`'))
+		assert.ok(said.lastIndexOf('`asset_get`') > said.lastIndexOf('`job_get`'))
+	}
+	for (const { text: other } of sections) {
+		assert.doesNotMatch(other.en, /visual effect has no tab/)
+		assert.doesNotMatch(other.fr, /effet visuel n'a pas d'onglet/)
+	}
+})
+
+test('an effect of the user is imported: the category is named where a file is sent', () => {
+	assert.match(contract.shapes['upload/category'].description, /\bvfx\b/)
+	const { skill, sections } = contract.guides.find(({ id }) => id === 'import')
+	assert.match(skill.description, /visual effect/)
+	assert.ok(sections.some(({ text }) => /`vfx`/.test(text.en) && /`vfx`/.test(text.fr)))
 })
 
 test('the images and videos of an asset page are read by asset_get and changed by asset_update', () => {

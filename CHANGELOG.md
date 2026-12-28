@@ -114,7 +114,6 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   `upload_start` takes `use: "media"` for an image of a page, and the local package has `media_upload`, which sends an
   image of the computer and adds it to a page.
 - Added: the pages `create-vfx` and `studio-vfx` of the site are known, and `studio_open` opens the studio of a visual effect.
-  `generation_open` waits for the site to list what the page that creates an effect accepts. Not served yet.
 - Added: `doc_search` with "asset labels" finds the categories, main types, tags and license codes that exist; `asset_update`
   and the refusals of an unknown code send an agent there instead of letting it guess.
 - Changed: the ceilings go up for the team of a space and the images of an asset page: 34 tools instead of 30, 31 hosted
@@ -146,8 +145,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Changed: the file of the addresses may declare a setting of type `text`, a free text with its longest length.
 - Changed: the addresses follow the site again. The tabs `rig` and `animation` of a 3D model, and the studios of a texture, a
   sky, a HUD and a theme, open alone, without signing in and with a job. The site writes the page that shows a place:
-  nothing is awaited from it any more. `generation_open` takes `kind: face` for an animation of the face, which costs nothing. A visual effect
-  still has no address of its own there.
+  nothing is awaited from it any more. `generation_open` takes `kind: face` for an animation of the face, which costs nothing.
 - Added: `studio_open` takes the setting `request`, a request in words. No page carries it yet: the warning `page.not_filled`
   names it, and the reference says so.
 - Changed: the schema of a start refuses a job and a cost to confirm together, and neither of them. The answers do not change.
@@ -165,6 +163,10 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   images of its page.
 - Changed: the texts say that the yes to a cost is worth one hour, and that `project_delete` refuses a project that changed
   since its preview (`asset.delete_changed`).
+- Changed: the addresses follow the site again: a visual effect has its own. `studio_open` opens its studio alone, with a job, on
+  the tab `editor` or `source`; `generation_open` opens the page of `vfx.generate`, which takes no setting. The recipe
+  `mcp/guides/studio` says how to create, edit and save an effect, and `mcp/guides/import` which files make one.
+  A server opens these pages once it has this copy of the addresses.
 - Fixed: in the explorer, the answer to a call of a key that was replaced or forgotten no longer shows; the page says whether a
   reading started, waits or was not done; a server that does not answer is given up after 60 seconds; "Cancel"
   gives the request up, and its late answer does not show.

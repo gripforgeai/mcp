@@ -79,7 +79,13 @@ Some changes are made by hand, by the user. `studio_open` opens the studio of an
 - `face`: a character, an asset of kind `humanoid` or with the tag `character`.
 - `animation`: a rigged model.
 - `dressing` and `edit` only open the latest version: another `version` is refused.
-- A visual effect has no tab.
 - `place` edits nothing: the user shows a spot, see `mcp/guides/place`.
+
+## A visual effect
+
+- Create: `generation_start` with `vfx.generate` makes a new asset from a sentence, as in `mcp/guides/generate`. `generation_open` only opens its page: give the user the sentence to write there.
+- Edit by hand: `studio_open` on the tab `editor`, the effect and its settings, or `source`, its files. Both open alone, with a job.
+- Edit by a sentence: `generation_start` with `vfx.edit`. It adds a version. The setting `request` of the studio only opens the normal page, and the user writes the sentence there.
+- Save: the user saves in the studio, which adds a version, then writes the settings of the effect in it. The studio announces `saved` just before that last write: do not use the version on that word. Read it again, with `job_get` then `asset_get`, before exporting it or making it the current one.
 
 The server holds the latest version of this text: read it with `doc_get`, `doc_id` `mcp/guides/studio`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.

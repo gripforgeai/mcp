@@ -80,5 +80,11 @@ Certains changements se font à la main, par l'utilisateur. `studio_open` ouvre 
 - `face` : un personnage, un asset de type `humanoid` ou avec l'étiquette `character`.
 - `animation` : un modèle avec squelette.
 - `dressing` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.
-- Un effet visuel n'a pas d'onglet.
 - `place` ne retouche rien : l'utilisateur montre un endroit, voir `mcp/guides/place`.
+
+## Un effet visuel
+
+- Créer : `generation_start` avec `vfx.generate` fabrique un nouvel asset depuis une phrase, comme dans `mcp/guides/generate`. `generation_open` ouvre seulement sa page : donner à l'utilisateur la phrase à y écrire.
+- Retoucher à la main : `studio_open` sur l'onglet `editor`, l'effet et ses réglages, ou `source`, ses fichiers. Les deux s'ouvrent seuls, avec un travail.
+- Retoucher par une phrase : `generation_start` avec `vfx.edit`. Il ajoute une version. Le réglage `request` du studio ouvre seulement la page normale, et l'utilisateur y écrit la phrase.
+- Enregistrer : l'utilisateur enregistre dans le studio, qui ajoute une version, puis y écrit les réglages de l'effet. Le studio annonce `saved` juste avant cette dernière écriture : ne pas utiliser la version sur ce mot. La relire, avec `job_get` puis `asset_get`, avant de l'exporter ou d'en faire la courante.

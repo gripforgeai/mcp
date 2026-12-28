@@ -27,7 +27,7 @@ Importe les fichiers envoyés : nouvel asset (donner category et name) ou nouvel
 | `files[].path` | `string` | non | À la place d'un fichier : chemin d'une image dans le fichier principal, un ZIP de cartes. Toutes les cartes se donnent alors ainsi, couleur comprise. |
 | `files[].as` | `"color" \| "normal" \| "height" \| "roughness" \| "gloss" \| "metallic" \| "occlusion" \| "opacity" \| "emissive" \| "orm" \| "px" \| "nx" \| "py" \| "ny" \| "pz" \| "nz" \| "blend"` | non | Ce que c'est : une carte de texture, une face de ciel, ou blend, la source Blender d'un modèle. Nécessaire, sauf avec analyze. |
 | `asset_id` | `string` | non | Asset qui reçoit une nouvelle version, qui ne devient pas la courante. Absent : un nouvel asset. |
-| `category` | `string` | non | Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, image, sound. |
+| `category` | `string` | non | Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, vfx, image, sound. |
 | `name` | `string` | non | Nécessaire pour un nouvel asset. |
 | `kind` | `string` | non | Nouvel asset seulement : type principal dans la catégorie. Exemple : humanoid. |
 | `tags` | `string[]` | non | Nouvel asset seulement. |

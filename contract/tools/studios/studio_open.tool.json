@@ -72,8 +72,8 @@
       },
       "tab": {
         "$ref": "../../studio-urls.json#/$defs/tab",
-        "description": "Tab to show first, of the studio of this asset: doc_search \"studio settings\". place: the user shows a spot instead. A visual effect: none.",
-        "x-fr": "Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio ». place : l'utilisateur montre un endroit. Un effet visuel : aucun."
+        "description": "Tab to show first, of the studio of this asset: doc_search \"studio settings\". place: the user shows a spot instead.",
+        "x-fr": "Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio ». place : l'utilisateur montre un endroit."
       },
       "version": {
         "type": "integer",
@@ -219,20 +219,20 @@
         "fr": "Laisser l'utilisateur modifier un effet visuel"
       },
       "input": {
-        "asset_id": "$fixture.vfx"
+        "asset_id": "$fixture.vfx",
+        "tab": "editor"
       },
       "output": {
-        "job": null,
+        "job": {
+          "id": "$any",
+          "kind": "studio",
+          "status": "waiting_user",
+          "progress": null
+        },
         "url": "$any",
         "opened": "link",
-        "expires_at": null,
-        "warnings": [
-          {
-            "code": "page.login_required",
-            "message": "$any",
-            "how_to_fix": "$any"
-          }
-        ]
+        "expires_at": "$any",
+        "warnings": []
       }
     }
   ]

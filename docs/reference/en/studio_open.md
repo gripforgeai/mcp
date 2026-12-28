@@ -22,7 +22,7 @@ Open an asset by hand: 3D model, texture, sky, animation, HUD, theme, visual eff
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `asset_id` | `string` | yes | Asset of the space of this key, from asset_search. |
-| `tab` | `"preview" \| "mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons" \| "place"` | no | Tab to show first, of the studio of this asset: doc_search "studio settings". place: the user shows a spot instead. A visual effect: none. |
+| `tab` | `"preview" \| "mesh" \| "texture" \| "rig" \| "face" \| "dressing" \| "animation" \| "export" \| "pinceau" \| "cartes" \| "phrase" \| "edit" \| "request" \| "settings" \| "code" \| "colors" \| "shapes" \| "texts" \| "icons" \| "editor" \| "source" \| "place"` | no | Tab to show first, of the studio of this asset: doc_search "studio settings". place: the user shows a spot instead. |
 | `version` | `integer` | no | Version to open. Left out: the latest one, the only one that dressing and edit open: another gives validation.failed. |
 | `settings` | `object` | no | View and settings already in place. Their values, by studio and tab: doc_search "studio settings". Example: {"light": "sunset"}. |
 | `settings.*` | `string \| number \| boolean \| any[] \| object` | no |  |
@@ -34,6 +34,7 @@ Open an asset by hand: 3D model, texture, sky, animation, HUD, theme, visual eff
 - [Animation studio: settings](settings-studio-animation.md)
 - [HUD studio: settings](settings-studio-hud.md)
 - [HUD theme studio: settings](settings-studio-theme.md)
+- [VFX studio: settings](settings-studio-vfx.md)
 - [Studio to show a place: settings](settings-studio-place.md)
 
 ## Result
@@ -241,7 +242,8 @@ Call:
 {
   "name": "studio_open",
   "arguments": {
-    "asset_id": "$fixture.vfx"
+    "asset_id": "$fixture.vfx",
+    "tab": "editor"
   }
 }
 ```
@@ -250,17 +252,16 @@ Result:
 
 ```json
 {
-  "job": null,
+  "job": {
+    "id": "$any",
+    "kind": "studio",
+    "status": "waiting_user",
+    "progress": null
+  },
   "url": "$any",
   "opened": "link",
-  "expires_at": null,
-  "warnings": [
-    {
-      "code": "page.login_required",
-      "message": "$any",
-      "how_to_fix": "$any"
-    }
-  ]
+  "expires_at": "$any",
+  "warnings": []
 }
 ```
 

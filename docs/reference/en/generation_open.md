@@ -4,7 +4,7 @@
 
 **Open a creation page**
 
-Open the page of the site that creates a model, a texture, a sky, an animation, a HUD or a HUD theme, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_start.
+Open the page of the site that creates a model, a texture, a sky, an animation, a HUD, a HUD theme or a visual effect, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_start.
 
 |  |  |
 | --- | --- |
@@ -15,14 +15,14 @@ Open the page of the site that creates a model, a texture, a sky, an animation, 
 | Effect | Writes |
 | Called twice with the same arguments | Same effect as once |
 | Since version | 1.0.0 |
-| Page of the site | Create a 3D model, Create a texture or a sky, Create an animation, Create a HUD, Create a HUD theme |
+| Page of the site | Create a 3D model, Create a texture or a sky, Create an animation, Create a HUD, Create a HUD theme, Create a VFX |
 | Need it answers | Open the page of a generation with its settings already filled in. |
 
 ## Arguments
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `generator` | `"model3d.generate" \| "image.generate" \| "texture.generate" \| "sky.generate" \| "hud.concept" \| "hud.detect" \| "hud.theme" \| "animation.generate"` | yes | Generator whose page is opened. |
+| `generator` | `"model3d.generate" \| "image.generate" \| "texture.generate" \| "sky.generate" \| "hud.concept" \| "hud.detect" \| "hud.theme" \| "animation.generate" \| "vfx.generate"` | yes | Generator whose page is opened. |
 | `params` | `object` | no | Settings to choose, named as in generator_get, or as listed for its page: doc_search "create settings". Left out: those of the page. |
 | `asset_id` | `string` | no | Image to start from (model3d.generate, hud.detect), or asset to take the settings of (texture.generate, sky.generate). Others: validation.failed. |
 | `job_id` | `string` | no | Generation of this generator to show again, given alone: model3d.generate, image.generate, hud.concept, hud.detect or hud.theme. Others: validation.failed. |
@@ -34,6 +34,7 @@ Open the page of the site that creates a model, a texture, a sky, an animation, 
 - [Create a HUD: settings](settings-create-hud.md)
 - [Create a HUD theme: settings](settings-create-theme.md)
 - [Create an animation: settings](settings-create-animation.md)
+- [Create a VFX: settings](settings-create-vfx.md)
 
 ## Result
 
@@ -112,6 +113,45 @@ Call:
       "prompt": "A wooden health bar",
       "variantes": "3",
       "design": "free"
+    }
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "url": "$any",
+  "opened": "link",
+  "warnings": [
+    {
+      "code": "page.login_required",
+      "message": "$any",
+      "how_to_fix": "$any"
+    },
+    {
+      "code": "page.not_filled",
+      "message": "$any",
+      "how_to_fix": "$any"
+    }
+  ]
+}
+```
+
+`$any` stands for any value.
+
+### A visual effect: its page takes no setting, the text is left to the user
+
+Call:
+
+```json
+{
+  "name": "generation_open",
+  "arguments": {
+    "generator": "vfx.generate",
+    "params": {
+      "prompt": "Blue sparks that burst from the ground"
     }
   }
 }

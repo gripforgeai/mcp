@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:6099b43b40ef317b7cacdc4799fc4fe78d1ff69980190fa7d470a6063607b6ed",
+  "fingerprint": "sha256:4d4d5be7f801c841cb8ef5ab04665005c5f9d86e83e0d11cc2b962ee759f0f89",
   "language": "en",
   "categories": [
     {
@@ -4075,7 +4075,7 @@
               "name": "category",
               "type": "string",
               "required": false,
-              "description": "Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound."
+              "description": "Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, vfx, image, sound."
             },
             {
               "name": "name",
@@ -7863,7 +7863,7 @@
               "name": "category",
               "type": "string",
               "required": false,
-              "description": "Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound."
+              "description": "Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, vfx, image, sound."
             },
             {
               "name": "name",
@@ -8842,7 +8842,7 @@
         {
           "name": "generation_open",
           "title": "Open a creation page",
-          "description": "Open the page of the site that creates a model, a texture, a sky, an animation, a HUD or a HUD theme, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_start.",
+          "description": "Open the page of the site that creates a model, a texture, a sky, an animation, a HUD, a HUD theme or a visual effect, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_start.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -8852,7 +8852,7 @@
           "arguments": [
             {
               "name": "generator",
-              "type": "\"model3d.generate\" | \"image.generate\" | \"texture.generate\" | \"sky.generate\" | \"hud.concept\" | \"hud.detect\" | \"hud.theme\" | \"animation.generate\"",
+              "type": "\"model3d.generate\" | \"image.generate\" | \"texture.generate\" | \"sky.generate\" | \"hud.concept\" | \"hud.detect\" | \"hud.theme\" | \"animation.generate\" | \"vfx.generate\"",
               "required": true,
               "description": "Generator whose page is opened."
             },
@@ -8988,6 +8988,32 @@
                   "prompt": "A wooden health bar",
                   "variantes": "3",
                   "design": "free"
+                }
+              },
+              "output": {
+                "url": "$any",
+                "opened": "link",
+                "warnings": [
+                  {
+                    "code": "page.login_required",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  },
+                  {
+                    "code": "page.not_filled",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "effect-from-text",
+              "title": "A visual effect: its page takes no setting, the text is left to the user",
+              "input": {
+                "generator": "vfx.generate",
+                "params": {
+                  "prompt": "Blue sparks that burst from the ground"
                 }
               },
               "output": {
@@ -10142,9 +10168,9 @@
             },
             {
               "name": "tab",
-              "type": "\"preview\" | \"mesh\" | \"texture\" | \"rig\" | \"face\" | \"dressing\" | \"animation\" | \"export\" | \"pinceau\" | \"cartes\" | \"phrase\" | \"edit\" | \"request\" | \"settings\" | \"code\" | \"colors\" | \"shapes\" | \"texts\" | \"icons\" | \"place\"",
+              "type": "\"preview\" | \"mesh\" | \"texture\" | \"rig\" | \"face\" | \"dressing\" | \"animation\" | \"export\" | \"pinceau\" | \"cartes\" | \"phrase\" | \"edit\" | \"request\" | \"settings\" | \"code\" | \"colors\" | \"shapes\" | \"texts\" | \"icons\" | \"editor\" | \"source\" | \"place\"",
               "required": false,
-              "description": "Tab to show first, of the studio of this asset: doc_search \"studio settings\". place: the user shows a spot instead. A visual effect: none."
+              "description": "Tab to show first, of the studio of this asset: doc_search \"studio settings\". place: the user shows a spot instead."
             },
             {
               "name": "version",
@@ -10521,20 +10547,20 @@
               "id": "edit-an-effect",
               "title": "Let the user change a visual effect",
               "input": {
-                "asset_id": "$fixture.vfx"
+                "asset_id": "$fixture.vfx",
+                "tab": "editor"
               },
               "output": {
-                "job": null,
+                "job": {
+                  "id": "$any",
+                  "kind": "studio",
+                  "status": "waiting_user",
+                  "progress": null
+                },
                 "url": "$any",
                 "opened": "link",
-                "expires_at": null,
-                "warnings": [
-                  {
-                    "code": "page.login_required",
-                    "message": "$any",
-                    "how_to_fix": "$any"
-                  }
-                ]
+                "expires_at": "$any",
+                "warnings": []
               }
             }
           ]

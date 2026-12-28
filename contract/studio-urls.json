@@ -2710,6 +2710,109 @@
       ]
     },
     {
+      "id": "studio-vfx",
+      "route": "/studios/vfx/[id]/[tab]/",
+      "tabs": [
+        {
+          "id": "editor",
+          "segment": "editor"
+        },
+        {
+          "id": "source",
+          "segment": "source"
+        }
+      ],
+      "embed": {
+        "route": "/embed/studio/[id]/",
+        "tabs": [
+          "editor",
+          "source"
+        ],
+        "params": [
+          {
+            "name": "tab",
+            "type": "choice",
+            "values": [
+              "editor",
+              "source"
+            ],
+            "prepares": false,
+            "effect": {
+              "en": "Tab opened: the editor (layers, timeline, preview) or the source files of the effect; any other tab opens `editor`.",
+              "fr": "Onglet ouvert : l’éditeur (calques, timeline, aperçu) ou les fichiers source de l’effet ; tout autre onglet ouvre `editor`."
+            }
+          },
+          {
+            "name": "save",
+            "type": "flag",
+            "prepares": false,
+            "effect": {
+              "en": "Shows the Save button; it saves nothing by itself.",
+              "fr": "Montre le bouton « Enregistrer » ; n’enregistre rien tout seul."
+            }
+          },
+          {
+            "name": "close",
+            "type": "flag",
+            "prepares": false,
+            "effect": {
+              "en": "Shows the Close button.",
+              "fr": "Montre le bouton « Fermer »."
+            }
+          },
+          {
+            "name": "returnTo",
+            "type": "name",
+            "pattern": "^(?:\\/(?![/\\\\])|https?:\\/\\/)",
+            "flags": "",
+            "prepares": false,
+            "effect": {
+              "en": "Where Close goes back to: a path of the site or an address of an allowed origin; it also shows Close.",
+              "fr": "Où « Fermer » revient : un chemin du site ou une adresse d’une origine admise ; montre aussi « Fermer »."
+            }
+          },
+          {
+            "name": "origin",
+            "type": "name",
+            "pattern": "^https?:\\/\\/[^/]+$",
+            "flags": "",
+            "prepares": false,
+            "effect": {
+              "en": "Origin of the caller, for messages when the browser does not give it; it must be allowed.",
+              "fr": "Origine de l’appelant, pour les messages quand le navigateur ne la donne pas ; elle doit être admise."
+            }
+          }
+        ]
+      },
+      "params": [
+        {
+          "name": "version",
+          "type": "name",
+          "pattern": "^(?:\\d{1,6}|[0-9a-f-]{36})$",
+          "flags": "i",
+          "prepares": false,
+          "effect": {
+            "en": "Version opened, by number or id; the latest ready one when absent or unknown.",
+            "fr": "Version ouverte, par son numéro ou son identifiant ; la dernière prête si elle est absente ou inconnue."
+          }
+        },
+        {
+          "name": "request",
+          "tabs": [
+            "editor"
+          ],
+          "embed": false,
+          "type": "text",
+          "max": 500,
+          "prepares": true,
+          "effect": {
+            "en": "What to change on the effect, in words. Free text, placed in the field: carried by the session of the embedded page, never by the address. Nothing is launched.",
+            "fr": "Ce qu’il faut changer sur l’effet, en mots. Texte libre, posé dans le champ : porté par la session de la page intégrée, jamais par l’adresse. Rien n’est lancé."
+          }
+        }
+      ]
+    },
+    {
       "id": "studio-place",
       "route": "/embed/place/[id]/",
       "embed": {
@@ -3472,6 +3575,17 @@
           }
         }
       ]
+    },
+    {
+      "id": "create-vfx",
+      "route": "/create/vfx/",
+      "generators": [
+        {
+          "tag": "vfx.generate",
+          "with": {}
+        }
+      ],
+      "params": []
     }
   ]
 }

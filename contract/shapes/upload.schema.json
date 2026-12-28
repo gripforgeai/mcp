@@ -9,8 +9,8 @@
     },
     "category": {
       "type": "string",
-      "description": "Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound.",
-      "x-fr": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, image, sound."
+      "description": "Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, vfx, image, sound.",
+      "x-fr": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, vfx, image, sound."
     },
     "name": {
       "type": "string",

@@ -257,7 +257,8 @@ test('the parameters of a creation page are shared between the server and the ag
 		'create-texture': { filled: ['kind', 'variant'], chosen: [] },
 		'create-hud': { filled: ['source', 'concept', 'generation'], chosen: [] },
 		'create-theme': { filled: ['tab', 'generation'], chosen: ['start'] },
-		'create-animation': { filled: [], chosen: ['kind'] }
+		'create-animation': { filled: [], chosen: ['kind'] },
+		'create-vfx': { filled: [], chosen: [] }
 	})
 })
 

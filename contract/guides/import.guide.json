@@ -12,7 +12,7 @@
   },
   "skill": {
     "name": "gripforge-import",
-    "description": "Import files into GripForge as a new asset or as a new version of an asset: 3D model, texture maps, sky faces, animation, image, sound, HUD archive. Use when the user asks to import, upload, send or add a file of their computer to GripForge."
+    "description": "Import files into GripForge as a new asset or as a new version of an asset: 3D model, texture maps, sky faces, animation, visual effect, image, sound, HUD archive. Use when the user asks to import, upload, send or add a file of their computer to GripForge."
   },
   "intro": {
     "en": "Bring files of the user into GripForge: a new asset, or a new version of an asset. With the local program, `asset_upload` sends files of the computer. Connected to the hosted server alone, use `upload_start` then `upload_finish`: see the section below. Both take the same arguments.",
@@ -100,8 +100,8 @@
         "fr": "Plusieurs fichiers pour un asset"
       },
       "text": {
-        "en": "`file_path` is the main file: the model, the color of a texture, the face `px` of a sky, or a ZIP. `files` adds the others, each with `as`: a map of a texture (`color`, `normal`, `roughness`, `orm`…), a face of a sky (`px`, `nx`, `py`, `ny`, `pz`, `nz`), or `blend`, the Blender source of a model. In a ZIP of maps, every map is named by its `path` inside the archive.\n\nThe files of one call become one asset, never several: one import per asset.",
-        "fr": "`file_path` est le fichier principal : le modèle, la couleur d'une texture, la face `px` d'un ciel, ou un ZIP. `files` ajoute les autres, chacun avec `as` : une carte de texture (`color`, `normal`, `roughness`, `orm`…), une face de ciel (`px`, `nx`, `py`, `ny`, `pz`, `nz`), ou `blend`, la source Blender d'un modèle. Dans un ZIP de cartes, chaque carte est nommée par son `path` dans l'archive.\n\nLes fichiers d'un appel deviennent un seul asset, jamais plusieurs : un import par asset."
+        "en": "`file_path` is the main file: the model, the color of a texture, the face `px` of a sky, or a ZIP. `files` adds the others, each with `as`: a map of a texture (`color`, `normal`, `roughness`, `orm`…), a face of a sky (`px`, `nx`, `py`, `ny`, `pz`, `nz`), or `blend`, the Blender source of a model. In a ZIP of maps, every map is named by its `path` inside the archive.\n\nA visual effect, category `vfx`, is a GLB: send it, a ZIP that holds it, or a Blender or FBX file, which is converted. A JSON file is refused.\n\nThe files of one call become one asset, never several: one import per asset.",
+        "fr": "`file_path` est le fichier principal : le modèle, la couleur d'une texture, la face `px` d'un ciel, ou un ZIP. `files` ajoute les autres, chacun avec `as` : une carte de texture (`color`, `normal`, `roughness`, `orm`…), une face de ciel (`px`, `nx`, `py`, `ny`, `pz`, `nz`), ou `blend`, la source Blender d'un modèle. Dans un ZIP de cartes, chaque carte est nommée par son `path` dans l'archive.\n\nUn effet visuel, catégorie `vfx`, est un GLB : l'envoyer, ou un ZIP qui le contient, ou un fichier Blender ou FBX, qui est converti. Un fichier JSON est refusé.\n\nLes fichiers d'un appel deviennent un seul asset, jamais plusieurs : un import par asset."
       }
     },
     {

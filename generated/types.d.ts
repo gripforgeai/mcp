@@ -321,7 +321,7 @@ export interface Shapes {
 	'upload/analyze': boolean
 	/** Asset that receives a new version, which does not become the current one. Left out: a new asset. */
 	'upload/assetId': string
-	/** Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound. */
+	/** Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, vfx, image, sound. */
 	'upload/category': string
 	/** What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze. */
 	'upload/fileAs': "color" | "normal" | "height" | "roughness" | "gloss" | "metallic" | "occlusion" | "opacity" | "emissive" | "orm" | "px" | "nx" | "py" | "ny" | "pz" | "nz" | "blend"
@@ -873,7 +873,7 @@ export interface Tools {
 			})[]
 			/** Asset that receives a new version, which does not become the current one. Left out: a new asset. */
 			asset_id?: string
-			/** Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound. */
+			/** Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, vfx, image, sound. */
 			category?: string
 			/** Needed for a new asset. */
 			name?: string
@@ -1160,7 +1160,7 @@ export interface Tools {
 			})[]
 			/** Asset that receives a new version, which does not become the current one. Left out: a new asset. */
 			asset_id?: string
-			/** Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, image, sound. */
+			/** Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, vfx, image, sound. */
 			category?: string
 			/** Needed for a new asset. */
 			name?: string
@@ -1216,11 +1216,11 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Open the page of the site that creates a model, a texture, a sky, an animation, a HUD or a HUD theme, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_start. */
+	/** Open the page of the site that creates a model, a texture, a sky, an animation, a HUD, a HUD theme or a visual effect, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_start. */
 	generation_open: {
 		input: {
 			/** Generator whose page is opened. */
-			generator: "model3d.generate" | "image.generate" | "texture.generate" | "sky.generate" | "hud.concept" | "hud.detect" | "hud.theme" | "animation.generate"
+			generator: "model3d.generate" | "image.generate" | "texture.generate" | "sky.generate" | "hud.concept" | "hud.detect" | "hud.theme" | "animation.generate" | "vfx.generate"
 			/** Settings to choose, named as in generator_get, or as listed for its page: doc_search "create settings". Left out: those of the page. */
 			params?: Record<string, unknown>
 			/** Image to start from (model3d.generate, hud.detect), or asset to take the settings of (texture.generate, sky.generate). Others: validation.failed. */
@@ -1307,8 +1307,8 @@ export interface Tools {
 		input: {
 			/** Asset of the space of this key, from asset_search. */
 			asset_id: string
-			/** Tab to show first, of the studio of this asset: doc_search "studio settings". place: the user shows a spot instead. A visual effect: none. */
-			tab?: "preview" | "mesh" | "texture" | "rig" | "face" | "dressing" | "animation" | "export" | "pinceau" | "cartes" | "phrase" | "edit" | "request" | "settings" | "code" | "colors" | "shapes" | "texts" | "icons" | "place"
+			/** Tab to show first, of the studio of this asset: doc_search "studio settings". place: the user shows a spot instead. */
+			tab?: "preview" | "mesh" | "texture" | "rig" | "face" | "dressing" | "animation" | "export" | "pinceau" | "cartes" | "phrase" | "edit" | "request" | "settings" | "code" | "colors" | "shapes" | "texts" | "icons" | "editor" | "source" | "place"
 			/** Version to open. Left out: the latest one, the only one that dressing and edit open: another gives validation.failed. */
 			version?: number
 			/** View and settings already in place. Their values, by studio and tab: doc_search "studio settings". Example: {"light": "sunset"}. */
