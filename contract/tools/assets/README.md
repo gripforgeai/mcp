@@ -188,7 +188,7 @@ server writes that page from what the site holds. A code that does not exist is 
 the ones that do: `asset.category_not_found`, `asset.kind_category`, `asset.license_invalid`.
 
 **Licenses.** They are codes, which add up, and each category has its own list. Without any, a new asset gets
-`gripforge-only`: usable only in projects made with GripForge. It does not stop a publication, and nothing else does: an agent has
+`gripforge-only`: usable only in projects made with GripForge. It does not stop a publication: an agent has
 the user choose the licenses before `asset_publish`. `private-only` is the only one that forbids it: `asset_publish` answers
 `asset.license_private`. `asset_update` replaces the list with the codes that the user chose; once a version
 is published the change shows at once in the community, so the key also needs the scope `publish`. A code that the category
@@ -447,8 +447,8 @@ n'existe pas est refusé, et le message du refus liste ceux qui existent : `asse
 `asset.license_invalid`.
 
 **Licences.** Des codes, qui se cumulent, et dont chaque catégorie a sa liste. Sans aucun, un nouvel asset reçoit
-`gripforge-only` : utilisable seulement dans les projets faits avec GripForge. Elle n'empêche pas une publication, et rien
-d'autre ne le fait : un agent fait choisir les licences à l'utilisateur avant `asset_publish`. `private-only` est la seule qui
+`gripforge-only` : utilisable seulement dans les projets faits avec GripForge. Elle n'empêche pas une publication :
+un agent fait choisir les licences à l'utilisateur avant `asset_publish`. `private-only` est la seule qui
 l'interdit : `asset_publish` rend `asset.license_private`. `asset_update` remplace la liste par les codes choisis par l'utilisateur ; dès qu'une
 version est publiée, le changement se voit aussitôt dans la communauté : la clé doit donc avoir aussi la portée `publish`. Un
 code que la catégorie ne prend pas rend `asset.license_invalid`, dont le message liste les codes permis. Un asset qui contient
