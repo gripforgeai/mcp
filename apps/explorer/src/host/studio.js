@@ -7,14 +7,28 @@ const SOURCE = 'gripforge-studio'
 export const ASSET = 'asset_id'
 
 /**
- * What the page asks the frame when a studio saved: run a tool that only reads, on the asset of that studio.
+ * What the page asks the frame, when the user clicks or when a studio saved: run a tool that only reads, on the
+ * asset of that studio.
  * @typedef {{ type: 'reread', tool: string, args: Record<string, string> }} Reread
  */
 
 /**
- * The message to the frame after a message of a studio, or null. The only message that counts is `saved`, about the asset
- * the studio was opened on. Nothing of it goes to the frame: the tool comes from the settings of the explorer, and the
- * asset from the call the frame made. Where the message comes from is judged by who receives it: see main.js.
+ * The message to the frame that reads this asset again, or null without an asset or without a tool that reads.
+ *
+ * @param {unknown} asset the asset the frame asked to open
+ * @param {string | null} tool the tool that reads an asset, as data.js gives it
+ * @returns {Reread | null}
+ */
+export const rereadAsset = (asset, tool) =>
+	tool && asset && typeof asset === 'string'
+		? { type: 'reread', tool, args: { [ASSET]: asset } }
+		: null
+
+/**
+ * For a page that shows the studio itself, in a frame of its own: the message to the closed frame after a message of the
+ * studio, or null. The only message that counts is `saved`, about the asset the studio was opened on. Nothing of it goes to
+ * the closed frame. It does not know who speaks: before it calls this function, the page checks that `event.source` is the
+ * window of its frame and that `event.origin` is exactly the origin of `opened.href`.
  *
  * @param {unknown} message
  * @param {Pick<import('./relay.js').Opened, 'assetId' | 'followed'> | null} opened
@@ -22,22 +36,11 @@ export const ASSET = 'asset_id'
  * @returns {Reread | null}
  */
 export function rereadOf(message, opened, tool) {
-	if (!tool || !opened?.followed || typeof opened.assetId !== 'string') return null
-	if (!message || typeof message !== 'object') return null
+	if (!opened?.followed || !message || typeof message !== 'object') return null
 	const { source, type, assetId } = /** @type {Record<string, unknown>} */ (message)
 	if (source !== SOURCE || type !== 'saved' || assetId !== opened.assetId) return null
-	return { type: 'reread', tool, args: { [ASSET]: opened.assetId } }
+	return rereadAsset(opened.assetId, tool)
 }
-
-/**
- * Whether a studio opened in a tab keeps a way back to the page: only one that GripForge follows with a job, and of another
- * origin, which can then write to the page and read nothing of it.
- *
- * @param {Pick<import('./relay.js').Opened, 'href' | 'followed'>} opened
- * @param {string} origin the one of the page
- */
-export const isFollowed = ({ href, followed }, origin) =>
-	followed && href !== null && new URL(href).origin !== origin
 
 /**
  * Whether the page may show this address as a link: http(s) only, no user name, and an origin of the list.

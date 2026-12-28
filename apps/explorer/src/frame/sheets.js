@@ -1,6 +1,6 @@
 // Second script of the closed frame: what GripForge adds to the sheet of a tool, in the screen of the third-party tool.
 // A "Documentation" button, which asks the page to open the page of the tool, and a note on a tool that is not played here.
-// It also runs a tool that reads again, when the page asks for it: a studio saved the asset.
+// It also runs a tool that reads again, when the page asks for it.
 // It copies nothing of the documentation, and builds no address: the page does.
 window.gfxSheets = ({ port, options }) => {
 	const { plays, texts } = options.sheets
@@ -37,13 +37,36 @@ window.gfxSheets = ({ port, options }) => {
 	const pickOf = (tool) =>
 		[...document.querySelectorAll('.mcpi-pick')].find((pick) => pick.textContent === tool)
 
+	/** The least time between two readings that the page asks for, in milliseconds. */
+	const PAUSE = 2000
+	/** @type {{ tool: string, args: Record<string, string> } | null} the only reading that waits: the last one asked */
+	let next = null
+	let last = -Infinity
+	/** Whether something already brings back to `next`: the end of the pause, or the end of a call. */
+	let waiting = false
+
 	/**
-	 * Runs a tool with these arguments and no other, as the user would: on its sheet, by its button. The page asks for it;
-	 * only a tool that reads is run, and the request goes through the page like any other.
+	 * The page asks to run a tool that only reads. Whatever the page sends, and however often, one reading at most waits and
+	 * two of them are never closer than PAUSE: the server is not called in a loop.
 	 */
 	function reread({ tool, args }) {
 		if (!Object.hasOwn(plays, tool) || plays[tool] !== 'read') return
 		if (!args || !Object.values(args).every((value) => typeof value === 'string')) return
+		next = { tool, args }
+		if (!waiting) readNext()
+	}
+
+	/** Runs the tool with these arguments and no other, as the user would: on its sheet, by its button. */
+	function readNext() {
+		waiting = false
+		if (!next) return
+		const left = last + PAUSE - performance.now()
+		if (left > 0) {
+			waiting = true
+			setTimeout(readNext, left)
+			return
+		}
+		const { tool, args } = next
 		// The list of the tools is on the first tab; the user may be on another one.
 		if (!pickOf(tool)) document.querySelectorAll('.mcpi-tab')[0]?.click()
 		pickOf(tool)?.click()
@@ -51,26 +74,27 @@ window.gfxSheets = ({ port, options }) => {
 			(shown) => shown.dataset.item === tool
 		)
 		const run = pane?.querySelector('.mcpi-run')
+		if (run?.disabled) return afterCall(run)
+		next = null
 		if (!run) return
-		const start = () => {
-			// What the user had left in the form, such as an older version, is not what was asked.
-			for (const field of pane.querySelectorAll('.mcpi-form [data-field]')) {
-				field.value = args[field.dataset.field] ?? ''
-				field.dispatchEvent(new Event('input', { bubbles: true }))
-			}
-			run.click()
+		last = performance.now()
+		// What the user had left in the form, such as an older version, is not what was asked.
+		for (const field of pane.querySelectorAll('.mcpi-form [data-field]')) {
+			field.value = args[field.dataset.field] ?? ''
+			field.dispatchEvent(new Event('input', { bubbles: true }))
 		}
-		if (!run.disabled) return start()
-		// A call of this tool is on its way: its answer may be older than what was saved. One more, right after it.
-		waiting?.disconnect()
-		waiting = new MutationObserver(() => {
-			if (run.disabled) return
-			waiting.disconnect()
-			start()
-		})
-		waiting.observe(run, { attributes: true, attributeFilter: ['disabled'] })
+		run.click()
 	}
-	/** @type {MutationObserver | undefined} */
-	let waiting
+
+	/** A call of this tool is on its way: its answer may be older than what is asked. The reading comes right after it. */
+	function afterCall(run) {
+		waiting = true
+		const end = new MutationObserver(() => {
+			if (run.disabled) return
+			end.disconnect()
+			readNext()
+		})
+		end.observe(run, { attributes: true, attributeFilter: ['disabled'] })
+	}
 	return { reread }
 }

@@ -540,12 +540,11 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 				)
 			)
 			assert.equal(href, `${site.studio}/embed/studio/a1/?token=${TOKEN}&tab=texture&save=1`)
-			// The studio follows with a job: it may tell this page that it saved, and learns its origin, not its address.
 			assert.deepEqual(
 				await run(
 					`(({ rel, referrerPolicy, target }) => ({ rel, referrerPolicy, target }))(document.getElementById('studio-link'))`
 				),
-				{ rel: 'opener', referrerPolicy: 'origin', target: '_blank' }
+				{ rel: 'noopener noreferrer', referrerPolicy: 'no-referrer', target: '_blank' }
 			)
 			const answer = await until('the answer of studio_open', () =>
 				run(`${pane}.querySelector('.mcpi-res').textContent`, frame)
@@ -564,52 +563,37 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 		}
 	)
 
-	await t.test('a studio that saves makes the frame read the asset again', async () => {
-		const calls = () => site.sent.filter(({ body }) => body.includes('"tools/call"'))
-		const status = () => run(`document.getElementById('status').textContent`)
+	await t.test('a studio in its tab has no way back to the page', async () => {
 		await run(`document.getElementById('studio-link').click()`)
 		const { targetId } = await until('the studio in its tab', () =>
 			targets.findLast(({ type, url }) => type === 'page' && url.startsWith(site.studio))
 		)
 		const tab = await send('Target.attachToTarget', { targetId, flatten: true })
-		const inStudio = async (expression) => {
-			const { result, exceptionDetails } = await send(
-				'Runtime.evaluate',
-				{ expression, awaitPromise: true, returnByValue: true },
-				tab.sessionId
-			)
-			if (exceptionDetails)
-				throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text)
-			return result.value
-		}
-		await until('the page of the studio', () => inStudio(`document.readyState === 'complete'`))
-		// What the studio learns of this page: its origin, as the caller to write to, and nothing it may read.
-		assert.equal(await inStudio('document.referrer'), `${site.origin}/`)
-		assert.equal(
-			await inStudio(
-				`(() => { try { return opener.document.title } catch { return 'closed' } })()`
-			),
-			'closed'
+		const inStudio = async (expression) =>
+			(
+				await send(
+					'Runtime.evaluate',
+					{ expression, awaitPromise: true, returnByValue: true },
+					tab.sessionId
+				)
+			).result.value
+		await until('the page of the studio', () =>
+			inStudio(`document.readyState === 'complete' && Boolean(document.querySelector('h1'))`)
 		)
-		const say = (message) =>
-			inStudio(
-				`opener.postMessage(${JSON.stringify(message)}, ${JSON.stringify(site.origin)})`
-			)
-		const saved = {
-			source: 'gripforge-studio',
-			type: 'saved',
-			assetId: 'a1',
-			versionId: 'v-2',
-			versionNumber: 2,
-			tab: 'marker-of-the-message'
-		}
-		// Whatever is not that message, from that origin, about that asset: nothing is asked.
+		// The studio of the trial is isolated as the real one is.
+		assert.equal(await inStudio('crossOriginIsolated'), true)
+		assert.equal(await inStudio('opener === null'), true)
+		assert.equal(await inStudio('document.referrer'), '')
+		await send('Target.closeTarget', { targetId })
+	})
+
+	await t.test('the button of the page makes the frame read the asset again', async () => {
+		const calls = () => site.sent.filter(({ body }) => body.includes('"tools/call"'))
 		const before = calls().length
-		await say({ ...saved, type: 'ready' })
-		await say({ ...saved, assetId: 'a2' })
-		await say({ type: 'reread', tool: 'asset_get', args: { asset_id: 'a1' } })
-		await run(`postMessage(${JSON.stringify(saved)}, location.origin)`)
-		await run(`parent.postMessage(${JSON.stringify(saved)}, '*')`, frame)
+		// The words of a studio that saved, from the page itself or from the frame: nobody listens.
+		const saved = JSON.stringify({ source: 'gripforge-studio', type: 'saved', assetId: 'a1' })
+		await run(`postMessage(${saved}, location.origin)`)
+		await run(`parent.postMessage(${saved}, '*')`, frame)
 		await wait(500)
 		assert.equal(calls().length, before)
 
@@ -622,8 +606,14 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 			})()`,
 			frame
 		)
-		await say(saved)
+		assert.equal(
+			await run(`document.getElementById('studio-reread').textContent`),
+			'Read the asset again'
+		)
+		await run(`document.getElementById('studio-reread').click()`)
 		await until('the asset read again', async () => calls().length > before)
+		// One click, one reading: nothing asks again by itself.
+		await wait(3000)
 		const [call, ...others] = calls().slice(before)
 		assert.deepEqual(others, [])
 		assert.deepEqual(JSON.parse(call.body).params.name, 'asset_get')
@@ -634,15 +624,19 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 			run(`${pane}?.querySelector('.mcpi-res')?.textContent`, frame)
 		)
 		assert.match(answer, /asset_id/)
-		assert.match(await status(), /saved/)
 		const inFrame = await run(`document.documentElement.outerHTML`, frame)
-		for (const kept of [saved.tab, TOKEN, site.studio, KEY])
+		for (const kept of [TOKEN, site.studio, KEY])
 			assert.ok(!inFrame.includes(kept), `the frame read ${kept}`)
 		assert.equal(
 			await run(`document.getElementById('frame').getAttribute('sandbox')`),
 			'allow-scripts'
 		)
-		await send('Target.closeTarget', { targetId })
+
+		// Fifty clicks at once: one reading now, one after the pause of the frame, and no more.
+		const once = calls().length
+		await run(`for (let i = 0; i < 50; i++) document.getElementById('studio-reread').click()`)
+		await wait(6000)
+		assert.equal(calls().length - once, 2)
 		// Back to the sheet the next steps look at.
 		await run(
 			`[...document.querySelectorAll('.mcpi-pick')].find((pick) => pick.textContent === 'studio_open').click()`,
@@ -669,6 +663,11 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 				return { x, y }
 			})()`
 		)
+		// The browser finds what is under the mouse from what it last drew: it must have drawn the scrolled page, in front.
+		await send('Page.bringToFront', {}, sessionId)
+		const drawn =
+			'new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))'
+		for (const context of [frame, undefined]) await run(drawn, context)
 		for (const type of ['mousePressed', 'mouseReleased'])
 			await send(
 				'Input.dispatchMouseEvent',

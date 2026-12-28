@@ -69,8 +69,8 @@ export function sheetsOf(manifest, notPlayed = settingsOf().notPlayed) {
 }
 
 /**
- * The tool that reads an asset again after a studio saved it: the one the settings name, if the explorer plays it as a tool
- * that only reads and if an asset is enough for it. Otherwise null, and nothing is read again.
+ * The tool that reads an asset again, once a studio may have saved it: the one the settings name, if the
+ * explorer plays it as a tool that only reads and if an asset is enough for it. Otherwise null, and nothing is read again.
  *
  * @param {{ tools: any[] }} manifest
  * @param {{ reread?: string, notPlayed?: import('./src/host/policy.js').NotPlayed }} [settings]
@@ -224,11 +224,12 @@ const hostHtml = (server) => `<!doctype html>
 <aside id="studio" hidden>
 <h2 data-text="opened"></h2>
 <p id="studio-by"></p>
-<p><a id="studio-link" class="action" target="_blank" rel="noopener noreferrer" data-text="openStudio"></a>
+<p><a id="studio-link" class="action" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-text="openStudio"></a>
 <span id="studio-refused" data-text="linkRefused" hidden></span></p>
+<p><button type="button" class="quiet" id="studio-reread" data-text="reread" hidden></button></p>
 <p class="mute" id="studio-expires"></p>
 <ul id="studio-warnings"></ul>
-<p><a id="studio-doc" target="_blank" rel="noopener noreferrer"></a></p>
+<p><a id="studio-doc" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"></a></p>
 </aside>
 <aside id="links" hidden>
 <h2 data-text="links"></h2>
@@ -236,7 +237,7 @@ const hostHtml = (server) => `<!doctype html>
 <ul id="links-list"></ul>
 </aside>
 <aside id="doc" hidden>
-<p><a id="doc-link" target="_blank" rel="noopener noreferrer"></a></p>
+<p><a id="doc-link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"></a></p>
 </aside>
 <main id="tools"></main>
 <footer>

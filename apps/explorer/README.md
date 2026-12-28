@@ -36,21 +36,19 @@ No quote here: a tool that says what a generation costs is shown, and left to th
 one of them is not played. `tools` is there for a tool the contract gives no way to recognise; it is empty. A name the
 contract no longer has does nothing: take it out.
 
-## A studio that saves
+## Reading an asset again
 
-A studio that GripForge follows with a job opens in its tab with a way to write to this page (`rel="opener"`), and reads the
-origin of the page to know where to write, never its address. It must be of another origin than the page: it can then read
-nothing of it. Every other page opens without either.
+A studio opens in its own tab, which cannot reach this page: `rel="noopener noreferrer"`, `referrerpolicy="no-referrer"`,
+like every link here. So the page does not know when the user saved. Under the link, the button "Read the asset again" asks
+the frame to run the tool named by `reread` in [explorer.json](explorer.json), on the asset the frame asked to open. One
+click asks once, and nothing is asked without a click. The build keeps that tool only if it is played, only reads, and
+needs nothing but an asset; without one, the button is not there.
 
-When that studio says it saved, the page asks the frame to read the asset again. The message counts when it comes from the
-origin the server gave for that studio, when it is `saved`, and when it names the asset the frame asked to open. Nothing
-of it goes to the frame: the page sends `reread`, with the tool named by `reread` in [explorer.json](explorer.json) and that
-asset. The build keeps that tool only if it is played, only reads, and needs nothing but an asset. The frame runs it on its
-sheet, and the request goes through the page like any other.
+The frame runs the tool on its sheet, and the request goes through the page like any other. It leaves two seconds at least
+between two readings, and one at most waits, the last one asked: whatever the page sends, the server is not called in a loop.
 
-The studio only writes to an origin the site accepts: the one that serves the explorer must be in the list of the site. A
-page sent with `Cross-Origin-Opener-Policy: same-origin` loses the way back of a tab: there, show the studio in a frame of
-the page, next to the closed one, as said in [src/host](src/host/README.md).
+A page that shows the studio itself, in a frame next to the closed one, can ask when the studio says it saved: see
+[src/host](src/host/README.md).
 
 ## Build
 
@@ -190,16 +188,14 @@ une génération est montré et laissé à l'agent. Le réglage `notPlayed` d'[e
 nommer : `needs` liste des besoins du contrat, et un outil qui répond à l'un d'eux ne se joue pas ; `tools`, vide, sert
 pour un outil que le contrat ne permet pas de reconnaître. Un nom que le contrat n'a plus ne fait rien : le retirer.
 
-**Un studio qui enregistre.** Un studio que GripForge suit par un travail s'ouvre dans son onglet avec de quoi écrire à cette
-page (`rel="opener"`), et lit l'origine de la page pour savoir où écrire, jamais son adresse. Il doit être d'une autre
-origine que la page : il n'en lit alors rien. Toute autre page s'ouvre sans l'un ni l'autre. Quand ce studio dit qu'il a
-enregistré, la page demande au cadre de relire l'asset. Le message compte s'il vient de l'origine que le serveur a donnée pour
-ce studio, si c'est `saved`, et s'il nomme l'asset que le cadre a demandé d'ouvrir. Rien n'en passe au cadre : la page envoie
-`reread`, avec l'outil nommé par `reread` dans [explorer.json](explorer.json) et cet asset. La construction ne garde cet outil
-que s'il se joue, ne fait que lire, et n'a besoin que d'un asset. Le cadre le lance sur sa fiche, et la demande passe par la
-page comme toute autre. Le studio n'écrit qu'à une origine que le site admet : celle qui sert l'explorateur doit être dans
-sa liste. Une page envoyée avec `Cross-Origin-Opener-Policy: same-origin` perd le retour d'un onglet : y montrer le studio
-dans un cadre de la page, à côté du cadre fermé, voir [src/host](src/host/README.md).
+**Relire un asset.** Un studio s'ouvre dans son onglet, qui ne peut pas joindre cette page : `rel="noopener noreferrer"` et
+`referrerpolicy="no-referrer"`, comme tous les liens d'ici. La page ne sait donc pas quand l'utilisateur a enregistré. Sous le
+lien, le bouton « Relire l'asset » demande au cadre de lancer l'outil nommé par `reread` dans [explorer.json](explorer.json),
+sur l'asset que le cadre a demandé d'ouvrir. Un clic demande une fois, et rien n'est demandé sans clic. La construction ne garde
+cet outil que s'il se joue, ne fait que lire, et n'a besoin que d'un asset ; sans lui, pas de bouton. Le cadre laisse deux
+secondes au moins entre deux relectures, et une seule attend au plus, la dernière demandée : quoi que la page envoie, le
+serveur n'est pas appelé en boucle. Une page qui montre elle-même le studio, dans un cadre à côté du cadre fermé, peut demander
+la relecture quand le studio dit avoir enregistré : voir [src/host](src/host/README.md).
 
 **Construire.** `npm ci` dans ce dossier, puis `node build.mjs`, qui écrit `dist/`. Options : `--server` (le seul
 serveur que la page peut joindre ; un chemin comme `/mcp` désigne le site qui sert la page), `--docs` (où chaque outil

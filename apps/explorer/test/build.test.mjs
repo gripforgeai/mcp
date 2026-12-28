@@ -378,18 +378,45 @@ test('the tool that reads an asset again is one the explorer plays, and only rea
 		assert.equal(rereadToolOf(manifest, { reread: name }), null, name)
 })
 
-test('the frame only obeys the page to run a tool that reads, with plain texts', () => {
+/**
+ * sheets.js in a page of one tool, `a_get`, whose button is `run`. `later(ms)` moves the time forward; `runs` holds the
+ * asset of each call.
+ */
+function sheetsInPage() {
+	let now = 0
+	let timers = []
+	const observers = new Set()
 	const searched = []
+	const runs = []
+	const field = { value: 'left by the user', dataset: { field: 'asset_id' }, dispatchEvent() {} }
+	const run = { disabled: false, isConnected: true, click: () => runs.push(field.value) }
+	const pane = {
+		dataset: { item: 'a_get' },
+		querySelector: (selector) => (selector === '.mcpi-run' ? run : null),
+		querySelectorAll: (selector) => (selector.includes('data-field') ? [field] : [])
+	}
 	const context = {
 		document: {
 			body: {},
-			querySelectorAll: (selector) => {
+			querySelectorAll(selector) {
 				searched.push(selector)
-				return []
+				if (selector === '.mcpi-pick') return [{ textContent: 'a_get', click() {} }]
+				return selector === '.mcpi-pane' ? [pane] : []
 			}
 		},
+		Event: class {},
+		performance: { now: () => now },
+		setTimeout: (action, delay) => timers.push({ action, at: now + delay }),
 		MutationObserver: class {
-			observe() {}
+			constructor(heard) {
+				this.heard = heard
+			}
+			observe(target) {
+				if (target === run) observers.add(this)
+			}
+			disconnect() {
+				observers.delete(this)
+			}
 		}
 	}
 	context.window = context
@@ -399,6 +426,26 @@ test('the frame only obeys the page to run a tool that reads, with plain texts',
 		options: { sheets: { plays: { a_get: 'read', a_open: 'open', a_save: null }, texts: {} } }
 	})
 	searched.length = 0
+	return {
+		reread,
+		runs,
+		searched,
+		later(ms) {
+			now += ms
+			const due = timers.filter(({ at }) => at <= now)
+			timers = timers.filter(({ at }) => at > now)
+			for (const { action } of due) action()
+		},
+		busy(disabled) {
+			run.disabled = disabled
+			for (const observer of [...observers]) observer.heard()
+		}
+	}
+}
+const asked = (asset) => ({ tool: 'a_get', args: { asset_id: asset } })
+
+test('the frame only obeys the page to run a tool that reads, with plain texts', () => {
+	const { reread, searched, runs } = sheetsInPage()
 	for (const message of [
 		{ tool: 'a_open', args: { asset_id: 'a1' } },
 		{ tool: 'a_save', args: { asset_id: 'a1' } },
@@ -410,8 +457,59 @@ test('the frame only obeys the page to run a tool that reads, with plain texts',
 	])
 		reread(message)
 	assert.deepEqual(searched, [], 'the frame looked for a tool to run')
-	reread({ tool: 'a_get', args: { asset_id: 'a1' } })
-	assert.notDeepEqual(searched, [])
+	reread(asked('a1'))
+	assert.deepEqual(runs, ['a1'])
+})
+
+test('the frame never reads again more than once every two seconds, whatever the page sends', () => {
+	const { reread, runs, later } = sheetsInPage()
+	// A message every 10 ms for 5 s: at 0, 2 and 4 s, then the one that was waiting.
+	for (let sent = 0; sent < 500; sent++) {
+		reread(asked(`a${sent}`))
+		later(10)
+	}
+	assert.equal(runs.length, 3)
+	later(2000)
+	// One was waiting: the last one asked, not a queue.
+	assert.equal(runs.length, 4)
+	assert.equal(runs.at(-1), 'a499')
+	later(60_000)
+	assert.equal(runs.length, 4)
+	// Later, one message is one reading, at once.
+	reread(asked('b1'))
+	assert.equal(runs.length, 5)
+})
+
+test('a reading asked while the tool is running waits for its end, and only one waits', () => {
+	const { reread, runs, later, busy } = sheetsInPage()
+	busy(true)
+	for (const asset of ['a1', 'a2', 'a3']) reread(asked(asset))
+	later(10_000)
+	assert.deepEqual(runs, [])
+	busy(false)
+	assert.deepEqual(runs, ['a3'])
+	later(10_000)
+	busy(true)
+	busy(false)
+	assert.deepEqual(runs, ['a3'])
+})
+
+test('no page that the explorer opens can reach back to it, and no other window is listened to', (t) => {
+	const { read } = built(t)
+	const links = [...read('index.html').matchAll(/<a [^>]*target="_blank"[^>]*>/g)].map(
+		([tag]) => tag
+	)
+	assert.ok(links.length >= 3)
+	for (const tag of links) {
+		assert.match(tag, /rel="noopener noreferrer"/)
+		assert.match(tag, /referrerpolicy="no-referrer"/)
+	}
+	const main = read('host/main.js').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '')
+	assert.doesNotMatch(main, /['"]opener['"]|\.rel\s*=|\.referrerPolicy\s*=|rereadOf/)
+	assert.match(
+		main,
+		/addEventListener\('message', \(event\) => \{\s+if \(!frame \|\| event\.source !== frame\.contentWindow \|\| event\.origin !== 'null'\) return/
+	)
 })
 
 test('the page keeps the key in memory: no storage, no address, no console', (t) => {

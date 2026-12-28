@@ -24,7 +24,8 @@ export const TEXTS = {
 		openedBy: 'Address given by the server for {tool}.',
 		openStudio: 'Open the studio',
 		expires: 'Valid until {time}.',
-		reread: 'The studio saved a version: the asset is read again below.',
+		reread: 'Read the asset again',
+		rereadAsked: 'The asset is read again below.',
 		linkRefused: 'The server gave an address that this page does not open.',
 		links: 'Addresses of the last answer',
 		linksHelp:
@@ -58,7 +59,8 @@ export const TEXTS = {
 		openedBy: 'Adresse donnée par le serveur pour {tool}.',
 		openStudio: 'Ouvrir le studio',
 		expires: "Valable jusqu'à {time}.",
-		reread: "Le studio a enregistré une version : l'asset est relu ci-dessous.",
+		reread: "Relire l'asset",
+		rereadAsked: "L'asset est relu ci-dessous.",
 		linkRefused: "Le serveur a donné une adresse que cette page n'ouvre pas.",
 		links: 'Adresses de la dernière réponse',
 		linksHelp:

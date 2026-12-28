@@ -71,9 +71,13 @@ export async function startSite({ folder, keys, answers }) {
 	const stun = [own?.address, '127.0.0.1']
 		.filter(Boolean)
 		.map((address) => `stun:${address}:${datagrams.address().port}`)
-	/** Where a studio opens: another origin than the page, as the real one. */
+	/** Where a studio opens: another origin than the page, and isolated by the headers of the real one. */
 	const studio = await listen((request, response) => {
-		response.writeHead(200, { 'content-type': 'text/html' })
+		response.writeHead(200, {
+			'content-type': 'text/html',
+			'cross-origin-opener-policy': 'same-origin',
+			'cross-origin-embedder-policy': 'credentialless'
+		})
 		response.end('<!doctype html><title>Studio</title><h1>Studio of the trial</h1>')
 	})
 	const backend = await startFakeBackend({ keys, answers: answers(studio.origin) })

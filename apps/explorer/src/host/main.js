@@ -4,7 +4,7 @@
 // It stores nothing and writes nothing in the console.
 import data from './data.js'
 import { createRelay, Refused } from './relay.js'
-import { isFollowed, rereadOf } from './studio.js'
+import { rereadAsset } from './studio.js'
 import { fill, langOf, TEXTS, TOOL_UI_EN, TOOL_UI_FR } from './texts.js'
 
 const lang = langOf(location.search, navigator.languages)
@@ -36,10 +36,10 @@ let port = null
 let listed = new Set()
 
 /**
- * The studios opened with this key that may say they saved, by asset. An older tab may still be open.
- * @type {Map<string, { origin: string, opened: import('./relay.js').Opened }>}
+ * What the button "Read the asset again" sends to the frame, for the studio shown.
+ * @type {import('./studio.js').Reread | null}
  */
-const followed = new Map()
+let reread = null
 
 const status = (text) => ($('status').textContent = text)
 
@@ -66,20 +66,16 @@ const docs = new URL(data.docs, location.href).href
 const docAddress = (tool) => new URL(`${encodeURIComponent(tool)}/`, docs).href
 
 /** @param {import('./relay.js').Opened} opened */
-function showStudio(opened) {
-	const { tool, href, assetId, expiresAt, warnings } = opened
+function showStudio({ tool, href, assetId, expiresAt, warnings }) {
 	const panel = $('studio')
 	const link = /** @type {HTMLAnchorElement} */ ($('studio-link'))
 	$('studio-by').textContent = fill(texts.openedBy, { tool })
 	link.hidden = !href
 	if (href) link.href = href
 	else link.removeAttribute('href')
-	// A studio that can say it saved keeps a way to write to this page, and reads its origin to know where to write:
-	// never its address. Any other page gets neither.
-	const back = isFollowed(opened, location.origin)
-	link.rel = back ? 'opener' : 'noopener noreferrer'
-	link.referrerPolicy = back ? 'origin' : 'no-referrer'
-	if (back && href && assetId) followed.set(assetId, { origin: new URL(href).origin, opened })
+	// The studio opens in a tab that cannot reach this page, so it cannot say that it saved: the user asks.
+	reread = href ? rereadAsset(assetId, data.reread) : null
+	$('studio-reread').hidden = !reread
 	$('studio-refused').hidden = Boolean(href)
 	const time = expiresAt ? new Date(expiresAt) : null
 	$('studio-expires').textContent =
@@ -116,6 +112,7 @@ function showLinks(links) {
 							href,
 							target: '_blank',
 							rel: 'noopener noreferrer',
+							referrerPolicy: 'no-referrer',
 							// Where it leads, without what its query may carry.
 							textContent: new URL(href).host + new URL(href).pathname
 						})
@@ -157,24 +154,11 @@ async function onFrameMessage({ data: message }) {
 	}
 }
 
-/**
- * A studio of this page saved: the frame reads the asset again, with a tool it may run already. The message must come from
- * the origin that the server gave for a studio of that asset.
- */
-function onStudioMessage({ origin, data: message }) {
-	const known = followed.get(message?.assetId)
-	if (!port || !known || known.origin !== origin) return
-	const asked = rereadOf(message, known.opened, data.reread)
-	if (!asked) return
-	port.postMessage(asked)
-	status(texts.reread)
-}
-
 /** Closes the frame and forgets the key. */
 function forget(reason = texts.idle) {
 	key = ''
 	listed = new Set()
-	followed.clear()
+	reread = null
 	port?.postMessage({ type: 'stop' })
 	port?.close()
 	port = null
@@ -210,9 +194,7 @@ function connect(typed) {
 }
 
 addEventListener('message', (event) => {
-	if (!frame) return
-	if (event.source !== frame.contentWindow) return onStudioMessage(event)
-	if (event.origin !== 'null') return
+	if (!frame || event.source !== frame.contentWindow || event.origin !== 'null') return
 	if (event.data?.type !== 'gfx:ready' || port) return
 	const channel = new MessageChannel()
 	port = channel.port1
@@ -266,3 +248,8 @@ $('connection').addEventListener('submit', (event) => {
 	if (typed) connect(typed)
 })
 $('forget').addEventListener('click', () => forget())
+$('studio-reread').addEventListener('click', () => {
+	if (!port || !reread) return
+	port.postMessage(reread)
+	status(texts.rereadAsked)
+})

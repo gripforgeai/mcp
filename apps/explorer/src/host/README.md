@@ -6,7 +6,7 @@
 | `relay.js`  | The only code that calls the server. It checks the address, asks `policy.js`, writes the request again with the key, and gives the frame an answer cleaned by `clean.js`, with three headers, each in one form only. It keeps the addresses of an answer for the page. |
 | `clean.js`  | What the frame may read of an answer: read as JSON, cleaned value by value, written again. No key; a handle (`link:1`) in place of each field the contract declares as an address, and of each text that starts with `http://` or `https://`.                          |
 | `policy.js` | The closed list of what is passed on, and the rule that says whether a tool is played. No network, no DOM.                                                                                                                                                             |
-| `studio.js` | An address the server gave: where the page accepts to lead. A studio that saved: the message to the frame, or none.                                                                                                                                                    |
+| `studio.js` | An address the server gave: where the page accepts to lead. The message to the frame that reads an asset again.                                                                                                                                                        |
 | `texts.js`  | Every text, in English and in French, and the texts of the third-party tool that are replaced.                                                                                                                                                                         |
 | `host.css`  | The sheet of the page.                                                                                                                                                                                                                                                 |
 
@@ -26,9 +26,19 @@ and the options (language, texts, colours, address of the server, examples). On 
 (a request to pass on) and `doc` (the name of a tool whose documentation the user asked for); the page sends `response`,
 `refused`, `reread` (`{ type, tool, args }`: run this tool, which only reads, with these arguments) or `stop`. Nothing else.
 
-A page that shows the studio itself, in a frame of its own, reads the messages of the studio: it checks that they come from
-the window and the origin of that studio, gives them to `rereadOf(message, opened, data.reread)` of `studio.js`, where
-`opened` is what `onOpened` of the relay gave, and sends the result to the closed frame, as it is, when it is not null.
+The explorer sends `reread` when the user clicks its button. A page that shows the studio itself, in a frame of its own next to
+the closed one, can send it when the studio says it saved. That page **must** check both, on each message, before anything
+else:
+
+- `event.source` is the window of the frame where it shows that studio (`studioFrame.contentWindow`);
+- `event.origin` is exactly the origin of the address the server gave (`new URL(opened.href).origin`), never a part of it, a
+  list or `*`.
+
+One without the other is not enough: another window may have the same origin, and that frame may have gone elsewhere. The page
+then gives `event.data` to `rereadOf(message, opened, data.reread)` of `studio.js`, where `opened` is what `onOpened` of the
+relay gave (`assetId`, `followed`), and sends the result to the closed frame, as it is, when it is not null. The closed frame
+leaves two seconds at least between two readings and keeps one at most waiting: a studio that repeats itself does not make it
+call the server in a loop.
 
 **Français.** `main.js` dessine la page et le cadre fermé, garde la clé en mémoire, montre le lien d'un studio ouvert et
 celui de la documentation d'un outil. `relay.js` est le seul code qui appelle le serveur : il contrôle l'adresse,
@@ -38,10 +48,14 @@ déclare comme adresse et de chaque texte qui commence par `http://` ou `https:/
 une seule forme ; il garde les adresses d'une réponse pour la page, qui les liste. Le cadre n'a aucun réseau : ce
 qu'il lit ne peut pas sortir, et `clean.js` n'est pas ce qui protège. `policy.js` tient la liste fermée
 de ce qui passe et la règle qui dit si un outil se joue. `studio.js` juge où mène une adresse donnée par le serveur, et écrit le
-message au cadre quand un studio a enregistré. `texts.js` porte tous les textes, en anglais et en français. `build.mjs` ajoute `data.js`. La page envoie au cadre
-`response`, `refused`, `reread` (lancer cet outil, qui ne fait que lire, avec ces arguments) ou `stop`, et rien d'autre. Une page
-qui montre elle-même le studio dans un cadre contrôle que ses messages viennent de sa fenêtre et de son origine, les donne à
-`rereadOf(message, opened, data.reread)`, et envoie le résultat au cadre fermé, tel quel, s'il n'est pas null. Une page qui
+message qui fait relire un asset par le cadre. `texts.js` porte tous les textes, en anglais et en français. `build.mjs` ajoute `data.js`. La page envoie au cadre
+`response`, `refused`, `reread` (lancer cet outil, qui ne fait que lire, avec ces arguments) ou `stop`, et rien d'autre. L'explorateur envoie
+`reread` quand l'utilisateur clique sur son bouton. Une page qui montre elle-même le studio, dans un cadre à elle, peut l'envoyer
+quand le studio dit avoir enregistré. Elle **doit** contrôler les deux, à chaque message : `event.source` est la fenêtre du
+cadre où elle montre ce studio, et `event.origin` est exactement l'origine de l'adresse donnée par le serveur. L'un sans l'autre
+ne suffit pas. Elle donne ensuite `event.data` à `rereadOf(message, opened, data.reread)`, et envoie le résultat au cadre fermé,
+tel quel, s'il n'est pas null. Le cadre fermé laisse deux secondes au moins entre deux relectures et n'en garde qu'une en
+attente. Une page qui
 dessine elle-même le cadre garde ces devoirs : `sandbox="allow-scripts"` seul, `frame-src` limité à l'adresse de `frame.html`, la clé
 jamais dans un message, une adresse, un stockage ou la console, les demandes envoyées par `relay.js`, un cadre qui se
 charge deux fois est fermé. Elle doit être du site qui sert `frame.html` : le pont ne démarre rien pour une page d'une

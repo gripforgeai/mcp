@@ -1,7 +1,7 @@
 // The address of an opened studio: where the page accepts to lead.
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { isFollowed, rereadOf, studioLink } from '../src/host/studio.js'
+import { rereadAsset, rereadOf, studioLink } from '../src/host/studio.js'
 
 const ORIGINS = ['https://embed.gripforge.ai', 'https://gripforge.ai']
 
@@ -73,12 +73,18 @@ test('any other message of a studio asks for nothing', () => {
 	assert.equal(rereadOf(SAVED, OPENED, null), null)
 })
 
-test('only a studio of another origin, with a job, keeps a way back to the page', () => {
-	const page = 'https://gripforge.ai'
-	const embed = 'https://embed.gripforge.ai/embed/studio/a1/?token=abc'
-	assert.equal(isFollowed({ ...OPENED, href: embed }, page), true)
-	assert.equal(isFollowed({ ...OPENED, href: embed, followed: false }, page), false)
-	assert.equal(isFollowed({ ...OPENED, href: null }, page), false)
-	// A page of the same origin could read this one: it never gets its window.
-	assert.equal(isFollowed({ ...OPENED, href: `${page}/studios/3d/a1/mesh/` }, page), false)
+test('the page itself asks to read an asset again: the same message, for an asset it knows', () => {
+	assert.deepEqual(rereadAsset('a1', 'asset_get'), {
+		type: 'reread',
+		tool: 'asset_get',
+		args: { asset_id: 'a1' }
+	})
+	for (const [asset, tool] of [
+		[null, 'asset_get'],
+		[undefined, 'asset_get'],
+		['', 'asset_get'],
+		[['a1'], 'asset_get'],
+		['a1', null]
+	])
+		assert.equal(rereadAsset(asset, tool), null)
 })
