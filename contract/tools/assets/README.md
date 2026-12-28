@@ -237,7 +237,8 @@ one gesture each:
   `textures: compressed` gives the model with their lighter copy.
 - The skeleton itself, the levels of detail, the grip and the face are made by generators (`generator_list`): these tools
   read them, and they travel with the model. To paint a map by hand, or to fit an animation by eye: `studio_open`.
-- An asset that is neither a 3D model nor, where the tool takes one, an animation answers `asset.element_source`.
+- An asset that is neither a 3D model nor, where the tool takes one, an animation answers `asset.element_source`. So does a file
+  that cannot be read, or files of more than 256 MiB together: that work is for the studio.
 
 **Deleting.** [asset_delete](asset_delete.tool.json) needs a key with the scope `delete`, which no key has unless its owner
 ticked it. It works in two steps, and the first one deletes nothing:
@@ -498,7 +499,8 @@ le studio 3D, un geste chacun :
 - Le squelette lui-même, les niveaux de détail, la prise et le visage sont faits par des générateurs (`generator_list`) : ces
   outils les lisent, et ils voyagent avec le modèle. Peindre une carte à la main, ou ajuster une animation à l'œil :
   `studio_open`.
-- Un asset qui n'est ni un modèle 3D ni, quand l'outil en prend une, une animation rend `asset.element_source`.
+- Un asset qui n'est ni un modèle 3D ni, quand l'outil en prend une, une animation rend `asset.element_source`. De
+  même un fichier illisible, ou des fichiers de plus de 256 Mio ensemble : ce travail se fait dans le studio.
 
 **Supprimer.** [asset_delete](asset_delete.tool.json) demande une clé qui a la portée `delete`, qu'aucune clé n'a sans que
 son propriétaire l'ait cochée. Deux temps, et le premier ne supprime rien. Sans `confirm` : `removed` est ce qui partirait,

@@ -1059,6 +1059,15 @@ test('an asset of the wrong kind, an element that is not there, a model that can
 	const source = fix('asset.element_source')
 	assert.match(source.en, /asset_id.*from_asset_id/s)
 	assert.match(source.fr, /asset_id.*from_asset_id/s)
+	assert.match(source.en, /256 MiB/)
+	assert.match(source.fr, /256 Mio/)
+	// A new asset takes the licenses of what it is made from: they may not go together.
+	for (const name of EXTRACTS)
+		for (const code of ['asset.license_conflict', 'asset.license_invalid']) {
+			assert.ok(tool(name).errors.includes(code), `${name}, ${code}`)
+			assert.match(fix(code).en, /clip_extract or material_extract/, code)
+			assert.match(fix(code).fr, /clip_extract ou material_extract/, code)
+		}
 	for (const name of ELEMENTS) assert.ok(!tool(name).errors.includes('asset.pack_route'), name)
 })
 

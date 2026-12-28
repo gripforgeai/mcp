@@ -178,6 +178,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   `proposals` does not list them. `keep` is told with the `tags` it needs.
 - Changed: the job of `studio_open` says when to read it (`poll_after_s`), as the other jobs do.
 - Fixed: the explorer speaks the current protocol: the page passes `mcp-method` and `mcp-name`, written from the message it judged.
+- Fixed: `clip_extract` and `material_extract` declare the licenses that do not go together (`asset.license_conflict`,
+  `asset.license_invalid`), and `asset.element_source` also covers files of more than 256 MiB.
 - Changed: the texts say that the yes to a change of the team works 10 minutes, and that `workspace.team_changed` may mean that it
   is too old or was already used.
 - Fixed: the recipe `studio` says what an agent sees when a visual effect is saved: the job ends before the settings are written,
