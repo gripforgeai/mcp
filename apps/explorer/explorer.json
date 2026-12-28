@@ -2,7 +2,7 @@
   "server": "https://gripforge.ai/mcp",
   "docs": "https://gripforge.ai/mcp-docs/",
   "studioOrigins": ["https://gripforge.ai", "https://embed.gripforge.ai"],
-  "timeout": 60000,
+  "timeout": 45000,
   "reread": "asset_get",
   "notPlayed": { "needs": ["quote"], "tools": [] },
   "colors": {}

@@ -168,8 +168,10 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   `mcp/guides/studio` says how to create, edit and save an effect, and `mcp/guides/import` which files make one.
   A server opens these pages once it has this copy of the addresses.
 - Fixed: in the explorer, the answer to a call of a key that was replaced or forgotten no longer shows; the page says whether a
-  reading started, waits or was not done; a server that does not answer is given up after 60 seconds; "Cancel"
+  reading started, waits or was not done; a server that does not answer is given up after 45 seconds; "Cancel"
   gives the request up, and its late answer does not show.
+- Fixed: in the explorer, the message about a server that does not answer is the one shown: the page gives up at 45 seconds, before
+  the third-party tool does at 60. A test reads the time of the tool, and asks for 10 seconds between the two.
 
 ## 0.1.168
 

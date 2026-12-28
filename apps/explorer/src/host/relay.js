@@ -99,8 +99,11 @@ const json = (status, message) => ({
 	body: message ? JSON.stringify(message) : ''
 })
 
-/** Time the server has to answer, in milliseconds, unless the page says another one. */
-export const PATIENCE = 60_000
+/**
+ * Time the server has to answer, in milliseconds, unless the page says another one. The third-party tool gives a
+ * request up by itself after 60 seconds: the page must end well before it, or nobody reads what the page says.
+ */
+export const PATIENCE = 45_000
 /** The code of a JSON-RPC error for a request that got no answer in time, as the MCP SDK writes it. */
 const NO_ANSWER = -32001
 

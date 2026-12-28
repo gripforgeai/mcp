@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import { rmSync } from 'node:fs'
 import test from 'node:test'
 import { setTimeout as wait } from 'node:timers/promises'
-import { build } from '../root.mjs'
+import { build, settingsOf } from '../root.mjs'
 import { temporaryFolder } from '../temporary.mjs'
 import { findChrome, startChrome } from './chrome.mjs'
 import { startSite } from './site.mjs'
@@ -42,8 +42,9 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 	assert.ok(program, 'no Chrome in PATH: this trial needs the browser of the computer')
 	const out = temporaryFolder('gfx-page-')
 	t.after(() => rmSync(out, { recursive: true, force: true }))
+	let folder = out
 	const site = await startSite({
-		folder: () => out,
+		folder: () => folder,
 		keys: { [KEY]: ['read', 'write'] },
 		answers: (studio) => ({
 			studio_open: () => ({
@@ -56,13 +57,8 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 		})
 	})
 	t.after(() => site.close())
-	const built = build({
-		out,
-		server: '/mcp',
-		docs: '/mcp-docs/',
-		studioOrigins: [site.studio],
-		timeout: PATIENCE
-	})
+	const place = { server: '/mcp', docs: '/mcp-docs/', studioOrigins: [site.studio] }
+	const built = build({ ...place, out, timeout: PATIENCE })
 
 	const chrome = await startChrome(program)
 	// The browser never outlives the trial: closed when it ends, and before the time given to the trial runs out.
@@ -117,9 +113,9 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 			throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text)
 		return result.value
 	}
-	const until = async (what, read, wanted = Boolean) => {
+	const until = async (what, read, wanted = Boolean, seconds = 15) => {
 		let last
-		for (let i = 0; i < 150; i++) {
+		for (let i = 0; i < seconds * 10; i++) {
 			try {
 				last = await read()
 				if (wanted(last)) return last
@@ -971,6 +967,38 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 				Boolean
 			)
 			assert.deepEqual(alone, { state: 'refused', tool: false, scripts: 2 })
+		}
+	)
+
+	await t.test(
+		'with the time the page really gives, the page gives up before the third-party tool does',
+		async () => {
+			// The page as it is delivered: the tool has a time of its own, and the one that ends first is the one that speaks.
+			folder = temporaryFolder('gfx-real-')
+			t.after(() => rmSync(folder, { recursive: true, force: true }))
+			build({ ...place, out: folder })
+			await send('Page.navigate', { url: `${site.origin}/index.html?lang=en` }, sessionId)
+			await until('the page', () => run(`document.getElementById('status')?.textContent`))
+			frame = await connect()
+			let answer = () => {}
+			site.gate.hold = (body) =>
+				isOpening(body) ? new Promise((resolve) => (answer = resolve)) : undefined
+			const pane = await openStudio()
+			const seconds = settingsOf().timeout / 1000
+			const said = new RegExp(`did not answer within ${seconds} seconds`)
+			await until('the call under way', () =>
+				run(`${pane}.querySelector('.mcpi-run').disabled`, frame)
+			)
+			await until(
+				'the button again',
+				() => run(`!${pane}.querySelector('.mcpi-run').disabled`, frame),
+				Boolean,
+				seconds + 30
+			)
+			answer()
+			site.gate.hold = () => undefined
+			assert.match(await run(`document.getElementById('status').textContent`), said)
+			assert.match(await run(`${pane}.querySelector('.mcpi-res').textContent`, frame), said)
 		}
 	)
 })

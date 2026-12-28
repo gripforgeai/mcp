@@ -8,4 +8,4 @@ export const fromRoot = (path) => import(pathToFileURL(join(repositoryRoot(), pa
 
 /** @returns {Promise<{ startFakeBackend: Function, readManifest: Function }>} */
 export const fakeBackend = () => fromRoot('test/support/fake-backend/index.mjs')
-export { build, repositoryRoot } from '../build.mjs'
+export { build, repositoryRoot, settingsOf } from '../build.mjs'

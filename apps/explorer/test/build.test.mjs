@@ -15,6 +15,7 @@ import {
 	settingsOf,
 	sheetsOf
 } from '../build.mjs'
+import { PATIENCE } from '../src/host/relay.js'
 import { TEXTS } from '../src/host/texts.js'
 import { temporaryFolder } from './temporary.mjs'
 
@@ -685,4 +686,27 @@ test('what the page says of a wait is what happens, in both languages', () => {
 		assert.match(TEXTS[lang].noAnswer, check)
 		assert.match(TEXTS[lang].rereadQueued ?? '', after)
 	}
+})
+
+test('the page gives up well before the third-party tool does, so that its message is the one read', (t) => {
+	// The time of the tool is in its code, and no option of it changes that: it is read in the script that is delivered.
+	const { read } = built(t)
+	const frame = read('frame.html')
+	const [, name] =
+		/=\w+\?\.timeout\?\?([\w$]+)[^;]{0,80}"Request timed out",\{timeout:/.exec(frame) ?? []
+	assert.ok(name, 'where the tool gives a request up was not found: read its new code')
+	const values = [
+		...frame.matchAll(
+			new RegExp(`(?:var |let |const |,)${name.replaceAll('$', '\\$')}=([\\d.e]+)[,;]`, 'g')
+		)
+	].map(([, value]) => Number(value))
+	assert.equal(values.length, 1, 'the time of the tool')
+	const [tool] = values
+	assert.ok(tool >= 1000, `${tool} is not a time in milliseconds`)
+	const page = Number(/"timeout": (\d+)/.exec(read('host/data.js'))?.[1])
+	for (const [who, time] of [
+		['explorer.json', page],
+		['relay.js without a time', PATIENCE]
+	])
+		assert.ok(tool - time >= 10_000, `${who}: ${time} ms, and the tool gives up at ${tool} ms`)
 })
