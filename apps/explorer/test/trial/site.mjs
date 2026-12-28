@@ -84,6 +84,8 @@ export async function startSite({ folder, keys, answers }) {
 	/** What the page sent to the MCP server: the headers and the body of each request. */
 	const sent = []
 	const docs = []
+	/** The bodies of the calls that the page gave up before their answer. */
+	const givenUp = []
 	/** What /mcp waits for before it answers: the trial sets it to hold a call, by its body. */
 	const gate = {
 		hold: /** @type {(body: string) => Promise<void> | undefined} */ (() => undefined)
@@ -95,6 +97,7 @@ export async function startSite({ folder, keys, answers }) {
 		if (pathname === '/mcp') {
 			const body = await bodyOf(request)
 			sent.push({ method: request.method, headers: request.headers, body })
+			response.on('close', () => response.writableFinished || givenUp.push(body))
 			const headers = new Headers()
 			for (const [name, value] of Object.entries(request.headers))
 				if (!['host', 'connection', 'content-length'].includes(name))
@@ -144,6 +147,7 @@ export async function startSite({ folder, keys, answers }) {
 		outside: { origin: out.origin, stun, ...outside },
 		sent,
 		gate,
+		givenUp,
 		docs,
 		pages,
 		manifest: readManifest(),

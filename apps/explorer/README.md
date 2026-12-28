@@ -59,7 +59,7 @@ the server would still answer is not shown, neither by the page nor by the frame
 
 The server has 60 seconds to answer in full (`timeout` in [explorer.json](explorer.json), in milliseconds). Past that, the
 request is given up, the page and the sheet of the tool say so, and the button works again. The server may still have done
-what was asked: here, it only reads, or opens a studio. "Cancel", in the sheet, stops waiting before that.
+what was asked: here, it only reads, or opens a studio. "Cancel", in the sheet, gives the request up before that, and a late answer is not shown.
 
 ## Build
 
@@ -213,7 +213,8 @@ la relecture quand le studio dit avoir enregistré : voir [src/host](src/host/RE
 demandes sont abandonnées, et ce que le serveur répondrait encore ne se montre ni dans la page ni dans le cadre. Le serveur a
 60 secondes pour répondre en entier (`timeout` dans [explorer.json](explorer.json), en millisecondes). Ensuite, la demande
 est abandonnée, la page et la fiche de l'outil le disent, et le bouton remarche. Le serveur peut avoir fait ce qui était
-demandé : ici, il ne fait que lire, ou ouvrir un studio. « Annuler », dans la fiche, cesse d'attendre avant.
+demandé : ici, il ne fait que lire, ou ouvrir un studio. « Annuler », dans la fiche, abandonne la demande avant, et une réponse tardive ne se
+montre pas.
 
 **Construire.** `npm ci` dans ce dossier, puis `node build.mjs`, qui écrit `dist/`. Options : `--server` (le seul
 serveur que la page peut joindre ; un chemin comme `/mcp` désigne le site qui sert la page), `--docs` (où chaque outil

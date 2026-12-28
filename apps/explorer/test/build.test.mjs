@@ -15,6 +15,7 @@ import {
 	settingsOf,
 	sheetsOf
 } from '../build.mjs'
+import { TEXTS } from '../src/host/texts.js'
 import { temporaryFolder } from './temporary.mjs'
 
 const here = join(import.meta.dirname, '..')
@@ -546,7 +547,19 @@ test('the frame tells the page what became of a reading: started, waiting, or no
 	const running = sheetsInPage()
 	running.busy(true)
 	running.reread(asked('a1'))
-	assert.deepEqual(running.said, ['reread waiting'])
+	running.reread(asked('a2'))
+	assert.deepEqual(running.said, ['reread queued', 'reread queued'])
+	running.busy(false)
+	assert.equal(running.said.at(-1), 'reread started')
+
+	// The pause ends while a call of the user is on its way: the reading now waits for that call.
+	const both = sheetsInPage()
+	both.reread(asked('a1'))
+	both.later(100)
+	both.reread(asked('a2'))
+	both.busy(true)
+	both.later(2000)
+	assert.deepEqual(both.said, ['reread started', 'reread waiting', 'reread queued'])
 
 	// No sheet for this tool on the screen, or a button that starts nothing: nothing was read, and nothing waits.
 	for (const spoil of ['removeSheet', 'breakButton']) {
@@ -651,4 +664,25 @@ test('the tests write under TMPDIR, and nowhere by themselves', () => {
 	)
 	assert.ok(made.startsWith(join(parent, 'gfx-here-')), made)
 	rmSync(base, { recursive: true, force: true })
+})
+
+test('what the page says of a wait is what happens, in both languages', () => {
+	for (const [lang, may, check, after] of [
+		[
+			'en',
+			/may still have done what was asked/,
+			/check before you try again/,
+			/when the call under way ends/
+		],
+		[
+			'fr',
+			/a peut-être quand même fait ce qui était demandé/,
+			/vérifie avant de recommencer/,
+			/à la fin de l'appel en cours/
+		]
+	]) {
+		assert.match(TEXTS[lang].noAnswer, may)
+		assert.match(TEXTS[lang].noAnswer, check)
+		assert.match(TEXTS[lang].rereadQueued ?? '', after)
+	}
 })

@@ -105,7 +105,8 @@
 		return new Promise((resolve, reject) => {
 			waiting.set(id, { resolve, reject })
 			signal?.addEventListener('abort', () => {
-				waiting.delete(id)
+				// The page gives the request up too. A call that has its answer has nothing to give up.
+				if (waiting.delete(id)) port.postMessage({ type: 'cancel', id })
 				reject(new DOMException('Aborted', 'AbortError'))
 			})
 			port.postMessage({

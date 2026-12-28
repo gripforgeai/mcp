@@ -46,7 +46,10 @@ window.gfxSheets = ({ port, options }) => {
 	let waiting = false
 	/** The end of a call that is waited for, on the button that started it. @type {{ run: Element, stop: () => void } | null} */
 	let call = null
-	/** What became of what the page asked: `started`, `waiting` for its turn, or `missed`. The page has the words. */
+	/**
+	 * What became of what the page asked: `started`, `waiting` for the end of the pause, `queued` behind a call under way, or
+	 * `missed`. The page has the words.
+	 */
 	const say = (state) => port.postMessage({ type: 'reread', state })
 
 	/**
@@ -60,7 +63,7 @@ window.gfxSheets = ({ port, options }) => {
 		next = { tool, args }
 		// A button that is no longer in the page may never say that its call ended.
 		if (!waiting || (call && !call.run.isConnected)) readNext()
-		if (next) say('waiting')
+		else say(call ? 'queued' : 'waiting')
 	}
 
 	/** Runs the tool with these arguments and no other, as the user would: on its sheet, by its button. */
@@ -73,7 +76,7 @@ window.gfxSheets = ({ port, options }) => {
 		if (left > 0) {
 			waiting = true
 			setTimeout(readNext, left)
-			return
+			return say('waiting')
 		}
 		const { tool, args } = next
 		// The list of the tools is on the first tab; the user may be on another one.
@@ -105,6 +108,7 @@ window.gfxSheets = ({ port, options }) => {
 		})
 		end.observe(run, { attributes: true, attributeFilter: ['disabled'] })
 		call = { run, stop: () => end.disconnect() }
+		say('queued')
 	}
 	return { reread }
 }

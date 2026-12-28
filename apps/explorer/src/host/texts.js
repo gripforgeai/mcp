@@ -27,10 +27,11 @@ export const TEXTS = {
 		reread: 'Read the asset again',
 		rereadStarted: 'The asset is being read again: the answer shows below.',
 		rereadWaiting: 'The asset will be read again below in a moment.',
+		rereadQueued: 'The asset will be read again below when the call under way ends.',
 		rereadMissed:
 			'The asset was not read again: the tool that reads it is not ready below. Wait for the list of tools, or connect again.',
 		noAnswer:
-			'The server did not answer within {seconds} seconds: the request was given up. Try again.',
+			'The server did not answer within {seconds} seconds: this page stopped waiting. It may still have done what was asked: check before you try again.',
 		linkRefused: 'The server gave an address that this page does not open.',
 		links: 'Addresses of the last answer',
 		linksHelp:
@@ -67,10 +68,11 @@ export const TEXTS = {
 		reread: "Relire l'asset",
 		rereadStarted: "Relecture de l'asset lancée : la réponse s'affiche ci-dessous.",
 		rereadWaiting: "L'asset va être relu ci-dessous dans un instant.",
+		rereadQueued: "L'asset sera relu ci-dessous à la fin de l'appel en cours.",
 		rereadMissed:
 			"L'asset n'a pas été relu : l'outil qui le lit n'est pas prêt ci-dessous. Attends la liste des outils, ou reconnecte.",
 		noAnswer:
-			"Le serveur n'a pas répondu en {seconds} secondes : la demande est abandonnée. Réessaie.",
+			"Le serveur n'a pas répondu en {seconds} secondes : cette page a cessé d'attendre. Il a peut-être quand même fait ce qui était demandé : vérifie avant de recommencer.",
 		linkRefused: "Le serveur a donné une adresse que cette page n'ouvre pas.",
 		links: 'Adresses de la dernière réponse',
 		linksHelp:

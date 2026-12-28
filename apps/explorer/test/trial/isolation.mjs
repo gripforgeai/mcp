@@ -860,6 +860,59 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 	)
 
 	await t.test(
+		'"Cancel" gives the call up: no studio, and no word of a silent server',
+		async () => {
+			frame = await connect()
+			let answer = () => {}
+			site.gate.hold = (body) =>
+				isOpening(body) ? new Promise((resolve) => (answer = resolve)) : undefined
+			const before = openings()
+			const pane = await openStudio()
+			await until('the call', async () => openings() > before)
+			const givenUp = () => site.givenUp.filter(isOpening).length
+			const already = givenUp()
+			// "Cancel" stands next to the button for the time of the call.
+			await run(`${pane}.querySelector('.mcpi-run').nextElementSibling.click()`, frame)
+			await until('the request given up', async () => givenUp() > already)
+			answer()
+			site.gate.hold = () => undefined
+			// The other way to cancel, the one of the next protocol: the client gives its own request up.
+			site.gate.hold = (body) =>
+				isOpening(body) ? new Promise((resolve) => (answer = resolve)) : undefined
+			const [asked, ended] = [openings(), givenUp()]
+			await run(
+				`(() => {
+				const cancel = new AbortController()
+				fetch(${JSON.stringify(`${site.origin}/mcp`)}, {
+					method: 'POST',
+					signal: cancel.signal,
+					headers: { 'content-type': 'application/json' },
+					body: JSON.stringify({ jsonrpc: '2.0', id: 'by-hand', method: 'tools/call', params: { name: 'studio_open', arguments: { asset_id: 'a1' } } })
+				}).catch(() => {})
+				globalThis.cancelByHand = () => cancel.abort()
+			})()`,
+				frame
+			)
+			await until('the call made by hand', async () => openings() > asked)
+			await run('cancelByHand()', frame)
+			await until('the request given up too', async () => givenUp() > ended)
+			answer()
+			site.gate.hold = () => undefined
+			// Longer than the time the page gives to the server.
+			await wait(PATIENCE + 1000)
+			assert.equal(await run(`document.getElementById('studio').hidden`), true)
+			assert.match(
+				await run(`document.getElementById('status').textContent`),
+				/tools read from the server/
+			)
+			await openStudio()
+			await until('the studio, at the next call', () =>
+				run(`!document.getElementById('studio').hidden`)
+			)
+		}
+	)
+
+	await t.test(
 		'frame.html outside of a closed frame: the third-party tool is not even loaded',
 		async () => {
 			// In a frame of the page that is not closed: it has the origin of the site.

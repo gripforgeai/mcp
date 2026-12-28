@@ -49,7 +49,9 @@ const noAnswer = fill(texts.noAnswer, { seconds: Math.round(data.timeout / 1000)
 /**
  * The connection in use: a key, its frame and its relay. Another key makes another one, and `end` closes the first: what
  * the server answers to it later is not shown, since the buttons of the page would then act with the new key.
- * @type {{ relay: ReturnType<typeof createRelay>, end: () => void } | null}
+ * `calls` holds the requests of the frame that have no answer yet, by the number the frame gave them: it may cancel these,
+ * and no other.
+ * @type {{ relay: ReturnType<typeof createRelay>, calls: Map<number, AbortController>, end: () => void } | null}
  */
 let connection = null
 
@@ -75,7 +77,7 @@ function openConnection() {
 		onOpened: showStudio,
 		onLinks: showLinks
 	})
-	return { relay, end: () => life.abort() }
+	return { relay, calls: new Map(), end: () => life.abort() }
 }
 
 /** The address of the documentation page of a tool, on the site. The frame only names the tool. */
@@ -152,10 +154,11 @@ function showDoc(tool) {
 	window.open(address, '_blank', 'noopener,noreferrer')
 }
 
-/** What the frame says of a reading the page asked for: these three words, and no other. */
+/** What the frame says of a reading the page asked for: these words, and no other. */
 const REREAD = Object.freeze({
 	started: texts.rereadStarted,
 	waiting: texts.rereadWaiting,
+	queued: texts.rereadQueued,
 	missed: texts.rereadMissed
 })
 
@@ -166,19 +169,29 @@ async function onFrameMessage({ data: message, target }) {
 		if (Object.hasOwn(REREAD, message.state)) status(REREAD[message.state])
 		return
 	}
-	if (message.type !== 'fetch' || typeof message.id !== 'number') return
+	const { relay, calls } = connection
+	if (message.type === 'cancel') return calls.get(message.id)?.abort()
+	// A number that is in use names one request: the frame cannot give it to a second one.
+	if (message.type !== 'fetch' || typeof message.id !== 'number' || calls.has(message.id)) return
 	const answerTo = port
+	const cancel = new AbortController()
+	calls.set(message.id, cancel)
 	try {
-		const response = await connection.relay.handle({
-			url: String(message.url),
-			method: String(message.method),
-			headers: Array.isArray(message.headers) ? message.headers : [],
-			body: typeof message.body === 'string' ? message.body : null
-		})
+		const response = await relay.handle(
+			{
+				url: String(message.url),
+				method: String(message.method),
+				headers: Array.isArray(message.headers) ? message.headers : [],
+				body: typeof message.body === 'string' ? message.body : null
+			},
+			{ signal: cancel.signal }
+		)
 		answerTo.postMessage({ type: 'response', id: message.id, ...response })
 	} catch (error) {
 		if (!(error instanceof Refused)) status(fill(texts.failed, { status: 0 }))
 		answerTo.postMessage({ type: 'refused', id: message.id })
+	} finally {
+		calls.delete(message.id)
 	}
 }
 

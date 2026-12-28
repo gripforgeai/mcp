@@ -157,7 +157,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   at least between two readings. The tab of a studio still cannot reach the explorer.
 - Changed: no version is published while a served tool sends to a page that no server opens yet.
 - Fixed: in the explorer, the answer to a call of a key that was replaced or forgotten no longer shows; the page says whether a
-  reading started, waits or was not done; a server that does not answer is given up after 60 seconds.
+  reading started, waits or was not done; a server that does not answer is given up after 60 seconds; "Cancel"
+  gives the request up, and its late answer does not show.
 
 ## 0.1.168
 

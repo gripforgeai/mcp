@@ -627,6 +627,73 @@ test('a silent server is given up after a time: the frame reads an error, the pa
 	assert.deepEqual(cut.heard, ['no answer'])
 })
 
+test('a call that is cancelled is given up: the page hears nothing of it, and the connection goes on', async () => {
+	const { relay, waiting, heard } = await slowPage({ timeout: 60 })
+	const cancelled = new AbortController()
+	const given = assert.rejects(relay.handle(openStudio(1), { signal: cancelled.signal }), Refused)
+	const other = relay.handle(openStudio(2), { signal: new AbortController().signal })
+	cancelled.abort()
+	await given
+	assert.deepEqual(
+		waiting.map(({ signal }) => signal.aborted),
+		[true, false]
+	)
+	waiting[1].answer(OPENED)
+	await other
+	await new Promise((resolve) => setTimeout(resolve, 120))
+	assert.deepEqual(heard, ['status', 'opened', 'links'])
+	// Cancelled before it left: it does not leave.
+	await assert.rejects(relay.handle(openStudio(3), { signal: cancelled.signal }), Refused)
+	assert.equal(waiting.length, 2)
+
+	// An answer that nothing could stop is dropped too.
+	const slow = slowServer()
+	const deaf = await slowPage({
+		fetch: (address, init) => slow.fetch(address, { ...init, signal: undefined })
+	})
+	const late = new AbortController()
+	const dropped = assert.rejects(
+		deaf.relay.handle(openStudio(), { signal: late.signal }),
+		Refused
+	)
+	late.abort()
+	slow.waiting[0].answer(OPENED)
+	await dropped
+	assert.deepEqual(deaf.heard, [])
+})
+
+test('the message of a client that cancels gives up the request it names, and no other', async () => {
+	const { relay, waiting, heard } = await slowPage()
+	const cancel = (requestId) => ({
+		...openStudio(),
+		body: JSON.stringify({
+			jsonrpc: '2.0',
+			method: 'notifications/cancelled',
+			params: { requestId }
+		})
+	})
+	const given = assert.rejects(relay.handle(openStudio(1)), Refused)
+	const other = relay.handle(openStudio(2))
+	const told = [cancel('1'), cancel(3), cancel(undefined), cancel(1)].map((message) =>
+		relay.handle(message)
+	)
+	await given
+	assert.deepEqual(
+		waiting.map(({ signal }) => signal.aborted),
+		[true, false, false, false, false, false]
+	)
+	// The server is told too, and the other call is answered.
+	for (const { answer } of waiting.slice(1)) answer({ result: {} })
+	await Promise.all(told)
+	await other
+	assert.ok(!heard.includes('opened'))
+	// Answered: there is nothing left to give up under that id.
+	const again = relay.handle(openStudio(2))
+	waiting.at(-1).answer(OPENED)
+	await again
+	assert.ok(heard.includes('opened'))
+})
+
 test('an answer in time is read, and the time given ends with it', async () => {
 	const { relay, waiting, heard } = await slowPage({ timeout: 60 })
 	const asked = relay.handle(openStudio())

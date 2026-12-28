@@ -104,12 +104,12 @@ export const PATIENCE = 60_000
 /** The code of a JSON-RPC error for a request that got no answer in time, as the MCP SDK writes it. */
 const NO_ANSWER = -32001
 
-/** Thrown to the frame as a failed request: it reached nothing, or its connection is over. */
+/** Thrown to the frame as a failed request: it reached nothing, or nobody waits for it any more. */
 export class Refused extends Error {}
 
 /**
  * @param {RelayOptions} options
- * @returns {{ handle: (request: FrameRequest) => Promise<FrameResponse> }}
+ * @returns {{ handle: (request: FrameRequest, call?: { signal?: AbortSignal }) => Promise<FrameResponse> }}
  */
 export function createRelay(options) {
 	const { sheets, studioOrigins, texts, signal, timeout = PATIENCE } = options
@@ -117,13 +117,24 @@ export function createRelay(options) {
 	const server = new URL(options.server).href
 	/** Handles given so far: each one names one address of one answer. */
 	let handles = 0
+	/**
+	 * The requests that have no answer yet, by the id of their message. An MCP client of the current versions cancels one with
+	 * the message `notifications/cancelled`, which names this id; the next ones abort their `fetch`, which is `call.signal`.
+	 * @type {Map<unknown, AbortController>}
+	 */
+	const running = new Map()
 
 	/**
 	 * @param {FrameRequest} request
+	 * @param {{ signal?: AbortSignal }} [call] `signal` cancels this request alone: it is given up, a late answer is told to
+	 * nobody, and the connection goes on
 	 * @returns {Promise<FrameResponse>}
 	 */
-	async function handle(request) {
-		if (signal?.aborted) throw new Refused('connection')
+	async function handle(request, call = {}) {
+		const cancelled = new AbortController()
+		const stops = [signal, call.signal, cancelled.signal].filter((stop) => stop !== undefined)
+		const isOver = () => stops.some(({ aborted }) => aborted)
+		if (isOver()) throw new Refused('over')
 		let target
 		try {
 			target = new URL(request.url).href
@@ -157,6 +168,8 @@ export function createRelay(options) {
 			// say something else to a server that reads it another way (a name written twice, for one).
 			sent = JSON.stringify(message)
 			id = message.id
+			if (message.method === 'notifications/cancelled')
+				running.get(message.params?.requestId)?.abort()
 			asset = message.params?.arguments?.[ASSET]
 		}
 
@@ -172,7 +185,8 @@ export function createRelay(options) {
 			late = true
 			end()
 		}, timeout)
-		signal?.addEventListener('abort', end)
+		for (const stop of stops) stop.addEventListener('abort', end)
+		if (id !== undefined && !running.has(id)) running.set(id, cancelled)
 		let response, text
 		try {
 			response = await send(server, {
@@ -187,7 +201,7 @@ export function createRelay(options) {
 			})
 			text = await response.text()
 		} catch (error) {
-			if (signal?.aborted) throw new Refused('connection', { cause: error })
+			if (isOver()) throw new Refused('over', { cause: error })
 			if (!late) throw error
 			options.onNoAnswer?.()
 			if (id === undefined || !texts.noAnswer)
@@ -199,10 +213,11 @@ export function createRelay(options) {
 			})
 		} finally {
 			clearTimeout(timer)
-			signal?.removeEventListener('abort', end)
+			if (running.get(id) === cancelled) running.delete(id)
+			for (const stop of stops) stop.removeEventListener('abort', end)
 		}
-		// The connection may have ended while the answer was read: the page and the frame are then those of another one.
-		if (signal?.aborted) throw new Refused('connection')
+		// The connection may have ended, or the call been cancelled, while the answer was read: nobody waits for it.
+		if (isOver()) throw new Refused('over')
 		options.onStatus?.(response.status)
 		const contentType = response.headers.get('content-type') ?? ''
 		const { stream, parts } = partsOf(text, contentType)
