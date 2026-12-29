@@ -195,6 +195,7 @@
     "revision_stale",
     "game_project.branch_not_found",
     "game_project.conflict",
+    "game_project.broken",
     "game_project.unrelated",
     "game_project.version_not_found",
     "asset.media_not_found",

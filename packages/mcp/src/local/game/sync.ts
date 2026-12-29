@@ -11,6 +11,7 @@ import {
 	type LocalTool
 } from '../tool.js'
 import { createAskAccess } from './access.js'
+import { createConflicts } from './conflicts.js'
 import { createGit, gitFailed, lastWords, missing, type Git } from './git.js'
 
 /** Setting of the clone that says which game it is. */
@@ -25,6 +26,7 @@ export function createGameSync({
 	git = createGit(process.env)
 }: Pick<LocalContext, 'http' | 'address' | 'warningOf'> & { git?: Git }): LocalTool<'game_sync'> {
 	const ask = createAskAccess({ http, address })
+	const conflictsOf = createConflicts(git)
 
 	return async (
 		{ command, folder, game_id: game, branch, message, big_files = true },
@@ -121,7 +123,10 @@ export function createGameSync({
 			)
 			const [ours = 0, new_ = 0] = counts.split(/\s+/).map(Number)
 			if (ours > 0 && new_ > 0)
-				throw behind(`${wanted}: ${ours} commits here, ${new_} on GripForge`)
+				throw behind(
+					`${wanted}: ${ours} commits here, ${new_} on GripForge`,
+					await keepWork(folder, wanted, signal)
+				)
 		}
 		await move(['merge', '--quiet', '--ff-only', theirs])
 		return result(place, await takeBigFiles(folder, game, bigFiles, signal), signal)
@@ -145,11 +150,22 @@ export function createGameSync({
 		const to = branch ?? (await currentBranch(folder, signal))
 		// Without it, the models would go into the history, which GripForge refuses.
 		if ((await usesLfs(folder)) && !(await git.hasLfs(folder, signal))) throw missing('Git LFS')
+		const changes = await changesOf(folder, signal)
+		const known = []
+		for (const ref of new Set([to, 'main'].map((name) => `refs/remotes/origin/${name}`)))
+			if ((await git.run(folder, ['rev-parse', '--verify', '-q', ref], { signal })).ok)
+				known.push(ref)
+		const commits = changes.length > 0 && message
+		if (commits || (await headOf(folder, signal))) {
+			const from = commits ? 'folder' : 'HEAD'
+			const conflicts = await conflictsOf(folder, { from, known }, signal)
+			if (conflicts.length > 0)
+				throw new LocalFailure({ code: 'game.conflict_marks', detail: some(conflicts) })
+		}
 		const access = await ask(game, { access: 'write', branch: to }, signal)
 		await assertSameAddress(folder, access.url, signal)
 		const warnings: Warnings = []
-		const changes = await changesOf(folder, signal)
-		if (changes.length > 0 && message) {
+		if (commits) {
 			await git.must(folder, ['add', '--all'], { signal })
 			await git.must(folder, ['commit', '--quiet', '--message', message], { signal })
 		} else if (changes.length > 0)
@@ -164,7 +180,7 @@ export function createGameSync({
 		if (!ok) {
 			// `!<tab>from:to<tab>[rejected] (fetch first)`, or `[remote rejected] (reason)`.
 			const refusal = /^!\t[^\t]*\t(.*)$/m.exec(out)?.[1] ?? ''
-			if (/^\[rejected\]/.test(refusal)) throw behind(to)
+			if (/^\[rejected\]/.test(refusal)) throw behind(to, await keepWork(folder, to, signal))
 			const words = lastWords(said.replace(/^error: failed to push some refs.*$/gm, ''))
 			if (/^\[remote rejected\]/.test(refusal))
 				throw new LocalFailure({
@@ -249,6 +265,19 @@ export function createGameSync({
 		return out.trim()
 	}
 
+	/** A second name for the commits that GripForge does not have: whatever is tried next, they are found again. */
+	async function keepWork(folder: string, to: string, signal: AbortSignal) {
+		const head = await headOf(folder, signal)
+		const theirs = `refs/remotes/origin/${to}`
+		const { ok, out } = await git.run(folder, ['rev-list', '--count', `${theirs}..HEAD`], {
+			signal
+		})
+		if (!head || (ok && out.trim() === '0')) return null
+		const name = `work/${to.replaceAll('/', '-')}-${head.slice(0, 7)}`
+		const kept = await git.run(folder, ['update-ref', `refs/heads/${name}`, head], { signal })
+		return kept.ok ? name : null
+	}
+
 	/** Paths of the files that are in no commit. */
 	async function changesOf(folder: string, signal: AbortSignal) {
 		const out = await git.must(folder, ['status', '--porcelain', '-z', '--no-renames'], {
@@ -263,7 +292,11 @@ export function createGameSync({
 
 const some = (files: string[]) =>
 	[...files.slice(0, 5), ...(files.length > 5 ? ['…'] : [])].join(', ')
-const behind = (detail: string) => new LocalFailure({ code: 'game.behind', detail })
+const behind = (detail: string, kept: string | null) =>
+	new LocalFailure({
+		code: 'game.behind',
+		detail: kept ? `${detail}; kept in the branch ${kept}` : detail
+	})
 const changesLeft = (files: string[]) =>
 	new LocalFailure({ code: 'game.changes_left', detail: some(files) })
 const unknownBranch = (name: string) => wrongArgument('branch', `"${name}" is not in this game`)

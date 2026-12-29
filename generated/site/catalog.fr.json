@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:babe6df9a37c094ed752e14b2796ad63c430f9f33dda73cea98da1c199825f67",
+  "fingerprint": "sha256:55ce2960ac7f2be8aa1a8da17226fa343484f521867b990578939f8a5c2b8027",
   "language": "fr",
   "categories": [
     {
@@ -14238,7 +14238,11 @@
             },
             {
               "code": "game_project.conflict",
-              "how_to_fix": "La branche et le jeu ont changé au même endroit : rien n'a été fusionné. Dire à l'utilisateur quels fichiers, d'après message. Puis redemander la modification sur le jeu tel qu'il est, ou les fusionner dans un clone (game_sync)."
+              "how_to_fix": "La branche et le jeu ont changé aux mêmes endroits : rien n'a été fusionné. Dire à l'utilisateur lesquels, d'après pieces s'il est là, sinon message. Puis donner url, la page du jeu, où il peut régler ses copies de travail, ou redemander la modification sur le jeu tel qu'il est, ou fusionner dans un clone (game_sync)."
+            },
+            {
+              "code": "game_project.broken",
+              "how_to_fix": "Réunis, les deux changements casseraient le jeu : rien n'a été fusionné. Dire à l'utilisateur quoi, d'après problems, et donner url, la page du jeu. Pour corriger : fusionner dans un clone (game_sync), réparer, vérifier avec sdk_run, puis push."
             },
             {
               "code": "game_project.unrelated",
@@ -14679,11 +14683,15 @@
             },
             {
               "code": "game.behind",
-              "how_to_fix": "Rien n'a été envoyé ni remplacé. Faire d'abord pull. Si pull le redit, les deux côtés ont changé : dans le dossier, git merge origin/main (ou la branche nommée), sans réseau. Régler chaque fichier en conflit avec l'utilisateur, git add, git commit, puis push. Si cela ne se règle pas : git merge --abort, push vers une branche à part, puis accept avec game_save. Ne jamais forcer."
+              "how_to_fix": "Rien n'a été envoyé ni remplacé. Si message nomme une branche qui commence par work/, les commits de ce dossier y sont aussi gardés. Faire d'abord pull. Si pull le redit, les deux côtés ont changé : dans le dossier, git merge origin/main (ou la branche nommée), sans réseau. Régler chaque fichier en conflit avec l'utilisateur, git add, git commit, puis push. Si cela ne se règle pas : git merge --abort, push avec cette branche work/ dans branch, puis accept avec game_save. Ne jamais forcer."
             },
             {
               "code": "game.changes_left",
               "how_to_fix": "Rien n'a été remplacé. Montrer ces fichiers à l'utilisateur, puis push avec un message qui dit ce qui a changé, ou demander s'il faut les mettre de côté."
+            },
+            {
+              "code": "game.conflict_marks",
+              "how_to_fix": "Rien n'a été envoyé, et aucun commit n'a été fait. Dans chaque fichier nommé dans message, régler le conflit avec l'utilisateur : garder ce qu'il choisit, et retirer les lignes <<<<<<<, ======= et >>>>>>>. Si elles sont déjà dans un commit, faire un commit des fichiers corrigés, puis refaire push. Un fichier qui montre ces lignes en exemple : les décaler d'une espace."
             },
             {
               "code": "game_project.push_refused",

@@ -3,11 +3,12 @@
 `game_sync`: a game of GripForge in a folder of this computer, with the Git that the user has. Planned: it is not listed until the hosted
 server answers.
 
-| File        | Role                                                                                          |
-| ----------- | --------------------------------------------------------------------------------------------- |
-| `sync.ts`   | The three commands: clone, pull, push. What is refused, and what is only told.                |
-| `access.ts` | The right to read or write one game: asked of the hosted server, checked, never kept.         |
-| `git.ts`    | Runs Git: its settings and its environment, how it is stopped, what it said without a secret. |
+| File           | Role                                                                                          |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| `sync.ts`      | The three commands: clone, pull, push. What is refused, and what is only told.                |
+| `access.ts`    | The right to read or write one game: asked of the hosted server, checked, never kept.         |
+| `conflicts.ts` | Finds what a conflict of Git left in a file, before anything is sent.                         |
+| `git.ts`       | Runs Git: its settings and its environment, how it is stopped, what it said without a secret. |
 
 **The token.** One for each command, for one game, and for one branch when it writes. It goes to Git by the environment of that
 process, as a setting that only holds for the address of the game: not in the address of the repository, not in an argument, which
@@ -21,7 +22,11 @@ changes nothing.
 
 **Nothing is replaced.** A clone is made beside its place and moved there once complete. `pull` only goes forward (`--ff-only`), and Git refuses
 to write over a change that is in no commit. `push` never forces. When both sides changed, the tool stops there: merging is for the
-user and the agent, with Git.
+user and the agent, with Git. The commits of the folder are then also kept in a branch `work/<branch>-<commit>`, which the refusal names.
+
+**No conflict is sent.** `push` refuses, before any commit, a file that Git says is in conflict, and a file that holds a whole conflict:
+`<<<<<<< name`, `=======`, `>>>>>>> name`, from the first column. It looks at the folder when `message` is given, else at the last commit. A line of
+`=` alone, an example between the fences of a Markdown page, a binary file, and what GripForge already has are let through.
 
 **Big files.** Models, images and sounds are kept by Git LFS. They are downloaded once the folder is in place: if that fails, the game is
 there, the answer says what is missing, and `pull` asks for it again. Without Git LFS, `push` is refused, since a model would go into
@@ -39,6 +44,11 @@ serveur ne répond pas. `sync.ts` porte les trois commandes, `access.ts` le droi
   l'adresse du clone doit être restée la même : sinon rien ne part. Les gros fichiers aussi : un `.lfsconfig` dans le jeu n'y change rien.
 - **Rien n'est remplacé.** Un clone se fait à côté de sa place, puis y est mis une fois complet. `pull` ne fait qu'avancer, et Git refuse
   d'écrire sur un changement qui n'est dans aucun commit. `push` ne force jamais. Si les deux côtés ont changé, l'outil s'arrête :
-  fusionner revient à l'utilisateur et à l'agent, avec Git.
+  fusionner revient à l'utilisateur et à l'agent, avec Git. Les commits du dossier sont alors aussi gardés dans une branche
+  `work/<branche>-<commit>`, que le refus nomme.
+- **Aucun conflit n'est envoyé** (`conflicts.ts`). `push` refuse, avant tout commit, un fichier que Git dit en conflit, et un fichier qui contient un
+  conflit entier : `<<<<<<< nom`, `=======`, `>>>>>>> nom`, dès la première colonne. Il regarde le dossier quand `message` est donné, sinon le
+  dernier commit. Une ligne de `=` seule, un exemple entre les balises de code d'une page Markdown, un fichier binaire et ce que GripForge a
+  déjà passent.
 - **Gros fichiers.** Les modèles, images et sons sont gardés par Git LFS, et téléchargés une fois le dossier en place : en cas d'échec, le jeu
   est là, la réponse dit ce qui manque, et `pull` le redemande. Sans Git LFS, `push` est refusé : un modèle irait dans l'historique.

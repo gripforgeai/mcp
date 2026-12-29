@@ -79,7 +79,8 @@ Create a game on GripForge, rename it, write its page and images (present), tras
 | `game_project.trashed` | This game is in the trash. Ask the user whether to take it out: game_save, command restore. |
 | `revision_stale` | The game has changed since the user saw it. Read it again with game_list, show what is new, and ask again before calling with its new head. |
 | `game_project.branch_not_found` | This branch is not in the game: it may have been accepted already. Read its branches with game_list and its game_id. |
-| `game_project.conflict` | The branch and the game changed the same place: nothing was merged. Tell the user which files, from message. Then either ask for the change again on the game as it is now, or merge them in a clone (game_sync). |
+| `game_project.conflict` | The branch and the game changed the same places: nothing was merged. Tell the user which ones, from pieces if it is there, else from message. Then give url, the page of the game, where they may settle its working copies, or ask for the change again on the game as it is now, or merge in a clone (game_sync). |
+| `game_project.broken` | Both changes together would break the game: nothing was merged. Tell the user what, from problems, and give url, the page of the game. To correct it: merge in a clone (game_sync), repair, check with sdk_run, then push. |
 | `game_project.unrelated` | This branch has no common history with the game, so it cannot be accepted. Tell the user, and make the change again from a clone of the game. |
 | `game_project.version_not_found` | This version is not in the game. Read its versions with game_list and its game_id. |
 | `asset.media_not_found` | There is no such image or video on this page. Read media_id with asset_get, or game_list for a game, then call again. Nothing was changed. |

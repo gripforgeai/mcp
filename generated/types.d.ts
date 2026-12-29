@@ -27,7 +27,40 @@ export interface Shapes {
 		retry_after_s?: number | null
 	}
 	'error/errorResult': {
-		error: Shapes['error/error']
+		error: Shapes['error/refusal']
+	}
+	'error/refusal': {
+		code: string
+		message: string
+		how_to_fix: string
+		/** Page to give to the user. */
+		url?: string | null
+		/** By path of the faulty argument, as /params/type. */
+		fields?: Record<string, string[]> | null
+		/** Seconds to wait before calling again. */
+		retry_after_s?: number | null
+		/** With game_project.conflict: the places both sides changed, the first 20 of pieces_total. */
+		pieces?: ({
+			/** File. */
+			path: string
+			/** Place in the file. */
+			at: string
+			/** value, removed (used_by still needs it), moved, order, text or file. Any other: newer than this list. */
+			kind: string
+			used_by?: string | null
+		})[] | null
+		pieces_total?: number | null
+		/** With game_project.broken: what would break the game, the first 20. */
+		problems?: ({
+			/** lost_ref: what is needed there is gone. same_id: two things have the same id. Any other: newer than this list. */
+			kind: string
+			/** File. */
+			path?: string | null
+			/** Place in the file. */
+			at: string
+			/** The element. */
+			what: string
+		})[] | null
 	}
 	'game/buildParams': {
 		/** game_id of the game to make or change. */

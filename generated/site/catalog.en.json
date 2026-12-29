@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:babe6df9a37c094ed752e14b2796ad63c430f9f33dda73cea98da1c199825f67",
+  "fingerprint": "sha256:55ce2960ac7f2be8aa1a8da17226fa343484f521867b990578939f8a5c2b8027",
   "language": "en",
   "categories": [
     {
@@ -14238,7 +14238,11 @@
             },
             {
               "code": "game_project.conflict",
-              "how_to_fix": "The branch and the game changed the same place: nothing was merged. Tell the user which files, from message. Then either ask for the change again on the game as it is now, or merge them in a clone (game_sync)."
+              "how_to_fix": "The branch and the game changed the same places: nothing was merged. Tell the user which ones, from pieces if it is there, else from message. Then give url, the page of the game, where they may settle its working copies, or ask for the change again on the game as it is now, or merge in a clone (game_sync)."
+            },
+            {
+              "code": "game_project.broken",
+              "how_to_fix": "Both changes together would break the game: nothing was merged. Tell the user what, from problems, and give url, the page of the game. To correct it: merge in a clone (game_sync), repair, check with sdk_run, then push."
             },
             {
               "code": "game_project.unrelated",
@@ -14679,11 +14683,15 @@
             },
             {
               "code": "game.behind",
-              "how_to_fix": "Nothing was sent nor replaced. Pull first. If pull says this again, both sides changed: in the folder, git merge origin/main (or the branch named), without network. Settle each file in conflict with the user, git add, git commit, then push. If it cannot be settled: git merge --abort, push to a branch of its own, then accept with game_save. Never force."
+              "how_to_fix": "Nothing was sent nor replaced. If message names a branch that starts with work/, the commits of this folder are also kept there. Pull first. If pull says this again, both sides changed: in the folder, git merge origin/main (or the branch named), without network. Settle each file in conflict with the user, git add, git commit, then push. If it cannot be settled: git merge --abort, push with that work/ branch in branch, then accept with game_save. Never force."
             },
             {
               "code": "game.changes_left",
               "how_to_fix": "Nothing was replaced. Show these files to the user, then push with a message that says what changed, or ask whether to put them aside."
+            },
+            {
+              "code": "game.conflict_marks",
+              "how_to_fix": "Nothing was sent, and nothing was committed. In each file named in message, settle the conflict with the user: keep what they choose, and remove the lines <<<<<<<, ======= and >>>>>>>. If they are already in a commit, commit the corrected files, then push again. A file that shows such lines as an example: indent them."
             },
             {
               "code": "game_project.push_refused",

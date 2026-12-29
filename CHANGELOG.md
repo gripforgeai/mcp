@@ -236,6 +236,9 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   free plan says it first, in `assumptions` and `later`.
 - Changed: `game.behind` and the recipe of a game say each step when both sides changed: merge in the folder without network, or a
   branch of its own.
+- Added: `game.conflict_marks`. `push` of `game_sync` refuses a file that still holds a conflict of Git, by its name, before any commit.
+- Added: when both sides changed, `game_sync` also keeps the commits of the folder in a branch `work/…`, which the refusal names.
+- Added: `pieces`, `pieces_total` and `problems` in an error, and `game_project.broken`: why `game_save` `accept` merged nothing.
 - Added: `share` and `unshare` in `game_save` put the web version of a game online and take it off. `game_publish` never does it. As
   it makes the game public, `share` also needs the scope `publish`; `unshare` stays in `write`.
 - Changed: the name of a game has 80 characters at most, as on the site. `game_list`, `game_save` and `game_publish` name three more

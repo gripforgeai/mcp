@@ -315,6 +315,28 @@ test('a game goes online only by its own command, free, after a clear yes; publi
 	assert.match(tool('game_publish').description.en, /web ready: offer game_save share/)
 })
 
+test('a merge that is refused says where: the places in conflict, or what would break the game', () => {
+	const { errorResult, error, refusal } = Object.fromEntries(
+		['errorResult', 'error', 'refusal'].map((name) => [name, contract.shapes[`error/${name}`]])
+	)
+	const check = validator.compile(errorResult)
+	const accept = (code, more) =>
+		check({ error: { code, message: 'Not merged.', how_to_fix: 'Tell the user.', ...more } })
+	const piece = { path: 'project.gripforge', at: 'world.gravity', kind: 'value', used_by: null }
+	const problem = { kind: 'lost_ref', path: null, at: 'scenes.port', what: 'tower' }
+	const url = 'https://gripforge.ai/create/game/g1/'
+	assert.ok(accept('game_project.conflict', { pieces: [piece], pieces_total: 1, url }))
+	assert.ok(accept('game_project.conflict', {}))
+	assert.ok(accept('game_project.broken', { problems: [problem], url }))
+	assert.ok(!accept('game_project.conflict', { pieces: Array(21).fill(piece) }))
+	for (const code of ['game_project.conflict', 'game_project.broken'])
+		assert.ok(tool('game_save').errors.includes(code), code)
+	// The same fields as every error, and those three: an error of a job stays short in tools/list.
+	const { pieces, pieces_total, problems, ...common } = refusal.properties
+	assert.ok(pieces && pieces_total && problems)
+	assert.deepEqual(common, error.properties)
+})
+
 test('share makes a game public, so the key also needs the scope publish; the other commands stay in write', () => {
 	const { access, input } = tool('game_save')
 	assert.equal(access.scope, 'write')
