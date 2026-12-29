@@ -103,6 +103,7 @@ Prépare un jeu avant de le faire : propose des templates et des kits, puis comp
 | --- | --- |
 | `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
 | `game.not_a_game` | Aucun plan n'a été fait, et c'est gratuit : la demande ne décrit pas un jeu. Demander à l'utilisateur à quoi il veut jouer, puis rappeler avec une nouvelle idempotency_key. Pour un asset seul, voir generator_list. |
+| `game.forbidden_content` | Aucun plan n'a été fait : une partie de la demande réclame un contenu interdit. Le message dit laquelle. Le dire à l'utilisateur, et rappeler sans elle, avec une nouvelle idempotency_key. |
 | `game.unknown_choice` | Aucun plan n'a été fait, et c'est gratuit : une réponse n'est pas un des choix. message la nomme et donne ceux qui valent. La corriger, puis rappeler avec une nouvelle idempotency_key. |
 | `game.choice_conflict` | Aucun plan n'a été fait, et c'est gratuit : deux choix s'excluent, message dit lesquels. Demander à l'utilisateur lequel garder, puis rappeler avec une nouvelle idempotency_key. |
 | `game.sdk_version_unknown` | Aucun plan n'a été fait, et c'est gratuit : cette version du SDK n'existe pas. Ne pas donner sdk_version pour avoir la courante, ou en donner une que montre sdk_list, avec une nouvelle idempotency_key. |
@@ -111,7 +112,7 @@ Prépare un jeu avant de le faire : propose des templates et des kits, puis comp
 | `game.plan_failed` | Dire à l'utilisateur que ce plan n'a pas pu être écrit et qu'il n'est débité de rien. Ne pas relancer de soi-même : proposer un plan calculé, gratuit (calculated_only), ou un autre essai, une nouvelle demande avec une nouvelle idempotency_key. |
 | `credits.cannot_pay` | Rien n'a été lancé. Donner à l'utilisateur le message et le lien de « url » pour débloquer le compte, puis rappeler avec les mêmes arguments. |
 | `credits.payment_changed` | Rien n'a été lancé ni débité : ce qui devait payer a changé pendant le lancement. Rappeler avec les mêmes arguments et la même idempotency_key, sans confirm. S'il y a un coût à confirmer, la réponse l'annonce : le dire à l'utilisateur, et confirmer seulement après son accord. |
-| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
+| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte. |
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
 | `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
@@ -227,6 +228,8 @@ Résultat :
           "remaining": 2
         },
         "questions": [],
+        "assumptions": [],
+        "later": [],
         "coming_soon": null
       }
     },
@@ -355,7 +358,10 @@ Résultat :
             }
           ],
           "warnings": "$any",
-          "unverified": "$any"
+          "unverified": "$any",
+          "request": {
+            "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard."
+          }
         },
         "summary": null,
         "file": {
@@ -367,6 +373,21 @@ Résultat :
         },
         "question": null,
         "questions": [],
+        "assumptions": [
+          {
+            "id": "platforms",
+            "choice": "web",
+            "text": "$any"
+          }
+        ],
+        "later": [
+          {
+            "title": "$any",
+            "what": "$any",
+            "simpler": false,
+            "step": null
+          }
+        ],
         "coming_soon": null
       }
     },
@@ -454,6 +475,8 @@ Résultat :
           "remaining": 3
         },
         "questions": [],
+        "assumptions": [],
+        "later": [],
         "coming_soon": null
       }
     },
@@ -566,6 +589,8 @@ Résultat :
             ]
           }
         ],
+        "assumptions": [],
+        "later": [],
         "coming_soon": null
       }
     },
@@ -850,6 +875,8 @@ Résultat :
         },
         "question": null,
         "questions": [],
+        "assumptions": [],
+        "later": [],
         "coming_soon": null
       }
     },
@@ -908,6 +935,8 @@ Résultat :
         "file": null,
         "question": null,
         "questions": [],
+        "assumptions": [],
+        "later": [],
         "coming_soon": {
           "message": "$any",
           "next": [

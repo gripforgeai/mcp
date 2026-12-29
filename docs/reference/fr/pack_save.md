@@ -60,7 +60,7 @@ Crée un pack, ou remplace son contenu : items est la nouvelle liste, dans l'ord
 | `asset.pack_nested` | Rien n'a été écrit : un pack ne s'ajoute pas à un pack ; « fields » dit quel élément. Le retirer de items, ou lister à sa place les assets qu'il contient. |
 | `asset.pack_item_not_found` | Rien n'a été écrit : un élément n'est pas un asset de l'espace de cette clé ; « fields » dit lequel. Le retirer de items, ou le copier d'abord avec asset_add si c'est un asset publié. |
 | `asset.category_not_found` | Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound : le message les liste, et doc_search « étiquettes d'asset » donne leurs types principaux et leurs licences. Si asset_add, clip_extract, material_extract ou pack_save répond cela, rien n'a été créé : le site a fermé la catégorie dont le nouvel asset a besoin. Le dire à l'utilisateur. |
-| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
+| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte. |
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
 | `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |

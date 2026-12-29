@@ -32,12 +32,12 @@ Delete for good a project of "My assets". Its assets are not deleted: they stay,
 | `project` | `object` | yes |  |
 | `project.project_id` | `string` | yes |  |
 | `project.name` | `string` | yes |  |
-| `project.theme_asset_id` | `string \| null` | yes | HUD theme that previews the HUDs of the project. Null: none, or one of another space. |
-| `released` | `object[]` | yes | Assets that leave the project and stay, in no project: the first 50. asset_search with project_id lists them all. |
+| `project.theme_asset_id` | `string \| null` | yes | HUD theme of its previews. Null: none, or one of another space. |
+| `released` | `object[]` | yes | Assets that stay, in no project: the first 50. asset_search with project_id lists them all. |
 | `released[].asset_id` | `string` | yes |  |
 | `released[].name` | `string` | yes |  |
 | `released_total` | `integer` | yes |  |
-| `blocked_packs` | `object[]` | yes | Packs that can no longer be changed afterwards, until project_save sorts them and their items into one project. Tell the user before they say yes. |
+| `blocked_packs` | `object[]` | yes | Packs that can no longer change afterwards, until project_save sorts them and their items into one project. Tell the user before their yes. |
 | `blocked_packs[].asset_id` | `string` | yes |  |
 | `blocked_packs[].name` | `string` | yes |  |
 | `confirm` | `string \| null` | yes | Preview: what to send back to delete exactly this. Null once it is done. |
@@ -53,7 +53,7 @@ Delete for good a project of "My assets". Its assets are not deleted: they stay,
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
 | `asset.asset_project_not_found` | There is no such project in the space of this key. Read its project_id with project_list, then call again. |
 | `asset.delete_changed` | Nothing was deleted: what would be deleted is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

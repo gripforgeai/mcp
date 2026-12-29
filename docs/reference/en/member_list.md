@@ -26,18 +26,18 @@ Team of the space of this key: its members with their role, and the invitations 
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `members` | `object[]` | yes | Members of the space, the owner first. A long team comes page by page. |
+| `members` | `object[]` | yes | The owner first. |
 | `members[].member_id` | `string` | yes |  |
 | `members[].email` | `string` | yes |  |
 | `members[].name` | `string \| null` | yes |  |
 | `members[].role` | `"owner" \| "admin" \| "member"` | yes | owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space. |
-| `invitations` | `object[]` | yes | Invitations not accepted yet, pending or expired, the latest first: 100 at most, with the first page only. Empty unless can_manage. |
+| `invitations` | `object[]` | yes | Not accepted yet, the latest first: 100 at most, with the first page only. Empty unless can_manage. |
 | `invitations[].invitation_id` | `string` | yes |  |
 | `invitations[].email` | `string` | yes |  |
 | `invitations[].role` | `"admin" \| "member"` | yes | Role that the person gets when they accept. |
 | `invitations[].status` | `"pending" \| "expired"` | yes | expired: its link no longer works. member_save with invitation_id sends a new one. |
-| `invitations[].expires_at` | `string` | yes | When its link stops working (ISO 8601): 7 days after it was sent. |
-| `can_manage` | `boolean` | yes | True when the account of the key is owner or admin of the space: member_save and member_delete can work. |
+| `invitations[].expires_at` | `string` | yes | End of its link (ISO 8601): 7 days after it was sent. |
+| `can_manage` | `boolean` | yes | True for an owner or an admin: member_save and member_delete can work. |
 | `next_cursor` | `string \| null` | yes | Pass it as cursor to read on. Null on the last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
@@ -49,7 +49,7 @@ Team of the space of this key: its members with their role, and the invitations 
 | Code | What to do |
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

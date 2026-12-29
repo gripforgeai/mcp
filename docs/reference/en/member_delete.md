@@ -29,7 +29,7 @@ Remove a member from the space of this key: they lose access at once. Or cancel 
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `deleted` | `boolean` | yes | false: a preview, nothing was removed. true: the member is out of the space, or the invitation is cancelled. |
+| `deleted` | `boolean` | yes | false: a preview, nothing was removed. true: the member is out, or the invitation cancelled. |
 | `member` | `object \| null` | yes | The member removed, or who would be. Null for an invitation. |
 | `member.member_id` | `string` | yes |  |
 | `member.email` | `string` | yes |  |
@@ -40,7 +40,7 @@ Remove a member from the space of this key: they lose access at once. Or cancel 
 | `invitation.email` | `string` | yes |  |
 | `invitation.role` | `"admin" \| "member"` | yes | Role that the person gets when they accept. |
 | `invitation.status` | `"pending" \| "expired"` | yes | expired: its link no longer works. member_save with invitation_id sends a new one. |
-| `invitation.expires_at` | `string` | yes | When its link stops working (ISO 8601): 7 days after it was sent. |
+| `invitation.expires_at` | `string` | yes | End of its link (ISO 8601): 7 days after it was sent. |
 | `confirm` | `string \| null` | yes | Preview: what to send back to remove exactly this. Null once it is done. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
@@ -56,10 +56,10 @@ Remove a member from the space of this key: they lose access at once. Or cancel 
 | `workspace.member_not_found` | There is no such member in the space of this key. Read member_id with member_list, then call again. |
 | `workspace.invitation_not_found` | There is no such invitation in the space of this key. Read invitation_id with member_list, then call again. |
 | `workspace.invitation_closed` | This invitation was already accepted or cancelled: nothing was changed. Read member_list: the person may be a member now. To invite again, call member_save with the e-mail address. |
-| `workspace.owner_locked` | Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site: https://gripforge.ai/account/team/. An agent never does it. |
-| `workspace.member_self` | Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site: https://gripforge.ai/account/team/. |
+| `workspace.owner_locked` | Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site, on the page of the team of their account. An agent never does it. |
+| `workspace.member_self` | Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site, on the page of the team of their account. |
 | `workspace.team_changed` | This call changed nothing: the confirm is older than 10 minutes, was already used, or the team or the arguments are no longer what the user accepted. Read the team with member_list: the change may be done already. If not, call again without confirm, show the new preview to the user, and get a new clear yes. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

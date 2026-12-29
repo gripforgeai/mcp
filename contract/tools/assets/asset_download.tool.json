@@ -123,7 +123,7 @@
             },
             "verified": {
               "type": "boolean",
-              "description": "False when GripForge gave no fingerprint: only the size was then checked.",
+              "description": "False: no fingerprint was given, only the size was checked.",
               "x-fr": "Faux quand GripForge n'a pas donné d'empreinte : seule la taille est alors vérifiée."
             }
           }

@@ -15,7 +15,7 @@
         },
         "theme_asset_id": {
           "type": ["string", "null"],
-          "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space.",
+          "description": "HUD theme of its previews. Null: none, or one of another space.",
           "x-fr": "Thème de HUD des aperçus des HUD du projet. Null : aucun, ou celui d'un autre espace."
         }
       },

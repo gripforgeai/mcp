@@ -31,6 +31,7 @@ test('the closed lists hold what the documentation says', () => {
 		'game/game',
 		'game/gitAccess',
 		'game/notes',
+		'game/page',
 		'game/plan',
 		'game/planned',
 		'game/publication',

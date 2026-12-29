@@ -103,7 +103,7 @@
             }
           }
         },
-        "description": "Where the assets moved were, one entry per place: call again with each to put them back. Empty when none moved.",
+        "description": "Where the assets were, by place: call again with each to put them back.",
         "x-fr": "Où étaient les assets déplacés, une entrée par endroit : rappeler avec chacune pour les remettre. Vide si aucun n'a bougé."
       },
       "warnings": {

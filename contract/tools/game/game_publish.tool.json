@@ -70,6 +70,8 @@
     "game_project.trashed",
     "revision_stale",
     "game.export_soon",
+    "game.export_no_price",
+    "game.export_service_down",
     "credits.cannot_pay",
     "credits.payment_changed",
     "auth.scope",

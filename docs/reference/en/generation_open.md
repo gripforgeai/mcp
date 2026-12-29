@@ -40,7 +40,7 @@ Open the page of the site that creates a model, a texture, a sky, an animation, 
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `url` | `string` | yes | Page to open, for the user. GripForge writes it: never build or change one. |
+| `url` | `string` | yes | Page to open. GripForge writes it: never build or change one. |
 | `opened` | `"link" \| "window"` | yes | window: already on the screen of the user. link: give url to the user. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
@@ -57,7 +57,7 @@ Open the page of the site that creates a model, a texture, a sky, an animation, 
 | `generation.option_inactive` | This generator is not available for the moment. Choose another one with generator_list. |
 | `asset.not_found` | There is no such asset in the space of this key. Read its asset_id with asset_search, then call again. |
 | `job.not_found` | Read the current identifiers with job_list, then call again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

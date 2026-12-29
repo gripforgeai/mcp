@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Create a game on GripForge, rename it, put it in the trash or take it out, accept a branch that GripForge proposes, go back to a version. Before trash, accept and roll_back: show what changes, get a clear yes from the user. Nothing is lost: each adds a version, the trash keeps 30 days.
+Create a game on GripForge, rename it, write its page and choose its images (present), put it in the trash or take it out, accept a branch that GripForge proposes, go back to a version. Before trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.
 
 |  |  |
 | --- | --- |
@@ -14,7 +14,7 @@ Create a game on GripForge, rename it, put it in the trash or take it out, accep
 | Scope of the key | `write` |
 | Cost | Free |
 | Answer | At once |
-| Effect | Writes |
+| Effect | Deletes or stops something |
 | Called twice with the same arguments | Acts twice |
 | Since version | 1.0.0 |
 | Need it answers | Keep a game on GripForge: name it, go back to a version, accept a change, take it on a computer and send it back. |
@@ -23,12 +23,24 @@ Create a game on GripForge, rename it, put it in the trash or take it out, accep
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `command` | `"create" \| "rename" \| "trash" \| "restore" \| "accept" \| "roll_back"` | yes | What to do. restore takes it out of the trash. |
+| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back"` | yes | What to do. restore takes it out of the trash. |
 | `game_id` | `string` | no | From game_list. All but create. |
 | `name` | `string` | no | create, rename. |
 | `branch` | `string` | no | accept: the branch to merge into the game. |
 | `version_id` | `string` | no | roll_back: from game_list. |
 | `base` | `string` | no | Needed by accept and roll_back: head of the game that the user saw. Changed since: refused. |
+| `page` | `object` | no | present: only what changes. null empties a text. |
+| `page.title` | `string \| null` | no | null: the name of the game. |
+| `page.summary` | `string \| null` | no | One or two sentences. |
+| `page.description` | `string \| null` | no | The full text. |
+| `page.media` | `object[]` | no | As media of asset_update. |
+| `page.media[].media_id` | `string` | no | One of the page. |
+| `page.media[].upload_id` | `string` | no | New image. |
+| `page.media[].video_url` | `string` | no | New video. |
+| `page.media[].caption` | `string \| null` | no | null: none. |
+| `page.media[].cover` | `boolean` | no | Image only. |
+| `page.media[].position` | `integer` | no | 0: first. |
+| `page.media[].remove` | `true` | no | Gone for good. |
 
 ## Result
 
@@ -42,6 +54,16 @@ Create a game on GripForge, rename it, put it in the trash or take it out, accep
 | `game.updated_at` | `string` | yes |  |
 | `game.trashed_at` | `string \| null` | yes |  |
 | `game.url` | `string \| null` | yes |  |
+| `page` | `object` | no | Its page, online with the game. title null: its name. |
+| `page.title` | `string \| null` | yes |  |
+| `page.summary` | `string \| null` | yes |  |
+| `page.description` | `string \| null` | yes |  |
+| `page.media` | `object[]` | yes |  |
+| `page.media[].media_id` | `string` | yes |  |
+| `page.media[].kind` | `"image" \| "video"` | yes |  |
+| `page.media[].url` | `string` | yes | The image, an address that may expire, or the page of the video. |
+| `page.media[].caption` | `string \| null` | yes |  |
+| `page.media[].cover` | `boolean` | yes | The image of the card. One at most; without one, the first image. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
@@ -59,9 +81,18 @@ Create a game on GripForge, rename it, put it in the trash or take it out, accep
 | `game_project.conflict` | The branch and the game changed the same place: nothing was merged. Tell the user which files, from message. Then either ask for the change again on the game as it is now, or merge them in a clone (game_sync). |
 | `game_project.unrelated` | This branch has no common history with the game, so it cannot be accepted. Tell the user, and make the change again from a clone of the game. |
 | `game_project.version_not_found` | This version is not in the game. Read its versions with game_list and its game_id. |
+| `asset.media_not_found` | There is no such image or video on this page. Read media_id with asset_get, or game_list for a game, then call again. Nothing was changed. |
+| `game_presentation.media_limit` | Nothing was changed: the page of a game holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call, first. |
+| `asset.media_video_url` | Nothing was changed: this address is not a video that the site can show. The message names the sites it takes. Ask the user for the address of the page of the video there; a video file is never sent. |
+| `asset.media_cover_image` | Nothing was changed: a video is never the cover of an asset or a game. Give cover to an image of the page (kind image in asset_get, or game_list for a game), or add one with upload_id. |
+| `upload.not_found` | Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media. |
+| `upload.incomplete` | Some parts are missing. Send every part to its address, then call again with the same upload_id: upload_finish for a file to import, asset_update (media) for an image of an asset page. In the local package: call asset_upload again, or media_upload for an image of a page. |
+| `upload.not_pending` | This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media. |
+| `upload.wrong_use` | This upload was started for another use. An image of an asset page starts with upload_start and use "media", then goes to asset_update (media), never to upload_finish. A file to import starts without use, then goes to upload_finish. Start the right upload and send the file again. |
+| `upload.content_refused` | The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media. |
 | `game_project.no_room` | The space has no room left for this. Tell the user: they can empty the trash or delete assets on the site. Reading and cloning still work. |
 | `game_project.git_unavailable` | The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
@@ -232,6 +263,119 @@ Result:
     "updated_at": "$any",
     "trashed_at": "$any",
     "url": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Write the page of a game, with an image and a video
+
+Call:
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "present",
+    "game_id": "$fixture.game",
+    "page": {
+      "title": "Castle at dusk",
+      "summary": "Hold the keep until dawn.",
+      "media": [
+        {
+          "upload_id": "$fixture.uploadMedia",
+          "caption": "The keep",
+          "cover": true
+        },
+        {
+          "video_url": "$fixture.videoUrl"
+        }
+      ]
+    }
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "page": {
+    "title": "Castle at dusk",
+    "summary": "Hold the keep until dawn.",
+    "description": null,
+    "media": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Put an image first, and take another one off
+
+Call:
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "present",
+    "game_id": "$fixture.game",
+    "page": {
+      "media": [
+        {
+          "media_id": "$fixture.gamemedia",
+          "remove": true
+        },
+        {
+          "media_id": "$fixture.gamemedia2",
+          "position": 0,
+          "cover": true
+        }
+      ]
+    }
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "page": {
+    "title": null,
+    "summary": null,
+    "description": null,
+    "media": [
+      {
+        "media_id": "$any",
+        "kind": "image",
+        "url": "$any",
+        "caption": null,
+        "cover": true
+      }
+    ]
   },
   "warnings": []
 }

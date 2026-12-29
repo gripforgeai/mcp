@@ -296,3 +296,15 @@ test('compiled is said to be the file for the game wherever roles are chosen or 
 		assert.match(text['x-fr'], /compiled : le HUD prêt pour le jeu/)
 	}
 })
+
+test('no error gives an address of the site: the same contract is served by several sites', () => {
+	const { errors } = loadContract(CONTRACT)
+	for (const { code, how_to_fix: fix, message } of errors)
+		for (const text of [fix, message ?? {}].flatMap((texts) => Object.values(texts)))
+			assert.doesNotMatch(text, /https?:|gripforge\.ai/, code)
+	const fixOf = (code) => errors.find((error) => error.code === code).how_to_fix
+	for (const code of ['auth.missing', 'auth.invalid', 'auth.scope']) {
+		assert.match(fixOf(code).en, /page "API keys"/, code)
+		assert.match(fixOf(code).fr, /page « Clés d'API »/, code)
+	}
+})

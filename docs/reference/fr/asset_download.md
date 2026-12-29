@@ -60,14 +60,14 @@ Enregistrer les fichiers d'un asset dans un dossier de ce poste. Donner asset_id
 | `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
 | `asset.not_found` | Cet asset n'existe pas dans l'espace de cette clé. Lire son asset_id avec asset_search, puis rappeler. |
 | `asset.version_not_found` | Cette version n'existe pas, ou n'est plus publiée. Lire les versions avec asset_get, ou un community_id actuel avec asset_search. |
-| `asset.file_not_downloadable` | Lire l'état de la version avec asset_get. Si elle est en préparation, attendre ; sinon rappeler ne changerait rien : dire à l'utilisateur quel fichier est concerné, la page de l'asset sur https://gripforge.ai le montre. Avec roles, les autres fichiers peuvent être enregistrés. |
+| `asset.file_not_downloadable` | Lire l'état de la version avec asset_get. Si elle est en préparation, attendre ; sinon rappeler ne changerait rien : dire à l'utilisateur quel fichier est concerné, la page de l'asset sur le site le montre. Avec roles, les autres fichiers peuvent être enregistrés. |
 | `asset.compressed_preparing` | La copie compressée de ce modèle est en préparation. Attendre une minute, puis rappeler avec les mêmes arguments. Si cela dure, ou si l'utilisateur ne peut pas attendre, prendre le modèle normal avec textures : normal. |
 | `asset.compressed_unavailable` | La copie compressée de ce modèle ne peut pas être faite pour le moment. Ne pas la redemander tout de suite : prendre le modèle normal avec textures : normal, et le dire à l'utilisateur. |
 | `file.exists` | Aucun de ces fichiers n'a été remplacé, mais d'autres de cet asset ont pu être enregistrés. Choisir un autre dossier, ou obtenir l'accord de l'utilisateur pour remplacer ces fichiers, puis rappeler avec overwrite : true. |
 | `file.write_failed` | Vérifier qu'il reste de la place sur le disque et que ce dossier est accessible en écriture, ou choisir un autre dossier, puis rappeler. |
 | `transfer.failed` | Le fichier n'a pas servi : aucun asset n'a été créé, et rien n'a été écrit sur le poste. Vérifier la connexion à internet, puis rappeler avec les mêmes arguments. |
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
-| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
+| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte. |
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
 | `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |

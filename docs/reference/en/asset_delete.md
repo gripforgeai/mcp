@@ -33,7 +33,7 @@ Delete for good a version of an asset, its old versions, or the original file of
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `deleted` | `boolean` | yes | false: a preview, nothing was deleted. true: removed is gone for good. |
-| `removed` | `object[]` | yes | What is deleted, or would be: a whole version, or only its original file. |
+| `removed` | `object[]` | yes | What is deleted, or would be: a version, or only its original file. |
 | `removed[].version` | `integer` | yes |  |
 | `removed[].version_id` | `string` | yes |  |
 | `removed[].size_bytes` | `integer` | yes | Space it frees. |
@@ -45,10 +45,10 @@ Delete for good a version of an asset, its old versions, or the original file of
 | `kept[].used_by` | `object[]` | yes |  |
 | `kept[].used_by[].kind` | `string` | yes | pack, hud… |
 | `kept[].used_by[].name` | `string \| null` | yes | Null when it is in another space. |
-| `lost` | `string[]` | yes | What will no longer be possible afterwards, in sentences: tell them to the user before they say yes. |
+| `lost` | `string[]` | yes | What will no longer be possible, in sentences: tell the user before their yes. |
 | `freed_bytes` | `integer` | yes |  |
-| `confirm` | `string \| null` | yes | Preview: what to send back to delete exactly this. Null when nothing can be deleted, or once it is done. |
-| `url` | `string \| null` | yes | With target asset: the page where the user deletes the whole asset. Null otherwise. |
+| `confirm` | `string \| null` | yes | Preview: what to send back to delete exactly this. Else null. |
+| `url` | `string \| null` | yes | Target asset: the page where the user deletes it. Else null. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
@@ -69,7 +69,7 @@ Delete for good a version of an asset, its old versions, or the original file of
 | `asset.original_busy` | Nothing was deleted: a work is reading this original. Follow it with job_list, then read a new preview once it has ended. |
 | `asset.original_only_file` | Nothing was deleted: the original is the only file of this version, which would be left empty. To free its space, delete the version itself (target version), if the user agrees. |
 | `asset.delete_changed` | Nothing was deleted: what would be deleted is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

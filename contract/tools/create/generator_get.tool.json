@@ -74,7 +74,7 @@
       },
       "params_schema": {
         "type": "object",
-        "description": "JSON Schema of params: names, values, defaults, limits. Few have a description. An image is given by its asset_id.",
+        "description": "JSON Schema of params. Few have a description. An image is given by its asset_id.",
         "x-fr": "JSON Schema de params : noms, valeurs, défauts, limites. Peu ont une description. Une image se donne par son asset_id."
       },
       "rules": {
@@ -82,7 +82,7 @@
         "items": {
           "type": "string"
         },
-        "description": "What the schema cannot say: one sentence per rule, which starts with the name of the parameter.",
+        "description": "What the schema cannot say: a sentence per rule, the parameter first.",
         "x-fr": "Ce que le schéma ne peut pas dire : une phrase par règle, qui commence par le nom du paramètre."
       },
       "recommended": {

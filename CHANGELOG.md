@@ -227,12 +227,15 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   descriptions are shorter. A tool that may spend still says that costs are in credits and that a failure is not charged. The
   answers are the same.
 - Added: four planned tools for a game kept on GripForge. `game_list` reads the games, their branches, versions and publications.
-  `game_save` creates, renames, puts in the trash or takes out, accepts a branch, goes back to a version. `game_publish` publishes the
+  `game_save` creates, renames, puts in the trash or takes out, accepts a branch, goes back to a version, and writes the page of a game: its texts, images and videos, their order and the cover. `game_publish` publishes the
   game as it is, as one archive with several targets, and gives the price of each before anything starts. `game_sync` takes a game on the
   computer with Git and sends the changes back: the right it uses is short, for that game alone, and written nowhere. No server
   gives them yet.
 - Added: `sources`, in `game_plan`: the other games and the assets of the user to draw from. `parts`, in a cost to confirm: the price of each
-  thing when several are paid at once. `notes`, there too: what a game will have simplified, postponed or assumed.
+  thing when several are paid at once. `notes`, there too: what a game will have simplified, postponed or assumed. The
+  free plan says it first, in `assumptions` and `later`.
+- Fixed: the errors about a key or the team no longer give the address of one site: they name the page, on the site of the server that
+  was called.
 - Changed: a job, an asset and the warnings are described in fewer words in `tools/list`, whole in `job_get`, and some descriptions are
   shorter. The answers are the same.
 

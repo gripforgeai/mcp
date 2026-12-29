@@ -133,7 +133,7 @@
         "type": "string",
         "minLength": 8,
         "maxLength": 64,
-        "description": "Unique string: new for each request, each answer and after a failed job; the same to confirm, or after an error without a job.",
+        "description": "Unique: new for each request, each answer and after a failed job; the same to confirm, or after an error without a job.",
         "x-fr": "Chaîne unique : nouvelle à chaque demande, à chaque réponse et après un travail en échec ; la même pour confirmer, ou après une erreur sans travail."
       }
     }
@@ -144,6 +144,7 @@
   "errors": [
     "validation.failed",
     "game.not_a_game",
+    "game.forbidden_content",
     "game.unknown_choice",
     "game.choice_conflict",
     "game.sdk_version_unknown",
@@ -261,6 +262,8 @@
                 "remaining": 2
               },
               "questions": [],
+              "assumptions": [],
+              "later": [],
               "coming_soon": null
             }
           },
@@ -372,7 +375,10 @@
                   }
                 ],
                 "warnings": "$any",
-                "unverified": "$any"
+                "unverified": "$any",
+                "request": {
+                  "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard."
+                }
               },
               "summary": null,
               "file": {
@@ -384,6 +390,21 @@
               },
               "question": null,
               "questions": [],
+              "assumptions": [
+                {
+                  "id": "platforms",
+                  "choice": "web",
+                  "text": "$any"
+                }
+              ],
+              "later": [
+                {
+                  "title": "$any",
+                  "what": "$any",
+                  "simpler": false,
+                  "step": null
+                }
+              ],
               "coming_soon": null
             }
           },
@@ -462,6 +483,8 @@
                 "remaining": 3
               },
               "questions": [],
+              "assumptions": [],
+              "later": [],
               "coming_soon": null
             }
           },
@@ -565,6 +588,8 @@
                   ]
                 }
               ],
+              "assumptions": [],
+              "later": [],
               "coming_soon": null
             }
           },
@@ -792,6 +817,8 @@
               },
               "question": null,
               "questions": [],
+              "assumptions": [],
+              "later": [],
               "coming_soon": null
             }
           },
@@ -841,6 +868,8 @@
               "file": null,
               "question": null,
               "questions": [],
+              "assumptions": [],
+              "later": [],
               "coming_soon": {
                 "message": "$any",
                 "next": [

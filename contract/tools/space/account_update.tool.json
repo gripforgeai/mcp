@@ -41,7 +41,7 @@
       "spend_first": {
         "type": "string",
         "enum": ["quota", "included", "credits"],
-        "description": "Order. quota: weekly usage, included creations, credits. included: creations, usage, credits. credits: credits, usage, creations.",
+        "description": "quota: weekly usage, included creations, credits. included: creations, usage, credits. credits: credits, usage, creations.",
         "x-fr": "Ordre. quota : usage de la semaine, créations incluses, crédits. included : créations, usage, crédits. credits : crédits, usage, créations."
       },
       "alert_percent": {

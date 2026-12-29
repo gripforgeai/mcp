@@ -31,12 +31,12 @@ Add an image of this computer to the page of an asset of the user, after those a
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `asset_id` | `string` | yes |  |
-| `media` | `object[]` | yes | Every image and video of the page, in its order, the new image included. |
+| `media` | `object[]` | yes | The whole page, in order, the new image included. |
 | `media[].media_id` | `string` | yes |  |
 | `media[].kind` | `"image" \| "video"` | yes |  |
-| `media[].url` | `string` | yes | Address of the image, which may expire, or of the page of the video. |
+| `media[].url` | `string` | yes | The image, an address that may expire, or the page of the video. |
 | `media[].caption` | `string \| null` | yes |  |
-| `media[].cover` | `boolean` | yes | True for the image shown on the card of the asset. One at most; without one, the first image. |
+| `media[].cover` | `boolean` | yes | The image of the card. One at most; without one, the first image. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
@@ -59,7 +59,7 @@ Add an image of this computer to the page of an asset of the user, after those a
 | `asset.media_limit` | Nothing was changed: the page of an asset holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `disk_usage.quota_exceeded` | There is not enough storage left for this file. Ask the user to free space or to get more, then call again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

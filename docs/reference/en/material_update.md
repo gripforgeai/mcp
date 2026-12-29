@@ -24,7 +24,7 @@ Put a texture on a material of a 3D model, from a texture asset of the user: eve
 | `asset_id` | `string` | yes | 3D model of the space of this key whose material changes. |
 | `version` | `integer` | no | Version of the model to start from. Left out: the latest ready one. |
 | `material` | `string` | no | Name of the material that receives the texture, from element_list. Every part of the model that has it changes. |
-| `material_index` | `integer` | no | Its index in element_list, in place of material: for one without a name, or whose name another one has. |
+| `material_index` | `integer` | no | Its index in element_list, in place of material: no name, or the same name twice. |
 | `from_asset_id` | `string` | yes | Texture of the space of this key that is put on it. |
 | `from_version` | `integer` | no | Version of it that is read. Left out: its current one. |
 | `maps` | `("color" \| "normal" \| "orm" \| "emissive")[]` | no | Maps of the texture that are put. Left out: every map it has. The others stay those of the material, unless replace. |
@@ -55,13 +55,13 @@ Put a texture on a material of a 3D model, from a texture asset of the user: eve
 | `job.result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
 | `job.result.assets[].studio_url` | `string \| null` | no |  |
 | `job.result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `job.result.values` | `object` | no | What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
+| `job.result.values` | `object` | no | What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
 | `job.error` | `object \| null` | no |  |
 | `job.error.code` | `string` | yes |  |
 | `job.error.message` | `string` | yes |  |
 | `job.error.how_to_fix` | `string` | yes |  |
 | `job.error.url` | `string \| null` | no | Page to give to the user. |
-| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example of a path: /params/type. |
+| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example: /params/type. |
 | `job.error.fields.*` | `string[]` | no |  |
 | `job.error.retry_after_s` | `number \| null` | no | Seconds to wait before calling again. |
 | `job.studio_url` | `string \| null` | no |  |
@@ -87,7 +87,7 @@ Put a texture on a material of a 3D model, from a texture asset of the user: eve
 | `asset.conversion_failed` | Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double. If clip_add, clip_extract, material_extract or material_update itself answers this, nothing was made: tell the user, and call it again later. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `disk_usage.quota_exceeded` | There is not enough storage left for this file. Ask the user to free space or to get more, then call again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

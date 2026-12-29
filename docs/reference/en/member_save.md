@@ -32,7 +32,7 @@ Invite someone to the space by e-mail, send an invitation again, or change a rol
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `saved` | `boolean` | yes | false: a preview, no e-mail was sent and nothing changed. true: it is done. |
-| `member` | `object \| null` | yes | Role change: the member, with the role asked for. Null for an invitation. |
+| `member` | `object \| null` | yes | Role change: the member, with the new role. Else null. |
 | `member.member_id` | `string` | yes |  |
 | `member.email` | `string` | yes |  |
 | `member.name` | `string \| null` | yes |  |
@@ -43,7 +43,7 @@ Invite someone to the space by e-mail, send an invitation again, or change a rol
 | `invitation.role` | `"admin" \| "member"` | yes | Role that the person gets when they accept. |
 | `invitation.status` | `"pending" \| "expired"` | yes | expired: its link no longer works. member_save with invitation_id sends a new one. |
 | `invitation.expires_at` | `string \| null` | yes | Null in the preview of a new invitation only: its 7 days start when it is sent. Else when its link stops working (ISO 8601). |
-| `previous_role` | `string \| null` | yes | Role change: the role before, to say "from member to admin". Null otherwise. |
+| `previous_role` | `string \| null` | yes | Role change: the role before, to say "from member to admin". Else null. |
 | `confirm` | `string \| null` | yes | Preview: what to send back to do exactly this. Null once it is done. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
@@ -62,10 +62,10 @@ Invite someone to the space by e-mail, send an invitation again, or change a rol
 | `workspace.invitation_open` | An invitation is already open for this address: no second one was made. Read its invitation_id with member_list. To send its e-mail again, call member_save with invitation_id; to change its role, cancel it with member_delete, then invite again. |
 | `workspace.already_member` | This address is already a member of the space: no invitation was sent. To change the role, read member_id with member_list, then call member_save with member_id and role. |
 | `workspace.invitation_mail_failed` | The e-mail could not be sent, and the invitation is kept: the person has received no link. Tell the user. Later, read its invitation_id with member_list and send it again with member_save, after a new yes. |
-| `workspace.owner_locked` | Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site: https://gripforge.ai/account/team/. An agent never does it. |
-| `workspace.member_self` | Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site: https://gripforge.ai/account/team/. |
+| `workspace.owner_locked` | Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site, on the page of the team of their account. An agent never does it. |
+| `workspace.member_self` | Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site, on the page of the team of their account. |
 | `workspace.team_changed` | This call changed nothing: the confirm is older than 10 minutes, was already used, or the team or the arguments are no longer what the user accepted. Read the team with member_list: the change may be done already. If not, call again without confirm, show the new preview to the user, and get a new clear yes. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

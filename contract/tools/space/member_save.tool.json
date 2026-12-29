@@ -88,7 +88,7 @@
             "type": "null"
           }
         ],
-        "description": "Role change: the member, with the role asked for. Null for an invitation.",
+        "description": "Role change: the member, with the new role. Else null.",
         "x-fr": "Changement de rôle : le membre, avec le rôle demandé. Null pour une invitation."
       },
       "invitation": {
@@ -105,7 +105,7 @@
       },
       "previous_role": {
         "type": ["string", "null"],
-        "description": "Role change: the role before, to say \"from member to admin\". Null otherwise.",
+        "description": "Role change: the role before, to say \"from member to admin\". Else null.",
         "x-fr": "Changement de rôle : le rôle d'avant, pour dire « de member à admin ». Null sinon."
       },
       "confirm": {

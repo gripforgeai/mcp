@@ -76,7 +76,7 @@
         "items": {
           "$ref": "../../shapes/media.schema.json#/$defs/media"
         },
-        "description": "Every image and video of the page, in its order, the new image included.",
+        "description": "The whole page, in order, the new image included.",
         "x-fr": "Toutes les images et vidéos de la fiche, dans leur ordre, la nouvelle image comprise."
       },
       "warnings": {

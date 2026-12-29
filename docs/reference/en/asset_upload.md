@@ -26,7 +26,7 @@ Upload files of this computer: a new asset (give category and name) or a new ver
 | `files` | `object[]` | no | The other files of the same asset, each with file_path or path, and as. They become one asset, never several. |
 | `files[].file_path` | `string` | no | Absolute path of another file. |
 | `files[].path` | `string` | no | Instead of a file: path of an image inside the main file, a ZIP of maps. Then every map is given this way, color included. |
-| `files[].as` | `"color" \| "normal" \| "height" \| "roughness" \| "gloss" \| "metallic" \| "occlusion" \| "opacity" \| "emissive" \| "orm" \| "px" \| "nx" \| "py" \| "ny" \| "pz" \| "nz" \| "blend"` | no | What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze. |
+| `files[].as` | `"color" \| "normal" \| "height" \| "roughness" \| "gloss" \| "metallic" \| "occlusion" \| "opacity" \| "emissive" \| "orm" \| "px" \| "nx" \| "py" \| "ny" \| "pz" \| "nz" \| "blend"` | no | A map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze. |
 | `asset_id` | `string` | no | Asset that receives a new version, which does not become the current one. Left out: a new asset. |
 | `category` | `string` | no | Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, vfx, image, sound. |
 | `name` | `string` | no | Needed for a new asset. |
@@ -34,7 +34,7 @@ Upload files of this computer: a new asset (give category and name) or a new ver
 | `tags` | `string[]` | no | New asset only. |
 | `notes` | `string` | no | What this version changes. |
 | `normal_format` | `"opengl" \| "directx"` | no | Convention of the normal map sent. Needed when there is one: ask the user rather than guess. |
-| `uses` | `string[]` | no | HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: those of the version before. |
+| `uses` | `string[]` | no | HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as the version before. |
 | `analyze` | `boolean` | no | true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files. |
 | `analysis_id` | `string` | no | New asset only: id of the job of the analysis of these files. What it measured is kept. |
 | `origin` | `object` | no | New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it. |
@@ -67,13 +67,13 @@ Upload files of this computer: a new asset (give category and name) or a new ver
 | `job.result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
 | `job.result.assets[].studio_url` | `string \| null` | no |  |
 | `job.result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `job.result.values` | `object` | no | What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
+| `job.result.values` | `object` | no | What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
 | `job.error` | `object \| null` | no |  |
 | `job.error.code` | `string` | yes |  |
 | `job.error.message` | `string` | yes |  |
 | `job.error.how_to_fix` | `string` | yes |  |
 | `job.error.url` | `string \| null` | no | Page to give to the user. |
-| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example of a path: /params/type. |
+| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example: /params/type. |
 | `job.error.fields.*` | `string[]` | no |  |
 | `job.error.retry_after_s` | `number \| null` | no | Seconds to wait before calling again. |
 | `job.studio_url` | `string \| null` | no |  |
@@ -112,7 +112,7 @@ Upload files of this computer: a new asset (give category and name) or a new ver
 | `asset.license_conflict` | These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After asset_add, clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `disk_usage.quota_exceeded` | There is not enough storage left for this file. Ask the user to free space or to get more, then call again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

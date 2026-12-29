@@ -47,7 +47,7 @@ Save the files of an asset in a folder of this computer. Each file is checked be
 | `files[].path` | `string` | yes | Where the file was saved. |
 | `files[].size_bytes` | `integer` | yes |  |
 | `files[].sha256` | `string` | yes | Fingerprint of what was saved. |
-| `files[].verified` | `boolean` | yes | False when GripForge gave no fingerprint: only the size was then checked. |
+| `files[].verified` | `boolean` | yes | False: no fingerprint was given, only the size was checked. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
@@ -60,14 +60,14 @@ Save the files of an asset in a folder of this computer. Each file is checked be
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
 | `asset.not_found` | There is no such asset in the space of this key. Read its asset_id with asset_search, then call again. |
 | `asset.version_not_found` | This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search. |
-| `asset.file_not_downloadable` | Read the status of the version with asset_get. While it is being prepared, wait; otherwise calling again would change nothing: tell the user which file is concerned, the page of the asset on https://gripforge.ai shows it. With roles, the other files can still be saved. |
+| `asset.file_not_downloadable` | Read the status of the version with asset_get. While it is being prepared, wait; otherwise calling again would change nothing: tell the user which file is concerned, the page of the asset on the site shows it. With roles, the other files can still be saved. |
 | `asset.compressed_preparing` | The compressed copy of this model is being made. Wait a minute, then call again with the same arguments. If it lasts, or the user cannot wait, take the normal model with textures: normal. |
 | `asset.compressed_unavailable` | The compressed copy of this model cannot be made for the moment. Do not ask for it again at once: take the normal model with textures: normal, and tell the user. |
 | `file.exists` | None of these files was replaced, but others of this asset may already be saved. Choose another folder, or get the agreement of the user to replace these files, then call again with overwrite: true. |
 | `file.write_failed` | Check that the disk has room left and that this folder can be written, or choose another folder, then call again. |
 | `transfer.failed` | The file was not used: no asset was made, and nothing was written on the computer. Check the internet connection, then call again with the same arguments. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

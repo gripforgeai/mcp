@@ -4,7 +4,7 @@
   "$defs": {
     "url": {
       "type": "string",
-      "description": "Page to open, for the user. GripForge writes it: never build or change one.",
+      "description": "Page to open. GripForge writes it: never build or change one.",
       "x-fr": "Page à ouvrir, pour l'utilisateur. GripForge l'écrit : ne jamais en fabriquer ni en changer une."
     },
     "opened": {
@@ -27,7 +27,7 @@
               "type": "null"
             }
           ],
-          "description": "Follows what the user does. Null when GripForge cannot follow this page.",
+          "description": "Follows what the user does. Null: it cannot.",
           "x-fr": "Suit ce que fait l'utilisateur. Null quand GripForge ne peut pas suivre cette page."
         },
         "url": {
@@ -38,7 +38,7 @@
         },
         "expires_at": {
           "type": ["string", "null"],
-          "description": "When url stops working (ISO 8601). Null for a normal page of the site.",
+          "description": "End of url (ISO 8601). Null for a normal page.",
           "x-fr": "Quand url cesse de marcher (ISO 8601). Null pour une page normale du site."
         },
         "warnings": {

@@ -47,13 +47,13 @@ Jobs of the account of this key, in its space, latest first: generations, import
 | `jobs[].result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
 | `jobs[].result.assets[].studio_url` | `string \| null` | no |  |
 | `jobs[].result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `jobs[].result.values` | `object` | no | What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
+| `jobs[].result.values` | `object` | no | What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
 | `jobs[].error` | `object \| null` | no |  |
 | `jobs[].error.code` | `string` | yes |  |
 | `jobs[].error.message` | `string` | yes |  |
 | `jobs[].error.how_to_fix` | `string` | yes |  |
 | `jobs[].error.url` | `string \| null` | no | Page to give to the user. |
-| `jobs[].error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example of a path: /params/type. |
+| `jobs[].error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example: /params/type. |
 | `jobs[].error.fields.*` | `string[]` | no |  |
 | `jobs[].error.retry_after_s` | `number \| null` | no | Seconds to wait before calling again. |
 | `jobs[].studio_url` | `string \| null` | no |  |
@@ -71,7 +71,7 @@ Jobs of the account of this key, in its space, latest first: generations, import
 | Code | What to do |
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

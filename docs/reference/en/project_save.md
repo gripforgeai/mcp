@@ -33,8 +33,8 @@ Create a project of "My assets", or change one: its name, its theme, the assets 
 | `project` | `object \| null` | yes | The project as it is now. Null with project_id none. |
 | `project.project_id` | `string` | yes |  |
 | `project.name` | `string` | yes |  |
-| `project.theme_asset_id` | `string \| null` | yes | HUD theme that previews the HUDs of the project. Null: none, or one of another space. |
-| `moved` | `object[]` | yes | Where the assets moved were, one entry per place: call again with each to put them back. Empty when none moved. |
+| `project.theme_asset_id` | `string \| null` | yes | HUD theme of its previews. Null: none, or one of another space. |
+| `moved` | `object[]` | yes | Where the assets were, by place: call again with each to put them back. |
 | `moved[].from_project_id` | `string \| null` | yes | Null: they were in no project. |
 | `moved[].asset_ids` | `string[]` | yes |  |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
@@ -49,7 +49,7 @@ Create a project of "My assets", or change one: its name, its theme, the assets 
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
 | `asset.not_found` | There is no such asset in the space of this key. Read its asset_id with asset_search, then call again. |
 | `asset.asset_project_not_found` | There is no such project in the space of this key. Read its project_id with project_list, then call again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

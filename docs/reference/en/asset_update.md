@@ -31,7 +31,7 @@ Change name, description, tags, category, main type (kind), licenses, current ve
 | `current_version` | `integer` | no | Version shown and used by default. It must be ready. |
 | `notes` | `string \| null` | no | New note of the version notes_version, published or not. null removes it. |
 | `notes_version` | `integer` | no | Version whose note changes. Goes with notes. |
-| `media` | `object[]` | no | Images and videos of the page to add, change or remove, done in this order. Those not named stay as they are. asset_get lists them. |
+| `media` | `object[]` | no | Images and videos of the page to add, change or remove, in this order. Those not named stay as they are. asset_get lists them. |
 | `media[].media_id` | `string` | no | One already on the page, from asset_get, to change or remove. Else give upload_id or video_url, never two of the three. |
 | `media[].upload_id` | `string` | no | New image: an upload from upload_start with use media, all its parts sent. No upload_finish. Local package: media_upload. |
 | `media[].video_url` | `string` | no | New video: the address of its page on a video site that GripForge shows. A refusal names them. No file is sent. |
@@ -54,12 +54,12 @@ Change name, description, tags, category, main type (kind), licenses, current ve
 | `asset.proposal` | `boolean` | no | True for a generated image that is not kept yet. |
 | `description` | `string \| null` | yes |  |
 | `tags` | `string[]` | yes |  |
-| `media` | `object[]` | no | With media: every image and video of the page afterwards, in its order. |
+| `media` | `object[]` | no | With media: the whole page afterwards, in order. |
 | `media[].media_id` | `string` | yes |  |
 | `media[].kind` | `"image" \| "video"` | yes |  |
-| `media[].url` | `string` | yes | Address of the image, which may expire, or of the page of the video. |
+| `media[].url` | `string` | yes | The image, an address that may expire, or the page of the video. |
 | `media[].caption` | `string \| null` | yes |  |
-| `media[].cover` | `boolean` | yes | True for the image shown on the card of the asset. One at most; without one, the first image. |
+| `media[].cover` | `boolean` | yes | The image of the card. One at most; without one, the first image. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
@@ -78,10 +78,10 @@ Change name, description, tags, category, main type (kind), licenses, current ve
 | `asset.license_invalid` | A license code does not exist for this category: the message lists the codes it takes, and doc_search "asset labels" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After asset_add, clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user. |
 | `asset.license_conflict` | These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After asset_add, clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from. |
 | `asset.license_source` | Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. If private-only is among them, do not add it: the asset cannot be published with this content. Otherwise, to publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off. |
-| `asset.media_not_found` | There is no such image or video on the page of this asset. Read media_id with asset_get, then call again. Nothing was changed. |
+| `asset.media_not_found` | There is no such image or video on this page. Read media_id with asset_get, or game_list for a game, then call again. Nothing was changed. |
 | `asset.media_limit` | Nothing was changed: the page of an asset holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call. |
 | `asset.media_video_url` | Nothing was changed: this address is not a video that the site can show. The message names the sites it takes. Ask the user for the address of the page of the video there; a video file is never sent. |
-| `asset.media_cover_image` | Nothing was changed: a video is never the image of the card of an asset. Give cover to an image of the page (kind image in asset_get), or add one with upload_id. |
+| `asset.media_cover_image` | Nothing was changed: a video is never the cover of an asset or a game. Give cover to an image of the page (kind image in asset_get, or game_list for a game), or add one with upload_id. |
 | `upload.not_found` | Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media. |
 | `upload.incomplete` | Some parts are missing. Send every part to its address, then call again with the same upload_id: upload_finish for a file to import, asset_update (media) for an image of an asset page. In the local package: call asset_upload again, or media_upload for an image of a page. |
 | `upload.not_pending` | This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media. |
@@ -89,7 +89,7 @@ Change name, description, tags, category, main type (kind), licenses, current ve
 | `upload.content_refused` | The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `disk_usage.quota_exceeded` | There is not enough storage left for this file. Ask the user to free space or to get more, then call again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

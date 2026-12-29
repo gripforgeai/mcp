@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:9f4134c4329fd73cb2d9e16ebd4bc53e91c039d20d4c61fe830984b19809a5d3",
+  "fingerprint": "sha256:a4e13e3e2b2fd7594e9e6070d9bfb39cb3a6e9b33175193909e1dbf4d7ffaf7c",
   "language": "en",
   "categories": [
     {
@@ -108,25 +108,25 @@
               "name": "credits.balance",
               "type": "number | null",
               "required": true,
-              "description": "Purchased credits left. Null when the account does not show them."
+              "description": "Purchased credits left. Null when not shown."
             },
             {
               "name": "credits.usage_percent",
               "type": "number | null",
               "required": true,
-              "description": "Part of the weekly usage of the subscription already used. Null without a subscription."
+              "description": "Weekly usage already used. Null without a subscription."
             },
             {
               "name": "credits.alert_percent",
               "type": "integer",
               "required": true,
-              "description": "From this part of the weekly usage, the answers carry the warning credits.quota_near. 80 by default."
+              "description": "From this part of the usage, answers warn with credits.quota_near. 80 by default."
             },
             {
               "name": "credits.week_ends_at",
               "type": "string | null",
               "required": true,
-              "description": "When usage_percent starts again from 0 (ISO 8601). Null without a subscription."
+              "description": "When usage_percent starts again from 0. Null without a subscription."
             },
             {
               "name": "credits.units",
@@ -156,13 +156,13 @@
               "name": "credits.units[].month_left",
               "type": "integer",
               "required": true,
-              "description": "Those of left that the subscription gave, lost at month_ends_at. The others do not expire."
+              "description": "Those given by the subscription, lost at month_ends_at. The others stay."
             },
             {
               "name": "credits.month_ends_at",
               "type": "string | null",
               "required": true,
-              "description": "Until when month_left can be used (ISO 8601). Null without a subscription."
+              "description": "End of month_left. Null without a subscription."
             },
             {
               "name": "credits.blocked_reason",
@@ -174,7 +174,7 @@
               "name": "credits.buy_url",
               "type": "string",
               "required": true,
-              "description": "Usage page of the account, for the user: it leads to the offers and to credits."
+              "description": "For the user: the page that leads to the offers and to credits."
             },
             {
               "name": "disk",
@@ -210,7 +210,7 @@
               "name": "client",
               "type": "object | null",
               "required": true,
-              "description": "Local package in use, from the version it announces. Null without it."
+              "description": "Local package in use. Null without it."
             },
             {
               "name": "client.version",
@@ -222,7 +222,7 @@
               "name": "client.latest",
               "type": "string",
               "required": true,
-              "description": "Newest version known to GripForge, or the one in use when it is newer."
+              "description": "Newest version known, or the one in use."
             },
             {
               "name": "client.outdated",
@@ -262,7 +262,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -485,7 +485,7 @@
               "name": "spend_first",
               "type": "\"quota\" | \"included\" | \"credits\"",
               "required": false,
-              "description": "Order. quota: weekly usage, included creations, credits. included: creations, usage, credits. credits: credits, usage, creations."
+              "description": "quota: weekly usage, included creations, credits. included: creations, usage, credits. credits: credits, usage, creations."
             },
             {
               "name": "alert_percent",
@@ -539,7 +539,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -620,7 +620,7 @@
               "name": "deleted",
               "type": "boolean",
               "required": true,
-              "description": "false: a preview, nothing was removed. true: the member is out of the space, or the invitation is cancelled."
+              "description": "false: a preview, nothing was removed. true: the member is out, or the invitation cancelled."
             },
             {
               "name": "member",
@@ -686,7 +686,7 @@
               "name": "invitation.expires_at",
               "type": "string",
               "required": true,
-              "description": "When its link stops working (ISO 8601): 7 days after it was sent."
+              "description": "End of its link (ISO 8601): 7 days after it was sent."
             },
             {
               "name": "confirm",
@@ -742,11 +742,11 @@
             },
             {
               "code": "workspace.owner_locked",
-              "how_to_fix": "Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site: https://gripforge.ai/account/team/. An agent never does it."
+              "how_to_fix": "Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site, on the page of the team of their account. An agent never does it."
             },
             {
               "code": "workspace.member_self",
-              "how_to_fix": "Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site: https://gripforge.ai/account/team/."
+              "how_to_fix": "Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site, on the page of the team of their account."
             },
             {
               "code": "workspace.team_changed",
@@ -754,7 +754,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -858,7 +858,7 @@
               "name": "members",
               "type": "object[]",
               "required": true,
-              "description": "Members of the space, the owner first. A long team comes page by page."
+              "description": "The owner first."
             },
             {
               "name": "members[].member_id",
@@ -888,7 +888,7 @@
               "name": "invitations",
               "type": "object[]",
               "required": true,
-              "description": "Invitations not accepted yet, pending or expired, the latest first: 100 at most, with the first page only. Empty unless can_manage."
+              "description": "Not accepted yet, the latest first: 100 at most, with the first page only. Empty unless can_manage."
             },
             {
               "name": "invitations[].invitation_id",
@@ -918,13 +918,13 @@
               "name": "invitations[].expires_at",
               "type": "string",
               "required": true,
-              "description": "When its link stops working (ISO 8601): 7 days after it was sent."
+              "description": "End of its link (ISO 8601): 7 days after it was sent."
             },
             {
               "name": "can_manage",
               "type": "boolean",
               "required": true,
-              "description": "True when the account of the key is owner or admin of the space: member_save and member_delete can work."
+              "description": "True for an owner or an admin: member_save and member_delete can work."
             },
             {
               "name": "next_cursor",
@@ -964,7 +964,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -1055,7 +1055,7 @@
               "name": "member",
               "type": "object | null",
               "required": true,
-              "description": "Role change: the member, with the role asked for. Null for an invitation."
+              "description": "Role change: the member, with the new role. Else null."
             },
             {
               "name": "member.member_id",
@@ -1121,7 +1121,7 @@
               "name": "previous_role",
               "type": "string | null",
               "required": true,
-              "description": "Role change: the role before, to say \"from member to admin\". Null otherwise."
+              "description": "Role change: the role before, to say \"from member to admin\". Else null."
             },
             {
               "name": "confirm",
@@ -1189,11 +1189,11 @@
             },
             {
               "code": "workspace.owner_locked",
-              "how_to_fix": "Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site: https://gripforge.ai/account/team/. An agent never does it."
+              "how_to_fix": "Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site, on the page of the team of their account. An agent never does it."
             },
             {
               "code": "workspace.member_self",
-              "how_to_fix": "Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site: https://gripforge.ai/account/team/."
+              "how_to_fix": "Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site, on the page of the team of their account."
             },
             {
               "code": "workspace.team_changed",
@@ -1201,7 +1201,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -1474,7 +1474,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -1614,7 +1614,7 @@
               "name": "removed",
               "type": "object[]",
               "required": true,
-              "description": "What is deleted, or would be: a whole version, or only its original file."
+              "description": "What is deleted, or would be: a version, or only its original file."
             },
             {
               "name": "removed[].version",
@@ -1686,7 +1686,7 @@
               "name": "lost",
               "type": "string[]",
               "required": true,
-              "description": "What will no longer be possible afterwards, in sentences: tell them to the user before they say yes."
+              "description": "What will no longer be possible, in sentences: tell the user before their yes."
             },
             {
               "name": "freed_bytes",
@@ -1698,13 +1698,13 @@
               "name": "confirm",
               "type": "string | null",
               "required": true,
-              "description": "Preview: what to send back to delete exactly this. Null when nothing can be deleted, or once it is done."
+              "description": "Preview: what to send back to delete exactly this. Else null."
             },
             {
               "name": "url",
               "type": "string | null",
               "required": true,
-              "description": "With target asset: the page where the user deletes the whole asset. Null otherwise."
+              "description": "Target asset: the page where the user deletes it. Else null."
             },
             {
               "name": "warnings",
@@ -1778,7 +1778,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -2081,7 +2081,7 @@
               "name": "files[].verified",
               "type": "boolean",
               "required": true,
-              "description": "False when GripForge gave no fingerprint: only the size was then checked."
+              "description": "False: no fingerprint was given, only the size was checked."
             },
             {
               "name": "warnings",
@@ -2123,7 +2123,7 @@
             },
             {
               "code": "asset.file_not_downloadable",
-              "how_to_fix": "Read the status of the version with asset_get. While it is being prepared, wait; otherwise calling again would change nothing: tell the user which file is concerned, the page of the asset on https://gripforge.ai shows it. With roles, the other files can still be saved."
+              "how_to_fix": "Read the status of the version with asset_get. While it is being prepared, wait; otherwise calling again would change nothing: tell the user which file is concerned, the page of the asset on the site shows it. With roles, the other files can still be saved."
             },
             {
               "code": "asset.compressed_preparing",
@@ -2151,7 +2151,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -2363,7 +2363,7 @@
               "name": "project_id",
               "type": "string | null",
               "required": false,
-              "description": "Project of \"My assets\" it is sorted into. Null: none, or a published asset."
+              "description": "Its project of \"My assets\". Null: none, or a published asset."
             },
             {
               "name": "description",
@@ -2399,7 +2399,7 @@
               "name": "versions",
               "type": "object[]",
               "required": true,
-              "description": "The 50 last ones, latest first. Only the one read, for a published asset."
+              "description": "The last 50, latest first. Published asset: only the one read."
             },
             {
               "name": "versions[].version",
@@ -2411,7 +2411,7 @@
               "name": "versions[].version_id",
               "type": "string",
               "required": true,
-              "description": "Id of the version: what versionId takes in the params of a generator."
+              "description": "What versionId takes in the params of a generator."
             },
             {
               "name": "versions[].status",
@@ -2507,7 +2507,7 @@
               "name": "files[].map",
               "type": "string | null",
               "required": false,
-              "description": "Map of a texture (color, normal, roughness, orm…) or face of a sky (px, nx…) that it holds."
+              "description": "Map of a texture (color, normal, orm…) or face of a sky (px, nx…)."
             },
             {
               "name": "files[].content_type",
@@ -2531,7 +2531,7 @@
               "name": "files[].url",
               "type": "string | null",
               "required": false,
-              "description": "Send no key to it. Null when this file cannot be downloaded, or while it is being prepared. Compressed: name, size_bytes and sha256 are its own."
+              "description": "Send no key to it. Null: not downloadable, or being prepared. Compressed: name, size_bytes and sha256 are its own."
             },
             {
               "name": "files[].url_expires_at",
@@ -2543,7 +2543,7 @@
               "name": "media",
               "type": "object[]",
               "required": false,
-              "description": "Images and videos of its page, in their order. asset_update (media) changes them."
+              "description": "Images and videos of its page, in order. asset_update changes them."
             },
             {
               "name": "media[].media_id",
@@ -2561,7 +2561,7 @@
               "name": "media[].url",
               "type": "string",
               "required": true,
-              "description": "Address of the image, which may expire, or of the page of the video."
+              "description": "The image, an address that may expire, or the page of the video."
             },
             {
               "name": "media[].caption",
@@ -2573,19 +2573,19 @@
               "name": "media[].cover",
               "type": "boolean",
               "required": true,
-              "description": "True for the image shown on the card of the asset. One at most; without one, the first image."
+              "description": "The image of the card. One at most; without one, the first image."
             },
             {
               "name": "pack_version_id",
               "type": "string | null",
               "required": false,
-              "description": "Only for a pack of the user: id of the version whose content was read. It is the base_version_id of pack_save."
+              "description": "Pack of the user: version whose content was read, the base_version_id of pack_save."
             },
             {
               "name": "pack_items",
               "type": "object[]",
               "required": false,
-              "description": "Only for a pack: its content, to read item by item with asset_id and version, or community_id. Both are null for a deleted asset."
+              "description": "Only for a pack: each item is read with asset_id and version, or community_id. Both null: deleted asset."
             },
             {
               "name": "pack_items[].asset_id",
@@ -2627,7 +2627,7 @@
               "name": "pack_items[].latest_version",
               "type": "integer | null",
               "required": false,
-              "description": "Its latest ready version: higher than version, the item can be updated. Null in another space."
+              "description": "Latest ready version: if higher, the item can be updated. Null in another space."
             },
             {
               "name": "pack_items[].published",
@@ -2679,7 +2679,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -3069,7 +3069,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -3236,7 +3236,7 @@
               "name": "assets[].community_id",
               "type": "string",
               "required": false,
-              "description": "Published version, to pass to asset_get or asset_add. Only with scope community."
+              "description": "Published version, for asset_get or asset_add. Only with scope community."
             },
             {
               "name": "assets[].version",
@@ -3284,7 +3284,7 @@
               "name": "assets[].project_id",
               "type": "string | null",
               "required": false,
-              "description": "Project of \"My assets\" it is sorted into. Null: none. Only with scope mine."
+              "description": "Its project of \"My assets\". Null: none. Only with scope mine."
             },
             {
               "name": "assets[].tags",
@@ -3368,7 +3368,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -3571,7 +3571,7 @@
               "name": "media",
               "type": "object[]",
               "required": false,
-              "description": "Images and videos of the page to add, change or remove, done in this order. Those not named stay as they are. asset_get lists them."
+              "description": "Images and videos of the page to add, change or remove, in this order. Those not named stay as they are. asset_get lists them."
             },
             {
               "name": "media[].media_id",
@@ -3681,7 +3681,7 @@
               "name": "media",
               "type": "object[]",
               "required": false,
-              "description": "With media: every image and video of the page afterwards, in its order."
+              "description": "With media: the whole page afterwards, in order."
             },
             {
               "name": "media[].media_id",
@@ -3699,7 +3699,7 @@
               "name": "media[].url",
               "type": "string",
               "required": true,
-              "description": "Address of the image, which may expire, or of the page of the video."
+              "description": "The image, an address that may expire, or the page of the video."
             },
             {
               "name": "media[].caption",
@@ -3711,7 +3711,7 @@
               "name": "media[].cover",
               "type": "boolean",
               "required": true,
-              "description": "True for the image shown on the card of the asset. One at most; without one, the first image."
+              "description": "The image of the card. One at most; without one, the first image."
             },
             {
               "name": "warnings",
@@ -3777,7 +3777,7 @@
             },
             {
               "code": "asset.media_not_found",
-              "how_to_fix": "There is no such image or video on the page of this asset. Read media_id with asset_get, then call again. Nothing was changed."
+              "how_to_fix": "There is no such image or video on this page. Read media_id with asset_get, or game_list for a game, then call again. Nothing was changed."
             },
             {
               "code": "asset.media_limit",
@@ -3789,7 +3789,7 @@
             },
             {
               "code": "asset.media_cover_image",
-              "how_to_fix": "Nothing was changed: a video is never the image of the card of an asset. Give cover to an image of the page (kind image in asset_get), or add one with upload_id."
+              "how_to_fix": "Nothing was changed: a video is never the cover of an asset or a game. Give cover to an image of the page (kind image in asset_get, or game_list for a game), or add one with upload_id."
             },
             {
               "code": "upload.not_found",
@@ -3821,7 +3821,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -4087,7 +4087,7 @@
               "name": "files[].as",
               "type": "\"color\" | \"normal\" | \"height\" | \"roughness\" | \"gloss\" | \"metallic\" | \"occlusion\" | \"opacity\" | \"emissive\" | \"orm\" | \"px\" | \"nx\" | \"py\" | \"ny\" | \"pz\" | \"nz\" | \"blend\"",
               "required": false,
-              "description": "What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze."
+              "description": "A map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze."
             },
             {
               "name": "asset_id",
@@ -4135,7 +4135,7 @@
               "name": "uses",
               "type": "string[]",
               "required": false,
-              "description": "HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: those of the version before."
+              "description": "HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as the version before."
             },
             {
               "name": "analyze",
@@ -4305,7 +4305,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown."
             },
             {
               "name": "job.error",
@@ -4341,7 +4341,7 @@
               "name": "job.error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages by path of the faulty argument. Example of a path: /params/type."
+              "description": "Messages by path of the faulty argument. Example: /params/type."
             },
             {
               "name": "job.error.fields.*",
@@ -4499,7 +4499,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -5000,7 +5000,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown."
             },
             {
               "name": "job.error",
@@ -5036,7 +5036,7 @@
               "name": "job.error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages by path of the faulty argument. Example of a path: /params/type."
+              "description": "Messages by path of the faulty argument. Example: /params/type."
             },
             {
               "name": "job.error.fields.*",
@@ -5146,7 +5146,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -5385,7 +5385,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown."
             },
             {
               "name": "job.error",
@@ -5421,7 +5421,7 @@
               "name": "job.error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages by path of the faulty argument. Example of a path: /params/type."
+              "description": "Messages by path of the faulty argument. Example: /params/type."
             },
             {
               "name": "job.error.fields.*",
@@ -5535,7 +5535,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -5755,7 +5755,7 @@
               "name": "materials[].index",
               "type": "integer",
               "required": true,
-              "description": "Its rank in the file: it tells one material, even without a name."
+              "description": "Its rank in the file, even without a name."
             },
             {
               "name": "materials[].name",
@@ -5767,7 +5767,7 @@
               "name": "materials[].maps",
               "type": "string[]",
               "required": true,
-              "description": "Images it has: color, normal, orm, occlusion, emissive… Empty: a plain colour."
+              "description": "color, normal, orm, occlusion, emissive… Empty: a plain colour."
             },
             {
               "name": "lods",
@@ -5847,7 +5847,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -5971,7 +5971,7 @@
               "name": "material_index",
               "type": "integer",
               "required": false,
-              "description": "Its index in element_list, in place of material: for one without a name, or whose name another one has."
+              "description": "Its index in element_list, in place of material: no name, or the same name twice."
             },
             {
               "name": "map",
@@ -6099,7 +6099,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown."
             },
             {
               "name": "job.error",
@@ -6135,7 +6135,7 @@
               "name": "job.error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages by path of the faulty argument. Example of a path: /params/type."
+              "description": "Messages by path of the faulty argument. Example: /params/type."
             },
             {
               "name": "job.error.fields.*",
@@ -6253,7 +6253,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -6371,7 +6371,7 @@
               "name": "material_index",
               "type": "integer",
               "required": false,
-              "description": "Its index in element_list, in place of material: for one without a name, or whose name another one has."
+              "description": "Its index in element_list, in place of material: no name, or the same name twice."
             },
             {
               "name": "from_asset_id",
@@ -6529,7 +6529,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown."
             },
             {
               "name": "job.error",
@@ -6565,7 +6565,7 @@
               "name": "job.error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages by path of the faulty argument. Example of a path: /params/type."
+              "description": "Messages by path of the faulty argument. Example: /params/type."
             },
             {
               "name": "job.error.fields.*",
@@ -6671,7 +6671,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -6842,7 +6842,7 @@
               "name": "media",
               "type": "object[]",
               "required": true,
-              "description": "Every image and video of the page, in its order, the new image included."
+              "description": "The whole page, in order, the new image included."
             },
             {
               "name": "media[].media_id",
@@ -6860,7 +6860,7 @@
               "name": "media[].url",
               "type": "string",
               "required": true,
-              "description": "Address of the image, which may expire, or of the page of the video."
+              "description": "The image, an address that may expire, or the page of the video."
             },
             {
               "name": "media[].caption",
@@ -6872,7 +6872,7 @@
               "name": "media[].cover",
               "type": "boolean",
               "required": true,
-              "description": "True for the image shown on the card of the asset. One at most; without one, the first image."
+              "description": "The image of the card. One at most; without one, the first image."
             },
             {
               "name": "warnings",
@@ -6954,7 +6954,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -7086,13 +7086,13 @@
               "name": "pack_version_id",
               "type": "string",
               "required": true,
-              "description": "Id of the version written: the base_version_id of the next change."
+              "description": "Version written: the base_version_id of the next change."
             },
             {
               "name": "is_current",
               "type": "boolean",
               "required": true,
-              "description": "false: the pack still shows its content of before, until asset_update gets current_version."
+              "description": "false: the pack shows its former content, until asset_update gets current_version."
             },
             {
               "name": "project_id",
@@ -7164,7 +7164,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -7334,13 +7334,13 @@
               "name": "project.theme_asset_id",
               "type": "string | null",
               "required": true,
-              "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space."
+              "description": "HUD theme of its previews. Null: none, or one of another space."
             },
             {
               "name": "released",
               "type": "object[]",
               "required": true,
-              "description": "Assets that leave the project and stay, in no project: the first 50. asset_search with project_id lists them all."
+              "description": "Assets that stay, in no project: the first 50. asset_search with project_id lists them all."
             },
             {
               "name": "released[].asset_id",
@@ -7364,7 +7364,7 @@
               "name": "blocked_packs",
               "type": "object[]",
               "required": true,
-              "description": "Packs that can no longer be changed afterwards, until project_save sorts them and their items into one project. Tell the user before they say yes."
+              "description": "Packs that can no longer change afterwards, until project_save sorts them and their items into one project. Tell the user before their yes."
             },
             {
               "name": "blocked_packs[].asset_id",
@@ -7424,7 +7424,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -7528,7 +7528,7 @@
               "name": "projects[].theme_asset_id",
               "type": "string | null",
               "required": true,
-              "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space."
+              "description": "HUD theme of its previews. Null: none, or one of another space."
             },
             {
               "name": "total",
@@ -7574,7 +7574,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -7668,13 +7668,13 @@
               "name": "project.theme_asset_id",
               "type": "string | null",
               "required": true,
-              "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space."
+              "description": "HUD theme of its previews. Null: none, or one of another space."
             },
             {
               "name": "moved",
               "type": "object[]",
               "required": true,
-              "description": "Where the assets moved were, one entry per place: call again with each to put them back. Empty when none moved."
+              "description": "Where the assets were, by place: call again with each to put them back."
             },
             {
               "name": "moved[].from_project_id",
@@ -7728,7 +7728,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -7927,7 +7927,7 @@
               "name": "files[].as",
               "type": "\"color\" | \"normal\" | \"height\" | \"roughness\" | \"gloss\" | \"metallic\" | \"occlusion\" | \"opacity\" | \"emissive\" | \"orm\" | \"px\" | \"nx\" | \"py\" | \"ny\" | \"pz\" | \"nz\" | \"blend\"",
               "required": false,
-              "description": "What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze."
+              "description": "A map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze."
             },
             {
               "name": "asset_id",
@@ -7975,7 +7975,7 @@
               "name": "uses",
               "type": "string[]",
               "required": false,
-              "description": "HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: those of the version before."
+              "description": "HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as the version before."
             },
             {
               "name": "analyze",
@@ -8145,7 +8145,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown."
             },
             {
               "name": "job.error",
@@ -8181,7 +8181,7 @@
               "name": "job.error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages by path of the faulty argument. Example of a path: /params/type."
+              "description": "Messages by path of the faulty argument. Example: /params/type."
             },
             {
               "name": "job.error.fields.*",
@@ -8327,7 +8327,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -8796,7 +8796,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -8960,7 +8960,7 @@
               "name": "url",
               "type": "string",
               "required": true,
-              "description": "Page to open, for the user. GripForge writes it: never build or change one."
+              "description": "Page to open. GripForge writes it: never build or change one."
             },
             {
               "name": "opened",
@@ -9020,7 +9020,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -9283,7 +9283,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown."
             },
             {
               "name": "job.error",
@@ -9319,7 +9319,7 @@
               "name": "job.error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages by path of the faulty argument. Example of a path: /params/type."
+              "description": "Messages by path of the faulty argument. Example: /params/type."
             },
             {
               "name": "job.error.fields.*",
@@ -9361,7 +9361,7 @@
               "name": "confirmation",
               "type": "object | null",
               "required": true,
-              "description": "A cost to announce to the user before anything starts. Null when the job was started."
+              "description": "A cost to tell the user before the start. Null once started."
             },
             {
               "name": "confirmation.pays",
@@ -9519,7 +9519,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -9783,7 +9783,7 @@
               "name": "generator.needs_asset",
               "type": "boolean",
               "required": true,
-              "description": "true: it cannot start without an asset of the user, or an image. An optional one does not count."
+              "description": "true: it cannot start without an asset of the user, or an image."
             },
             {
               "name": "generator.result",
@@ -9795,7 +9795,7 @@
               "name": "generator.from_cost",
               "type": "number | null",
               "required": true,
-              "description": "Cost with the default parameters, in credits. Null when the account sees no cost."
+              "description": "Credits, with the default parameters. Null when the account sees no cost."
             },
             {
               "name": "generator.duration_s",
@@ -9819,13 +9819,13 @@
               "name": "params_schema",
               "type": "object",
               "required": true,
-              "description": "JSON Schema of params: names, values, defaults, limits. Few have a description. An image is given by its asset_id."
+              "description": "JSON Schema of params. Few have a description. An image is given by its asset_id."
             },
             {
               "name": "rules",
               "type": "string[]",
               "required": true,
-              "description": "What the schema cannot say: one sentence per rule, which starts with the name of the parameter."
+              "description": "What the schema cannot say: a sentence per rule, the parameter first."
             },
             {
               "name": "recommended",
@@ -9915,7 +9915,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -10066,7 +10066,7 @@
               "name": "generators[].needs_asset",
               "type": "boolean",
               "required": true,
-              "description": "true: it cannot start without an asset of the user, or an image. An optional one does not count."
+              "description": "true: it cannot start without an asset of the user, or an image."
             },
             {
               "name": "generators[].result",
@@ -10078,7 +10078,7 @@
               "name": "generators[].from_cost",
               "type": "number | null",
               "required": true,
-              "description": "Cost with the default parameters, in credits. Null when the account sees no cost."
+              "description": "Credits, with the default parameters. Null when the account sees no cost."
             },
             {
               "name": "generators[].duration_s",
@@ -10140,7 +10140,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -10322,7 +10322,7 @@
               "name": "job",
               "type": "object | null",
               "required": true,
-              "description": "Follows what the user does. Null when GripForge cannot follow this page."
+              "description": "Follows what the user does. Null: it cannot."
             },
             {
               "name": "job.id",
@@ -10430,7 +10430,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown."
             },
             {
               "name": "job.error",
@@ -10466,7 +10466,7 @@
               "name": "job.error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages by path of the faulty argument. Example of a path: /params/type."
+              "description": "Messages by path of the faulty argument. Example: /params/type."
             },
             {
               "name": "job.error.fields.*",
@@ -10508,7 +10508,7 @@
               "name": "url",
               "type": "string",
               "required": true,
-              "description": "Page to open, for the user. GripForge writes it: never build or change one."
+              "description": "Page to open. GripForge writes it: never build or change one."
             },
             {
               "name": "opened",
@@ -10520,7 +10520,7 @@
               "name": "expires_at",
               "type": "string | null",
               "required": true,
-              "description": "When url stops working (ISO 8601). Null for a normal page of the site."
+              "description": "End of url (ISO 8601). Null for a normal page."
             },
             {
               "name": "warnings",
@@ -10566,7 +10566,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -10874,7 +10874,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown."
             },
             {
               "name": "job.error",
@@ -10910,7 +10910,7 @@
               "name": "job.error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages by path of the faulty argument. Example of a path: /params/type."
+              "description": "Messages by path of the faulty argument. Example: /params/type."
             },
             {
               "name": "job.error.fields.*",
@@ -10984,7 +10984,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -11625,7 +11625,7 @@
               "name": "jobs[].result.values",
               "type": "object",
               "required": false,
-              "description": "What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown."
             },
             {
               "name": "jobs[].error",
@@ -11661,7 +11661,7 @@
               "name": "jobs[].error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages by path of the faulty argument. Example of a path: /params/type."
+              "description": "Messages by path of the faulty argument. Example: /params/type."
             },
             {
               "name": "jobs[].error.fields.*",
@@ -11737,7 +11737,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -11814,7 +11814,7 @@
         {
           "name": "game_list",
           "title": "List games, or read one",
-          "description": "Games that the user keeps on GripForge. With game_id: that game in full, its branches, versions, publication and the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.",
+          "description": "Games that the user keeps on GripForge. With game_id: that game in full, its page, branches, versions, publication and the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -11897,6 +11897,66 @@
               "description": "Null for the list."
             },
             {
+              "name": "details.page",
+              "type": "object",
+              "required": true,
+              "description": "Its page, online with the game. title null: its name."
+            },
+            {
+              "name": "details.page.title",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.page.summary",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.page.description",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.page.media",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.page.media[].media_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.page.media[].kind",
+              "type": "\"image\" | \"video\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.page.media[].url",
+              "type": "string",
+              "required": true,
+              "description": "The image, an address that may expire, or the page of the video."
+            },
+            {
+              "name": "details.page.media[].caption",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.page.media[].cover",
+              "type": "boolean",
+              "required": true,
+              "description": "The image of the card. One at most; without one, the first image."
+            },
+            {
               "name": "details.branches",
               "type": "object[]",
               "required": true,
@@ -11960,7 +12020,7 @@
               "name": "details.publication.targets",
               "type": "object[]",
               "required": true,
-              "description": "unavailable: coming soon, no price. reason: why, or the last failure."
+              "description": "unavailable: not to ask for. reason: why, or the last failure."
             },
             {
               "name": "details.publication.targets[].target",
@@ -12002,7 +12062,7 @@
               "name": "details.publication.zip",
               "type": "object | null",
               "required": true,
-              "description": "One archive, every target."
+              "description": "One archive, every target. url: 10 minutes."
             },
             {
               "name": "details.publication.zip.url",
@@ -12070,7 +12130,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -12116,6 +12176,7 @@
                   }
                 ],
                 "details": {
+                  "page": "$any",
                   "branches": [
                     {
                       "name": "ia/moat",
@@ -12246,7 +12307,7 @@
               "name": "idempotency_key",
               "type": "string",
               "required": true,
-              "description": "Unique string: new for each request, each answer and after a failed job; the same to confirm, or after an error without a job."
+              "description": "Unique: new for each request, each answer and after a failed job; the same to confirm, or after an error without a job."
             }
           ],
           "result": [
@@ -12362,7 +12423,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown."
             },
             {
               "name": "job.error",
@@ -12398,7 +12459,7 @@
               "name": "job.error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages by path of the faulty argument. Example of a path: /params/type."
+              "description": "Messages by path of the faulty argument. Example: /params/type."
             },
             {
               "name": "job.error.fields.*",
@@ -12440,7 +12501,7 @@
               "name": "confirmation",
               "type": "object | null",
               "required": true,
-              "description": "A cost to announce to the user before anything starts. Null when the job was started."
+              "description": "A cost to tell the user before the start. Null once started."
             },
             {
               "name": "confirmation.pays",
@@ -12573,6 +12634,10 @@
               "how_to_fix": "No plan was made, and it is free: the request does not describe a game. Ask the user what they want to play, then call again with a new idempotency_key. For an asset alone, see generator_list."
             },
             {
+              "code": "game.forbidden_content",
+              "how_to_fix": "No plan was made: a part of the request asks for a content that is not allowed. The message says which. Tell the user, and call again without it, with a new idempotency_key."
+            },
+            {
               "code": "game.unknown_choice",
               "how_to_fix": "No plan was made, and it is free: an answer is not one of the choices. message names it and gives the valid ones. Correct it, then call again with a new idempotency_key."
             },
@@ -12606,7 +12671,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -12724,6 +12789,8 @@
                         "remaining": 2
                       },
                       "questions": [],
+                      "assumptions": [],
+                      "later": [],
                       "coming_soon": null
                     }
                   },
@@ -12839,7 +12906,10 @@
                           }
                         ],
                         "warnings": "$any",
-                        "unverified": "$any"
+                        "unverified": "$any",
+                        "request": {
+                          "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard."
+                        }
                       },
                       "summary": null,
                       "file": {
@@ -12851,6 +12921,21 @@
                       },
                       "question": null,
                       "questions": [],
+                      "assumptions": [
+                        {
+                          "id": "platforms",
+                          "choice": "web",
+                          "text": "$any"
+                        }
+                      ],
+                      "later": [
+                        {
+                          "title": "$any",
+                          "what": "$any",
+                          "simpler": false,
+                          "step": null
+                        }
+                      ],
                       "coming_soon": null
                     }
                   },
@@ -12925,6 +13010,8 @@
                         "remaining": 3
                       },
                       "questions": [],
+                      "assumptions": [],
+                      "later": [],
                       "coming_soon": null
                     }
                   },
@@ -13024,6 +13111,8 @@
                           ]
                         }
                       ],
+                      "assumptions": [],
+                      "later": [],
                       "coming_soon": null
                     }
                   },
@@ -13256,6 +13345,8 @@
                       },
                       "question": null,
                       "questions": [],
+                      "assumptions": [],
+                      "later": [],
                       "coming_soon": null
                     }
                   },
@@ -13301,6 +13392,8 @@
                       "file": null,
                       "question": null,
                       "questions": [],
+                      "assumptions": [],
+                      "later": [],
                       "coming_soon": {
                         "message": "$any",
                         "next": [
@@ -13470,7 +13563,7 @@
               "name": "job.result.values",
               "type": "object",
               "required": false,
-              "description": "What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown."
+              "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown."
             },
             {
               "name": "job.error",
@@ -13506,7 +13599,7 @@
               "name": "job.error.fields",
               "type": "object | null",
               "required": false,
-              "description": "Messages by path of the faulty argument. Example of a path: /params/type."
+              "description": "Messages by path of the faulty argument. Example: /params/type."
             },
             {
               "name": "job.error.fields.*",
@@ -13548,7 +13641,7 @@
               "name": "confirmation",
               "type": "object | null",
               "required": true,
-              "description": "A cost to announce to the user before anything starts. Null when the job was started."
+              "description": "A cost to tell the user before the start. Null once started."
             },
             {
               "name": "confirmation.pays",
@@ -13690,7 +13783,15 @@
             },
             {
               "code": "game.export_soon",
-              "how_to_fix": "This target is coming soon and has no price yet. Tell the user, give no date, and offer those that are available in game_list."
+              "how_to_fix": "This target is coming soon. Tell the user, give no date, and offer those that are available in game_list."
+            },
+            {
+              "code": "game.export_no_price",
+              "how_to_fix": "This target has no price yet, so it cannot be asked for. Tell the user: it is not free, and there is no date. Offer those that are available in game_list."
+            },
+            {
+              "code": "game.export_service_down",
+              "how_to_fix": "The build service cannot be reached for the moment. Tell the user, and read game_list again later: do not send the request in a loop."
             },
             {
               "code": "credits.cannot_pay",
@@ -13702,7 +13803,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -13794,7 +13895,7 @@
         {
           "name": "game_save",
           "title": "Create or change a game",
-          "description": "Create a game on GripForge, rename it, put it in the trash or take it out, accept a branch that GripForge proposes, go back to a version. Before trash, accept and roll_back: show what changes, get a clear yes from the user. Nothing is lost: each adds a version, the trash keeps 30 days.",
+          "description": "Create a game on GripForge, rename it, write its page and choose its images (present), put it in the trash or take it out, accept a branch that GripForge proposes, go back to a version. Before trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -13804,7 +13905,7 @@
           "arguments": [
             {
               "name": "command",
-              "type": "\"create\" | \"rename\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\"",
+              "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\"",
               "required": true,
               "description": "What to do. restore takes it out of the trash."
             },
@@ -13837,6 +13938,78 @@
               "type": "string",
               "required": false,
               "description": "Needed by accept and roll_back: head of the game that the user saw. Changed since: refused."
+            },
+            {
+              "name": "page",
+              "type": "object",
+              "required": false,
+              "description": "present: only what changes. null empties a text."
+            },
+            {
+              "name": "page.title",
+              "type": "string | null",
+              "required": false,
+              "description": "null: the name of the game."
+            },
+            {
+              "name": "page.summary",
+              "type": "string | null",
+              "required": false,
+              "description": "One or two sentences."
+            },
+            {
+              "name": "page.description",
+              "type": "string | null",
+              "required": false,
+              "description": "The full text."
+            },
+            {
+              "name": "page.media",
+              "type": "object[]",
+              "required": false,
+              "description": "As media of asset_update."
+            },
+            {
+              "name": "page.media[].media_id",
+              "type": "string",
+              "required": false,
+              "description": "One of the page."
+            },
+            {
+              "name": "page.media[].upload_id",
+              "type": "string",
+              "required": false,
+              "description": "New image."
+            },
+            {
+              "name": "page.media[].video_url",
+              "type": "string",
+              "required": false,
+              "description": "New video."
+            },
+            {
+              "name": "page.media[].caption",
+              "type": "string | null",
+              "required": false,
+              "description": "null: none."
+            },
+            {
+              "name": "page.media[].cover",
+              "type": "boolean",
+              "required": false,
+              "description": "Image only."
+            },
+            {
+              "name": "page.media[].position",
+              "type": "integer",
+              "required": false,
+              "description": "0: first."
+            },
+            {
+              "name": "page.media[].remove",
+              "type": "true",
+              "required": false,
+              "description": "Gone for good."
             }
           ],
           "result": [
@@ -13887,6 +14060,66 @@
               "type": "string | null",
               "required": true,
               "description": ""
+            },
+            {
+              "name": "page",
+              "type": "object",
+              "required": false,
+              "description": "Its page, online with the game. title null: its name."
+            },
+            {
+              "name": "page.title",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "page.summary",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "page.description",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "page.media",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "page.media[].media_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "page.media[].kind",
+              "type": "\"image\" | \"video\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "page.media[].url",
+              "type": "string",
+              "required": true,
+              "description": "The image, an address that may expire, or the page of the video."
+            },
+            {
+              "name": "page.media[].caption",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "page.media[].cover",
+              "type": "boolean",
+              "required": true,
+              "description": "The image of the card. One at most; without one, the first image."
             },
             {
               "name": "warnings",
@@ -13947,6 +14180,42 @@
               "how_to_fix": "This version is not in the game. Read its versions with game_list and its game_id."
             },
             {
+              "code": "asset.media_not_found",
+              "how_to_fix": "There is no such image or video on this page. Read media_id with asset_get, or game_list for a game, then call again. Nothing was changed."
+            },
+            {
+              "code": "game_presentation.media_limit",
+              "how_to_fix": "Nothing was changed: the page of a game holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call, first."
+            },
+            {
+              "code": "asset.media_video_url",
+              "how_to_fix": "Nothing was changed: this address is not a video that the site can show. The message names the sites it takes. Ask the user for the address of the page of the video there; a video file is never sent."
+            },
+            {
+              "code": "asset.media_cover_image",
+              "how_to_fix": "Nothing was changed: a video is never the cover of an asset or a game. Give cover to an image of the page (kind image in asset_get, or game_list for a game), or add one with upload_id."
+            },
+            {
+              "code": "upload.not_found",
+              "how_to_fix": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media."
+            },
+            {
+              "code": "upload.incomplete",
+              "how_to_fix": "Some parts are missing. Send every part to its address, then call again with the same upload_id: upload_finish for a file to import, asset_update (media) for an image of an asset page. In the local package: call asset_upload again, or media_upload for an image of a page."
+            },
+            {
+              "code": "upload.not_pending",
+              "how_to_fix": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media."
+            },
+            {
+              "code": "upload.wrong_use",
+              "how_to_fix": "This upload was started for another use. An image of an asset page starts with upload_start and use \"media\", then goes to asset_update (media), never to upload_finish. A file to import starts without use, then goes to upload_finish. Start the right upload and send the file again."
+            },
+            {
+              "code": "upload.content_refused",
+              "how_to_fix": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media."
+            },
+            {
               "code": "game_project.no_room",
               "how_to_fix": "The space has no room left for this. Tell the user: they can empty the trash or delete assets on the site. Reading and cloning still work."
             },
@@ -13956,7 +14225,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -14077,6 +14346,93 @@
                   "updated_at": "$any",
                   "trashed_at": "$any",
                   "url": "$any"
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "present",
+              "title": "Write the page of a game, with an image and a video",
+              "input": {
+                "command": "present",
+                "game_id": "$fixture.game",
+                "page": {
+                  "title": "Castle at dusk",
+                  "summary": "Hold the keep until dawn.",
+                  "media": [
+                    {
+                      "upload_id": "$fixture.uploadMedia",
+                      "caption": "The keep",
+                      "cover": true
+                    },
+                    {
+                      "video_url": "$fixture.videoUrl"
+                    }
+                  ]
+                }
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "page": {
+                  "title": "Castle at dusk",
+                  "summary": "Hold the keep until dawn.",
+                  "description": null,
+                  "media": "$any"
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "media-order",
+              "title": "Put an image first, and take another one off",
+              "input": {
+                "command": "present",
+                "game_id": "$fixture.game",
+                "page": {
+                  "media": [
+                    {
+                      "media_id": "$fixture.gamemedia",
+                      "remove": true
+                    },
+                    {
+                      "media_id": "$fixture.gamemedia2",
+                      "position": 0,
+                      "cover": true
+                    }
+                  ]
+                }
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "page": {
+                  "title": null,
+                  "summary": null,
+                  "description": null,
+                  "media": [
+                    {
+                      "media_id": "$any",
+                      "kind": "image",
+                      "url": "$any",
+                      "caption": null,
+                      "cover": true
+                    }
+                  ]
                 },
                 "warnings": []
               }
@@ -14244,7 +14600,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -14928,7 +15284,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",
@@ -15135,7 +15491,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
             {
               "code": "http.forbidden",

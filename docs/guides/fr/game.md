@@ -147,7 +147,7 @@ Quand `game_plan` est dans votre liste, il répond par un travail. S'il n'est pa
 - `question` : **le plan n'est pas fini : il n'a pas d'étapes, et ne se suit pas encore.** Vient quand le moteur n'est pas clair, ou quand personne n'a dit comment le jeu se voit. Ne pas répondre à la place de l'utilisateur. Poser `question`, avec ses options et celle qui est conseillée, s'il y en a une. La question suivante, si `remaining` en annonce, vient avec la réponse d'après. Puis rappeler avec toutes les réponses déjà données dans `answers`, et une nouvelle `idempotency_key` : chaque réponse est une nouvelle demande. La même clé avec d'autres arguments est refusée par `validation.failed`.
 - `coming_soon` : le moteur n'est pas encore ouvert. Donner `message`, et proposer ce que dit `next`.
 
-Avec `planned`, `questions` peut encore en contenir une, comme les plateformes : le plan tient sans elle.
+Avec `planned`, `questions` peut encore en contenir une : le plan tient sans elle. **Dire à l'utilisateur** `assumptions`, ce que le plan a choisi pour lui, et `later`, ce que le jeu n'aura pas encore, ou en plus simple.
 
 **Une question vient toujours avant un coût.** Sans le choix `view`, rien ne peut coûter : la réponse est la gratuite, même sans `calculated_only`. Une réponse gratuite peut encore demander le moteur quand les mots le laissent incertain, même avec `view`. Un plan qui peut coûter ne demande jamais rien : il est fait pour GripForge, pour le web si aucune plateforme n'a été dite (l'avertissement `game.platform_web` le dit avec le coût, et en changer est gratuit), et ses `questions` sont vides. Si la demande nomme un autre moteur sans `engine` dans `answers`, un tel plan ne part pas : la réponse est la gratuite, avec l'avertissement `game.engine_unclear`. Personne ne paie pour recevoir ensuite une question.
 
@@ -156,7 +156,7 @@ Le plan rédigé peut ne pas être encore ouvert : la réponse est alors `valida
 **Choisir.** `suggestions` est rangé, le plus adapté d'abord, chacun avec sa raison : `why`. Rien n'y est installé, et rien n'y prouve que le jeu en a besoin : c'est vous qui lisez la demande, donc vous qui choisissez. Quand ses listes sont vides, ce qui est normal, chercher dans le catalogue : `sdk_run` avec `list`. Dans `answers` :
 
 - `engine` : `gripforge`, seulement quand il est demandé.
-- `view` : `third_person`, `first_person`, `pointer` (vue du dessus), `vehicle` (on conduit) ou `none` (aucun personnage).
+- `view` : `third_person`, `first_person`, `pointer` (vue du dessus), `vehicle` (on conduit), `flight` ou `none` (aucun personnage).
 - `template` : un id, ou `none`. Il se lit, et ses kits sont proposés comme facultatifs.
 - `kits` : une entrée par kit, ou une seule `none` pour aucun autre kit.
 - `platforms` : `web`, `web+mobile` ou `web+desktop`.
@@ -201,28 +201,45 @@ Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, ave
 { "projectId": "<game_id>", "change": "Creuse des douves autour du château." }
 ```
 
-**Avant le oui, dire ce que le jeu ne sera pas.** Un jeu n'est jamais refusé parce qu'il est trop ambitieux : un jeu plus simple, qui se joue, est fait. Dire à l'utilisateur, avec le coût : ce que le plan a supposé (dans `decisions.settled`, ce à quoi il n'a pas répondu lui-même), ce qui est simplifié ou reporté (les étapes avec `code: true`, et leur `codeReason`), et `notes` de `confirmation` s'il y en a. Quand l'usage de la semaine paie, rien n'attend de oui : le dire avant de lancer.
+**Avant le oui, dire ce que le jeu ne sera pas.** Un jeu n'est jamais refusé parce qu'il est trop ambitieux : un jeu plus simple, qui se joue, est fait. Dire à l'utilisateur, avec le coût, `notes` de `confirmation` : ce qui est simplifié (`simplified`), reporté (`postponed`) ou supposé (`assumed`). Le plan gratuit le dit déjà, dans `assumptions` et `later` : le dire dès ce moment, sans attendre le coût. Quand l'usage de la semaine paie, rien n'attend de oui : le dire avant de lancer.
 
 `result.values` a un `state` :
 
-- `built` : fini. `blocked`, `limit` : `steps` et `reason` disent ce qui ne l'est pas, `remaining` combien il en reste. Le dire. Continuer est une nouvelle demande, avec un nouvel accord.
-- `proposed` : une grande modification, et rien n'est encore fait. Montrer `proposal.steps`. Après un oui clair, relancer avec `change` et `agreed` : `change` et `id` de la proposition, mot pour mot.
+- `built` : fini.
+- `partial` : le jeu se joue, mais des parties attendent : les étapes `aside`, dites dans `later`. Dire lesquelles.
+- `blocked`, `limit` : `steps` et `reason` disent ce qui ne l'est pas, `remaining` combien il en reste. Le dire. Continuer est une nouvelle demande, avec un nouvel accord.
+- `proposed` : une grande modification, et rien n'est encore fait. Montrer `proposal.steps`, et `proposal.later`, ce qu'elle laisse de côté. Après un oui clair, relancer avec `change` et `agreed` : `change` et `id` de la proposition, mot pour mot.
 
 `unverified` est ce qu'il faut essayer en jouant. Quand `branch` n'est pas `main`, rien n'a encore changé dans le jeu : dire le résumé, laisser l'utilisateur regarder par `pull` avec cette `branch`, puis `accept` seulement après un oui clair. Si les deux côtés ont changé au même endroit, `game_project.conflict` dit quels fichiers.
 
-**Puiser dans d'autres jeux et assets.** `sources` de `game_plan` nomme ceux que l'utilisateur permet. Ils sont lus, jamais modifiés.
+**Puiser dans d'autres jeux et assets.** `sources`, dans `game_plan` et dans les params de `game.build`, nomme ceux que l'utilisateur permet. `not_found` : pas dans cet espace. `empty` : un jeu sans rien dedans. Ils sont lus, jamais modifiés.
 
 **Sur ce poste.** `game_sync` demande le programme local, Git, et Git LFS pour les modèles, images et sons. Il est réservé aux abonnés et ne coûte rien. `clone` une fois, puis `pull` avant de travailler et `push` après. Envoyer votre propre travail sur une branche, comme `moat`, plutôt que sur `main` : l'utilisateur l'accepte comme une autre. Ne jamais mettre une clé ni un jeton dans l'adresse du dépôt : l'outil demande un droit court à chaque fois, et n'en garde aucun. `push` avec un `message` fait un commit de tous les changements du dossier : en montrer d'abord la liste à l'utilisateur quand il peut contenir quelque chose de privé. Dans le dossier, `sdk_run` vérifie et fait jouer.
+
+## La page du jeu
+
+Quand `game_save` est dans votre liste. Un jeu a une page : un titre, un résumé, une description, des images et des vidéos. Tout est facultatif, et montré tant que le jeu est en ligne. Elle est gardée à côté du jeu, pas dans ses fichiers : l'écrire ne coûte rien, ne fait pas de version, et rien n'est à republier.
+
+La lire avec `game_list` et son `game_id` : `details.page`. La changer avec `game_save`, la commande `present` et `page`. Ce qui est absent reste tel quel, et `null` vide un texte. N'écrire que ce que l'utilisateur dit ou accepte.
+
+`media` est une liste de changements, faits dans l'ordre, exactement comme pour la fiche d'un asset. Chacun nomme une seule chose :
+
+- une image déjà envoyée : `upload_id`, d'`upload_start` avec `use: "media"`, sans `upload_finish` ;
+- une vidéo : `video_url`, l'adresse de sa page ;
+- une déjà là : `media_id`, pour changer sa `caption`, sa `position` (0 en premier) ou en faire la couverture (`cover`). Une vidéo n'est jamais la couverture ;
+- une à retirer : `media_id` avec `remove: true`, et rien d'autre. L'image est supprimée définitivement : demander d'abord.
+
+30 au plus. L'adresse d'une image vaut dix minutes : relire, ne jamais la garder.
 
 ## Publier le jeu
 
 Quand `game_publish` est dans votre liste. Une publication est une version numérotée du jeu tel qu'il est maintenant, figée depuis un commit : une seule archive, toujours à la même forme, avec une ou plusieurs cibles parmi `web`, `windows`, `macos`, `linux`, `apk` et `aab` (les deux pour Android). Elle est reconstruite depuis le commit : une archive faite sur ce poste n'est pas prise.
 
-1. Lire le jeu avec `game_list` et son `game_id` : `publication.targets` donne l'état et le prix de chaque cible. `unavailable` arrive bientôt : le dire, sans date. `running` et `ready` sont déjà demandées.
+1. Lire le jeu avec `game_list` et son `game_id` : `publication.targets` donne l'état et le prix de chaque cible. `unavailable` ne se demande pas : dire pourquoi avec sa `note`, sans date. `running` et `ready` sont déjà demandées.
 2. Demander lesquelles l'utilisateur veut. N'en ajouter aucune.
 3. Appeler sans `confirm` : rien ne part. `confirmation.parts` donne le prix de chaque cible, `credits` le tout. Dire les deux, et `notes` s'il y en a.
 4. Si l'avertissement `game.first_free` est là, le dire avant le coût : le premier jeu pour le web peut être publié sans payer, seulement depuis sa page sur le site. Donner le lien.
-5. Après un oui clair, rappeler avec `confirm`, dans les 15 minutes, puis `job_get`. Si le jeu ou un prix a changé, la réponse est `revision_stale` : relire, redire. `game_list` donne ensuite l'archive, son SHA-256, et `play_url` pour le web.
+5. Après un oui clair, rappeler avec `confirm`, dans les 15 minutes, puis `job_get`. Si le jeu ou un prix a changé, la réponse est `revision_stale` : relire, redire. `game_list` donne ensuite l'archive (son lien vaut 10 minutes : relire pour en avoir un neuf), son SHA-256, et `play_url` pour le web.
 
 Une cible qui échoue a une `reason`, et ses crédits sont rendus ; les autres sont gardées. Tant que le jeu n'a pas changé, demander une autre cible complète la même version, et seule cette cible est payée. Une fois qu'il a changé, c'est une nouvelle version.
 

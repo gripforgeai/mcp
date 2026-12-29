@@ -40,15 +40,15 @@ Asset details: description, tags, kind, licenses, versions, files, images, link 
 | `asset.studio_url` | `string \| null` | no |  |
 | `asset.proposal` | `boolean` | no | True for a generated image that is not kept yet. |
 | `community_id` | `string \| null` | no | Published version that was read. Null for an asset of the user. |
-| `project_id` | `string \| null` | no | Project of "My assets" it is sorted into. Null: none, or a published asset. |
+| `project_id` | `string \| null` | no | Its project of "My assets". Null: none, or a published asset. |
 | `description` | `string \| null` | yes |  |
 | `kind` | `string \| null` | yes |  |
 | `tags` | `string[]` | yes |  |
 | `published_by` | `string \| null` | no | Space that published it. |
 | `licenses` | `string[]` | no | Codes of its licenses. Example: cc0. |
-| `versions` | `object[]` | yes | The 50 last ones, latest first. Only the one read, for a published asset. |
+| `versions` | `object[]` | yes | The last 50, latest first. Published asset: only the one read. |
 | `versions[].version` | `integer` | yes |  |
-| `versions[].version_id` | `string` | yes | Id of the version: what versionId takes in the params of a generator. |
+| `versions[].version_id` | `string` | yes | What versionId takes in the params of a generator. |
 | `versions[].status` | `"processing" \| "ready" \| "failed"` | yes |  |
 | `versions[].is_current` | `boolean` | yes |  |
 | `versions[].is_published` | `boolean` | yes |  |
@@ -64,27 +64,27 @@ Asset details: description, tags, kind, licenses, versions, files, images, link 
 | `files[].file_id` | `string` | yes |  |
 | `files[].name` | `string` | yes |  |
 | `files[].role` | `string` | yes | main: the asset itself. compiled: the HUD as the game takes it. Others: original, preview, thumbnail, texture, lod… |
-| `files[].map` | `string \| null` | no | Map of a texture (color, normal, roughness, orm…) or face of a sky (px, nx…) that it holds. |
+| `files[].map` | `string \| null` | no | Map of a texture (color, normal, orm…) or face of a sky (px, nx…). |
 | `files[].content_type` | `string` | yes |  |
 | `files[].size_bytes` | `integer` | yes |  |
 | `files[].sha256` | `string \| null` | yes |  |
-| `files[].url` | `string \| null` | no | Send no key to it. Null when this file cannot be downloaded, or while it is being prepared. Compressed: name, size_bytes and sha256 are its own. |
+| `files[].url` | `string \| null` | no | Send no key to it. Null: not downloadable, or being prepared. Compressed: name, size_bytes and sha256 are its own. |
 | `files[].url_expires_at` | `string \| null` | no | ISO 8601. Afterwards, ask for another address. |
-| `media` | `object[]` | no | Images and videos of its page, in their order. asset_update (media) changes them. |
+| `media` | `object[]` | no | Images and videos of its page, in order. asset_update changes them. |
 | `media[].media_id` | `string` | yes |  |
 | `media[].kind` | `"image" \| "video"` | yes |  |
-| `media[].url` | `string` | yes | Address of the image, which may expire, or of the page of the video. |
+| `media[].url` | `string` | yes | The image, an address that may expire, or the page of the video. |
 | `media[].caption` | `string \| null` | yes |  |
-| `media[].cover` | `boolean` | yes | True for the image shown on the card of the asset. One at most; without one, the first image. |
-| `pack_version_id` | `string \| null` | no | Only for a pack of the user: id of the version whose content was read. It is the base_version_id of pack_save. |
-| `pack_items` | `object[]` | no | Only for a pack: its content, to read item by item with asset_id and version, or community_id. Both are null for a deleted asset. |
+| `media[].cover` | `boolean` | yes | The image of the card. One at most; without one, the first image. |
+| `pack_version_id` | `string \| null` | no | Pack of the user: version whose content was read, the base_version_id of pack_save. |
+| `pack_items` | `object[]` | no | Only for a pack: each item is read with asset_id and version, or community_id. Both null: deleted asset. |
 | `pack_items[].asset_id` | `string \| null` | yes | Asset of this space. |
 | `pack_items[].community_id` | `string \| null` | yes | Published version of another space. |
 | `pack_items[].version` | `integer \| null` | yes |  |
 | `pack_items[].name` | `string \| null` | yes |  |
 | `pack_items[].category` | `string \| null` | yes |  |
 | `pack_items[].licenses` | `string[]` | yes |  |
-| `pack_items[].latest_version` | `integer \| null` | no | Its latest ready version: higher than version, the item can be updated. Null in another space. |
+| `pack_items[].latest_version` | `integer \| null` | no | Latest ready version: if higher, the item can be updated. Null in another space. |
 | `pack_items[].published` | `boolean` | no | false: once the pack is published, nobody else sees this item. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
@@ -99,7 +99,7 @@ Asset details: description, tags, kind, licenses, versions, files, images, link 
 | `asset.not_found` | There is no such asset in the space of this key. Read its asset_id with asset_search, then call again. |
 | `asset.version_not_found` | This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

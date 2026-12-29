@@ -52,7 +52,7 @@
         "items": {
           "$ref": "../../shapes/member.schema.json#/$defs/member"
         },
-        "description": "Members of the space, the owner first. A long team comes page by page.",
+        "description": "The owner first.",
         "x-fr": "Membres de l'espace, le propriétaire d'abord. Une longue équipe vient page par page."
       },
       "invitations": {
@@ -61,12 +61,12 @@
           "$ref": "../../shapes/member.schema.json#/$defs/invitation"
         },
         "maxItems": 100,
-        "description": "Invitations not accepted yet, pending or expired, the latest first: 100 at most, with the first page only. Empty unless can_manage.",
+        "description": "Not accepted yet, the latest first: 100 at most, with the first page only. Empty unless can_manage.",
         "x-fr": "Invitations pas encore acceptées, en attente ou expirées, les plus récentes d'abord : 100 au plus, avec la première page seulement. Vide sans can_manage."
       },
       "can_manage": {
         "type": "boolean",
-        "description": "True when the account of the key is owner or admin of the space: member_save and member_delete can work.",
+        "description": "True for an owner or an admin: member_save and member_delete can work.",
         "x-fr": "Vrai quand le compte de la clé est propriétaire ou admin de l'espace : member_save et member_delete peuvent agir."
       },
       "next_cursor": {

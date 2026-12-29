@@ -31,8 +31,8 @@
     "fr": "Lister les jeux, ou en lire un"
   },
   "description": {
-    "en": "Games that the user keeps on GripForge. With game_id: that game in full, its branches, versions, publication and the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.",
-    "fr": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, ses branches, versions, sa publication et le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game."
+    "en": "Games that the user keeps on GripForge. With game_id: that game in full, its page, branches, versions, publication and the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.",
+    "fr": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, sa page, ses branches, versions, sa publication et le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game."
   },
   "input": {
     "type": "object",
@@ -132,6 +132,7 @@
           }
         ],
         "details": {
+          "page": "$any",
           "branches": [
             {
               "name": "ia/moat",

@@ -4,8 +4,8 @@
     {
       "code": "auth.missing",
       "how_to_fix": {
-        "en": "Create a key in https://gripforge.ai/account/api-keys/, then send it in the header \"Authorization: Bearer <key>\", or set GRIPFORGE_API_KEY for the local package.",
-        "fr": "Créer une clé dans https://gripforge.ai/fr/account/api-keys/, puis l'envoyer dans l'en-tête « Authorization: Bearer <clé> », ou régler GRIPFORGE_API_KEY pour le paquet local."
+        "en": "Create a key on the page \"API keys\" of the account, on the site of this server (url leads there when it is given), then send it in the header \"Authorization: Bearer <key>\", or set GRIPFORGE_API_KEY for the local package.",
+        "fr": "Créer une clé dans la page « Clés d'API » du compte, sur le site de ce serveur (url y mène quand il est donné), puis l'envoyer dans l'en-tête « Authorization: Bearer <clé> », ou régler GRIPFORGE_API_KEY pour le paquet local."
       },
       "message": {
         "en": "This call needs a GripForge API key, and none was given.",
@@ -15,8 +15,8 @@
     {
       "code": "auth.invalid",
       "how_to_fix": {
-        "en": "This key is unknown, expired or revoked. Create another one in https://gripforge.ai/account/api-keys/ and replace it in the settings of the client.",
-        "fr": "Cette clé est inconnue, expirée ou révoquée. En créer une autre dans https://gripforge.ai/fr/account/api-keys/ et la remplacer dans les réglages du client."
+        "en": "This key is unknown, expired or revoked. Create another one on the page \"API keys\" of the account, on the site of this server (url leads there when it is given), and replace it in the settings of the client.",
+        "fr": "Cette clé est inconnue, expirée ou révoquée. En créer une autre dans la page « Clés d'API » du compte, sur le site de ce serveur (url y mène quand il est donné), et la remplacer dans les réglages du client."
       },
       "message": {
         "en": "The GripForge API key was not accepted.",
@@ -33,8 +33,8 @@
     {
       "code": "auth.scope",
       "how_to_fix": {
-        "en": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/.",
-        "fr": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+        "en": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account.",
+        "fr": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
       }
     },
     {
@@ -189,15 +189,15 @@
     {
       "code": "workspace.owner_locked",
       "how_to_fix": {
-        "en": "Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site: https://gripforge.ai/account/team/. An agent never does it.",
-        "fr": "Rien n'a été changé : le propriétaire d'un espace garde son rôle et ne peut pas être retiré. Donner l'espace à un autre membre se fait par le propriétaire seul, sur le site : https://gripforge.ai/fr/account/team/. Un agent ne le fait jamais."
+        "en": "Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site, on the page of the team of their account. An agent never does it.",
+        "fr": "Rien n'a été changé : le propriétaire d'un espace garde son rôle et ne peut pas être retiré. Donner l'espace à un autre membre se fait par le propriétaire seul, sur le site, dans la page de l'équipe de son compte. Un agent ne le fait jamais."
       }
     },
     {
       "code": "workspace.member_self",
       "how_to_fix": {
-        "en": "Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site: https://gripforge.ai/account/team/.",
-        "fr": "Rien n'a été changé : un agent ne change pas le rôle du compte de sa propre clé, et ne lui fait pas quitter l'espace, car la clé cesserait de marcher. L'utilisateur le fait sur le site : https://gripforge.ai/fr/account/team/."
+        "en": "Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site, on the page of the team of their account.",
+        "fr": "Rien n'a été changé : un agent ne change pas le rôle du compte de sa propre clé, et ne lui fait pas quitter l'espace, car la clé cesserait de marcher. L'utilisateur le fait sur le site, dans la page de l'équipe de son compte."
       }
     },
     {
@@ -287,8 +287,8 @@
     {
       "code": "asset.file_not_downloadable",
       "how_to_fix": {
-        "en": "Read the status of the version with asset_get. While it is being prepared, wait; otherwise calling again would change nothing: tell the user which file is concerned, the page of the asset on https://gripforge.ai shows it. With roles, the other files can still be saved.",
-        "fr": "Lire l'état de la version avec asset_get. Si elle est en préparation, attendre ; sinon rappeler ne changerait rien : dire à l'utilisateur quel fichier est concerné, la page de l'asset sur https://gripforge.ai le montre. Avec roles, les autres fichiers peuvent être enregistrés."
+        "en": "Read the status of the version with asset_get. While it is being prepared, wait; otherwise calling again would change nothing: tell the user which file is concerned, the page of the asset on the site shows it. With roles, the other files can still be saved.",
+        "fr": "Lire l'état de la version avec asset_get. Si elle est en préparation, attendre ; sinon rappeler ne changerait rien : dire à l'utilisateur quel fichier est concerné, la page de l'asset sur le site le montre. Avec roles, les autres fichiers peuvent être enregistrés."
       },
       "message": {
         "en": "A file of this asset cannot be downloaded.",
@@ -648,8 +648,8 @@
     {
       "code": "asset.media_not_found",
       "how_to_fix": {
-        "en": "There is no such image or video on the page of this asset. Read media_id with asset_get, then call again. Nothing was changed.",
-        "fr": "Cette image ou cette vidéo n'est pas sur la fiche de cet asset. Lire media_id avec asset_get, puis rappeler. Rien n'a été changé."
+        "en": "There is no such image or video on this page. Read media_id with asset_get, or game_list for a game, then call again. Nothing was changed.",
+        "fr": "Cette image ou cette vidéo n'est pas sur cette page. Lire media_id avec asset_get, ou game_list pour un jeu, puis rappeler. Rien n'a été changé."
       }
     },
     {
@@ -662,8 +662,8 @@
     {
       "code": "asset.media_cover_image",
       "how_to_fix": {
-        "en": "Nothing was changed: a video is never the image of the card of an asset. Give cover to an image of the page (kind image in asset_get), or add one with upload_id.",
-        "fr": "Rien n'a été changé : une vidéo n'est jamais l'image de la carte d'un asset. Donner cover à une image de la fiche (kind image dans asset_get), ou en ajouter une avec upload_id."
+        "en": "Nothing was changed: a video is never the cover of an asset or a game. Give cover to an image of the page (kind image in asset_get, or game_list for a game), or add one with upload_id.",
+        "fr": "Rien n'a été changé : une vidéo n'est jamais la couverture d'un asset ou d'un jeu. Donner cover à une image de la page (kind image dans asset_get, ou game_list pour un jeu), ou en ajouter une avec upload_id."
       }
     },
     {
@@ -764,6 +764,13 @@
       "how_to_fix": {
         "en": "No plan was made, and it is free: the request does not describe a game. Ask the user what they want to play, then call again with a new idempotency_key. For an asset alone, see generator_list.",
         "fr": "Aucun plan n'a été fait, et c'est gratuit : la demande ne décrit pas un jeu. Demander à l'utilisateur à quoi il veut jouer, puis rappeler avec une nouvelle idempotency_key. Pour un asset seul, voir generator_list."
+      }
+    },
+    {
+      "code": "game.forbidden_content",
+      "how_to_fix": {
+        "en": "No plan was made: a part of the request asks for a content that is not allowed. The message says which. Tell the user, and call again without it, with a new idempotency_key.",
+        "fr": "Aucun plan n'a été fait : une partie de la demande réclame un contenu interdit. Le message dit laquelle. Le dire à l'utilisateur, et rappeler sans elle, avec une nouvelle idempotency_key."
       }
     },
     {
@@ -872,6 +879,13 @@
       }
     },
     {
+      "code": "game_presentation.media_limit",
+      "how_to_fix": {
+        "en": "Nothing was changed: the page of a game holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call, first.",
+        "fr": "Rien n'a été changé : la page d'un jeu contient 30 images et vidéos au plus. Demander à l'utilisateur lesquelles retirer, et les envoyer avec remove dans le même appel, en premier."
+      }
+    },
+    {
       "code": "game_project.unrelated",
       "how_to_fix": {
         "en": "This branch has no common history with the game, so it cannot be accepted. Tell the user, and make the change again from a clone of the game.",
@@ -902,8 +916,22 @@
     {
       "code": "game.export_soon",
       "how_to_fix": {
-        "en": "This target is coming soon and has no price yet. Tell the user, give no date, and offer those that are available in game_list.",
-        "fr": "Cette cible arrive bientôt et n'a pas encore de prix. Le dire à l'utilisateur, sans donner de date, et proposer celles qui sont available dans game_list."
+        "en": "This target is coming soon. Tell the user, give no date, and offer those that are available in game_list.",
+        "fr": "Cette cible arrive bientôt. Le dire à l'utilisateur, sans donner de date, et proposer celles qui sont available dans game_list."
+      }
+    },
+    {
+      "code": "game.export_no_price",
+      "how_to_fix": {
+        "en": "This target has no price yet, so it cannot be asked for. Tell the user: it is not free, and there is no date. Offer those that are available in game_list.",
+        "fr": "Cette cible n'a pas encore de prix, elle ne peut donc pas être demandée. Le dire à l'utilisateur : elle n'est pas gratuite, et il n'y a pas de date. Proposer celles qui sont available dans game_list."
+      }
+    },
+    {
+      "code": "game.export_service_down",
+      "how_to_fix": {
+        "en": "The build service cannot be reached for the moment. Tell the user, and read game_list again later: do not send the request in a loop.",
+        "fr": "Le service de construction est injoignable pour le moment. Le dire à l'utilisateur, et relire game_list plus tard : ne pas renvoyer la demande en boucle."
       }
     },
     {

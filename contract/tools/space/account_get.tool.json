@@ -162,25 +162,25 @@
           },
           "balance": {
             "type": ["number", "null"],
-            "description": "Purchased credits left. Null when the account does not show them.",
+            "description": "Purchased credits left. Null when not shown.",
             "x-fr": "Crédits achetés restants. Null quand le compte ne les montre pas."
           },
           "usage_percent": {
             "type": ["number", "null"],
             "minimum": 0,
-            "description": "Part of the weekly usage of the subscription already used. Null without a subscription.",
+            "description": "Weekly usage already used. Null without a subscription.",
             "x-fr": "Part de l'usage de la semaine de l'abonnement déjà consommée. Null sans abonnement."
           },
           "alert_percent": {
             "type": "integer",
             "minimum": 1,
             "maximum": 100,
-            "description": "From this part of the weekly usage, the answers carry the warning credits.quota_near. 80 by default.",
+            "description": "From this part of the usage, answers warn with credits.quota_near. 80 by default.",
             "x-fr": "À partir de cette part de l'usage de la semaine, les réponses portent l'avertissement credits.quota_near. 80 par défaut."
           },
           "week_ends_at": {
             "type": ["string", "null"],
-            "description": "When usage_percent starts again from 0 (ISO 8601). Null without a subscription.",
+            "description": "When usage_percent starts again from 0. Null without a subscription.",
             "x-fr": "Quand usage_percent repart de 0 (ISO 8601). Null sans abonnement."
           },
           "units": {
@@ -210,7 +210,7 @@
                 "month_left": {
                   "type": "integer",
                   "minimum": 0,
-                  "description": "Those of left that the subscription gave, lost at month_ends_at. The others do not expire.",
+                  "description": "Those given by the subscription, lost at month_ends_at. The others stay.",
                   "x-fr": "Celles de left données par l'abonnement, perdues à month_ends_at. Les autres n'expirent pas."
                 }
               }
@@ -220,7 +220,7 @@
           },
           "month_ends_at": {
             "type": ["string", "null"],
-            "description": "Until when month_left can be used (ISO 8601). Null without a subscription.",
+            "description": "End of month_left. Null without a subscription.",
             "x-fr": "Jusqu'à quand month_left est utilisable (ISO 8601). Null sans abonnement."
           },
           "blocked_reason": {
@@ -231,7 +231,7 @@
           },
           "buy_url": {
             "type": "string",
-            "description": "Usage page of the account, for the user: it leads to the offers and to credits.",
+            "description": "For the user: the page that leads to the offers and to credits.",
             "x-fr": "Page Consommation du compte, pour l'utilisateur : elle mène aux offres et aux crédits."
           }
         }
@@ -271,14 +271,14 @@
           },
           "latest": {
             "type": "string",
-            "description": "Newest version known to GripForge, or the one in use when it is newer.",
+            "description": "Newest version known, or the one in use.",
             "x-fr": "Version la plus récente connue de GripForge, ou celle utilisée si elle est plus récente."
           },
           "outdated": {
             "type": "boolean"
           }
         },
-        "description": "Local package in use, from the version it announces. Null without it.",
+        "description": "Local package in use. Null without it.",
         "x-fr": "Paquet local utilisé, d'après la version qu'il annonce. Null sans lui."
       },
       "warnings": {

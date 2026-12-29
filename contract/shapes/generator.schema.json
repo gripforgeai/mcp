@@ -30,7 +30,7 @@
         },
         "needs_asset": {
           "type": "boolean",
-          "description": "true: it cannot start without an asset of the user, or an image. An optional one does not count.",
+          "description": "true: it cannot start without an asset of the user, or an image.",
           "x-fr": "true : il ne peut pas démarrer sans un asset de l'utilisateur, ou une image. Un asset facultatif ne compte pas."
         },
         "result": {
@@ -42,7 +42,7 @@
         "from_cost": {
           "type": ["number", "null"],
           "minimum": 0,
-          "description": "Cost with the default parameters, in credits. Null when the account sees no cost.",
+          "description": "Credits, with the default parameters. Null when the account sees no cost.",
           "x-fr": "Coût avec les paramètres par défaut, en crédits. Null quand le compte ne voit pas de coût."
         },
         "duration_s": {

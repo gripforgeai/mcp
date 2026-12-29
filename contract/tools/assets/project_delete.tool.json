@@ -87,7 +87,7 @@
           }
         },
         "maxItems": 50,
-        "description": "Assets that leave the project and stay, in no project: the first 50. asset_search with project_id lists them all.",
+        "description": "Assets that stay, in no project: the first 50. asset_search with project_id lists them all.",
         "x-fr": "Assets qui quittent le projet et restent, sans projet : les 50 premiers. asset_search avec project_id les liste tous."
       },
       "released_total": {
@@ -109,7 +109,7 @@
             }
           }
         },
-        "description": "Packs that can no longer be changed afterwards, until project_save sorts them and their items into one project. Tell the user before they say yes.",
+        "description": "Packs that can no longer change afterwards, until project_save sorts them and their items into one project. Tell the user before their yes.",
         "x-fr": "Packs qui ne se modifient plus ensuite, tant que project_save ne les range pas, avec leurs éléments, dans un même projet. À dire avant le oui."
       },
       "confirm": {
