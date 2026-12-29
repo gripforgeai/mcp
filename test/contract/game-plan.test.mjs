@@ -116,6 +116,40 @@ test('a finished job gives a plan, a question or an engine that is coming soon, 
 		assert.notDeepEqual(refusedFor(id, change), [], `${id}: ${change}`)
 })
 
+test('the plan is closed: a field that the contract does not name is refused, wherever it is', () => {
+	const refusedWith = (change) => {
+		const values = filled('calculated')
+		change(values.plan)
+		return problemsOf(planned, values)
+	}
+	const need = { id: 'gate', category: 'model3d', name: 'Gate', description: '' }
+	const kit = { id: 'core.input', version: '1.0.0', path: 'kits/core_input', why: 'The base.' }
+	const kits = (more) => ({ game: [{ ...kit, ...more }], optional: [], development: [] })
+	const policy = { generation: true, community: false }
+	const assets = (more, allowed) => ({
+		policy: { ...policy, ...allowed },
+		needs: [{ ...need, lookIn: ['official', 'import'], ...more }]
+	})
+	for (const change of [
+		(whole) => (whole.kits = kits()),
+		(whole) => (whole.assets = assets()),
+		(whole) => (whole.steps[0].project = { installed: [], data: {} })
+	])
+		assert.deepEqual(refusedWith(change), [], String(change))
+	for (const change of [
+		(whole) => (whole.writing = { available: true, maxCalls: 2 }),
+		(whole) => (whole.anything = 1),
+		(whole) => (whole.kits = kits({ from: 'required' })),
+		(whole) => (whole.assets = assets({}, { offer: 'credits' })),
+		(whole) => (whole.assets = assets({ sources: [] })),
+		(whole) => (whole.steps[0].anything = 1),
+		(whole) => (whole.content[0].anything = 1),
+		(whole) => (whole.decisions = { next: null, settled: [], nextCallPaid: true })
+	])
+		assert.notDeepEqual(refusedWith(change), [], String(change))
+	assert.match(contract.shapes['game/plan'].description, /^A plan, whole\. Closed/)
+})
+
 test('a plan that is too long gives a summary and its file, and the file always has it whole', () => {
 	const { plan: whole, file } = shape.properties
 	assert.match(whole.description, /up to 20,000 characters.*null, see summary and file/)
@@ -184,6 +218,11 @@ test('the recipe: suggestions first, free, then the choices of the agent and the
 		text.fr,
 		/aucune suggestion ne couvre : le dire à l'utilisateur.*Ne jamais inventer un kit/
 	)
+	// No suggestion is a normal result: the agent looks in the catalogue.
+	assert.match(steps[0].text.en, /No suggestion is a normal result: look in the catalogue/)
+	assert.match(steps[0].text.fr, /Aucune suggestion est un résultat normal : chercher/)
+	assert.match(text.en, /its lists are empty.*`sdk_run` with `list`/)
+	assert.match(text.fr, /ses listes sont vides.*`sdk_run` avec `list`/)
 	for (const { choice } of valuesOf(example('suggestions')).question.options)
 		for (const said of [text.en, text.fr]) assert.ok(said.includes(`\`${choice}\``), choice)
 })
@@ -228,6 +267,12 @@ test('a question, a calculated plan, a part alone and another engine are free, w
 	assert.match(text.en, /A question always comes before a cost\..*Without the choice `view`/)
 	assert.match(text.fr, /Une question vient toujours avant un coût\..*Sans le choix `view`/)
 	assert.deepEqual([job.cost, confirmation], [null, null])
+	// Another engine in the words: said before anything is paid.
+	const engine = contract.errors.find(({ code }) => code === 'game.engine_unclear').how_to_fix
+	assert.match(engine.en, /^Only the free plan was made.*engine, in answers/)
+	assert.match(engine.fr, /^Seul le plan gratuit a été fait.*engine, dans answers/)
+	assert.match(text.en, /names another engine.*`game\.engine_unclear`/)
+	assert.match(text.fr, /nomme un autre moteur.*`game\.engine_unclear`/)
 })
 
 test('each answer is a new request: a new key, with every answer so far', () => {

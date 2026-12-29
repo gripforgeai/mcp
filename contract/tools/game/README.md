@@ -26,20 +26,24 @@ reason) and `question` says what is not known. The server guesses nothing from t
 the user, and calls again with the choices in `answers`: the server adds what the chosen kits require, the base that plays and the
 steps. A plan written by a model is an option, mostly for the site.
 
-| Request                                                                             | What it costs                                           |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `calculated_only`, a `scope` other than `all`, `mode: step`, no `view` in `answers` | nothing, and nothing to confirm                         |
-| Another engine, a request that is not a game, a plan that fails                     | nothing                                                 |
-| `mode: full` with the choice `view`, without `calculated_only`                      | the weekly usage, or a cost to confirm before it starts |
+| Request                                                                               | What it costs                                           |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `calculated_only`, a `scope` other than `all`, `mode: step`, no `view` in `answers`   | nothing, and nothing to confirm                         |
+| Another engine, chosen or only named, a request that is not a game, a plan that fails | nothing                                                 |
+| `mode: full` with the choice `view`, without `calculated_only`                        | the weekly usage, or a cost to confirm before it starts |
 
 **A question always comes before a cost.** Without `view`, the server answers with the free plan, whatever was asked: suggestions and
 the question. With it, a free answer may
 still ask for an engine that the words leave unclear; the written plan never asks. It is made for GripForge, and for the web when no
-platform was said: `game.platform_web` says so with the cost, and changing it is free. Nobody pays, then receives a question. While the
+platform was said: `game.platform_web` says so with the cost, and changing it is free. A request that names another engine, without the choice `engine`, never pays: the free plan is made,
+`game.engine_unclear` says so and the question on the engine is asked. Nobody pays, then receives a question. While the
 written plan is not open, asking for it answers `validation.failed` on `/calculated_only`.
 
 - **Size.** Up to 20,000 characters of JSON, `plan` is whole. Beyond, it is null and `summary` gives the steps, decisions,
   templates, kits, optional kits, suggestions and warnings; the questions stay beside it. `file` always has the whole plan. It is the limit that the contract sets on an answer in an example.
+- **Closed.** The form `plan` names every field of a plan, and the server gives no other: nothing about what the plan cost to make, nor
+  how the account pays. `lookIn`, on an asset, says where to get it, in order.
+- **Suggestions.** None is a normal result: the agent then looks in the catalogue, `sdk_run` with `list`.
 - **Step by step.** No state is kept: each call gives every answer so far, with a new `idempotency_key`. The same key with
   other arguments answers `validation.failed`, on `/idempotency_key`. `mode: step` with a `scope` other than `all` does too.
 - **Question.** It comes with the calculated plan, which has no steps yet: to show, not to follow. At most three are ever asked:
@@ -75,14 +79,17 @@ plus). Le serveur ajoute ce que ces kits exigent, le socle jouable et les étape
 surtout au site : seul `mode: full` avec le choix `view`, sans `calculated_only`, peut coûter. Une question vient
 toujours avant un coût : sans `view`, la réponse est la gratuite, quoi qu'on ait demandé ; avec, une réponse
 gratuite peut encore demander un moteur resté incertain, le plan rédigé jamais. Il est fait pour GripForge, et pour le web si aucune
-plateforme n'a été dite : `game.platform_web` le dit avec le coût, et en changer est gratuit. Tant que le plan rédigé n'est pas ouvert, le
+plateforme n'a été dite : `game.platform_web` le dit avec le coût, et en changer est gratuit. Une demande qui nomme un autre moteur, sans le choix `engine`, ne paie
+jamais : le plan gratuit part, `game.engine_unclear` le dit et la question du moteur est posée. Tant que le plan rédigé n'est pas ouvert, le
 demander rend `validation.failed` sur `/calculated_only`. Sont gratuits, sans rien à confirmer : `calculated_only`, une
 portée autre que `all`, `mode: step`, une question, un autre moteur, une demande qui n'est pas un jeu, un plan qui échoue. Une
 question vient avec un plan sans étapes, à ne pas suivre. Un choix inconnu finit le travail avec `game.unknown_choice`, deux vues qui
 s'excluent avec `game.choice_conflict`. Ce que rien ne couvre se dit à l'utilisateur et ne s'invente pas.
 
 Jusqu'à 20 000 caractères de JSON, `plan` est entier ; au-delà il est null et `summary` donne les étapes, décisions, templates, kits,
-kits facultatifs, suggestions et avertissements ; `file` a toujours le plan entier. Aucun état n'est gardé : chaque appel donne toutes
+kits facultatifs, suggestions et avertissements ; `file` a toujours le plan entier. La forme `plan` est fermée : elle
+nomme chaque champ, et le serveur n'en donne aucun autre, ni ce que le plan a coûté à faire, ni comment le compte paie. `lookIn`, sur un
+asset, dit où l'obtenir, dans l'ordre. Aucune suggestion est un résultat normal : l'agent cherche alors dans le catalogue. Aucun état n'est gardé : chaque appel donne toutes
 les réponses, avec une nouvelle `idempotency_key`. Un refus rendu avant qu'un travail existe ne consomme pas la clé, un travail fini en
 échec la consomme ; la même clé avec d'autres arguments rend `validation.failed`, comme `mode: step` avec une portée autre que `all`.
 `develop@<build>` est lu comme sa branche, et un avertissement dit que le plan est fait sur le build courant. Sans le choix `engine`, le moteur est lu dans la demande : une demande claire de Godot, Unreal ou Unity rend `coming_soon`, une simple mention jamais. Ce que le compte permet est lu par le serveur : aucun argument ne le dit, et un argument inconnu est refusé.

@@ -15,7 +15,7 @@ The SDK holds the kits, the templates to read, the compiler that checks, and the
 
 ## Steps
 
-1. Plan first, to make a game or add a large part to one; not to install the SDK, take up a game again or correct a detail. If the user named Godot, Unreal or Unity, stop here: it is coming soon, read the section `other-engines`. Otherwise send the game in their words, or their own plan in `plan`. In `assets`, only what they allow. This first answer is free: `suggestions`, in the plan, lists templates and kits, each with a reason, and `question` may hold what to ask. Without a key or without `game_plan`, go on without a plan.
+1. Plan first, to make a game or add a large part to one; not to install the SDK, take up a game again or correct a detail. If the user named Godot, Unreal or Unity, stop here: it is coming soon, read the section `other-engines`. Otherwise send the game in their words, or their own plan in `plan`. In `assets`, only what they allow. This first answer is free: `suggestions`, in the plan, lists templates and kits, each with a reason, and `question` may hold what to ask. No suggestion is a normal result: look in the catalogue yourself, see `the-plan`. Without a key or without `game_plan`, go on without a plan.
 
    ```json
    {
@@ -146,11 +146,11 @@ When `game_plan` is in your list, it answers with a job. If it is not over, read
 
 With `planned`, `questions` may still hold one, such as the platforms: the plan stands without it.
 
-**A question always comes before a cost.** Without the choice `view`, nothing can cost: the answer is the free one, even without `calculated_only`. A free answer may still ask for the engine when the words leave it unclear, even with `view`. A plan that may cost never asks: it is made for GripForge, for the web when no platform was said (the warning `game.platform_web` says so with the cost, and changing it is free), and its `questions` is empty. If the user named another engine, settle it before asking for such a plan. Nobody ever pays, then receives a question.
+**A question always comes before a cost.** Without the choice `view`, nothing can cost: the answer is the free one, even without `calculated_only`. A free answer may still ask for the engine when the words leave it unclear, even with `view`. A plan that may cost never asks: it is made for GripForge, for the web when no platform was said (the warning `game.platform_web` says so with the cost, and changing it is free), and its `questions` is empty. If the request names another engine and `answers` has no `engine`, no such plan is made: the answer is the free one, with the warning `game.engine_unclear`. Nobody ever pays, then receives a question.
 
 The written plan may not be open yet: the answer is then `validation.failed` on `/calculated_only`. Go on with the free one.
 
-**Choosing.** `suggestions` are ordered, the most fitting first, each with its reason: `why`. Nothing in them is installed, and they are not a proof that the game needs them: you read the request, so you choose. In `answers`:
+**Choosing.** `suggestions` are ordered, the most fitting first, each with its reason: `why`. Nothing in them is installed, and they are not a proof that the game needs them: you read the request, so you choose. When its lists are empty, which is normal, look in the catalogue: `sdk_run` with `list`. In `answers`:
 
 - `engine`: `gripforge`, only when it is asked.
 - `view`: `third_person`, `first_person`, `pointer` (from above), `vehicle` (driving) or `none` (no character).

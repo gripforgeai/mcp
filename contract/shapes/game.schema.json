@@ -33,9 +33,16 @@
           "enum": ["gripforge", "godot", "unreal", "unity"]
         },
         "plan": {
-          "type": ["object", "null"],
           "description": "The whole plan, gripforge.game-plan/2, up to 20,000 characters of JSON. Beyond: null, see summary and file. suggestions: installed only when chosen.",
-          "x-fr": "Le plan entier, gripforge.game-plan/2, jusqu'à 20 000 caractères de JSON. Au-delà : null, voir summary et file. suggestions : installées si choisies."
+          "x-fr": "Le plan entier, gripforge.game-plan/2, jusqu'à 20 000 caractères de JSON. Au-delà : null, voir summary et file. suggestions : installées si choisies.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/plan"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "summary": {
           "description": "In place of a plan that is too long to be given here.",
@@ -472,6 +479,844 @@
           }
         }
       ]
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "engine", "writtenBy", "suggestions", "warnings", "unverified"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.game-plan/2"
+        },
+        "file": {
+          "const": "game-plan.json"
+        },
+        "scope": {
+          "type": "string",
+          "enum": ["all", "templates", "kits", "templates+kits", "docs"]
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["full", "step"]
+        },
+        "lang": {
+          "type": "string"
+        },
+        "engine": {
+          "type": "string",
+          "enum": ["gripforge", "godot", "unreal", "unity"]
+        },
+        "writtenBy": {
+          "type": "string",
+          "enum": ["calculated", "model"]
+        },
+        "sdk": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tag", "version", "build", "stale"],
+          "properties": {
+            "tag": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "build": {
+              "type": "string"
+            },
+            "stale": {
+              "type": "boolean",
+              "description": "A newer build is being published.",
+              "x-fr": "Un build plus récent est en cours de publication."
+            }
+          },
+          "description": "The version of the SDK this plan is made for.",
+          "x-fr": "La version du SDK pour laquelle ce plan est fait."
+        },
+        "brief": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "summary", "loop", "platforms"],
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "loop": {
+              "type": "string"
+            },
+            "platforms": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["web", "desktop", "mobile"]
+              }
+            }
+          }
+        },
+        "read": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "id", "title", "paths", "why"],
+            "properties": {
+              "order": {
+                "type": "integer"
+              },
+              "kind": {
+                "type": "string",
+                "enum": ["doc", "template", "kit"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "paths": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "One path for each language, in the SDK.",
+                "x-fr": "Un chemin par langue, dans le SDK."
+              },
+              "why": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "templates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "path", "size", "uses", "why"],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "size": {
+                "type": "string"
+              },
+              "uses": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "why": {
+                "type": "string"
+              },
+              "local": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["argv"],
+                "properties": {
+                  "argv": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "description": "One way to do it on a computer. Run only the commands of sdk_run.",
+                "x-fr": "Une façon de le faire sur un poste. Ne lancer que les commandes de sdk_run."
+              }
+            }
+          }
+        },
+        "kits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["game", "optional", "development"],
+          "properties": {
+            "game": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "version", "path", "why"],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "why": {
+                    "type": "string"
+                  }
+                }
+              },
+              "description": "To install.",
+              "x-fr": "À installer."
+            },
+            "optional": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "version", "path", "why"],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "why": {
+                    "type": "string"
+                  }
+                }
+              },
+              "description": "Not installed. To have one, choose it in answers.",
+              "x-fr": "Pas installés. Pour en avoir un, le choisir dans answers."
+            },
+            "development": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "version", "path", "why"],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "why": {
+                    "type": "string"
+                  }
+                }
+              },
+              "description": "To make the game, never in the game that players get.",
+              "x-fr": "Pour faire le jeu, jamais dans celui que reçoivent les joueurs."
+            }
+          }
+        },
+        "hud": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["asset", "slot", "kit", "auto", "why"],
+            "properties": {
+              "asset": {
+                "type": "string"
+              },
+              "slot": {
+                "type": "string"
+              },
+              "kit": {
+                "type": "string"
+              },
+              "auto": {
+                "type": "boolean"
+              },
+              "why": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "suggestions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["templates", "kits"],
+          "properties": {
+            "templates": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "title", "why"],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "why": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "kits": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "title", "why"],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "why": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "description": "The most fitting first. Empty is a normal answer.",
+          "x-fr": "Les plus adaptés d'abord. Vide est une réponse normale."
+        },
+        "decisions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["next", "settled"],
+          "properties": {
+            "next": {
+              "type": ["object", "null"],
+              "additionalProperties": false,
+              "required": ["id", "question", "options"],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "question": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["choice", "title", "why", "recommended"],
+                    "properties": {
+                      "choice": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "why": {
+                        "type": "string"
+                      },
+                      "recommended": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "settled": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "choice"],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "choice": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "remaining": {
+              "type": "integer"
+            }
+          }
+        },
+        "content": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "at"],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": ["place", "character", "object", "rule", "interface", "sound"]
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "at": {
+                "type": ["string", "null"],
+                "description": "Its place in the project. null: in the configuration of a kit.",
+                "x-fr": "Sa place dans le projet. null : dans la configuration d'un kit."
+              },
+              "via": {
+                "type": "string",
+                "enum": ["kit", "rule", "template", "code"]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "kits": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "tier": {
+                "type": "integer"
+              },
+              "step": {
+                "type": "string"
+              },
+              "origin": {
+                "type": "string",
+                "enum": ["user", "added"]
+              },
+              "userItems": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title", "goal", "status", "after", "read", "files", "done"],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "goal": {
+                "type": "string"
+              },
+              "tier": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["todo"]
+              },
+              "after": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "read": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["kind", "id", "why"],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": ["doc", "template", "kit"]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "why": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["path", "action"],
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "action": {
+                      "type": "string",
+                      "enum": ["create", "edit"]
+                    }
+                  }
+                }
+              },
+              "install": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "templates": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "content": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "assets": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "code": {
+                "type": "boolean"
+              },
+              "codeReason": {
+                "type": "string"
+              },
+              "create": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["why", "local"],
+                "properties": {
+                  "why": {
+                    "type": "string"
+                  },
+                  "local": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["argv"],
+                    "properties": {
+                      "argv": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "description": "One way to do it on a computer. Run only the commands of sdk_run.",
+                    "x-fr": "Une façon de le faire sur un poste. Ne lancer que les commandes de sdk_run."
+                  }
+                }
+              },
+              "project": {
+                "type": "object",
+                "description": "Content of project.gripforge: its form is the one of the SDK.",
+                "x-fr": "Contenu de project.gripforge : sa forme est celle du SDK."
+              },
+              "try": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["run", "compile", "why", "local"],
+                "properties": {
+                  "run": {
+                    "type": "string",
+                    "enum": ["dev", "release"]
+                  },
+                  "compile": {
+                    "type": "boolean"
+                  },
+                  "why": {
+                    "type": "string"
+                  },
+                  "local": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["argv"],
+                    "properties": {
+                      "argv": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "description": "One way to do it on a computer. Run only the commands of sdk_run.",
+                    "x-fr": "Une façon de le faire sur un poste. Ne lancer que les commandes de sdk_run."
+                  },
+                  "missing": {
+                    "type": "string"
+                  }
+                }
+              },
+              "done": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["kind"],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "installed",
+                        "not_installed",
+                        "entry",
+                        "file",
+                        "setting",
+                        "valid",
+                        "play"
+                      ]
+                    },
+                    "kits": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "at": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "equals": {
+                      "type": "string"
+                    },
+                    "local": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["argv"],
+                      "properties": {
+                        "argv": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "expect": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["field", "equals"],
+                          "properties": {
+                            "field": {
+                              "type": "string"
+                            },
+                            "equals": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      },
+                      "description": "One way to do it on a computer. Run only the commands of sdk_run.",
+                      "x-fr": "Une façon de le faire sur un poste. Ne lancer que les commandes de sdk_run."
+                    },
+                    "statement": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "origin": {
+                "type": "string",
+                "enum": ["user", "added"]
+              },
+              "userItems": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "completeness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["target", "tiers"],
+          "properties": {
+            "target": {
+              "type": "integer"
+            },
+            "tiers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["level", "name", "items"],
+                "properties": {
+                  "level": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["id", "title", "state", "kits", "verified"],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": ["planned", "proposed", "not_covered"]
+                        },
+                        "kits": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "verified": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "assets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["policy", "needs"],
+          "properties": {
+            "policy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["generation", "community"],
+              "properties": {
+                "generation": {
+                  "type": "boolean"
+                },
+                "community": {
+                  "type": "boolean"
+                }
+              },
+              "description": "What the user allowed.",
+              "x-fr": "Ce que l'utilisateur a permis."
+            },
+            "needs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "category", "name", "description", "lookIn"],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "lookIn": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["official", "community", "generation", "import"]
+                    },
+                    "description": "Where to get it, the first to try first. Only what is allowed and possible. import: a file of the user.",
+                    "x-fr": "Où l'obtenir, le premier à essayer d'abord. Seulement ce qui est permis et possible. import : un fichier de l'utilisateur."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "supplied": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["items"],
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "lines", "text", "steps"],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "steps": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "description": "The plan that the user gave, line by line, and the steps that take it up.",
+          "x-fr": "Le plan donné par l'utilisateur, ligne par ligne, et les étapes qui le reprennent."
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "message"],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "unverified": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "A plan, whole. Closed: a field that is not here is never given.",
+      "x-fr": "Un plan entier. Fermé : un champ absent d'ici n'est jamais donné."
     }
   }
 }

@@ -809,6 +809,13 @@
       }
     },
     {
+      "code": "game.engine_unclear",
+      "how_to_fix": {
+        "en": "Only the free plan was made: the request names another engine than GripForge. Ask the user which engine they want, then call again with that choice, engine, in answers and a new idempotency_key.",
+        "fr": "Seul le plan gratuit a été fait : la demande nomme un autre moteur que GripForge. Demander à l'utilisateur quel moteur il veut, puis rappeler avec ce choix, engine, dans answers et une nouvelle idempotency_key."
+      }
+    },
+    {
       "code": "game.platform_web",
       "how_to_fix": {
         "en": "No platform was said, so this plan is for the web. Tell the user with the cost. Another platform is free to try: the same request with the choice platforms and calculated_only, and a new idempotency_key.",

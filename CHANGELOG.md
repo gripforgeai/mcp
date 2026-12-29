@@ -221,7 +221,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   one, free too, composes the plan and its steps from the choices. A plan written by a model is an option, with the same rules as
   `generation_start` when it costs. That plan never comes with a question: without a platform it is for the web, and the warning
   `game.platform_web` says so before the user agrees. No server gives it yet. The recipe `game` starts with these two calls, then
-  follows the steps; the local program still gives the recipe without a key.
+  follows the steps; the local program still gives the recipe without a key. The form of the plan is closed: a field that the contract
+  does not name is never given. A request that names another engine is never charged: `game.engine_unclear` asks which one.
 - Changed: a job and a cost to confirm are described in short in `tools/list`, whole in `job_get` and `generation_start`, and 20
   descriptions are shorter. A tool that may spend still says that costs are in credits and that a failure is not charged. The
   answers are the same.

@@ -25,6 +25,7 @@ test('the closed lists hold what the documentation says', () => {
 		'asset/asset',
 		'error/error',
 		'error/errorResult',
+		'game/plan',
 		'game/planned',
 		'generator/generator',
 		'generator/id',

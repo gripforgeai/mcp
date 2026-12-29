@@ -29,6 +29,229 @@ export interface Shapes {
 	'error/errorResult': {
 		error: Shapes['error/error']
 	}
+	/** A plan, whole. Closed: a field that is not here is never given. */
+	'game/plan': {
+		schema: "gripforge.game-plan/2"
+		file?: "game-plan.json"
+		scope?: "all" | "templates" | "kits" | "templates+kits" | "docs"
+		mode?: "full" | "step"
+		lang?: string
+		engine: "gripforge" | "godot" | "unreal" | "unity"
+		writtenBy: "calculated" | "model"
+		/** The version of the SDK this plan is made for. */
+		sdk?: {
+			tag: string
+			version: string
+			build: string
+			/** A newer build is being published. */
+			stale: boolean
+		}
+		brief?: {
+			title: string
+			summary: string
+			loop: string
+			platforms: ("web" | "desktop" | "mobile")[]
+		}
+		read?: ({
+			order?: number
+			kind: "doc" | "template" | "kit"
+			id: string
+			title: string
+			/** One path for each language, in the SDK. */
+			paths: Record<string, string>
+			why: string
+		})[]
+		templates?: {
+			id: string
+			path: string
+			size: string
+			uses: string[]
+			why: string
+			/** One way to do it on a computer. Run only the commands of sdk_run. */
+			local?: {
+				argv: string[]
+			}
+		}[]
+		kits?: {
+			/** To install. */
+			game: {
+				id: string
+				version: string
+				path: string
+				why: string
+			}[]
+			/** Not installed. To have one, choose it in answers. */
+			optional: {
+				id: string
+				version: string
+				path: string
+				why: string
+			}[]
+			/** To make the game, never in the game that players get. */
+			development: {
+				id: string
+				version: string
+				path: string
+				why: string
+			}[]
+		}
+		hud?: {
+			asset: string
+			slot: string
+			kit: string
+			auto: boolean
+			why: string
+		}[]
+		/** The most fitting first. Empty is a normal answer. */
+		suggestions: {
+			templates: {
+				id: string
+				title: string
+				why: string
+			}[]
+			kits: {
+				id: string
+				title: string
+				why: string
+			}[]
+		}
+		decisions?: {
+			next: {
+				id: string
+				question: string
+				options: {
+					choice: string
+					title: string
+					why: string
+					recommended: boolean
+				}[]
+			} | null
+			settled: {
+				id: string
+				choice: string
+			}[]
+			remaining?: number
+		}
+		content?: ({
+			id: string
+			kind?: "place" | "character" | "object" | "rule" | "interface" | "sound"
+			name: string
+			description?: string
+			/** Its place in the project. null: in the configuration of a kit. */
+			at: string | null
+			via?: "kit" | "rule" | "template" | "code"
+			reason?: string
+			kits?: string[]
+			tier?: number
+			step?: string
+			origin?: "user" | "added"
+			userItems?: string[]
+		})[]
+		steps?: ({
+			id: string
+			title: string
+			goal: string
+			tier?: number
+			status: "todo"
+			after: string[]
+			read: ({
+				kind: "doc" | "template" | "kit"
+				id: string
+				why: string
+			})[]
+			files: ({
+				path: string
+				action: "create" | "edit"
+			})[]
+			install?: string[]
+			templates?: string[]
+			content?: string[]
+			assets?: string[]
+			code?: boolean
+			codeReason?: string
+			create?: {
+				why: string
+				/** One way to do it on a computer. Run only the commands of sdk_run. */
+				local: {
+					argv: string[]
+				}
+			}
+			/** Content of project.gripforge: its form is the one of the SDK. */
+			project?: Record<string, unknown>
+			try?: {
+				run: "dev" | "release"
+				compile: boolean
+				why: string
+				/** One way to do it on a computer. Run only the commands of sdk_run. */
+				local: {
+					argv: string[]
+				}
+				missing?: string
+			}
+			done: ({
+				kind: "installed" | "not_installed" | "entry" | "file" | "setting" | "valid" | "play"
+				kits?: string[]
+				at?: string
+				id?: string
+				path?: string
+				equals?: string
+				/** One way to do it on a computer. Run only the commands of sdk_run. */
+				local?: {
+					argv: string[]
+					expect?: {
+						field: string
+						equals: boolean
+					}
+				}
+				statement?: string
+			})[]
+			origin?: "user" | "added"
+			userItems?: string[]
+		})[]
+		completeness?: {
+			target: number
+			tiers: ({
+				level: number
+				name: string
+				items: ({
+					id: string
+					title: string
+					state: "planned" | "proposed" | "not_covered"
+					kits: string[]
+					verified: boolean
+				})[]
+			})[]
+		}
+		assets?: {
+			/** What the user allowed. */
+			policy: {
+				generation: boolean
+				community: boolean
+			}
+			needs: ({
+				id: string
+				category: string
+				name: string
+				description: string
+				/** Where to get it, the first to try first. Only what is allowed and possible. import: a file of the user. */
+				lookIn: ("official" | "community" | "generation" | "import")[]
+			})[]
+		}
+		/** The plan that the user gave, line by line, and the steps that take it up. */
+		supplied?: {
+			items: {
+				id: string
+				lines: number[]
+				text: string
+				steps: string[]
+			}[]
+		}
+		warnings: {
+			code: string
+			message: string
+		}[]
+		unverified: string[]
+	}
 	/** A plan, a question for the user, or an engine that is not open yet. */
 	'game/planned': {
 		schema: "gripforge.game-planned/1"
@@ -36,7 +259,7 @@ export interface Shapes {
 		status: "planned" | "question" | "coming_soon"
 		engine: "gripforge" | "godot" | "unreal" | "unity"
 		/** The whole plan, gripforge.game-plan/2, up to 20,000 characters of JSON. Beyond: null, see summary and file. suggestions: installed only when chosen. */
-		plan: Record<string, unknown> | null
+		plan: Shapes['game/plan'] | null
 		/** In place of a plan that is too long to be given here. */
 		summary: {
 			title: string

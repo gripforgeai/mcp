@@ -16,7 +16,7 @@ Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et 
 
 ## Étapes
 
-1. Le plan d'abord, pour créer un jeu ou lui ajouter une grosse partie ; pas pour installer le SDK, reprendre un jeu ou corriger un détail. Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter ici : cela arrive très prochainement, lire `other-engines`. Sinon, envoyer le jeu avec ses mots, ou son propre plan dans `plan`. Dans `assets`, seulement ce qu'il permet. Cette première réponse est gratuite : `suggestions`, dans le plan, liste des templates et des kits, avec leur raison, et `question` peut dire quoi demander. Sans clé ou sans `game_plan`, continuer sans plan.
+1. Le plan d'abord, pour créer un jeu ou lui ajouter une grosse partie ; pas pour installer le SDK, reprendre un jeu ou corriger un détail. Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter ici : cela arrive très prochainement, lire `other-engines`. Sinon, envoyer le jeu avec ses mots, ou son propre plan dans `plan`. Dans `assets`, seulement ce qu'il permet. Cette première réponse est gratuite : `suggestions`, dans le plan, liste des templates et des kits, avec leur raison, et `question` peut dire quoi demander. Aucune suggestion est un résultat normal : chercher dans le catalogue, voir `the-plan`. Sans clé ou sans `game_plan`, continuer sans plan.
 
    ```json
    {
@@ -147,11 +147,11 @@ Quand `game_plan` est dans votre liste, il répond par un travail. S'il n'est pa
 
 Avec `planned`, `questions` peut encore en contenir une, comme les plateformes : le plan tient sans elle.
 
-**Une question vient toujours avant un coût.** Sans le choix `view`, rien ne peut coûter : la réponse est la gratuite, même sans `calculated_only`. Une réponse gratuite peut encore demander le moteur quand les mots le laissent incertain, même avec `view`. Un plan qui peut coûter ne demande jamais rien : il est fait pour GripForge, pour le web si aucune plateforme n'a été dite (l'avertissement `game.platform_web` le dit avec le coût, et en changer est gratuit), et ses `questions` sont vides. Si l'utilisateur a nommé un autre moteur, régler ce point avant de demander un tel plan. Personne ne paie pour recevoir ensuite une question.
+**Une question vient toujours avant un coût.** Sans le choix `view`, rien ne peut coûter : la réponse est la gratuite, même sans `calculated_only`. Une réponse gratuite peut encore demander le moteur quand les mots le laissent incertain, même avec `view`. Un plan qui peut coûter ne demande jamais rien : il est fait pour GripForge, pour le web si aucune plateforme n'a été dite (l'avertissement `game.platform_web` le dit avec le coût, et en changer est gratuit), et ses `questions` sont vides. Si la demande nomme un autre moteur sans `engine` dans `answers`, un tel plan ne part pas : la réponse est la gratuite, avec l'avertissement `game.engine_unclear`. Personne ne paie pour recevoir ensuite une question.
 
 Le plan rédigé peut ne pas être encore ouvert : la réponse est alors `validation.failed` sur `/calculated_only`. Continuer avec le gratuit.
 
-**Choisir.** `suggestions` est rangé, le plus adapté d'abord, chacun avec sa raison : `why`. Rien n'y est installé, et rien n'y prouve que le jeu en a besoin : c'est vous qui lisez la demande, donc vous qui choisissez. Dans `answers` :
+**Choisir.** `suggestions` est rangé, le plus adapté d'abord, chacun avec sa raison : `why`. Rien n'y est installé, et rien n'y prouve que le jeu en a besoin : c'est vous qui lisez la demande, donc vous qui choisissez. Quand ses listes sont vides, ce qui est normal, chercher dans le catalogue : `sdk_run` avec `list`. Dans `answers` :
 
 - `engine` : `gripforge`, seulement quand il est demandé.
 - `view` : `third_person`, `first_person`, `pointer` (vue du dessus), `vehicle` (on conduit) ou `none` (aucun personnage).
