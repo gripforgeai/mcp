@@ -8,6 +8,8 @@ server answers.
 | `sync.ts`      | The three commands: clone, pull, push. What is refused, and what is only told.                |
 | `access.ts`    | The right to read or write one game: asked of the hosted server, checked, never kept.         |
 | `conflicts.ts` | Finds what a conflict of Git left in a file, before anything is sent.                         |
+| `big-files.ts` | Gets Git LFS ready in the clone, and finds a model that would go into Git without it.         |
+| `paths.ts`     | Splits a long list of paths between several commands.                                         |
 | `git.ts`       | Runs Git: its settings and its environment, how it is stopped, what it said without a secret. |
 
 **The token.** One for each command, for one game, and for one branch when it writes. It goes to Git by the environment of that
@@ -33,7 +35,9 @@ example alone in its code block is let through too, unless a merge may have writ
 
 **Big files.** Models, images and sounds are kept by Git LFS. They are downloaded once the folder is in place: if that fails, the game is
 there, the answer says what is missing, and `pull` asks for it again. Without Git LFS, `push` is refused, since a model would go into
-the history.
+the history. `push` gets Git LFS ready in the clone before Git reads any file: a game that was empty when it was cloned had nothing to prepare. A
+model that `git add` took without it is read again, and a commit that holds one is not sent: the error gives the command that undoes it without touching a file. A model that
+GripForge already has in Git stops nothing. A `pre-push` hook of the user is never replaced: when it does not call Git LFS, `push` is refused.
 
 **Français.** `game_sync` : un jeu de GripForge dans un dossier du poste, avec le Git de l'utilisateur. Prévu : il n'est pas listé tant que le
 serveur ne répond pas. `sync.ts` porte les trois commandes, `access.ts` le droit de lire ou d'écrire un jeu, `git.ts` lance Git.
@@ -56,4 +60,7 @@ serveur ne répond pas. `sync.ts` porte les trois commandes, `access.ts` le droi
   fichier. Dans une page Markdown, un exemple seul dans son bloc de code passe aussi, sauf si une fusion a pu l'écrire : elle est en cours, le
   fichier était en conflit avant `git add`, ou un commit de fusion l'a ajouté. Quand on ne peut pas trancher, c'est refusé, et l'erreur dit de décaler l'exemple.
 - **Gros fichiers.** Les modèles, images et sons sont gardés par Git LFS, et téléchargés une fois le dossier en place : en cas d'échec, le jeu
-  est là, la réponse dit ce qui manque, et `pull` le redemande. Sans Git LFS, `push` est refusé : un modèle irait dans l'historique.
+  est là, la réponse dit ce qui manque, et `pull` le redemande. Sans Git LFS, `push` est refusé : un modèle irait dans l'historique. `push` prépare Git LFS dans
+  le clone avant que Git lise un fichier : un jeu vide au moment du clone n'avait rien à préparer. Un modèle déjà pris par `git add` sans lui
+  est relu, et un commit qui en contient un n'est pas envoyé : l'erreur donne la commande qui le défait sans toucher un fichier. Un modèle que GripForge a déjà
+  dans Git n'arrête rien. Un hook `pre-push` de l'utilisateur n'est jamais remplacé : s'il n'appelle pas Git LFS, `push` est refusé.
