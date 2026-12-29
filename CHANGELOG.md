@@ -240,7 +240,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: when both sides changed, `game_sync` also keeps the commits of the folder in a branch `work/…`, which the refusal names.
 - Added: `pieces`, `pieces_total` and `problems` in an error, and `game_project.broken`: why `game_save` `accept` merged nothing.
 - Added: `share` and `unshare` in `game_save` put the web version of a game online and take it off. `game_publish` never does it. As
-  it makes the game public, `share` also needs the scope `publish`; `unshare` stays in `write`.
+  it makes the game public, `share` also needs the scope `publish`, and so does `present` while the game is online; `unshare` stays in
+  `write`.
 - Changed: the name of a game has 80 characters at most, as on the site. `game_list`, `game_save` and `game_publish` name three more
   refusals: `game_project.git_unavailable`, `game_project.push_refused` and `disk_usage.over`.
 - Added: `export` in `sdk_run`, the web archive of a project on this computer, with a version of the SDK that has it.

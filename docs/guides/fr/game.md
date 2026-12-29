@@ -230,7 +230,7 @@ Si cela ne se règle pas : `git merge --abort`, puis `push` avec cette branche `
 
 Quand `game_save` est dans votre liste. Un jeu a une page : un titre, un résumé, une description, des images et des vidéos. Tout est facultatif, et montré tant que le jeu est en ligne. Elle est gardée à côté du jeu, pas dans ses fichiers : l'écrire ne coûte rien, ne fait pas de version, et rien n'est à republier.
 
-La lire avec `game_list` et son `game_id` : `details.page`. La changer avec `game_save`, la commande `present` et `page`. Ce qui est absent reste tel quel, et `null` vide un texte. N'écrire que ce que l'utilisateur dit ou accepte.
+La lire avec `game_list` et son `game_id` : `details.page`. La changer avec `game_save`, la commande `present` et `page`. Ce qui est absent reste tel quel, et `null` vide un texte. N'écrire que ce que l'utilisateur dit ou accepte. Quand le jeu est en ligne (`play_url` n'est pas null), tout le monde voit sa page : `present` demande aussi la portée `publish`.
 
 `media` est une liste de changements, faits dans l'ordre, exactement comme pour la fiche d'un asset. Chacun nomme une seule chose :
 

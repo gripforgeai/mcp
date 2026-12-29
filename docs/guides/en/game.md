@@ -230,7 +230,7 @@ If it cannot be settled: `git merge --abort`, then `push` with that `work/` bran
 
 When `game_save` is in your list. A game has a page: a title, a summary, a description, images and videos. All of it is optional, and shown while the game is online. It is kept beside the game, not in its files: writing it costs nothing, makes no version, and nothing has to be published again.
 
-Read it with `game_list` and its `game_id`: `details.page`. Change it with `game_save`, the command `present` and `page`. What is left out stays as it is, and `null` empties a text. Write only what the user says or agrees to.
+Read it with `game_list` and its `game_id`: `details.page`. Change it with `game_save`, the command `present` and `page`. What is left out stays as it is, and `null` empties a text. Write only what the user says or agrees to. When the game is online (`play_url` is not null), everybody sees its page: `present` also needs the scope `publish`.
 
 `media` is a list of changes, done in order, exactly as for the page of an asset. Each one names one thing only:
 
