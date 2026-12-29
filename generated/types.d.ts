@@ -898,7 +898,7 @@ export interface Tools {
 				email: string
 			}
 			key: {
-				/** What this key may do: read, write, spend, publish, delete, team. Any other value: newer than this list. */
+				/** What this key may do: read, write, spend, publish, delete, team, project_read, project_write. Any other one is newer. */
 				scopes: string[]
 			}
 			/** The space of the key. Every tool works in it. */
@@ -1986,15 +1986,15 @@ export interface Tools {
 	/** Take a game of GripForge on this computer and send the changes back, with Git: clone, pull, push. With a subscription, or the game unlocked. Never replaces a change of either side. Recipe: mcp/guides/game. */
 	game_sync: {
 		input: {
-			/** What to do. */
+			/** push: needs project_write too. */
 			command: "clone" | "pull" | "push"
-			/** Absolute path. clone: a folder that does not exist yet, or empty. pull, push: that clone. */
+			/** Absolute path. clone: a new folder, or an empty one. pull, push: that clone. */
 			folder: string
 			/** clone: from game_list. */
 			game_id?: string
 			/** clone, pull: the one to work on. push: the one that receives. Left out: the current one. */
 			branch?: string
-			/** push: first makes a commit of every change in the folder, but what .gitignore leaves out. */
+			/** push: first commits every change in the folder, but what .gitignore leaves out. */
 			message?: string
 			/** clone, pull. false: without the models, images and sounds. */
 			big_files?: boolean

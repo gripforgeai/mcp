@@ -12,7 +12,7 @@
     }
   ],
   "access": {
-    "scope": "write"
+    "scope": "project_read"
   },
   "cost": "free",
   "long": "none",
@@ -39,14 +39,14 @@
       "command": {
         "type": "string",
         "enum": ["clone", "pull", "push"],
-        "description": "What to do.",
-        "x-fr": "Quoi faire."
+        "description": "push: needs project_write too.",
+        "x-fr": "push : portée project_write en plus."
       },
       "folder": {
         "type": "string",
         "minLength": 1,
-        "description": "Absolute path. clone: a folder that does not exist yet, or empty. pull, push: that clone.",
-        "x-fr": "Chemin absolu. clone : un dossier qui n'existe pas encore, ou vide. pull, push : ce clone."
+        "description": "Absolute path. clone: a new folder, or an empty one. pull, push: that clone.",
+        "x-fr": "Chemin absolu. clone : un dossier nouveau, ou vide. pull, push : ce clone."
       },
       "game_id": {
         "type": "string",
@@ -67,8 +67,8 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 2000,
-        "description": "push: first makes a commit of every change in the folder, but what .gitignore leaves out.",
-        "x-fr": "push : fait d'abord un commit de tous les changements du dossier, sauf ce qu'écarte .gitignore."
+        "description": "push: first commits every change in the folder, but what .gitignore leaves out.",
+        "x-fr": "push : commite d'abord tous les changements du dossier, sauf ce qu'écarte .gitignore."
       },
       "big_files": {
         "type": "boolean",

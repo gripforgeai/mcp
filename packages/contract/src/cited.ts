@@ -4,9 +4,13 @@ import type { Contract } from './types.js'
 
 type Named = Pick<Contract, 'verbs' | 'categories' | 'tools' | 'shapes'>
 
+/** Scopes of a key that are written like the name of a tool. */
+const SCOPES = ['project_read', 'project_write']
+
 /**
  * The words of a text that are read as the name of a tool, each one once. `asset_id` starts like a tool, but it is an
- * argument. A name that ends with a verb is a tool. The code of an error is not one.
+ * argument. A name that ends with a verb is a tool. The code of an error is not one,
+ * nor the scope of a key.
  */
 export function citedTools(text: string, contract: Named): string[] {
 	const verbs = contract.verbs.map(({ id }) => id)
@@ -15,6 +19,7 @@ export function citedTools(text: string, contract: Named): string[] {
 	// After a dot, the word is the end of an error code (`asset.not_rigged`), not a name. Before one, a file (`game_code.rs`).
 	const words = text.match(/(?<![.\w])[a-z]+(?:_[a-z]+)+\b(?!\.[a-z])/g) ?? []
 	return [...new Set(words)].filter((word) => {
+		if (SCOPES.includes(word)) return false
 		const parts = word.split('_')
 		return verbs.includes(parts.at(-1)!) || (objects.includes(parts[0]!) && !fields.has(word))
 	})

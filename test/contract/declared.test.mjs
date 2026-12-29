@@ -100,7 +100,6 @@ test('a key needs more than reading only for what writes, publishes, spends or d
 		'clip_add',
 		'clip_extract',
 		'game_save',
-		'game_sync',
 		'material_extract',
 		'material_update',
 		'media_upload',
@@ -111,6 +110,7 @@ test('a key needs more than reading only for what writes, publishes, spends or d
 		'upload_start'
 	])
 	// Both only read the account: one writes on the computer, the other gives an address.
+	assert.deepEqual(withScope('project_read'), ['game_sync'])
 	const readers = ['asset_download', 'generation_open']
 	assert.deepEqual(
 		withScope('read'),
@@ -887,7 +887,10 @@ test('a key may have a scope that this list does not know yet', () => {
 	const { scopes } = tool('account_get').output.properties.key.properties
 	assert.deepEqual(scopes.items, { type: 'string' })
 	for (const text of [scopes.description, scopes['x-fr']])
-		assert.match(text, /read, write, spend, publish, delete, team\./)
+		assert.match(
+			text,
+			/read, write, spend, publish, delete, team, project_read, project_write\./
+		)
 })
 
 const EXTRACTS = ['clip_extract', 'material_extract']

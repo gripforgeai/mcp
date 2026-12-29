@@ -356,6 +356,23 @@ test('what is seen by everybody needs the scope publish too: share, and present 
 	assert.match(page.fr, /en ligne .*`present` demande aussi la portée `publish`/)
 })
 
+test('game_sync needs project_read to take a game, and project_write too to send it', () => {
+	const { access, input } = tool('game_sync')
+	assert.equal(access.scope, 'project_read')
+	assert.match(input.properties.command.description, /^push: needs project_write too\.$/)
+	assert.match(input.properties.command['x-fr'], /^push : portée project_write en plus\.$/)
+	// The recipe gives the names that the user reads on the site.
+	const { text } = recipe.sections.find(({ text }) => /`game_sync` needs/.test(text.en))
+	assert.match(
+		text.en,
+		/`project_read` \("Get my games" .*`project_write` too for `push` \("Send my games"/
+	)
+	assert.match(
+		text.fr,
+		/`project_read` \(« Récupérer mes jeux » .*`project_write` en plus pour `push` \(« Envoyer mes jeux »/
+	)
+})
+
 test('a game has the name the site takes, 80 characters at most, and each tool names the refusals of the server', () => {
 	assert.equal(tool('game_save').input.properties.name.maxLength, 80)
 	for (const [name, ...codes] of [

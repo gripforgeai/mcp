@@ -39,8 +39,8 @@ that is newer than the server gets its own version in `latest`, and `outdated` i
 Another client, or a version that cannot be read, gives null.
 
 `key.scopes` is an open list: a key may have a scope that this version of the contract does not know, and is still read.
-The scopes of this version are `read`, `write`, `spend`, `publish`, `delete` and `team`; the last two are never given by
-default.
+The scopes of this version are `read`, `write`, `spend`, `publish`, `delete`, `team`, `project_read` and `project_write`. None holds
+another one. `delete`, `team` and the two of games are never given by default.
 
 ## The team
 
@@ -118,7 +118,8 @@ et changent l'équipe de l'espace de la clé. Un espace a un propriétaire, qui 
 qui gèrent son nom, ses membres et ses invitations, et des membres, qui l'utilisent ; qui est dans l'espace peut utiliser tous
 ses assets. Les trois outils demandent une clé qui a la portée `team`, qu'aucune clé n'a sans que son propriétaire la coche :
 lire l'équipe donne les adresses e-mail d'autres personnes. Les portées de cette version sont `read`, `write`, `spend`,
-`publish`, `delete` et `team` ; les deux dernières ne sont jamais données par défaut.
+`publish`, `delete`, `team`, `project_read` et `project_write`. Aucune n'en contient une autre. `delete`, `team` et les deux des
+jeux ne sont jamais données par défaut.
 
 - `member_list` rend les membres et les invitations encore ouvertes ; `can_manage` dit si le compte peut changer l'équipe.
 - `member_save` invite (`email` et `role`), renvoie une invitation (`invitation_id` seul) ou change un rôle (`member_id` et

@@ -11,7 +11,7 @@ Take a game of GripForge on this computer and send the changes back, with Git: c
 |  |  |
 | --- | --- |
 | Runs | On your machine, in the npm package |
-| Scope of the key | `write` |
+| Scope of the key | `project_read` |
 | Cost | Free |
 | Answer | At once |
 | Effect | Writes |
@@ -23,11 +23,11 @@ Take a game of GripForge on this computer and send the changes back, with Git: c
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `command` | `"clone" \| "pull" \| "push"` | yes | What to do. |
-| `folder` | `string` | yes | Absolute path. clone: a folder that does not exist yet, or empty. pull, push: that clone. |
+| `command` | `"clone" \| "pull" \| "push"` | yes | push: needs project_write too. |
+| `folder` | `string` | yes | Absolute path. clone: a new folder, or an empty one. pull, push: that clone. |
 | `game_id` | `string` | no | clone: from game_list. |
 | `branch` | `string` | no | clone, pull: the one to work on. push: the one that receives. Left out: the current one. |
-| `message` | `string` | no | push: first makes a commit of every change in the folder, but what .gitignore leaves out. |
+| `message` | `string` | no | push: first commits every change in the folder, but what .gitignore leaves out. |
 | `big_files` | `boolean` | no | clone, pull. false: without the models, images and sounds. |
 
 ## Result
