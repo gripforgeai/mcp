@@ -78,7 +78,7 @@ Three tools make a game on your computer with the GripForge SDK: the kits, the t
 browser. They need no key and send nothing. Ask your agent to "install the GripForge SDK", then to create a game.
 
 - `sdk_list` says which versions exist, their size, which ones are installed and where.
-- `sdk_download` installs one: the current one, or the one you name. It is only received when you ask for it, about 170 MB, three
+- `sdk_download` installs one: the current one, or the one you name. It is only received when you ask for it, about 95 MB, four
   times more once installed. The archive is checked (size, SHA-256) before it is opened, and a download that is cut goes on from
   where it was.
 - `sdk_run` creates the base project of a game, checks it, and serves it on your computer only, for you to play in your browser.
@@ -230,7 +230,7 @@ GripForge », puis de créer un jeu.
 
 - `sdk_list` dit quelles versions existent, leur taille, lesquelles sont installées et où.
 - `sdk_download` en installe une : la courante, ou celle que vous nommez. Elle n'est reçue que si vous le demandez, environ
-  170 Mo, trois fois plus une fois installée. L'archive est vérifiée (taille, SHA-256) avant d'être ouverte, et un téléchargement
+  95 Mo, quatre fois plus une fois installée. L'archive est vérifiée (taille, SHA-256) avant d'être ouverte, et un téléchargement
   coupé reprend où il en était.
 - `sdk_run` crée le projet de base d'un jeu, le vérifie, et le sert sur votre ordinateur seulement, pour le jouer dans votre
   navigateur. Aucune fenêtre n'est ouverte : cela marche aussi sur un serveur. Le jeu s'arrête quand vous le demandez, ou avec le
