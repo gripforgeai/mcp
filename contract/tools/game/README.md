@@ -94,7 +94,9 @@ Four tools, and no more: reading, changing, publishing, and the folder of the co
   [errors.json](../../errors.json), and its credits are given back.
 - **No game is refused for being too ambitious.** What is assumed, simplified or postponed comes with the free plan (`assumptions` and `later`, beside `plan`, so that a plan
   too long to be given still has them), what is left undone in `later` and the `steps` of the result (`partial`: it plays, parts wait). `notes`, optional in a `confirmation`, is the place to say it again beside
-  the cost. The user hears it before saying yes.
+  the cost, when credits pay.
+- **With the subscription, planning, making and changing a game show no price and wait for no agreement.** Only a cost in credits is confirmed. The
+  agent never starts a 3D generation by itself for a game: assets of the community, of the user, or a simple shape.
 - **Who may.** `game_sync` is for subscribers, without any cost: the server decides, and answers `game.subscriber_only`.
 
 **The right to use Git.** `game_sync` asks `POST <address of the server>/games/<game_id>/git`, with the key, for `{ "access": "read" }`
@@ -153,7 +155,10 @@ dit que le premier jeu pour le web est gratuit sur le site, avec le lien. Le mê
 d'`idempotency_key`. Une cible qui échoue a une `reason`, un des codes `game.export_…`, et ses crédits sont rendus. Aucun jeu n'est refusé
 parce qu'il est trop ambitieux : ce qui est supposé, simplifié ou reporté vient avec le plan
 gratuit (`assumptions` et `later`, à côté de `plan`, donc aussi quand il est trop long pour être donné), ce qui n'est pas fait dans `later` et les `steps` du résultat (`partial` : il se joue, des parties attendent), et `notes`, facultatif dans une
-`confirmation`, le redit à côté du coût.
+`confirmation`, le redit à côté du coût, quand des crédits paient.
+
+Avec l'abonnement, planifier, faire et modifier un jeu ne montrent aucun prix et n'attendent aucun accord. Seul un coût en crédits se confirme.
+L'agent ne lance jamais de lui-même une génération 3D pour un jeu : assets de la communauté, de l'utilisateur, ou une forme simple.
 
 `game_sync` demande le droit d'utiliser Git par `POST <adresse du serveur>/games/<game_id>/git`, avec la clé : `{ "access": "read" }` ou
 `{ "access": "write", "branch": "moat" }`. La réponse est `gitAccess`, un refus est `errorResult` avec un statut HTTP autre que 200. Ce

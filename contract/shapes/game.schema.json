@@ -382,8 +382,8 @@
               }
             }
           },
-          "description": "What the game will not have yet, or in a simpler way. It plays without it. Tell the user now, before any cost.",
-          "x-fr": "Ce que le jeu n'aura pas encore, ou en plus simple. Il se joue sans. Le dire à l'utilisateur dès maintenant, avant tout coût."
+          "description": "What the game will not have yet, or in a simpler way. It plays without it. Tell the user now.",
+          "x-fr": "Ce que le jeu n'aura pas encore, ou en plus simple. Il se joue sans. Le dire à l'utilisateur dès maintenant."
         },
         "coming_soon": {
           "description": "The engine asked for is not open yet: free, and no date is given.",
@@ -1582,8 +1582,8 @@
         "agreed": {
           "type": "string",
           "pattern": "^[0-9a-f]{24}$",
-          "description": "After a proposal that the user accepted: its id, with its change word for word.",
-          "x-fr": "Après une proposition que l'utilisateur a acceptée : son id, avec son change mot pour mot."
+          "description": "After a proposal: its id, with its change word for word.",
+          "x-fr": "Après une proposition : son id, avec son change mot pour mot."
         },
         "lang": {
           "type": "string",

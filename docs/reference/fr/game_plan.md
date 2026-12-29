@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Prépare un jeu avant de le faire : propose des templates et des kits, puis compose le plan et ses étapes avec vos choix. Rend un travail : job_get. Questions et plans calculés sont gratuits. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : mcp/guides/game.
+Prépare un jeu avant de le faire : propose des templates et des kits, puis compose le plan avec vos choix. Rend un travail : job_get. Questions et plans calculés sont gratuits ; avec l'abonnement, ne rien demander. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : mcp/guides/game.
 
 |  |  |
 | --- | --- |

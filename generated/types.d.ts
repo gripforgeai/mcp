@@ -36,7 +36,7 @@ export interface Shapes {
 		planJobId?: string
 		/** To change a game: what to change, in the words of the user. */
 		change?: string
-		/** After a proposal that the user accepted: its id, with its change word for word. */
+		/** After a proposal: its id, with its change word for word. */
 		agreed?: string
 		lang?: "fr" | "en"
 		quality?: "standard" | "high"
@@ -444,7 +444,7 @@ export interface Shapes {
 			/** The sentence to tell. */
 			text: string
 		}[]
-		/** What the game will not have yet, or in a simpler way. It plays without it. Tell the user now, before any cost. */
+		/** What the game will not have yet, or in a simpler way. It plays without it. Tell the user now. */
 		later: ({
 			title: string
 			/** What this part will bring, or empty. */
@@ -1832,7 +1832,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Plan a game before making it: suggests templates and kits, then composes the plan and its steps from your choices. Then job_get. Questions and calculated plans are free. A cost to confirm needs a clear yes from the user, as in generation_start. Recipe: mcp/guides/game. */
+	/** Plan a game before making it: suggests templates and kits, then composes the plan from your choices. Then job_get. Questions and calculated plans are free; with the subscription, ask nothing. A cost to confirm needs a clear yes from the user. Recipe: mcp/guides/game. */
 	game_plan: {
 		input: {
 			/** The game in the words of the user. With scope docs: the subject. */

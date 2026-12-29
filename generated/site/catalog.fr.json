@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:8f298982b147ac959839a42ba3dcf64443df386e09d74bb61e628023a44ffd6a",
+  "fingerprint": "sha256:1c1d11fe1466b1ecb5d1008710bc20dce7a3fa65f794f14476540579615f395f",
   "language": "fr",
   "categories": [
     {
@@ -12205,7 +12205,7 @@
         {
           "name": "game_plan",
           "title": "Préparer le plan d'un jeu",
-          "description": "Prépare un jeu avant de le faire : propose des templates et des kits, puis compose le plan et ses étapes avec vos choix. Rend un travail : job_get. Questions et plans calculés sont gratuits. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : mcp/guides/game.",
+          "description": "Prépare un jeu avant de le faire : propose des templates et des kits, puis compose le plan avec vos choix. Rend un travail : job_get. Questions et plans calculés sont gratuits ; avec l'abonnement, ne rien demander. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : mcp/guides/game.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",

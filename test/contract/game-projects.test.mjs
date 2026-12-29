@@ -229,3 +229,24 @@ test('no result of a tool holds the right to use Git', () => {
 	for (const { name, output } of contract.tools)
 		assert.doesNotMatch(JSON.stringify(output), /"(?:token|git_url)"/, name)
 })
+
+test('with the subscription, a game is planned, made and changed without a price nor an agreement; no 3D by itself', () => {
+	const { steps, sections } = recipe
+	const choose = steps.find(({ text }) => /`answers`/.test(text.en)).text
+	assert.match(choose.en, /With the subscription it starts at once: say no price, ask nothing/)
+	assert.match(choose.fr, /ne dire aucun prix, ne rien demander/)
+	const { en, fr } = section('on-gripforge')
+	assert.match(en, /With the subscription, no price and no agreement/)
+	assert.match(fr, /Avec l'abonnement, ni prix ni accord/)
+	const all = [steps, sections].flat().map(({ text }) => text)
+	for (const text of all) {
+		assert.doesNotMatch(text.en, /new agreement|own agreement/)
+		assert.doesNotMatch(text.fr, /nouvel accord|propre accord/)
+	}
+	assert.match(section('the-assets-of-the-game').en, /Never start a 3D generation by yourself/)
+	assert.match(
+		section('the-assets-of-the-game').fr,
+		/Ne jamais lancer une génération 3D de soi-même/
+	)
+	assert.match(tool('game_plan').description.en, /with the subscription, ask nothing/)
+})
