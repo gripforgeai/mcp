@@ -234,6 +234,15 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: `sources`, in `game_plan`: the other games and the assets of the user to draw from. `parts`, in a cost to confirm: the price of each
   thing when several are paid at once. `notes`, there too: what a game will have simplified, postponed or assumed. The
   free plan says it first, in `assumptions` and `later`.
+- Changed: without `assets`, `game_plan` uses the assets of the user and the free ones of the community. Never a purchase, nor a
+  generation that was not asked for.
+- Changed: `game_sync` takes the subscription, or the game unlocked with credits on the site; a game made for free is not cloned
+  (`game.free_not_cloned`). An agent never pays for the unlocking.
+- Changed: with the subscription, planning, making and changing a game say no price and ask for no agreement, at any step; an agent never
+  starts a 3D generation by itself for a game. Publishing keeps its price.
+- Added: `commit` in `game_save`, for `accept`: the commit of the branch that the user looked at is the one that is merged.
+- Changed: the recipe of a game kept on GripForge says that `push` goes to `main` as often as needed; a branch is only for work to be
+  looked at first.
 - Fixed: the errors about a key or the team no longer give the address of one site: they name the page, on the site of the server that
   was called.
 - Changed: a job, an asset and the warnings are described in fewer words in `tools/list`, whole in `job_get`, and some descriptions are

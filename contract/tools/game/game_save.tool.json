@@ -39,8 +39,8 @@
       "command": {
         "type": "string",
         "enum": ["create", "rename", "present", "trash", "restore", "accept", "roll_back"],
-        "description": "What to do. restore takes it out of the trash.",
-        "x-fr": "Quoi faire. restore le sort de la corbeille."
+        "description": "restore: out of the trash.",
+        "x-fr": "restore : le sortir de la corbeille."
       },
       "game_id": {
         "type": "string",
@@ -59,8 +59,14 @@
         "minLength": 1,
         "maxLength": 200,
         "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$",
-        "description": "accept: the branch to merge into the game.",
-        "x-fr": "accept : la branche à fusionner dans le jeu."
+        "description": "accept: branch to merge.",
+        "x-fr": "accept : branche à fusionner."
+      },
+      "commit": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{40}$",
+        "description": "accept: commit of branch the user saw.",
+        "x-fr": "accept : commit de branch vu par l'utilisateur."
       },
       "version_id": {
         "type": "string",
@@ -70,7 +76,7 @@
       "base": {
         "type": "string",
         "pattern": "^[0-9a-f]{40}$",
-        "description": "Needed by accept and roll_back: head of the game that the user saw. Changed since: refused.",
+        "description": "accept, roll_back: head the user saw. Changed since: refused.",
         "x-fr": "Nécessaire à accept et roll_back : head du jeu vu par l'utilisateur. Changé depuis : refusé."
       },
       "page": {
@@ -83,7 +89,7 @@
           "title": {
             "type": ["string", "null"],
             "maxLength": 120,
-            "description": "null: the name of the game.",
+            "description": "null: name of the game.",
             "x-fr": "null : le nom du jeu."
           },
           "summary": {
@@ -234,6 +240,7 @@
         "command": "accept",
         "game_id": "$fixture.game",
         "branch": "ia/moat",
+        "commit": "9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e",
         "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
       },
       "output": {

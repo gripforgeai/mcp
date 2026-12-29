@@ -23,10 +23,11 @@ Crée un jeu sur GripForge, le renomme, écrit sa page et choisit ses images (pr
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back"` | oui | Quoi faire. restore le sort de la corbeille. |
+| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back"` | oui | restore : le sortir de la corbeille. |
 | `game_id` | `string` | non | Lu dans game_list. Tout sauf create. |
 | `name` | `string` | non | create, rename. |
-| `branch` | `string` | non | accept : la branche à fusionner dans le jeu. |
+| `branch` | `string` | non | accept : branche à fusionner. |
+| `commit` | `string` | non | accept : commit de branch vu par l'utilisateur. |
 | `version_id` | `string` | non | roll_back : lu dans game_list. |
 | `base` | `string` | non | Nécessaire à accept et roll_back : head du jeu vu par l'utilisateur. Changé depuis : refusé. |
 | `page` | `object` | non | present : seulement ce qui change. null vide un texte. |
@@ -144,6 +145,7 @@ Appel :
     "command": "accept",
     "game_id": "$fixture.game",
     "branch": "ia/moat",
+    "commit": "9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e",
     "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
   }
 }

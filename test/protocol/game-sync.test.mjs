@@ -208,17 +208,17 @@ test('a push that GripForge refuses says why, and changes nothing', async (t) =>
 	assert.equal(git(bare, 'rev-parse', 'main'), commit)
 })
 
-test('the refusal of the server is the answer: nothing is written', async (t) => {
-	const error = {
-		code: 'game.subscriber_only',
-		message: 'Reserved to subscribers.',
-		how_to_fix: 'Tell the user.',
-		url: 'https://gripforge.ai/pricing'
-	}
-	const { clone, folder } = await setUp(t, { answer: () => ({ status: 403, error }) })
-	assert.deepEqual(await clone().catch(({ failure }) => failure), error)
-	assert.deepEqual(readdirSync(folder), [])
-})
+for (const [code, message] of [
+	['game.subscriber_only', 'Subscribe, or unlock this game.'],
+	['game.free_not_cloned', 'This game was made for free.']
+])
+	test(`the refusal of the server is the answer, with its reason and its address: ${code}`, async (t) => {
+		const how_to_fix = 'Tell the user.'
+		const error = { code, message, how_to_fix, url: 'https://gripforge.ai/pricing' }
+		const { clone, folder } = await setUp(t, { answer: () => ({ status: 403, error }) })
+		assert.deepEqual(await clone().catch(({ failure }) => failure), error)
+		assert.deepEqual(readdirSync(folder), [])
+	})
 
 for (const [name, answer, detail] of [
 	['another server, not encrypted', { git_url: 'http://example.com/game-1.git' }, /unexpected/],

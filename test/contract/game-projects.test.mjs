@@ -36,7 +36,7 @@ test('every command of a game has an argument to say it, and nothing else is tak
 		{ command: 'rename', ...id, name: 'Old castle' },
 		{ command: 'trash', ...id },
 		{ command: 'restore', ...id },
-		{ command: 'accept', ...id, branch: 'ia/moat', base: HEAD },
+		{ command: 'accept', ...id, branch: 'ia/moat', commit: HEAD, base: HEAD },
 		{ command: 'roll_back', ...id, version_id: 'v1', base: HEAD }
 	])
 		assert.deepEqual(save(input), [], input.command)
@@ -44,9 +44,18 @@ test('every command of a game has an argument to say it, and nothing else is tak
 		{},
 		{ command: 'delete', ...id },
 		{ command: 'accept', ...id, branch: '--force', base: HEAD },
-		{ command: 'accept', ...id, branch: 'ia/moat', base: 'main' }
+		{ command: 'accept', ...id, branch: 'ia/moat', base: 'main' },
+		{ command: 'accept', ...id, branch: 'ia/moat', commit: 'ia/moat', base: HEAD }
 	])
 		assert.notDeepEqual(save(input), [], JSON.stringify(input))
+	// What is merged is what the user looked at, even if the branch has moved since.
+	const { input: form, examples } = tool('game_save')
+	assert.match(form.properties.commit.description, /user saw/)
+	assert.ok(
+		examples
+			.filter(({ input }) => input.command === 'accept')
+			.every(({ input }) => input.commit)
+	)
 	const sync = asks('game_sync')
 	for (const wrong of [{ branch: '-u' }, { token: 'x' }, { git_url: 'x' }, { force: true }])
 		assert.notDeepEqual(sync({ command: 'push', folder: '/projects/castle', ...wrong }), [])
@@ -219,4 +228,65 @@ test('no result of a tool holds the right to use Git', () => {
 	assert.ok(contract.shapes['game/gitAccess'].properties.token)
 	for (const { name, output } of contract.tools)
 		assert.doesNotMatch(JSON.stringify(output), /"(?:token|git_url)"/, name)
+})
+
+test('with the subscription, a game is planned, made and changed without a price nor an agreement; no 3D by itself', () => {
+	const { steps, sections } = recipe
+	const choose = steps.find(({ text }) => /`answers`/.test(text.en)).text
+	assert.match(choose.en, /With the subscription it starts at once: say no price, ask nothing/)
+	assert.match(choose.fr, /ne dire aucun prix, ne rien demander/)
+	const { en, fr } = section('on-gripforge')
+	assert.match(en, /With the subscription, no price and no agreement/)
+	assert.match(fr, /Avec l'abonnement, ni prix ni accord/)
+	const all = [steps, sections].flat().map(({ text }) => text)
+	for (const text of all) {
+		assert.doesNotMatch(text.en, /new agreement|own agreement/)
+		assert.doesNotMatch(text.fr, /nouvel accord|propre accord/)
+	}
+	assert.match(section('the-assets-of-the-game').en, /Never start a 3D generation by yourself/)
+	assert.match(
+		section('the-assets-of-the-game').fr,
+		/Ne jamais lancer une génération 3D de soi-même/
+	)
+	// An included creation is confirmed too: the answer decides, not the kind of account.
+	assert.match(section('the-assets-of-the-game').en, /only when the answer has `confirmation`/)
+	assert.match(section('the-assets-of-the-game').fr, /que si la réponse porte `confirmation`/)
+	assert.match(tool('game_plan').description.en, /with the subscription, ask nothing/)
+})
+
+test('a game on the computer: the subscription or the game unlocked, never a game made for free, and an agent never pays', () => {
+	const { errors } = tool('game_sync')
+	for (const code of ['game.subscriber_only', 'game.free_not_cloned']) {
+		assert.ok(errors.includes(code), code)
+		const { en, fr } = contract.errors.find((error) => error.code === code).how_to_fix
+		assert.match(en, /"url".*Never pay/, code)
+		assert.match(fr, /« url ».*Ne jamais (?:rien )?payer/, code)
+	}
+	const { en, fr } = section('on-gripforge')
+	assert.match(
+		en,
+		/unlocked with credits.*made for free is not cloned.*Never pay for the unlocking yourself/
+	)
+	assert.match(
+		fr,
+		/déblocage de ce jeu en crédits.*gratuitement ne se clone pas.*Ne jamais payer ce déblocage/
+	)
+	for (const text of [en, fr])
+		assert.doesNotMatch(text, /reserved to subscribers|réservé aux abonnés/)
+})
+
+test('without assets, a plan uses those of the user and the free ones of the community; never a purchase', () => {
+	const { assets } = tool('game_plan').input.properties
+	assert.match(
+		assets.description,
+		/Left out: theirs and free community ones.*generation: only if asked/
+	)
+	assert.match(assets['x-fr'], /Absent : les siens et les gratuits de la communauté/)
+	assert.match(
+		section('the-assets-of-the-game').en,
+		/free ones of the community whose license fits.*Never buy one/
+	)
+	assert.match(section('the-assets-of-the-game').fr, /licence convient.*Ne jamais en acheter/)
+	for (const text of Object.values(recipe.steps[0].text))
+		assert.doesNotMatch(text, /only what they allow|seulement ce qu'il permet/)
 })

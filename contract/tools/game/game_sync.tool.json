@@ -28,8 +28,8 @@
     "fr": "Prendre un jeu sur ce poste, le renvoyer"
   },
   "description": {
-    "en": "Take a game of GripForge on this computer and send the changes back, with Git: clone in a new folder, pull, push. For subscribers, free. Never replaces a change of either side. Recipe: mcp/guides/game.",
-    "fr": "Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : clone dans un nouveau dossier, pull, push. Pour les abonnés, gratuit. Ne remplace jamais un changement fait d'un côté ou de l'autre. Recette : mcp/guides/game."
+    "en": "Take a game of GripForge on this computer and send the changes back, with Git: clone, pull, push. With a subscription, or the game unlocked. Never replaces a change of either side. Recipe: mcp/guides/game.",
+    "fr": "Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : clone dans un nouveau dossier, pull, push. Avec l'abonnement, ou le jeu débloqué. Ne remplace jamais un changement fait d'un côté ou de l'autre. Recette : mcp/guides/game."
   },
   "input": {
     "type": "object",
@@ -114,6 +114,7 @@
     "game_project.trashed",
     "game_project.branch_not_found",
     "game.subscriber_only",
+    "game.free_not_cloned",
     "game_project.no_room",
     "game_project.git_unavailable",
     "file.write_failed",

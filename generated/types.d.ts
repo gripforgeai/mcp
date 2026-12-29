@@ -36,7 +36,7 @@ export interface Shapes {
 		planJobId?: string
 		/** To change a game: what to change, in the words of the user. */
 		change?: string
-		/** After a proposal that the user accepted: its id, with its change word for word. */
+		/** After a proposal: its id, with its change word for word. */
 		agreed?: string
 		lang?: "fr" | "en"
 		quality?: "standard" | "high"
@@ -444,7 +444,7 @@ export interface Shapes {
 			/** The sentence to tell. */
 			text: string
 		}[]
-		/** What the game will not have yet, or in a simpler way. It plays without it. Tell the user now, before any cost. */
+		/** What the game will not have yet, or in a simpler way. It plays without it. Tell the user now. */
 		later: ({
 			title: string
 			/** What this part will bring, or empty. */
@@ -1832,7 +1832,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Plan a game before making it: suggests templates and kits, then composes the plan and its steps from your choices. Then job_get. Questions and calculated plans are free. A cost to confirm needs a clear yes from the user, as in generation_start. Recipe: mcp/guides/game. */
+	/** Plan a game before making it: suggests templates and kits, then composes the plan from your choices. Then job_get. Questions and calculated plans are free; with the subscription, ask nothing. A cost to confirm needs a clear yes from the user. Recipe: mcp/guides/game. */
 	game_plan: {
 		input: {
 			/** The game in the words of the user. With scope docs: the subject. */
@@ -1850,7 +1850,7 @@ export interface Tools {
 			})[]
 			/** A plan already written, to complete: kept word for word. */
 			plan?: string
-			/** What the user allows beyond official assets. Left out: nothing. A plan makes and adds none. */
+			/** Left out: theirs and free community ones. []: official only. generation: only if asked. */
 			assets?: ("generation" | "community")[]
 			/** What the user allows to draw from. Never changed. */
 			sources?: Shapes['game/sources']
@@ -1872,9 +1872,9 @@ export interface Tools {
 		input: {
 			/** From game_list. */
 			game_id: string
-			/** Only those the user asks for, among the available ones of game_list. apk, aab: Android. */
+			/** Only those the user asks for, available in game_list. apk, aab: Android. */
 			targets: ("web" | "windows" | "macos" | "linux" | "apk" | "aab")[]
-			/** As in generation_start, for 15 minutes: only after a clear yes of the user to the cost. */
+			/** As in generation_start, for 15 minutes: only after a clear yes to the cost. */
 			confirm?: string
 		}
 		output: Shapes['spend/spendResult']
@@ -1882,21 +1882,23 @@ export interface Tools {
 	/** Create a game on GripForge, rename it, write its page and choose its images (present), put it in the trash or take it out, accept a branch that GripForge proposes, go back to a version. Before trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user. */
 	game_save: {
 		input: {
-			/** What to do. restore takes it out of the trash. */
+			/** restore: out of the trash. */
 			command: "create" | "rename" | "present" | "trash" | "restore" | "accept" | "roll_back"
 			/** From game_list. All but create. */
 			game_id?: string
 			/** create, rename. */
 			name?: string
-			/** accept: the branch to merge into the game. */
+			/** accept: branch to merge. */
 			branch?: string
+			/** accept: commit of branch the user saw. */
+			commit?: string
 			/** roll_back: from game_list. */
 			version_id?: string
-			/** Needed by accept and roll_back: head of the game that the user saw. Changed since: refused. */
+			/** accept, roll_back: head the user saw. Changed since: refused. */
 			base?: string
 			/** present: only what changes. null empties a text. */
 			page?: {
-				/** null: the name of the game. */
+				/** null: name of the game. */
 				title?: string | null
 				/** One or two sentences. */
 				summary?: string | null
@@ -1929,7 +1931,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Take a game of GripForge on this computer and send the changes back, with Git: clone in a new folder, pull, push. For subscribers, free. Never replaces a change of either side. Recipe: mcp/guides/game. */
+	/** Take a game of GripForge on this computer and send the changes back, with Git: clone, pull, push. With a subscription, or the game unlocked. Never replaces a change of either side. Recipe: mcp/guides/game. */
 	game_sync: {
 		input: {
 			/** What to do. */

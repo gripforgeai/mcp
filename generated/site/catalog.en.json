@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:a4e13e3e2b2fd7594e9e6070d9bfb39cb3a6e9b33175193909e1dbf4d7ffaf7c",
+  "fingerprint": "sha256:616f95b6fb257d1ddd87c91f91062e05366bacad78bd22174a3dda76d130f70e",
   "language": "en",
   "categories": [
     {
@@ -12205,7 +12205,7 @@
         {
           "name": "game_plan",
           "title": "Plan a game",
-          "description": "Plan a game before making it: suggests templates and kits, then composes the plan and its steps from your choices. Then job_get. Questions and calculated plans are free. A cost to confirm needs a clear yes from the user, as in generation_start. Recipe: mcp/guides/game.",
+          "description": "Plan a game before making it: suggests templates and kits, then composes the plan from your choices. Then job_get. Questions and calculated plans are free; with the subscription, ask nothing. A cost to confirm needs a clear yes from the user. Recipe: mcp/guides/game.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -12259,7 +12259,7 @@
               "name": "assets",
               "type": "(\"generation\" | \"community\")[]",
               "required": false,
-              "description": "What the user allows beyond official assets. Left out: nothing. A plan makes and adds none."
+              "description": "Left out: theirs and free community ones. []: official only. generation: only if asked."
             },
             {
               "name": "sources",
@@ -13441,13 +13441,13 @@
               "name": "targets",
               "type": "(\"web\" | \"windows\" | \"macos\" | \"linux\" | \"apk\" | \"aab\")[]",
               "required": true,
-              "description": "Only those the user asks for, among the available ones of game_list. apk, aab: Android."
+              "description": "Only those the user asks for, available in game_list. apk, aab: Android."
             },
             {
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "As in generation_start, for 15 minutes: only after a clear yes of the user to the cost."
+              "description": "As in generation_start, for 15 minutes: only after a clear yes to the cost."
             }
           ],
           "result": [
@@ -13907,7 +13907,7 @@
               "name": "command",
               "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\"",
               "required": true,
-              "description": "What to do. restore takes it out of the trash."
+              "description": "restore: out of the trash."
             },
             {
               "name": "game_id",
@@ -13925,7 +13925,13 @@
               "name": "branch",
               "type": "string",
               "required": false,
-              "description": "accept: the branch to merge into the game."
+              "description": "accept: branch to merge."
+            },
+            {
+              "name": "commit",
+              "type": "string",
+              "required": false,
+              "description": "accept: commit of branch the user saw."
             },
             {
               "name": "version_id",
@@ -13937,7 +13943,7 @@
               "name": "base",
               "type": "string",
               "required": false,
-              "description": "Needed by accept and roll_back: head of the game that the user saw. Changed since: refused."
+              "description": "accept, roll_back: head the user saw. Changed since: refused."
             },
             {
               "name": "page",
@@ -13949,7 +13955,7 @@
               "name": "page.title",
               "type": "string | null",
               "required": false,
-              "description": "null: the name of the game."
+              "description": "null: name of the game."
             },
             {
               "name": "page.summary",
@@ -14272,6 +14278,7 @@
                 "command": "accept",
                 "game_id": "$fixture.game",
                 "branch": "ia/moat",
+                "commit": "9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e",
                 "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
               },
               "output": {
@@ -14442,7 +14449,7 @@
         {
           "name": "game_sync",
           "title": "Take a game on this computer, send it back",
-          "description": "Take a game of GripForge on this computer and send the changes back, with Git: clone in a new folder, pull, push. For subscribers, free. Never replaces a change of either side. Recipe: mcp/guides/game.",
+          "description": "Take a game of GripForge on this computer and send the changes back, with Git: clone, pull, push. With a subscription, or the game unlocked. Never replaces a change of either side. Recipe: mcp/guides/game.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "local",
@@ -14580,7 +14587,11 @@
             },
             {
               "code": "game.subscriber_only",
-              "how_to_fix": "This is reserved to subscribers, and costs them nothing more. Tell the user, give them the link in \"url\", and do not look for another way."
+              "how_to_fix": "Having this game on a computer takes the subscription, or unlocking it with credits, on the site. Tell the user, give them message and the link in \"url\". Never pay for it yourself, and do not look for another way."
+            },
+            {
+              "code": "game.free_not_cloned",
+              "how_to_fix": "A game made for free cannot be cloned: it can be played and changed on the site. Tell the user, give them message and the link in \"url\". Never pay for anything yourself, and do not look for another way."
             },
             {
               "code": "game_project.no_room",

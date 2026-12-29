@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : clone dans un nouveau dossier, pull, push. Pour les abonnés, gratuit. Ne remplace jamais un changement fait d'un côté ou de l'autre. Recette : mcp/guides/game.
+Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : clone dans un nouveau dossier, pull, push. Avec l'abonnement, ou le jeu débloqué. Ne remplace jamais un changement fait d'un côté ou de l'autre. Recette : mcp/guides/game.
 
 |  |  |
 | --- | --- |
@@ -57,7 +57,8 @@ Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : cl
 | `game_project.not_found` | Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut. |
 | `game_project.trashed` | Ce jeu est à la corbeille. Demander à l'utilisateur s'il faut l'en sortir : game_save, commande restore. |
 | `game_project.branch_not_found` | Cette branche n'est pas dans le jeu : elle a pu être déjà acceptée. Lire ses branches avec game_list et son game_id. |
-| `game.subscriber_only` | C'est réservé aux abonnés, sans rien coûter de plus. Le dire à l'utilisateur, lui donner le lien de « url », et ne pas chercher un autre moyen. |
+| `game.subscriber_only` | Avoir ce jeu sur un ordinateur demande l'abonnement, ou son déblocage en crédits, sur le site. Le dire à l'utilisateur, lui donner message et le lien de « url ». Ne jamais payer de soi-même, et ne pas chercher un autre moyen. |
+| `game.free_not_cloned` | Un jeu fait gratuitement ne se clone pas : il se joue et se modifie sur le site. Le dire à l'utilisateur, lui donner message et le lien de « url ». Ne jamais rien payer de soi-même, et ne pas chercher un autre moyen. |
 | `game_project.no_room` | L'espace n'a plus de place pour cela. Le dire à l'utilisateur : il peut vider la corbeille ou supprimer des assets sur le site. Lire et cloner marchent toujours. |
 | `game_project.git_unavailable` | Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait. |
 | `file.write_failed` | Vérifier qu'il reste de la place sur le disque et que ce dossier est accessible en écriture, ou choisir un autre dossier, puis rappeler. |

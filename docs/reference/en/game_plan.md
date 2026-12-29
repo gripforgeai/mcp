@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Plan a game before making it: suggests templates and kits, then composes the plan and its steps from your choices. Then job_get. Questions and calculated plans are free. A cost to confirm needs a clear yes from the user, as in generation_start. Recipe: mcp/guides/game.
+Plan a game before making it: suggests templates and kits, then composes the plan from your choices. Then job_get. Questions and calculated plans are free; with the subscription, ask nothing. A cost to confirm needs a clear yes from the user. Recipe: mcp/guides/game.
 
 |  |  |
 | --- | --- |
@@ -30,7 +30,7 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | `answers[].question_id` | `"engine" \| "view" \| "template" \| "kits" \| "platforms"` | yes | A question, or your own choice. engine: only gripforge is open; godot, unreal, unity: coming soon, free. |
 | `answers[].choice` | `string` | yes | choice of an option, id of a suggestion, or none. |
 | `plan` | `string` | no | A plan already written, to complete: kept word for word. |
-| `assets` | `("generation" \| "community")[]` | no | What the user allows beyond official assets. Left out: nothing. A plan makes and adds none. |
+| `assets` | `("generation" \| "community")[]` | no | Left out: theirs and free community ones. \[\]: official only. generation: only if asked. |
 | `sources` | `object` | no | What the user allows to draw from. Never changed. |
 | `sources.games` | `string[]` | no | game_id of their games. |
 | `sources.assets` | `string[]` | no | asset_id of their assets. |

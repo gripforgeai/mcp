@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:a4e13e3e2b2fd7594e9e6070d9bfb39cb3a6e9b33175193909e1dbf4d7ffaf7c",
+  "fingerprint": "sha256:616f95b6fb257d1ddd87c91f91062e05366bacad78bd22174a3dda76d130f70e",
   "language": "fr",
   "categories": [
     {
@@ -12205,7 +12205,7 @@
         {
           "name": "game_plan",
           "title": "Préparer le plan d'un jeu",
-          "description": "Prépare un jeu avant de le faire : propose des templates et des kits, puis compose le plan et ses étapes avec vos choix. Rend un travail : job_get. Questions et plans calculés sont gratuits. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : mcp/guides/game.",
+          "description": "Prépare un jeu avant de le faire : propose des templates et des kits, puis compose le plan avec vos choix. Rend un travail : job_get. Questions et plans calculés sont gratuits ; avec l'abonnement, ne rien demander. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : mcp/guides/game.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -12259,7 +12259,7 @@
               "name": "assets",
               "type": "(\"generation\" | \"community\")[]",
               "required": false,
-              "description": "Ce que l'utilisateur permet en plus des assets officiels. Absent : rien. Un plan n'en crée ni n'en ajoute aucun."
+              "description": "Absent : les siens et les gratuits de la communauté. [] : les officiels seuls. generation : seulement s'il le demande."
             },
             {
               "name": "sources",
@@ -13907,7 +13907,7 @@
               "name": "command",
               "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\"",
               "required": true,
-              "description": "Quoi faire. restore le sort de la corbeille."
+              "description": "restore : le sortir de la corbeille."
             },
             {
               "name": "game_id",
@@ -13925,7 +13925,13 @@
               "name": "branch",
               "type": "string",
               "required": false,
-              "description": "accept : la branche à fusionner dans le jeu."
+              "description": "accept : branche à fusionner."
+            },
+            {
+              "name": "commit",
+              "type": "string",
+              "required": false,
+              "description": "accept : commit de branch vu par l'utilisateur."
             },
             {
               "name": "version_id",
@@ -14272,6 +14278,7 @@
                 "command": "accept",
                 "game_id": "$fixture.game",
                 "branch": "ia/moat",
+                "commit": "9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e",
                 "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
               },
               "output": {
@@ -14442,7 +14449,7 @@
         {
           "name": "game_sync",
           "title": "Prendre un jeu sur ce poste, le renvoyer",
-          "description": "Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : clone dans un nouveau dossier, pull, push. Pour les abonnés, gratuit. Ne remplace jamais un changement fait d'un côté ou de l'autre. Recette : mcp/guides/game.",
+          "description": "Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : clone dans un nouveau dossier, pull, push. Avec l'abonnement, ou le jeu débloqué. Ne remplace jamais un changement fait d'un côté ou de l'autre. Recette : mcp/guides/game.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "local",
@@ -14580,7 +14587,11 @@
             },
             {
               "code": "game.subscriber_only",
-              "how_to_fix": "C'est réservé aux abonnés, sans rien coûter de plus. Le dire à l'utilisateur, lui donner le lien de « url », et ne pas chercher un autre moyen."
+              "how_to_fix": "Avoir ce jeu sur un ordinateur demande l'abonnement, ou son déblocage en crédits, sur le site. Le dire à l'utilisateur, lui donner message et le lien de « url ». Ne jamais payer de soi-même, et ne pas chercher un autre moyen."
+            },
+            {
+              "code": "game.free_not_cloned",
+              "how_to_fix": "Un jeu fait gratuitement ne se clone pas : il se joue et se modifie sur le site. Le dire à l'utilisateur, lui donner message et le lien de « url ». Ne jamais rien payer de soi-même, et ne pas chercher un autre moyen."
             },
             {
               "code": "game_project.no_room",

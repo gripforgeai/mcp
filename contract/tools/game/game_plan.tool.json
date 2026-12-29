@@ -31,8 +31,8 @@
     "fr": "Préparer le plan d'un jeu"
   },
   "description": {
-    "en": "Plan a game before making it: suggests templates and kits, then composes the plan and its steps from your choices. Then job_get. Questions and calculated plans are free. A cost to confirm needs a clear yes from the user, as in generation_start. Recipe: mcp/guides/game.",
-    "fr": "Prépare un jeu avant de le faire : propose des templates et des kits, puis compose le plan et ses étapes avec vos choix. Rend un travail : job_get. Questions et plans calculés sont gratuits. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : mcp/guides/game."
+    "en": "Plan a game before making it: suggests templates and kits, then composes the plan from your choices. Then job_get. Questions and calculated plans are free; with the subscription, ask nothing. A cost to confirm needs a clear yes from the user. Recipe: mcp/guides/game.",
+    "fr": "Prépare un jeu avant de le faire : propose des templates et des kits, puis compose le plan avec vos choix. Rend un travail : job_get. Questions et plans calculés sont gratuits ; avec l'abonnement, ne rien demander. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : mcp/guides/game."
   },
   "input": {
     "type": "object",
@@ -98,8 +98,8 @@
           "type": "string",
           "enum": ["generation", "community"]
         },
-        "description": "What the user allows beyond official assets. Left out: nothing. A plan makes and adds none.",
-        "x-fr": "Ce que l'utilisateur permet en plus des assets officiels. Absent : rien. Un plan n'en crée ni n'en ajoute aucun."
+        "description": "Left out: theirs and free community ones. []: official only. generation: only if asked.",
+        "x-fr": "Absent : les siens et les gratuits de la communauté. [] : les officiels seuls. generation : seulement s'il le demande."
       },
       "sources": {
         "$ref": "../../shapes/game.schema.json#/$defs/sources"

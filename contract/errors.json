@@ -874,8 +874,15 @@
     {
       "code": "game.subscriber_only",
       "how_to_fix": {
-        "en": "This is reserved to subscribers, and costs them nothing more. Tell the user, give them the link in \"url\", and do not look for another way.",
-        "fr": "C'est réservé aux abonnés, sans rien coûter de plus. Le dire à l'utilisateur, lui donner le lien de « url », et ne pas chercher un autre moyen."
+        "en": "Having this game on a computer takes the subscription, or unlocking it with credits, on the site. Tell the user, give them message and the link in \"url\". Never pay for it yourself, and do not look for another way.",
+        "fr": "Avoir ce jeu sur un ordinateur demande l'abonnement, ou son déblocage en crédits, sur le site. Le dire à l'utilisateur, lui donner message et le lien de « url ». Ne jamais payer de soi-même, et ne pas chercher un autre moyen."
+      }
+    },
+    {
+      "code": "game.free_not_cloned",
+      "how_to_fix": {
+        "en": "A game made for free cannot be cloned: it can be played and changed on the site. Tell the user, give them message and the link in \"url\". Never pay for anything yourself, and do not look for another way.",
+        "fr": "Un jeu fait gratuitement ne se clone pas : il se joue et se modifie sur le site. Le dire à l'utilisateur, lui donner message et le lien de « url ». Ne jamais rien payer de soi-même, et ne pas chercher un autre moyen."
       }
     },
     {

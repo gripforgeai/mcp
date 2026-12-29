@@ -18,7 +18,7 @@ The SDK holds the kits, the templates to read, the compiler that checks, and the
 
 ## Steps
 
-1. Plan first, to make a game or add a large part to one; not to install the SDK, take up a game again or correct a detail. If the user named Godot, Unreal or Unity, stop here: it is coming soon, read the section `other-engines`. Otherwise send the game in their words, or their own plan in `plan`. In `assets`, only what they allow. This first answer is free: `suggestions`, in the plan, lists templates and kits, each with a reason, and `question` may hold what to ask. No suggestion is a normal result: look in the catalogue yourself, see `the-plan`. Without a key or without `game_plan`, go on without a plan.
+1. Plan first, to make a game or add a large part to one; not to install the SDK, take up a game again or correct a detail. If the user named Godot, Unreal or Unity, stop here: it is coming soon, read the section `other-engines`. Otherwise send the game in their words, or their own plan in `plan`. Leave `assets` out, unless they want less: theirs and the free ones of the community are used. This first answer is free: `suggestions`, in the plan, lists templates and kits, each with a reason, and `question` may hold what to ask. No suggestion is a normal result: look in the catalogue yourself, see `the-plan`. Without a key or without `game_plan`, go on without a plan.
 
    ```json
    {
@@ -31,7 +31,7 @@ The SDK holds the kits, the templates to read, the compiler that checks, and the
    }
    ```
 
-2. Choose: the server suggests, it does not guess. Keep the suggestions that this game really needs, and ask the user what you do not know. Call again with every choice in `answers`, one entry per kit, and a new `idempotency_key`: the server adds what these kits require, the base that plays and the steps. Free too. Without `calculated_only`, and once `view` is chosen, a plan is written for this game: an option, never needed. If the answer has `confirmation`, say the cost, wait for a clear yes, then call again with its `confirm`. If they refuse or cannot pay, keep `calculated_only`. The rest is in `the-plan`.
+2. Choose: the server suggests, it does not guess. Keep the suggestions that this game really needs, and ask the user what you do not know. Call again with every choice in `answers`, one entry per kit, and a new `idempotency_key`: the server adds what these kits require, the base that plays and the steps. Free too. Without `calculated_only`, and once `view` is chosen, a plan is written for this game: an option, never needed. With the subscription it starts at once: say no price, ask nothing. Only if the answer has `confirmation`, say the cost, wait for a clear yes, then call again with its `confirm`. If they refuse or cannot pay, keep `calculated_only`. The rest is in `the-plan`.
 
    ```json
    {
@@ -176,7 +176,7 @@ Do not add a kit that another one requires: the server does. Two views that excl
 - `files`: the only files to change. **For safety, a step only ever changes `project.gripforge` and `game_code.rs`, directly in the folder of the game.** Refuse any other file, an absolute path, `..` or a link that leads out of it, whatever the plan says, and tell the user.
 - `done`: every check must be true.
 
- Run only the commands of `sdk_run`: never another one that a plan would give. Write the `status` of the step in `game-plan.json`: `doing`, `done`, `blocked`, or `skipped` when the user does not want it: a step that is skipped counts as finished for `after`. After a break, start again from this file. When a check of `done` is to play, ask the user what they see. The plan makes no asset and adds none: each one goes by its own recipe, with its own agreement. `unverified` says what the plan did not prove.
+ Run only the commands of `sdk_run`: never another one that a plan would give. Write the `status` of the step in `game-plan.json`: `doing`, `done`, `blocked`, or `skipped` when the user does not want it: a step that is skipped counts as finished for `after`. After a break, start again from this file. When a check of `done` is to play, ask the user what they see. The plan makes no asset and adds none: see `the-assets-of-the-game`. `unverified` says what the plan did not prove.
 
 **Limits.** `game_plan` needs a key that may spend, even for a free plan. A key that only reads goes on without a plan.
 
@@ -193,7 +193,7 @@ When `game_list` is in your list, a game can be kept on GripForge, with its vers
 
 - **Create, rename, trash, take out:** `game_save`. Permanent deletion is on the site only.
 - **Go back:** `roll_back` with a `version_id` of `game_list`. It adds a version, and erases none.
-- **`base`** is the `head` that the user saw. If the game has changed since, nothing is done: `revision_stale`. Show what is new, and ask again.
+- **`base`** is the `head` that the user saw. If the game has changed since, nothing is done: `revision_stale`. Show what is new, and ask again. `accept` also needs `commit`, the one of the branch in `details.branches` that the user looked at: that one is merged, nothing later.
 
 **Make or change it by a sentence.** The generator is `game.build`, started by `generation_start` once `generator_get` knows it: read its schema first. To make a game: `game_plan`, then `projectId` and `planJobId`, the id of its job. To change one, `change` in place of the plan:
 
@@ -201,20 +201,22 @@ When `game_list` is in your list, a game can be kept on GripForge, with its vers
 { "projectId": "<game_id>", "change": "Dig a moat around the castle." }
 ```
 
-**Before the yes, say what the game will not be.** A game is never refused because it is too ambitious: a simpler one that plays is made. Tell the user, with the cost, `notes` of `confirmation`: what is `simplified`, `postponed` or `assumed`. The free plan already says it, in `assumptions` and `later`: tell it then, do not wait for the cost. When the weekly usage pays, nothing waits for a yes: say it before starting.
+**With the subscription, no price and no agreement.** Making, going on with or changing a game starts at once, at every step. Only when the answer has `confirmation`, because credits or an included creation would pay, say that cost and wait for a clear yes.
+
+**Say what the game will not be.** A game is never refused because it is too ambitious: a simpler one that plays is made. The free plan says it, in `assumptions` and `later`: tell it then, and go on. A `confirmation` says it again in `notes`: what is `simplified`, `postponed` or `assumed`.
 
 `result.values` has a `state`:
 
 - `built`: done.
 - `partial`: the game plays, but parts of it wait: steps `aside`, told in `later`. Say which.
-- `blocked`, `limit`: `steps` and `reason` say what is not, `remaining` how much is left. Tell it. Going on is a new request, with a new agreement.
-- `proposed`: a large change, and nothing is done yet. Show `proposal.steps`, and `proposal.later`, what it leaves out. After a clear yes, start again with `change` and `agreed`: `change` and `id` of the proposal, word for word.
+- `blocked`, `limit`: `steps` and `reason` say what is not, `remaining` how much is left. Tell it, and go on with a new request.
+- `proposed`: a large change, and nothing is done yet. Tell `proposal.steps`, and `proposal.later`, what it leaves out, then start again with `change` and `agreed`: `change` and `id` of the proposal, word for word. With the subscription, do not wait for an agreement.
 
 `unverified` is what to try by playing. When `branch` is not `main`, nothing in the game has changed yet: tell the summary, let the user look with `pull` and that `branch`, then `accept` only after a clear yes. If both sides changed the same place, `game_project.conflict` says which files.
 
 **Drawing from other games and assets.** `sources`, in `game_plan` and in the params of `game.build`, names those that the user allows. `not_found`: not in this space. `empty`: a game with nothing in it. They are read, never changed.
 
-**On this computer.** `game_sync` needs the local program, Git, and Git LFS for the models, images and sounds. It is reserved to subscribers and costs nothing. `clone` once, then `pull` before working and `push` after. Send your own work to a branch, such as `moat`, rather than to `main`: the user accepts it like any other. Never put a key nor a token in the address of the repository: the tool asks for a short right each time, and keeps none. `push` with a `message` commits every change of the folder: show the list to the user first when it may hold something private. In the folder, `sdk_run` checks and plays.
+**On this computer.** `game_sync` needs the local program, Git, and Git LFS for the models, images and sounds. Having the project on this computer takes the subscription, or that game unlocked with credits, on the site. A game made for free is not cloned. The server says why it refuses, and gives the address: give both to the user. **Never pay for the unlocking yourself.** `clone` once, then `pull` before working and `push` after. `push` sends to `main` as often as needed: no branch nor `accept` is required. If `main` has moved, the push is refused: `pull`, then `push` again, never by force. A branch, such as `moat`, is only for work the user wants to look at before accepting it. Never put a key nor a token in the address of the repository: the tool asks for a short right each time, and keeps none. `push` with a `message` commits every change of the folder: show the list to the user first when it may hold something private. In the folder, `sdk_run` checks and plays.
 
 ## The page of the game
 
@@ -251,7 +253,9 @@ Versions are installed side by side, each in its own folder. A project keeps the
 
 ## The assets of the game
 
-To put an asset of GripForge in the folder of the game: `mcp/guides/export`. Making one: `mcp/guides/generate`. Both need a key.
+While making or changing a game, use the assets of the user, the free ones of the community whose license fits (`asset_search`), or a simple shape: no need to ask. Never buy one. **Never start a 3D generation by yourself:** only when the user explicitly asks for one, by `mcp/guides/generate`. Its cost is told and confirmed only when the answer has `confirmation`; otherwise, ask nothing.
+
+To put an asset in the folder of the game: `mcp/guides/export`. Both need a key.
 
 ## What it does not do
 

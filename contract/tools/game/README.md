@@ -94,8 +94,13 @@ Four tools, and no more: reading, changing, publishing, and the folder of the co
   [errors.json](../../errors.json), and its credits are given back.
 - **No game is refused for being too ambitious.** What is assumed, simplified or postponed comes with the free plan (`assumptions` and `later`, beside `plan`, so that a plan
   too long to be given still has them), what is left undone in `later` and the `steps` of the result (`partial`: it plays, parts wait). `notes`, optional in a `confirmation`, is the place to say it again beside
-  the cost. The user hears it before saying yes.
-- **Who may.** `game_sync` is for subscribers, without any cost: the server decides, and answers `game.subscriber_only`.
+  the cost.
+- **With the subscription, planning, making and changing a game show no price and wait for no agreement.** A cost is
+  confirmed only when the answer has `confirmation`. The
+  agent never starts a 3D generation by itself for a game: assets of the community, of the user, or a simple shape.
+- **Who may.** Having the project on a computer takes the subscription, or that game unlocked with credits on the site: otherwise `game.subscriber_only`.
+  A game made for free is not cloned: `game.free_not_cloned`. The server decides, says why in `message` and where in `url`. An agent never pays for the
+  unlocking.
 
 **The right to use Git.** `game_sync` asks `POST <address of the server>/games/<game_id>/git`, with the key, for `{ "access": "read" }`
 or `{ "access": "write", "branch": "moat" }`. The answer is `gitAccess` of [game.schema.json](../../shapes/game.schema.json), a refusal is
@@ -155,10 +160,15 @@ parce qu'il est trop ambitieux : ce qui est supposé, simplifié ou reporté vie
 gratuit (`assumptions` et `later`, à côté de `plan`, donc aussi quand il est trop long pour être donné), ce qui n'est pas fait dans `later` et les `steps` du résultat (`partial` : il se joue, des parties attendent), et `notes`, facultatif dans une
 `confirmation`, le redit à côté du coût.
 
+Avec l'abonnement, planifier, faire et modifier un jeu ne montrent aucun prix et n'attendent aucun accord. Un coût ne se confirme que si la réponse porte `confirmation`.
+L'agent ne lance jamais de lui-même une génération 3D pour un jeu : assets de la communauté, de l'utilisateur, ou une forme simple.
+
 `game_sync` demande le droit d'utiliser Git par `POST <adresse du serveur>/games/<game_id>/git`, avec la clé : `{ "access": "read" }` ou
 `{ "access": "write", "branch": "moat" }`. La réponse est `gitAccess`, un refus est `errorResult` avec un statut HTTP autre que 200. Ce
 n'est pas un outil : un agent lit le résultat d'un outil, et le journal de son client aussi. Git envoie le jeton comme mot de passe
-`Basic`, avec n'importe quel nom. Réservé aux abonnés, sans aucun coût.
+`Basic`, avec n'importe quel nom. Il faut l'abonnement, ou le
+déblocage de ce jeu en crédits, sur le site : sinon `game.subscriber_only`. Un jeu fait gratuitement ne se clone pas : `game.free_not_cloned`. Le
+serveur décide, dit pourquoi dans `message` et où dans `url`. Un agent ne paie jamais ce déblocage.
 
 **Le SDK.** `sdk_list` lit les versions qui existent, celles
 installées et les jeux en cours ; `sdk_download` télécharge une version, la vérifie et l'installe, seulement quand
