@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:dbe4eac6e7b577f4d616907c7616483d7f6552112bb869db53387193f767d1da",
+  "fingerprint": "sha256:2aaa93620b386d105d5fc8ddbb8ee8db8bddf0c17ad939d1c810f3ea014d29ae",
   "language": "fr",
   "categories": [
     {
@@ -10549,6 +10549,48 @@
                 "settings": {
                   "light": "sunset"
                 }
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "studio",
+                  "status": "waiting_user",
+                  "progress": null,
+                  "poll_after_s": 30
+                },
+                "url": "$any",
+                "opened": "link",
+                "expires_at": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "watch-the-motions",
+              "title": "Montrer un modèle et ses mouvements",
+              "input": {
+                "asset_id": "$fixture.asset3d",
+                "tab": "preview"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "studio",
+                  "status": "waiting_user",
+                  "progress": null,
+                  "poll_after_s": 30
+                },
+                "url": "$any",
+                "opened": "link",
+                "expires_at": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "adjust-an-animation",
+              "title": "Laisser l'utilisateur modifier les mouvements d'une animation",
+              "input": {
+                "asset_id": "$fixture.animation",
+                "tab": "edit"
               },
               "output": {
                 "job": {

@@ -215,6 +215,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   a word. `GRIPFORGE_STUDIO_DOWNLOADS` gives another folder, or turns this off.
 - Added: `GRIPFORGE_STUDIO_ORIGIN` lets the studio window show the embedded pages of another server, over HTTPS, and
   `GRIPFORGE_STUDIO_HEADERS` holds the headers it asks for. A page of this computer may have a name that ends with `.localhost`.
+- Changed: the addresses follow the site again. The tab `preview` of a 3D model and the studio of an animation open alone, without
+  signing in and with a job.
 - Added: a planned tool, `game_plan`. A first call, free, suggests templates and kits and says what to ask the user; a second
   one, free too, composes the plan and its steps from the choices. A plan written by a model is an option, with the same rules as
   `generation_start` when it costs. That plan never comes with a question: without a platform it is for the web, and the warning

@@ -98,8 +98,8 @@
         "fr": "Onglets qui demandent quelque chose"
       },
       "text": {
-        "en": "- `face`: a character, an asset of kind `humanoid` or with the tag `character`.\n- `animation`: a rigged model.\n- `dressing` and `edit` only open the latest version: another `version` is refused.\n- `place` edits nothing: the user shows a spot, see `mcp/guides/place`.",
-        "fr": "- `face` : un personnage, un asset de type `humanoid` ou avec l'étiquette `character`.\n- `animation` : un modèle avec squelette.\n- `dressing` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.\n- `place` ne retouche rien : l'utilisateur montre un endroit, voir `mcp/guides/place`."
+        "en": "- `face`: a character, an asset of kind `humanoid` or with the tag `character`.\n- `animation`: a rigged model.\n- `dressing` and `edit` only open the latest version: another `version` is refused.\n- `place` edits nothing: the user shows a spot, see `mcp/guides/place`.\n- `preview` edits nothing: the user looks at a model and plays its motions.\n- An asset that is an animation has its own studio, with one tab, `edit`.",
+        "fr": "- `face` : un personnage, un asset de type `humanoid` ou avec l'étiquette `character`.\n- `animation` : un modèle avec squelette.\n- `dressing` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.\n- `place` ne retouche rien : l'utilisateur montre un endroit, voir `mcp/guides/place`.\n- `preview` ne retouche rien : l'utilisateur regarde un modèle et joue ses mouvements.\n- Un asset qui est une animation a son propre studio, avec un seul onglet, `edit`."
       }
     },
     {

@@ -58,6 +58,7 @@
         "route": "/embed/studio/[id]/",
         "tabs": [
           "mesh",
+          "preview",
           "texture",
           "rig",
           "face",
@@ -73,6 +74,7 @@
             "type": "choice",
             "values": [
               "mesh",
+              "preview",
               "texture",
               "rig",
               "face",
@@ -84,8 +86,8 @@
             },
             "prepares": false,
             "effect": {
-              "en": "Tab opened; `face` only for a character; `rig` edits a skeleton the model already has; `animation` plays, edits and removes the motions of the model; any other tab opens `mesh`.",
-              "fr": "Onglet ouvert ; `face` seulement pour un personnage ; `rig` retouche un squelette que le modèle a déjà ; `animation` joue, modifie et retire les mouvements du modèle ; tout autre onglet ouvre `mesh`."
+              "en": "Tab opened; `preview` shows the model and its motions; `face`: characters only; `rig` edits an existing skeleton; `animation` plays, edits and removes the motions; any other tab opens `mesh`.",
+              "fr": "Onglet ouvert ; `preview` montre le modèle et ses mouvements ; `face` : personnages seulement ; `rig` retouche le squelette ; `animation` joue et modifie les mouvements ; tout autre ouvre `mesh`."
             }
           },
           {
@@ -2289,6 +2291,66 @@
           "segment": "edit"
         }
       ],
+      "embed": {
+        "route": "/embed/studio/[id]/",
+        "tabs": [
+          "edit"
+        ],
+        "params": [
+          {
+            "name": "tab",
+            "type": "choice",
+            "values": [
+              "edit"
+            ],
+            "prepares": false,
+            "effect": {
+              "en": "Tab opened: the motions of the asset, on a timeline. The only one.",
+              "fr": "Onglet ouvert : les mouvements de l’asset, sur une ligne de temps. Le seul."
+            }
+          },
+          {
+            "name": "save",
+            "type": "flag",
+            "prepares": false,
+            "effect": {
+              "en": "Shows the Save button; it saves nothing by itself.",
+              "fr": "Montre le bouton « Enregistrer » ; n’enregistre rien tout seul."
+            }
+          },
+          {
+            "name": "close",
+            "type": "flag",
+            "prepares": false,
+            "effect": {
+              "en": "Shows the Close button.",
+              "fr": "Montre le bouton « Fermer »."
+            }
+          },
+          {
+            "name": "returnTo",
+            "type": "name",
+            "pattern": "^(?:\\/(?![/\\\\])|https?:\\/\\/)",
+            "flags": "",
+            "prepares": false,
+            "effect": {
+              "en": "Where Close goes back to: a path of the site or an address of an allowed origin; it also shows Close.",
+              "fr": "Où « Fermer » revient : un chemin du site ou une adresse d’une origine admise ; montre aussi « Fermer »."
+            }
+          },
+          {
+            "name": "origin",
+            "type": "name",
+            "pattern": "^https?:\\/\\/[^/]+$",
+            "flags": "",
+            "prepares": false,
+            "effect": {
+              "en": "Origin of the caller, for messages when the browser does not give it; it must be allowed.",
+              "fr": "Origine de l’appelant, pour les messages quand le navigateur ne la donne pas ; elle doit être admise."
+            }
+          }
+        ]
+      },
       "params": []
     },
     {

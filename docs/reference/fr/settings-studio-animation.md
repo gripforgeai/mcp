@@ -8,7 +8,7 @@ Ce que `studio_open` peut mettre en place : un onglet dans `tab`, le reste par s
 
 | Onglet | S'ouvre |
 | --- | --- |
-| `edit` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
+| `edit` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
 
 Ces onglets n'ouvrent que la version la plus récente : `edit`. Une autre `version` rend `validation.failed`.
 

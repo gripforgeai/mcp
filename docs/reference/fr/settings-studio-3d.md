@@ -8,7 +8,7 @@ Ce que `studio_open` peut mettre en place : un onglet dans `tab`, le reste par s
 
 | Onglet | S'ouvre |
 | --- | --- |
-| `preview` | Dans la page normale du site : l'utilisateur est connecté, et aucun travail ne la suit |
+| `preview` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
 | `mesh` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
 | `texture` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |
 | `rig` | Seul dans sa page, sans connexion, avec un travail à suivre. Dans la page normale du site quand un réglage n'est lu que là. |

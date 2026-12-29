@@ -8,7 +8,7 @@ What `studio_open` can put in place: a tab in `tab`, the rest by name in `settin
 
 | Tab | Opens |
 | --- | --- |
-| `preview` | In the normal page of the site: the user is signed in, and no job follows it |
+| `preview` | Alone in its page, without signing in, with a job to follow. In the normal page of the site when a setting is only read there. |
 | `mesh` | Alone in its page, without signing in, with a job to follow. In the normal page of the site when a setting is only read there. |
 | `texture` | Alone in its page, without signing in, with a job to follow. In the normal page of the site when a setting is only read there. |
 | `rig` | Alone in its page, without signing in, with a job to follow. In the normal page of the site when a setting is only read there. |

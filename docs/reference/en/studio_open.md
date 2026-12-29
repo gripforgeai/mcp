@@ -132,6 +132,74 @@ Result:
 
 `$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
 
+### Show a model and its motions
+
+Call:
+
+```json
+{
+  "name": "studio_open",
+  "arguments": {
+    "asset_id": "$fixture.asset3d",
+    "tab": "preview"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "studio",
+    "status": "waiting_user",
+    "progress": null,
+    "poll_after_s": 30
+  },
+  "url": "$any",
+  "opened": "link",
+  "expires_at": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Let the user change the motions of an animation
+
+Call:
+
+```json
+{
+  "name": "studio_open",
+  "arguments": {
+    "asset_id": "$fixture.animation",
+    "tab": "edit"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "studio",
+    "status": "waiting_user",
+    "progress": null,
+    "poll_after_s": 30
+  },
+  "url": "$any",
+  "opened": "link",
+  "expires_at": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
 ### Ask the user to show a spot on a model
 
 Call:

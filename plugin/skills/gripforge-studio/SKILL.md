@@ -80,6 +80,8 @@ Some changes are made by hand, by the user. `studio_open` opens the studio of an
 - `animation`: a rigged model.
 - `dressing` and `edit` only open the latest version: another `version` is refused.
 - `place` edits nothing: the user shows a spot, see `mcp/guides/place`.
+- `preview` edits nothing: the user looks at a model and plays its motions.
+- An asset that is an animation has its own studio, with one tab, `edit`.
 
 ## A visual effect
 

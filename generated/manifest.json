@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:dbe4eac6e7b577f4d616907c7616483d7f6552112bb869db53387193f767d1da",
+  "fingerprint": "sha256:2aaa93620b386d105d5fc8ddbb8ee8db8bddf0c17ad939d1c810f3ea014d29ae",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job: job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team, game. All: mcp/guides. More: doc_search.",
   "categories": [
@@ -372,6 +372,7 @@
           "route": "/embed/studio/[id]/",
           "tabs": [
             "mesh",
+            "preview",
             "texture",
             "rig",
             "face",
@@ -387,6 +388,7 @@
               "type": "choice",
               "values": [
                 "mesh",
+                "preview",
                 "texture",
                 "rig",
                 "face",
@@ -398,8 +400,8 @@
               },
               "prepares": false,
               "effect": {
-                "en": "Tab opened; `face` only for a character; `rig` edits a skeleton the model already has; `animation` plays, edits and removes the motions of the model; any other tab opens `mesh`.",
-                "fr": "Onglet ouvert ; `face` seulement pour un personnage ; `rig` retouche un squelette que le modèle a déjà ; `animation` joue, modifie et retire les mouvements du modèle ; tout autre onglet ouvre `mesh`."
+                "en": "Tab opened; `preview` shows the model and its motions; `face`: characters only; `rig` edits an existing skeleton; `animation` plays, edits and removes the motions; any other tab opens `mesh`.",
+                "fr": "Onglet ouvert ; `preview` montre le modèle et ses mouvements ; `face` : personnages seulement ; `rig` retouche le squelette ; `animation` joue et modifie les mouvements ; tout autre ouvre `mesh`."
               }
             },
             {
@@ -2603,6 +2605,66 @@
             "segment": "edit"
           }
         ],
+        "embed": {
+          "route": "/embed/studio/[id]/",
+          "tabs": [
+            "edit"
+          ],
+          "params": [
+            {
+              "name": "tab",
+              "type": "choice",
+              "values": [
+                "edit"
+              ],
+              "prepares": false,
+              "effect": {
+                "en": "Tab opened: the motions of the asset, on a timeline. The only one.",
+                "fr": "Onglet ouvert : les mouvements de l’asset, sur une ligne de temps. Le seul."
+              }
+            },
+            {
+              "name": "save",
+              "type": "flag",
+              "prepares": false,
+              "effect": {
+                "en": "Shows the Save button; it saves nothing by itself.",
+                "fr": "Montre le bouton « Enregistrer » ; n’enregistre rien tout seul."
+              }
+            },
+            {
+              "name": "close",
+              "type": "flag",
+              "prepares": false,
+              "effect": {
+                "en": "Shows the Close button.",
+                "fr": "Montre le bouton « Fermer »."
+              }
+            },
+            {
+              "name": "returnTo",
+              "type": "name",
+              "pattern": "^(?:\\/(?![/\\\\])|https?:\\/\\/)",
+              "flags": "",
+              "prepares": false,
+              "effect": {
+                "en": "Where Close goes back to: a path of the site or an address of an allowed origin; it also shows Close.",
+                "fr": "Où « Fermer » revient : un chemin du site ou une adresse d’une origine admise ; montre aussi « Fermer »."
+              }
+            },
+            {
+              "name": "origin",
+              "type": "name",
+              "pattern": "^https?:\\/\\/[^/]+$",
+              "flags": "",
+              "prepares": false,
+              "effect": {
+                "en": "Origin of the caller, for messages when the browser does not give it; it must be allowed.",
+                "fr": "Origine de l’appelant, pour les messages quand le navigateur ne la donne pas ; elle doit être admise."
+              }
+            }
+          ]
+        },
         "params": []
       },
       {
@@ -22403,6 +22465,56 @@
           }
         },
         {
+          "id": "watch-the-motions",
+          "given": "minimal",
+          "title": {
+            "en": "Show a model and its motions",
+            "fr": "Montrer un modèle et ses mouvements"
+          },
+          "input": {
+            "asset_id": "$fixture.asset3d",
+            "tab": "preview"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "studio",
+              "status": "waiting_user",
+              "progress": null,
+              "poll_after_s": 30
+            },
+            "url": "$any",
+            "opened": "link",
+            "expires_at": "$any",
+            "warnings": []
+          }
+        },
+        {
+          "id": "adjust-an-animation",
+          "given": "minimal",
+          "title": {
+            "en": "Let the user change the motions of an animation",
+            "fr": "Laisser l'utilisateur modifier les mouvements d'une animation"
+          },
+          "input": {
+            "asset_id": "$fixture.animation",
+            "tab": "edit"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "studio",
+              "status": "waiting_user",
+              "progress": null,
+              "poll_after_s": 30
+            },
+            "url": "$any",
+            "opened": "link",
+            "expires_at": "$any",
+            "warnings": []
+          }
+        },
+        {
           "id": "show-a-place",
           "given": "minimal",
           "title": {
@@ -28181,8 +28293,8 @@
             "fr": "Onglets qui demandent quelque chose"
           },
           "text": {
-            "en": "- `face`: a character, an asset of kind `humanoid` or with the tag `character`.\n- `animation`: a rigged model.\n- `dressing` and `edit` only open the latest version: another `version` is refused.\n- `place` edits nothing: the user shows a spot, see `mcp/guides/place`.",
-            "fr": "- `face` : un personnage, un asset de type `humanoid` ou avec l'étiquette `character`.\n- `animation` : un modèle avec squelette.\n- `dressing` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.\n- `place` ne retouche rien : l'utilisateur montre un endroit, voir `mcp/guides/place`."
+            "en": "- `face`: a character, an asset of kind `humanoid` or with the tag `character`.\n- `animation`: a rigged model.\n- `dressing` and `edit` only open the latest version: another `version` is refused.\n- `place` edits nothing: the user shows a spot, see `mcp/guides/place`.\n- `preview` edits nothing: the user looks at a model and plays its motions.\n- An asset that is an animation has its own studio, with one tab, `edit`.",
+            "fr": "- `face` : un personnage, un asset de type `humanoid` ou avec l'étiquette `character`.\n- `animation` : un modèle avec squelette.\n- `dressing` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.\n- `place` ne retouche rien : l'utilisateur montre un endroit, voir `mcp/guides/place`.\n- `preview` ne retouche rien : l'utilisateur regarde un modèle et joue ses mouvements.\n- Un asset qui est une animation a son propre studio, avec un seul onglet, `edit`."
           }
         },
         {

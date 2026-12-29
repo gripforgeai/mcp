@@ -7,12 +7,12 @@ One tool, not one per studio: the category of the asset says which one opens. Th
 gives a tab and names of settings, from closed lists. Two ways, that the server chooses:
 
 - the tabs that the site shows alone open in their own page, by a short link that needs no sign-in: those of a 3D model but
-  dressing, retouch in words and preview, those of a texture, a sky, a HUD and a theme but the request in words, and those of a
-  visual effect. A job says when the user has saved, and which version was created. A setting that only the normal page reads, such as
+  dressing and retouch in words, the one of an animation, those of a texture, a sky, a HUD and a theme but the request in words, and
+  those of a visual effect. A job says when the user has saved, and which version was created. A setting that only the normal page reads, such as
   `paint: phrase`, opens the normal page instead;
-- everything else, the studio of an animation included, opens in the normal page of the site, where the user is signed in, in
-  the space of the key. No job follows it: `job` is null, and the warning `page.login_required` says so. Read the asset
-  again with `asset_get`.
+- everything else opens in the normal page of the site, where the user is signed in, in
+  the space of the key. No job follows it: `job` is null, and the warning `page.login_required` says so. The address carries `via=mcp`: the
+  sign-in page then says that an agent gave the link, and it gives no right. Read the asset again with `asset_get`.
 
 The page of each studio in the documentation says which tabs open alone: it comes from the file of the site. Without `tab`, the
 first tab of the page counts: a HUD opens on its request, which is not shown alone, so its link has no job.
@@ -50,12 +50,12 @@ seul outil, pas un par studio : la catégorie de l'asset dit lequel s'ouvre. Le 
 donne un onglet et des noms de réglages, pris dans des listes fermées. Deux voies, que le serveur choisit :
 
 - les onglets que le site montre seuls s'ouvrent dans leur page, par un lien court sans connexion : ceux d'un modèle 3D sauf
-  l'habillage, la retouche en mots et l'aperçu, ceux d'une texture, d'un ciel, d'un HUD et d'un thème sauf la demande en
+  l'habillage et la retouche en mots, celui d'une animation, ceux d'une texture, d'un ciel, d'un HUD et d'un thème sauf la demande en
   mots, et ceux d'un effet visuel. Un travail dit quand l'utilisateur a enregistré, et quelle version a été créée. Un réglage que seule la page normale
   lit, comme `paint: phrase`, ouvre la page normale à la place ;
-- tout le reste, studio d'une animation compris, s'ouvre dans la page normale du site, où l'utilisateur est connecté, dans
-  l'espace de la clé. Aucun travail ne la suit : `job` est null, et l'avertissement `page.login_required` le dit. Relire
-  l'asset avec `asset_get`.
+- tout le reste s'ouvre dans la page normale du site, où l'utilisateur est connecté, dans
+  l'espace de la clé. Aucun travail ne la suit : `job` est null, et l'avertissement `page.login_required` le dit. L'adresse porte
+  `via=mcp` : la page de connexion dit alors qu'un agent a donné le lien, et cela n'ouvre aucun droit. Relire l'asset avec `asset_get`.
 
 La page de chaque studio dans la documentation dit quels onglets s'ouvrent seuls : elle vient du fichier du site. Sans `tab`,
 le premier onglet de la page compte : un HUD s'ouvre sur sa demande, qui ne se montre pas seule, son lien n'a donc pas de

@@ -267,7 +267,8 @@ test('an example of studio_open has a job when the page shown alone takes what i
 		'$fixture.asset3d': 'studio-3d',
 		'$fixture.texture': 'studio-texture',
 		'$fixture.hud': 'studio-hud',
-		'$fixture.vfx': 'studio-vfx'
+		'$fixture.vfx': 'studio-vfx',
+		'$fixture.animation': 'studio-animation'
 	}
 	for (const { id, input, output } of tool('studio_open').examples) {
 		const { asset_id, tab, settings: asked = {} } = input
@@ -306,6 +307,8 @@ test('an example of studio_open has a job when the page shown alone takes what i
 test('a tab opens alone when the page shown alone takes it: by its list, or by its parameter tab', () => {
 	const page = (id) => contract.studioUrls.pages.find((candidate) => candidate.id === id)
 	assert.equal(isAlone(page('studio-3d'), 'mesh'), true)
+	assert.equal(isAlone(page('studio-3d'), 'preview'), true)
+	assert.equal(isAlone(page('studio-animation'), 'edit'), true)
 	assert.equal(isAlone(page('studio-3d'), 'dressing'), false)
 	assert.equal(isAlone(page('studio-hud'), 'request'), false)
 	// A theme has no list: its parameter says which values the page shown alone does not read.

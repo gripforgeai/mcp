@@ -81,6 +81,8 @@ Certains changements se font à la main, par l'utilisateur. `studio_open` ouvre 
 - `animation` : un modèle avec squelette.
 - `dressing` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.
 - `place` ne retouche rien : l'utilisateur montre un endroit, voir `mcp/guides/place`.
+- `preview` ne retouche rien : l'utilisateur regarde un modèle et joue ses mouvements.
+- Un asset qui est une animation a son propre studio, avec un seul onglet, `edit`.
 
 ## Un effet visuel
 
