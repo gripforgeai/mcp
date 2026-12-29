@@ -26,26 +26,31 @@ reason) and `question` says what is not known. The server guesses nothing from t
 the user, and calls again with the choices in `answers`: the server adds what the chosen kits require, the base that plays and the
 steps. A plan written by a model is an option, mostly for the site.
 
-| Request                                                                     | What it costs                                           |
-| --------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `calculated_only`, a `scope` other than `all`, `mode: step`                 | nothing, and nothing to confirm                         |
-| A question, another engine, a request that is not a game, a plan that fails | nothing                                                 |
-| `mode: full`, without `calculated_only`                                     | the weekly usage, or a cost to confirm before it starts |
+| Request                                                                             | What it costs                                           |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `calculated_only`, a `scope` other than `all`, `mode: step`, no `view` in `answers` | nothing, and nothing to confirm                         |
+| Another engine, a request that is not a game, a plan that fails                     | nothing                                                 |
+| `mode: full` with the choice `view`, without `calculated_only`                      | the weekly usage, or a cost to confirm before it starts |
+
+**A question always comes before a cost.** Without `view`, the server answers with the free plan, whatever was asked: suggestions and
+the question. With it, the written plan is made for GripForge and has nothing left to ask. Nobody pays, then receives a question.
 
 - **Size.** Up to 20,000 characters of JSON, `plan` is whole. Beyond, it is null and `summary` gives the steps, decisions,
   templates, kits, optional kits, suggestions and warnings; the questions stay beside it. `file` always has the whole plan. It is the limit that the contract sets on an answer in an example.
 - **Step by step.** No state is kept: each call gives every answer so far, with a new `idempotency_key`. The same key with
   other arguments answers `validation.failed`, on `/idempotency_key`. `mode: step` with a `scope` other than `all` does too.
 - **Question.** It comes with the calculated plan, which has no steps yet: to show, not to follow. At most three are ever asked:
-  `engine`, `view`, `platforms`. The last one never holds the plan back: it is then in `questions`, with the status `planned`.
-- **Choices.** `answers` takes `engine`, `view`, `template`, `kits` (one entry per kit) and `platforms`, 40 at most. An unknown choice
+  `engine`, `view`, `platforms`. They come one at a time,
+  `remaining` counts them. The last one never holds the plan back: it is then in `questions`, with the status `planned`.
+- **Finished.** `planned` has steps, except for a part alone (`scope`): suggestions only.
+- **Choices.** One way to give them, no argument of their own: `answers` takes `engine`, `view`, `template`, `kits` (one entry per kit) and `platforms`, 40 at most. An unknown choice
   ends the job with `game.unknown_choice`, two views that exclude each other with `game.choice_conflict`: free.
 - **The key.** A refusal given before a job exists uses no key: the same call goes again with it. A job that ended as failed has
   used it: a new one.
 - **Version.** A build of a branch, `develop@<build>` as `sdk_list` writes it, is taken as its branch: the plan is made on the current
   build, and a warning says so.
 - **Not covered.** The agent compares the request and the suggestions: what nothing covers is told to the user, never invented.
-- **Engine.** Left out, it is read in the request. A request that clearly asks for Godot, Unreal or Unity gives `coming_soon`. A
+- **Engine.** Without the choice `engine`, it is read in the request. A request that clearly asks for Godot, Unreal or Unity gives `coming_soon`. A
   mere mention never does: the plan is made for GripForge with a warning, or a question is asked.
 - **What the account may do** is read by the server from the account. No argument says it, and an unknown one is refused.
 - **A failure** ends the job with the error `game.plan_failed`: `charged` is 0.
@@ -64,7 +69,8 @@ En deux appels, gratuits. D'abord la demande, avec `calculated_only` : le plan p
 raison), et `question` dit ce qu'on ne sait pas. Le serveur ne devine rien dans le texte : l'agent lit la demande, choisit, demande à
 l'utilisateur, et rappelle avec les choix dans `answers` (`engine`, `view`, `template`, `kits`, une entrée par kit, `platforms` ; 40 au
 plus). Le serveur ajoute ce que ces kits exigent, le socle jouable et les étapes. Un plan rédigé par un modèle reste une option, utile
-surtout au site : seul `mode: full` sans `calculated_only` peut coûter. Sont gratuits, sans rien à confirmer : `calculated_only`, une
+surtout au site : seul `mode: full` avec le choix `view`, sans `calculated_only`, peut coûter. Une question vient
+toujours avant un coût : sans `view`, la réponse est la gratuite, quoi qu'on ait demandé ; avec, il ne reste rien à demander. Sont gratuits, sans rien à confirmer : `calculated_only`, une
 portée autre que `all`, `mode: step`, une question, un autre moteur, une demande qui n'est pas un jeu, un plan qui échoue. Une
 question vient avec un plan sans étapes, à ne pas suivre. Un choix inconnu finit le travail avec `game.unknown_choice`, deux vues qui
 s'excluent avec `game.choice_conflict`. Ce que rien ne couvre se dit à l'utilisateur et ne s'invente pas.
@@ -73,8 +79,7 @@ Jusqu'à 20 000 caractères de JSON, `plan` est entier ; au-delà il est null et
 kits facultatifs, suggestions et avertissements ; `file` a toujours le plan entier. Aucun état n'est gardé : chaque appel donne toutes
 les réponses, avec une nouvelle `idempotency_key`. Un refus rendu avant qu'un travail existe ne consomme pas la clé, un travail fini en
 échec la consomme ; la même clé avec d'autres arguments rend `validation.failed`, comme `mode: step` avec une portée autre que `all`.
-`develop@<build>` est lu comme sa branche, et un avertissement dit que le plan est fait sur le build courant. Sans `engine`, le moteur
-est lu dans la demande : une demande claire de Godot, Unreal ou Unity rend `coming_soon`, une simple mention jamais. Ce que le compte permet est lu par le serveur : aucun argument ne le dit, et un argument inconnu est refusé.
+`develop@<build>` est lu comme sa branche, et un avertissement dit que le plan est fait sur le build courant. Sans le choix `engine`, le moteur est lu dans la demande : une demande claire de Godot, Unreal ou Unity rend `coming_soon`, une simple mention jamais. Ce que le compte permet est lu par le serveur : aucun argument ne le dit, et un argument inconnu est refusé.
 Limite : l'outil a la portée `spend`, même pour ce qui est gratuit ; une clé qui ne fait que lire n'a pas de plan dans cette version.
 
 **Le SDK.** `sdk_list` lit les versions qui existent, celles

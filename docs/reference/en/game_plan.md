@@ -26,12 +26,10 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | `prompt` | `string` | yes | The game in the words of the user. With scope docs: the subject. |
 | `scope` | `"all" \| "templates" \| "kits" \| "templates+kits" \| "docs"` | no | all by default. A part alone: suggestions, free. |
 | `mode` | `"full" \| "step"` | no | step: always free, with scope all only. full by default. |
-| `answers` | `object[]` | no | Every choice so far. kits: one entry per kit. |
-| `answers[].question_id` | `"engine" \| "view" \| "template" \| "kits" \| "platforms"` | yes | A question, or your own choice. |
+| `answers` | `object[]` | no | Every choice so far. kits: one entry per kit. Without view, nothing can cost. |
+| `answers[].question_id` | `"engine" \| "view" \| "template" \| "kits" \| "platforms"` | yes | A question, or your own choice. engine: only gripforge is open; godot, unreal, unity: coming soon, free. |
 | `answers[].choice` | `string` | yes | choice of an option, id of a suggestion, or none. |
 | `plan` | `string` | no | A plan already written, to complete: kept word for word. |
-| `engine` | `"gripforge" \| "godot" \| "unreal" \| "unity"` | no | Left out: read in prompt. Only gripforge is open; the others are coming soon: the answer says so, free. |
-| `platforms` | `("web" \| "desktop" \| "mobile")[]` | no | Where it is played. |
 | `assets` | `("generation" \| "community")[]` | no | What the user allows beyond official assets. Left out: nothing. A plan makes and adds none. |
 | `sdk_version` | `string` | no | As in sdk_list; of a branch, its current build. The current version by default. |
 | `language` | `string` | no | Language of the plan: two letters, en by default. |
@@ -120,9 +118,6 @@ Call:
   "name": "game_plan",
   "arguments": {
     "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
-    "platforms": [
-      "web"
-    ],
     "calculated_only": true,
     "idempotency_key": "doc-castle-1"
   }
@@ -192,29 +187,31 @@ Result:
               "choice": "third_person",
               "title": "Behind the character",
               "why": "The user sees their character walk.",
-              "recommended": false,
-              "paid": false
+              "recommended": false
             },
             {
               "choice": "first_person",
               "title": "Through their eyes",
               "why": "Closer to the walls and to the guard.",
-              "recommended": false,
-              "paid": false
+              "recommended": false
             },
             {
               "choice": "pointer",
               "title": "From above",
               "why": "The user points where to go.",
-              "recommended": false,
-              "paid": false
+              "recommended": false
+            },
+            {
+              "choice": "vehicle",
+              "title": "In a vehicle",
+              "why": "The user drives.",
+              "recommended": false
             },
             {
               "choice": "none",
               "title": "No character",
               "why": "Cards, quiz, chess.",
-              "recommended": false,
-              "paid": false
+              "recommended": false
             }
           ],
           "remaining": 1
@@ -243,9 +240,6 @@ Call:
   "name": "game_plan",
   "arguments": {
     "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
-    "platforms": [
-      "web"
-    ],
     "answers": [
       {
         "question_id": "view",
@@ -262,6 +256,10 @@ Call:
       {
         "question_id": "kits",
         "choice": "ai.patrol"
+      },
+      {
+        "question_id": "platforms",
+        "choice": "web"
       }
     ],
     "calculated_only": true,
@@ -294,6 +292,13 @@ Result:
           "engine": "gripforge",
           "writtenBy": "calculated",
           "suggestions": "$any",
+          "content": [
+            {
+              "id": "key",
+              "title": "$any",
+              "at": "game.items"
+            }
+          ],
           "steps": [
             {
               "id": "base",
@@ -308,7 +313,12 @@ Result:
                   "action": "edit"
                 }
               ],
-              "done": "$any"
+              "done": "$any",
+              "install": [
+                "core.input"
+              ],
+              "content": [],
+              "project": "$any"
             },
             {
               "id": "keys",
@@ -325,7 +335,13 @@ Result:
                   "action": "edit"
                 }
               ],
-              "done": "$any"
+              "done": "$any",
+              "install": [
+                "game.inventory"
+              ],
+              "content": [
+                "key"
+              ]
             }
           ],
           "warnings": "$any",
@@ -416,15 +432,13 @@ Result:
               "choice": "gripforge",
               "title": "GripForge",
               "why": "Available: this plan is made for it.",
-              "recommended": true,
-              "paid": false
+              "recommended": true
             },
             {
               "choice": "unity",
               "title": "Unity",
               "why": "Coming very soon: no plan is possible today.",
-              "recommended": false,
-              "paid": false
+              "recommended": false
             }
           ],
           "remaining": 2
@@ -531,15 +545,13 @@ Result:
                 "choice": "web",
                 "title": "In the browser",
                 "why": "Nothing to install.",
-                "recommended": true,
-                "paid": false
+                "recommended": true
               },
               {
                 "choice": "web+mobile",
                 "title": "Browser and phone",
                 "why": "Bigger buttons, lighter scenes.",
-                "recommended": false,
-                "paid": false
+                "recommended": false
               }
             ]
           }
@@ -569,6 +581,16 @@ Call:
     "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
     "assets": [
       "community"
+    ],
+    "answers": [
+      {
+        "question_id": "view",
+        "choice": "third_person"
+      },
+      {
+        "question_id": "kits",
+        "choice": "game.inventory"
+      }
     ],
     "idempotency_key": "doc-castle-2"
   }
@@ -604,6 +626,16 @@ Call:
     "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
     "assets": [
       "community"
+    ],
+    "answers": [
+      {
+        "question_id": "view",
+        "choice": "third_person"
+      },
+      {
+        "question_id": "kits",
+        "choice": "game.inventory"
+      }
     ],
     "confirm": "$fixture.confirmPlan",
     "idempotency_key": "doc-castle-2"
@@ -651,15 +683,21 @@ Call:
   "arguments": {
     "prompt": "Complete my plan.",
     "plan": "1. A harbour at night. 2. A boat to repair. 3. The storm, then the end.",
-    "platforms": [
-      "desktop",
-      "web"
-    ],
     "assets": [
       "generation",
       "community"
     ],
     "language": "en",
+    "answers": [
+      {
+        "question_id": "view",
+        "choice": "third_person"
+      },
+      {
+        "question_id": "platforms",
+        "choice": "web+desktop"
+      }
+    ],
     "idempotency_key": "doc-harbour-1"
   }
 }
@@ -789,7 +827,12 @@ Call:
   "name": "game_plan",
   "arguments": {
     "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
-    "engine": "unity",
+    "answers": [
+      {
+        "question_id": "engine",
+        "choice": "unity"
+      }
+    ],
     "idempotency_key": "doc-castle-3"
   }
 }

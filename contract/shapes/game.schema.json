@@ -25,8 +25,8 @@
         "status": {
           "type": "string",
           "enum": ["planned", "question", "coming_soon"],
-          "description": "question: NOT finished, no steps yet. Ask the user, then call again with answers. planned: the plan has its steps.",
-          "x-fr": "question : PAS fini, pas encore d'étapes. Demander à l'utilisateur, puis rappeler avec answers. planned : le plan a ses étapes."
+          "description": "question: NOT finished, no steps yet. Ask the user, then call again with answers. planned: finished; it has steps, except for a part alone (scope).",
+          "x-fr": "question : PAS fini, pas encore d'étapes. Demander, puis rappeler avec answers. planned : fini, avec ses étapes, sauf une partie seule (scope)."
         },
         "engine": {
           "type": "string",
@@ -248,7 +248,7 @@
                   "items": {
                     "type": "object",
                     "additionalProperties": false,
-                    "required": ["choice", "title", "why", "recommended", "paid"],
+                    "required": ["choice", "title", "why", "recommended"],
                     "properties": {
                       "choice": {
                         "type": "string"
@@ -261,11 +261,6 @@
                       },
                       "recommended": {
                         "type": "boolean"
-                      },
-                      "paid": {
-                        "type": "boolean",
-                        "description": "True: this choice uses the weekly usage, credits or an included creation. Tell the user before they choose.",
-                        "x-fr": "Vrai : ce choix prend sur l'usage de la semaine, des crédits ou une création incluse. Le dire à l'utilisateur avant qu'il choisisse."
                       }
                     }
                   }
@@ -273,8 +268,8 @@
                 "remaining": {
                   "type": "integer",
                   "minimum": 1,
-                  "description": "Questions left, this one included.",
-                  "x-fr": "Questions restantes, celle-ci comprise."
+                  "description": "Questions left, this one included. They come one at a time.",
+                  "x-fr": "Questions restantes, celle-ci comprise. Elles viennent une à la fois."
                 }
               }
             },
@@ -285,8 +280,8 @@
         },
         "questions": {
           "type": "array",
-          "description": "Other questions, to ask in the same go. With status planned, the plan holds without them.",
-          "x-fr": "Autres questions, à poser d'un coup. Avec le statut planned, le plan tient sans elles.",
+          "description": "With status planned: what may still be said. The plan holds without it. Empty otherwise.",
+          "x-fr": "Avec le statut planned : ce qui peut encore être dit. Le plan tient sans. Vide sinon.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -306,7 +301,7 @@
                 "items": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["choice", "title", "why", "recommended", "paid"],
+                  "required": ["choice", "title", "why", "recommended"],
                   "properties": {
                     "choice": {
                       "type": "string"
@@ -319,11 +314,6 @@
                     },
                     "recommended": {
                       "type": "boolean"
-                    },
-                    "paid": {
-                      "type": "boolean",
-                      "description": "True: this choice uses the weekly usage, credits or an included creation. Tell the user before they choose.",
-                      "x-fr": "Vrai : ce choix prend sur l'usage de la semaine, des crédits ou une création incluse. Le dire à l'utilisateur avant qu'il choisisse."
                     }
                   }
                 }
@@ -417,6 +407,9 @@
               },
               "coming_soon": {
                 "type": "null"
+              },
+              "questions": {
+                "maxItems": 0
               }
             }
           }

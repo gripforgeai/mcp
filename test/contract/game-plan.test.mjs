@@ -48,8 +48,9 @@ test('a few words are enough, and every way to ask is taken', () => {
 		{ mode: 'step', answers: [{ question_id: 'view', choice: 'pointer' }] },
 		{ answers: Array(40).fill({ question_id: 'kits', choice: 'game.inventory' }) },
 		...['all', 'templates', 'kits', 'templates+kits', 'docs'].map((scope) => ({ scope })),
-		...['gripforge', 'godot', 'unreal', 'unity'].map((engine) => ({ engine })),
-		{ platforms: ['web', 'desktop', 'mobile'] },
+		...['gripforge', 'godot', 'unreal', 'unity'].map((choice) => ({
+			answers: [{ question_id: 'engine', choice }]
+		})),
 		{ assets: [] },
 		{ assets: ['generation', 'community'] },
 		{ sdk_version: 'v1.2.0', language: 'fr', calculated_only: true }
@@ -63,8 +64,9 @@ test('a few words are enough, and every way to ask is taken', () => {
 	const refused = [
 		{ prompt: 'x'.repeat(20_001) },
 		{ plan: 'x'.repeat(60_001) },
-		{ engine: 'other' },
-		{ platforms: ['console'] },
+		// One way to say it: in answers.
+		{ engine: 'gripforge' },
+		{ platforms: ['web'] },
 		{ assets: ['bought'] },
 		{ answers: Array(41).fill({ question_id: 'kits', choice: 'a' }) },
 		{ answers: [{ question_id: 'need.combat', choice: 'yes' }] },
@@ -102,10 +104,11 @@ test('a finished job gives a plan, a question or an engine that is coming soon, 
 		['kits-only', (values) => delete values.summary.warnings],
 		['kits-only', (values) => delete values.summary.optional_kits],
 		['suggestions', (values) => (values.question = null)],
-		['suggestions', (values) => delete values.question.options[0].paid],
+		['suggestions', (values) => delete values.question.options[0].why],
+		['suggestions', (values) => (values.questions = filled('step-by-step').questions)],
 		['suggestions', (values) => ((values.plan = null), (values.file = null))],
 		['step-by-step', (values) => delete values.questions],
-		['step-by-step', (values) => delete values.questions[0].options[0].paid],
+		['step-by-step', (values) => delete values.questions[0].options[0].why],
 		['coming-soon', (values) => (values.coming_soon = null)],
 		['coming-soon', (values) => (values.plan = {})],
 		['coming-soon', (values) => (values.price = 0)]
@@ -146,7 +149,9 @@ test('without a choice, the free answer suggests, asks and has no steps; with th
 		({ id }) => id
 	)
 	assert.deepEqual(
-		chosen.filter(({ question_id: id }) => id !== 'view').map(({ choice }) => choice),
+		chosen
+			.filter(({ question_id: id }) => ['template', 'kits'].includes(id))
+			.map(({ choice }) => choice),
 		ids
 	)
 	assert.equal(chosen.filter(({ question_id: id }) => id === 'kits').length, 2)
@@ -164,7 +169,7 @@ test('the recipe: suggestions first, free, then the choices of the agent and the
 	const { steps, sections } = contract.guides.find(({ id }) => id === 'game')
 	const [first, second] = steps.map(({ call }) => call.arguments)
 	assert.deepEqual([first.calculated_only, second.calculated_only], [true, true])
-	assert.deepEqual([first.answers, second.answers.length], [undefined, 3])
+	assert.deepEqual([first.answers, second.answers.length], [undefined, 4])
 	assert.notEqual(first.idempotency_key, second.idempotency_key)
 	assert.match(steps[1].text.en, /the server suggests, it does not guess/)
 	assert.match(steps[1].text.fr, /le serveur propose, il ne devine pas/)
@@ -188,19 +193,23 @@ test('a question, a calculated plan, a part alone and another engine are free, w
 		assert.deepEqual([output.job.cost, output.job.charged], [0, 0], id)
 		assert.equal(output.confirmation, null, id)
 	}
-	// No question leads to a model by itself: the written plan is asked for, without calculated_only.
-	const asks = given.flatMap(({ output }) => {
-		const { question, questions } = output.job.result.values
-		return [question, ...questions].filter(Boolean)
-	})
-	assert.ok(asks.length >= 3)
-	for (const { options } of asks) assert.ok(options.every(({ paid }) => paid === false))
 	const announced = example('credits-announced')
 	const { confirm, ...same } = example('credits-confirmed').input
 	assert.match(confirm, /^\$fixture\./)
 	assert.deepEqual(same, announced.input)
 	assert.deepEqual([announced.output.job, announced.output.confirmation.pays], [null, 'credits'])
 	const { job, confirmation } = example('usage-pays').output
+	// A question always comes before a cost: every request that may cost has the view.
+	for (const { id, input } of plan.examples.filter((item) => !valuesOf(item)))
+		assert.ok(
+			input.answers.some(({ question_id: asked }) => asked === 'view'),
+			id
+		)
+	const { text } = contract.guides
+		.find(({ id }) => id === 'game')
+		.sections.find(({ id }) => id === 'the-plan')
+	assert.match(text.en, /A question always comes before a cost\..*Without the choice `view`/)
+	assert.match(text.fr, /Une question vient toujours avant un coût\..*Sans le choix `view`/)
 	assert.deepEqual([job.cost, confirmation], [null, null])
 })
 
@@ -274,7 +283,7 @@ test('the recipe starts with the plan, follows its steps with a check each time,
 			said,
 			/`project\.gripforge` (?:and|et) `game_code\.rs`, (?:directly in|directement dans)/
 		)
-		for (const field of ['read', 'install', 'content', 'files', 'done'])
+		for (const field of ['read', 'project', 'install', 'content', 'files', 'done'])
 			assert.match(said, new RegExp(`^- \`${field}\``, 'm'))
 	}
 	assert.match(text.en, /An error without a job uses nothing.*same `idempotency_key`/)
@@ -297,4 +306,20 @@ test('the local program gives this recipe by itself, with the step of the plan o
 	// The other recipes call the hosted server: it gives them.
 	for (const { doc_id } of manifest.guides.filter(({ id }) => id !== 'game'))
 		assert.equal(localRecipe(manifest, { doc_id }), null, doc_id)
+})
+
+test('a step shows what to install and what to write, and each content is in the plan', () => {
+	const { steps, content } = valuesOf(example('calculated')).plan
+	const chosen = example('calculated').input.answers.map(({ choice }) => choice)
+	assert.ok(steps[0].project)
+	assert.ok(steps.some(({ install }) => install.some((kit) => chosen.includes(kit))))
+	const written = steps.flatMap((step) => step.content)
+	assert.deepEqual(
+		written,
+		content.map(({ id }) => id)
+	)
+	assert.ok(content.every(({ at }) => at))
+	// Finished, a part alone has no steps, and the form says so.
+	assert.deepEqual(valuesOf(example('kits-only')).summary.steps, [])
+	assert.match(shape.properties.status.description, /steps, except for a part alone \(scope\)/)
 })

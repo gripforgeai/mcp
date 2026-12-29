@@ -32,7 +32,7 @@ export interface Shapes {
 	/** A plan, a question for the user, or an engine that is not open yet. */
 	'game/planned': {
 		schema: "gripforge.game-planned/1"
-		/** question: NOT finished, no steps yet. Ask the user, then call again with answers. planned: the plan has its steps. */
+		/** question: NOT finished, no steps yet. Ask the user, then call again with answers. planned: finished; it has steps, except for a part alone (scope). */
 		status: "planned" | "question" | "coming_soon"
 		engine: "gripforge" | "godot" | "unreal" | "unity"
 		/** The whole plan, gripforge.game-plan/2, up to 20,000 characters of JSON. Beyond: null, see summary and file. suggestions: installed only when chosen. */
@@ -92,13 +92,11 @@ export interface Shapes {
 				title: string
 				why: string
 				recommended: boolean
-				/** True: this choice uses the weekly usage, credits or an included creation. Tell the user before they choose. */
-				paid: boolean
 			}[]
-			/** Questions left, this one included. */
+			/** Questions left, this one included. They come one at a time. */
 			remaining: number
 		} | null
-		/** Other questions, to ask in the same go. With status planned, the plan holds without them. */
+		/** With status planned: what may still be said. The plan holds without it. Empty otherwise. */
 		questions: {
 			/** Give it back in answers. */
 			question_id: string
@@ -108,8 +106,6 @@ export interface Shapes {
 				title: string
 				why: string
 				recommended: boolean
-				/** True: this choice uses the weekly usage, credits or an included creation. Tell the user before they choose. */
-				paid: boolean
 			}[]
 		}[]
 		/** The engine asked for is not open yet: free, and no date is given. */
@@ -1446,19 +1442,15 @@ export interface Tools {
 			scope?: "all" | "templates" | "kits" | "templates+kits" | "docs"
 			/** step: always free, with scope all only. full by default. */
 			mode?: "full" | "step"
-			/** Every choice so far. kits: one entry per kit. */
+			/** Every choice so far. kits: one entry per kit. Without view, nothing can cost. */
 			answers?: ({
-				/** A question, or your own choice. */
+				/** A question, or your own choice. engine: only gripforge is open; godot, unreal, unity: coming soon, free. */
 				question_id: "engine" | "view" | "template" | "kits" | "platforms"
 				/** choice of an option, id of a suggestion, or none. */
 				choice: string
 			})[]
 			/** A plan already written, to complete: kept word for word. */
 			plan?: string
-			/** Left out: read in prompt. Only gripforge is open; the others are coming soon: the answer says so, free. */
-			engine?: "gripforge" | "godot" | "unreal" | "unity"
-			/** Where it is played. */
-			platforms?: ("web" | "desktop" | "mobile")[]
 			/** What the user allows beyond official assets. Left out: nothing. A plan makes and adds none. */
 			assets?: ("generation" | "community")[]
 			/** As in sdk_list; of a branch, its current build. The current version by default. */

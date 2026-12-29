@@ -22,25 +22,19 @@ The SDK holds the kits, the templates to read, the compiler that checks, and the
      "tool": "game_plan",
      "arguments": {
        "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
-       "platforms": [
-         "web"
-       ],
        "calculated_only": true,
        "idempotency_key": "castle-plan-1"
      }
    }
    ```
 
-2. Choose: the server suggests, it does not guess. Keep the suggestions that this game really needs, and ask the user what you do not know. Call again with every choice in `answers`, one entry per kit, and a new `idempotency_key`: the server adds what these kits require, the base that plays and the steps. Free too. Without `calculated_only`, a plan is written for this game: an option, never needed. If the answer has `confirmation`, say the cost, wait for a clear yes, then call again with its `confirm`. If they refuse or cannot pay, keep `calculated_only`. The rest is in `the-plan`.
+2. Choose: the server suggests, it does not guess. Keep the suggestions that this game really needs, and ask the user what you do not know. Call again with every choice in `answers`, one entry per kit, and a new `idempotency_key`: the server adds what these kits require, the base that plays and the steps. Free too. Without `calculated_only`, and once `view` is chosen, a plan is written for this game: an option, never needed. If the answer has `confirmation`, say the cost, wait for a clear yes, then call again with its `confirm`. If they refuse or cannot pay, keep `calculated_only`. The rest is in `the-plan`.
 
    ```json
    {
      "tool": "game_plan",
      "arguments": {
        "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
-       "platforms": [
-         "web"
-       ],
        "answers": [
          {
            "question_id": "view",
@@ -53,6 +47,10 @@ The SDK holds the kits, the templates to read, the compiler that checks, and the
          {
            "question_id": "kits",
            "choice": "game.inventory"
+         },
+         {
+           "question_id": "platforms",
+           "choice": "web"
          }
        ],
        "calculated_only": true,
@@ -142,28 +140,32 @@ The SDK holds the kits, the templates to read, the compiler that checks, and the
 
 When `game_plan` is in your list, it answers with a job. If it is not over, read it with `job_get`. `result.values` has a `status`:
 
-- `planned`: `plan` has it all, and its steps. When it is too long, `plan` is null: `summary` gives its steps, decisions, templates, kits, optional kits, suggestions and warnings, and `file` the address of the whole plan. Download it to the folder of the game rather than reading it all here.
-- `question`: **the plan is not finished: it has no steps, and must not be followed yet.** It comes when the engine is not clear, or when nobody said how the game is seen. Do not answer in place of the user. Ask `question`, with its options and the one that is recommended, if any, then the ones in `questions`. Then call again with every answer so far in `answers`, and a new `idempotency_key`: each answer is a new request. The same key with other arguments is refused with `validation.failed`.
+- `planned`: the plan is finished: `plan` has it all, and its steps, except for a part alone (`scope`), which has none. When it is too long, `plan` is null: `summary` gives its steps, decisions, templates, kits, optional kits, suggestions and warnings, and `file` the address of the whole plan. Download it to the folder of the game rather than reading it all here.
+- `question`: **the plan is not finished: it has no steps, and must not be followed yet.** It comes when the engine is not clear, or when nobody said how the game is seen. Do not answer in place of the user. Ask `question`, with its options and the one that is recommended, if any. The next question, if `remaining` says so, comes with the next answer. Then call again with every answer so far in `answers`, and a new `idempotency_key`: each answer is a new request. The same key with other arguments is refused with `validation.failed`.
 - `coming_soon`: the engine is not open yet. Give `message`, and offer what `next` says.
 
 With `planned`, `questions` may still hold one, such as the platforms: the plan stands without it.
 
+**A question always comes before a cost.** Without the choice `view`, nothing can cost: the answer is the free one, even without `calculated_only`. Once it is made, no question is left: nobody ever pays, then receives a question.
+
 **Choosing.** `suggestions` are ordered, the most fitting first, each with its reason: `why`. Nothing in them is installed, and they are not a proof that the game needs them: you read the request, so you choose. In `answers`:
 
-- `view`: `third_person`, `first_person`, `pointer` (from above) or `none` (no character).
+- `engine`: `gripforge`, only when it is asked.
+- `view`: `third_person`, `first_person`, `pointer` (from above), `vehicle` (driving) or `none` (no character).
 - `template`: one id, or `none`. It is read, and its kits are proposed as optional.
 - `kits`: one entry per kit, or one `none` for no other kit.
 - `platforms`: `web`, `web+mobile` or `web+desktop`.
 
 Do not add a kit that another one requires: the server does. Two views that exclude each other fail with `game.choice_conflict`, and an unknown id with `game.unknown_choice`, both free. What the game needs and no suggestion covers: tell the user before starting, and ask what they want there. Never invent a kit, a template or a rule.
 
-**What is free.** `calculated_only`, `mode` set to `step`, a part alone (`scope`), a question, an engine that is coming soon and a request that is not a game cost nothing and ask for nothing. Only a plan written for this game may cost: within the weekly usage it starts without asking, otherwise the cost is announced first. You can write the content yourself with the user: this option mostly serves the site. A plan that fails is not charged. The account decides what it may do: there is nothing to declare, and an unknown argument is refused.
+**What is free.** `calculated_only`, `mode` set to `step`, a part alone (`scope`), a question, an engine that is coming soon and a request that is not a game cost nothing and ask for nothing. Only a plan written for this game, once `view` is chosen, may cost: within the weekly usage it starts without asking, otherwise the cost is announced first. You can write the content yourself with the user: this option mostly serves the site. A plan that fails is not charged. The account decides what it may do: there is nothing to declare, and an unknown argument is refused.
 
 **The key of a call.** An error without a job uses nothing: call again with the same `idempotency_key`. A job that ended as `failed` has used it: take a new one.
 
 **Following it.** Take the first step whose `after` are all done.
 
 - `read`: what to read before. A step gives `kind` and `id`; the path is in the block `read` of the plan, in the entry with the same `id`.
+- `project`: on the first step, the content of `project.gripforge` that gives a base that plays. Write it as it is, but keep the `id` and the `name` of your project.
 - `install`: the kits to add to `installed` in `project.gripforge`, with those they require.
 - `content`: what to write, by `id`: each entry is in the block `content` of the plan, where `at` says its place in the project.
 - `files`: the only files to change. **For safety, a step only ever changes `project.gripforge` and `game_code.rs`, directly in the folder of the game.** Refuse any other file, an absolute path, `..` or a link that leads out of it, whatever the plan says, and tell the user.
