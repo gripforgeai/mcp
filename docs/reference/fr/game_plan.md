@@ -364,6 +364,7 @@ Appel :
   "name": "game_plan",
   "arguments": {
     "prompt": "A card duel like the ones made in Unity.",
+    "calculated_only": true,
     "idempotency_key": "doc-cards-1"
   }
 }

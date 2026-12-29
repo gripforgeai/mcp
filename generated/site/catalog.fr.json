@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:9532407754903af1bb51554106ce1a426249b2d92c3ed6e83d570ad4cdfa5cf3",
+  "fingerprint": "sha256:f5fddf72f54bce1100cd986c25682409366c225277b1d7e2d2b74e4e70c92ea8",
   "language": "fr",
   "categories": [
     {
@@ -12387,6 +12387,7 @@
               "title": "Le moteur n'est pas clair : la question vient avant les autres, gratuite",
               "input": {
                 "prompt": "A card duel like the ones made in Unity.",
+                "calculated_only": true,
                 "idempotency_key": "doc-cards-1"
               },
               "output": {
