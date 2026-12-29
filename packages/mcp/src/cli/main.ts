@@ -31,7 +31,9 @@ export async function main(args: string[], entry: string): Promise<number> {
 	const start = args.findIndex((arg) => arg !== '--json')
 	const [name, ...rest] = start < 0 ? [] : args.slice(start)
 	const command = COMMANDS.find((one) => one.name === name)
-	const own = (command?.raw ?? false) ? args.slice(0, start) : args
+	const { raw = false } = command ?? {}
+	const isRaw = typeof raw === 'function' ? raw(rest) : raw
+	const own = isRaw ? args.slice(0, start) : args
 	const end = own.indexOf('--')
 	const has = (...names: string[]) =>
 		own.some((arg, index) => names.includes(arg) && (end < 0 || index < end))
@@ -98,7 +100,7 @@ export async function main(args: string[], entry: string): Promise<number> {
 			return EXIT.ok
 		}
 		const isHelp = name === undefined || name === 'help' || name === '--help' || name === '-h'
-		if (isHelp || (command && !command.raw && has('--help', '-h'))) {
+		if (isHelp || (command && !isRaw && has('--help', '-h'))) {
 			const asked = isHelp ? rest.find((arg) => !arg.startsWith('-')) : name
 			const about = COMMANDS.find((one) => one.name === asked)
 			if (asked && !about) throw unknown(asked)
@@ -107,7 +109,7 @@ export async function main(args: string[], entry: string): Promise<number> {
 			return name === undefined ? EXIT.usage : EXIT.ok
 		}
 		if (!command) throw unknown(name)
-		const given = command.raw
+		const given = isRaw
 			? rest
 			: rest.filter((arg, index) => {
 					const stop = rest.indexOf('--')

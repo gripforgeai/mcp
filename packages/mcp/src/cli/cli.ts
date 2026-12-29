@@ -71,9 +71,9 @@ export interface Command {
 	help: Text
 	/**
 	 * Every argument is passed on as it is, `--json`, `--help` and `--` included: only `gripforge help <name>` then gives
-	 * the help. Otherwise `main` handles `--json` and `--help`, and takes them out.
+	 * the help. Otherwise `main` handles `--json` and `--help`, and takes them out. A function decides from the arguments.
 	 */
-	raw?: boolean
+	raw?: boolean | ((args: string[]) => boolean)
 	/** @returns the exit code */
 	run(args: string[], cli: Cli): Promise<number>
 }

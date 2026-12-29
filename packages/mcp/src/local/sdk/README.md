@@ -14,6 +14,9 @@ work without a key.
 | `shorten.ts` | The beginning of an answer that is too long for an agent.                                               |
 | `run.ts`     | Starts `bin/sdk` of a version, reads its JSON answer, and stops what it started.                        |
 
+**The command `gripforge sdk`** uses the same code, with `projectVersion`, `use` and `keep` for the version of a game:
+see [cli](../../cli/README.md).
+
 **One place for each thing.** What a command does to a project is written in the SDK, never here: `run.ts` passes the answer on
 without reading more than `ok`. A new command of the SDK is a value of `command` in the contract, not code here.
 
@@ -81,3 +84,6 @@ fichier reçu, jamais ouvert à travers un lien ; `shorten.ts` : le début d'une
 - **La clé** est retirée de l'environnement du SDK, et les autres variables passent. Cela évite de la transmettre par erreur, rien
   de plus : un programme du même compte peut la lire là où le client la garde.
 - **Un long téléchargement** est suivi 25 secondes par appel, puis continue entre deux appels. Un appel annulé l'arrête.
+
+La commande `gripforge sdk` emploie le même code, avec `projectVersion`, `use` et `keep` pour la version d'un jeu : voir
+[cli](../../cli/README.md).
