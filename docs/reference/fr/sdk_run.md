@@ -4,7 +4,7 @@
 
 **Lancer le SDK de jeux**
 
-Lance une commande du SDK installé. list : ses templates et kits. new : écrit le projet de base d'un jeu dans project. check : le projet est-il juste ? demo : le sert ; donner l'url à l'utilisateur ; il se joue jusqu'à stop, ou la fin de ce programme. result est la réponse du SDK telle quelle : si ok est faux, code et error disent pourquoi. Un projet garde sa version.
+Lance une commande du SDK installé. list : ses templates et kits. new : écrit le projet de base d'un jeu dans project. check : le projet est-il juste ? demo : le sert ; donner l'url à l'utilisateur ; il se joue jusqu'à stop, ou la fin de ce programme. export : son zip web. result est la réponse du SDK telle quelle : si ok est faux, code et error disent pourquoi. Un projet garde sa version.
 
 |  |  |
 | --- | --- |
@@ -15,15 +15,15 @@ Lance une commande du SDK installé. list : ses templates et kits. new : écrit 
 | Effet | Écrit |
 | Appelé deux fois avec les mêmes arguments | Agit deux fois |
 | Depuis la version | 1.0.0 |
-| Commande du SDK qu'il lance | `sdk list\|new\|check\|demo` |
+| Commande du SDK qu'il lance | `sdk list\|new\|check\|demo\|export` |
 | Besoin auquel il répond | Installer le SDK, puis créer, vérifier et jouer un jeu sur ce poste. |
 
 ## Arguments
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `command` | `"list" \| "new" \| "check" \| "demo" \| "stop"` | oui | stop arrête la démo de project, ou toutes sans lui. |
-| `project` | `string` | non | Chemin absolu du dossier du jeu. Nécessaire à new, check et demo. |
+| `command` | `"list" \| "new" \| "check" \| "demo" \| "export" \| "stop"` | oui | stop arrête la démo de project, ou toutes sans lui. |
+| `project` | `string` | non | Chemin absolu du dossier du jeu. Nécessaire à new, check, demo et export. |
 | `version` | `string` | non | Version installée. Absent : celle du projet, sinon la dernière. Donnée : le projet y passe. |
 | `mode` | `"dev" \| "web"` | non | demo. dev : avec le débogueur, F9. web : comme en production. |
 | `virtual_input` | `boolean` | non | new : ajoute la manette tactile. |
@@ -162,6 +162,51 @@ Résultat :
     "url": "$any",
     "pid": "$any",
     "opened": null
+  },
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.
+
+### Son zip web, fait sur ce poste
+
+Appel :
+
+```json
+{
+  "name": "sdk_run",
+  "arguments": {
+    "command": "export",
+    "project": "/projects/castle"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "version": "v1.2.0",
+  "result": {
+    "schema": "gripforge.sdk-export/1",
+    "command": "export",
+    "ok": true,
+    "project": "/projects/castle",
+    "file": "project.gripforge",
+    "compiler": "$any",
+    "exit": 0,
+    "archives": [
+      {
+        "target": "web",
+        "file": "/projects/castle/.build/export/castle-0.1.0-web.zip",
+        "bytes": "$any",
+        "sha256": "$any",
+        "files": "$any",
+        "unpacked": "$any"
+      }
+    ],
+    "issues": []
   },
   "warnings": []
 }

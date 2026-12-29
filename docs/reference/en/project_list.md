@@ -31,7 +31,7 @@ List the projects of "My assets": folders where the user sorts assets. They are 
 | `projects[].name` | `string` | yes |  |
 | `projects[].theme_asset_id` | `string \| null` | yes | HUD theme of its previews. Null: none, or one of another space. |
 | `total` | `integer` | yes |  |
-| `next_cursor` | `string \| null` | yes | Pass it as cursor to read on. Null on the last page. |
+| `next_cursor` | `string \| null` | yes | Pass it as cursor. Null on the last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |

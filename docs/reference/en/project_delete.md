@@ -37,7 +37,7 @@ Delete for good a project of "My assets". Its assets are not deleted: they stay,
 | `released[].asset_id` | `string` | yes |  |
 | `released[].name` | `string` | yes |  |
 | `released_total` | `integer` | yes |  |
-| `blocked_packs` | `object[]` | yes | Packs that can no longer change afterwards, until project_save sorts them and their items into one project. Tell the user before their yes. |
+| `blocked_packs` | `object[]` | yes | Packs that can no longer change until project_save sorts them and their items into one project. Tell the user before their yes. |
 | `blocked_packs[].asset_id` | `string` | yes |  |
 | `blocked_packs[].name` | `string` | yes |  |
 | `confirm` | `string \| null` | yes | Preview: what to send back to delete exactly this. Null once it is done. |

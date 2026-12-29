@@ -886,6 +886,27 @@
       }
     },
     {
+      "code": "game.simpler",
+      "how_to_fix": {
+        "en": "Nothing is blocked, and the work has started. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing.",
+        "fr": "Rien n'est bloqué, et le travail est lancé. Dire à l'utilisateur ce que liste message : les parties du jeu plus simples, ou remises à plus tard. Puis continuer, sans rien demander."
+      }
+    },
+    {
+      "code": "studio.share_unavailable",
+      "how_to_fix": {
+        "en": "Putting games online is not open yet, and nothing was changed. Tell the user, without a date.",
+        "fr": "La mise en ligne des jeux n'est pas encore ouverte, et rien n'a changé. Le dire à l'utilisateur, sans date."
+      }
+    },
+    {
+      "code": "studio.web_missing",
+      "how_to_fix": {
+        "en": "The web version of the game as it is now is not ready, and nothing was put online. Read publication.targets in game_list: if web is running, wait; if not, offer game_publish with web, whose price is told first.",
+        "fr": "La version web du jeu tel qu'il est maintenant n'est pas prête, et rien n'est mis en ligne. Lire publication.targets dans game_list : si web est running, attendre ; sinon, proposer game_publish avec web, dont le prix est dit d'abord."
+      }
+    },
+    {
       "code": "game_presentation.media_limit",
       "how_to_fix": {
         "en": "Nothing was changed: the page of a game holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call, first.",

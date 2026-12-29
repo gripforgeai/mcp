@@ -32,14 +32,14 @@ Read this before saying that something cannot be made. New asset: 3D model, text
 | `generators` | `object[]` | yes |  |
 | `generators[].generator` | `string` | yes |  |
 | `generators[].title` | `string` | yes | Name for the user, in the language of the request. |
-| `generators[].studio` | `string \| null` | yes | Studio this generator belongs to. Example: 3d, texture, animation, hud. |
-| `generators[].needs_asset` | `boolean` | yes | true: it cannot start without an asset of the user, or an image. |
-| `generators[].result` | `"new_asset" \| "new_version" \| "values"` | yes | new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme. |
-| `generators[].from_cost` | `number \| null` | yes | Credits, with the default parameters. Null when the account sees no cost. |
-| `generators[].duration_s` | `number \| null` | yes | Estimated duration. Null when unknown. |
+| `generators[].studio` | `string \| null` | yes | Its studio: 3d, texture, animation, hud… |
+| `generators[].needs_asset` | `boolean` | yes | true: needs an asset of the user, or an image. |
+| `generators[].result` | `"new_asset" \| "new_version" \| "values"` | yes | new_version: of the asset given. values: no asset is made, as for the colors of a HUD theme. |
+| `generators[].from_cost` | `number \| null` | yes | Credits, default parameters. Null: the account sees no cost. |
+| `generators[].duration_s` | `number \| null` | yes | Estimate. Null: unknown. |
 | `generators[].use` | `string` | no | One sentence: what it is for and on what it works, in the language of the request. |
 | `generators[].param_names` | `string[]` | no | Only in generator_list, with detailed. |
-| `next_cursor` | `string \| null` | yes | Pass it as cursor to read on. Null on the last page. |
+| `next_cursor` | `string \| null` | yes | Pass it as cursor. Null on the last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |

@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Publie un jeu tel qu'il est maintenant : une version numérotée, une seule archive avec les cibles demandées ; avec web, un lien pour jouer. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get. Recette : mcp/guides/game.
+Publie un jeu tel qu'il est maintenant : une version numérotée, une seule archive avec les cibles demandées. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get ; web prête : proposer game_save share, la mise en ligne, gratuite. Recette : mcp/guides/game.
 
 |  |  |
 | --- | --- |

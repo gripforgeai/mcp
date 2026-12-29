@@ -28,8 +28,8 @@
     "fr": "Créer ou modifier un jeu"
   },
   "description": {
-    "en": "Create a game on GripForge, rename it, write its page and choose its images (present), put it in the trash or take it out, accept a branch that GripForge proposes, go back to a version. Before trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.",
-    "fr": "Crée un jeu sur GripForge, le renomme, écrit sa page et choisit ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée par GripForge, revient à une version. Avant trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur."
+    "en": "Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.",
+    "fr": "Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne gratuitement ou l'en retire (share, unshare). Avant share, unshare, trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur."
   },
   "input": {
     "type": "object",
@@ -38,7 +38,17 @@
     "properties": {
       "command": {
         "type": "string",
-        "enum": ["create", "rename", "present", "trash", "restore", "accept", "roll_back"],
+        "enum": [
+          "create",
+          "rename",
+          "present",
+          "trash",
+          "restore",
+          "accept",
+          "roll_back",
+          "share",
+          "unshare"
+        ],
         "description": "restore: out of the trash.",
         "x-fr": "restore : le sortir de la corbeille."
       },
@@ -76,8 +86,8 @@
       "base": {
         "type": "string",
         "pattern": "^[0-9a-f]{40}$",
-        "description": "accept, roll_back: head the user saw. Changed since: refused.",
-        "x-fr": "Nécessaire à accept et roll_back : head du jeu vu par l'utilisateur. Changé depuis : refusé."
+        "description": "accept, roll_back, share: head the user saw. Changed since: refused.",
+        "x-fr": "Nécessaire à accept, roll_back et share : head du jeu vu par l'utilisateur. Changé depuis : refusé."
       },
       "page": {
         "type": "object",
@@ -196,6 +206,8 @@
     "upload.not_pending",
     "upload.wrong_use",
     "upload.content_refused",
+    "studio.share_unavailable",
+    "studio.web_missing",
     "game_project.no_room",
     "game_project.git_unavailable",
     "auth.scope",
@@ -240,7 +252,7 @@
         "command": "accept",
         "game_id": "$fixture.game",
         "branch": "ia/moat",
-        "commit": "9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e",
+        "commit": "9ab39ab39ab39ab39ab39ab39ab39ab39ab39ab3",
         "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
       },
       "output": {
@@ -422,6 +434,55 @@
               "cover": true
             }
           ]
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "share",
+      "given": "games",
+      "title": {
+        "en": "The user said yes: the web version goes online",
+        "fr": "L'utilisateur a dit oui : la version web est mise en ligne"
+      },
+      "input": {
+        "command": "share",
+        "game_id": "$fixture.game",
+        "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "unshare",
+      "given": "games",
+      "title": {
+        "en": "The user said yes: the game is no longer online",
+        "fr": "L'utilisateur a dit oui : le jeu n'est plus en ligne"
+      },
+      "input": {
+        "command": "unshare",
+        "game_id": "$fixture.game"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
         },
         "warnings": []
       }

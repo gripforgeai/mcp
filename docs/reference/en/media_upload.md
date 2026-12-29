@@ -34,7 +34,7 @@ Add an image of this computer to the page of an asset of the user, after those a
 | `media` | `object[]` | yes | The whole page, in order, the new image included. |
 | `media[].media_id` | `string` | yes |  |
 | `media[].kind` | `"image" \| "video"` | yes |  |
-| `media[].url` | `string` | yes | The image, an address that may expire, or the page of the video. |
+| `media[].url` | `string` | yes | The image (may expire), or the page of the video. |
 | `media[].caption` | `string \| null` | yes |  |
 | `media[].cover` | `boolean` | yes | The image of the card. One at most; without one, the first image. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |

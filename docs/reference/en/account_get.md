@@ -38,19 +38,19 @@ None.
 | `credits` | `object` | yes |  |
 | `credits.mode` | `"credits" \| "subscriber"` | yes | How the account pays. |
 | `credits.pays` | `"quota" \| "included" \| "credits" \| null` | yes | First reserve of spend_first that is not empty. quota: starts ask nothing. included only pays its own types. Null: nothing can pay. |
-| `credits.spend_first` | `"quota" \| "included" \| "credits"` | yes | What pays first: quota is the weekly usage of the subscription, included the creations of units, credits the purchased credits. |
+| `credits.spend_first` | `"quota" \| "included" \| "credits"` | yes | First to pay: quota, the weekly usage; included, the creations of units; credits, those bought. |
 | `credits.balance` | `number \| null` | yes | Purchased credits left. Null when not shown. |
 | `credits.usage_percent` | `number \| null` | yes | Weekly usage already used. Null without a subscription. |
-| `credits.alert_percent` | `integer` | yes | From this part of the usage, answers warn with credits.quota_near. 80 by default. |
+| `credits.alert_percent` | `integer` | yes | Usage from which answers warn with credits.quota_near. 80 by default. |
 | `credits.week_ends_at` | `string \| null` | yes | When usage_percent starts again from 0. Null without a subscription. |
 | `credits.units` | `object[]` | yes | Included creations left, by type. Empty: none. |
-| `credits.units[].kind` | `string` | yes | models, concepts (one per image), textures, animations, vfx, huds… |
+| `credits.units[].kind` | `string` | yes | models, concepts (1 per image), textures, animations, vfx, huds… |
 | `credits.units[].left` | `integer` | yes | Left now: say "left of total". |
 | `credits.units[].total` | `integer` | yes | Out of how many: those of the month, plus those bought once. |
 | `credits.units[].month_left` | `integer` | yes | Those given by the subscription, lost at month_ends_at. The others stay. |
 | `credits.month_ends_at` | `string \| null` | yes | End of month_left. Null without a subscription. |
 | `credits.blocked_reason` | `"disk_quota_exceeded" \| "payment_overdue" \| "email_unverified" \| null` | yes | Why the account can only read, if it does. |
-| `credits.buy_url` | `string` | yes | For the user: the page that leads to the offers and to credits. |
+| `credits.buy_url` | `string` | yes | For the user: page of the offers and credits. |
 | `disk` | `object` | yes |  |
 | `disk.used_bytes` | `integer` | yes |  |
 | `disk.quota_bytes` | `integer` | yes |  |

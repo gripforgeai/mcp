@@ -47,20 +47,20 @@ Jobs of the account of this key, in its space, latest first: generations, import
 | `jobs[].result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
 | `jobs[].result.assets[].studio_url` | `string \| null` | no |  |
 | `jobs[].result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `jobs[].result.values` | `object` | no | What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
+| `jobs[].result.values` | `object` | no | What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown. |
 | `jobs[].error` | `object \| null` | no |  |
 | `jobs[].error.code` | `string` | yes |  |
 | `jobs[].error.message` | `string` | yes |  |
 | `jobs[].error.how_to_fix` | `string` | yes |  |
 | `jobs[].error.url` | `string \| null` | no | Page to give to the user. |
-| `jobs[].error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example: /params/type. |
+| `jobs[].error.fields` | `object \| null` | no | By path of the faulty argument, as /params/type. |
 | `jobs[].error.fields.*` | `string[]` | no |  |
 | `jobs[].error.retry_after_s` | `number \| null` | no | Seconds to wait before calling again. |
 | `jobs[].studio_url` | `string \| null` | no |  |
 | `jobs[].next` | `object \| null` | no | The next call, ready to send. |
 | `jobs[].next.tool` | `string` | yes |  |
 | `jobs[].next.args` | `object` | yes |  |
-| `next_cursor` | `string \| null` | yes | Pass it as cursor to read on. Null on the last page. |
+| `next_cursor` | `string \| null` | yes | Pass it as cursor. Null on the last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |

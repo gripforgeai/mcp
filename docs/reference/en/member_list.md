@@ -30,15 +30,15 @@ Team of the space of this key: its members with their role, and the invitations 
 | `members[].member_id` | `string` | yes |  |
 | `members[].email` | `string` | yes |  |
 | `members[].name` | `string \| null` | yes |  |
-| `members[].role` | `"owner" \| "admin" \| "member"` | yes | owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space. |
-| `invitations` | `object[]` | yes | Not accepted yet, the latest first: 100 at most, with the first page only. Empty unless can_manage. |
+| `members[].role` | `"owner" \| "admin" \| "member"` | yes | owner: one per space, pays for it. admin: manages name, members, invitations. member: uses it. |
+| `invitations` | `object[]` | yes | Not accepted yet, latest first: 100 at most, with the first page only. Empty unless can_manage. |
 | `invitations[].invitation_id` | `string` | yes |  |
 | `invitations[].email` | `string` | yes |  |
-| `invitations[].role` | `"admin" \| "member"` | yes | Role that the person gets when they accept. |
-| `invitations[].status` | `"pending" \| "expired"` | yes | expired: its link no longer works. member_save with invitation_id sends a new one. |
+| `invitations[].role` | `"admin" \| "member"` | yes | Role they get when they accept. |
+| `invitations[].status` | `"pending" \| "expired"` | yes | expired: its link is dead. member_save with invitation_id sends a new one. |
 | `invitations[].expires_at` | `string` | yes | End of its link (ISO 8601): 7 days after it was sent. |
 | `can_manage` | `boolean` | yes | True for an owner or an admin: member_save and member_delete can work. |
-| `next_cursor` | `string \| null` | yes | Pass it as cursor to read on. Null on the last page. |
+| `next_cursor` | `string \| null` | yes | Pass it as cursor. Null on the last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |

@@ -151,6 +151,7 @@
     "game.sdk_unavailable",
     "game.sdk_publishing",
     "game.plan_failed",
+    "game.simpler",
     "credits.cannot_pay",
     "credits.payment_changed",
     "auth.scope",

@@ -55,7 +55,7 @@ Find assets (3D models, textures, skies, animations, HUD, images, sounds) among 
 | `assets[].published_by` | `string \| null` | no |  |
 | `assets[].licenses` | `string[]` | no |  |
 | `total` | `integer` | yes |  |
-| `next_cursor` | `string \| null` | yes | Pass it as cursor to read on. Null on the last page. |
+| `next_cursor` | `string \| null` | yes | Pass it as cursor. Null on the last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |

@@ -4,7 +4,7 @@
 
 **Run the SDK of games**
 
-Run a command of the installed SDK. list: its templates and kits. new: write the base project of a game. check: is the project right? demo: serve it; give the url to the user; it plays until stop, or until this program ends. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version.
+Run a command of the installed SDK. list: its templates and kits. new: write a base project. check: is it right? demo: serve it, give the user its url; it plays until stop, or this program ends. export: its web zip. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version.
 
 |  |  |
 | --- | --- |
@@ -15,15 +15,15 @@ Run a command of the installed SDK. list: its templates and kits. new: write the
 | Effect | Writes |
 | Called twice with the same arguments | Acts twice |
 | Since version | 1.0.0 |
-| SDK command it runs | `sdk list\|new\|check\|demo` |
+| SDK command it runs | `sdk list\|new\|check\|demo\|export` |
 | Need it answers | Install the SDK, then create, check and play a game on this computer. |
 
 ## Arguments
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `command` | `"list" \| "new" \| "check" \| "demo" \| "stop"` | yes | stop ends the demo of project, or every demo without it. |
-| `project` | `string` | no | Absolute path of the folder of the game. Needed by new, check and demo. |
+| `command` | `"list" \| "new" \| "check" \| "demo" \| "export" \| "stop"` | yes | stop ends the demo of project, or every demo without it. |
+| `project` | `string` | no | Absolute path of the folder of the game. Needed by new, check, demo and export. |
 | `version` | `string` | no | Installed version. Left out: the one of the project, else the latest. Given: the project moves to it. |
 | `mode` | `"dev" \| "web"` | no | demo. dev: with the debugger, F9. web: as in production. |
 | `virtual_input` | `boolean` | no | new: adds the touch joypad. |
@@ -162,6 +162,51 @@ Result:
     "url": "$any",
     "pid": "$any",
     "opened": null
+  },
+  "warnings": []
+}
+```
+
+`$any` stands for any value.
+
+### Its web zip, made on this computer
+
+Call:
+
+```json
+{
+  "name": "sdk_run",
+  "arguments": {
+    "command": "export",
+    "project": "/projects/castle"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "version": "v1.2.0",
+  "result": {
+    "schema": "gripforge.sdk-export/1",
+    "command": "export",
+    "ok": true,
+    "project": "/projects/castle",
+    "file": "project.gripforge",
+    "compiler": "$any",
+    "exit": 0,
+    "archives": [
+      {
+        "target": "web",
+        "file": "/projects/castle/.build/export/castle-0.1.0-web.zip",
+        "bytes": "$any",
+        "sha256": "$any",
+        "files": "$any",
+        "unpacked": "$any"
+      }
+    ],
+    "issues": []
   },
   "warnings": []
 }

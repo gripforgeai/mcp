@@ -11,7 +11,7 @@ server lists none of them. They need no key and send nothing. The plan is made b
 
 - [sdk_list](sdk_list.tool.json): the versions that exist, those installed, the games being played. Reads only.
 - [sdk_download](sdk_download.tool.json): downloads a version, checks it, installs it. Only when the user asks.
-- [sdk_run](sdk_run.tool.json): runs a command of the SDK (`list`, `new`, `check`, `demo`), and stops a demo.
+- [sdk_run](sdk_run.tool.json): runs a command of the SDK (`list`, `new`, `check`, `demo`, `export`), and stops a demo.
 
 **One place for each thing.** Every command that touches a project is in the SDK, in its `bin/sdk`. `sdk_run` passes the command
 on and gives the answer back as it is, in `result`: its format is the one of the SDK, written in
@@ -84,6 +84,13 @@ Four tools, and no more: reading, changing, publishing, and the folder of the co
   taken off is deleted for good, which is why `game_save` says it is destructive. Fixtures of `games`: `$fixture.gamemedia` and
   `$fixture.gamemedia2` are two images of the page of `$fixture.game`.
 - **`sources`**, in `game_plan` and `game.build`: other games and assets of the user to draw from. Read, never changed.
+- **Online.** Publishing gives the archive, and the agent then offers `share`: nothing goes online by itself. `game_save` with `share` puts the web version of the game online, `unshare` takes it off: both are
+  free, and both wait for a clear yes. `play_url` is null as long as the game is not online. `studio.web_missing`: the web version of the game as
+  it is now is not ready. `studio.share_unavailable`: the server cannot put games online yet.
+- **`details.clone`.** What `game_sync` would answer, known beforehand: `allowed`, `can_push`, the `reason` and the `url`. `unlock_credits` is null as
+  long as no price is set: unlocking is then unavailable, never free.
+- **`game.simpler`.** A warning of `game_plan` and `generation_start`: the work has started, and `message` lists what is simpler or postponed. It is
+  told to the user, and nothing is asked.
 - **Publishing.** The game as it is now: the server freezes its commit and numbers the version, so neither is an argument. One
   archive, several targets among `web`, `windows`, `macos`, `linux`, `apk`, `aab`. `game_list` gives the state and the price of each: only the
   server says which ones are open. The others are `unavailable`, with a `reason` (coming soon, no price yet, service down), never free. The price of each target asked for is in
@@ -160,6 +167,13 @@ parce qu'il est trop ambitieux : ce qui est supposé, simplifié ou reporté vie
 gratuit (`assumptions` et `later`, à côté de `plan`, donc aussi quand il est trop long pour être donné), ce qui n'est pas fait dans `later` et les `steps` du résultat (`partial` : il se joue, des parties attendent), et `notes`, facultatif dans une
 `confirmation`, le redit à côté du coût.
 
+**En ligne.** Publier donne l'archive, puis l'agent propose `share` : rien n'est mis en ligne tout seul. `game_save` avec `share` met la version web du jeu en ligne, `unshare` la retire : les deux sont gratuits et
+attendent un oui clair. `play_url` est null tant que le jeu n'est pas en ligne. `studio.web_missing` : la version web du jeu tel qu'il est maintenant
+n'est pas prête. `studio.share_unavailable` : le serveur ne peut pas encore mettre de jeu en ligne. `details.clone` dit d'avance ce que `game_sync`
+répondrait : `allowed`, `can_push`, la `reason` et l'`url` ; `unlock_credits` est null tant qu'aucun prix n'est fixé, et le déblocage est alors
+indisponible, jamais gratuit. `game.simpler`, avertissement de `game_plan` et `generation_start` : le travail est lancé, et `message` liste ce qui est
+plus simple ou reporté. Le dire à l'utilisateur, sans rien demander.
+
 Avec l'abonnement, planifier, faire et modifier un jeu ne montrent aucun prix et n'attendent aucun accord. Un coût ne se confirme que si la réponse porte `confirmation`.
 L'agent ne lance jamais de lui-même une génération 3D pour un jeu : assets de la communauté, de l'utilisateur, ou une forme simple.
 
@@ -172,7 +186,7 @@ serveur décide, dit pourquoi dans `message` et où dans `url`. Un agent ne paie
 
 **Le SDK.** `sdk_list` lit les versions qui existent, celles
 installées et les jeux en cours ; `sdk_download` télécharge une version, la vérifie et l'installe, seulement quand
-l'utilisateur le demande ; `sdk_run` lance une commande du SDK (`list`, `new`, `check`, `demo`), et arrête une démo.
+l'utilisateur le demande ; `sdk_run` lance une commande du SDK (`list`, `new`, `check`, `demo`, `export`), et arrête une démo.
 
 **Une seule place pour chaque chose.** Toute commande qui touche un projet est dans le SDK, dans son `bin/sdk`. `sdk_run`
 transmet la commande et rend la réponse telle quelle, dans `result` : son format est celui du SDK, écrit dans

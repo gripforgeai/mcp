@@ -36,12 +36,12 @@ Invite someone to the space by e-mail, send an invitation again, or change a rol
 | `member.member_id` | `string` | yes |  |
 | `member.email` | `string` | yes |  |
 | `member.name` | `string \| null` | yes |  |
-| `member.role` | `"owner" \| "admin" \| "member"` | yes | owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space. |
+| `member.role` | `"owner" \| "admin" \| "member"` | yes | owner: one per space, pays for it. admin: manages name, members, invitations. member: uses it. |
 | `invitation` | `object \| null` | yes | Invitation made or sent again. Once saved is true, its invitation_id and expires_at are never null. Null for a role change. |
 | `invitation.invitation_id` | `string \| null` | yes | Null in the preview of a new invitation only: it does not exist yet. Send back the same email and role, with confirm. |
 | `invitation.email` | `string` | yes |  |
-| `invitation.role` | `"admin" \| "member"` | yes | Role that the person gets when they accept. |
-| `invitation.status` | `"pending" \| "expired"` | yes | expired: its link no longer works. member_save with invitation_id sends a new one. |
+| `invitation.role` | `"admin" \| "member"` | yes | Role they get when they accept. |
+| `invitation.status` | `"pending" \| "expired"` | yes | expired: its link is dead. member_save with invitation_id sends a new one. |
 | `invitation.expires_at` | `string \| null` | yes | Null in the preview of a new invitation only: its 7 days start when it is sent. Else when its link stops working (ISO 8601). |
 | `previous_role` | `string \| null` | yes | Role change: the role before, to say "from member to admin". Else null. |
 | `confirm` | `string \| null` | yes | Preview: what to send back to do exactly this. Null once it is done. |

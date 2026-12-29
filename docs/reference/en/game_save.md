@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Create a game on GripForge, rename it, write its page and choose its images (present), put it in the trash or take it out, accept a branch that GripForge proposes, go back to a version. Before trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.
+Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.
 
 |  |  |
 | --- | --- |
@@ -23,13 +23,13 @@ Create a game on GripForge, rename it, write its page and choose its images (pre
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back"` | yes | restore: out of the trash. |
+| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare"` | yes | restore: out of the trash. |
 | `game_id` | `string` | no | From game_list. All but create. |
 | `name` | `string` | no | create, rename. |
 | `branch` | `string` | no | accept: branch to merge. |
 | `commit` | `string` | no | accept: commit of branch the user saw. |
 | `version_id` | `string` | no | roll_back: from game_list. |
-| `base` | `string` | no | accept, roll_back: head the user saw. Changed since: refused. |
+| `base` | `string` | no | accept, roll_back, share: head the user saw. Changed since: refused. |
 | `page` | `object` | no | present: only what changes. null empties a text. |
 | `page.title` | `string \| null` | no | null: name of the game. |
 | `page.summary` | `string \| null` | no | One or two sentences. |
@@ -55,14 +55,14 @@ Create a game on GripForge, rename it, write its page and choose its images (pre
 | `game.updated_at` | `string` | yes |  |
 | `game.trashed_at` | `string \| null` | yes |  |
 | `game.url` | `string \| null` | yes |  |
-| `page` | `object` | no | Its page, online with the game. title null: its name. |
+| `page` | `object` | no | title null: its name. |
 | `page.title` | `string \| null` | yes |  |
 | `page.summary` | `string \| null` | yes |  |
 | `page.description` | `string \| null` | yes |  |
 | `page.media` | `object[]` | yes |  |
 | `page.media[].media_id` | `string` | yes |  |
 | `page.media[].kind` | `"image" \| "video"` | yes |  |
-| `page.media[].url` | `string` | yes | The image, an address that may expire, or the page of the video. |
+| `page.media[].url` | `string` | yes | The image (may expire), or the page of the video. |
 | `page.media[].caption` | `string \| null` | yes |  |
 | `page.media[].cover` | `boolean` | yes | The image of the card. One at most; without one, the first image. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
@@ -91,6 +91,8 @@ Create a game on GripForge, rename it, write its page and choose its images (pre
 | `upload.not_pending` | This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media. |
 | `upload.wrong_use` | This upload was started for another use. An image of an asset page starts with upload_start and use "media", then goes to asset_update (media), never to upload_finish. A file to import starts without use, then goes to upload_finish. Start the right upload and send the file again. |
 | `upload.content_refused` | The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media. |
+| `studio.share_unavailable` | Putting games online is not open yet, and nothing was changed. Tell the user, without a date. |
+| `studio.web_missing` | The web version of the game as it is now is not ready, and nothing was put online. Read publication.targets in game_list: if web is running, wait; if not, offer game_publish with web, whose price is told first. |
 | `game_project.no_room` | The space has no room left for this. Tell the user: they can empty the trash or delete assets on the site. Reading and cloning still work. |
 | `game_project.git_unavailable` | The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
@@ -145,7 +147,7 @@ Call:
     "command": "accept",
     "game_id": "$fixture.game",
     "branch": "ia/moat",
-    "commit": "9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e",
+    "commit": "9ab39ab39ab39ab39ab39ab39ab39ab39ab39ab3",
     "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
   }
 }
@@ -378,6 +380,73 @@ Result:
         "cover": true
       }
     ]
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### The user said yes: the web version goes online
+
+Call:
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "share",
+    "game_id": "$fixture.game",
+    "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### The user said yes: the game is no longer online
+
+Call:
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "unshare",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
   },
   "warnings": []
 }

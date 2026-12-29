@@ -62,13 +62,13 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | `job.result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
 | `job.result.assets[].studio_url` | `string \| null` | no |  |
 | `job.result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `job.result.values` | `object` | no | What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
+| `job.result.values` | `object` | no | What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown. |
 | `job.error` | `object \| null` | no |  |
 | `job.error.code` | `string` | yes |  |
 | `job.error.message` | `string` | yes |  |
 | `job.error.how_to_fix` | `string` | yes |  |
 | `job.error.url` | `string \| null` | no | Page to give to the user. |
-| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example: /params/type. |
+| `job.error.fields` | `object \| null` | no | By path of the faulty argument, as /params/type. |
 | `job.error.fields.*` | `string[]` | no |  |
 | `job.error.retry_after_s` | `number \| null` | no | Seconds to wait before calling again. |
 | `job.studio_url` | `string \| null` | no |  |
@@ -79,12 +79,12 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | `confirmation.pays` | `"credits" \| "included"` | yes | credits: purchased credits. included: a creation given by the subscription or bought in a pack. |
 | `confirmation.credits` | `number \| null` | yes | Purchased credits it costs, never charged above: say "N credits". Null when an included creation pays. |
 | `confirmation.units` | `object \| null` | yes | Included creations it costs: say "1 model, 4 of 5 left". Null when credits pay. |
-| `confirmation.units.kind` | `string` | yes | models, concepts (one per image), textures, animations, vfx, huds… |
+| `confirmation.units.kind` | `string` | yes | models, concepts (1 per image), textures, animations, vfx, huds… |
 | `confirmation.units.count` | `integer` | yes | How many it takes. |
 | `confirmation.units.left` | `integer` | yes | Left now, before this start. |
 | `confirmation.units.total` | `integer` | yes | Out of how many. |
 | `confirmation.out_of_pack` | `string[]` | yes | Options asked for that stop an included creation from paying. |
-| `confirmation.confirm` | `string` | yes | After a clear yes of the user to this cost, call again with the same arguments and this value. |
+| `confirmation.confirm` | `string` | yes | After a clear yes of the user to this cost, call again: same arguments, and this value. |
 | `confirmation.parts` | `object[]` | no | The price of each thing, when several are paid at once. |
 | `confirmation.parts[].part` | `string` | yes |  |
 | `confirmation.parts[].credits` | `number` | yes |  |
@@ -110,6 +110,7 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | `game.sdk_unavailable` | No plan was made, and it is free: the server cannot read the SDK for the moment. Try again later: same idempotency_key if there was no job, a new one if a job failed. Or make the game without a plan: doc_get mcp/guides/game. |
 | `game.sdk_publishing` | No plan was made, and it is free: a version of the SDK is being published. Call again in a few minutes: same idempotency_key if there was no job, a new one if a job failed. |
 | `game.plan_failed` | Tell the user that this plan could not be written and that they pay nothing for it. Do not start it again by yourself: offer a calculated plan, free (calculated_only), or another attempt, a new request with a new idempotency_key. |
+| `game.simpler` | Nothing is blocked, and the work has started. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing. |
 | `credits.cannot_pay` | Nothing was started. Give the user the message and the link in "url" to unblock the account, then call again with the same arguments. |
 | `credits.payment_changed` | Nothing was started nor charged: what would pay changed while it was being started. Call again with the same arguments and the same idempotency_key, without confirm. If it has a cost to confirm, the answer announces it: tell the user, and confirm only once they agree. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |

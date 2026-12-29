@@ -39,7 +39,7 @@ Asset details: description, tags, kind, licenses, versions, files, images, link 
 | `asset.category` | `string` | yes | 3d, texture, sky, hud, animation… |
 | `asset.studio_url` | `string \| null` | no |  |
 | `asset.proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `community_id` | `string \| null` | no | Published version that was read. Null for an asset of the user. |
+| `community_id` | `string \| null` | no | Published version read. Null: an asset of the user. |
 | `project_id` | `string \| null` | no | Its project of "My assets". Null: none, or a published asset. |
 | `description` | `string \| null` | yes |  |
 | `kind` | `string \| null` | yes |  |
@@ -73,11 +73,11 @@ Asset details: description, tags, kind, licenses, versions, files, images, link 
 | `media` | `object[]` | no | Images and videos of its page, in order. asset_update changes them. |
 | `media[].media_id` | `string` | yes |  |
 | `media[].kind` | `"image" \| "video"` | yes |  |
-| `media[].url` | `string` | yes | The image, an address that may expire, or the page of the video. |
+| `media[].url` | `string` | yes | The image (may expire), or the page of the video. |
 | `media[].caption` | `string \| null` | yes |  |
 | `media[].cover` | `boolean` | yes | The image of the card. One at most; without one, the first image. |
-| `pack_version_id` | `string \| null` | no | Pack of the user: version whose content was read, the base_version_id of pack_save. |
-| `pack_items` | `object[]` | no | Only for a pack: each item is read with asset_id and version, or community_id. Both null: deleted asset. |
+| `pack_version_id` | `string \| null` | no | Pack of the user: version read, the base_version_id of pack_save. |
+| `pack_items` | `object[]` | no | Packs only. Read an item with asset_id and version, or community_id. Both null: deleted. |
 | `pack_items[].asset_id` | `string \| null` | yes | Asset of this space. |
 | `pack_items[].community_id` | `string \| null` | yes | Published version of another space. |
 | `pack_items[].version` | `integer \| null` | yes |  |

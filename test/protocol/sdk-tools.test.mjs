@@ -173,6 +173,24 @@ test('versions live side by side, and a newer one replaces nothing by itself', a
 	)
 })
 
+test('export makes the web zip of a project, and a version that cannot says so', async (t) => {
+	const { channel, call } = await setUp(t)
+	channel.publish('v1.2.0')
+	await call('sdk_download')
+	const project = join(temporary(t), 'castle')
+	await call('sdk_run', { command: 'new', project })
+	const { version, result } = await call('sdk_run', { command: 'export', project })
+	assert.equal(version, 'v1.2.0')
+	assert.deepEqual([result.ok, result.args], [true, ['export', project, '--json']])
+	assert.match(result.archives[0].file, /web\.zip$/)
+	await assert.rejects(call('sdk_run', { command: 'export' }), refused('validation.failed'))
+	writeFileSync(join(project, 'project.gripforge'), 'old')
+	await assert.rejects(
+		call('sdk_run', { command: 'export', project }),
+		refused('sdk.command_failed', /unknown command: export/)
+	)
+})
+
 test('a precise version can be installed; an unknown one is refused with those that exist', async (t) => {
 	const { channel, call } = await setUp(t)
 	channel.publish('v1.1.0')

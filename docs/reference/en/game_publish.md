@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Publish a game as it is now: one numbered version, one archive with the targets asked for; with web, a link to play. Always in credits: tell the cost, given per target, get a clear yes from the user, then call again with confirm. Then job_get. Recipe: mcp/guides/game.
+Publish a game as it is now: a numbered version, one archive with the targets asked for. Always in credits: tell the cost per target, get a clear yes from the user, then call again with confirm. Then job_get; web ready: offer game_save share. Recipe: mcp/guides/game.
 
 |  |  |
 | --- | --- |
@@ -49,13 +49,13 @@ Publish a game as it is now: one numbered version, one archive with the targets 
 | `job.result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
 | `job.result.assets[].studio_url` | `string \| null` | no |  |
 | `job.result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `job.result.values` | `object` | no | What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
+| `job.result.values` | `object` | no | What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown. |
 | `job.error` | `object \| null` | no |  |
 | `job.error.code` | `string` | yes |  |
 | `job.error.message` | `string` | yes |  |
 | `job.error.how_to_fix` | `string` | yes |  |
 | `job.error.url` | `string \| null` | no | Page to give to the user. |
-| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example: /params/type. |
+| `job.error.fields` | `object \| null` | no | By path of the faulty argument, as /params/type. |
 | `job.error.fields.*` | `string[]` | no |  |
 | `job.error.retry_after_s` | `number \| null` | no | Seconds to wait before calling again. |
 | `job.studio_url` | `string \| null` | no |  |
@@ -66,12 +66,12 @@ Publish a game as it is now: one numbered version, one archive with the targets 
 | `confirmation.pays` | `"credits" \| "included"` | yes | credits: purchased credits. included: a creation given by the subscription or bought in a pack. |
 | `confirmation.credits` | `number \| null` | yes | Purchased credits it costs, never charged above: say "N credits". Null when an included creation pays. |
 | `confirmation.units` | `object \| null` | yes | Included creations it costs: say "1 model, 4 of 5 left". Null when credits pay. |
-| `confirmation.units.kind` | `string` | yes | models, concepts (one per image), textures, animations, vfx, huds… |
+| `confirmation.units.kind` | `string` | yes | models, concepts (1 per image), textures, animations, vfx, huds… |
 | `confirmation.units.count` | `integer` | yes | How many it takes. |
 | `confirmation.units.left` | `integer` | yes | Left now, before this start. |
 | `confirmation.units.total` | `integer` | yes | Out of how many. |
 | `confirmation.out_of_pack` | `string[]` | yes | Options asked for that stop an included creation from paying. |
-| `confirmation.confirm` | `string` | yes | After a clear yes of the user to this cost, call again with the same arguments and this value. |
+| `confirmation.confirm` | `string` | yes | After a clear yes of the user to this cost, call again: same arguments, and this value. |
 | `confirmation.parts` | `object[]` | no | The price of each thing, when several are paid at once. |
 | `confirmation.parts[].part` | `string` | yes |  |
 | `confirmation.parts[].credits` | `number` | yes |  |

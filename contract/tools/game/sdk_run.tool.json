@@ -23,14 +23,14 @@
     "idempotentHint": false,
     "openWorldHint": false
   },
-  "relay": "sdk list|new|check|demo",
+  "relay": "sdk list|new|check|demo|export",
   "title": {
     "en": "Run the SDK of games",
     "fr": "Lancer le SDK de jeux"
   },
   "description": {
-    "en": "Run a command of the installed SDK. list: its templates and kits. new: write the base project of a game. check: is the project right? demo: serve it; give the url to the user; it plays until stop, or until this program ends. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version.",
-    "fr": "Lance une commande du SDK installé. list : ses templates et kits. new : écrit le projet de base d'un jeu dans project. check : le projet est-il juste ? demo : le sert ; donner l'url à l'utilisateur ; il se joue jusqu'à stop, ou la fin de ce programme. result est la réponse du SDK telle quelle : si ok est faux, code et error disent pourquoi. Un projet garde sa version."
+    "en": "Run a command of the installed SDK. list: its templates and kits. new: write a base project. check: is it right? demo: serve it, give the user its url; it plays until stop, or this program ends. export: its web zip. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version.",
+    "fr": "Lance une commande du SDK installé. list : ses templates et kits. new : écrit le projet de base d'un jeu dans project. check : le projet est-il juste ? demo : le sert ; donner l'url à l'utilisateur ; il se joue jusqu'à stop, ou la fin de ce programme. export : son zip web. result est la réponse du SDK telle quelle : si ok est faux, code et error disent pourquoi. Un projet garde sa version."
   },
   "input": {
     "type": "object",
@@ -39,15 +39,15 @@
     "properties": {
       "command": {
         "type": "string",
-        "enum": ["list", "new", "check", "demo", "stop"],
+        "enum": ["list", "new", "check", "demo", "export", "stop"],
         "description": "stop ends the demo of project, or every demo without it.",
         "x-fr": "stop arrête la démo de project, ou toutes sans lui."
       },
       "project": {
         "type": "string",
         "minLength": 1,
-        "description": "Absolute path of the folder of the game. Needed by new, check and demo.",
-        "x-fr": "Chemin absolu du dossier du jeu. Nécessaire à new, check et demo."
+        "description": "Absolute path of the folder of the game. Needed by new, check, demo and export.",
+        "x-fr": "Chemin absolu du dossier du jeu. Nécessaire à new, check, demo et export."
       },
       "version": {
         "type": "string",
@@ -182,6 +182,42 @@
           "url": "$any",
           "pid": "$any",
           "opened": null
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "export",
+      "given": "minimal",
+      "title": {
+        "en": "Its web zip, made on this computer",
+        "fr": "Son zip web, fait sur ce poste"
+      },
+      "input": {
+        "command": "export",
+        "project": "/projects/castle"
+      },
+      "output": {
+        "version": "v1.2.0",
+        "result": {
+          "schema": "gripforge.sdk-export/1",
+          "command": "export",
+          "ok": true,
+          "project": "/projects/castle",
+          "file": "project.gripforge",
+          "compiler": "$any",
+          "exit": 0,
+          "archives": [
+            {
+              "target": "web",
+              "file": "/projects/castle/.build/export/castle-0.1.0-web.zip",
+              "bytes": "$any",
+              "sha256": "$any",
+              "files": "$any",
+              "unpacked": "$any"
+            }
+          ],
+          "issues": []
         },
         "warnings": []
       }

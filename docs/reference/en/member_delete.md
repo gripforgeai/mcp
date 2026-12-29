@@ -34,12 +34,12 @@ Remove a member from the space of this key: they lose access at once. Or cancel 
 | `member.member_id` | `string` | yes |  |
 | `member.email` | `string` | yes |  |
 | `member.name` | `string \| null` | yes |  |
-| `member.role` | `"owner" \| "admin" \| "member"` | yes | owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space. |
+| `member.role` | `"owner" \| "admin" \| "member"` | yes | owner: one per space, pays for it. admin: manages name, members, invitations. member: uses it. |
 | `invitation` | `object \| null` | yes | The invitation cancelled, or that would be. Null for a member. |
 | `invitation.invitation_id` | `string` | yes |  |
 | `invitation.email` | `string` | yes |  |
-| `invitation.role` | `"admin" \| "member"` | yes | Role that the person gets when they accept. |
-| `invitation.status` | `"pending" \| "expired"` | yes | expired: its link no longer works. member_save with invitation_id sends a new one. |
+| `invitation.role` | `"admin" \| "member"` | yes | Role they get when they accept. |
+| `invitation.status` | `"pending" \| "expired"` | yes | expired: its link is dead. member_save with invitation_id sends a new one. |
 | `invitation.expires_at` | `string` | yes | End of its link (ISO 8601): 7 days after it was sent. |
 | `confirm` | `string \| null` | yes | Preview: what to send back to remove exactly this. Null once it is done. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
