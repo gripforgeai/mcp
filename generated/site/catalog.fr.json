@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:4eff94d8fc3eb6adca65509fd04e80fa6d4be844a9d59ad57b97e47eec640b87",
+  "fingerprint": "sha256:62b279c28373c8deef708833154cd59337021414dc943cbf8d564f32f27230fa",
   "language": "fr",
   "categories": [
     {
@@ -11854,8 +11854,8 @@
                 "version": "v1.2.0",
                 "status": "downloading",
                 "path": "/data/gripforge/sdk/v1.2.0",
-                "size_bytes": 170000000,
-                "received_bytes": 92000000,
+                "size_bytes": 94000000,
+                "received_bytes": 52000000,
                 "poll_after_s": 5,
                 "warnings": []
               }
@@ -11870,8 +11870,8 @@
                 "version": "v1.1.0",
                 "status": "installed",
                 "path": "/data/gripforge/sdk/v1.1.0",
-                "size_bytes": 168000000,
-                "received_bytes": 168000000,
+                "size_bytes": 93000000,
+                "received_bytes": 93000000,
                 "poll_after_s": null,
                 "warnings": []
               }
@@ -11936,7 +11936,7 @@
               "name": "available[].size_bytes",
               "type": "integer | null",
               "required": true,
-              "description": "Environ 3 fois plus une fois installé."
+              "description": "Environ 4 fois plus une fois installé."
             },
             {
               "name": "available[].installed",
@@ -12031,7 +12031,7 @@
                     "kind": "version",
                     "current": true,
                     "built_at": "2027-01-15T10:00:00Z",
-                    "size_bytes": 170000000,
+                    "size_bytes": 94000000,
                     "installed": false
                   }
                 ],

@@ -31,7 +31,7 @@ Aucun.
 | `available[].kind` | `"version" \| "branch"` | oui |  |
 | `available[].current` | `boolean` | oui |  |
 | `available[].built_at` | `string \| null` | oui |  |
-| `available[].size_bytes` | `integer \| null` | oui | Environ 3 fois plus une fois installé. |
+| `available[].size_bytes` | `integer \| null` | oui | Environ 4 fois plus une fois installé. |
 | `available[].installed` | `boolean` | oui |  |
 | `installed` | `object[]` | oui |  |
 | `installed[].version` | `string` | oui |  |
@@ -76,7 +76,7 @@ Résultat :
       "kind": "version",
       "current": true,
       "built_at": "2027-01-15T10:00:00Z",
-      "size_bytes": 170000000,
+      "size_bytes": 94000000,
       "installed": false
     }
   ],

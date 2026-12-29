@@ -106,8 +106,8 @@
         "version": "v1.2.0",
         "status": "downloading",
         "path": "/data/gripforge/sdk/v1.2.0",
-        "size_bytes": 170000000,
-        "received_bytes": 92000000,
+        "size_bytes": 94000000,
+        "received_bytes": 52000000,
         "poll_after_s": 5,
         "warnings": []
       }
@@ -126,8 +126,8 @@
         "version": "v1.1.0",
         "status": "installed",
         "path": "/data/gripforge/sdk/v1.1.0",
-        "size_bytes": 168000000,
-        "received_bytes": 168000000,
+        "size_bytes": 93000000,
+        "received_bytes": 93000000,
         "poll_after_s": null,
         "warnings": []
       }

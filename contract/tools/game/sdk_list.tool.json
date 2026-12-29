@@ -70,8 +70,8 @@
             },
             "size_bytes": {
               "type": ["integer", "null"],
-              "description": "About 3 times more once installed.",
-              "x-fr": "Environ 3 fois plus une fois installé."
+              "description": "About 4 times more once installed.",
+              "x-fr": "Environ 4 fois plus une fois installé."
             },
             "installed": {
               "type": "boolean"
@@ -138,7 +138,7 @@
             "kind": "version",
             "current": true,
             "built_at": "2027-01-15T10:00:00Z",
-            "size_bytes": 170000000,
+            "size_bytes": 94000000,
             "installed": false
           }
         ],

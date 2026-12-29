@@ -1370,7 +1370,7 @@ export interface Tools {
 				kind: "version" | "branch"
 				current: boolean
 				built_at: string | null
-				/** About 3 times more once installed. */
+				/** About 4 times more once installed. */
 				size_bytes: number | null
 				installed: boolean
 			})[]
