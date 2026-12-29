@@ -290,3 +290,51 @@ test('without assets, a plan uses those of the user and the free ones of the com
 	for (const text of Object.values(recipe.steps[0].text))
 		assert.doesNotMatch(text, /only what they allow|seulement ce qu'il permet/)
 })
+
+test('a game goes online only by its own command, free, after a clear yes; publishing never does it', () => {
+	const { input, description, errors, cost, examples } = tool('game_save')
+	const save = asks('game_save')
+	assert.deepEqual(save({ command: 'share', game_id: 'g1', base: HEAD }), [])
+	assert.deepEqual(save({ command: 'unshare', game_id: 'g1' }), [])
+	assert.equal(cost, 'free')
+	assert.match(input.properties.base.description, /share/)
+	assert.match(description.en, /online for free or take it off/)
+	assert.match(description.en, /Before share, unshare, .*clear yes/)
+	assert.match(description.fr, /Avant share, unshare, .*oui clair/)
+	for (const code of ['studio.share_unavailable', 'studio.web_missing', 'revision_stale'])
+		assert.ok(errors.includes(code), code)
+	for (const id of ['share', 'unshare'])
+		assert.ok(
+			examples.some((example) => example.id === id),
+			id
+		)
+	assert.doesNotMatch(tool('game_publish').description.en, /link to play/)
+	assert.match(contract.shapes['game/publication'].properties.play_url.description, /not online/)
+	const text = recipe.sections.map((part) => part.text.en).join('')
+	assert.match(text, /puts nothing online by itself. Never stop there.*`share`/)
+	assert.match(tool('game_publish').description.en, /web ready: offer game_save share/)
+})
+
+test('game_list says beforehand whether a game may be cloned, and why not', () => {
+	const { clone } = contract.shapes['game/details'].properties
+	assert.deepEqual(clone.required, ['allowed', 'can_push', 'reason', 'unlock_credits', 'url'])
+	assert.deepEqual(clone.properties.reason.enum, [
+		...['generation_unpaid', 'unlock_required', 'subscription_required', null]
+	])
+})
+
+test('what is simpler is told as a warning when nothing is to confirm, and nothing is asked', () => {
+	for (const name of ['game_plan', 'generation_start'])
+		assert.ok(tool(name).errors.includes('game.simpler'), name)
+	const { en, fr } = contract.errors.find(({ code }) => code === 'game.simpler').how_to_fix
+	assert.match(en, /Nothing is blocked.*ask nothing/)
+	assert.match(fr, /Rien n'est bloqué.*sans rien demander/)
+})
+
+test('the branch of the examples is at one commit', () => {
+	const { branches } = tool('game_list').examples.find(({ id }) => id === 'one').output.details
+	assert.equal(
+		tool('game_save').examples.find(({ id }) => id === 'accept').input.commit,
+		branches[0].commit
+	)
+})

@@ -157,7 +157,7 @@
           "spend_first": {
             "type": "string",
             "enum": ["quota", "included", "credits"],
-            "description": "What pays first: quota is the weekly usage of the subscription, included the creations of units, credits the purchased credits.",
+            "description": "First to pay: quota, the weekly usage; included, the creations of units; credits, those bought.",
             "x-fr": "Ce qui paie d'abord : quota, l'usage de la semaine de l'abonnement ; included, les créations de units ; credits, les crédits achetés."
           },
           "balance": {
@@ -175,7 +175,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 100,
-            "description": "From this part of the usage, answers warn with credits.quota_near. 80 by default.",
+            "description": "Usage from which answers warn with credits.quota_near. 80 by default.",
             "x-fr": "À partir de cette part de l'usage de la semaine, les réponses portent l'avertissement credits.quota_near. 80 par défaut."
           },
           "week_ends_at": {
@@ -192,7 +192,7 @@
               "properties": {
                 "kind": {
                   "type": "string",
-                  "description": "models, concepts (one per image), textures, animations, vfx, huds…",
+                  "description": "models, concepts (1 per image), textures, animations, vfx, huds…",
                   "x-fr": "models, concepts (un par image), textures, animations, vfx, huds…"
                 },
                 "left": {
@@ -231,7 +231,7 @@
           },
           "buy_url": {
             "type": "string",
-            "description": "For the user: the page that leads to the offers and to credits.",
+            "description": "For the user: page of the offers and credits.",
             "x-fr": "Page Consommation du compte, pour l'utilisateur : elle mène aux offres et aux crédits."
           }
         }

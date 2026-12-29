@@ -19,7 +19,7 @@
         "role": {
           "type": "string",
           "enum": ["owner", "admin", "member"],
-          "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space.",
+          "description": "owner: one per space, pays for it. admin: manages name, members, invitations. member: uses it.",
           "x-fr": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
         }
       },
@@ -46,13 +46,13 @@
         "role": {
           "type": "string",
           "enum": ["admin", "member"],
-          "description": "Role that the person gets when they accept.",
+          "description": "Role they get when they accept.",
           "x-fr": "Rôle que la personne reçoit quand elle accepte."
         },
         "status": {
           "type": "string",
           "enum": ["pending", "expired"],
-          "description": "expired: its link no longer works. member_save with invitation_id sends a new one.",
+          "description": "expired: its link is dead. member_save with invitation_id sends a new one.",
           "x-fr": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
         },
         "expires_at": {
@@ -86,13 +86,13 @@
         "role": {
           "type": "string",
           "enum": ["admin", "member"],
-          "description": "Role that the person gets when they accept.",
+          "description": "Role they get when they accept.",
           "x-fr": "Rôle que la personne reçoit quand elle accepte."
         },
         "status": {
           "type": "string",
           "enum": ["pending", "expired"],
-          "description": "expired: its link no longer works. member_save with invitation_id sends a new one.",
+          "description": "expired: its link is dead. member_save with invitation_id sends a new one.",
           "x-fr": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
         },
         "expires_at": {

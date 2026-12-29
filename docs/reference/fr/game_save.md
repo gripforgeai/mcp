@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Crée un jeu sur GripForge, le renomme, écrit sa page et choisit ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée par GripForge, revient à une version. Avant trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur.
+Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne gratuitement ou l'en retire (share, unshare). Avant share, unshare, trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur.
 
 |  |  |
 | --- | --- |
@@ -23,13 +23,13 @@ Crée un jeu sur GripForge, le renomme, écrit sa page et choisit ses images (pr
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back"` | oui | restore : le sortir de la corbeille. |
+| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare"` | oui | restore : le sortir de la corbeille. |
 | `game_id` | `string` | non | Lu dans game_list. Tout sauf create. |
 | `name` | `string` | non | create, rename. |
 | `branch` | `string` | non | accept : branche à fusionner. |
 | `commit` | `string` | non | accept : commit de branch vu par l'utilisateur. |
 | `version_id` | `string` | non | roll_back : lu dans game_list. |
-| `base` | `string` | non | Nécessaire à accept et roll_back : head du jeu vu par l'utilisateur. Changé depuis : refusé. |
+| `base` | `string` | non | Nécessaire à accept, roll_back et share : head du jeu vu par l'utilisateur. Changé depuis : refusé. |
 | `page` | `object` | non | present : seulement ce qui change. null vide un texte. |
 | `page.title` | `string \| null` | non | null : le nom du jeu. |
 | `page.summary` | `string \| null` | non | Une ou deux phrases. |
@@ -91,6 +91,8 @@ Crée un jeu sur GripForge, le renomme, écrit sa page et choisit ses images (pr
 | `upload.not_pending` | Cet envoi est déjà terminé ou refusé. Chercher son import avec job_list, puis son asset avec asset_search, avant d'envoyer de nouveau le fichier. Pour une image de fiche, regarder plutôt la fiche avec asset_get ; si elle n'y est pas, la renvoyer avec media_upload, ou upload_start avec use : media. |
 | `upload.wrong_use` | Cet envoi a été commencé pour un autre usage. Une image de fiche commence par upload_start avec use « media », puis va dans asset_update (media), jamais dans upload_finish. Un fichier à importer commence sans use, puis va dans upload_finish. Commencer le bon envoi et renvoyer le fichier. |
 | `upload.content_refused` | Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, avec media_upload, ou upload_start avec use : media. |
+| `studio.share_unavailable` | La mise en ligne des jeux n'est pas encore ouverte, et rien n'a changé. Le dire à l'utilisateur, sans date. |
+| `studio.web_missing` | La version web du jeu tel qu'il est maintenant n'est pas prête, et rien n'est mis en ligne. Lire publication.targets dans game_list : si web est running, attendre ; sinon, proposer game_publish avec web, dont le prix est dit d'abord. |
 | `game_project.no_room` | L'espace n'a plus de place pour cela. Le dire à l'utilisateur : il peut vider la corbeille ou supprimer des assets sur le site. Lire et cloner marchent toujours. |
 | `game_project.git_unavailable` | Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait. |
 | `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte. |
@@ -145,7 +147,7 @@ Appel :
     "command": "accept",
     "game_id": "$fixture.game",
     "branch": "ia/moat",
-    "commit": "9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e",
+    "commit": "9ab39ab39ab39ab39ab39ab39ab39ab39ab39ab3",
     "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
   }
 }
@@ -378,6 +380,73 @@ Résultat :
         "cover": true
       }
     ]
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### L'utilisateur a dit oui : la version web est mise en ligne
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "share",
+    "game_id": "$fixture.game",
+    "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### L'utilisateur a dit oui : le jeu n'est plus en ligne
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "unshare",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
   },
   "warnings": []
 }

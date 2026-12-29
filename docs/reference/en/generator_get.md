@@ -31,15 +31,15 @@ Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and
 | `generator` | `object` | yes |  |
 | `generator.generator` | `string` | yes |  |
 | `generator.title` | `string` | yes | Name for the user, in the language of the request. |
-| `generator.studio` | `string \| null` | yes | Studio this generator belongs to. Example: 3d, texture, animation, hud. |
-| `generator.needs_asset` | `boolean` | yes | true: it cannot start without an asset of the user, or an image. |
-| `generator.result` | `"new_asset" \| "new_version" \| "values"` | yes | new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme. |
-| `generator.from_cost` | `number \| null` | yes | Credits, with the default parameters. Null when the account sees no cost. |
-| `generator.duration_s` | `number \| null` | yes | Estimated duration. Null when unknown. |
+| `generator.studio` | `string \| null` | yes | Its studio: 3d, texture, animation, hud… |
+| `generator.needs_asset` | `boolean` | yes | true: needs an asset of the user, or an image. |
+| `generator.result` | `"new_asset" \| "new_version" \| "values"` | yes | new_version: of the asset given. values: no asset is made, as for the colors of a HUD theme. |
+| `generator.from_cost` | `number \| null` | yes | Credits, default parameters. Null: the account sees no cost. |
+| `generator.duration_s` | `number \| null` | yes | Estimate. Null: unknown. |
 | `generator.use` | `string` | no | One sentence: what it is for and on what it works, in the language of the request. |
 | `generator.param_names` | `string[]` | no | Only in generator_list, with detailed. |
-| `params_schema` | `object` | yes | JSON Schema of params. Few have a description. An image is given by its asset_id. |
-| `rules` | `string[]` | yes | What the schema cannot say: a sentence per rule, the parameter first. |
+| `params_schema` | `object` | yes | JSON Schema of params. An image is given by its asset_id. |
+| `rules` | `string[]` | yes | What the schema cannot say, a sentence per rule, parameter first. |
 | `recommended` | `object[]` | yes | Settings that the page of the site selects by itself. |
 | `recommended[].when` | `object` | yes | Values of params for which it holds. A list: any of them. Empty: always. |
 | `recommended[].params` | `object` | yes |  |

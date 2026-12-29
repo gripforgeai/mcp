@@ -28,8 +28,8 @@
     "fr": "Publier un jeu"
   },
   "description": {
-    "en": "Publish a game as it is now: one numbered version, one archive with the targets asked for; with web, a link to play. Always in credits: tell the cost, given per target, get a clear yes from the user, then call again with confirm. Then job_get. Recipe: mcp/guides/game.",
-    "fr": "Publie un jeu tel qu'il est maintenant : une version numérotée, une seule archive avec les cibles demandées ; avec web, un lien pour jouer. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get. Recette : mcp/guides/game."
+    "en": "Publish a game as it is now: a numbered version, one archive with the targets asked for. Always in credits: tell the cost per target, get a clear yes from the user, then call again with confirm. Then job_get; web ready: offer game_save share. Recipe: mcp/guides/game.",
+    "fr": "Publie un jeu tel qu'il est maintenant : une version numérotée, une seule archive avec les cibles demandées. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get ; web prête : proposer game_save share, la mise en ligne, gratuite. Recette : mcp/guides/game."
   },
   "input": {
     "type": "object",

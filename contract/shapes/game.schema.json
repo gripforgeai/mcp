@@ -1467,21 +1467,26 @@
               "type": "string"
             }
           },
-          "description": "One archive, every target. url: 10 minutes.",
+          "description": "url: 10 minutes.",
           "x-fr": "Une archive, toutes les cibles. url : 10 minutes."
         },
         "play_url": {
-          "type": ["string", "null"]
+          "type": ["string", "null"],
+          "description": "Null: not online.",
+          "x-fr": "Null : pas en ligne."
         }
       }
     },
     "details": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["page", "branches", "versions", "publication"],
+      "required": ["page", "clone", "branches", "versions", "publication"],
       "properties": {
         "page": {
           "$ref": "#/$defs/page"
+        },
+        "clone": {
+          "$ref": "#/$defs/clone"
         },
         "branches": {
           "type": "array",
@@ -1498,7 +1503,7 @@
               }
             }
           },
-          "description": "Not main. ia/…: what GripForge proposes, to accept with game_save.",
+          "description": "Not main. ia/…: proposed by GripForge, to accept with game_save.",
           "x-fr": "Sans main. ia/… : ce que GripForge propose, à accepter avec game_save."
         },
         "versions": {
@@ -1850,7 +1855,7 @@
           }
         }
       },
-      "description": "Its page, online with the game. title null: its name.",
+      "description": "title null: its name.",
       "x-fr": "Sa page, en ligne avec le jeu. title null : son nom.",
       "x-short": {
         "whole_in": "game_list",
@@ -1860,6 +1865,34 @@
           "x-fr": "Après present : comme dans game_list."
         }
       }
+    },
+    "clone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed", "can_push", "reason", "unlock_credits", "url"],
+      "properties": {
+        "allowed": {
+          "type": "boolean"
+        },
+        "can_push": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": ["string", "null"],
+          "enum": ["generation_unpaid", "unlock_required", "subscription_required", null]
+        },
+        "unlock_credits": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Null: not sold.",
+          "x-fr": "Null : pas à vendre pour l'instant, ou rien à débloquer. Jamais gratuit."
+        },
+        "url": {
+          "type": ["string", "null"]
+        }
+      },
+      "description": "For game_sync. url: where to unlock.",
+      "x-fr": "game_sync peut-il le prendre, et l'envoyer ? Sinon pourquoi, et où sur le site."
     }
   }
 }

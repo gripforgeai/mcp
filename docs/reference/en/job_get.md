@@ -45,13 +45,13 @@ State of a long job: generation, import or studio session. Gives progress, then 
 | `job.result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
 | `job.result.assets[].studio_url` | `string \| null` | no |  |
 | `job.result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `job.result.values` | `object` | no | What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
+| `job.result.values` | `object` | no | What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown. |
 | `job.error` | `object \| null` | no |  |
 | `job.error.code` | `string` | yes |  |
 | `job.error.message` | `string` | yes |  |
 | `job.error.how_to_fix` | `string` | yes |  |
 | `job.error.url` | `string \| null` | no | Page to give to the user. |
-| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example: /params/type. |
+| `job.error.fields` | `object \| null` | no | By path of the faulty argument, as /params/type. |
 | `job.error.fields.*` | `string[]` | no |  |
 | `job.error.retry_after_s` | `number \| null` | no | Seconds to wait before calling again. |
 | `job.studio_url` | `string \| null` | no |  |

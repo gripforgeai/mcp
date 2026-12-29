@@ -21,7 +21,7 @@ export interface Shapes {
 		how_to_fix: string
 		/** Page to give to the user. */
 		url?: string | null
-		/** Messages by path of the faulty argument. Example: /params/type. */
+		/** By path of the faulty argument, as /params/type. */
 		fields?: Record<string, string[]> | null
 		/** Seconds to wait before calling again. */
 		retry_after_s?: number | null
@@ -80,10 +80,21 @@ export interface Shapes {
 			what: string
 		}[]
 	}
+	/** For game_sync. url: where to unlock. */
+	'game/clone': {
+		allowed: boolean
+		can_push: boolean
+		reason: "generation_unpaid" | "unlock_required" | "subscription_required" | null
+		/** Null: not sold. */
+		unlock_credits: number | null
+		url: string | null
+	}
 	'game/details': {
-		/** Its page, online with the game. title null: its name. */
+		/** title null: its name. */
 		page: Shapes['game/page']
-		/** Not main. ia/…: what GripForge proposes, to accept with game_save. */
+		/** For game_sync. url: where to unlock. */
+		clone: Shapes['game/clone']
+		/** Not main. ia/…: proposed by GripForge, to accept with game_save. */
 		branches: {
 			name: string
 			commit: string
@@ -122,7 +133,7 @@ export interface Shapes {
 		postponed: string[]
 		assumed: string[]
 	}
-	/** Its page, online with the game. title null: its name. */
+	/** title null: its name. */
 	'game/page': {
 		title: string | null
 		summary: string | null
@@ -472,12 +483,13 @@ export interface Shapes {
 		commit: string | null
 		/** unavailable: not to ask for. reason: why, or the last failure. */
 		targets: Shapes['game/target'][]
-		/** One archive, every target. url: 10 minutes. */
+		/** url: 10 minutes. */
 		zip: {
 			url: string
 			size_bytes: number
 			sha256: string
 		} | null
+		/** Null: not online. */
 		play_url: string | null
 	}
 	/** What the user allows to draw from. Never changed. */
@@ -499,15 +511,15 @@ export interface Shapes {
 		generator: string
 		/** Name for the user, in the language of the request. */
 		title: string
-		/** Studio this generator belongs to. Example: 3d, texture, animation, hud. */
+		/** Its studio: 3d, texture, animation, hud… */
 		studio: string | null
-		/** true: it cannot start without an asset of the user, or an image. */
+		/** true: needs an asset of the user, or an image. */
 		needs_asset: boolean
-		/** new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme. */
+		/** new_version: of the asset given. values: no asset is made, as for the colors of a HUD theme. */
 		result: "new_asset" | "new_version" | "values"
-		/** Credits, with the default parameters. Null when the account sees no cost. */
+		/** Credits, default parameters. Null: the account sees no cost. */
 		from_cost: number | null
-		/** Estimated duration. Null when unknown. */
+		/** Estimate. Null: unknown. */
 		duration_s: number | null
 		/** One sentence: what it is for and on what it works, in the language of the request. */
 		use?: string
@@ -536,7 +548,7 @@ export interface Shapes {
 		created_at?: string
 		result?: {
 			assets: Shapes['asset/asset'][]
-			/** What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown. */
+			/** What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown. */
 			values?: Record<string, unknown>
 		} | null
 		error?: Shapes['error/error'] | null
@@ -555,7 +567,7 @@ export interface Shapes {
 	'media/media': {
 		media_id: string
 		kind: "image" | "video"
-		/** The image, an address that may expire, or the page of the video. */
+		/** The image (may expire), or the page of the video. */
 		url: string
 		caption: string | null
 		/** The image of the card. One at most; without one, the first image. */
@@ -564,9 +576,9 @@ export interface Shapes {
 	'member/invitation': {
 		invitation_id: string
 		email: string
-		/** Role that the person gets when they accept. */
+		/** Role they get when they accept. */
 		role: "admin" | "member"
-		/** expired: its link no longer works. member_save with invitation_id sends a new one. */
+		/** expired: its link is dead. member_save with invitation_id sends a new one. */
 		status: "pending" | "expired"
 		/** End of its link (ISO 8601): 7 days after it was sent. */
 		expires_at: string
@@ -575,9 +587,9 @@ export interface Shapes {
 		/** Null in the preview of a new invitation only: it does not exist yet. Send back the same email and role, with confirm. */
 		invitation_id: string | null
 		email: string
-		/** Role that the person gets when they accept. */
+		/** Role they get when they accept. */
 		role: "admin" | "member"
-		/** expired: its link no longer works. member_save with invitation_id sends a new one. */
+		/** expired: its link is dead. member_save with invitation_id sends a new one. */
 		status: "pending" | "expired"
 		/** Null in the preview of a new invitation only: its 7 days start when it is sent. Else when its link stops working (ISO 8601). */
 		expires_at: string | null
@@ -586,7 +598,7 @@ export interface Shapes {
 		member_id: string
 		email: string
 		name: string | null
-		/** owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space. */
+		/** owner: one per space, pays for it. admin: manages name, members, invitations. member: uses it. */
 		role: "owner" | "admin" | "member"
 	}
 	'open/openResult': {
@@ -607,7 +619,7 @@ export interface Shapes {
 	'open/url': string
 	/** next_cursor of the previous page. Leave out for the first one. */
 	'page/cursor': string
-	/** Pass it as cursor to read on. Null on the last page. */
+	/** Pass it as cursor. Null on the last page. */
 	'page/nextCursor': string | null
 	/** A place shown on an image, a place shown on a 3D model, or nothing shown and why. */
 	'place/shown': {
@@ -759,7 +771,7 @@ export interface Shapes {
 		credits: number | null
 		/** Included creations it costs: say "1 model, 4 of 5 left". Null when credits pay. */
 		units: {
-			/** models, concepts (one per image), textures, animations, vfx, huds… */
+			/** models, concepts (1 per image), textures, animations, vfx, huds… */
 			kind: string
 			/** How many it takes. */
 			count: number
@@ -770,7 +782,7 @@ export interface Shapes {
 		} | null
 		/** Options asked for that stop an included creation from paying. */
 		out_of_pack: string[]
-		/** After a clear yes of the user to this cost, call again with the same arguments and this value. */
+		/** After a clear yes of the user to this cost, call again: same arguments, and this value. */
 		confirm: string
 		/** The price of each thing, when several are paid at once. */
 		parts?: {
@@ -864,19 +876,19 @@ export interface Tools {
 				mode: "credits" | "subscriber"
 				/** First reserve of spend_first that is not empty. quota: starts ask nothing. included only pays its own types. Null: nothing can pay. */
 				pays: "quota" | "included" | "credits" | null
-				/** What pays first: quota is the weekly usage of the subscription, included the creations of units, credits the purchased credits. */
+				/** First to pay: quota, the weekly usage; included, the creations of units; credits, those bought. */
 				spend_first: "quota" | "included" | "credits"
 				/** Purchased credits left. Null when not shown. */
 				balance: number | null
 				/** Weekly usage already used. Null without a subscription. */
 				usage_percent: number | null
-				/** From this part of the usage, answers warn with credits.quota_near. 80 by default. */
+				/** Usage from which answers warn with credits.quota_near. 80 by default. */
 				alert_percent: number
 				/** When usage_percent starts again from 0. Null without a subscription. */
 				week_ends_at: string | null
 				/** Included creations left, by type. Empty: none. */
 				units: {
-					/** models, concepts (one per image), textures, animations, vfx, huds… */
+					/** models, concepts (1 per image), textures, animations, vfx, huds… */
 					kind: string
 					/** Left now: say "left of total". */
 					left: number
@@ -889,7 +901,7 @@ export interface Tools {
 				month_ends_at: string | null
 				/** Why the account can only read, if it does. */
 				blocked_reason: "disk_quota_exceeded" | "payment_overdue" | "email_unverified" | null
-				/** For the user: the page that leads to the offers and to credits. */
+				/** For the user: page of the offers and credits. */
 				buy_url: string
 			}
 			disk: {
@@ -959,11 +971,11 @@ export interface Tools {
 		output: {
 			/** The owner first. */
 			members: Shapes['member/member'][]
-			/** Not accepted yet, the latest first: 100 at most, with the first page only. Empty unless can_manage. */
+			/** Not accepted yet, latest first: 100 at most, with the first page only. Empty unless can_manage. */
 			invitations: Shapes['member/invitation'][]
 			/** True for an owner or an admin: member_save and member_delete can work. */
 			can_manage: boolean
-			/** Pass it as cursor to read on. Null on the last page. */
+			/** Pass it as cursor. Null on the last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1124,7 +1136,7 @@ export interface Tools {
 		}
 		output: {
 			asset: Shapes['asset/asset']
-			/** Published version that was read. Null for an asset of the user. */
+			/** Published version read. Null: an asset of the user. */
 			community_id?: string | null
 			/** Its project of "My assets". Null: none, or a published asset. */
 			project_id?: string | null
@@ -1177,9 +1189,9 @@ export interface Tools {
 			})[]
 			/** Images and videos of its page, in order. asset_update changes them. */
 			media?: Shapes['media/media'][]
-			/** Pack of the user: version whose content was read, the base_version_id of pack_save. */
+			/** Pack of the user: version read, the base_version_id of pack_save. */
 			pack_version_id?: string | null
-			/** Only for a pack: each item is read with asset_id and version, or community_id. Both null: deleted asset. */
+			/** Packs only. Read an item with asset_id and version, or community_id. Both null: deleted. */
 			pack_items?: ({
 				/** Asset of this space. */
 				asset_id: string | null
@@ -1269,7 +1281,7 @@ export interface Tools {
 				licenses?: string[]
 			})[]
 			total: number
-			/** Pass it as cursor to read on. Null on the last page. */
+			/** Pass it as cursor. Null on the last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1422,7 +1434,7 @@ export interface Tools {
 				/** idle, walk, run, attack, hit, death, jump, reload, crouch… Null: not recognised. */
 				kind: string | null
 			})[]
-			/** Null without bones. bones: the GripForge names set at import (biped-gripforge-v1 for a humanoid); a custom rig keeps its own. */
+			/** Null without bones. bones: GripForge names set at import (biped-gripforge-v1 for a humanoid); a custom rig keeps its own. */
 			skeleton: {
 				/** humanoid, quadruped, bird or custom. Null: not known. */
 				rig: string | null
@@ -1431,7 +1443,7 @@ export interface Tools {
 			materials: ({
 				/** Its rank in the file, even without a name. */
 				index: number
-				/** Null: it has no name. Two materials may have the same. */
+				/** Null: no name. Two materials may share one. */
 				name: string | null
 				/** color, normal, orm, occlusion, emissive… Empty: a plain colour. */
 				maps: string[]
@@ -1443,7 +1455,7 @@ export interface Tools {
 			}[]
 			/** true: the file says where a hand holds it. */
 			grip: boolean
-			/** Number of face shapes. 0: no face to animate. */
+			/** 0: no face to animate. */
 			face_shapes: number
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1562,7 +1574,7 @@ export interface Tools {
 				name: string
 			}[]
 			released_total: number
-			/** Packs that can no longer change afterwards, until project_save sorts them and their items into one project. Tell the user before their yes. */
+			/** Packs that can no longer change until project_save sorts them and their items into one project. Tell the user before their yes. */
 			blocked_packs: {
 				asset_id: string
 				name: string
@@ -1583,7 +1595,7 @@ export interface Tools {
 			/** In the order of the site. */
 			projects: Shapes['project/project'][]
 			total: number
-			/** Pass it as cursor to read on. Null on the last page. */
+			/** Pass it as cursor. Null on the last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1731,9 +1743,9 @@ export interface Tools {
 		}
 		output: {
 			generator: Shapes['generator/generator']
-			/** JSON Schema of params. Few have a description. An image is given by its asset_id. */
+			/** JSON Schema of params. An image is given by its asset_id. */
 			params_schema: Record<string, unknown>
-			/** What the schema cannot say: a sentence per rule, the parameter first. */
+			/** What the schema cannot say, a sentence per rule, parameter first. */
 			rules: string[]
 			/** Settings that the page of the site selects by itself. */
 			recommended: {
@@ -1766,7 +1778,7 @@ export interface Tools {
 		}
 		output: {
 			generators: Shapes['generator/generator'][]
-			/** Pass it as cursor to read on. Null on the last page. */
+			/** Pass it as cursor. Null on the last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1806,13 +1818,13 @@ export interface Tools {
 		}
 		output: {
 			jobs: Shapes['job/job'][]
-			/** Pass it as cursor to read on. Null on the last page. */
+			/** Pass it as cursor. Null on the last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Games that the user keeps on GripForge. With game_id: that game in full, its page, branches, versions, publication and the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game. */
+	/** Games that the user keeps on GripForge. With game_id: that game in full, with the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game. */
 	game_list: {
 		input: {
 			/** The game to read in full. Left out: the list. */
@@ -1826,7 +1838,7 @@ export interface Tools {
 			games: Shapes['game/game'][]
 			/** Null for the list. */
 			details: Shapes['game/details'] | null
-			/** Pass it as cursor to read on. Null on the last page. */
+			/** Pass it as cursor. Null on the last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1867,7 +1879,7 @@ export interface Tools {
 		}
 		output: Shapes['spend/spendResult']
 	}
-	/** Publish a game as it is now: one numbered version, one archive with the targets asked for; with web, a link to play. Always in credits: tell the cost, given per target, get a clear yes from the user, then call again with confirm. Then job_get. Recipe: mcp/guides/game. */
+	/** Publish a game as it is now: a numbered version, one archive with the targets asked for. Always in credits: tell the cost per target, get a clear yes from the user, then call again with confirm. Then job_get; web ready: offer game_save share. Recipe: mcp/guides/game. */
 	game_publish: {
 		input: {
 			/** From game_list. */
@@ -1879,11 +1891,11 @@ export interface Tools {
 		}
 		output: Shapes['spend/spendResult']
 	}
-	/** Create a game on GripForge, rename it, write its page and choose its images (present), put it in the trash or take it out, accept a branch that GripForge proposes, go back to a version. Before trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user. */
+	/** Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user. */
 	game_save: {
 		input: {
 			/** restore: out of the trash. */
-			command: "create" | "rename" | "present" | "trash" | "restore" | "accept" | "roll_back"
+			command: "create" | "rename" | "present" | "trash" | "restore" | "accept" | "roll_back" | "share" | "unshare"
 			/** From game_list. All but create. */
 			game_id?: string
 			/** create, rename. */
@@ -1894,7 +1906,7 @@ export interface Tools {
 			commit?: string
 			/** roll_back: from game_list. */
 			version_id?: string
-			/** accept, roll_back: head the user saw. Changed since: refused. */
+			/** accept, roll_back, share: head the user saw. Changed since: refused. */
 			base?: string
 			/** present: only what changes. null empties a text. */
 			page?: {
@@ -1925,7 +1937,7 @@ export interface Tools {
 		}
 		output: {
 			game: Shapes['game/game']
-			/** Its page, online with the game. title null: its name. */
+			/** title null: its name. */
 			page?: Shapes['game/page']
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -2002,12 +2014,12 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Run a command of the installed SDK. list: its templates and kits. new: write the base project of a game. check: is the project right? demo: serve it; give the url to the user; it plays until stop, or until this program ends. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version. */
+	/** Run a command of the installed SDK. list: its templates and kits. new: write a base project. check: is it right? demo: serve it, give the user its url; it plays until stop, or this program ends. export: its web zip. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version. */
 	sdk_run: {
 		input: {
 			/** stop ends the demo of project, or every demo without it. */
-			command: "list" | "new" | "check" | "demo" | "stop"
-			/** Absolute path of the folder of the game. Needed by new, check and demo. */
+			command: "list" | "new" | "check" | "demo" | "export" | "stop"
+			/** Absolute path of the folder of the game. Needed by new, check, demo and export. */
 			project?: string
 			/** Installed version. Left out: the one of the project, else the latest. Given: the project moves to it. */
 			version?: string
@@ -2073,7 +2085,7 @@ export interface Tools {
 				section?: string | null
 				passage?: string
 			})[]
-			/** Pass it as cursor to read on. Null on the last page. */
+			/** Pass it as cursor. Null on the last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']

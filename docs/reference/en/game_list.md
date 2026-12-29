@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Games that the user keeps on GripForge. With game_id: that game in full, its page, branches, versions, publication and the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.
+Games that the user keeps on GripForge. With game_id: that game in full, with the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.
 
 |  |  |
 | --- | --- |
@@ -39,17 +39,23 @@ Games that the user keeps on GripForge. With game_id: that game in full, its pag
 | `games[].trashed_at` | `string \| null` | yes |  |
 | `games[].url` | `string \| null` | yes |  |
 | `details` | `object \| null` | yes | Null for the list. |
-| `details.page` | `object` | yes | Its page, online with the game. title null: its name. |
+| `details.page` | `object` | yes | title null: its name. |
 | `details.page.title` | `string \| null` | yes |  |
 | `details.page.summary` | `string \| null` | yes |  |
 | `details.page.description` | `string \| null` | yes |  |
 | `details.page.media` | `object[]` | yes |  |
 | `details.page.media[].media_id` | `string` | yes |  |
 | `details.page.media[].kind` | `"image" \| "video"` | yes |  |
-| `details.page.media[].url` | `string` | yes | The image, an address that may expire, or the page of the video. |
+| `details.page.media[].url` | `string` | yes | The image (may expire), or the page of the video. |
 | `details.page.media[].caption` | `string \| null` | yes |  |
 | `details.page.media[].cover` | `boolean` | yes | The image of the card. One at most; without one, the first image. |
-| `details.branches` | `object[]` | yes | Not main. ia/…: what GripForge proposes, to accept with game_save. |
+| `details.clone` | `object` | yes | For game_sync. url: where to unlock. |
+| `details.clone.allowed` | `boolean` | yes |  |
+| `details.clone.can_push` | `boolean` | yes |  |
+| `details.clone.reason` | `"generation_unpaid" \| "unlock_required" \| "subscription_required" \| null` | yes |  |
+| `details.clone.unlock_credits` | `number \| null` | yes | Null: not sold. |
+| `details.clone.url` | `string \| null` | yes |  |
+| `details.branches` | `object[]` | yes | Not main. ia/…: proposed by GripForge, to accept with game_save. |
 | `details.branches[].name` | `string` | yes |  |
 | `details.branches[].commit` | `string` | yes |  |
 | `details.versions` | `object[]` | yes | Latest first. |
@@ -66,12 +72,12 @@ Games that the user keeps on GripForge. With game_id: that game in full, its pag
 | `details.publication.targets[].note` | `string` | yes |  |
 | `details.publication.targets[].reason` | `string` | no |  |
 | `details.publication.targets[].detail` | `string` | no |  |
-| `details.publication.zip` | `object \| null` | yes | One archive, every target. url: 10 minutes. |
+| `details.publication.zip` | `object \| null` | yes | url: 10 minutes. |
 | `details.publication.zip.url` | `string` | yes |  |
 | `details.publication.zip.size_bytes` | `integer` | yes |  |
 | `details.publication.zip.sha256` | `string` | yes |  |
-| `details.publication.play_url` | `string \| null` | yes |  |
-| `next_cursor` | `string \| null` | yes | Pass it as cursor to read on. Null on the last page. |
+| `details.publication.play_url` | `string \| null` | yes | Null: not online. |
+| `next_cursor` | `string \| null` | yes | Pass it as cursor. Null on the last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
@@ -144,6 +150,13 @@ Result:
   ],
   "details": {
     "page": "$any",
+    "clone": {
+      "allowed": true,
+      "can_push": true,
+      "reason": null,
+      "unlock_credits": null,
+      "url": null
+    },
     "branches": [
       {
         "name": "ia/moat",

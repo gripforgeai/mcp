@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:616f95b6fb257d1ddd87c91f91062e05366bacad78bd22174a3dda76d130f70e",
+  "fingerprint": "sha256:4753f82b8e3bb353b1c16d3869a74dbec6969893b82cf613049db24496e3c446",
   "language": "fr",
   "categories": [
     {
@@ -9506,6 +9506,10 @@
               "how_to_fix": "Rien n'a été lancé : la catégorie qui doit recevoir le résultat n'est pas disponible pour le moment. Le dire à l'utilisateur, et réessayer plus tard."
             },
             {
+              "code": "game.simpler",
+              "how_to_fix": "Rien n'est bloqué, et le travail est lancé. Dire à l'utilisateur ce que liste message : les parties du jeu plus simples, ou remises à plus tard. Puis continuer, sans rien demander."
+            },
+            {
               "code": "credits.cannot_pay",
               "how_to_fix": "Rien n'a été lancé. Donner à l'utilisateur le message et le lien de « url » pour débloquer le compte, puis rappeler avec les mêmes arguments."
             },
@@ -11814,7 +11818,7 @@
         {
           "name": "game_list",
           "title": "Lister les jeux, ou en lire un",
-          "description": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, sa page, ses branches, versions, sa publication et le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.",
+          "description": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, avec le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -11957,6 +11961,42 @@
               "description": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
             },
             {
+              "name": "details.clone",
+              "type": "object",
+              "required": true,
+              "description": "game_sync peut-il le prendre, et l'envoyer ? Sinon pourquoi, et où sur le site."
+            },
+            {
+              "name": "details.clone.allowed",
+              "type": "boolean",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.clone.can_push",
+              "type": "boolean",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.clone.reason",
+              "type": "\"generation_unpaid\" | \"unlock_required\" | \"subscription_required\" | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.clone.unlock_credits",
+              "type": "number | null",
+              "required": true,
+              "description": "Null : pas à vendre pour l'instant, ou rien à débloquer. Jamais gratuit."
+            },
+            {
+              "name": "details.clone.url",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
               "name": "details.branches",
               "type": "object[]",
               "required": true,
@@ -12086,7 +12126,7 @@
               "name": "details.publication.play_url",
               "type": "string | null",
               "required": true,
-              "description": ""
+              "description": "Null : pas en ligne."
             },
             {
               "name": "next_cursor",
@@ -12177,6 +12217,13 @@
                 ],
                 "details": {
                   "page": "$any",
+                  "clone": {
+                    "allowed": true,
+                    "can_push": true,
+                    "reason": null,
+                    "unlock_credits": null,
+                    "url": null
+                  },
                   "branches": [
                     {
                       "name": "ia/moat",
@@ -12660,6 +12707,10 @@
             {
               "code": "game.plan_failed",
               "how_to_fix": "Dire à l'utilisateur que ce plan n'a pas pu être écrit et qu'il n'est débité de rien. Ne pas relancer de soi-même : proposer un plan calculé, gratuit (calculated_only), ou un autre essai, une nouvelle demande avec une nouvelle idempotency_key."
+            },
+            {
+              "code": "game.simpler",
+              "how_to_fix": "Rien n'est bloqué, et le travail est lancé. Dire à l'utilisateur ce que liste message : les parties du jeu plus simples, ou remises à plus tard. Puis continuer, sans rien demander."
             },
             {
               "code": "credits.cannot_pay",
@@ -13423,7 +13474,7 @@
         {
           "name": "game_publish",
           "title": "Publier un jeu",
-          "description": "Publie un jeu tel qu'il est maintenant : une version numérotée, une seule archive avec les cibles demandées ; avec web, un lien pour jouer. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get. Recette : mcp/guides/game.",
+          "description": "Publie un jeu tel qu'il est maintenant : une version numérotée, une seule archive avec les cibles demandées. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get ; web prête : proposer game_save share, la mise en ligne, gratuite. Recette : mcp/guides/game.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -13895,7 +13946,7 @@
         {
           "name": "game_save",
           "title": "Créer ou modifier un jeu",
-          "description": "Crée un jeu sur GripForge, le renomme, écrit sa page et choisit ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée par GripForge, revient à une version. Avant trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur.",
+          "description": "Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne gratuitement ou l'en retire (share, unshare). Avant share, unshare, trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -13905,7 +13956,7 @@
           "arguments": [
             {
               "name": "command",
-              "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\"",
+              "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\" | \"share\" | \"unshare\"",
               "required": true,
               "description": "restore : le sortir de la corbeille."
             },
@@ -13943,7 +13994,7 @@
               "name": "base",
               "type": "string",
               "required": false,
-              "description": "Nécessaire à accept et roll_back : head du jeu vu par l'utilisateur. Changé depuis : refusé."
+              "description": "Nécessaire à accept, roll_back et share : head du jeu vu par l'utilisateur. Changé depuis : refusé."
             },
             {
               "name": "page",
@@ -14222,6 +14273,14 @@
               "how_to_fix": "Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, avec media_upload, ou upload_start avec use : media."
             },
             {
+              "code": "studio.share_unavailable",
+              "how_to_fix": "La mise en ligne des jeux n'est pas encore ouverte, et rien n'a changé. Le dire à l'utilisateur, sans date."
+            },
+            {
+              "code": "studio.web_missing",
+              "how_to_fix": "La version web du jeu tel qu'il est maintenant n'est pas prête, et rien n'est mis en ligne. Lire publication.targets dans game_list : si web est running, attendre ; sinon, proposer game_publish avec web, dont le prix est dit d'abord."
+            },
+            {
               "code": "game_project.no_room",
               "how_to_fix": "L'espace n'a plus de place pour cela. Le dire à l'utilisateur : il peut vider la corbeille ou supprimer des assets sur le site. Lire et cloner marchent toujours."
             },
@@ -14278,7 +14337,7 @@
                 "command": "accept",
                 "game_id": "$fixture.game",
                 "branch": "ia/moat",
-                "commit": "9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e",
+                "commit": "9ab39ab39ab39ab39ab39ab39ab39ab39ab39ab3",
                 "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
               },
               "output": {
@@ -14440,6 +14499,47 @@
                       "cover": true
                     }
                   ]
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "share",
+              "title": "L'utilisateur a dit oui : la version web est mise en ligne",
+              "input": {
+                "command": "share",
+                "game_id": "$fixture.game",
+                "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "unshare",
+              "title": "L'utilisateur a dit oui : le jeu n'est plus en ligne",
+              "input": {
+                "command": "unshare",
+                "game_id": "$fixture.game"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
                 },
                 "warnings": []
               }
@@ -14999,7 +15099,7 @@
         {
           "name": "sdk_run",
           "title": "Lancer le SDK de jeux",
-          "description": "Lance une commande du SDK installé. list : ses templates et kits. new : écrit le projet de base d'un jeu dans project. check : le projet est-il juste ? demo : le sert ; donner l'url à l'utilisateur ; il se joue jusqu'à stop, ou la fin de ce programme. result est la réponse du SDK telle quelle : si ok est faux, code et error disent pourquoi. Un projet garde sa version.",
+          "description": "Lance une commande du SDK installé. list : ses templates et kits. new : écrit le projet de base d'un jeu dans project. check : le projet est-il juste ? demo : le sert ; donner l'url à l'utilisateur ; il se joue jusqu'à stop, ou la fin de ce programme. export : son zip web. result est la réponse du SDK telle quelle : si ok est faux, code et error disent pourquoi. Un projet garde sa version.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "local",
@@ -15009,7 +15109,7 @@
           "arguments": [
             {
               "name": "command",
-              "type": "\"list\" | \"new\" | \"check\" | \"demo\" | \"stop\"",
+              "type": "\"list\" | \"new\" | \"check\" | \"demo\" | \"export\" | \"stop\"",
               "required": true,
               "description": "stop arrête la démo de project, ou toutes sans lui."
             },
@@ -15017,7 +15117,7 @@
               "name": "project",
               "type": "string",
               "required": false,
-              "description": "Chemin absolu du dossier du jeu. Nécessaire à new, check et demo."
+              "description": "Chemin absolu du dossier du jeu. Nécessaire à new, check, demo et export."
             },
             {
               "name": "version",
@@ -15174,6 +15274,38 @@
                   "url": "$any",
                   "pid": "$any",
                   "opened": null
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "export",
+              "title": "Son zip web, fait sur ce poste",
+              "input": {
+                "command": "export",
+                "project": "/projects/castle"
+              },
+              "output": {
+                "version": "v1.2.0",
+                "result": {
+                  "schema": "gripforge.sdk-export/1",
+                  "command": "export",
+                  "ok": true,
+                  "project": "/projects/castle",
+                  "file": "project.gripforge",
+                  "compiler": "$any",
+                  "exit": 0,
+                  "archives": [
+                    {
+                      "target": "web",
+                      "file": "/projects/castle/.build/export/castle-0.1.0-web.zip",
+                      "bytes": "$any",
+                      "sha256": "$any",
+                      "files": "$any",
+                      "unpacked": "$any"
+                    }
+                  ],
+                  "issues": []
                 },
                 "warnings": []
               }

@@ -26,7 +26,7 @@
           "properties": {
             "kind": {
               "type": "string",
-              "description": "models, concepts (one per image), textures, animations, vfx, huds…",
+              "description": "models, concepts (1 per image), textures, animations, vfx, huds…",
               "x-fr": "models, concepts (un par image), textures, animations, vfx, huds…"
             },
             "count": {
@@ -61,7 +61,7 @@
         },
         "confirm": {
           "type": "string",
-          "description": "After a clear yes of the user to this cost, call again with the same arguments and this value.",
+          "description": "After a clear yes of the user to this cost, call again: same arguments, and this value.",
           "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
         },
         "parts": {

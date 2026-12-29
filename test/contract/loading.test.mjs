@@ -27,6 +27,7 @@ test('the closed lists hold what the documentation says', () => {
 		'error/errorResult',
 		'game/buildParams',
 		'game/built',
+		'game/clone',
 		'game/details',
 		'game/game',
 		'game/gitAccess',

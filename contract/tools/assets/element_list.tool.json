@@ -118,7 +118,7 @@
             }
           }
         },
-        "description": "Null without bones. bones: the GripForge names set at import (biped-gripforge-v1 for a humanoid); a custom rig keeps its own.",
+        "description": "Null without bones. bones: GripForge names set at import (biped-gripforge-v1 for a humanoid); a custom rig keeps its own.",
         "x-fr": "Null sans os. bones : les noms GripForge posés à l'import (biped-gripforge-v1 pour un humanoïde) ; un rig custom garde les siens."
       },
       "materials": {
@@ -136,7 +136,7 @@
             },
             "name": {
               "type": ["string", "null"],
-              "description": "Null: it has no name. Two materials may have the same.",
+              "description": "Null: no name. Two materials may share one.",
               "x-fr": "Null : il n'a pas de nom. Deux matériaux peuvent porter le même."
             },
             "maps": {
@@ -178,7 +178,7 @@
       "face_shapes": {
         "type": "integer",
         "minimum": 0,
-        "description": "Number of face shapes. 0: no face to animate.",
+        "description": "0: no face to animate.",
         "x-fr": "Nombre de formes du visage. 0 : aucun visage à animer."
       },
       "warnings": {

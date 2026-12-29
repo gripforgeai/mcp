@@ -16,7 +16,7 @@
         },
         "url": {
           "type": "string",
-          "description": "The image, an address that may expire, or the page of the video.",
+          "description": "The image (may expire), or the page of the video.",
           "x-fr": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
         },
         "caption": {

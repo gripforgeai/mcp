@@ -35,7 +35,7 @@ Search the GripForge documentation and guides, with the categories, tags and lic
 | `results[].summary` | `string` | yes |  |
 | `results[].section` | `string \| null` | no | Section where it was found. |
 | `results[].passage` | `string` | no |  |
-| `next_cursor` | `string \| null` | yes | Pass it as cursor to read on. Null on the last page. |
+| `next_cursor` | `string \| null` | yes | Pass it as cursor. Null on the last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |

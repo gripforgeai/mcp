@@ -97,7 +97,7 @@
       },
       "community_id": {
         "type": ["string", "null"],
-        "description": "Published version that was read. Null for an asset of the user.",
+        "description": "Published version read. Null: an asset of the user.",
         "x-fr": "Version publiée lue. Null pour un asset de l'utilisateur."
       },
       "project_id": {
@@ -271,7 +271,7 @@
       },
       "pack_version_id": {
         "type": ["string", "null"],
-        "description": "Pack of the user: version whose content was read, the base_version_id of pack_save.",
+        "description": "Pack of the user: version read, the base_version_id of pack_save.",
         "x-fr": "Seulement pour un pack de l'utilisateur : id de la version dont le contenu a été lu. C'est le base_version_id de pack_save."
       },
       "pack_items": {
@@ -320,7 +320,7 @@
             }
           }
         },
-        "description": "Only for a pack: each item is read with asset_id and version, or community_id. Both null: deleted asset.",
+        "description": "Packs only. Read an item with asset_id and version, or community_id. Both null: deleted.",
         "x-fr": "Seulement pour un pack : son contenu, à lire un par un avec asset_id et version, ou community_id. Les deux sont null pour un asset supprimé."
       },
       "warnings": {

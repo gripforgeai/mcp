@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, sa page, ses branches, versions, sa publication et le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.
+Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, avec le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.
 
 |  |  |
 | --- | --- |
@@ -49,6 +49,12 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | `details.page.media[].url` | `string` | oui | Adresse de l'image, qui peut expirer, ou de la page de la vidéo. |
 | `details.page.media[].caption` | `string \| null` | oui |  |
 | `details.page.media[].cover` | `boolean` | oui | Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image. |
+| `details.clone` | `object` | oui | game_sync peut-il le prendre, et l'envoyer ? Sinon pourquoi, et où sur le site. |
+| `details.clone.allowed` | `boolean` | oui |  |
+| `details.clone.can_push` | `boolean` | oui |  |
+| `details.clone.reason` | `"generation_unpaid" \| "unlock_required" \| "subscription_required" \| null` | oui |  |
+| `details.clone.unlock_credits` | `number \| null` | oui | Null : pas à vendre pour l'instant, ou rien à débloquer. Jamais gratuit. |
+| `details.clone.url` | `string \| null` | oui |  |
 | `details.branches` | `object[]` | oui | Sans main. ia/… : ce que GripForge propose, à accepter avec game_save. |
 | `details.branches[].name` | `string` | oui |  |
 | `details.branches[].commit` | `string` | oui |  |
@@ -70,7 +76,7 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | `details.publication.zip.url` | `string` | oui |  |
 | `details.publication.zip.size_bytes` | `integer` | oui |  |
 | `details.publication.zip.sha256` | `string` | oui |  |
-| `details.publication.play_url` | `string \| null` | oui |  |
+| `details.publication.play_url` | `string \| null` | oui | Null : pas en ligne. |
 | `next_cursor` | `string \| null` | oui | À passer dans cursor pour lire la suite. Null sur la dernière page. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
 | `warnings[].code` | `string` | oui |  |
@@ -144,6 +150,13 @@ Résultat :
   ],
   "details": {
     "page": "$any",
+    "clone": {
+      "allowed": true,
+      "can_push": true,
+      "reason": null,
+      "unlock_credits": null,
+      "url": null
+    },
     "branches": [
       {
         "name": "ia/moat",

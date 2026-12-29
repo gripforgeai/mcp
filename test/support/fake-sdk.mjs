@@ -74,6 +74,10 @@ else if (command === 'check') {
 	else if (text === 'long') end({ ok: false, code: 'project_refused', report: { issues: Array.from({ length: 5000 }, (_, i) => ({ code: 'x' + i, message: 'm'.repeat(100) })) } })
 	else if (text === '{}') end({ ok: true, project, report: { ok: true, issues: [] } })
 	else end({ ok: false, code: 'project_refused', error: 'One error.', report: { ok: false, issues: [{ code: 'x' }] } })
+} else if (command === 'export') {
+	if (readFileSync(file, 'utf8') === 'old') { console.error('unknown command: export'); process.exit(2) }
+	const zip = project + '/.build/export/castle-0.1.0-web.zip'
+	end({ ok: true, project, archives: [{ target: 'web', file: zip }], issues: [], args: process.argv.slice(2) })
 } else if (readFileSync(file, 'utf8') === 'stays') {
 	setInterval(() => {}, 1000)
 	process.stdout.write(JSON.stringify(answer({ ok: false, code: 'no_player', pid: process.pid })) + '\\n')

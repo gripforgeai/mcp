@@ -29,7 +29,7 @@
               "type": "string"
             }
           },
-          "description": "Messages by path of the faulty argument. Example: /params/type.",
+          "description": "By path of the faulty argument, as /params/type.",
           "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
           "propertyNames": {
             "pattern": "^/"

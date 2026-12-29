@@ -61,7 +61,7 @@
           "$ref": "../../shapes/member.schema.json#/$defs/invitation"
         },
         "maxItems": 100,
-        "description": "Not accepted yet, the latest first: 100 at most, with the first page only. Empty unless can_manage.",
+        "description": "Not accepted yet, latest first: 100 at most, with the first page only. Empty unless can_manage.",
         "x-fr": "Invitations pas encore acceptées, en attente ou expirées, les plus récentes d'abord : 100 au plus, avec la première page seulement. Vide sans can_manage."
       },
       "can_manage": {

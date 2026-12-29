@@ -40,18 +40,18 @@ Elements inside a 3D model or an animation: clips, skeleton and bones, materials
 | `clips[].loop` | `boolean` | yes |  |
 | `clips[].root_motion` | `boolean` | yes | true: the body moves forward, not on the spot. |
 | `clips[].kind` | `string \| null` | yes | idle, walk, run, attack, hit, death, jump, reload, crouch… Null: not recognised. |
-| `skeleton` | `object \| null` | yes | Null without bones. bones: the GripForge names set at import (biped-gripforge-v1 for a humanoid); a custom rig keeps its own. |
+| `skeleton` | `object \| null` | yes | Null without bones. bones: GripForge names set at import (biped-gripforge-v1 for a humanoid); a custom rig keeps its own. |
 | `skeleton.rig` | `string \| null` | yes | humanoid, quadruped, bird or custom. Null: not known. |
 | `skeleton.bones` | `string[]` | yes |  |
 | `materials` | `object[]` | yes |  |
 | `materials[].index` | `integer` | yes | Its rank in the file, even without a name. |
-| `materials[].name` | `string \| null` | yes | Null: it has no name. Two materials may have the same. |
+| `materials[].name` | `string \| null` | yes | Null: no name. Two materials may share one. |
 | `materials[].maps` | `string[]` | yes | color, normal, orm, occlusion, emissive… Empty: a plain colour. |
 | `lods` | `object[]` | yes | Levels of detail in the file, 0 first. Empty: none. |
 | `lods[].level` | `integer` | yes |  |
 | `lods[].triangles` | `integer` | yes |  |
 | `grip` | `boolean` | yes | true: the file says where a hand holds it. |
-| `face_shapes` | `integer` | yes | Number of face shapes. 0: no face to animate. |
+| `face_shapes` | `integer` | yes | 0: no face to animate. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |

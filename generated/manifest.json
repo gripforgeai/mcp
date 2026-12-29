@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:616f95b6fb257d1ddd87c91f91062e05366bacad78bd22174a3dda76d130f70e",
+  "fingerprint": "sha256:4753f82b8e3bb353b1c16d3869a74dbec6969893b82cf613049db24496e3c446",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job: job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team, game. All: mcp/guides. More: doc_search.",
   "categories": [
@@ -4997,6 +4997,27 @@
       }
     },
     {
+      "code": "game.simpler",
+      "how_to_fix": {
+        "en": "Nothing is blocked, and the work has started. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing.",
+        "fr": "Rien n'est bloqué, et le travail est lancé. Dire à l'utilisateur ce que liste message : les parties du jeu plus simples, ou remises à plus tard. Puis continuer, sans rien demander."
+      }
+    },
+    {
+      "code": "studio.share_unavailable",
+      "how_to_fix": {
+        "en": "Putting games online is not open yet, and nothing was changed. Tell the user, without a date.",
+        "fr": "La mise en ligne des jeux n'est pas encore ouverte, et rien n'a changé. Le dire à l'utilisateur, sans date."
+      }
+    },
+    {
+      "code": "studio.web_missing",
+      "how_to_fix": {
+        "en": "The web version of the game as it is now is not ready, and nothing was put online. Read publication.targets in game_list: if web is running, wait; if not, offer game_publish with web, whose price is told first.",
+        "fr": "La version web du jeu tel qu'il est maintenant n'est pas prête, et rien n'est mis en ligne. Lire publication.targets dans game_list : si web est running, attendre ; sinon, proposer game_publish avec web, dont le prix est dit d'abord."
+      }
+    },
+    {
       "code": "game_presentation.media_limit",
       "how_to_fix": {
         "en": "Nothing was changed: the page of a game holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call, first.",
@@ -5490,7 +5511,7 @@
               "type": "string"
             }
           },
-          "description": "Messages by path of the faulty argument. Example: /params/type.",
+          "description": "By path of the faulty argument, as /params/type.",
           "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
           "propertyNames": {
             "pattern": "^/"
@@ -5551,7 +5572,7 @@
                   "type": "string"
                 }
               },
-              "description": "Messages by path of the faulty argument. Example: /params/type.",
+              "description": "By path of the faulty argument, as /params/type.",
               "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
               "propertyNames": {
                 "pattern": "^/"
@@ -5849,11 +5870,60 @@
       "description": "result.values of a build.",
       "x-fr": "result.values d'une construction."
     },
+    "game/clone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed",
+        "can_push",
+        "reason",
+        "unlock_credits",
+        "url"
+      ],
+      "properties": {
+        "allowed": {
+          "type": "boolean"
+        },
+        "can_push": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "generation_unpaid",
+            "unlock_required",
+            "subscription_required",
+            null
+          ]
+        },
+        "unlock_credits": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Null: not sold.",
+          "x-fr": "Null : pas à vendre pour l'instant, ou rien à débloquer. Jamais gratuit."
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "description": "For game_sync. url: where to unlock.",
+      "x-fr": "game_sync peut-il le prendre, et l'envoyer ? Sinon pourquoi, et où sur le site."
+    },
     "game/details": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "page",
+        "clone",
         "branches",
         "versions",
         "publication"
@@ -5912,7 +5982,7 @@
                   },
                   "url": {
                     "type": "string",
-                    "description": "The image, an address that may expire, or the page of the video.",
+                    "description": "The image (may expire), or the page of the video.",
                     "x-fr": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
                   },
                   "caption": {
@@ -5938,7 +6008,7 @@
               }
             }
           },
-          "description": "Its page, online with the game. title null: its name.",
+          "description": "title null: its name.",
           "x-fr": "Sa page, en ligne avec le jeu. title null : son nom.",
           "x-short": {
             "whole_in": "game_list",
@@ -5948,6 +6018,54 @@
               "x-fr": "Après present : comme dans game_list."
             }
           }
+        },
+        "clone": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "allowed",
+            "can_push",
+            "reason",
+            "unlock_credits",
+            "url"
+          ],
+          "properties": {
+            "allowed": {
+              "type": "boolean"
+            },
+            "can_push": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "generation_unpaid",
+                "unlock_required",
+                "subscription_required",
+                null
+              ]
+            },
+            "unlock_credits": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Null: not sold.",
+              "x-fr": "Null : pas à vendre pour l'instant, ou rien à débloquer. Jamais gratuit."
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "description": "For game_sync. url: where to unlock.",
+          "x-fr": "game_sync peut-il le prendre, et l'envoyer ? Sinon pourquoi, et où sur le site."
         },
         "branches": {
           "type": "array",
@@ -5967,7 +6085,7 @@
               }
             }
           },
-          "description": "Not main. ia/…: what GripForge proposes, to accept with game_save.",
+          "description": "Not main. ia/…: proposed by GripForge, to accept with game_save.",
           "x-fr": "Sans main. ia/… : ce que GripForge propose, à accepter avec game_save."
         },
         "versions": {
@@ -6097,14 +6215,16 @@
                   "type": "string"
                 }
               },
-              "description": "One archive, every target. url: 10 minutes.",
+              "description": "url: 10 minutes.",
               "x-fr": "Une archive, toutes les cibles. url : 10 minutes."
             },
             "play_url": {
               "type": [
                 "string",
                 "null"
-              ]
+              ],
+              "description": "Null: not online.",
+              "x-fr": "Null : pas en ligne."
             }
           }
         }
@@ -6285,7 +6405,7 @@
               },
               "url": {
                 "type": "string",
-                "description": "The image, an address that may expire, or the page of the video.",
+                "description": "The image (may expire), or the page of the video.",
                 "x-fr": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
               },
               "caption": {
@@ -6311,7 +6431,7 @@
           }
         }
       },
-      "description": "Its page, online with the game. title null: its name.",
+      "description": "title null: its name.",
       "x-fr": "Sa page, en ligne avec le jeu. title null : son nom.",
       "x-short": {
         "whole_in": "game_list",
@@ -9194,14 +9314,16 @@
               "type": "string"
             }
           },
-          "description": "One archive, every target. url: 10 minutes.",
+          "description": "url: 10 minutes.",
           "x-fr": "Une archive, toutes les cibles. url : 10 minutes."
         },
         "play_url": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "Null: not online.",
+          "x-fr": "Null : pas en ligne."
         }
       }
     },
@@ -9307,12 +9429,12 @@
             "string",
             "null"
           ],
-          "description": "Studio this generator belongs to. Example: 3d, texture, animation, hud.",
+          "description": "Its studio: 3d, texture, animation, hud…",
           "x-fr": "Studio auquel ce générateur appartient. Exemple : 3d, texture, animation, hud."
         },
         "needs_asset": {
           "type": "boolean",
-          "description": "true: it cannot start without an asset of the user, or an image.",
+          "description": "true: needs an asset of the user, or an image.",
           "x-fr": "true : il ne peut pas démarrer sans un asset de l'utilisateur, ou une image. Un asset facultatif ne compte pas."
         },
         "result": {
@@ -9322,7 +9444,7 @@
             "new_version",
             "values"
           ],
-          "description": "new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme.",
+          "description": "new_version: of the asset given. values: no asset is made, as for the colors of a HUD theme.",
           "x-fr": "new_version : une nouvelle version de l'asset donné. values : seulement des valeurs, aucun asset créé. Exemple : les couleurs d'un thème de HUD."
         },
         "from_cost": {
@@ -9331,7 +9453,7 @@
             "null"
           ],
           "minimum": 0,
-          "description": "Credits, with the default parameters. Null when the account sees no cost.",
+          "description": "Credits, default parameters. Null: the account sees no cost.",
           "x-fr": "Coût avec les paramètres par défaut, en crédits. Null quand le compte ne voit pas de coût."
         },
         "duration_s": {
@@ -9340,7 +9462,7 @@
             "null"
           ],
           "minimum": 0,
-          "description": "Estimated duration. Null when unknown.",
+          "description": "Estimate. Null: unknown.",
           "x-fr": "Durée estimée. Null quand elle est inconnue."
         },
         "use": {
@@ -9530,7 +9652,7 @@
                 },
                 "values": {
                   "type": "object",
-                  "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                  "description": "What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown.",
                   "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                 }
               }
@@ -9579,7 +9701,7 @@
                       "type": "string"
                     }
                   },
-                  "description": "Messages by path of the faulty argument. Example: /params/type.",
+                  "description": "By path of the faulty argument, as /params/type.",
                   "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
                   "propertyNames": {
                     "pattern": "^/"
@@ -9795,7 +9917,7 @@
                     },
                     "values": {
                       "type": "object",
-                      "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                      "description": "What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown.",
                       "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                     }
                   }
@@ -9844,7 +9966,7 @@
                           "type": "string"
                         }
                       },
-                      "description": "Messages by path of the faulty argument. Example: /params/type.",
+                      "description": "By path of the faulty argument, as /params/type.",
                       "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
                       "propertyNames": {
                         "pattern": "^/"
@@ -9960,7 +10082,7 @@
         },
         "url": {
           "type": "string",
-          "description": "The image, an address that may expire, or the page of the video.",
+          "description": "The image (may expire), or the page of the video.",
           "x-fr": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
         },
         "caption": {
@@ -10007,7 +10129,7 @@
             "admin",
             "member"
           ],
-          "description": "Role that the person gets when they accept.",
+          "description": "Role they get when they accept.",
           "x-fr": "Rôle que la personne reçoit quand elle accepte."
         },
         "status": {
@@ -10016,7 +10138,7 @@
             "pending",
             "expired"
           ],
-          "description": "expired: its link no longer works. member_save with invitation_id sends a new one.",
+          "description": "expired: its link is dead. member_save with invitation_id sends a new one.",
           "x-fr": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
         },
         "expires_at": {
@@ -10062,7 +10184,7 @@
             "admin",
             "member"
           ],
-          "description": "Role that the person gets when they accept.",
+          "description": "Role they get when they accept.",
           "x-fr": "Rôle que la personne reçoit quand elle accepte."
         },
         "status": {
@@ -10071,7 +10193,7 @@
             "pending",
             "expired"
           ],
-          "description": "expired: its link no longer works. member_save with invitation_id sends a new one.",
+          "description": "expired: its link is dead. member_save with invitation_id sends a new one.",
           "x-fr": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
         },
         "expires_at": {
@@ -10113,7 +10235,7 @@
             "admin",
             "member"
           ],
-          "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space.",
+          "description": "owner: one per space, pays for it. admin: manages name, members, invitations. member: uses it.",
           "x-fr": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
         }
       },
@@ -10292,7 +10414,7 @@
                         },
                         "values": {
                           "type": "object",
-                          "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                          "description": "What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown.",
                           "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                         }
                       }
@@ -10341,7 +10463,7 @@
                               "type": "string"
                             }
                           },
-                          "description": "Messages by path of the faulty argument. Example: /params/type.",
+                          "description": "By path of the faulty argument, as /params/type.",
                           "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
                           "propertyNames": {
                             "pattern": "^/"
@@ -10487,7 +10609,7 @@
         "string",
         "null"
       ],
-      "description": "Pass it as cursor to read on. Null on the last page.",
+      "description": "Pass it as cursor. Null on the last page.",
       "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
     },
     "place/shown": {
@@ -11235,7 +11357,7 @@
           "properties": {
             "kind": {
               "type": "string",
-              "description": "models, concepts (one per image), textures, animations, vfx, huds…",
+              "description": "models, concepts (1 per image), textures, animations, vfx, huds…",
               "x-fr": "models, concepts (un par image), textures, animations, vfx, huds…"
             },
             "count": {
@@ -11270,7 +11392,7 @@
         },
         "confirm": {
           "type": "string",
-          "description": "After a clear yes of the user to this cost, call again with the same arguments and this value.",
+          "description": "After a clear yes of the user to this cost, call again: same arguments, and this value.",
           "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
         },
         "parts": {
@@ -11502,7 +11624,7 @@
                         },
                         "values": {
                           "type": "object",
-                          "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                          "description": "What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown.",
                           "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                         }
                       }
@@ -11551,7 +11673,7 @@
                               "type": "string"
                             }
                           },
-                          "description": "Messages by path of the faulty argument. Example: /params/type.",
+                          "description": "By path of the faulty argument, as /params/type.",
                           "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
                           "propertyNames": {
                             "pattern": "^/"
@@ -11659,7 +11781,7 @@
                   "properties": {
                     "kind": {
                       "type": "string",
-                      "description": "models, concepts (one per image), textures, animations, vfx, huds…",
+                      "description": "models, concepts (1 per image), textures, animations, vfx, huds…",
                       "x-fr": "models, concepts (un par image), textures, animations, vfx, huds…"
                     },
                     "count": {
@@ -11694,7 +11816,7 @@
                 },
                 "confirm": {
                   "type": "string",
-                  "description": "After a clear yes of the user to this cost, call again with the same arguments and this value.",
+                  "description": "After a clear yes of the user to this cost, call again: same arguments, and this value.",
                   "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
                 },
                 "parts": {
@@ -12214,7 +12336,7 @@
                   "included",
                   "credits"
                 ],
-                "description": "What pays first: quota is the weekly usage of the subscription, included the creations of units, credits the purchased credits.",
+                "description": "First to pay: quota, the weekly usage; included, the creations of units; credits, those bought.",
                 "x-fr": "Ce qui paie d'abord : quota, l'usage de la semaine de l'abonnement ; included, les créations de units ; credits, les crédits achetés."
               },
               "balance": {
@@ -12238,7 +12360,7 @@
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 100,
-                "description": "From this part of the usage, answers warn with credits.quota_near. 80 by default.",
+                "description": "Usage from which answers warn with credits.quota_near. 80 by default.",
                 "x-fr": "À partir de cette part de l'usage de la semaine, les réponses portent l'avertissement credits.quota_near. 80 par défaut."
               },
               "week_ends_at": {
@@ -12263,7 +12385,7 @@
                   "properties": {
                     "kind": {
                       "type": "string",
-                      "description": "models, concepts (one per image), textures, animations, vfx, huds…",
+                      "description": "models, concepts (1 per image), textures, animations, vfx, huds…",
                       "x-fr": "models, concepts (un par image), textures, animations, vfx, huds…"
                     },
                     "left": {
@@ -12313,7 +12435,7 @@
               },
               "buy_url": {
                 "type": "string",
-                "description": "For the user: the page that leads to the offers and to credits.",
+                "description": "For the user: page of the offers and credits.",
                 "x-fr": "Page Consommation du compte, pour l'utilisateur : elle mène aux offres et aux crédits."
               }
             }
@@ -12901,7 +13023,7 @@
                       "admin",
                       "member"
                     ],
-                    "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space.",
+                    "description": "owner: one per space, pays for it. admin: manages name, members, invitations. member: uses it.",
                     "x-fr": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
                   }
                 },
@@ -12946,7 +13068,7 @@
                       "admin",
                       "member"
                     ],
-                    "description": "Role that the person gets when they accept.",
+                    "description": "Role they get when they accept.",
                     "x-fr": "Rôle que la personne reçoit quand elle accepte."
                   },
                   "status": {
@@ -12955,7 +13077,7 @@
                       "pending",
                       "expired"
                     ],
-                    "description": "expired: its link no longer works. member_save with invitation_id sends a new one.",
+                    "description": "expired: its link is dead. member_save with invitation_id sends a new one.",
                     "x-fr": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
                   },
                   "expires_at": {
@@ -13201,7 +13323,7 @@
                     "admin",
                     "member"
                   ],
-                  "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space.",
+                  "description": "owner: one per space, pays for it. admin: manages name, members, invitations. member: uses it.",
                   "x-fr": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
                 }
               },
@@ -13242,7 +13364,7 @@
                     "admin",
                     "member"
                   ],
-                  "description": "Role that the person gets when they accept.",
+                  "description": "Role they get when they accept.",
                   "x-fr": "Rôle que la personne reçoit quand elle accepte."
                 },
                 "status": {
@@ -13251,7 +13373,7 @@
                     "pending",
                     "expired"
                   ],
-                  "description": "expired: its link no longer works. member_save with invitation_id sends a new one.",
+                  "description": "expired: its link is dead. member_save with invitation_id sends a new one.",
                   "x-fr": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
                 },
                 "expires_at": {
@@ -13270,7 +13392,7 @@
               }
             },
             "maxItems": 100,
-            "description": "Not accepted yet, the latest first: 100 at most, with the first page only. Empty unless can_manage.",
+            "description": "Not accepted yet, latest first: 100 at most, with the first page only. Empty unless can_manage.",
             "x-fr": "Invitations pas encore acceptées, en attente ou expirées, les plus récentes d'abord : 100 au plus, avec la première page seulement. Vide sans can_manage."
           },
           "can_manage": {
@@ -13283,7 +13405,7 @@
               "string",
               "null"
             ],
-            "description": "Pass it as cursor to read on. Null on the last page.",
+            "description": "Pass it as cursor. Null on the last page.",
             "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
           },
           "warnings": {
@@ -13478,7 +13600,7 @@
                       "admin",
                       "member"
                     ],
-                    "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space.",
+                    "description": "owner: one per space, pays for it. admin: manages name, members, invitations. member: uses it.",
                     "x-fr": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
                   }
                 },
@@ -13528,7 +13650,7 @@
                       "admin",
                       "member"
                     ],
-                    "description": "Role that the person gets when they accept.",
+                    "description": "Role they get when they accept.",
                     "x-fr": "Rôle que la personne reçoit quand elle accepte."
                   },
                   "status": {
@@ -13537,7 +13659,7 @@
                       "pending",
                       "expired"
                     ],
-                    "description": "expired: its link no longer works. member_save with invitation_id sends a new one.",
+                    "description": "expired: its link is dead. member_save with invitation_id sends a new one.",
                     "x-fr": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
                   },
                   "expires_at": {
@@ -14963,7 +15085,7 @@
               "string",
               "null"
             ],
-            "description": "Published version that was read. Null for an asset of the user.",
+            "description": "Published version read. Null: an asset of the user.",
             "x-fr": "Version publiée lue. Null pour un asset de l'utilisateur."
           },
           "project_id": {
@@ -15199,7 +15321,7 @@
                 },
                 "url": {
                   "type": "string",
-                  "description": "The image, an address that may expire, or the page of the video.",
+                  "description": "The image (may expire), or the page of the video.",
                   "x-fr": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
                 },
                 "caption": {
@@ -15231,7 +15353,7 @@
               "string",
               "null"
             ],
-            "description": "Pack of the user: version whose content was read, the base_version_id of pack_save.",
+            "description": "Pack of the user: version read, the base_version_id of pack_save.",
             "x-fr": "Seulement pour un pack de l'utilisateur : id de la version dont le contenu a été lu. C'est le base_version_id de pack_save."
           },
           "pack_items": {
@@ -15305,7 +15427,7 @@
                 }
               }
             },
-            "description": "Only for a pack: each item is read with asset_id and version, or community_id. Both null: deleted asset.",
+            "description": "Packs only. Read an item with asset_id and version, or community_id. Both null: deleted.",
             "x-fr": "Seulement pour un pack : son contenu, à lire un par un avec asset_id et version, ou community_id. Les deux sont null pour un asset supprimé."
           },
           "warnings": {
@@ -16107,7 +16229,7 @@
               "string",
               "null"
             ],
-            "description": "Pass it as cursor to read on. Null on the last page.",
+            "description": "Pass it as cursor. Null on the last page.",
             "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
           },
           "warnings": {
@@ -16573,7 +16695,7 @@
                 },
                 "url": {
                   "type": "string",
-                  "description": "The image, an address that may expire, or the page of the video.",
+                  "description": "The image (may expire), or the page of the video.",
                   "x-fr": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
                 },
                 "caption": {
@@ -17286,7 +17408,7 @@
                       },
                       "values": {
                         "type": "object",
-                        "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                        "description": "What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown.",
                         "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                       }
                     }
@@ -17335,7 +17457,7 @@
                             "type": "string"
                           }
                         },
-                        "description": "Messages by path of the faulty argument. Example: /params/type.",
+                        "description": "By path of the faulty argument, as /params/type.",
                         "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
                         "propertyNames": {
                           "pattern": "^/"
@@ -18060,7 +18182,7 @@
                       },
                       "values": {
                         "type": "object",
-                        "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                        "description": "What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown.",
                         "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                       }
                     }
@@ -18109,7 +18231,7 @@
                             "type": "string"
                           }
                         },
-                        "description": "Messages by path of the faulty argument. Example: /params/type.",
+                        "description": "By path of the faulty argument, as /params/type.",
                         "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
                         "propertyNames": {
                           "pattern": "^/"
@@ -18534,7 +18656,7 @@
                       },
                       "values": {
                         "type": "object",
-                        "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                        "description": "What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown.",
                         "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                       }
                     }
@@ -18583,7 +18705,7 @@
                             "type": "string"
                           }
                         },
-                        "description": "Messages by path of the faulty argument. Example: /params/type.",
+                        "description": "By path of the faulty argument, as /params/type.",
                         "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
                         "propertyNames": {
                           "pattern": "^/"
@@ -18956,7 +19078,7 @@
                 }
               }
             },
-            "description": "Null without bones. bones: the GripForge names set at import (biped-gripforge-v1 for a humanoid); a custom rig keeps its own.",
+            "description": "Null without bones. bones: GripForge names set at import (biped-gripforge-v1 for a humanoid); a custom rig keeps its own.",
             "x-fr": "Null sans os. bones : les noms GripForge posés à l'import (biped-gripforge-v1 pour un humanoïde) ; un rig custom garde les siens."
           },
           "materials": {
@@ -18981,7 +19103,7 @@
                     "string",
                     "null"
                   ],
-                  "description": "Null: it has no name. Two materials may have the same.",
+                  "description": "Null: no name. Two materials may share one.",
                   "x-fr": "Null : il n'a pas de nom. Deux matériaux peuvent porter le même."
                 },
                 "maps": {
@@ -19026,7 +19148,7 @@
           "face_shapes": {
             "type": "integer",
             "minimum": 0,
-            "description": "Number of face shapes. 0: no face to animate.",
+            "description": "0: no face to animate.",
             "x-fr": "Nombre de formes du visage. 0 : aucun visage à animer."
           },
           "warnings": {
@@ -19404,7 +19526,7 @@
                       },
                       "values": {
                         "type": "object",
-                        "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                        "description": "What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown.",
                         "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                       }
                     }
@@ -19453,7 +19575,7 @@
                             "type": "string"
                           }
                         },
-                        "description": "Messages by path of the faulty argument. Example: /params/type.",
+                        "description": "By path of the faulty argument, as /params/type.",
                         "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
                         "propertyNames": {
                           "pattern": "^/"
@@ -19917,7 +20039,7 @@
                       },
                       "values": {
                         "type": "object",
-                        "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                        "description": "What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown.",
                         "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                       }
                     }
@@ -19966,7 +20088,7 @@
                             "type": "string"
                           }
                         },
-                        "description": "Messages by path of the faulty argument. Example: /params/type.",
+                        "description": "By path of the faulty argument, as /params/type.",
                         "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
                         "propertyNames": {
                           "pattern": "^/"
@@ -20296,7 +20418,7 @@
                 },
                 "url": {
                   "type": "string",
-                  "description": "The image, an address that may expire, or the page of the video.",
+                  "description": "The image (may expire), or the page of the video.",
                   "x-fr": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
                 },
                 "caption": {
@@ -20877,7 +20999,7 @@
                 }
               }
             },
-            "description": "Packs that can no longer change afterwards, until project_save sorts them and their items into one project. Tell the user before their yes.",
+            "description": "Packs that can no longer change until project_save sorts them and their items into one project. Tell the user before their yes.",
             "x-fr": "Packs qui ne se modifient plus ensuite, tant que project_save ne les range pas, avec leurs éléments, dans un même projet. À dire avant le oui."
           },
           "confirm": {
@@ -21090,7 +21212,7 @@
               "string",
               "null"
             ],
-            "description": "Pass it as cursor to read on. Null on the last page.",
+            "description": "Pass it as cursor. Null on the last page.",
             "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
           },
           "warnings": {
@@ -21903,7 +22025,7 @@
                       },
                       "values": {
                         "type": "object",
-                        "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                        "description": "What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown.",
                         "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                       }
                     }
@@ -21952,7 +22074,7 @@
                             "type": "string"
                           }
                         },
-                        "description": "Messages by path of the faulty argument. Example: /params/type.",
+                        "description": "By path of the faulty argument, as /params/type.",
                         "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
                         "propertyNames": {
                           "pattern": "^/"
@@ -23269,7 +23391,7 @@
                           },
                           "values": {
                             "type": "object",
-                            "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                            "description": "What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown.",
                             "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                           }
                         }
@@ -23318,7 +23440,7 @@
                                 "type": "string"
                               }
                             },
-                            "description": "Messages by path of the faulty argument. Example: /params/type.",
+                            "description": "By path of the faulty argument, as /params/type.",
                             "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
                             "propertyNames": {
                               "pattern": "^/"
@@ -23426,7 +23548,7 @@
                     "properties": {
                       "kind": {
                         "type": "string",
-                        "description": "models, concepts (one per image), textures, animations, vfx, huds…",
+                        "description": "models, concepts (1 per image), textures, animations, vfx, huds…",
                         "x-fr": "models, concepts (un par image), textures, animations, vfx, huds…"
                       },
                       "count": {
@@ -23461,7 +23583,7 @@
                   },
                   "confirm": {
                     "type": "string",
-                    "description": "After a clear yes of the user to this cost, call again with the same arguments and this value.",
+                    "description": "After a clear yes of the user to this cost, call again: same arguments, and this value.",
                     "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
                   },
                   "parts": {
@@ -23597,6 +23719,7 @@
         "generation.invalid_params",
         "generation.option_inactive",
         "generation.category_unavailable",
+        "game.simpler",
         "credits.cannot_pay",
         "credits.payment_changed",
         "disk_usage.over",
@@ -23931,12 +24054,12 @@
                   "string",
                   "null"
                 ],
-                "description": "Studio this generator belongs to. Example: 3d, texture, animation, hud.",
+                "description": "Its studio: 3d, texture, animation, hud…",
                 "x-fr": "Studio auquel ce générateur appartient. Exemple : 3d, texture, animation, hud."
               },
               "needs_asset": {
                 "type": "boolean",
-                "description": "true: it cannot start without an asset of the user, or an image.",
+                "description": "true: needs an asset of the user, or an image.",
                 "x-fr": "true : il ne peut pas démarrer sans un asset de l'utilisateur, ou une image. Un asset facultatif ne compte pas."
               },
               "result": {
@@ -23946,7 +24069,7 @@
                   "new_version",
                   "values"
                 ],
-                "description": "new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme.",
+                "description": "new_version: of the asset given. values: no asset is made, as for the colors of a HUD theme.",
                 "x-fr": "new_version : une nouvelle version de l'asset donné. values : seulement des valeurs, aucun asset créé. Exemple : les couleurs d'un thème de HUD."
               },
               "from_cost": {
@@ -23955,7 +24078,7 @@
                   "null"
                 ],
                 "minimum": 0,
-                "description": "Credits, with the default parameters. Null when the account sees no cost.",
+                "description": "Credits, default parameters. Null: the account sees no cost.",
                 "x-fr": "Coût avec les paramètres par défaut, en crédits. Null quand le compte ne voit pas de coût."
               },
               "duration_s": {
@@ -23964,7 +24087,7 @@
                   "null"
                 ],
                 "minimum": 0,
-                "description": "Estimated duration. Null when unknown.",
+                "description": "Estimate. Null: unknown.",
                 "x-fr": "Durée estimée. Null quand elle est inconnue."
               },
               "use": {
@@ -23992,7 +24115,7 @@
           },
           "params_schema": {
             "type": "object",
-            "description": "JSON Schema of params. Few have a description. An image is given by its asset_id.",
+            "description": "JSON Schema of params. An image is given by its asset_id.",
             "x-fr": "JSON Schema de params : noms, valeurs, défauts, limites. Peu ont une description. Une image se donne par son asset_id."
           },
           "rules": {
@@ -24000,7 +24123,7 @@
             "items": {
               "type": "string"
             },
-            "description": "What the schema cannot say: a sentence per rule, the parameter first.",
+            "description": "What the schema cannot say, a sentence per rule, parameter first.",
             "x-fr": "Ce que le schéma ne peut pas dire : une phrase par règle, qui commence par le nom du paramètre."
           },
           "recommended": {
@@ -24310,12 +24433,12 @@
                     "string",
                     "null"
                   ],
-                  "description": "Studio this generator belongs to. Example: 3d, texture, animation, hud.",
+                  "description": "Its studio: 3d, texture, animation, hud…",
                   "x-fr": "Studio auquel ce générateur appartient. Exemple : 3d, texture, animation, hud."
                 },
                 "needs_asset": {
                   "type": "boolean",
-                  "description": "true: it cannot start without an asset of the user, or an image.",
+                  "description": "true: needs an asset of the user, or an image.",
                   "x-fr": "true : il ne peut pas démarrer sans un asset de l'utilisateur, ou une image. Un asset facultatif ne compte pas."
                 },
                 "result": {
@@ -24325,7 +24448,7 @@
                     "new_version",
                     "values"
                   ],
-                  "description": "new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme.",
+                  "description": "new_version: of the asset given. values: no asset is made, as for the colors of a HUD theme.",
                   "x-fr": "new_version : une nouvelle version de l'asset donné. values : seulement des valeurs, aucun asset créé. Exemple : les couleurs d'un thème de HUD."
                 },
                 "from_cost": {
@@ -24334,7 +24457,7 @@
                     "null"
                   ],
                   "minimum": 0,
-                  "description": "Credits, with the default parameters. Null when the account sees no cost.",
+                  "description": "Credits, default parameters. Null: the account sees no cost.",
                   "x-fr": "Coût avec les paramètres par défaut, en crédits. Null quand le compte ne voit pas de coût."
                 },
                 "duration_s": {
@@ -24343,7 +24466,7 @@
                     "null"
                   ],
                   "minimum": 0,
-                  "description": "Estimated duration. Null when unknown.",
+                  "description": "Estimate. Null: unknown.",
                   "x-fr": "Durée estimée. Null quand elle est inconnue."
                 },
                 "use": {
@@ -24376,7 +24499,7 @@
               "string",
               "null"
             ],
-            "description": "Pass it as cursor to read on. Null on the last page.",
+            "description": "Pass it as cursor. Null on the last page.",
             "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
           },
           "warnings": {
@@ -24909,7 +25032,7 @@
                           },
                           "values": {
                             "type": "object",
-                            "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                            "description": "What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown.",
                             "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                           }
                         }
@@ -24958,7 +25081,7 @@
                                 "type": "string"
                               }
                             },
-                            "description": "Messages by path of the faulty argument. Example: /params/type.",
+                            "description": "By path of the faulty argument, as /params/type.",
                             "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
                             "propertyNames": {
                               "pattern": "^/"
@@ -25492,7 +25615,7 @@
                       },
                       "values": {
                         "type": "object",
-                        "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                        "description": "What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown.",
                         "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                       }
                     }
@@ -25541,7 +25664,7 @@
                             "type": "string"
                           }
                         },
-                        "description": "Messages by path of the faulty argument. Example: /params/type.",
+                        "description": "By path of the faulty argument, as /params/type.",
                         "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
                         "propertyNames": {
                           "pattern": "^/"
@@ -26399,7 +26522,7 @@
                         },
                         "values": {
                           "type": "object",
-                          "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                          "description": "What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown.",
                           "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                         }
                       }
@@ -26448,7 +26571,7 @@
                               "type": "string"
                             }
                           },
-                          "description": "Messages by path of the faulty argument. Example: /params/type.",
+                          "description": "By path of the faulty argument, as /params/type.",
                           "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
                           "propertyNames": {
                             "pattern": "^/"
@@ -26510,7 +26633,7 @@
               "string",
               "null"
             ],
-            "description": "Pass it as cursor to read on. Null on the last page.",
+            "description": "Pass it as cursor. Null on the last page.",
             "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
           },
           "warnings": {
@@ -26650,8 +26773,8 @@
         "fr": "Lister les jeux, ou en lire un"
       },
       "description": {
-        "en": "Games that the user keeps on GripForge. With game_id: that game in full, its page, branches, versions, publication and the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.",
-        "fr": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, sa page, ses branches, versions, sa publication et le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game."
+        "en": "Games that the user keeps on GripForge. With game_id: that game in full, with the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.",
+        "fr": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, avec le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game."
       },
       "input": {
         "type": "object",
@@ -26753,6 +26876,7 @@
                 "additionalProperties": false,
                 "required": [
                   "page",
+                  "clone",
                   "branches",
                   "versions",
                   "publication"
@@ -26811,7 +26935,7 @@
                             },
                             "url": {
                               "type": "string",
-                              "description": "The image, an address that may expire, or the page of the video.",
+                              "description": "The image (may expire), or the page of the video.",
                               "x-fr": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
                             },
                             "caption": {
@@ -26837,7 +26961,7 @@
                         }
                       }
                     },
-                    "description": "Its page, online with the game. title null: its name.",
+                    "description": "title null: its name.",
                     "x-fr": "Sa page, en ligne avec le jeu. title null : son nom.",
                     "x-short": {
                       "whole_in": "game_list",
@@ -26847,6 +26971,54 @@
                         "x-fr": "Après present : comme dans game_list."
                       }
                     }
+                  },
+                  "clone": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "allowed",
+                      "can_push",
+                      "reason",
+                      "unlock_credits",
+                      "url"
+                    ],
+                    "properties": {
+                      "allowed": {
+                        "type": "boolean"
+                      },
+                      "can_push": {
+                        "type": "boolean"
+                      },
+                      "reason": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "generation_unpaid",
+                          "unlock_required",
+                          "subscription_required",
+                          null
+                        ]
+                      },
+                      "unlock_credits": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "description": "Null: not sold.",
+                        "x-fr": "Null : pas à vendre pour l'instant, ou rien à débloquer. Jamais gratuit."
+                      },
+                      "url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "description": "For game_sync. url: where to unlock.",
+                    "x-fr": "game_sync peut-il le prendre, et l'envoyer ? Sinon pourquoi, et où sur le site."
                   },
                   "branches": {
                     "type": "array",
@@ -26866,7 +27038,7 @@
                         }
                       }
                     },
-                    "description": "Not main. ia/…: what GripForge proposes, to accept with game_save.",
+                    "description": "Not main. ia/…: proposed by GripForge, to accept with game_save.",
                     "x-fr": "Sans main. ia/… : ce que GripForge propose, à accepter avec game_save."
                   },
                   "versions": {
@@ -26996,14 +27168,16 @@
                             "type": "string"
                           }
                         },
-                        "description": "One archive, every target. url: 10 minutes.",
+                        "description": "url: 10 minutes.",
                         "x-fr": "Une archive, toutes les cibles. url : 10 minutes."
                       },
                       "play_url": {
                         "type": [
                           "string",
                           "null"
-                        ]
+                        ],
+                        "description": "Null: not online.",
+                        "x-fr": "Null : pas en ligne."
                       }
                     }
                   }
@@ -27019,7 +27193,7 @@
               "string",
               "null"
             ],
-            "description": "Pass it as cursor to read on. Null on the last page.",
+            "description": "Pass it as cursor. Null on the last page.",
             "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
           },
           "warnings": {
@@ -27108,6 +27282,13 @@
             ],
             "details": {
               "page": "$any",
+              "clone": {
+                "allowed": true,
+                "can_push": true,
+                "reason": null,
+                "unlock_credits": null,
+                "url": null
+              },
               "branches": [
                 {
                   "name": "ia/moat",
@@ -27486,7 +27667,7 @@
                           },
                           "values": {
                             "type": "object",
-                            "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                            "description": "What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown.",
                             "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                           }
                         }
@@ -27535,7 +27716,7 @@
                                 "type": "string"
                               }
                             },
-                            "description": "Messages by path of the faulty argument. Example: /params/type.",
+                            "description": "By path of the faulty argument, as /params/type.",
                             "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
                             "propertyNames": {
                               "pattern": "^/"
@@ -27643,7 +27824,7 @@
                     "properties": {
                       "kind": {
                         "type": "string",
-                        "description": "models, concepts (one per image), textures, animations, vfx, huds…",
+                        "description": "models, concepts (1 per image), textures, animations, vfx, huds…",
                         "x-fr": "models, concepts (un par image), textures, animations, vfx, huds…"
                       },
                       "count": {
@@ -27678,7 +27859,7 @@
                   },
                   "confirm": {
                     "type": "string",
-                    "description": "After a clear yes of the user to this cost, call again with the same arguments and this value.",
+                    "description": "After a clear yes of the user to this cost, call again: same arguments, and this value.",
                     "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
                   },
                   "parts": {
@@ -27818,6 +27999,7 @@
         "game.sdk_unavailable",
         "game.sdk_publishing",
         "game.plan_failed",
+        "game.simpler",
         "credits.cannot_pay",
         "credits.payment_changed",
         "auth.scope",
@@ -28620,8 +28802,8 @@
         "fr": "Publier un jeu"
       },
       "description": {
-        "en": "Publish a game as it is now: one numbered version, one archive with the targets asked for; with web, a link to play. Always in credits: tell the cost, given per target, get a clear yes from the user, then call again with confirm. Then job_get. Recipe: mcp/guides/game.",
-        "fr": "Publie un jeu tel qu'il est maintenant : une version numérotée, une seule archive avec les cibles demandées ; avec web, un lien pour jouer. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get. Recette : mcp/guides/game."
+        "en": "Publish a game as it is now: a numbered version, one archive with the targets asked for. Always in credits: tell the cost per target, get a clear yes from the user, then call again with confirm. Then job_get; web ready: offer game_save share. Recipe: mcp/guides/game.",
+        "fr": "Publie un jeu tel qu'il est maintenant : une version numérotée, une seule archive avec les cibles demandées. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get ; web prête : proposer game_save share, la mise en ligne, gratuite. Recette : mcp/guides/game."
       },
       "input": {
         "type": "object",
@@ -28829,7 +29011,7 @@
                           },
                           "values": {
                             "type": "object",
-                            "description": "What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                            "description": "What was made or found instead of an asset: a HUD theme, the advice of an analysis, a place shown.",
                             "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
                           }
                         }
@@ -28878,7 +29060,7 @@
                                 "type": "string"
                               }
                             },
-                            "description": "Messages by path of the faulty argument. Example: /params/type.",
+                            "description": "By path of the faulty argument, as /params/type.",
                             "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
                             "propertyNames": {
                               "pattern": "^/"
@@ -28986,7 +29168,7 @@
                     "properties": {
                       "kind": {
                         "type": "string",
-                        "description": "models, concepts (one per image), textures, animations, vfx, huds…",
+                        "description": "models, concepts (1 per image), textures, animations, vfx, huds…",
                         "x-fr": "models, concepts (un par image), textures, animations, vfx, huds…"
                       },
                       "count": {
@@ -29021,7 +29203,7 @@
                   },
                   "confirm": {
                     "type": "string",
-                    "description": "After a clear yes of the user to this cost, call again with the same arguments and this value.",
+                    "description": "After a clear yes of the user to this cost, call again: same arguments, and this value.",
                     "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
                   },
                   "parts": {
@@ -29273,8 +29455,8 @@
         "fr": "Créer ou modifier un jeu"
       },
       "description": {
-        "en": "Create a game on GripForge, rename it, write its page and choose its images (present), put it in the trash or take it out, accept a branch that GripForge proposes, go back to a version. Before trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.",
-        "fr": "Crée un jeu sur GripForge, le renomme, écrit sa page et choisit ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée par GripForge, revient à une version. Avant trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur."
+        "en": "Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.",
+        "fr": "Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne gratuitement ou l'en retire (share, unshare). Avant share, unshare, trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur."
       },
       "input": {
         "type": "object",
@@ -29292,7 +29474,9 @@
               "trash",
               "restore",
               "accept",
-              "roll_back"
+              "roll_back",
+              "share",
+              "unshare"
             ],
             "description": "restore: out of the trash.",
             "x-fr": "restore : le sortir de la corbeille."
@@ -29331,8 +29515,8 @@
           "base": {
             "type": "string",
             "pattern": "^[0-9a-f]{40}$",
-            "description": "accept, roll_back: head the user saw. Changed since: refused.",
-            "x-fr": "Nécessaire à accept et roll_back : head du jeu vu par l'utilisateur. Changé depuis : refusé."
+            "description": "accept, roll_back, share: head the user saw. Changed since: refused.",
+            "x-fr": "Nécessaire à accept, roll_back et share : head du jeu vu par l'utilisateur. Changé depuis : refusé."
           },
           "page": {
             "type": "object",
@@ -29546,7 +29730,7 @@
                     },
                     "url": {
                       "type": "string",
-                      "description": "The image, an address that may expire, or the page of the video.",
+                      "description": "The image (may expire), or the page of the video.",
                       "x-fr": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
                     },
                     "caption": {
@@ -29572,7 +29756,7 @@
                 }
               }
             },
-            "description": "Its page, online with the game. title null: its name.",
+            "description": "title null: its name.",
             "x-fr": "Sa page, en ligne avec le jeu. title null : son nom.",
             "x-short": {
               "whole_in": "game_list",
@@ -29639,6 +29823,8 @@
         "upload.not_pending",
         "upload.wrong_use",
         "upload.content_refused",
+        "studio.share_unavailable",
+        "studio.web_missing",
         "game_project.no_room",
         "game_project.git_unavailable",
         "auth.scope",
@@ -29683,7 +29869,7 @@
             "command": "accept",
             "game_id": "$fixture.game",
             "branch": "ia/moat",
-            "commit": "9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e",
+            "commit": "9ab39ab39ab39ab39ab39ab39ab39ab39ab39ab3",
             "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
           },
           "output": {
@@ -29865,6 +30051,55 @@
                   "cover": true
                 }
               ]
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "share",
+          "given": "games",
+          "title": {
+            "en": "The user said yes: the web version goes online",
+            "fr": "L'utilisateur a dit oui : la version web est mise en ligne"
+          },
+          "input": {
+            "command": "share",
+            "game_id": "$fixture.game",
+            "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
+          },
+          "output": {
+            "game": {
+              "game_id": "$any",
+              "name": "Castle",
+              "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+              "size_bytes": "$any",
+              "updated_at": "$any",
+              "trashed_at": null,
+              "url": "$any"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "unshare",
+          "given": "games",
+          "title": {
+            "en": "The user said yes: the game is no longer online",
+            "fr": "L'utilisateur a dit oui : le jeu n'est plus en ligne"
+          },
+          "input": {
+            "command": "unshare",
+            "game_id": "$fixture.game"
+          },
+          "output": {
+            "game": {
+              "game_id": "$any",
+              "name": "Castle",
+              "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+              "size_bytes": "$any",
+              "updated_at": "$any",
+              "trashed_at": null,
+              "url": "$any"
             },
             "warnings": []
           }
@@ -30518,14 +30753,14 @@
         "idempotentHint": false,
         "openWorldHint": false
       },
-      "relay": "sdk list|new|check|demo",
+      "relay": "sdk list|new|check|demo|export",
       "title": {
         "en": "Run the SDK of games",
         "fr": "Lancer le SDK de jeux"
       },
       "description": {
-        "en": "Run a command of the installed SDK. list: its templates and kits. new: write the base project of a game. check: is the project right? demo: serve it; give the url to the user; it plays until stop, or until this program ends. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version.",
-        "fr": "Lance une commande du SDK installé. list : ses templates et kits. new : écrit le projet de base d'un jeu dans project. check : le projet est-il juste ? demo : le sert ; donner l'url à l'utilisateur ; il se joue jusqu'à stop, ou la fin de ce programme. result est la réponse du SDK telle quelle : si ok est faux, code et error disent pourquoi. Un projet garde sa version."
+        "en": "Run a command of the installed SDK. list: its templates and kits. new: write a base project. check: is it right? demo: serve it, give the user its url; it plays until stop, or this program ends. export: its web zip. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version.",
+        "fr": "Lance une commande du SDK installé. list : ses templates et kits. new : écrit le projet de base d'un jeu dans project. check : le projet est-il juste ? demo : le sert ; donner l'url à l'utilisateur ; il se joue jusqu'à stop, ou la fin de ce programme. export : son zip web. result est la réponse du SDK telle quelle : si ok est faux, code et error disent pourquoi. Un projet garde sa version."
       },
       "input": {
         "type": "object",
@@ -30541,6 +30776,7 @@
               "new",
               "check",
               "demo",
+              "export",
               "stop"
             ],
             "description": "stop ends the demo of project, or every demo without it.",
@@ -30549,8 +30785,8 @@
           "project": {
             "type": "string",
             "minLength": 1,
-            "description": "Absolute path of the folder of the game. Needed by new, check and demo.",
-            "x-fr": "Chemin absolu du dossier du jeu. Nécessaire à new, check et demo."
+            "description": "Absolute path of the folder of the game. Needed by new, check, demo and export.",
+            "x-fr": "Chemin absolu du dossier du jeu. Nécessaire à new, check, demo et export."
           },
           "version": {
             "type": "string",
@@ -30730,6 +30966,42 @@
               "url": "$any",
               "pid": "$any",
               "opened": null
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "export",
+          "given": "minimal",
+          "title": {
+            "en": "Its web zip, made on this computer",
+            "fr": "Son zip web, fait sur ce poste"
+          },
+          "input": {
+            "command": "export",
+            "project": "/projects/castle"
+          },
+          "output": {
+            "version": "v1.2.0",
+            "result": {
+              "schema": "gripforge.sdk-export/1",
+              "command": "export",
+              "ok": true,
+              "project": "/projects/castle",
+              "file": "project.gripforge",
+              "compiler": "$any",
+              "exit": 0,
+              "archives": [
+                {
+                  "target": "web",
+                  "file": "/projects/castle/.build/export/castle-0.1.0-web.zip",
+                  "bytes": "$any",
+                  "sha256": "$any",
+                  "files": "$any",
+                  "unpacked": "$any"
+                }
+              ],
+              "issues": []
             },
             "warnings": []
           }
@@ -31116,7 +31388,7 @@
               "string",
               "null"
             ],
-            "description": "Pass it as cursor to read on. Null on the last page.",
+            "description": "Pass it as cursor. Null on the last page.",
             "x-fr": "À passer dans cursor pour lire la suite. Null sur la dernière page."
           },
           "warnings": {
@@ -31862,8 +32134,8 @@
             "fr": "Sur GripForge"
           },
           "text": {
-            "en": "When `game_list` is in your list, a game can be kept on GripForge, with its versions, and worked on there or on this computer. It is the same game: what one side sends, the other one receives.\n\n- **Create, rename, trash, take out:** `game_save`. Permanent deletion is on the site only.\n- **Go back:** `roll_back` with a `version_id` of `game_list`. It adds a version, and erases none.\n- **`base`** is the `head` that the user saw. If the game has changed since, nothing is done: `revision_stale`. Show what is new, and ask again. `accept` also needs `commit`, the one of the branch in `details.branches` that the user looked at: that one is merged, nothing later.\n\n**Make or change it by a sentence.** The generator is `game.build`, started by `generation_start` once `generator_get` knows it: read its schema first. To make a game: `game_plan`, then `projectId` and `planJobId`, the id of its job. To change one, `change` in place of the plan:\n\n```json\n{ \"projectId\": \"<game_id>\", \"change\": \"Dig a moat around the castle.\" }\n```\n\n**With the subscription, no price and no agreement.** Making, going on with or changing a game starts at once, at every step. Only when the answer has `confirmation`, because credits or an included creation would pay, say that cost and wait for a clear yes.\n\n**Say what the game will not be.** A game is never refused because it is too ambitious: a simpler one that plays is made. The free plan says it, in `assumptions` and `later`: tell it then, and go on. A `confirmation` says it again in `notes`: what is `simplified`, `postponed` or `assumed`.\n\n`result.values` has a `state`:\n\n- `built`: done.\n- `partial`: the game plays, but parts of it wait: steps `aside`, told in `later`. Say which.\n- `blocked`, `limit`: `steps` and `reason` say what is not, `remaining` how much is left. Tell it, and go on with a new request.\n- `proposed`: a large change, and nothing is done yet. Tell `proposal.steps`, and `proposal.later`, what it leaves out, then start again with `change` and `agreed`: `change` and `id` of the proposal, word for word. With the subscription, do not wait for an agreement.\n\n`unverified` is what to try by playing. When `branch` is not `main`, nothing in the game has changed yet: tell the summary, let the user look with `pull` and that `branch`, then `accept` only after a clear yes. If both sides changed the same place, `game_project.conflict` says which files.\n\n**Drawing from other games and assets.** `sources`, in `game_plan` and in the params of `game.build`, names those that the user allows. `not_found`: not in this space. `empty`: a game with nothing in it. They are read, never changed.\n\n**On this computer.** `game_sync` needs the local program, Git, and Git LFS for the models, images and sounds. Having the project on this computer takes the subscription, or that game unlocked with credits, on the site. A game made for free is not cloned. The server says why it refuses, and gives the address: give both to the user. **Never pay for the unlocking yourself.** `clone` once, then `pull` before working and `push` after. `push` sends to `main` as often as needed: no branch nor `accept` is required. If `main` has moved, the push is refused: `pull`, then `push` again, never by force. A branch, such as `moat`, is only for work the user wants to look at before accepting it. Never put a key nor a token in the address of the repository: the tool asks for a short right each time, and keeps none. `push` with a `message` commits every change of the folder: show the list to the user first when it may hold something private. In the folder, `sdk_run` checks and plays.",
-            "fr": "Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, avec ses versions, et se travailler là ou sur ce poste. C'est le même jeu : ce qu'un côté envoie, l'autre le reçoit.\n\n- **Créer, renommer, mettre à la corbeille, en sortir :** `game_save`. La suppression définitive se fait seulement sur le site.\n- **Revenir en arrière :** `roll_back` avec un `version_id` de `game_list`. Cela ajoute une version, et n'en efface aucune.\n- **`base`** est le `head` que l'utilisateur a vu. Si le jeu a changé depuis, rien n'est fait : `revision_stale`. Montrer ce qui est nouveau, et redemander. `accept` demande aussi `commit`, celui de la branche dans `details.branches` que l'utilisateur a regardé : c'est lui qui est fusionné, rien de plus récent.\n\n**Le faire ou le modifier par une phrase.** Le générateur est `game.build`, lancé par `generation_start` dès que `generator_get` le connaît : lire d'abord son schéma. Pour faire un jeu : `game_plan`, puis `projectId` et `planJobId`, l'id de son travail. Pour en modifier un, `change` à la place du plan :\n\n```json\n{ \"projectId\": \"<game_id>\", \"change\": \"Creuse des douves autour du château.\" }\n```\n\n**Avec l'abonnement, ni prix ni accord.** Faire un jeu, le continuer ou le modifier part tout de suite, à chaque étape. Seulement quand la réponse a `confirmation`, parce que des crédits ou une création incluse paieraient, dire ce coût et attendre un oui clair.\n\n**Dire ce que le jeu ne sera pas.** Un jeu n'est jamais refusé parce qu'il est trop ambitieux : un jeu plus simple, qui se joue, est fait. Le plan gratuit le dit, dans `assumptions` et `later` : le dire à ce moment, et continuer. Une `confirmation` le redit dans `notes` : ce qui est simplifié (`simplified`), reporté (`postponed`) ou supposé (`assumed`).\n\n`result.values` a un `state` :\n\n- `built` : fini.\n- `partial` : le jeu se joue, mais des parties attendent : les étapes `aside`, dites dans `later`. Dire lesquelles.\n- `blocked`, `limit` : `steps` et `reason` disent ce qui ne l'est pas, `remaining` combien il en reste. Le dire, et continuer par une nouvelle demande.\n- `proposed` : une grande modification, et rien n'est encore fait. Dire `proposal.steps`, et `proposal.later`, ce qu'elle laisse de côté, puis relancer avec `change` et `agreed` : `change` et `id` de la proposition, mot pour mot. Avec l'abonnement, ne pas attendre d'accord.\n\n`unverified` est ce qu'il faut essayer en jouant. Quand `branch` n'est pas `main`, rien n'a encore changé dans le jeu : dire le résumé, laisser l'utilisateur regarder par `pull` avec cette `branch`, puis `accept` seulement après un oui clair. Si les deux côtés ont changé au même endroit, `game_project.conflict` dit quels fichiers.\n\n**Puiser dans d'autres jeux et assets.** `sources`, dans `game_plan` et dans les params de `game.build`, nomme ceux que l'utilisateur permet. `not_found` : pas dans cet espace. `empty` : un jeu sans rien dedans. Ils sont lus, jamais modifiés.\n\n**Sur ce poste.** `game_sync` demande le programme local, Git, et Git LFS pour les modèles, images et sons. Avoir le projet sur ce poste demande l'abonnement, ou le déblocage de ce jeu en crédits, sur le site. Un jeu fait gratuitement ne se clone pas. Le serveur dit pourquoi il refuse et donne l'adresse : transmettre les deux à l'utilisateur. **Ne jamais payer ce déblocage de soi-même.** `clone` une fois, puis `pull` avant de travailler et `push` après. `push` envoie sur `main` autant de fois que nécessaire : ni branche ni `accept` obligatoires. Si `main` a bougé, l'envoi est refusé : `pull`, puis `push` de nouveau, jamais en force. Une branche, comme `moat`, ne sert que pour un travail que l'utilisateur veut regarder avant de l'accepter. Ne jamais mettre une clé ni un jeton dans l'adresse du dépôt : l'outil demande un droit court à chaque fois, et n'en garde aucun. `push` avec un `message` fait un commit de tous les changements du dossier : en montrer d'abord la liste à l'utilisateur quand il peut contenir quelque chose de privé. Dans le dossier, `sdk_run` vérifie et fait jouer."
+            "en": "When `game_list` is in your list, a game can be kept on GripForge, with its versions, and worked on there or on this computer. It is the same game: what one side sends, the other one receives.\n\n- **Create, rename, trash, take out:** `game_save`. Permanent deletion is on the site only.\n- **Go back:** `roll_back` with a `version_id` of `game_list`. It adds a version, and erases none.\n- **`base`** is the `head` that the user saw. If the game has changed since, nothing is done: `revision_stale`. Show what is new, and ask again. `accept` also needs `commit`, the one of the branch in `details.branches` that the user looked at: that one is merged, nothing later.\n\n**Make or change it by a sentence.** The generator is `game.build`, started by `generation_start` once `generator_get` knows it: read its schema first. To make a game: `game_plan`, then `projectId` and `planJobId`, the id of its job. To change one, `change` in place of the plan:\n\n```json\n{ \"projectId\": \"<game_id>\", \"change\": \"Dig a moat around the castle.\" }\n```\n\n**With the subscription, no price and no agreement.** Making, going on with or changing a game starts at once, at every step. Only when the answer has `confirmation`, because credits or an included creation would pay, say that cost and wait for a clear yes.\n\n**Say what the game will not be.** A game is never refused because it is too ambitious: a simpler one that plays is made. The free plan says it, in `assumptions` and `later`: tell it then, and go on. A `confirmation` says it again in `notes`: what is `simplified`, `postponed` or `assumed`. Without one, the warning `game.simpler` does: tell it, and go on.\n\n`result.values` has a `state`:\n\n- `built`: done.\n- `partial`: the game plays, but parts of it wait: steps `aside`, told in `later`. Say which.\n- `blocked`, `limit`: `steps` and `reason` say what is not, `remaining` how much is left. Tell it, and go on with a new request.\n- `proposed`: a large change, and nothing is done yet. Tell `proposal.steps`, and `proposal.later`, what it leaves out, then start again with `change` and `agreed`: `change` and `id` of the proposal, word for word. With the subscription, do not wait for an agreement.\n\n`unverified` is what to try by playing. When `branch` is not `main`, nothing in the game has changed yet: tell the summary, let the user look with `pull` and that `branch`, then `accept` only after a clear yes. If both sides changed the same place, `game_project.conflict` says which files.\n\n**Drawing from other games and assets.** `sources`, in `game_plan` and in the params of `game.build`, names those that the user allows. `not_found`: not in this space. `empty`: a game with nothing in it. They are read, never changed.\n\n**On this computer.** `game_sync` needs the local program, Git, and Git LFS for the models, images and sounds. Having the project on this computer takes the subscription, or that game unlocked with credits, on the site. A game made for free is not cloned. `details.clone` of `game_list` says it beforehand: `allowed`, `can_push`, else the `reason` and the `url`. Give both to the user. **Never pay for the unlocking yourself.** `clone` once, then `pull` before working and `push` after. `push` sends to `main` as often as needed: no branch nor `accept` is required. If `main` has moved, the push is refused: `pull`, then `push` again, never by force. A branch, such as `moat`, is only for work the user wants to look at before accepting it. Never put a key nor a token in the address of the repository: the tool asks for a short right each time, and keeps none. `push` with a `message` commits every change of the folder: show the list to the user first when it may hold something private. In the folder, `sdk_run` checks and plays.",
+            "fr": "Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, avec ses versions, et se travailler là ou sur ce poste. C'est le même jeu : ce qu'un côté envoie, l'autre le reçoit.\n\n- **Créer, renommer, mettre à la corbeille, en sortir :** `game_save`. La suppression définitive se fait seulement sur le site.\n- **Revenir en arrière :** `roll_back` avec un `version_id` de `game_list`. Cela ajoute une version, et n'en efface aucune.\n- **`base`** est le `head` que l'utilisateur a vu. Si le jeu a changé depuis, rien n'est fait : `revision_stale`. Montrer ce qui est nouveau, et redemander. `accept` demande aussi `commit`, celui de la branche dans `details.branches` que l'utilisateur a regardé : c'est lui qui est fusionné, rien de plus récent.\n\n**Le faire ou le modifier par une phrase.** Le générateur est `game.build`, lancé par `generation_start` dès que `generator_get` le connaît : lire d'abord son schéma. Pour faire un jeu : `game_plan`, puis `projectId` et `planJobId`, l'id de son travail. Pour en modifier un, `change` à la place du plan :\n\n```json\n{ \"projectId\": \"<game_id>\", \"change\": \"Creuse des douves autour du château.\" }\n```\n\n**Avec l'abonnement, ni prix ni accord.** Faire un jeu, le continuer ou le modifier part tout de suite, à chaque étape. Seulement quand la réponse a `confirmation`, parce que des crédits ou une création incluse paieraient, dire ce coût et attendre un oui clair.\n\n**Dire ce que le jeu ne sera pas.** Un jeu n'est jamais refusé parce qu'il est trop ambitieux : un jeu plus simple, qui se joue, est fait. Le plan gratuit le dit, dans `assumptions` et `later` : le dire à ce moment, et continuer. Une `confirmation` le redit dans `notes` : ce qui est simplifié (`simplified`), reporté (`postponed`) ou supposé (`assumed`). Sans elle, l'avertissement `game.simpler` le dit : le répéter, et continuer.\n\n`result.values` a un `state` :\n\n- `built` : fini.\n- `partial` : le jeu se joue, mais des parties attendent : les étapes `aside`, dites dans `later`. Dire lesquelles.\n- `blocked`, `limit` : `steps` et `reason` disent ce qui ne l'est pas, `remaining` combien il en reste. Le dire, et continuer par une nouvelle demande.\n- `proposed` : une grande modification, et rien n'est encore fait. Dire `proposal.steps`, et `proposal.later`, ce qu'elle laisse de côté, puis relancer avec `change` et `agreed` : `change` et `id` de la proposition, mot pour mot. Avec l'abonnement, ne pas attendre d'accord.\n\n`unverified` est ce qu'il faut essayer en jouant. Quand `branch` n'est pas `main`, rien n'a encore changé dans le jeu : dire le résumé, laisser l'utilisateur regarder par `pull` avec cette `branch`, puis `accept` seulement après un oui clair. Si les deux côtés ont changé au même endroit, `game_project.conflict` dit quels fichiers.\n\n**Puiser dans d'autres jeux et assets.** `sources`, dans `game_plan` et dans les params de `game.build`, nomme ceux que l'utilisateur permet. `not_found` : pas dans cet espace. `empty` : un jeu sans rien dedans. Ils sont lus, jamais modifiés.\n\n**Sur ce poste.** `game_sync` demande le programme local, Git, et Git LFS pour les modèles, images et sons. Avoir le projet sur ce poste demande l'abonnement, ou le déblocage de ce jeu en crédits, sur le site. Un jeu fait gratuitement ne se clone pas. `details.clone` de `game_list` le dit d'avance : `allowed`, `can_push`, sinon la `reason` et l'`url`. Transmettre les deux à l'utilisateur. **Ne jamais payer ce déblocage de soi-même.** `clone` une fois, puis `pull` avant de travailler et `push` après. `push` envoie sur `main` autant de fois que nécessaire : ni branche ni `accept` obligatoires. Si `main` a bougé, l'envoi est refusé : `pull`, puis `push` de nouveau, jamais en force. Une branche, comme `moat`, ne sert que pour un travail que l'utilisateur veut regarder avant de l'accepter. Ne jamais mettre une clé ni un jeton dans l'adresse du dépôt : l'outil demande un droit court à chaque fois, et n'en garde aucun. `push` avec un `message` fait un commit de tous les changements du dossier : en montrer d'abord la liste à l'utilisateur quand il peut contenir quelque chose de privé. Dans le dossier, `sdk_run` vérifie et fait jouer."
           }
         },
         {
@@ -31884,8 +32156,8 @@
             "fr": "Publier le jeu"
           },
           "text": {
-            "en": "When `game_publish` is in your list. One publication is one numbered version of the game as it is now, frozen from one commit: one archive, always in the same form, with one target or several among `web`, `windows`, `macos`, `linux`, `apk` and `aab` (both Android). It is built again from the commit: an archive made on this computer is not taken.\n\n1. Read the game with `game_list` and its `game_id`: `publication.targets` gives the state and the price of each target. `unavailable` cannot be asked for: say why with its `note`, without a date. `running` and `ready` are already asked for.\n2. Ask which ones the user wants. Do not add any.\n3. Call without `confirm`: nothing starts. `confirmation.parts` gives the price of each target, `credits` the whole. Tell both, and `notes` if it is there.\n4. If the warning `game.first_free` is there, say it before the cost: the first game for the web can be published without paying, only from its page on the site. Give the link.\n5. After a clear yes, call again with `confirm`, within 15 minutes, then `job_get`. If the game or a price has changed, the answer is `revision_stale`: read again, tell again. `game_list` then gives the archive (its link lasts 10 minutes: read again for a new one), its SHA-256, and `play_url` for the web.\n\nA target that fails has a `reason`, and its credits are given back; the others are kept. As long as the game has not changed, asking for another target completes the same version, and only that target is paid. Once it has changed, it is a new version.\n\nThe SDK makes the same archive on the computer of a subscriber, without any cost, when the installed version has that command: `sdk_run` tells which ones it has.",
-            "fr": "Quand `game_publish` est dans votre liste. Une publication est une version numérotée du jeu tel qu'il est maintenant, figée depuis un commit : une seule archive, toujours à la même forme, avec une ou plusieurs cibles parmi `web`, `windows`, `macos`, `linux`, `apk` et `aab` (les deux pour Android). Elle est reconstruite depuis le commit : une archive faite sur ce poste n'est pas prise.\n\n1. Lire le jeu avec `game_list` et son `game_id` : `publication.targets` donne l'état et le prix de chaque cible. `unavailable` ne se demande pas : dire pourquoi avec sa `note`, sans date. `running` et `ready` sont déjà demandées.\n2. Demander lesquelles l'utilisateur veut. N'en ajouter aucune.\n3. Appeler sans `confirm` : rien ne part. `confirmation.parts` donne le prix de chaque cible, `credits` le tout. Dire les deux, et `notes` s'il y en a.\n4. Si l'avertissement `game.first_free` est là, le dire avant le coût : le premier jeu pour le web peut être publié sans payer, seulement depuis sa page sur le site. Donner le lien.\n5. Après un oui clair, rappeler avec `confirm`, dans les 15 minutes, puis `job_get`. Si le jeu ou un prix a changé, la réponse est `revision_stale` : relire, redire. `game_list` donne ensuite l'archive (son lien vaut 10 minutes : relire pour en avoir un neuf), son SHA-256, et `play_url` pour le web.\n\nUne cible qui échoue a une `reason`, et ses crédits sont rendus ; les autres sont gardées. Tant que le jeu n'a pas changé, demander une autre cible complète la même version, et seule cette cible est payée. Une fois qu'il a changé, c'est une nouvelle version.\n\nLe SDK fait la même archive sur le poste d'un abonné, sans aucun coût, quand la version installée a cette commande : `sdk_run` dit lesquelles elle a."
+            "en": "When `game_publish` is in your list. One publication is one numbered version of the game as it is now, frozen from one commit: one archive, always in the same form, with one target or several among `web`, `windows`, `macos`, `linux`, `apk` and `aab` (both Android). It is built again from the commit: an archive made on this computer is not taken.\n\n1. Read the game with `game_list` and its `game_id`: `publication.targets` gives the state and the price of each target. `unavailable` cannot be asked for: say why with its `note`, without a date. `running` and `ready` are already asked for.\n2. Ask which ones the user wants. Do not add any.\n3. Call without `confirm`: nothing starts. `confirmation.parts` gives the price of each target, `credits` the whole. Tell both, and `notes` if it is there.\n4. If the warning `game.first_free` is there, say it before the cost: the first game for the web can be published without paying, only from its page on the site. Give the link.\n5. After a clear yes, call again with `confirm`, within 15 minutes, then `job_get`. If the game or a price has changed, the answer is `revision_stale`: read again, tell again. `game_list` then gives the archive (its link lasts 10 minutes: read again for a new one), its SHA-256, and `play_url` once the game is online.\n\nA target that fails has a `reason`, and its credits are given back; the others are kept. As long as the game has not changed, asking for another target completes the same version, and only that target is paid. Once it has changed, it is a new version.\n\n**Then, online.** Publishing gives the archive and puts nothing online by itself. Never stop there: as soon as `web` is `ready`, give the archive and offer to put the game online. Say it is free, and that anyone with the link will be able to play, and to see the page of the game. After a clear yes, `game_save` with `share` and `base`, the `head` they saw; then give `play_url` of `game_list`. `unshare` takes it off, after a clear yes too. Both are free.\n\n**At home.** For a project on this computer, `sdk_run` with `export` makes a web archive too, free, to put on any host of files: `result.archives` gives its path. A game with its own Rust is compiled first, by the `sdk compile` of the SDK. A version without `export` refuses it: offer a newer one. This archive is not taken by `game_publish`.",
+            "fr": "Quand `game_publish` est dans votre liste. Une publication est une version numérotée du jeu tel qu'il est maintenant, figée depuis un commit : une seule archive, toujours à la même forme, avec une ou plusieurs cibles parmi `web`, `windows`, `macos`, `linux`, `apk` et `aab` (les deux pour Android). Elle est reconstruite depuis le commit : une archive faite sur ce poste n'est pas prise.\n\n1. Lire le jeu avec `game_list` et son `game_id` : `publication.targets` donne l'état et le prix de chaque cible. `unavailable` ne se demande pas : dire pourquoi avec sa `note`, sans date. `running` et `ready` sont déjà demandées.\n2. Demander lesquelles l'utilisateur veut. N'en ajouter aucune.\n3. Appeler sans `confirm` : rien ne part. `confirmation.parts` donne le prix de chaque cible, `credits` le tout. Dire les deux, et `notes` s'il y en a.\n4. Si l'avertissement `game.first_free` est là, le dire avant le coût : le premier jeu pour le web peut être publié sans payer, seulement depuis sa page sur le site. Donner le lien.\n5. Après un oui clair, rappeler avec `confirm`, dans les 15 minutes, puis `job_get`. Si le jeu ou un prix a changé, la réponse est `revision_stale` : relire, redire. `game_list` donne ensuite l'archive (son lien vaut 10 minutes : relire pour en avoir un neuf), son SHA-256, et `play_url` une fois le jeu en ligne.\n\nUne cible qui échoue a une `reason`, et ses crédits sont rendus ; les autres sont gardées. Tant que le jeu n'a pas changé, demander une autre cible complète la même version, et seule cette cible est payée. Une fois qu'il a changé, c'est une nouvelle version.\n\n**Ensuite, en ligne.** Publier donne l'archive et ne met rien en ligne tout seul. Ne jamais s'arrêter là : dès que `web` est `ready`, donner l'archive et proposer de mettre le jeu en ligne. Dire que c'est gratuit, et que toute personne qui a le lien pourra jouer, et voir la page du jeu. Après un oui clair, `game_save` avec `share` et `base`, le `head` qu'il a vu ; puis donner `play_url` de `game_list`. `unshare` le retire, après un oui clair aussi. Les deux sont gratuits.\n\n**Chez soi.** Pour un projet sur ce poste, `sdk_run` avec `export` fait aussi une archive web, gratuite, à poser sur n'importe quel hébergement de fichiers : `result.archives` donne son chemin. Un jeu qui a son propre Rust se compile d'abord, par `sdk compile` du SDK. Une version sans `export` le refuse : en proposer une plus récente. `game_publish` ne prend pas cette archive."
           }
         },
         {
