@@ -83,6 +83,15 @@
       "destructiveHint": false
     },
     {
+      "id": "plan",
+      "meaning": {
+        "en": "Prepare the steps of a work, without doing it.",
+        "fr": "Préparer les étapes d'un travail, sans le faire."
+      },
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    {
       "id": "start",
       "meaning": {
         "en": "Begin something that takes time.",

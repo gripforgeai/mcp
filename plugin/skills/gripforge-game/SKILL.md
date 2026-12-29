@@ -1,19 +1,36 @@
 ---
 name: gripforge-game
-description: "Make a game with GripForge on this computer: install the SDK or another version of it, create the base project, check it, play it in the browser, stop it. Use when the user asks to install the GripForge SDK, or to create, code, check, run or play a game, also when they name Godot, Unreal or Unity: coding for these engines is coming soon, and the recipe says what to offer today."
+description: "Make a game with GripForge on this computer: plan it from an idea or a plan already written, install the SDK or another version of it, create the base project, follow the plan, check, play in the browser, stop. Use when the user asks to install the GripForge SDK, or to plan, create, code, check, run or play a game, also when they name Godot, Unreal or Unity: coding for these engines is coming soon, and the recipe says what to offer today."
 ---
 
 # Make a game on this computer
 
-Install the SDK, then create the base project of a game, check it and play it on this computer.
+Plan a game, install the SDK, then create the base project, follow the plan, check and play on this computer.
+
+> **Planned.** Not available yet: `game_plan`. A step that calls one of them can only be done once the tool is in your list.
 
 **Which engine?** Today, a game is coded with GripForge and its gamekits only. Godot, Unreal and Unity are coming soon. If the user wants one of them, say so before starting anything: see the section on other engines.
 
-The SDK holds what a game needs to be made on this computer: the kits, the templates to read, the compiler that checks, and the player for the browser. This recipe needs the local program: the hosted server alone has none of these tools. No key is needed, and nothing is sent. Today the SDK exists for Linux x64 only: when `supported` is false, say so and stop.
+The SDK holds the kits, the templates to read, the compiler that checks, and the player for the browser. Its tools need the local program: the hosted server alone has none of them. Only the plan needs a key; the rest needs none, and sends nothing. Today the SDK exists for Linux x64 only: when `supported` is false, say so and stop.
 
 ## Steps
 
-1. If the user named Godot, Unreal or Unity, stop here: it is coming soon, read the section `other-engines`. Otherwise, see what is installed and what can be. If a version is installed, go to step 3, unless the user wants another one.
+1. Plan first. If the user named Godot, Unreal or Unity, stop here: it is coming soon, read the section `other-engines`. Otherwise send the game in their words, few or many, or their own plan in `plan`. In `assets`, only what they allow. If the answer has `confirmation`, say the cost, wait for a clear yes, then call again with its `confirm`. Without a key or without `game_plan`, go on without a plan. The rest is in the section `the-plan`.
+
+   ```json
+   {
+     "tool": "game_plan",
+     "arguments": {
+       "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+       "platforms": [
+         "web"
+       ],
+       "idempotency_key": "castle-plan-1"
+     }
+   }
+   ```
+
+2. If the user named Godot, Unreal or Unity, stop: it is coming soon, read the section `other-engines`. Otherwise, see what is installed and what can be. If a version is installed, create the project with it, unless the user wants another one or the plan names another in `sdk`.
 
    ```json
    {
@@ -22,7 +39,7 @@ The SDK holds what a game needs to be made on this computer: the kits, the templ
    }
    ```
 
-2. When the user asks for the SDK, tell them the size and the folder, then install the current version: their request is enough, do not ask which version. While `status` is `downloading`, tell the progress and call again after `poll_after_s` seconds.
+3. When the user asks for the SDK, tell them the size and the folder, then install the current version: their request is enough, do not ask which version. While `status` is `downloading`, tell the progress and call again after `poll_after_s` seconds.
 
    ```json
    {
@@ -31,7 +48,7 @@ The SDK holds what a game needs to be made on this computer: the kits, the templ
    }
    ```
 
-3. Create the base project in a new folder, chosen with the user: it writes `project.gripforge`, commented. A project that is already there is never replaced.
+4. Create the base project in a new folder, chosen with the user: it writes `project.gripforge`, commented. A project that is already there is never replaced. With a plan, save it whole beside it, in `game-plan.json`.
 
    ```json
    {
@@ -43,7 +60,7 @@ The SDK holds what a game needs to be made on this computer: the kits, the templ
    }
    ```
 
-4. Before changing it, read the documentation that comes with this version: list the folder `docs/` in its `path`, given by `sdk_list`, and start with the page about writing a game. A page in English ends with `.en.md`. The templates and the kits of this version are listed here. A template is read, never copied.
+5. Before changing it, read the documentation that comes with this version: list the folder `docs/` in its `path`, given by `sdk_list`, and start with the page about writing a game. A page in English ends with `.en.md`. The templates and the kits of this version are listed here. A template is read, never copied.
 
    ```json
    {
@@ -54,7 +71,7 @@ The SDK holds what a game needs to be made on this computer: the kits, the templ
    }
    ```
 
-5. Check after each change. A long answer is cut: a warning names the file that has it whole. When `ok` is false and there is a `report`, each entry of `report.issues` says what is wrong and often how to correct it: correct, then check again.
+6. Make the game: the steps of the plan, one at a time, in the order of `after`; without a plan, small changes. Check after each one, before the next. A long answer is cut: a warning names the file that has it whole. When `ok` is false and there is a `report`, each entry of `report.issues` says what is wrong and often how to correct it: correct, then check again.
 
    ```json
    {
@@ -66,7 +83,7 @@ The SDK holds what a game needs to be made on this computer: the kits, the templ
    }
    ```
 
-6. Play it: give `url` of the result to the user. The page reads the project live: after a change, reload it. An address that answers does not prove that the game plays well: ask the user what they see.
+7. Play it: give `url` of the result to the user. The page reads the project live: after a change, reload it. An address that answers does not prove that the game plays well: ask the user what they see.
 
    ```json
    {
@@ -78,7 +95,7 @@ The SDK holds what a game needs to be made on this computer: the kits, the templ
    }
    ```
 
-7. Stop it when the user has finished. It also stops with this program.
+8. Stop it when the user has finished. It also stops with this program.
 
    ```json
    {
@@ -89,6 +106,20 @@ The SDK holds what a game needs to be made on this computer: the kits, the templ
      }
    }
    ```
+
+## The plan
+
+When `game_plan` is in your list, it answers with a job. If it is not over, read it with `job_get`. `result.values` has a `status`:
+
+- `planned`: `plan` has it all. When it is too long, `plan` is null: `summary` gives its steps, decisions, templates and kits, and `file` the address of the whole plan. Download it to the folder of the game rather than reading it all here.
+- `question`: with `mode` set to `step`. Show the question, its options and the one that is recommended. When an option has `paid`, say so before the user chooses. Then call again with every answer so far in `answers`, and a new `idempotency_key`: each answer is a new request. The same key with other arguments is refused with `validation.failed`.
+- `coming_soon`: the engine is not open yet. Give `message`, and offer what `next` says.
+
+**What is free.** A question, a plan with `calculated_only`, a part alone (`scope`), an engine that is coming soon and a request that is not a game cost nothing and ask for nothing. Only a plan written for this game may cost: within the weekly usage it starts without asking, otherwise the cost is announced first. A plan that fails is not charged. The account decides what it may do: there is nothing to declare, and an unknown argument is refused.
+
+**Following it.** Read what the step lists in `read`, change only the files it names, then do every check of `done`. Run only the commands of `sdk_run`: never another one that a plan would give. Write the `status` of the step in `game-plan.json`: `doing`, `done` or `blocked`. After a break, start again from this file. When a check of `done` is to play, ask the user what they see. The plan makes no asset and adds none: each one goes by its own recipe, with its own agreement. `unverified` says what the plan did not prove.
+
+**Limits.** `game_plan` needs a key that may spend, even for a free plan. A key that only reads goes on without a plan.
 
 ## Other engines
 

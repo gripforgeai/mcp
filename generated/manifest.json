@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:b0b756dab5e4b4c59b3b6cb4af0898c4070fb9016fe6c29bf4bf81e53a87cf90",
+  "fingerprint": "sha256:3f0a0bc3c30f0791a317d02853b32a76160b6cae4fa88854152fbd7565d21a1a",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job: job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team, game. All: mcp/guides. More: doc_search.",
   "categories": [
@@ -4033,6 +4033,13 @@
         "en": "Install the SDK, then create, check and play a game on this computer.",
         "fr": "Installer le SDK, puis créer, vérifier et jouer un jeu sur ce poste."
       }
+    },
+    {
+      "id": "plan",
+      "title": {
+        "en": "Turn an idea of a game into a plan that can be followed step by step.",
+        "fr": "Faire d'une idée de jeu un plan qui se suit étape par étape."
+      }
     }
   ],
   "errors": [
@@ -4795,6 +4802,41 @@
       }
     },
     {
+      "code": "game.not_a_game",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: the request does not describe a game. Ask the user what they want to play, then call again with a new idempotency_key. For an asset alone, see generator_list.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : la demande ne décrit pas un jeu. Demander à l'utilisateur à quoi il veut jouer, puis rappeler avec une nouvelle idempotency_key. Pour un asset seul, voir generator_list."
+      }
+    },
+    {
+      "code": "game.sdk_version_unknown",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: this version of the SDK does not exist. Leave sdk_version out for the current one, or give one that sdk_list shows.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : cette version du SDK n'existe pas. Ne pas donner sdk_version pour avoir la courante, ou en donner une que montre sdk_list."
+      }
+    },
+    {
+      "code": "game.sdk_unavailable",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: the server cannot read the SDK for the moment. Try again later with the same arguments, or make the game without a plan: doc_get mcp/guides/game.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : le serveur ne peut pas lire le SDK pour le moment. Réessayer plus tard avec les mêmes arguments, ou faire le jeu sans plan : doc_get mcp/guides/game."
+      }
+    },
+    {
+      "code": "game.sdk_publishing",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: a version of the SDK is being published. Call again in a few minutes with the same arguments.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : une version du SDK est en cours de publication. Rappeler dans quelques minutes avec les mêmes arguments."
+      }
+    },
+    {
+      "code": "game.plan_failed",
+      "how_to_fix": {
+        "en": "Tell the user that this plan could not be written and that they pay nothing for it. Do not start it again by yourself: offer a calculated plan, free (calculated_only), or another attempt, a new request with a new idempotency_key.",
+        "fr": "Dire à l'utilisateur que ce plan n'a pas pu être écrit et qu'il n'est débité de rien. Ne pas relancer de soi-même : proposer un plan calculé, gratuit (calculated_only), ou un autre essai, une nouvelle demande avec une nouvelle idempotency_key."
+      }
+    },
+    {
       "code": "sdk.system_unsupported",
       "how_to_fix": {
         "en": "Tell the user that no version exists for this system yet. Do not look for another way: there is none.",
@@ -5157,6 +5199,396 @@
         }
       }
     },
+    "game/planned": {
+      "description": "A plan, a question for the user, or an engine that is not open yet.",
+      "x-fr": "Un plan, une question pour l'utilisateur, ou un moteur qui n'est pas encore ouvert.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "status",
+        "engine",
+        "plan",
+        "summary",
+        "file",
+        "question",
+        "coming_soon"
+      ],
+      "properties": {
+        "schema": {
+          "const": "gripforge.game-planned/1"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "planned",
+            "question",
+            "coming_soon"
+          ]
+        },
+        "engine": {
+          "type": "string",
+          "enum": [
+            "gripforge",
+            "godot",
+            "unreal",
+            "unity"
+          ]
+        },
+        "plan": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "The whole plan, gripforge.game-plan/2, up to 20,000 characters of JSON. Beyond: null, see summary and file.",
+          "x-fr": "Le plan entier, gripforge.game-plan/2, jusqu'à 20 000 caractères de JSON. Au-delà : null, voir summary et file."
+        },
+        "summary": {
+          "description": "In place of a plan that is too long to be given here.",
+          "x-fr": "À la place d'un plan trop long pour être donné ici.",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "steps",
+                "decisions",
+                "templates",
+                "kits"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "title",
+                      "after"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "after": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The steps to finish before this one.",
+                        "x-fr": "Les étapes à finir avant celle-ci."
+                      }
+                    }
+                  }
+                },
+                "decisions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "choice"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "choice": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "templates": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "kits": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "file": {
+          "description": "The whole plan, whatever its size: to keep in the folder of the game, next to project.gripforge.",
+          "x-fr": "Le plan entier, quelle que soit sa taille : à garder dans le dossier du jeu, à côté de project.gripforge.",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "url",
+                "url_expires_at",
+                "size_bytes",
+                "sha256"
+              ],
+              "properties": {
+                "name": {
+                  "const": "game-plan.json"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "url_expires_at": {
+                  "type": "string",
+                  "description": "ISO 8601, UTC. Reading the job again gives a new address.",
+                  "x-fr": "ISO 8601, UTC. Relire le travail donne une nouvelle adresse."
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "question": {
+          "description": "Mode step: what to ask the user now.",
+          "x-fr": "Mode step : ce qu'il faut demander maintenant à l'utilisateur.",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "question_id",
+                "question",
+                "options",
+                "remaining"
+              ],
+              "properties": {
+                "question_id": {
+                  "type": "string",
+                  "description": "Give it back in answers.",
+                  "x-fr": "À rendre dans answers."
+                },
+                "question": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "choice",
+                      "title",
+                      "why",
+                      "recommended",
+                      "paid"
+                    ],
+                    "properties": {
+                      "choice": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "why": {
+                        "type": "string"
+                      },
+                      "recommended": {
+                        "type": "boolean"
+                      },
+                      "paid": {
+                        "type": "boolean",
+                        "description": "True: this choice uses the weekly usage, credits or an included creation. Tell the user before they choose.",
+                        "x-fr": "Vrai : ce choix prend sur l'usage de la semaine, des crédits ou une création incluse. Le dire à l'utilisateur avant qu'il choisisse."
+                      }
+                    }
+                  }
+                },
+                "remaining": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Questions left, this one included.",
+                  "x-fr": "Questions restantes, celle-ci comprise."
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coming_soon": {
+          "description": "The engine asked for is not open yet: free, and no date is given.",
+          "x-fr": "Le moteur demandé n'est pas encore ouvert : gratuit, et sans date.",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "message",
+                "next"
+              ],
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "description": "For the user, in their language.",
+                  "x-fr": "Pour l'utilisateur, dans sa langue."
+                },
+                "next": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "title"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "enum": [
+                          "gamekits",
+                          "export_assets"
+                        ]
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "engine": {
+                        "const": "gripforge",
+                        "description": "The engine to send for this choice.",
+                        "x-fr": "Le moteur à envoyer pour ce choix."
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "planned"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "file": {
+                "type": "object"
+              },
+              "question": {
+                "type": "null"
+              },
+              "coming_soon": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "question"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "question": {
+                "type": "object"
+              },
+              "coming_soon": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "coming_soon"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "plan": {
+                "type": "null"
+              },
+              "summary": {
+                "type": "null"
+              },
+              "file": {
+                "type": "null"
+              },
+              "question": {
+                "type": "null"
+              },
+              "coming_soon": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "file": {
+                "type": "object"
+              },
+              "plan": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "summary": {
+                "type": "object"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "summary": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
     "generator/generator": {
       "type": "object",
       "additionalProperties": false,
@@ -5254,6 +5686,106 @@
       "x-fr": "Paramètres de ce générateur : generator_get donne leur schéma. versionId prend un version_id d'asset_get ; absent : la dernière version prête."
     },
     "job/job": {
+      "x-short": {
+        "whole_in": "job_get",
+        "schema": {
+          "type": "object",
+          "description": "What each field means: see job_get.",
+          "x-fr": "Le sens de chaque champ : voir job_get.",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "status",
+            "progress"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Pass it as job_id.",
+              "x-fr": "À passer dans job_id."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "generation",
+                "import",
+                "studio"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "queued",
+                "running",
+                "waiting_user",
+                "succeeded",
+                "failed",
+                "cancelled"
+              ]
+            },
+            "progress": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cost": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "charged": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "poll_after_s": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Seconds to wait before job_get. Null when the job is over.",
+              "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+            },
+            "created_at": {
+              "type": "string"
+            },
+            "result": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "error": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "studio_url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "next": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        }
+      },
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -5337,17 +5869,6 @@
           "x-fr": "Quand il a été demandé : ISO 8601, UTC."
         },
         "result": {
-          "x-short": {
-            "whole_in": "job_get",
-            "schema": {
-              "type": [
-                "object",
-                "null"
-              ],
-              "description": "Assets created, or values made: see job_get.",
-              "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
-            }
-          },
           "anyOf": [
             {
               "type": "object",
@@ -5412,17 +5933,6 @@
           ]
         },
         "error": {
-          "x-short": {
-            "whole_in": "job_get",
-            "schema": {
-              "type": [
-                "object",
-                "null"
-              ],
-              "description": "code, message, how_to_fix: see job_get.",
-              "x-fr": "code, message, how_to_fix : voir job_get."
-            }
-          },
           "anyOf": [
             {
               "type": "object",
@@ -5490,17 +6000,6 @@
           ]
         },
         "next": {
-          "x-short": {
-            "whole_in": "job_get",
-            "schema": {
-              "type": [
-                "object",
-                "null"
-              ],
-              "description": "The next call: tool, args, as in job_get.",
-              "x-fr": "L'appel suivant : tool, args, comme dans job_get."
-            }
-          },
           "description": "The next call, ready to send.",
           "x-fr": "L'appel suivant, prêt à envoyer.",
           "anyOf": [
@@ -5536,6 +6035,106 @@
       ],
       "properties": {
         "job": {
+          "x-short": {
+            "whole_in": "job_get",
+            "schema": {
+              "type": "object",
+              "description": "What each field means: see job_get.",
+              "x-fr": "Le sens de chaque champ : voir job_get.",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "status",
+                "progress"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Pass it as job_id.",
+                  "x-fr": "À passer dans job_id."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "generation",
+                    "import",
+                    "studio"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "queued",
+                    "running",
+                    "waiting_user",
+                    "succeeded",
+                    "failed",
+                    "cancelled"
+                  ]
+                },
+                "progress": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "cost": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "charged": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "poll_after_s": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Seconds to wait before job_get. Null when the job is over.",
+                  "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "error": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "studio_url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "next": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
           "type": "object",
           "additionalProperties": false,
           "required": [
@@ -5619,17 +6218,6 @@
               "x-fr": "Quand il a été demandé : ISO 8601, UTC."
             },
             "result": {
-              "x-short": {
-                "whole_in": "job_get",
-                "schema": {
-                  "type": [
-                    "object",
-                    "null"
-                  ],
-                  "description": "Assets created, or values made: see job_get.",
-                  "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
-                }
-              },
               "anyOf": [
                 {
                   "type": "object",
@@ -5694,17 +6282,6 @@
               ]
             },
             "error": {
-              "x-short": {
-                "whole_in": "job_get",
-                "schema": {
-                  "type": [
-                    "object",
-                    "null"
-                  ],
-                  "description": "code, message, how_to_fix: see job_get.",
-                  "x-fr": "code, message, how_to_fix : voir job_get."
-                }
-              },
               "anyOf": [
                 {
                   "type": "object",
@@ -5772,17 +6349,6 @@
               ]
             },
             "next": {
-              "x-short": {
-                "whole_in": "job_get",
-                "schema": {
-                  "type": [
-                    "object",
-                    "null"
-                  ],
-                  "description": "The next call: tool, args, as in job_get.",
-                  "x-fr": "L'appel suivant : tool, args, comme dans job_get."
-                }
-              },
               "description": "The next call, ready to send.",
               "x-fr": "L'appel suivant, prêt à envoyer.",
               "anyOf": [
@@ -5840,8 +6406,8 @@
               "items": {
                 "type": "object"
               },
-              "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-              "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+              "description": "Advice: code, message, how_to_fix, as in job_get.",
+              "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
             }
           }
         }
@@ -6050,6 +6616,106 @@
         "job": {
           "anyOf": [
             {
+              "x-short": {
+                "whole_in": "job_get",
+                "schema": {
+                  "type": "object",
+                  "description": "What each field means: see job_get.",
+                  "x-fr": "Le sens de chaque champ : voir job_get.",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "status",
+                    "progress"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Pass it as job_id.",
+                      "x-fr": "À passer dans job_id."
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "generation",
+                        "import",
+                        "studio"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "queued",
+                        "running",
+                        "waiting_user",
+                        "succeeded",
+                        "failed",
+                        "cancelled"
+                      ]
+                    },
+                    "progress": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "cost": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "charged": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "poll_after_s": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Seconds to wait before job_get. Null when the job is over.",
+                      "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "studio_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "next": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
               "type": "object",
               "additionalProperties": false,
               "required": [
@@ -6133,17 +6799,6 @@
                   "x-fr": "Quand il a été demandé : ISO 8601, UTC."
                 },
                 "result": {
-                  "x-short": {
-                    "whole_in": "job_get",
-                    "schema": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "description": "Assets created, or values made: see job_get.",
-                      "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
-                    }
-                  },
                   "anyOf": [
                     {
                       "type": "object",
@@ -6208,17 +6863,6 @@
                   ]
                 },
                 "error": {
-                  "x-short": {
-                    "whole_in": "job_get",
-                    "schema": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "description": "code, message, how_to_fix: see job_get.",
-                      "x-fr": "code, message, how_to_fix : voir job_get."
-                    }
-                  },
                   "anyOf": [
                     {
                       "type": "object",
@@ -6286,17 +6930,6 @@
                   ]
                 },
                 "next": {
-                  "x-short": {
-                    "whole_in": "job_get",
-                    "schema": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "description": "The next call: tool, args, as in job_get.",
-                      "x-fr": "L'appel suivant : tool, args, comme dans job_get."
-                    }
-                  },
                   "description": "The next call, ready to send.",
                   "x-fr": "L'appel suivant, prêt à envoyer.",
                   "anyOf": [
@@ -6383,8 +7016,8 @@
               "items": {
                 "type": "object"
               },
-              "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-              "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+              "description": "Advice: code, message, how_to_fix, as in job_get.",
+              "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
             }
           }
         }
@@ -7200,6 +7833,14 @@
           "description": "After a clear yes of the user to this cost, call again with the same arguments and this value.",
           "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
         }
+      },
+      "x-short": {
+        "whole_in": "generation_start",
+        "schema": {
+          "type": "object",
+          "description": "pays, credits or units to say to the user, out_of_pack, and confirm to send after their yes: as in generation_start.",
+          "x-fr": "pays, credits ou units à dire à l'utilisateur, out_of_pack, et confirm à envoyer après son oui : comme dans generation_start."
+        }
       }
     },
     "spend/spendResult": {
@@ -7216,6 +7857,106 @@
           "x-fr": "Le travail lancé. Null : rien n'a été lancé, voir confirmation.",
           "anyOf": [
             {
+              "x-short": {
+                "whole_in": "job_get",
+                "schema": {
+                  "type": "object",
+                  "description": "What each field means: see job_get.",
+                  "x-fr": "Le sens de chaque champ : voir job_get.",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "status",
+                    "progress"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Pass it as job_id.",
+                      "x-fr": "À passer dans job_id."
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "generation",
+                        "import",
+                        "studio"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "queued",
+                        "running",
+                        "waiting_user",
+                        "succeeded",
+                        "failed",
+                        "cancelled"
+                      ]
+                    },
+                    "progress": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "cost": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "charged": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "poll_after_s": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Seconds to wait before job_get. Null when the job is over.",
+                      "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "studio_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "next": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
               "type": "object",
               "additionalProperties": false,
               "required": [
@@ -7299,17 +8040,6 @@
                   "x-fr": "Quand il a été demandé : ISO 8601, UTC."
                 },
                 "result": {
-                  "x-short": {
-                    "whole_in": "job_get",
-                    "schema": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "description": "Assets created, or values made: see job_get.",
-                      "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
-                    }
-                  },
                   "anyOf": [
                     {
                       "type": "object",
@@ -7374,17 +8104,6 @@
                   ]
                 },
                 "error": {
-                  "x-short": {
-                    "whole_in": "job_get",
-                    "schema": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "description": "code, message, how_to_fix: see job_get.",
-                      "x-fr": "code, message, how_to_fix : voir job_get."
-                    }
-                  },
                   "anyOf": [
                     {
                       "type": "object",
@@ -7452,17 +8171,6 @@
                   ]
                 },
                 "next": {
-                  "x-short": {
-                    "whole_in": "job_get",
-                    "schema": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "description": "The next call: tool, args, as in job_get.",
-                      "x-fr": "L'appel suivant : tool, args, comme dans job_get."
-                    }
-                  },
                   "description": "The next call, ready to send.",
                   "x-fr": "L'appel suivant, prêt à envoyer.",
                   "anyOf": [
@@ -7580,6 +8288,14 @@
                   "description": "After a clear yes of the user to this cost, call again with the same arguments and this value.",
                   "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
                 }
+              },
+              "x-short": {
+                "whole_in": "generation_start",
+                "schema": {
+                  "type": "object",
+                  "description": "pays, credits or units to say to the user, out_of_pack, and confirm to send after their yes: as in generation_start.",
+                  "x-fr": "pays, credits ou units à dire à l'utilisateur, out_of_pack, et confirm à envoyer après son oui : comme dans generation_start."
+                }
               }
             },
             {
@@ -7618,8 +8334,8 @@
               "items": {
                 "type": "object"
               },
-              "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-              "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+              "description": "Advice: code, message, how_to_fix, as in job_get.",
+              "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
             }
           }
         }
@@ -7847,8 +8563,8 @@
           "items": {
             "type": "object"
           },
-          "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-          "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+          "description": "Advice: code, message, how_to_fix, as in job_get.",
+          "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
         }
       }
     }
@@ -8233,8 +8949,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -8485,7 +9201,7 @@
         "fr": "Choisir ce qui paie d'abord"
       },
       "description": {
-        "en": "Change what pays a generation first (subscription usage, included creations or credits), or the part of the weekly usage from which a warning is given. Only when the user explicitly asks; never to work around an empty reserve. It applies to the whole account. Nothing is bought or charged. Recipe: doc_get mcp/guides/credits.",
+        "en": "Change what pays a generation first (subscription usage, included creations or credits), or the part of the weekly usage that gives a warning. Only when the user explicitly asks; never to work around an empty reserve. It applies to the whole account. Nothing is bought or charged. Recipe: doc_get mcp/guides/credits.",
         "fr": "Changer ce qui paie d'abord une génération (usage de l'abonnement, créations incluses ou crédits), ou la part de l'usage de la semaine à partir de laquelle un avertissement est donné. Seulement quand l'utilisateur le demande explicitement ; jamais pour contourner une réserve vide. Vaut pour tout le compte. Rien n'est acheté ni débité. Recette : doc_get mcp/guides/credits."
       },
       "input": {
@@ -8570,8 +9286,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -8649,7 +9365,7 @@
         "fr": "Retirer un membre ou annuler une invitation"
       },
       "description": {
-        "en": "Remove a member from the space of this key: they lose access to it at once. Or cancel an invitation: its link stops working. Two steps: without confirm, nothing is done and the answer says who would be removed. Show it, get a clear yes from the user, then call again with its confirm. Each time. The owner is never removed. Recipe: doc_get mcp/guides/team.",
+        "en": "Remove a member from the space of this key: they lose access at once. Or cancel an invitation: its link stops working. Two steps: without confirm, nothing is done and the answer says who would be removed. Show it, get a clear yes from the user, then call again with its confirm. Each time. The owner is never removed. Recipe: doc_get mcp/guides/team.",
         "fr": "Retire un membre de l'espace de cette clé : il en perd l'accès aussitôt. Ou annule une invitation : son lien ne marche plus. Deux temps : sans confirm, rien n'est fait et la réponse dit qui serait retiré. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois. Le propriétaire n'est jamais retiré. Recette : doc_get mcp/guides/team."
       },
       "input": {
@@ -8841,8 +9557,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -8966,7 +9682,7 @@
         "fr": "Lire l'équipe de l'espace"
       },
       "description": {
-        "en": "Team of the space of this key: its members with their role, and the invitations still open. can_manage says whether the account of the key may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Changes nothing. Recipe: doc_get mcp/guides/team.",
+        "en": "Team of the space of this key: its members with their role, and the invitations still open. can_manage: whether the key may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Changes nothing. Recipe: doc_get mcp/guides/team.",
         "fr": "Équipe de l'espace de cette clé : ses membres avec leur rôle, et les invitations encore ouvertes. can_manage dit si le compte de la clé peut inviter, changer un rôle ou retirer quelqu'un. Donne les adresses e-mail d'autres personnes : ne s'en servir que pour ce que l'utilisateur demande. Ne change rien. Recette : doc_get mcp/guides/team."
       },
       "input": {
@@ -9139,8 +9855,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -9426,8 +10142,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -9595,7 +10311,7 @@
         "fr": "Copier un asset dans Mes assets"
       },
       "description": {
-        "en": "Copy an asset into the assets of the user: one of the community, or one of their own (asset_id). A free copy with its files, that can then be changed. It takes storage, and each call makes a new copy. The description, the images and the publication are not copied. project_id sorts the copy into a project. A community pack comes with the assets it holds, in a project of its own.",
+        "en": "Copy an asset into the assets of the user: one of the community, or one of their own (asset_id). A free copy with its files, that can be changed. It takes storage; each call makes a new one. The description, the images and the publication are not copied. project_id sorts the copy into a project. A community pack comes with its assets, in a project of its own.",
         "fr": "Copie un asset dans ceux de l'utilisateur : un asset de la communauté, ou l'un des siens (asset_id). Copie gratuite, avec ses fichiers, modifiable ensuite. Elle prend du stockage, et chaque appel en fait une nouvelle. Ni la description, ni les images, ni la publication ne sont copiées. project_id range la copie dans un projet. Un pack de la communauté arrive avec ses assets, dans un projet à lui."
       },
       "input": {
@@ -9715,8 +10431,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -10073,8 +10789,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -10301,7 +11017,7 @@
         "fr": "Télécharger un asset"
       },
       "description": {
-        "en": "Save the files of an asset in a folder of this computer. Give asset_id for an asset of the user, or community_id for a published one. Each file is checked before it takes its place. A file that is already there is never replaced, unless overwrite is true. Recipe: doc_get mcp/guides/export.",
+        "en": "Save the files of an asset in a folder of this computer. asset_id: an asset of the user; community_id: a published one. Each file is checked before it takes its place. A file already there is never replaced, unless overwrite is true. Recipe: doc_get mcp/guides/export.",
         "fr": "Enregistrer les fichiers d'un asset dans un dossier de ce poste. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. Chaque fichier est vérifié avant de prendre sa place. Un fichier déjà là n'est jamais remplacé, sauf si overwrite vaut true. Recette : doc_get mcp/guides/export."
       },
       "input": {
@@ -10484,8 +11200,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -10654,7 +11370,7 @@
         "fr": "Lire un asset"
       },
       "description": {
-        "en": "Asset details: description, tags, kind, licenses, versions, files, images, link of its studio, items of a pack. Give asset_id for an asset of the user, or community_id for a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id.",
+        "en": "Asset details: description, tags, kind, licenses, versions, files, images, link of its studio, items of a pack. asset_id: an asset of the user; community_id: a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id.",
         "fr": "Fiche d'un asset : description, étiquettes, type, licences, versions, fichiers, images, lien du studio, contenu d'un pack. Donner asset_id (asset de l'utilisateur) ou community_id (asset publié). Fichiers de la version courante. Un traitement ajoute une version non courante : donner son numéro pour la lire. Le traitement suivant part de la dernière version prête, sauf s'il reçoit un version_id."
       },
       "input": {
@@ -11139,8 +11855,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -11553,8 +12269,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -11935,8 +12651,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -12417,8 +13133,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -12724,7 +13440,7 @@
         "fr": "Envoyer des fichiers"
       },
       "description": {
-        "en": "Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the others. analyze only looks at them and advises: do it first. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/import.",
+        "en": "Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the others. analyze only looks at them and advises: do it first. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/import.",
         "fr": "Envoie des fichiers de ce poste : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. file_path est le fichier principal ; files ajoute les autres. analyze les regarde seulement, et conseille : le faire d'abord. Rend un travail import, à lire avec job_get. Recette : doc_get mcp/guides/import."
       },
       "input": {
@@ -12920,6 +13636,106 @@
         ],
         "properties": {
           "job": {
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "object",
+                "description": "What each field means: see job_get.",
+                "x-fr": "Le sens de chaque champ : voir job_get.",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "status",
+                  "progress"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Pass it as job_id.",
+                    "x-fr": "À passer dans job_id."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "generation",
+                      "import",
+                      "studio"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "running",
+                      "waiting_user",
+                      "succeeded",
+                      "failed",
+                      "cancelled"
+                    ]
+                  },
+                  "progress": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "cost": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "charged": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "poll_after_s": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "description": "Seconds to wait before job_get. Null when the job is over.",
+                    "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                  },
+                  "created_at": {
+                    "type": "string"
+                  },
+                  "result": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "error": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "studio_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "next": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
             "type": "object",
             "additionalProperties": false,
             "required": [
@@ -13003,17 +13819,6 @@
                 "x-fr": "Quand il a été demandé : ISO 8601, UTC."
               },
               "result": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "Assets created, or values made: see job_get.",
-                    "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
-                  }
-                },
                 "anyOf": [
                   {
                     "type": "object",
@@ -13078,17 +13883,6 @@
                 ]
               },
               "error": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "code, message, how_to_fix: see job_get.",
-                    "x-fr": "code, message, how_to_fix : voir job_get."
-                  }
-                },
                 "anyOf": [
                   {
                     "type": "object",
@@ -13156,17 +13950,6 @@
                 ]
               },
               "next": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "The next call: tool, args, as in job_get.",
-                    "x-fr": "L'appel suivant : tool, args, comme dans job_get."
-                  }
-                },
                 "description": "The next call, ready to send.",
                 "x-fr": "L'appel suivant, prêt à envoyer.",
                 "anyOf": [
@@ -13224,8 +14007,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -13641,7 +14424,7 @@
         "fr": "Poser une animation sur un modèle"
       },
       "description": {
-        "en": "Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. Bones that the model lacks are left out. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.",
+        "en": "Add clips of an animation asset of the user, body or face, to a 3D model, bones matched by name. Makes a new version, which does not become the current one. Bones that the model lacks are left out. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/elements.",
         "fr": "Importe une animation dans un modèle 3D : les clips d'une animation de l'utilisateur, corps ou visage, s'y ajoutent, les os appariés par leur nom. Crée une nouvelle version, qui ne devient pas la courante. Les os absents du modèle sont laissés de côté. Rend un travail import : job_get. Recette : doc_get mcp/guides/elements."
       },
       "input": {
@@ -13711,6 +14494,106 @@
         ],
         "properties": {
           "job": {
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "object",
+                "description": "What each field means: see job_get.",
+                "x-fr": "Le sens de chaque champ : voir job_get.",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "status",
+                  "progress"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Pass it as job_id.",
+                    "x-fr": "À passer dans job_id."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "generation",
+                      "import",
+                      "studio"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "running",
+                      "waiting_user",
+                      "succeeded",
+                      "failed",
+                      "cancelled"
+                    ]
+                  },
+                  "progress": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "cost": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "charged": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "poll_after_s": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "description": "Seconds to wait before job_get. Null when the job is over.",
+                    "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                  },
+                  "created_at": {
+                    "type": "string"
+                  },
+                  "result": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "error": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "studio_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "next": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
             "type": "object",
             "additionalProperties": false,
             "required": [
@@ -13794,17 +14677,6 @@
                 "x-fr": "Quand il a été demandé : ISO 8601, UTC."
               },
               "result": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "Assets created, or values made: see job_get.",
-                    "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
-                  }
-                },
                 "anyOf": [
                   {
                     "type": "object",
@@ -13869,17 +14741,6 @@
                 ]
               },
               "error": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "code, message, how_to_fix: see job_get.",
-                    "x-fr": "code, message, how_to_fix : voir job_get."
-                  }
-                },
                 "anyOf": [
                   {
                     "type": "object",
@@ -13947,17 +14808,6 @@
                 ]
               },
               "next": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "The next call: tool, args, as in job_get.",
-                    "x-fr": "L'appel suivant : tool, args, comme dans job_get."
-                  }
-                },
                 "description": "The next call, ready to send.",
                 "x-fr": "L'appel suivant, prêt à envoyer.",
                 "anyOf": [
@@ -14015,8 +14865,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -14152,7 +15002,7 @@
         "fr": "Extraire des clips en animation"
       },
       "description": {
-        "en": "Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the file. Recipe: doc_get mcp/guides/elements.",
+        "en": "Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns an import job; then asset_download saves the file. Recipe: doc_get mcp/guides/elements.",
         "fr": "Exporte des clips d'un modèle 3D ou d'une animation en un nouvel asset animation : os, mouvements et expressions du visage, sans le modèle. Donner leurs noms, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite le fichier. Recette : doc_get mcp/guides/elements."
       },
       "input": {
@@ -14202,6 +15052,106 @@
         ],
         "properties": {
           "job": {
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "object",
+                "description": "What each field means: see job_get.",
+                "x-fr": "Le sens de chaque champ : voir job_get.",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "status",
+                  "progress"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Pass it as job_id.",
+                    "x-fr": "À passer dans job_id."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "generation",
+                      "import",
+                      "studio"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "running",
+                      "waiting_user",
+                      "succeeded",
+                      "failed",
+                      "cancelled"
+                    ]
+                  },
+                  "progress": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "cost": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "charged": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "poll_after_s": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "description": "Seconds to wait before job_get. Null when the job is over.",
+                    "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                  },
+                  "created_at": {
+                    "type": "string"
+                  },
+                  "result": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "error": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "studio_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "next": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
             "type": "object",
             "additionalProperties": false,
             "required": [
@@ -14285,17 +15235,6 @@
                 "x-fr": "Quand il a été demandé : ISO 8601, UTC."
               },
               "result": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "Assets created, or values made: see job_get.",
-                    "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
-                  }
-                },
                 "anyOf": [
                   {
                     "type": "object",
@@ -14360,17 +15299,6 @@
                 ]
               },
               "error": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "code, message, how_to_fix: see job_get.",
-                    "x-fr": "code, message, how_to_fix : voir job_get."
-                  }
-                },
                 "anyOf": [
                   {
                     "type": "object",
@@ -14438,17 +15366,6 @@
                 ]
               },
               "next": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "The next call: tool, args, as in job_get.",
-                    "x-fr": "L'appel suivant : tool, args, comme dans job_get."
-                  }
-                },
                 "description": "The next call, ready to send.",
                 "x-fr": "L'appel suivant, prêt à envoyer.",
                 "anyOf": [
@@ -14506,8 +15423,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -14643,7 +15560,7 @@
         "fr": "Lister les éléments d'un modèle"
       },
       "description": {
-        "en": "Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. They are all in its main GLB file: asset_get lists the files, this tool what that file holds. Export: clip_extract, material_extract. Import: clip_add, material_update. Recipe: doc_get mcp/guides/elements.",
+        "en": "Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. They are all in its main GLB file, listed by asset_get. Export: clip_extract, material_extract. Import: clip_add, material_update. Recipe: doc_get mcp/guides/elements.",
         "fr": "Éléments d'un modèle 3D ou d'une animation : clips, squelette et os, matériaux et leurs cartes, niveaux de LOD, prise en main, formes du visage. asset_get liste ses fichiers, cet outil ce que contient le GLB principal. Exporter : clip_extract, material_extract. Importer : clip_add, material_update. Recette : doc_get mcp/guides/elements."
       },
       "input": {
@@ -14889,8 +15806,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -15020,7 +15937,7 @@
         "fr": "Extraire un matériau en texture"
       },
       "description": {
-        "en": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, or its index, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.",
+        "en": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, or its index, from element_list. The model does not change. Returns an import job; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.",
         "fr": "Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, ou son index, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Recette : doc_get mcp/guides/elements."
       },
       "input": {
@@ -15081,6 +15998,106 @@
         ],
         "properties": {
           "job": {
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "object",
+                "description": "What each field means: see job_get.",
+                "x-fr": "Le sens de chaque champ : voir job_get.",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "status",
+                  "progress"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Pass it as job_id.",
+                    "x-fr": "À passer dans job_id."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "generation",
+                      "import",
+                      "studio"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "running",
+                      "waiting_user",
+                      "succeeded",
+                      "failed",
+                      "cancelled"
+                    ]
+                  },
+                  "progress": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "cost": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "charged": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "poll_after_s": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "description": "Seconds to wait before job_get. Null when the job is over.",
+                    "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                  },
+                  "created_at": {
+                    "type": "string"
+                  },
+                  "result": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "error": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "studio_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "next": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
             "type": "object",
             "additionalProperties": false,
             "required": [
@@ -15164,17 +16181,6 @@
                 "x-fr": "Quand il a été demandé : ISO 8601, UTC."
               },
               "result": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "Assets created, or values made: see job_get.",
-                    "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
-                  }
-                },
                 "anyOf": [
                   {
                     "type": "object",
@@ -15239,17 +16245,6 @@
                 ]
               },
               "error": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "code, message, how_to_fix: see job_get.",
-                    "x-fr": "code, message, how_to_fix : voir job_get."
-                  }
-                },
                 "anyOf": [
                   {
                     "type": "object",
@@ -15317,17 +16312,6 @@
                 ]
               },
               "next": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "The next call: tool, args, as in job_get.",
-                    "x-fr": "L'appel suivant : tool, args, comme dans job_get."
-                  }
-                },
                 "description": "The next call, ready to send.",
                 "x-fr": "L'appel suivant, prêt à envoyer.",
                 "anyOf": [
@@ -15385,8 +16369,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -15515,7 +16499,7 @@
         "fr": "Poser une texture sur un matériau"
       },
       "description": {
-        "en": "Put a texture on a material of a 3D model, from a texture asset of the user: every map it has, or those of maps, to replace one map alone. replace changes the whole material. Makes a new version, which does not become the current one. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.",
+        "en": "Put a texture on a material of a 3D model, from a texture asset of the user: every map it has, or those of maps, to replace one map alone. replace changes the whole material. Makes a new version, which does not become the current one. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/elements.",
         "fr": "Pose une texture sur un matériau d'un modèle 3D, depuis un asset texture de l'utilisateur : toutes ses cartes, ou celles de maps, pour remplacer une seule carte. replace change tout le matériau. Crée une nouvelle version, qui ne devient pas la courante. Rend un travail import : job_get. Recette : doc_get mcp/guides/elements."
       },
       "input": {
@@ -15611,6 +16595,106 @@
         ],
         "properties": {
           "job": {
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "object",
+                "description": "What each field means: see job_get.",
+                "x-fr": "Le sens de chaque champ : voir job_get.",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "status",
+                  "progress"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Pass it as job_id.",
+                    "x-fr": "À passer dans job_id."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "generation",
+                      "import",
+                      "studio"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "running",
+                      "waiting_user",
+                      "succeeded",
+                      "failed",
+                      "cancelled"
+                    ]
+                  },
+                  "progress": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "cost": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "charged": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "poll_after_s": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "description": "Seconds to wait before job_get. Null when the job is over.",
+                    "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                  },
+                  "created_at": {
+                    "type": "string"
+                  },
+                  "result": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "error": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "studio_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "next": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
             "type": "object",
             "additionalProperties": false,
             "required": [
@@ -15694,17 +16778,6 @@
                 "x-fr": "Quand il a été demandé : ISO 8601, UTC."
               },
               "result": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "Assets created, or values made: see job_get.",
-                    "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
-                  }
-                },
                 "anyOf": [
                   {
                     "type": "object",
@@ -15769,17 +16842,6 @@
                 ]
               },
               "error": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "code, message, how_to_fix: see job_get.",
-                    "x-fr": "code, message, how_to_fix : voir job_get."
-                  }
-                },
                 "anyOf": [
                   {
                     "type": "object",
@@ -15847,17 +16909,6 @@
                 ]
               },
               "next": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "The next call: tool, args, as in job_get.",
-                    "x-fr": "L'appel suivant : tool, args, comme dans job_get."
-                  }
-                },
                 "description": "The next call, ready to send.",
                 "x-fr": "L'appel suivant, prêt à envoyer.",
                 "anyOf": [
@@ -15915,8 +16966,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -16085,7 +17136,7 @@
         "fr": "Ajouter une image du poste à la fiche d'un asset"
       },
       "description": {
-        "en": "Send an image of this computer and add it to the page of an asset of the user, after the ones already there: what people see of it in \"My assets\" and, once published, in the community. cover makes it the image of its card. Returns every image and video of the page. To order, caption, remove, or add a video: asset_update (media). It is not an import: a file to work on goes with asset_upload.",
+        "en": "Add an image of this computer to the page of an asset of the user, after those already there: what people see in \"My assets\" and, once published, in the community. cover makes it the image of its card. Returns every image and video of the page. To order, caption, remove, or add a video: asset_update (media). It is not an import: a file to work on goes with asset_upload.",
         "fr": "Envoie une image du poste et l'ajoute à la fiche d'un asset de l'utilisateur, après celles déjà là : ce qu'on en voit dans « Mes assets » et, publié, dans la communauté. cover en fait l'image de sa carte. Rend toutes les images et vidéos de la fiche. Ordonner, légender, retirer, ajouter une vidéo : asset_update (media). Ce n'est pas un import : un fichier à travailler part avec asset_upload."
       },
       "input": {
@@ -16217,8 +17268,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -16295,7 +17346,7 @@
         "fr": "Créer un pack ou remplacer son contenu"
       },
       "description": {
-        "en": "Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one same project, and no pack. To change a pack, give back the pack_version_id read with asset_get: a pack changed since is refused. The version written is not current: asset_update makes it so, if the user accepts. Recipe: doc_get mcp/guides/packs.",
+        "en": "Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one project, and no pack. To change a pack, give back the pack_version_id read with asset_get: a pack changed since is refused. The version written is not current: asset_update makes it so, if the user accepts. Recipe: doc_get mcp/guides/packs.",
         "fr": "Crée un pack, ou remplace son contenu : items est la nouvelle liste, dans l'ordre. Un pack prend des assets d'un même projet, et aucun pack. Pour le changer, rendre le pack_version_id lu par asset_get : un pack changé depuis est refusé. La version écrite n'est pas courante : asset_update la choisit, si l'utilisateur accepte. Recette : doc_get mcp/guides/packs."
       },
       "input": {
@@ -16454,8 +17505,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -16776,8 +17827,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -16874,7 +17925,7 @@
         "fr": "Lister les projets de Mes assets"
       },
       "description": {
-        "en": "List the projects of \"My assets\": the folders in which the user sorts assets. They are not games. A pack only holds assets of one same project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets. Recipe: doc_get mcp/guides/packs.",
+        "en": "List the projects of \"My assets\": folders where the user sorts assets. They are not games. A pack only holds assets of one project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets. Recipe: doc_get mcp/guides/packs.",
         "fr": "Liste les projets de « Mes assets » : les dossiers où l'utilisateur range ses assets. Ce ne sont pas des jeux. Un pack ne réunit que des assets d'un même projet : lire ceci avant pack_save. asset_search avec project_id liste les assets d'un projet ; project_save en crée un ou déplace des assets. Recette : doc_get mcp/guides/packs."
       },
       "input": {
@@ -16981,8 +18032,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -17199,8 +18250,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -17414,7 +18465,7 @@
         "fr": "Terminer un envoi"
       },
       "description": {
-        "en": "Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the others. analyze only looks at them and advises. To replace one map only: studio_open. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/import.",
+        "en": "Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the others. analyze only looks at them and advises. To replace one map only: studio_open. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/import.",
         "fr": "Importe les fichiers envoyés : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. upload_id est le fichier principal ; files ajoute les autres. analyze les regarde seulement, et conseille. Remplacer une seule carte : studio_open. Rend un travail import, à lire avec job_get. Recette : doc_get mcp/guides/import."
       },
       "input": {
@@ -17608,6 +18659,106 @@
         ],
         "properties": {
           "job": {
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "object",
+                "description": "What each field means: see job_get.",
+                "x-fr": "Le sens de chaque champ : voir job_get.",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "status",
+                  "progress"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Pass it as job_id.",
+                    "x-fr": "À passer dans job_id."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "generation",
+                      "import",
+                      "studio"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "running",
+                      "waiting_user",
+                      "succeeded",
+                      "failed",
+                      "cancelled"
+                    ]
+                  },
+                  "progress": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "cost": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "charged": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "poll_after_s": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "description": "Seconds to wait before job_get. Null when the job is over.",
+                    "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                  },
+                  "created_at": {
+                    "type": "string"
+                  },
+                  "result": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "error": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "studio_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "next": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
             "type": "object",
             "additionalProperties": false,
             "required": [
@@ -17691,17 +18842,6 @@
                 "x-fr": "Quand il a été demandé : ISO 8601, UTC."
               },
               "result": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "Assets created, or values made: see job_get.",
-                    "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
-                  }
-                },
                 "anyOf": [
                   {
                     "type": "object",
@@ -17766,17 +18906,6 @@
                 ]
               },
               "error": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "code, message, how_to_fix: see job_get.",
-                    "x-fr": "code, message, how_to_fix : voir job_get."
-                  }
-                },
                 "anyOf": [
                   {
                     "type": "object",
@@ -17844,17 +18973,6 @@
                 ]
               },
               "next": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "The next call: tool, args, as in job_get.",
-                    "x-fr": "L'appel suivant : tool, args, comme dans job_get."
-                  }
-                },
                 "description": "The next call, ready to send.",
                 "x-fr": "L'appel suivant, prêt à envoyer.",
                 "anyOf": [
@@ -17912,8 +19030,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -18326,7 +19444,7 @@
         "fr": "Commencer un envoi"
       },
       "description": {
-        "en": "Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish; several files: one upload_start each. After a cut, upload_id alone returns the missing parts. An upload lives 24 hours. Models, textures, images, sounds, HUD archives. Recipe: doc_get mcp/guides/import.",
+        "en": "First step of an upload: returns the addresses that take its bytes with PUT, without any key. Send every part, then call upload_finish; several files: one upload_start each. After a cut, upload_id alone returns the missing parts. An upload lives 24 hours. Models, textures, images, sounds, HUD archives. Recipe: doc_get mcp/guides/import.",
         "fr": "Envoyer un fichier, première étape : rend les adresses où envoyer ses octets avec PUT, sans aucune clé. Envoyer toutes les parties, puis appeler upload_finish ; plusieurs fichiers : un upload_start chacun. Après une coupure, upload_id seul rend les parties manquantes. Un envoi vit 24 heures. Modèles, textures, images, sons, HUD. Recette : doc_get mcp/guides/import."
       },
       "input": {
@@ -18453,8 +19571,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -18640,7 +19758,7 @@
         "fr": "Ouvrir une page Créer"
       },
       "description": {
-        "en": "Open the page of the site that creates a model, a texture, a sky, an animation, a HUD, a HUD theme or a visual effect, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_start.",
+        "en": "Open the page of the site that creates a model, a texture, a sky, an animation, a HUD, a HUD theme or a visual effect, with its settings already chosen. Nothing starts nor is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_start.",
         "fr": "Ouvre la page du site qui crée un modèle, une texture, un ciel, une animation, un HUD, un thème de HUD ou un effet visuel, ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance lui-même. Un texte n'est jamais mis dans l'adresse : un avertissement nomme ce qui reste à saisir. Pour lancer soi-même, prendre generation_start."
       },
       "input": {
@@ -18737,8 +19855,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -18991,6 +20109,106 @@
             "x-fr": "Le travail lancé. Null : rien n'a été lancé, voir confirmation.",
             "anyOf": [
               {
+                "x-short": {
+                  "whole_in": "job_get",
+                  "schema": {
+                    "type": "object",
+                    "description": "What each field means: see job_get.",
+                    "x-fr": "Le sens de chaque champ : voir job_get.",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "kind",
+                      "status",
+                      "progress"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Pass it as job_id.",
+                        "x-fr": "À passer dans job_id."
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "generation",
+                          "import",
+                          "studio"
+                        ]
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "queued",
+                          "running",
+                          "waiting_user",
+                          "succeeded",
+                          "failed",
+                          "cancelled"
+                        ]
+                      },
+                      "progress": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "title": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "cost": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "charged": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "poll_after_s": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "description": "Seconds to wait before job_get. Null when the job is over.",
+                        "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                      },
+                      "created_at": {
+                        "type": "string"
+                      },
+                      "result": {
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      },
+                      "error": {
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      },
+                      "studio_url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "next": {
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                },
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
@@ -19074,17 +20292,6 @@
                     "x-fr": "Quand il a été demandé : ISO 8601, UTC."
                   },
                   "result": {
-                    "x-short": {
-                      "whole_in": "job_get",
-                      "schema": {
-                        "type": [
-                          "object",
-                          "null"
-                        ],
-                        "description": "Assets created, or values made: see job_get.",
-                        "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
-                      }
-                    },
                     "anyOf": [
                       {
                         "type": "object",
@@ -19149,17 +20356,6 @@
                     ]
                   },
                   "error": {
-                    "x-short": {
-                      "whole_in": "job_get",
-                      "schema": {
-                        "type": [
-                          "object",
-                          "null"
-                        ],
-                        "description": "code, message, how_to_fix: see job_get.",
-                        "x-fr": "code, message, how_to_fix : voir job_get."
-                      }
-                    },
                     "anyOf": [
                       {
                         "type": "object",
@@ -19227,17 +20423,6 @@
                     ]
                   },
                   "next": {
-                    "x-short": {
-                      "whole_in": "job_get",
-                      "schema": {
-                        "type": [
-                          "object",
-                          "null"
-                        ],
-                        "description": "The next call: tool, args, as in job_get.",
-                        "x-fr": "L'appel suivant : tool, args, comme dans job_get."
-                      }
-                    },
                     "description": "The next call, ready to send.",
                     "x-fr": "L'appel suivant, prêt à envoyer.",
                     "anyOf": [
@@ -19355,6 +20540,14 @@
                     "description": "After a clear yes of the user to this cost, call again with the same arguments and this value.",
                     "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
                   }
+                },
+                "x-short": {
+                  "whole_in": "generation_start",
+                  "schema": {
+                    "type": "object",
+                    "description": "pays, credits or units to say to the user, out_of_pack, and confirm to send after their yes: as in generation_start.",
+                    "x-fr": "pays, credits ou units à dire à l'utilisateur, out_of_pack, et confirm à envoyer après son oui : comme dans generation_start."
+                  }
                 }
               },
               {
@@ -19393,8 +20586,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -19920,8 +21113,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -20240,8 +21433,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -20587,6 +21780,106 @@
           "job": {
             "anyOf": [
               {
+                "x-short": {
+                  "whole_in": "job_get",
+                  "schema": {
+                    "type": "object",
+                    "description": "What each field means: see job_get.",
+                    "x-fr": "Le sens de chaque champ : voir job_get.",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "kind",
+                      "status",
+                      "progress"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Pass it as job_id.",
+                        "x-fr": "À passer dans job_id."
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "generation",
+                          "import",
+                          "studio"
+                        ]
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "queued",
+                          "running",
+                          "waiting_user",
+                          "succeeded",
+                          "failed",
+                          "cancelled"
+                        ]
+                      },
+                      "progress": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "title": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "cost": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "charged": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "poll_after_s": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "description": "Seconds to wait before job_get. Null when the job is over.",
+                        "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                      },
+                      "created_at": {
+                        "type": "string"
+                      },
+                      "result": {
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      },
+                      "error": {
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      },
+                      "studio_url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "next": {
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                },
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
@@ -20670,17 +21963,6 @@
                     "x-fr": "Quand il a été demandé : ISO 8601, UTC."
                   },
                   "result": {
-                    "x-short": {
-                      "whole_in": "job_get",
-                      "schema": {
-                        "type": [
-                          "object",
-                          "null"
-                        ],
-                        "description": "Assets created, or values made: see job_get.",
-                        "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
-                      }
-                    },
                     "anyOf": [
                       {
                         "type": "object",
@@ -20745,17 +22027,6 @@
                     ]
                   },
                   "error": {
-                    "x-short": {
-                      "whole_in": "job_get",
-                      "schema": {
-                        "type": [
-                          "object",
-                          "null"
-                        ],
-                        "description": "code, message, how_to_fix: see job_get.",
-                        "x-fr": "code, message, how_to_fix : voir job_get."
-                      }
-                    },
                     "anyOf": [
                       {
                         "type": "object",
@@ -20823,17 +22094,6 @@
                     ]
                   },
                   "next": {
-                    "x-short": {
-                      "whole_in": "job_get",
-                      "schema": {
-                        "type": [
-                          "object",
-                          "null"
-                        ],
-                        "description": "The next call: tool, args, as in job_get.",
-                        "x-fr": "L'appel suivant : tool, args, comme dans job_get."
-                      }
-                    },
                     "description": "The next call, ready to send.",
                     "x-fr": "L'appel suivant, prêt à envoyer.",
                     "anyOf": [
@@ -20920,8 +22180,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -21137,6 +22397,106 @@
         ],
         "properties": {
           "job": {
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "object",
+                "description": "What each field means: see job_get.",
+                "x-fr": "Le sens de chaque champ : voir job_get.",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "status",
+                  "progress"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Pass it as job_id.",
+                    "x-fr": "À passer dans job_id."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "generation",
+                      "import",
+                      "studio"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "running",
+                      "waiting_user",
+                      "succeeded",
+                      "failed",
+                      "cancelled"
+                    ]
+                  },
+                  "progress": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "cost": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "charged": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "poll_after_s": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "description": "Seconds to wait before job_get. Null when the job is over.",
+                    "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                  },
+                  "created_at": {
+                    "type": "string"
+                  },
+                  "result": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "error": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "studio_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "next": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
             "type": "object",
             "additionalProperties": false,
             "required": [
@@ -21220,17 +22580,6 @@
                 "x-fr": "Quand il a été demandé : ISO 8601, UTC."
               },
               "result": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "Assets created, or values made: see job_get.",
-                    "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
-                  }
-                },
                 "anyOf": [
                   {
                     "type": "object",
@@ -21295,17 +22644,6 @@
                 ]
               },
               "error": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "code, message, how_to_fix: see job_get.",
-                    "x-fr": "code, message, how_to_fix : voir job_get."
-                  }
-                },
                 "anyOf": [
                   {
                     "type": "object",
@@ -21373,17 +22711,6 @@
                 ]
               },
               "next": {
-                "x-short": {
-                  "whole_in": "job_get",
-                  "schema": {
-                    "type": [
-                      "object",
-                      "null"
-                    ],
-                    "description": "The next call: tool, args, as in job_get.",
-                    "x-fr": "L'appel suivant : tool, args, comme dans job_get."
-                  }
-                },
                 "description": "The next call, ready to send.",
                 "x-fr": "L'appel suivant, prêt à envoyer.",
                 "anyOf": [
@@ -21441,8 +22768,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -22015,7 +23342,7 @@
         "fr": "Lister les travaux"
       },
       "description": {
-        "en": "Jobs of the account of this key, in its space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only while its file is converted and for 15 minutes after: later, or when nothing had to be converted, find its asset with asset_search. Studio sessions are kept about 90 days.",
+        "en": "Jobs of the account of this key, in its space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only during its conversion and 15 minutes after: otherwise, find its asset with asset_search. Studio sessions are kept about 90 days.",
         "fr": "Travaux du compte de cette clé, dans son espace, les plus récents en premier : générations, imports et sessions de studio. Retrouve un job_id. Les générations restent listées. Un import n'est listé à coup sûr que pendant la conversion et 15 minutes après : ensuite, ou si rien n'était à convertir, trouver son asset avec asset_search. Les sessions de studio sont gardées environ 90 jours."
       },
       "input": {
@@ -22061,6 +23388,106 @@
           "jobs": {
             "type": "array",
             "items": {
+              "x-short": {
+                "whole_in": "job_get",
+                "schema": {
+                  "type": "object",
+                  "description": "What each field means: see job_get.",
+                  "x-fr": "Le sens de chaque champ : voir job_get.",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "status",
+                    "progress"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Pass it as job_id.",
+                      "x-fr": "À passer dans job_id."
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "generation",
+                        "import",
+                        "studio"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "queued",
+                        "running",
+                        "waiting_user",
+                        "succeeded",
+                        "failed",
+                        "cancelled"
+                      ]
+                    },
+                    "progress": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "title": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "cost": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "charged": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "poll_after_s": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Seconds to wait before job_get. Null when the job is over.",
+                      "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "error": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "studio_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "next": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
               "type": "object",
               "additionalProperties": false,
               "required": [
@@ -22144,17 +23571,6 @@
                   "x-fr": "Quand il a été demandé : ISO 8601, UTC."
                 },
                 "result": {
-                  "x-short": {
-                    "whole_in": "job_get",
-                    "schema": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "description": "Assets created, or values made: see job_get.",
-                      "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
-                    }
-                  },
                   "anyOf": [
                     {
                       "type": "object",
@@ -22219,17 +23635,6 @@
                   ]
                 },
                 "error": {
-                  "x-short": {
-                    "whole_in": "job_get",
-                    "schema": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "description": "code, message, how_to_fix: see job_get.",
-                      "x-fr": "code, message, how_to_fix : voir job_get."
-                    }
-                  },
                   "anyOf": [
                     {
                       "type": "object",
@@ -22297,17 +23702,6 @@
                   ]
                 },
                 "next": {
-                  "x-short": {
-                    "whole_in": "job_get",
-                    "schema": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "description": "The next call: tool, args, as in job_get.",
-                      "x-fr": "L'appel suivant : tool, args, comme dans job_get."
-                    }
-                  },
                   "description": "The next call, ready to send.",
                   "x-fr": "L'appel suivant, prêt à envoyer.",
                   "anyOf": [
@@ -22375,8 +23769,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -22451,6 +23845,1179 @@
       ]
     },
     {
+      "name": "game_plan",
+      "category": "game",
+      "since": "1.0.0",
+      "availability": "planned",
+      "runs": "hosted",
+      "reflects": [
+        {
+          "need": "plan"
+        },
+        {
+          "need": "cost"
+        }
+      ],
+      "access": {
+        "scope": "spend"
+      },
+      "cost": "confirmed",
+      "long": "job",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "title": {
+        "en": "Plan a game",
+        "fr": "Préparer le plan d'un jeu"
+      },
+      "description": {
+        "en": "Plan a game before making it: templates, kits and steps, from a few words or a plan to complete, at once or step by step. Then job_get. Questions and calculated plans are free. If credits or an included creation would pay, nothing starts: say the cost, get a clear yes from the user, then call again with confirm. Recipe: doc_get mcp/guides/game.",
+        "fr": "Prépare un jeu avant de le faire : templates, kits et étapes, depuis quelques mots ou un plan à compléter, d'un bloc ou question par question. Rend un travail : job_get. Questions et plans calculés sont gratuits. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : doc_get mcp/guides/game."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prompt",
+          "idempotency_key"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 20000,
+            "description": "The game in the words of the user, a few or many. With scope docs: the subject.",
+            "x-fr": "Le jeu avec les mots de l'utilisateur, peu ou beaucoup. Avec scope docs : le sujet."
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "all",
+              "templates",
+              "kits",
+              "templates+kits",
+              "docs"
+            ],
+            "description": "all by default. A part alone: calculated, free.",
+            "x-fr": "all par défaut. Une partie seule : calculée, gratuite."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "full",
+              "step"
+            ],
+            "description": "step: one question at a time, with scope all only. full by default.",
+            "x-fr": "step : une question à la fois, avec scope all seulement. full par défaut."
+          },
+          "answers": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "question_id",
+                "choice"
+              ],
+              "properties": {
+                "question_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "The one of the question.",
+                  "x-fr": "Celui de la question."
+                },
+                "choice": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "description": "choice of an option, or the words of the user.",
+                  "x-fr": "choice d'une option, ou les mots de l'utilisateur."
+                }
+              }
+            },
+            "description": "Mode step: every answer so far, not only the last one.",
+            "x-fr": "Mode step : toutes les réponses déjà données, pas seulement la dernière."
+          },
+          "plan": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60000,
+            "description": "A plan already written, to complete: kept word for word.",
+            "x-fr": "Un plan déjà écrit, à compléter : gardé mot pour mot."
+          },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "gripforge",
+              "godot",
+              "unreal",
+              "unity"
+            ],
+            "description": "Left out: read in prompt. Only gripforge is open; the others are coming soon, and the answer says so, free.",
+            "x-fr": "Absent : lu dans prompt. Seul gripforge est ouvert ; les autres arrivent très prochainement, et la réponse le dit, gratuitement."
+          },
+          "platforms": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "web",
+                "desktop",
+                "mobile"
+              ]
+            },
+            "description": "Where it is played.",
+            "x-fr": "Où il se joue."
+          },
+          "assets": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "generation",
+                "community"
+              ]
+            },
+            "description": "What the user allows beyond the official assets. Left out: nothing. A plan makes and adds none.",
+            "x-fr": "Ce que l'utilisateur permet en plus des assets officiels. Absent : rien. Un plan n'en crée ni n'en ajoute aucun."
+          },
+          "sdk_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "As in sdk_list. The current one by default.",
+            "x-fr": "Comme dans sdk_list. La courante par défaut."
+          },
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$",
+            "description": "Language of the plan: two letters, en by default.",
+            "x-fr": "Langue du plan : deux lettres, en par défaut."
+          },
+          "calculated_only": {
+            "type": "boolean",
+            "description": "true: always free, less detailed.",
+            "x-fr": "true : toujours gratuit, moins détaillé."
+          },
+          "confirm": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "As in generation_start: only after a clear yes of the user to the cost of confirmation.",
+            "x-fr": "Comme dans generation_start : seulement après un oui clair de l'utilisateur au coût de confirmation."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 64,
+            "description": "Unique string, new for each request and each answer, the same in the call that confirms.",
+            "x-fr": "Chaîne unique, nouvelle à chaque demande et à chaque réponse, la même dans l'appel qui confirme."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "job",
+          "confirmation",
+          "warnings"
+        ],
+        "properties": {
+          "job": {
+            "description": "The job started. Null: nothing was started, see confirmation.",
+            "x-fr": "Le travail lancé. Null : rien n'a été lancé, voir confirmation.",
+            "anyOf": [
+              {
+                "x-short": {
+                  "whole_in": "job_get",
+                  "schema": {
+                    "type": "object",
+                    "description": "What each field means: see job_get.",
+                    "x-fr": "Le sens de chaque champ : voir job_get.",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "kind",
+                      "status",
+                      "progress"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Pass it as job_id.",
+                        "x-fr": "À passer dans job_id."
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "generation",
+                          "import",
+                          "studio"
+                        ]
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "queued",
+                          "running",
+                          "waiting_user",
+                          "succeeded",
+                          "failed",
+                          "cancelled"
+                        ]
+                      },
+                      "progress": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "title": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "cost": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "charged": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "poll_after_s": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "description": "Seconds to wait before job_get. Null when the job is over.",
+                        "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                      },
+                      "created_at": {
+                        "type": "string"
+                      },
+                      "result": {
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      },
+                      "error": {
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      },
+                      "studio_url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "next": {
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "status",
+                  "progress"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^(?:gen|imp|stu)_.+$",
+                    "description": "Pass it as job_id.",
+                    "x-fr": "À passer dans job_id."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "generation",
+                      "import",
+                      "studio"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "running",
+                      "waiting_user",
+                      "succeeded",
+                      "failed",
+                      "cancelled"
+                    ]
+                  },
+                  "progress": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Name for the user.",
+                    "x-fr": "Nom pour l'utilisateur."
+                  },
+                  "cost": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Cost in credits. Null when the account sees no cost.",
+                    "x-fr": "Coût en crédits. Null quand le compte ne voit pas de coût."
+                  },
+                  "charged": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Credits really charged, nothing for a failure. Null when the subscription pays.",
+                    "x-fr": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
+                  },
+                  "poll_after_s": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Seconds to wait before job_get. Null when the job is over.",
+                    "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "description": "When it was asked for: ISO 8601, UTC.",
+                    "x-fr": "Quand il a été demandé : ISO 8601, UTC."
+                  },
+                  "result": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "assets"
+                        ],
+                        "properties": {
+                          "assets": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "asset_id",
+                                "name",
+                                "category"
+                              ],
+                              "properties": {
+                                "asset_id": {
+                                  "type": "string"
+                                },
+                                "version": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ],
+                                  "minimum": 1
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "category": {
+                                  "type": "string",
+                                  "description": "3d, texture, sky, hud, animation…",
+                                  "x-fr": "3d, texture, sky, hud, animation…"
+                                },
+                                "studio_url": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "proposal": {
+                                  "type": "boolean",
+                                  "description": "True for a generated image that is not kept yet.",
+                                  "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+                                }
+                              }
+                            }
+                          },
+                          "values": {
+                            "type": "object",
+                            "description": "What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown.",
+                            "x-fr": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "code",
+                          "message",
+                          "how_to_fix"
+                        ],
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "how_to_fix": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Page to give to the user.",
+                            "x-fr": "Page à donner à l'utilisateur."
+                          },
+                          "fields": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "additionalProperties": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "description": "Messages by path of the faulty argument. Example of a path: /params/type.",
+                            "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
+                            "propertyNames": {
+                              "pattern": "^/"
+                            }
+                          },
+                          "retry_after_s": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "minimum": 0,
+                            "description": "Seconds to wait before calling again.",
+                            "x-fr": "Secondes à attendre avant de rappeler."
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "studio_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "next": {
+                    "description": "The next call, ready to send.",
+                    "x-fr": "L'appel suivant, prêt à envoyer.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "tool",
+                          "args"
+                        ],
+                        "properties": {
+                          "tool": {
+                            "type": "string"
+                          },
+                          "args": {
+                            "type": "object"
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confirmation": {
+            "description": "A cost to announce to the user before anything starts. Null when the job was started.",
+            "x-fr": "Un coût à annoncer à l'utilisateur avant tout lancement. Null quand le travail a été lancé.",
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "pays",
+                  "credits",
+                  "units",
+                  "out_of_pack",
+                  "confirm"
+                ],
+                "properties": {
+                  "pays": {
+                    "type": "string",
+                    "enum": [
+                      "credits",
+                      "included"
+                    ],
+                    "description": "credits: purchased credits. included: a creation given by the subscription or bought in a pack.",
+                    "x-fr": "credits : les crédits achetés. included : une création donnée par l'abonnement ou achetée dans un pack."
+                  },
+                  "credits": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Purchased credits it costs, never charged above: say \"N credits\". Null when an included creation pays.",
+                    "x-fr": "Crédits achetés que cela coûte, jamais débité au-delà : dire « N crédits ». Null si une création incluse paie."
+                  },
+                  "units": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "count",
+                      "left",
+                      "total"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "description": "models, concepts (one per image), textures, animations, vfx, huds…",
+                        "x-fr": "models, concepts (un par image), textures, animations, vfx, huds…"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "How many it takes.",
+                        "x-fr": "Combien cela en prend."
+                      },
+                      "left": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Left now, before this start.",
+                        "x-fr": "Restantes maintenant, avant ce lancement."
+                      },
+                      "total": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Out of how many.",
+                        "x-fr": "Sur combien."
+                      }
+                    },
+                    "description": "Included creations it costs: say \"1 model, 4 of 5 left\". Null when credits pay.",
+                    "x-fr": "Créations incluses que cela coûte : dire « 1 modèle, reste 4 sur 5 ». Null si les crédits paient."
+                  },
+                  "out_of_pack": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Options asked for that stop an included creation from paying.",
+                    "x-fr": "Options demandées qui empêchent une création incluse de payer."
+                  },
+                  "confirm": {
+                    "type": "string",
+                    "description": "After a clear yes of the user to this cost, call again with the same arguments and this value.",
+                    "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
+                  }
+                },
+                "x-short": {
+                  "whole_in": "generation_start",
+                  "schema": {
+                    "type": "object",
+                    "description": "pays, credits or units to say to the user, out_of_pack, and confirm to send after their yes: as in generation_start.",
+                    "x-fr": "pays, credits ou units à dire à l'utilisateur, out_of_pack, et confirm à envoyer après son oui : comme dans generation_start."
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais.",
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
+              }
+            }
+          }
+        },
+        "if": {
+          "properties": {
+            "job": {
+              "type": "null"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "confirmation": {
+              "type": "object"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "confirmation": {
+              "type": "null"
+            }
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "game.not_a_game",
+        "game.sdk_version_unknown",
+        "game.sdk_unavailable",
+        "game.sdk_publishing",
+        "game.plan_failed",
+        "credits.cannot_pay",
+        "credits.payment_changed",
+        "auth.scope",
+        "http.forbidden",
+        "rate.limited",
+        "tool.unavailable",
+        "tool.outcome_unknown"
+      ],
+      "examples": [
+        {
+          "id": "calculated",
+          "given": "minimal",
+          "title": {
+            "en": "A calculated plan: free, given at once",
+            "fr": "Un plan calculé : gratuit, rendu tout de suite"
+          },
+          "input": {
+            "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+            "platforms": [
+              "web"
+            ],
+            "calculated_only": true,
+            "idempotency_key": "doc-castle-1"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "generation",
+              "status": "succeeded",
+              "progress": 100,
+              "title": "$any",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": null,
+              "result": {
+                "assets": [],
+                "values": {
+                  "schema": "gripforge.game-planned/1",
+                  "status": "planned",
+                  "engine": "gripforge",
+                  "plan": {
+                    "schema": "gripforge.game-plan/2",
+                    "engine": "gripforge",
+                    "writtenBy": "calculated",
+                    "steps": [
+                      {
+                        "id": "base",
+                        "title": "$any",
+                        "goal": "$any",
+                        "status": "todo",
+                        "after": [],
+                        "read": "$any",
+                        "files": [
+                          {
+                            "path": "project.gripforge",
+                            "action": "edit"
+                          }
+                        ],
+                        "done": "$any"
+                      },
+                      {
+                        "id": "keys",
+                        "title": "$any",
+                        "goal": "$any",
+                        "status": "todo",
+                        "after": [
+                          "base"
+                        ],
+                        "read": "$any",
+                        "files": [
+                          {
+                            "path": "project.gripforge",
+                            "action": "edit"
+                          }
+                        ],
+                        "done": "$any"
+                      }
+                    ],
+                    "warnings": "$any",
+                    "unverified": "$any"
+                  },
+                  "summary": null,
+                  "file": {
+                    "name": "game-plan.json",
+                    "url": "$any",
+                    "url_expires_at": "$any",
+                    "size_bytes": "$any",
+                    "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+                  },
+                  "question": null,
+                  "coming_soon": null
+                }
+              },
+              "error": null,
+              "studio_url": null,
+              "next": null
+            },
+            "confirmation": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "first-question",
+          "given": "minimal",
+          "title": {
+            "en": "Step by step: the first question, free",
+            "fr": "Pas à pas : la première question, gratuite"
+          },
+          "input": {
+            "prompt": "A little farm game, calm, with animals to feed.",
+            "mode": "step",
+            "idempotency_key": "doc-farm-1"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "generation",
+              "status": "succeeded",
+              "progress": 100,
+              "title": "$any",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": null,
+              "result": {
+                "assets": [],
+                "values": {
+                  "schema": "gripforge.game-planned/1",
+                  "status": "question",
+                  "engine": "gripforge",
+                  "plan": null,
+                  "summary": null,
+                  "file": null,
+                  "question": {
+                    "question_id": "view",
+                    "question": "How is the farm seen?",
+                    "options": [
+                      {
+                        "choice": "third_person",
+                        "title": "Behind the character",
+                        "why": "The user walks among the animals.",
+                        "recommended": true,
+                        "paid": false
+                      },
+                      {
+                        "choice": "top_down",
+                        "title": "From above",
+                        "why": "The whole farm at a glance.",
+                        "recommended": false,
+                        "paid": false
+                      }
+                    ],
+                    "remaining": 4
+                  },
+                  "coming_soon": null
+                }
+              },
+              "error": null,
+              "studio_url": null,
+              "next": null
+            },
+            "confirmation": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "paid-option",
+          "given": "minimal",
+          "title": {
+            "en": "Every answer so far, with a new key: the last question has an option that is paid",
+            "fr": "Toutes les réponses déjà données, avec une nouvelle clé : la dernière question a une option payante"
+          },
+          "input": {
+            "prompt": "A little farm game, calm, with animals to feed.",
+            "mode": "step",
+            "answers": [
+              {
+                "question_id": "view",
+                "choice": "third_person"
+              },
+              {
+                "question_id": "template",
+                "choice": "recommended"
+              },
+              {
+                "question_id": "kits",
+                "choice": "recommended"
+              }
+            ],
+            "idempotency_key": "doc-farm-4"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "generation",
+              "status": "succeeded",
+              "progress": 100,
+              "title": "$any",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": null,
+              "result": {
+                "assets": [],
+                "values": {
+                  "schema": "gripforge.game-planned/1",
+                  "status": "question",
+                  "engine": "gripforge",
+                  "plan": null,
+                  "summary": null,
+                  "file": null,
+                  "question": {
+                    "question_id": "write",
+                    "question": "Who writes the content of the game?",
+                    "options": [
+                      {
+                        "choice": "calculated",
+                        "title": "The calculated plan",
+                        "why": "Free. Templates, kits and steps, without places nor characters.",
+                        "recommended": true,
+                        "paid": false
+                      },
+                      {
+                        "choice": "complete",
+                        "title": "A complete plan",
+                        "why": "Places, characters and rules are written for this game.",
+                        "recommended": false,
+                        "paid": true
+                      }
+                    ],
+                    "remaining": 1
+                  },
+                  "coming_soon": null
+                }
+              },
+              "error": null,
+              "studio_url": null,
+              "next": null
+            },
+            "confirmation": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "credits-announced",
+          "given": "minimal",
+          "title": {
+            "en": "Credits would pay a written plan: the cost is announced, nothing starts",
+            "fr": "Des crédits paieraient un plan rédigé : le coût est annoncé, rien ne part"
+          },
+          "input": {
+            "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+            "assets": [
+              "community"
+            ],
+            "idempotency_key": "doc-castle-2"
+          },
+          "output": {
+            "job": null,
+            "confirmation": {
+              "pays": "credits",
+              "credits": 3,
+              "units": null,
+              "out_of_pack": [],
+              "confirm": "$any"
+            },
+            "warnings": "$any"
+          }
+        },
+        {
+          "id": "credits-confirmed",
+          "given": "minimal",
+          "title": {
+            "en": "The user said yes: the same call, with confirm",
+            "fr": "L'utilisateur a dit oui : le même appel, avec confirm"
+          },
+          "input": {
+            "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+            "assets": [
+              "community"
+            ],
+            "confirm": "$fixture.confirmPlan",
+            "idempotency_key": "doc-castle-2"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "generation",
+              "status": "queued",
+              "progress": 0,
+              "title": "$any",
+              "cost": 3,
+              "charged": 0,
+              "poll_after_s": 20,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "confirmation": null,
+            "warnings": "$any"
+          }
+        },
+        {
+          "id": "usage-pays",
+          "given": "subscriber",
+          "title": {
+            "en": "A subscriber gives a plan of their own to complete: the weekly usage pays, it starts at once",
+            "fr": "Un abonné donne son propre plan à compléter : l'usage de la semaine paie, il part tout de suite"
+          },
+          "input": {
+            "prompt": "Complete my plan.",
+            "plan": "1. A harbour at night. 2. A boat to repair. 3. The storm, then the end.",
+            "platforms": [
+              "desktop",
+              "web"
+            ],
+            "assets": [
+              "generation",
+              "community"
+            ],
+            "language": "en",
+            "idempotency_key": "doc-harbour-1"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "generation",
+              "status": "queued",
+              "progress": 0,
+              "title": "$any",
+              "cost": null,
+              "charged": null,
+              "poll_after_s": 20,
+              "result": null,
+              "error": null,
+              "studio_url": null,
+              "next": {
+                "tool": "job_get",
+                "args": {
+                  "job_id": "$any"
+                }
+              }
+            },
+            "confirmation": null,
+            "warnings": "$any"
+          }
+        },
+        {
+          "id": "kits-only",
+          "given": "minimal",
+          "title": {
+            "en": "Only the kits, for one version of the SDK: too long to be given here, a summary and the file",
+            "fr": "Les kits seulement, pour une version du SDK : trop long pour être rendu ici, un résumé et le fichier"
+          },
+          "input": {
+            "prompt": "A racing game with twelve cars, weather, a garage and four championships.",
+            "scope": "kits",
+            "sdk_version": "v1.2.0",
+            "idempotency_key": "doc-race-1"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "generation",
+              "status": "succeeded",
+              "progress": 100,
+              "title": "$any",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": null,
+              "result": {
+                "assets": [],
+                "values": {
+                  "schema": "gripforge.game-planned/1",
+                  "status": "planned",
+                  "engine": "gripforge",
+                  "plan": null,
+                  "summary": {
+                    "title": "$any",
+                    "steps": [],
+                    "decisions": [],
+                    "templates": [],
+                    "kits": [
+                      "$any"
+                    ]
+                  },
+                  "file": {
+                    "name": "game-plan.json",
+                    "url": "$any",
+                    "url_expires_at": "$any",
+                    "size_bytes": "$any",
+                    "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+                  },
+                  "question": null,
+                  "coming_soon": null
+                }
+              },
+              "error": null,
+              "studio_url": null,
+              "next": null
+            },
+            "confirmation": null,
+            "warnings": []
+          }
+        },
+        {
+          "id": "coming-soon",
+          "given": "minimal",
+          "title": {
+            "en": "Another engine: coming soon, free",
+            "fr": "Un autre moteur : très prochainement, gratuit"
+          },
+          "input": {
+            "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+            "engine": "unity",
+            "idempotency_key": "doc-castle-3"
+          },
+          "output": {
+            "job": {
+              "id": "$any",
+              "kind": "generation",
+              "status": "succeeded",
+              "progress": 100,
+              "title": "$any",
+              "cost": 0,
+              "charged": 0,
+              "poll_after_s": null,
+              "result": {
+                "assets": [],
+                "values": {
+                  "schema": "gripforge.game-planned/1",
+                  "status": "coming_soon",
+                  "engine": "unity",
+                  "plan": null,
+                  "summary": null,
+                  "file": null,
+                  "question": null,
+                  "coming_soon": {
+                    "message": "$any",
+                    "next": [
+                      {
+                        "id": "gamekits",
+                        "title": "$any",
+                        "engine": "gripforge"
+                      },
+                      {
+                        "id": "export_assets",
+                        "title": "$any"
+                      }
+                    ]
+                  }
+                }
+              },
+              "error": null,
+              "studio_url": null,
+              "next": null
+            },
+            "confirmation": null,
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
       "name": "sdk_download",
       "category": "game",
       "since": "1.0.0",
@@ -22478,7 +25045,7 @@
         "fr": "Installer le SDK de jeux"
       },
       "description": {
-        "en": "Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side, and none is ever updated by itself. While status is downloading, call again after poll_after_s seconds.",
+        "en": "Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side; none changes by itself. While status is downloading, call again after poll_after_s seconds.",
         "fr": "Télécharge une version du SDK GripForge, la vérifie et l'installe sur ce poste. Seulement quand l'utilisateur le demande : lui dire la taille et le dossier, lus dans sdk_list. Sans version : la courante. Les versions restent côte à côte, et aucune ne change seule. Tant que status vaut downloading, rappeler après poll_after_s secondes."
       },
       "input": {
@@ -22564,8 +25131,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -22798,8 +25365,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -22970,8 +25537,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -23217,8 +25784,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -23492,8 +26059,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
-                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+                "description": "Advice: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
               }
             }
           }
@@ -24012,30 +26579,48 @@
         "fr": "Créer un jeu en local"
       },
       "summary": {
-        "en": "Install the SDK, then create the base project of a game, check it and play it on this computer.",
-        "fr": "Installer le SDK, puis créer le projet de base d'un jeu, le vérifier et le jouer sur ce poste."
+        "en": "Plan a game, install the SDK, then create the base project, follow the plan, check and play on this computer.",
+        "fr": "Préparer le plan d'un jeu, installer le SDK, créer le projet de base, suivre le plan, vérifier et jouer sur ce poste."
       },
       "skill": {
         "name": "gripforge-game",
-        "description": "Make a game with GripForge on this computer: install the SDK or another version of it, create the base project, check it, play it in the browser, stop it. Use when the user asks to install the GripForge SDK, or to create, code, check, run or play a game, also when they name Godot, Unreal or Unity: coding for these engines is coming soon, and the recipe says what to offer today."
+        "description": "Make a game with GripForge on this computer: plan it from an idea or a plan already written, install the SDK or another version of it, create the base project, follow the plan, check, play in the browser, stop. Use when the user asks to install the GripForge SDK, or to plan, create, code, check, run or play a game, also when they name Godot, Unreal or Unity: coding for these engines is coming soon, and the recipe says what to offer today."
       },
       "tools": [
+        "game_plan",
         "sdk_download",
         "sdk_list",
         "sdk_run"
       ],
       "named": [
-        "asset_get"
+        "asset_get",
+        "job_get"
       ],
       "intro": {
-        "en": "**Which engine?** Today, a game is coded with GripForge and its gamekits only. Godot, Unreal and Unity are coming soon. If the user wants one of them, say so before starting anything: see the section on other engines.\n\nThe SDK holds what a game needs to be made on this computer: the kits, the templates to read, the compiler that checks, and the player for the browser. This recipe needs the local program: the hosted server alone has none of these tools. No key is needed, and nothing is sent. Today the SDK exists for Linux x64 only: when `supported` is false, say so and stop.",
-        "fr": "**Quel moteur ?** Aujourd'hui, un jeu se code seulement avec GripForge et ses gamekits. Godot, Unreal et Unity arrivent très prochainement. Si l'utilisateur veut l'un d'eux, le dire avant de commencer quoi que ce soit : voir la section sur les autres moteurs.\n\nLe SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les templates à lire, le compilateur qui vérifie, et le lecteur pour le navigateur. Cette recette demande le programme local : le serveur hébergé seul n'a aucun de ces outils. Aucune clé n'est nécessaire, et rien n'est envoyé. Le SDK n'existe aujourd'hui que pour Linux x64 : quand `supported` est faux, le dire et s'arrêter."
+        "en": "**Which engine?** Today, a game is coded with GripForge and its gamekits only. Godot, Unreal and Unity are coming soon. If the user wants one of them, say so before starting anything: see the section on other engines.\n\nThe SDK holds the kits, the templates to read, the compiler that checks, and the player for the browser. Its tools need the local program: the hosted server alone has none of them. Only the plan needs a key; the rest needs none, and sends nothing. Today the SDK exists for Linux x64 only: when `supported` is false, say so and stop.",
+        "fr": "**Quel moteur ?** Aujourd'hui, un jeu se code seulement avec GripForge et ses gamekits. Godot, Unreal et Unity arrivent très prochainement. Si l'utilisateur veut l'un d'eux, le dire avant de commencer quoi que ce soit : voir la section sur les autres moteurs.\n\nLe SDK contient les kits, les templates à lire, le compilateur qui vérifie et le lecteur pour le navigateur. Ses outils demandent le programme local : le serveur hébergé seul n'en a aucun. Seul le plan demande une clé ; le reste n'en demande pas et n'envoie rien. Le SDK n'existe aujourd'hui que pour Linux x64 : quand `supported` est faux, le dire et s'arrêter."
       },
       "steps": [
         {
           "text": {
-            "en": "If the user named Godot, Unreal or Unity, stop here: it is coming soon, read the section `other-engines`. Otherwise, see what is installed and what can be. If a version is installed, go to step 3, unless the user wants another one.",
-            "fr": "Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter ici : cela arrive très prochainement, lire la section `other-engines`. Sinon, voir ce qui est installé et ce qui peut l'être. Si une version est installée, aller à l'étape 3, sauf si l'utilisateur en veut une autre."
+            "en": "Plan first. If the user named Godot, Unreal or Unity, stop here: it is coming soon, read the section `other-engines`. Otherwise send the game in their words, few or many, or their own plan in `plan`. In `assets`, only what they allow. If the answer has `confirmation`, say the cost, wait for a clear yes, then call again with its `confirm`. Without a key or without `game_plan`, go on without a plan. The rest is in the section `the-plan`.",
+            "fr": "Le plan d'abord. Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter ici : cela arrive très prochainement, lire la section `other-engines`. Sinon, envoyer le jeu avec ses mots, peu ou beaucoup, ou son propre plan dans `plan`. Dans `assets`, seulement ce qu'il permet. Si la réponse a `confirmation`, dire le coût, attendre un oui clair, puis rappeler avec son `confirm`. Sans clé ou sans `game_plan`, continuer sans plan. Le reste est dans la section `the-plan`."
+          },
+          "call": {
+            "tool": "game_plan",
+            "arguments": {
+              "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+              "platforms": [
+                "web"
+              ],
+              "idempotency_key": "castle-plan-1"
+            }
+          }
+        },
+        {
+          "text": {
+            "en": "If the user named Godot, Unreal or Unity, stop: it is coming soon, read the section `other-engines`. Otherwise, see what is installed and what can be. If a version is installed, create the project with it, unless the user wants another one or the plan names another in `sdk`.",
+            "fr": "Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter : cela arrive très prochainement, lire la section `other-engines`. Sinon, voir ce qui est installé et ce qui peut l'être. Si une version est installée, créer le projet avec elle, sauf si l'utilisateur en veut une autre ou si le plan en nomme une autre dans `sdk`."
           },
           "call": {
             "tool": "sdk_list",
@@ -24054,8 +26639,8 @@
         },
         {
           "text": {
-            "en": "Create the base project in a new folder, chosen with the user: it writes `project.gripforge`, commented. A project that is already there is never replaced.",
-            "fr": "Créer le projet de base dans un nouveau dossier, choisi avec l'utilisateur : il écrit `project.gripforge`, commenté. Un projet déjà là n'est jamais remplacé."
+            "en": "Create the base project in a new folder, chosen with the user: it writes `project.gripforge`, commented. A project that is already there is never replaced. With a plan, save it whole beside it, in `game-plan.json`.",
+            "fr": "Créer le projet de base dans un nouveau dossier, choisi avec l'utilisateur : il écrit `project.gripforge`, commenté. Un projet déjà là n'est jamais remplacé. Avec un plan, l'enregistrer entier à côté, dans `game-plan.json`."
           },
           "call": {
             "tool": "sdk_run",
@@ -24079,8 +26664,8 @@
         },
         {
           "text": {
-            "en": "Check after each change. A long answer is cut: a warning names the file that has it whole. When `ok` is false and there is a `report`, each entry of `report.issues` says what is wrong and often how to correct it: correct, then check again.",
-            "fr": "Vérifier après chaque changement. Une longue réponse est coupée : un avertissement nomme le fichier où elle est entière. Quand `ok` est faux et qu'il y a un `report`, chaque entrée de `report.issues` dit ce qui ne va pas et souvent comment le corriger : corriger, puis revérifier."
+            "en": "Make the game: the steps of the plan, one at a time, in the order of `after`; without a plan, small changes. Check after each one, before the next. A long answer is cut: a warning names the file that has it whole. When `ok` is false and there is a `report`, each entry of `report.issues` says what is wrong and often how to correct it: correct, then check again.",
+            "fr": "Faire le jeu : les étapes du plan, une à la fois, dans l'ordre de `after` ; sans plan, de petits changements. Vérifier après chacun, avant le suivant. Une longue réponse est coupée : un avertissement nomme le fichier où elle est entière. Quand `ok` est faux et qu'il y a un `report`, chaque entrée de `report.issues` dit ce qui ne va pas et souvent comment le corriger : corriger, puis revérifier."
           },
           "call": {
             "tool": "sdk_run",
@@ -24118,6 +26703,17 @@
         }
       ],
       "sections": [
+        {
+          "id": "the-plan",
+          "title": {
+            "en": "The plan",
+            "fr": "Le plan"
+          },
+          "text": {
+            "en": "When `game_plan` is in your list, it answers with a job. If it is not over, read it with `job_get`. `result.values` has a `status`:\n\n- `planned`: `plan` has it all. When it is too long, `plan` is null: `summary` gives its steps, decisions, templates and kits, and `file` the address of the whole plan. Download it to the folder of the game rather than reading it all here.\n- `question`: with `mode` set to `step`. Show the question, its options and the one that is recommended. When an option has `paid`, say so before the user chooses. Then call again with every answer so far in `answers`, and a new `idempotency_key`: each answer is a new request. The same key with other arguments is refused with `validation.failed`.\n- `coming_soon`: the engine is not open yet. Give `message`, and offer what `next` says.\n\n**What is free.** A question, a plan with `calculated_only`, a part alone (`scope`), an engine that is coming soon and a request that is not a game cost nothing and ask for nothing. Only a plan written for this game may cost: within the weekly usage it starts without asking, otherwise the cost is announced first. A plan that fails is not charged. The account decides what it may do: there is nothing to declare, and an unknown argument is refused.\n\n**Following it.** Read what the step lists in `read`, change only the files it names, then do every check of `done`. Run only the commands of `sdk_run`: never another one that a plan would give. Write the `status` of the step in `game-plan.json`: `doing`, `done` or `blocked`. After a break, start again from this file. When a check of `done` is to play, ask the user what they see. The plan makes no asset and adds none: each one goes by its own recipe, with its own agreement. `unverified` says what the plan did not prove.\n\n**Limits.** `game_plan` needs a key that may spend, even for a free plan. A key that only reads goes on without a plan.",
+            "fr": "Quand `game_plan` est dans votre liste, il répond par un travail. S'il n'est pas fini, le lire avec `job_get`. `result.values` a un `status` :\n\n- `planned` : `plan` contient tout. Quand il est trop long, `plan` est null : `summary` donne ses étapes, décisions, templates et kits, et `file` l'adresse du plan entier. Le télécharger dans le dossier du jeu plutôt que de tout lire ici.\n- `question` : avec `mode` à `step`. Montrer la question, ses options et celle qui est conseillée. Quand une option a `paid`, le dire avant que l'utilisateur choisisse. Puis rappeler avec toutes les réponses déjà données dans `answers`, et une nouvelle `idempotency_key` : chaque réponse est une nouvelle demande. La même clé avec d'autres arguments est refusée par `validation.failed`.\n- `coming_soon` : le moteur n'est pas encore ouvert. Donner `message`, et proposer ce que dit `next`.\n\n**Ce qui est gratuit.** Une question, un plan avec `calculated_only`, une partie seule (`scope`), un moteur qui arrive très prochainement et une demande qui n'est pas un jeu ne coûtent rien et ne demandent rien. Seul un plan rédigé pour ce jeu peut coûter : dans l'usage de la semaine il part sans demander, sinon le coût est annoncé d'abord. Un plan qui échoue n'est pas débité. Le compte décide de ce qui est permis : il n'y a rien à déclarer, et un argument inconnu est refusé.\n\n**Le suivre.** Lire ce que l'étape donne dans `read`, ne changer que les fichiers qu'elle nomme, puis faire chaque contrôle de `done`. Ne lancer que les commandes de `sdk_run` : jamais une autre qu'un plan donnerait. Écrire le `status` de l'étape dans `game-plan.json` : `doing`, `done` ou `blocked`. Après une coupure, repartir de ce fichier. Quand un contrôle de `done` est de jouer, demander à l'utilisateur ce qu'il voit. Le plan ne crée aucun asset et n'en ajoute aucun : chacun suit sa propre recette, avec son propre accord. `unverified` dit ce que le plan n'a pas prouvé.\n\n**Limites.** `game_plan` demande une clé qui peut dépenser, même pour un plan gratuit. Une clé qui ne fait que lire continue sans plan."
+          }
+        },
         {
           "id": "other-engines",
           "title": {

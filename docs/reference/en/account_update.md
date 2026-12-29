@@ -4,7 +4,7 @@
 
 **Choose what pays first**
 
-Change what pays a generation first (subscription usage, included creations or credits), or the part of the weekly usage from which a warning is given. Only when the user explicitly asks; never to work around an empty reserve. It applies to the whole account. Nothing is bought or charged. Recipe: doc_get mcp/guides/credits.
+Change what pays a generation first (subscription usage, included creations or credits), or the part of the weekly usage that gives a warning. Only when the user explicitly asks; never to work around an empty reserve. It applies to the whole account. Nothing is bought or charged. Recipe: doc_get mcp/guides/credits.
 
 |  |  |
 | --- | --- |

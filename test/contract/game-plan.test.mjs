@@ -1,0 +1,208 @@
+// The plan of a game: what an agent may ask, what it reads back, what is free, and the recipe that follows it.
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {
+	createManifest,
+	createValidator,
+	loadContract,
+	problemsOf
+} from '@gripforgeai/mcp-contract'
+import { localRecipe } from '#mcp/local/recipe.js'
+import { CONTRACT } from '#support/contract.mjs'
+import { fillPlaceholders } from '#support/fake-backend/examples.mjs'
+
+const contract = loadContract(CONTRACT)
+const plan = contract.tools.find(({ name }) => name === 'game_plan')
+const start = contract.tools.find(({ name }) => name === 'generation_start')
+const shape = contract.shapes['game/planned']
+const validator = createValidator()
+const asked = validator.compile(plan.input)
+const planned = validator.compile(shape)
+const example = (id) => plan.examples.find((item) => item.id === id)
+const valuesOf = ({ output }) => output.job?.result?.values
+const given = plan.examples.filter(valuesOf)
+/** The values of an example, with real ones in place of the placeholders. */
+const filled = (id) => fillPlaceholders(valuesOf(example(id)), shape)
+
+test('game_plan is announced, not served, and says what it costs as generation_start does', () => {
+	assert.deepEqual(
+		[plan.availability, plan.runs, plan.access.scope, plan.cost, plan.long],
+		['planned', 'hosted', 'spend', 'confirmed', 'job']
+	)
+	assert.deepEqual(plan.output, start.output)
+	assert.deepEqual(plan.annotations, start.annotations)
+	for (const code of ['credits.cannot_pay', 'credits.payment_changed', 'tool.outcome_unknown'])
+		assert.ok(plan.errors.includes(code), code)
+	const { confirm } = plan.input.properties
+	assert.match(confirm.description, /generation_start.*clear yes of the user/)
+	assert.match(confirm['x-fr'], /generation_start.*oui clair de l'utilisateur/)
+})
+
+test('a few words are enough, and every way to ask is taken', () => {
+	const base = { prompt: 'A castle.', idempotency_key: 'castle-1' }
+	const ways = [
+		{},
+		{ prompt: 'x'.repeat(20_000) },
+		{ plan: 'x'.repeat(60_000) },
+		{ mode: 'step', answers: [{ question_id: 'view', choice: 'From above, please.' }] },
+		...['all', 'templates', 'kits', 'templates+kits', 'docs'].map((scope) => ({ scope })),
+		...['gripforge', 'godot', 'unreal', 'unity'].map((engine) => ({ engine })),
+		{ platforms: ['web', 'desktop', 'mobile'] },
+		{ assets: [] },
+		{ assets: ['generation', 'community'] },
+		{ sdk_version: 'v1.2.0', language: 'fr', calculated_only: true }
+	]
+	for (const way of ways)
+		assert.deepEqual(
+			problemsOf(asked, { ...base, ...way }),
+			[],
+			JSON.stringify(way).slice(0, 80)
+		)
+	const refused = [
+		{ prompt: 'x'.repeat(20_001) },
+		{ plan: 'x'.repeat(60_001) },
+		{ engine: 'other' },
+		{ platforms: ['console'] },
+		{ assets: ['bought'] },
+		{ answers: Array(21).fill({ question_id: 'view', choice: 'a' }) },
+		{ confirm: '' }
+	]
+	for (const way of refused)
+		assert.notDeepEqual(problemsOf(asked, { ...base, ...way }), [], Object.keys(way)[0])
+	// The descriptions of the arguments: each one has an example.
+	const shown = new Set(plan.examples.flatMap(({ input }) => Object.keys(input)))
+	assert.deepEqual([...shown].sort(), Object.keys(plan.input.properties).sort())
+})
+
+test('what the account may do is no argument: one that says it is refused as unknown', () => {
+	const base = { prompt: 'A castle.', idempotency_key: 'castle-1' }
+	for (const name of ['offer', 'subscription', 'credits', 'quality'])
+		assert.match(problemsOf(asked, { ...base, [name]: 'any' }).join(), new RegExp(name))
+})
+
+test('a finished job gives a plan, a question or an engine that is coming soon, in one closed form', () => {
+	const kinds = given.map((item) => valuesOf(item).status)
+	assert.deepEqual([...new Set(kinds)].sort(), ['coming_soon', 'planned', 'question'])
+	for (const { id } of given) assert.deepEqual(problemsOf(planned, filled(id)), [], id)
+	const refusedFor = (id, change) => {
+		const values = filled(id)
+		change(values)
+		return problemsOf(planned, values)
+	}
+	for (const [id, change] of [
+		['calculated', (values) => (values.file = null)],
+		['calculated', (values) => (values.plan = null)],
+		['calculated', (values) => (values.summary = filled('kits-only').summary)],
+		['calculated', (values) => (values.question = filled('first-question').question)],
+		['kits-only', (values) => (values.summary = null)],
+		['first-question', (values) => (values.question = null)],
+		['first-question', (values) => delete values.question.options[0].paid],
+		['coming-soon', (values) => (values.coming_soon = null)],
+		['coming-soon', (values) => (values.plan = {})],
+		['coming-soon', (values) => (values.price = 0)]
+	])
+		assert.notDeepEqual(refusedFor(id, change), [], `${id}: ${change}`)
+})
+
+test('a plan that is too long gives a summary and its file, and the file always has it whole', () => {
+	const { plan: whole, file } = shape.properties
+	assert.match(whole.description, /up to 20,000 characters.*null, see summary and file/)
+	assert.match(whole['x-fr'], /jusqu'à 20 000 caractères.*null, voir summary et file/)
+	assert.match(file.description, /^The whole plan, whatever its size/)
+	const [short, long] = ['calculated', 'kits-only'].map((id) => valuesOf(example(id)))
+	assert.ok(short.plan && short.file && !short.summary)
+	assert.ok(!long.plan && long.file && long.summary)
+	assert.deepEqual(Object.keys(long.summary), [
+		'title',
+		'steps',
+		'decisions',
+		'templates',
+		'kits'
+	])
+})
+
+test('a question, a calculated plan, a part alone and another engine are free, without a cost to confirm', () => {
+	for (const { id, output } of given) {
+		assert.deepEqual([output.job.cost, output.job.charged], [0, 0], id)
+		assert.equal(output.confirmation, null, id)
+	}
+	const options = given.flatMap((item) => valuesOf(item).question?.options ?? [])
+	// Only the last question leads to a model, and its option says so before it is chosen.
+	assert.deepEqual(
+		options.filter(({ paid }) => paid).map(({ choice }) => choice),
+		['complete']
+	)
+	for (const item of given.filter((one) => valuesOf(one).question))
+		assert.equal(valuesOf(item).question.options.filter((one) => one.recommended).length, 1)
+	const announced = example('credits-announced')
+	const { confirm, ...same } = example('credits-confirmed').input
+	assert.match(confirm, /^\$fixture\./)
+	assert.deepEqual(same, announced.input)
+	assert.deepEqual([announced.output.job, announced.output.confirmation.pays], [null, 'credits'])
+	const { job, confirmation } = example('usage-pays').output
+	assert.deepEqual([job.cost, confirmation], [null, null])
+})
+
+test('each answer is a new request: a new key, with every answer so far', () => {
+	const keys = plan.examples
+		.filter(({ input }) => !('confirm' in input))
+		.map(({ input }) => input.idempotency_key)
+	assert.equal(new Set(keys).size, keys.length)
+	const { idempotency_key: key, answers } = plan.input.properties
+	assert.match(key.description, /new for each request and each answer/)
+	assert.match(key['x-fr'], /nouvelle à chaque demande et à chaque réponse/)
+	assert.match(answers.description, /every answer so far/)
+})
+
+test('a refusal says that no plan was made and that it is free, and a failure that nothing is paid', () => {
+	const fix = (code) => contract.errors.find((error) => error.code === code).how_to_fix
+	for (const code of ['not_a_game', 'sdk_version_unknown', 'sdk_unavailable', 'sdk_publishing']) {
+		assert.ok(plan.errors.includes(`game.${code}`), code)
+		assert.match(fix(`game.${code}`).en, /^No plan was made, and it is free/, code)
+		assert.match(fix(`game.${code}`).fr, /^Aucun plan n'a été fait, et c'est gratuit/, code)
+	}
+	assert.match(fix('game.plan_failed').en, /they pay nothing.*Do not start it again by yourself/)
+	assert.match(fix('game.plan_failed').fr, /débité de rien.*Ne pas relancer de soi-même/)
+})
+
+test('the recipe starts with the plan, follows its steps with a check each time, and goes on without a key', () => {
+	const { steps, sections } = contract.guides.find(({ id }) => id === 'game')
+	const called = steps.map(({ call }) => call?.arguments.command ?? call?.tool)
+	assert.deepEqual(called, [
+		...['game_plan', 'sdk_list', 'sdk_download', 'new', 'list', 'check', 'demo', 'stop']
+	])
+	const check = steps[5].text
+	assert.match(
+		check.en,
+		/the steps of the plan, one at a time.*Check after each one, before the next/
+	)
+	assert.match(
+		check.fr,
+		/les étapes du plan, une à la fois.*Vérifier après chacun, avant le suivant/
+	)
+	assert.match(steps[0].text.en, /Without a key.*go on without a plan/)
+	assert.match(steps[0].text.fr, /Sans clé.*continuer sans plan/)
+	// The local program leaves out a step that is planned: a number would then name another one.
+	for (const { text } of [...steps, ...sections])
+		assert.doesNotMatch(`${text.en} ${text.fr}`, /\b(?:step|étape) \d/)
+	const { text } = sections.find(({ id }) => id === 'the-plan')
+	assert.match(text.en, /a new `idempotency_key`.*`validation\.failed`/)
+	assert.match(text.fr, /une nouvelle `idempotency_key`.*`validation\.failed`/)
+	assert.match(text.en, /Run only the commands of `sdk_run`/)
+	assert.match(text.en, /needs a key that may spend, even for a free plan/)
+	assert.match(text.fr, /demande une clé qui peut dépenser, même pour un plan gratuit/)
+})
+
+test('the local program gives this recipe by itself, with the step of the plan once a server has the tool', () => {
+	const manifest = JSON.parse(JSON.stringify(createManifest(contract, '1.0.0')))
+	const stepsOf = () =>
+		localRecipe(manifest, { doc_id: 'mcp/guides/game', section: 'steps' }).text.match(
+			/^\d+\. /gm
+		)
+	assert.equal(stepsOf().length, 7)
+	manifest.tools.find(({ name }) => name === 'game_plan').availability = 'stable'
+	assert.equal(stepsOf().length, 8)
+	// The other recipes call the hosted server: it gives them.
+	for (const { doc_id } of manifest.guides.filter(({ id }) => id !== 'game'))
+		assert.equal(localRecipe(manifest, { doc_id }), null, doc_id)
+})

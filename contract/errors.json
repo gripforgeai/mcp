@@ -760,6 +760,41 @@
       }
     },
     {
+      "code": "game.not_a_game",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: the request does not describe a game. Ask the user what they want to play, then call again with a new idempotency_key. For an asset alone, see generator_list.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : la demande ne décrit pas un jeu. Demander à l'utilisateur à quoi il veut jouer, puis rappeler avec une nouvelle idempotency_key. Pour un asset seul, voir generator_list."
+      }
+    },
+    {
+      "code": "game.sdk_version_unknown",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: this version of the SDK does not exist. Leave sdk_version out for the current one, or give one that sdk_list shows.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : cette version du SDK n'existe pas. Ne pas donner sdk_version pour avoir la courante, ou en donner une que montre sdk_list."
+      }
+    },
+    {
+      "code": "game.sdk_unavailable",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: the server cannot read the SDK for the moment. Try again later with the same arguments, or make the game without a plan: doc_get mcp/guides/game.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : le serveur ne peut pas lire le SDK pour le moment. Réessayer plus tard avec les mêmes arguments, ou faire le jeu sans plan : doc_get mcp/guides/game."
+      }
+    },
+    {
+      "code": "game.sdk_publishing",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: a version of the SDK is being published. Call again in a few minutes with the same arguments.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : une version du SDK est en cours de publication. Rappeler dans quelques minutes avec les mêmes arguments."
+      }
+    },
+    {
+      "code": "game.plan_failed",
+      "how_to_fix": {
+        "en": "Tell the user that this plan could not be written and that they pay nothing for it. Do not start it again by yourself: offer a calculated plan, free (calculated_only), or another attempt, a new request with a new idempotency_key.",
+        "fr": "Dire à l'utilisateur que ce plan n'a pas pu être écrit et qu'il n'est débité de rien. Ne pas relancer de soi-même : proposer un plan calculé, gratuit (calculated_only), ou un autre essai, une nouvelle demande avec une nouvelle idempotency_key."
+      }
+    },
+    {
       "code": "sdk.system_unsupported",
       "how_to_fix": {
         "en": "Tell the user that no version exists for this system yet. Do not look for another way: there is none.",

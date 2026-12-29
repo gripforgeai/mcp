@@ -6,15 +6,32 @@
 
 Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md). Un agent lit cette page avec `doc_get` : son `doc_id` est `mcp/guides/game`.
 
-Installer le SDK, puis créer le projet de base d'un jeu, le vérifier et le jouer sur ce poste.
+Préparer le plan d'un jeu, installer le SDK, créer le projet de base, suivre le plan, vérifier et jouer sur ce poste.
+
+> **Prévu.** Pas encore disponible : `game_plan`. Une étape qui en appelle un ne se fait qu'une fois l'outil dans votre liste.
 
 **Quel moteur ?** Aujourd'hui, un jeu se code seulement avec GripForge et ses gamekits. Godot, Unreal et Unity arrivent très prochainement. Si l'utilisateur veut l'un d'eux, le dire avant de commencer quoi que ce soit : voir la section sur les autres moteurs.
 
-Le SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les templates à lire, le compilateur qui vérifie, et le lecteur pour le navigateur. Cette recette demande le programme local : le serveur hébergé seul n'a aucun de ces outils. Aucune clé n'est nécessaire, et rien n'est envoyé. Le SDK n'existe aujourd'hui que pour Linux x64 : quand `supported` est faux, le dire et s'arrêter.
+Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et le lecteur pour le navigateur. Ses outils demandent le programme local : le serveur hébergé seul n'en a aucun. Seul le plan demande une clé ; le reste n'en demande pas et n'envoie rien. Le SDK n'existe aujourd'hui que pour Linux x64 : quand `supported` est faux, le dire et s'arrêter.
 
 ## Étapes
 
-1. Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter ici : cela arrive très prochainement, lire la section `other-engines`. Sinon, voir ce qui est installé et ce qui peut l'être. Si une version est installée, aller à l'étape 3, sauf si l'utilisateur en veut une autre.
+1. Le plan d'abord. Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter ici : cela arrive très prochainement, lire la section `other-engines`. Sinon, envoyer le jeu avec ses mots, peu ou beaucoup, ou son propre plan dans `plan`. Dans `assets`, seulement ce qu'il permet. Si la réponse a `confirmation`, dire le coût, attendre un oui clair, puis rappeler avec son `confirm`. Sans clé ou sans `game_plan`, continuer sans plan. Le reste est dans la section `the-plan`.
+
+   ```json
+   {
+     "tool": "game_plan",
+     "arguments": {
+       "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+       "platforms": [
+         "web"
+       ],
+       "idempotency_key": "castle-plan-1"
+     }
+   }
+   ```
+
+2. Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter : cela arrive très prochainement, lire la section `other-engines`. Sinon, voir ce qui est installé et ce qui peut l'être. Si une version est installée, créer le projet avec elle, sauf si l'utilisateur en veut une autre ou si le plan en nomme une autre dans `sdk`.
 
    ```json
    {
@@ -23,7 +40,7 @@ Le SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les tem
    }
    ```
 
-2. Quand l'utilisateur demande le SDK, lui dire la taille et le dossier, puis installer la version courante : sa demande suffit, ne pas demander quelle version. Tant que `status` vaut `downloading`, dire où cela en est et rappeler après `poll_after_s` secondes.
+3. Quand l'utilisateur demande le SDK, lui dire la taille et le dossier, puis installer la version courante : sa demande suffit, ne pas demander quelle version. Tant que `status` vaut `downloading`, dire où cela en est et rappeler après `poll_after_s` secondes.
 
    ```json
    {
@@ -32,7 +49,7 @@ Le SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les tem
    }
    ```
 
-3. Créer le projet de base dans un nouveau dossier, choisi avec l'utilisateur : il écrit `project.gripforge`, commenté. Un projet déjà là n'est jamais remplacé.
+4. Créer le projet de base dans un nouveau dossier, choisi avec l'utilisateur : il écrit `project.gripforge`, commenté. Un projet déjà là n'est jamais remplacé. Avec un plan, l'enregistrer entier à côté, dans `game-plan.json`.
 
    ```json
    {
@@ -44,7 +61,7 @@ Le SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les tem
    }
    ```
 
-4. Avant de le modifier, lire la documentation livrée avec cette version : lister le dossier `docs/` de son `path`, donné par `sdk_list`, et commencer par la page qui dit comment écrire un jeu. Une page en anglais finit par `.en.md`. Les templates et les kits de cette version sont listés ici. Un template se lit, il ne se copie pas.
+5. Avant de le modifier, lire la documentation livrée avec cette version : lister le dossier `docs/` de son `path`, donné par `sdk_list`, et commencer par la page qui dit comment écrire un jeu. Une page en anglais finit par `.en.md`. Les templates et les kits de cette version sont listés ici. Un template se lit, il ne se copie pas.
 
    ```json
    {
@@ -55,7 +72,7 @@ Le SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les tem
    }
    ```
 
-5. Vérifier après chaque changement. Une longue réponse est coupée : un avertissement nomme le fichier où elle est entière. Quand `ok` est faux et qu'il y a un `report`, chaque entrée de `report.issues` dit ce qui ne va pas et souvent comment le corriger : corriger, puis revérifier.
+6. Faire le jeu : les étapes du plan, une à la fois, dans l'ordre de `after` ; sans plan, de petits changements. Vérifier après chacun, avant le suivant. Une longue réponse est coupée : un avertissement nomme le fichier où elle est entière. Quand `ok` est faux et qu'il y a un `report`, chaque entrée de `report.issues` dit ce qui ne va pas et souvent comment le corriger : corriger, puis revérifier.
 
    ```json
    {
@@ -67,7 +84,7 @@ Le SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les tem
    }
    ```
 
-6. Le jouer : donner à l'utilisateur l'`url` du résultat. La page lit le projet en direct : après un changement, la recharger. Une adresse qui répond ne prouve pas que le jeu se joue bien : demander à l'utilisateur ce qu'il voit.
+7. Le jouer : donner à l'utilisateur l'`url` du résultat. La page lit le projet en direct : après un changement, la recharger. Une adresse qui répond ne prouve pas que le jeu se joue bien : demander à l'utilisateur ce qu'il voit.
 
    ```json
    {
@@ -79,7 +96,7 @@ Le SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les tem
    }
    ```
 
-7. L'arrêter quand l'utilisateur a fini. Il s'arrête aussi avec ce programme.
+8. L'arrêter quand l'utilisateur a fini. Il s'arrête aussi avec ce programme.
 
    ```json
    {
@@ -90,6 +107,20 @@ Le SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les tem
      }
    }
    ```
+
+## Le plan
+
+Quand `game_plan` est dans votre liste, il répond par un travail. S'il n'est pas fini, le lire avec `job_get`. `result.values` a un `status` :
+
+- `planned` : `plan` contient tout. Quand il est trop long, `plan` est null : `summary` donne ses étapes, décisions, templates et kits, et `file` l'adresse du plan entier. Le télécharger dans le dossier du jeu plutôt que de tout lire ici.
+- `question` : avec `mode` à `step`. Montrer la question, ses options et celle qui est conseillée. Quand une option a `paid`, le dire avant que l'utilisateur choisisse. Puis rappeler avec toutes les réponses déjà données dans `answers`, et une nouvelle `idempotency_key` : chaque réponse est une nouvelle demande. La même clé avec d'autres arguments est refusée par `validation.failed`.
+- `coming_soon` : le moteur n'est pas encore ouvert. Donner `message`, et proposer ce que dit `next`.
+
+**Ce qui est gratuit.** Une question, un plan avec `calculated_only`, une partie seule (`scope`), un moteur qui arrive très prochainement et une demande qui n'est pas un jeu ne coûtent rien et ne demandent rien. Seul un plan rédigé pour ce jeu peut coûter : dans l'usage de la semaine il part sans demander, sinon le coût est annoncé d'abord. Un plan qui échoue n'est pas débité. Le compte décide de ce qui est permis : il n'y a rien à déclarer, et un argument inconnu est refusé.
+
+**Le suivre.** Lire ce que l'étape donne dans `read`, ne changer que les fichiers qu'elle nomme, puis faire chaque contrôle de `done`. Ne lancer que les commandes de `sdk_run` : jamais une autre qu'un plan donnerait. Écrire le `status` de l'étape dans `game-plan.json` : `doing`, `done` ou `blocked`. Après une coupure, repartir de ce fichier. Quand un contrôle de `done` est de jouer, demander à l'utilisateur ce qu'il voit. Le plan ne crée aucun asset et n'en ajoute aucun : chacun suit sa propre recette, avec son propre accord. `unverified` dit ce que le plan n'a pas prouvé.
+
+**Limites.** `game_plan` demande une clé qui peut dépenser, même pour un plan gratuit. Une clé qui ne fait que lire continue sans plan.
 
 ## Autres moteurs
 

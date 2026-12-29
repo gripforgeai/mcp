@@ -33,7 +33,7 @@
     "fr": "Commencer un envoi"
   },
   "description": {
-    "en": "Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish; several files: one upload_start each. After a cut, upload_id alone returns the missing parts. An upload lives 24 hours. Models, textures, images, sounds, HUD archives. Recipe: doc_get mcp/guides/import.",
+    "en": "First step of an upload: returns the addresses that take its bytes with PUT, without any key. Send every part, then call upload_finish; several files: one upload_start each. After a cut, upload_id alone returns the missing parts. An upload lives 24 hours. Models, textures, images, sounds, HUD archives. Recipe: doc_get mcp/guides/import.",
     "fr": "Envoyer un fichier, première étape : rend les adresses où envoyer ses octets avec PUT, sans aucune clé. Envoyer toutes les parties, puis appeler upload_finish ; plusieurs fichiers : un upload_start chacun. Après une coupure, upload_id seul rend les parties manquantes. Un envoi vit 24 heures. Modèles, textures, images, sons, HUD. Recette : doc_get mcp/guides/import."
   },
   "input": {

@@ -11,7 +11,7 @@ One recipe per task that takes several tools: the calls in order, what to ask th
 | [Read and manage what pays a generation](credits.md) | `mcp/guides/credits` | Say what pays, warn when the weekly usage runs low, change what pays first only when the user asks. |
 | [Import and export the animations and textures of a 3D model](elements.md) | `mcp/guides/elements` | Read what a 3D model holds, export clips or a material, add an animation or a texture to it. |
 | [Export the files of an asset](export.md) | `mcp/guides/export` | Save the files of a version or get their addresses; lighter textures; the items of a pack. |
-| [Make a game on this computer](game.md) | `mcp/guides/game` | Install the SDK, then create the base project of a game, check it and play it on this computer. |
+| [Make a game on this computer](game.md) | `mcp/guides/game` | Plan a game, install the SDK, then create the base project, follow the plan, check and play on this computer. |
 | [Generate an asset](generate.md) | `mcp/guides/generate` | Choose a generator, read its parameters, start it; confirm a cost only when the weekly usage does not pay. |
 | [Import a file](import.md) | `mcp/guides/import` | Analyze the files, ask where they come from, then import them as a new asset or a new version. |
 | [Sort assets into projects and packs](packs.md) | `mcp/guides/packs` | List the projects, move assets into one, then create or change a pack from assets of one same project. |

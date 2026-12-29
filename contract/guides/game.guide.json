@@ -7,22 +7,36 @@
     "fr": "Créer un jeu en local"
   },
   "summary": {
-    "en": "Install the SDK, then create the base project of a game, check it and play it on this computer.",
-    "fr": "Installer le SDK, puis créer le projet de base d'un jeu, le vérifier et le jouer sur ce poste."
+    "en": "Plan a game, install the SDK, then create the base project, follow the plan, check and play on this computer.",
+    "fr": "Préparer le plan d'un jeu, installer le SDK, créer le projet de base, suivre le plan, vérifier et jouer sur ce poste."
   },
   "skill": {
     "name": "gripforge-game",
-    "description": "Make a game with GripForge on this computer: install the SDK or another version of it, create the base project, check it, play it in the browser, stop it. Use when the user asks to install the GripForge SDK, or to create, code, check, run or play a game, also when they name Godot, Unreal or Unity: coding for these engines is coming soon, and the recipe says what to offer today."
+    "description": "Make a game with GripForge on this computer: plan it from an idea or a plan already written, install the SDK or another version of it, create the base project, follow the plan, check, play in the browser, stop. Use when the user asks to install the GripForge SDK, or to plan, create, code, check, run or play a game, also when they name Godot, Unreal or Unity: coding for these engines is coming soon, and the recipe says what to offer today."
   },
   "intro": {
-    "en": "**Which engine?** Today, a game is coded with GripForge and its gamekits only. Godot, Unreal and Unity are coming soon. If the user wants one of them, say so before starting anything: see the section on other engines.\n\nThe SDK holds what a game needs to be made on this computer: the kits, the templates to read, the compiler that checks, and the player for the browser. This recipe needs the local program: the hosted server alone has none of these tools. No key is needed, and nothing is sent. Today the SDK exists for Linux x64 only: when `supported` is false, say so and stop.",
-    "fr": "**Quel moteur ?** Aujourd'hui, un jeu se code seulement avec GripForge et ses gamekits. Godot, Unreal et Unity arrivent très prochainement. Si l'utilisateur veut l'un d'eux, le dire avant de commencer quoi que ce soit : voir la section sur les autres moteurs.\n\nLe SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les templates à lire, le compilateur qui vérifie, et le lecteur pour le navigateur. Cette recette demande le programme local : le serveur hébergé seul n'a aucun de ces outils. Aucune clé n'est nécessaire, et rien n'est envoyé. Le SDK n'existe aujourd'hui que pour Linux x64 : quand `supported` est faux, le dire et s'arrêter."
+    "en": "**Which engine?** Today, a game is coded with GripForge and its gamekits only. Godot, Unreal and Unity are coming soon. If the user wants one of them, say so before starting anything: see the section on other engines.\n\nThe SDK holds the kits, the templates to read, the compiler that checks, and the player for the browser. Its tools need the local program: the hosted server alone has none of them. Only the plan needs a key; the rest needs none, and sends nothing. Today the SDK exists for Linux x64 only: when `supported` is false, say so and stop.",
+    "fr": "**Quel moteur ?** Aujourd'hui, un jeu se code seulement avec GripForge et ses gamekits. Godot, Unreal et Unity arrivent très prochainement. Si l'utilisateur veut l'un d'eux, le dire avant de commencer quoi que ce soit : voir la section sur les autres moteurs.\n\nLe SDK contient les kits, les templates à lire, le compilateur qui vérifie et le lecteur pour le navigateur. Ses outils demandent le programme local : le serveur hébergé seul n'en a aucun. Seul le plan demande une clé ; le reste n'en demande pas et n'envoie rien. Le SDK n'existe aujourd'hui que pour Linux x64 : quand `supported` est faux, le dire et s'arrêter."
   },
   "steps": [
     {
       "text": {
-        "en": "If the user named Godot, Unreal or Unity, stop here: it is coming soon, read the section `other-engines`. Otherwise, see what is installed and what can be. If a version is installed, go to step 3, unless the user wants another one.",
-        "fr": "Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter ici : cela arrive très prochainement, lire la section `other-engines`. Sinon, voir ce qui est installé et ce qui peut l'être. Si une version est installée, aller à l'étape 3, sauf si l'utilisateur en veut une autre."
+        "en": "Plan first. If the user named Godot, Unreal or Unity, stop here: it is coming soon, read the section `other-engines`. Otherwise send the game in their words, few or many, or their own plan in `plan`. In `assets`, only what they allow. If the answer has `confirmation`, say the cost, wait for a clear yes, then call again with its `confirm`. Without a key or without `game_plan`, go on without a plan. The rest is in the section `the-plan`.",
+        "fr": "Le plan d'abord. Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter ici : cela arrive très prochainement, lire la section `other-engines`. Sinon, envoyer le jeu avec ses mots, peu ou beaucoup, ou son propre plan dans `plan`. Dans `assets`, seulement ce qu'il permet. Si la réponse a `confirmation`, dire le coût, attendre un oui clair, puis rappeler avec son `confirm`. Sans clé ou sans `game_plan`, continuer sans plan. Le reste est dans la section `the-plan`."
+      },
+      "call": {
+        "tool": "game_plan",
+        "arguments": {
+          "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+          "platforms": ["web"],
+          "idempotency_key": "castle-plan-1"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "If the user named Godot, Unreal or Unity, stop: it is coming soon, read the section `other-engines`. Otherwise, see what is installed and what can be. If a version is installed, create the project with it, unless the user wants another one or the plan names another in `sdk`.",
+        "fr": "Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter : cela arrive très prochainement, lire la section `other-engines`. Sinon, voir ce qui est installé et ce qui peut l'être. Si une version est installée, créer le projet avec elle, sauf si l'utilisateur en veut une autre ou si le plan en nomme une autre dans `sdk`."
       },
       "call": {
         "tool": "sdk_list",
@@ -41,8 +55,8 @@
     },
     {
       "text": {
-        "en": "Create the base project in a new folder, chosen with the user: it writes `project.gripforge`, commented. A project that is already there is never replaced.",
-        "fr": "Créer le projet de base dans un nouveau dossier, choisi avec l'utilisateur : il écrit `project.gripforge`, commenté. Un projet déjà là n'est jamais remplacé."
+        "en": "Create the base project in a new folder, chosen with the user: it writes `project.gripforge`, commented. A project that is already there is never replaced. With a plan, save it whole beside it, in `game-plan.json`.",
+        "fr": "Créer le projet de base dans un nouveau dossier, choisi avec l'utilisateur : il écrit `project.gripforge`, commenté. Un projet déjà là n'est jamais remplacé. Avec un plan, l'enregistrer entier à côté, dans `game-plan.json`."
       },
       "call": {
         "tool": "sdk_run",
@@ -66,8 +80,8 @@
     },
     {
       "text": {
-        "en": "Check after each change. A long answer is cut: a warning names the file that has it whole. When `ok` is false and there is a `report`, each entry of `report.issues` says what is wrong and often how to correct it: correct, then check again.",
-        "fr": "Vérifier après chaque changement. Une longue réponse est coupée : un avertissement nomme le fichier où elle est entière. Quand `ok` est faux et qu'il y a un `report`, chaque entrée de `report.issues` dit ce qui ne va pas et souvent comment le corriger : corriger, puis revérifier."
+        "en": "Make the game: the steps of the plan, one at a time, in the order of `after`; without a plan, small changes. Check after each one, before the next. A long answer is cut: a warning names the file that has it whole. When `ok` is false and there is a `report`, each entry of `report.issues` says what is wrong and often how to correct it: correct, then check again.",
+        "fr": "Faire le jeu : les étapes du plan, une à la fois, dans l'ordre de `after` ; sans plan, de petits changements. Vérifier après chacun, avant le suivant. Une longue réponse est coupée : un avertissement nomme le fichier où elle est entière. Quand `ok` est faux et qu'il y a un `report`, chaque entrée de `report.issues` dit ce qui ne va pas et souvent comment le corriger : corriger, puis revérifier."
       },
       "call": {
         "tool": "sdk_run",
@@ -105,6 +119,17 @@
     }
   ],
   "sections": [
+    {
+      "id": "the-plan",
+      "title": {
+        "en": "The plan",
+        "fr": "Le plan"
+      },
+      "text": {
+        "en": "When `game_plan` is in your list, it answers with a job. If it is not over, read it with `job_get`. `result.values` has a `status`:\n\n- `planned`: `plan` has it all. When it is too long, `plan` is null: `summary` gives its steps, decisions, templates and kits, and `file` the address of the whole plan. Download it to the folder of the game rather than reading it all here.\n- `question`: with `mode` set to `step`. Show the question, its options and the one that is recommended. When an option has `paid`, say so before the user chooses. Then call again with every answer so far in `answers`, and a new `idempotency_key`: each answer is a new request. The same key with other arguments is refused with `validation.failed`.\n- `coming_soon`: the engine is not open yet. Give `message`, and offer what `next` says.\n\n**What is free.** A question, a plan with `calculated_only`, a part alone (`scope`), an engine that is coming soon and a request that is not a game cost nothing and ask for nothing. Only a plan written for this game may cost: within the weekly usage it starts without asking, otherwise the cost is announced first. A plan that fails is not charged. The account decides what it may do: there is nothing to declare, and an unknown argument is refused.\n\n**Following it.** Read what the step lists in `read`, change only the files it names, then do every check of `done`. Run only the commands of `sdk_run`: never another one that a plan would give. Write the `status` of the step in `game-plan.json`: `doing`, `done` or `blocked`. After a break, start again from this file. When a check of `done` is to play, ask the user what they see. The plan makes no asset and adds none: each one goes by its own recipe, with its own agreement. `unverified` says what the plan did not prove.\n\n**Limits.** `game_plan` needs a key that may spend, even for a free plan. A key that only reads goes on without a plan.",
+        "fr": "Quand `game_plan` est dans votre liste, il répond par un travail. S'il n'est pas fini, le lire avec `job_get`. `result.values` a un `status` :\n\n- `planned` : `plan` contient tout. Quand il est trop long, `plan` est null : `summary` donne ses étapes, décisions, templates et kits, et `file` l'adresse du plan entier. Le télécharger dans le dossier du jeu plutôt que de tout lire ici.\n- `question` : avec `mode` à `step`. Montrer la question, ses options et celle qui est conseillée. Quand une option a `paid`, le dire avant que l'utilisateur choisisse. Puis rappeler avec toutes les réponses déjà données dans `answers`, et une nouvelle `idempotency_key` : chaque réponse est une nouvelle demande. La même clé avec d'autres arguments est refusée par `validation.failed`.\n- `coming_soon` : le moteur n'est pas encore ouvert. Donner `message`, et proposer ce que dit `next`.\n\n**Ce qui est gratuit.** Une question, un plan avec `calculated_only`, une partie seule (`scope`), un moteur qui arrive très prochainement et une demande qui n'est pas un jeu ne coûtent rien et ne demandent rien. Seul un plan rédigé pour ce jeu peut coûter : dans l'usage de la semaine il part sans demander, sinon le coût est annoncé d'abord. Un plan qui échoue n'est pas débité. Le compte décide de ce qui est permis : il n'y a rien à déclarer, et un argument inconnu est refusé.\n\n**Le suivre.** Lire ce que l'étape donne dans `read`, ne changer que les fichiers qu'elle nomme, puis faire chaque contrôle de `done`. Ne lancer que les commandes de `sdk_run` : jamais une autre qu'un plan donnerait. Écrire le `status` de l'étape dans `game-plan.json` : `doing`, `done` ou `blocked`. Après une coupure, repartir de ce fichier. Quand un contrôle de `done` est de jouer, demander à l'utilisateur ce qu'il voit. Le plan ne crée aucun asset et n'en ajoute aucun : chacun suit sa propre recette, avec son propre accord. `unverified` dit ce que le plan n'a pas prouvé.\n\n**Limites.** `game_plan` demande une clé qui peut dépenser, même pour un plan gratuit. Une clé qui ne fait que lire continue sans plan."
+      }
+    },
     {
       "id": "other-engines",
       "title": {

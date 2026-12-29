@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What a job started by game_plan gives in result.values: gripforge.game-planned/1.",
+  "$defs": {
+    "planned": {
+      "description": "A plan, a question for the user, or an engine that is not open yet.",
+      "x-fr": "Un plan, une question pour l'utilisateur, ou un moteur qui n'est pas encore ouvert.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "status",
+        "engine",
+        "plan",
+        "summary",
+        "file",
+        "question",
+        "coming_soon"
+      ],
+      "properties": {
+        "schema": {
+          "const": "gripforge.game-planned/1"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["planned", "question", "coming_soon"]
+        },
+        "engine": {
+          "type": "string",
+          "enum": ["gripforge", "godot", "unreal", "unity"]
+        },
+        "plan": {
+          "type": ["object", "null"],
+          "description": "The whole plan, gripforge.game-plan/2, up to 20,000 characters of JSON. Beyond: null, see summary and file.",
+          "x-fr": "Le plan entier, gripforge.game-plan/2, jusqu'à 20 000 caractères de JSON. Au-delà : null, voir summary et file."
+        },
+        "summary": {
+          "description": "In place of a plan that is too long to be given here.",
+          "x-fr": "À la place d'un plan trop long pour être donné ici.",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["title", "steps", "decisions", "templates", "kits"],
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "title", "after"],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "after": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The steps to finish before this one.",
+                        "x-fr": "Les étapes à finir avant celle-ci."
+                      }
+                    }
+                  }
+                },
+                "decisions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "choice"],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "choice": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "templates": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "kits": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "file": {
+          "description": "The whole plan, whatever its size: to keep in the folder of the game, next to project.gripforge.",
+          "x-fr": "Le plan entier, quelle que soit sa taille : à garder dans le dossier du jeu, à côté de project.gripforge.",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "url", "url_expires_at", "size_bytes", "sha256"],
+              "properties": {
+                "name": {
+                  "const": "game-plan.json"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "url_expires_at": {
+                  "type": "string",
+                  "description": "ISO 8601, UTC. Reading the job again gives a new address.",
+                  "x-fr": "ISO 8601, UTC. Relire le travail donne une nouvelle adresse."
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "question": {
+          "description": "Mode step: what to ask the user now.",
+          "x-fr": "Mode step : ce qu'il faut demander maintenant à l'utilisateur.",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["question_id", "question", "options", "remaining"],
+              "properties": {
+                "question_id": {
+                  "type": "string",
+                  "description": "Give it back in answers.",
+                  "x-fr": "À rendre dans answers."
+                },
+                "question": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["choice", "title", "why", "recommended", "paid"],
+                    "properties": {
+                      "choice": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "why": {
+                        "type": "string"
+                      },
+                      "recommended": {
+                        "type": "boolean"
+                      },
+                      "paid": {
+                        "type": "boolean",
+                        "description": "True: this choice uses the weekly usage, credits or an included creation. Tell the user before they choose.",
+                        "x-fr": "Vrai : ce choix prend sur l'usage de la semaine, des crédits ou une création incluse. Le dire à l'utilisateur avant qu'il choisisse."
+                      }
+                    }
+                  }
+                },
+                "remaining": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Questions left, this one included.",
+                  "x-fr": "Questions restantes, celle-ci comprise."
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coming_soon": {
+          "description": "The engine asked for is not open yet: free, and no date is given.",
+          "x-fr": "Le moteur demandé n'est pas encore ouvert : gratuit, et sans date.",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["message", "next"],
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "description": "For the user, in their language.",
+                  "x-fr": "Pour l'utilisateur, dans sa langue."
+                },
+                "next": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "title"],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "enum": ["gamekits", "export_assets"]
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "engine": {
+                        "const": "gripforge",
+                        "description": "The engine to send for this choice.",
+                        "x-fr": "Le moteur à envoyer pour ce choix."
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "planned"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "file": {
+                "type": "object"
+              },
+              "question": {
+                "type": "null"
+              },
+              "coming_soon": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "question"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "question": {
+                "type": "object"
+              },
+              "coming_soon": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "coming_soon"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "plan": {
+                "type": "null"
+              },
+              "summary": {
+                "type": "null"
+              },
+              "file": {
+                "type": "null"
+              },
+              "question": {
+                "type": "null"
+              },
+              "coming_soon": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "file": {
+                "type": "object"
+              },
+              "plan": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "summary": {
+                "type": "object"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "summary": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

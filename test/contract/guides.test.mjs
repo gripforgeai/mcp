@@ -23,7 +23,8 @@ import {
 	naming,
 	parameter,
 	readTool,
-	spendingTool
+	spendingTool,
+	startTool
 } from '#support/contract.mjs'
 
 const texts = (en) => ({ en, fr: `${en} (fr)` })
@@ -244,7 +245,7 @@ test('a tool in two steps announces first: the call with confirm comes after the
 
 test('a start that costs is confirmed in a step that waits for a yes, after the call that announces the cost', () => {
 	const start = (given, changes) => step('job_start', given, changes)
-	const of = (...steps) => messages([guide({ steps })], [spendingTool(), jobTool()])
+	const of = (...steps) => messages([guide({ steps })], [spendingTool(), jobTool(), startTool()])
 	// While the weekly usage pays, the first call starts: nothing to ask.
 	assert.deepEqual(of(start({ size: 1 }), { text: texts('Read the job.') }), [])
 	assert.deepEqual(
@@ -441,6 +442,7 @@ const RECIPE_OF = {
 	clip_add: 'elements',
 	clip_extract: 'elements',
 	element_list: 'elements',
+	game_plan: 'game',
 	generation_start: 'generate',
 	generator_list: 'generate',
 	material_extract: 'elements',

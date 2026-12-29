@@ -18,6 +18,7 @@ the tool is served.
 | [project](project.schema.json)     | `project`: a project of "My assets", a folder that sorts assets. Not a game                                  |
 | [member](member.schema.json)       | `member`, `invitation`: the team of a space. `invitationPreview`: one that `member_save` shows, made or not  |
 | [media](media.schema.json)         | `media`: an image or a video of an asset page                                                                |
+| [game](game.schema.json)           | `planned`: what a job of `game_plan` gives, `gripforge.game-planned/1`, read in `result.values` of a job     |
 | [place](place.schema.json)         | `shown`: what a user showed on an image or a 3D model, `gripforge.place/1`, read in `result.values` of a job |
 
 In an error, `fields` goes from the path of a value in the arguments (`/params/type`) to its messages.
@@ -32,8 +33,11 @@ opened by `studio_open` with the tab `place`. It has three closed forms: on an i
 tool points to it, so `tools/list` does not carry it: [the guide](../../docs/guides/en/place.md) describes each field, and the
 examples of `job_get` are held against it.
 
-In `tools/list`, only `job_get` sends `result`, `error` and `next` of a job, and `warnings`, with all their fields. The
-other tools send a short form that refers to it: see `x-short` in [schema/](../schema/README.md). The answers are the same.
+`planned` of [game](game.schema.json) is another one: a plan, a question or an engine that is not open yet. The examples of
+`game_plan` are held against it: see [game](../tools/game/README.md).
+
+In `tools/list`, only `job_get` says what each field of a job and of a warning holds, and only `generation_start` what each field of
+a `confirmation` holds. The other tools send a short form that refers to them: see `x-short` in [schema/](../schema/README.md). The answers are the same.
 
 **Français.** Les résultats que plusieurs outils partagent, en JSON Schema. Un outil en utilise un par
 `$ref` ; la référence est remplacée par la forme avant que l'outil soit servi. `jobResult` est rendu tout de
@@ -49,6 +53,8 @@ appartient au générateur et non à la forme. Un contenu de `values` a sa propr
 [place](place.schema.json), l'endroit qu'un utilisateur a montré dans la page ouverte par `studio_open` avec l'onglet `place`,
 en trois formes fermées : sur une image, sur un modèle 3D, ou rien de montré et pourquoi. Aucun outil n'y mène, donc
 `tools/list` ne la porte pas : [le guide](../../docs/guides/fr/place.md) décrit chaque champ, et les exemples de
-`job_get` lui sont comparés. Dans `tools/list`, seul `job_get` envoie tous les champs de
-`result`, `error` et `next` d'un travail, et de `warnings` ; les autres outils envoient une forme courte qui y renvoie, voir
+`job_get` lui sont comparés. `planned` de [game](game.schema.json) en est un autre : un plan, une
+question, ou un moteur qui n'est pas encore ouvert ; les exemples de `game_plan` lui sont comparés. Dans `tools/list`, seul
+`job_get` dit ce que contient chaque champ d'un travail et d'un avertissement, et seul `generation_start` chaque champ d'une
+`confirmation` ; les autres outils envoient une forme courte qui y renvoie, voir
 `x-short` dans [schema/](../schema/README.md). Les réponses ne changent pas.

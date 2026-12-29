@@ -204,6 +204,11 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   to offer today. The instructions no longer say that a game cannot be built.
 - Changed: the media, members, invitations, projects and generators that several tools return are described in short in
   `tools/list`, and whole in one of them. The answers are the same.
+- Added: a planned tool, `game_plan`: the plan of a game from a few words or a plan to complete, at once or step by step, with the
+  same rules as `generation_start` when it costs. No server gives it yet. The recipe `game` starts with it, then follows its steps; the
+  local program still gives the recipe without a key.
+- Changed: a job and a cost to confirm are described in short in `tools/list`, whole in `job_get` and `generation_start`, and 20
+  descriptions are shorter. The answers are the same.
 
 ## 0.1.168
 

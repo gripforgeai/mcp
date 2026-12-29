@@ -1,7 +1,9 @@
 # game
 
-Making a game on the computer of the user, with the GripForge SDK. The three tools are local: the hosted server lists none of
-them. They need no key and send nothing.
+Making a game: its plan, then the GripForge SDK on the computer of the user. The three tools of the SDK are local: the hosted
+server lists none of them. They need no key and send nothing. The plan is made by the hosted server, with a key.
+
+- [game_plan](game_plan.tool.json): plans a game from a few words, many, or a plan to complete. Planned: no server gives it yet.
 
 - [sdk_list](sdk_list.tool.json): the versions that exist, those installed, the games being played. Reads only.
 - [sdk_download](sdk_download.tool.json): downloads a version, checks it, installs it. Only when the user asks.
@@ -12,8 +14,47 @@ on and gives the answer back as it is, in `result`: its format is the one of the
 `tools/workbench/schema/sdk-output.schema.json` of each version. A refusal of the SDK is an answer, with `ok` false and its
 own `code`; an error of this contract (`sdk.command_failed`) means that there was no answer.
 
-**Français.** Faire un jeu sur le poste de l'utilisateur, avec le SDK GripForge. Les trois outils sont locaux : le serveur
-hébergé n'en liste aucun. Ils ne demandent pas de clé et n'envoient rien. `sdk_list` lit les versions qui existent, celles
+## The plan
+
+**What it returns.** The result of `generation_start`, and nothing new: a `job`, or a `confirmation`. The rules of the money are
+those of [create](../create/README.md): the weekly usage pays without asking, credits or an included creation wait for a clear
+yes to the cost announced. The plan is in `result.values` of the job, in the form `planned` of
+[game.schema.json](../../shapes/game.schema.json). A plan that is only calculated may come back finished, in the first answer.
+
+| Request                                                                   | What it costs                                           |
+| ------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `calculated_only`, a `scope` other than `all`, a question of `mode: step` | nothing, and nothing to confirm                         |
+| Another engine, a request that is not a game, a plan that fails           | nothing, and nothing to confirm                         |
+| `mode: full`, or the answer to an option that has `paid`                  | the weekly usage, or a cost to confirm before it starts |
+
+- **Size.** Up to 20,000 characters of JSON, `plan` is whole. Beyond, it is null and `summary` gives the steps, the decisions, the
+  templates and the kits. `file` always has the whole plan. It is the limit that the contract sets on an answer in an example.
+- **Step by step.** No state is kept: each call gives every answer so far, with a new `idempotency_key`. The same key with
+  other arguments answers `validation.failed`, on `/idempotency_key`. `mode: step` with a `scope` other than `all` does too.
+- **Engine.** Left out, it is read in the request. A request that clearly asks for Godot, Unreal or Unity gives `coming_soon`. A
+  mere mention never does: the plan is made for GripForge with a warning, or a question is asked.
+- **What the account may do** is read by the server from the account. No argument says it, and an unknown one is refused.
+- **A failure** ends the job with the error `game.plan_failed`: `charged` is 0.
+- **Limit.** The tool has the scope `spend`, even for what is free: a key that only reads cannot have a plan in this version.
+
+**Français.** Faire un jeu : son plan, puis le SDK GripForge sur le poste de l'utilisateur. Les trois outils du SDK sont locaux : le
+serveur hébergé n'en liste aucun. Ils ne demandent pas de clé et n'envoient rien. Le plan est fait par le serveur hébergé, avec
+une clé.
+
+`game_plan` prépare un jeu depuis peu ou beaucoup de mots, ou un plan à compléter. Il est prévu : aucun serveur ne le donne encore.
+Il rend ce que rend `generation_start`, un `job` ou une `confirmation`, avec les mêmes règles d'argent : voir
+[create](../create/README.md). Le plan est dans `result.values` du travail, à la forme `planned` de
+[game.schema.json](../../shapes/game.schema.json) ; un plan seulement calculé peut revenir déjà fini. Sont gratuits, sans rien à
+confirmer : `calculated_only`, une portée autre que `all`, une question du pas à pas, un autre moteur, une demande qui n'est pas un
+jeu, un plan qui échoue (`game.plan_failed`, `charged` à 0). Peuvent coûter : `mode: full`, et la réponse à une option marquée `paid`.
+Jusqu'à 20 000 caractères de JSON, `plan` est entier ; au-delà il est null et `summary` donne les étapes, les décisions, les
+templates et les kits ; `file` a toujours le plan entier. Pas à pas, aucun état n'est gardé : chaque appel donne toutes les réponses,
+avec une nouvelle `idempotency_key` ; la même clé avec d'autres arguments rend `validation.failed`, comme `mode: step` avec une portée
+autre que `all`. Sans `engine`, le moteur est lu dans la demande : une demande claire de Godot, Unreal ou Unity rend `coming_soon`, une
+simple mention jamais. Ce que le compte permet est lu par le serveur : aucun argument ne le dit, et un argument inconnu est refusé.
+Limite : l'outil a la portée `spend`, même pour ce qui est gratuit ; une clé qui ne fait que lire n'a pas de plan dans cette version.
+
+**Le SDK.** `sdk_list` lit les versions qui existent, celles
 installées et les jeux en cours ; `sdk_download` télécharge une version, la vérifie et l'installe, seulement quand
 l'utilisateur le demande ; `sdk_run` lance une commande du SDK (`list`, `new`, `check`, `demo`), et arrête une démo.
 

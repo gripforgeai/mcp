@@ -1,9 +1,12 @@
-// The recipes that need no key are read here: doc_get asks the hosted server for the others.
+// The recipes that can be done without a key are read here: doc_get asks the hosted server for the others.
 import { STEPS_SECTION, type Manifest } from '@gripforgeai/mcp-contract'
 import type { ToolOutput } from '#generated/types.js'
 import { wrongArgument } from './tool.js'
 
-/** The page of a recipe whose tools all work without a key, or null for any other page. */
+/**
+ * The page of a recipe that calls tools which work without a key, or null for any other page. A step that needs one, such
+ * as the plan of a game, says how to go on without it. A step whose tool is still planned is left out.
+ */
 export function localRecipe(
 	{ guides, tools }: Manifest,
 	input: Record<string, unknown> | undefined
@@ -11,14 +14,17 @@ export function localRecipe(
 	const guide = guides.find(({ doc_id }) => doc_id === input?.doc_id)
 	const isFree = (name: string) =>
 		tools.some((tool) => tool.name === name && tool.access.scope === 'none')
-	if (!guide || !guide.tools.every(isFree)) return null
+	if (!guide || !guide.tools.some(isFree)) return null
+	const isPlanned = (name: string) =>
+		tools.some((tool) => tool.name === name && tool.availability === 'planned')
+	const steps = guide.steps.filter(({ call }) => !call || !isPlanned(call.tool))
 
 	const language = input?.language === 'fr' ? 'fr' : 'en'
 	const sections = [
 		{
 			section: STEPS_SECTION,
 			title: language === 'fr' ? 'Étapes' : 'Steps',
-			text: guide.steps
+			text: steps
 				.map(({ text, call }, index) =>
 					[`${index + 1}. ${text[language]}`, call && `   \`${JSON.stringify(call)}\``]
 						.filter(Boolean)

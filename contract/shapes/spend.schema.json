@@ -64,6 +64,14 @@
           "description": "After a clear yes of the user to this cost, call again with the same arguments and this value.",
           "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
         }
+      },
+      "x-short": {
+        "whole_in": "generation_start",
+        "schema": {
+          "type": "object",
+          "description": "pays, credits or units to say to the user, out_of_pack, and confirm to send after their yes: as in generation_start.",
+          "x-fr": "pays, credits ou units à dire à l'utilisateur, out_of_pack, et confirm à envoyer après son oui : comme dans generation_start."
+        }
       }
     },
     "spendResult": {

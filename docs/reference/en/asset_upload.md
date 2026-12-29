@@ -4,7 +4,7 @@
 
 **Upload files**
 
-Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the others. analyze only looks at them and advises: do it first. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/import.
+Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the others. analyze only looks at them and advises: do it first. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/import.
 
 |  |  |
 | --- | --- |

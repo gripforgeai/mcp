@@ -3,6 +3,63 @@
   "title": "The single form of everything that takes time.",
   "$defs": {
     "job": {
+      "x-short": {
+        "whole_in": "job_get",
+        "schema": {
+          "type": "object",
+          "description": "What each field means: see job_get.",
+          "x-fr": "Le sens de chaque champ : voir job_get.",
+          "additionalProperties": false,
+          "required": ["id", "kind", "status", "progress"],
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Pass it as job_id.",
+              "x-fr": "À passer dans job_id."
+            },
+            "kind": {
+              "type": "string",
+              "enum": ["generation", "import", "studio"]
+            },
+            "status": {
+              "type": "string",
+              "enum": ["queued", "running", "waiting_user", "succeeded", "failed", "cancelled"]
+            },
+            "progress": {
+              "type": ["number", "null"]
+            },
+            "title": {
+              "type": ["string", "null"]
+            },
+            "cost": {
+              "type": ["number", "null"]
+            },
+            "charged": {
+              "type": ["number", "null"]
+            },
+            "poll_after_s": {
+              "type": ["number", "null"],
+              "description": "Seconds to wait before job_get. Null when the job is over.",
+              "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
+            },
+            "created_at": {
+              "type": "string"
+            },
+            "result": {
+              "type": ["object", "null"]
+            },
+            "error": {
+              "type": ["object", "null"]
+            },
+            "studio_url": {
+              "type": ["string", "null"]
+            },
+            "next": {
+              "type": ["object", "null"]
+            }
+          }
+        }
+      },
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "kind", "status", "progress"],
@@ -55,14 +112,6 @@
           "x-fr": "Quand il a été demandé : ISO 8601, UTC."
         },
         "result": {
-          "x-short": {
-            "whole_in": "job_get",
-            "schema": {
-              "type": ["object", "null"],
-              "description": "Assets created, or values made: see job_get.",
-              "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
-            }
-          },
           "anyOf": [
             {
               "type": "object",
@@ -88,14 +137,6 @@
           ]
         },
         "error": {
-          "x-short": {
-            "whole_in": "job_get",
-            "schema": {
-              "type": ["object", "null"],
-              "description": "code, message, how_to_fix: see job_get.",
-              "x-fr": "code, message, how_to_fix : voir job_get."
-            }
-          },
           "anyOf": [
             {
               "$ref": "error.schema.json#/$defs/error"
@@ -109,14 +150,6 @@
           "type": ["string", "null"]
         },
         "next": {
-          "x-short": {
-            "whole_in": "job_get",
-            "schema": {
-              "type": ["object", "null"],
-              "description": "The next call: tool, args, as in job_get.",
-              "x-fr": "L'appel suivant : tool, args, comme dans job_get."
-            }
-          },
           "description": "The next call, ready to send.",
           "x-fr": "L'appel suivant, prêt à envoyer.",
           "anyOf": [

@@ -4,7 +4,7 @@
 
 **Extract a material as a texture**
 
-Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, or its index, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.
+Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, or its index, from element_list. The model does not change. Returns an import job; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.
 
 |  |  |
 | --- | --- |

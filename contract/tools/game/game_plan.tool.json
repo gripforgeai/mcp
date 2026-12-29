@@ -1,0 +1,616 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "game_plan",
+  "category": "game",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "need": "plan"
+    },
+    {
+      "need": "cost"
+    }
+  ],
+  "access": {
+    "scope": "spend"
+  },
+  "cost": "confirmed",
+  "long": "job",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Plan a game",
+    "fr": "Préparer le plan d'un jeu"
+  },
+  "description": {
+    "en": "Plan a game before making it: templates, kits and steps, from a few words or a plan to complete, at once or step by step. Then job_get. Questions and calculated plans are free. If credits or an included creation would pay, nothing starts: say the cost, get a clear yes from the user, then call again with confirm. Recipe: doc_get mcp/guides/game.",
+    "fr": "Prépare un jeu avant de le faire : templates, kits et étapes, depuis quelques mots ou un plan à compléter, d'un bloc ou question par question. Rend un travail : job_get. Questions et plans calculés sont gratuits. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : doc_get mcp/guides/game."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["prompt", "idempotency_key"],
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 20000,
+        "description": "The game in the words of the user, a few or many. With scope docs: the subject.",
+        "x-fr": "Le jeu avec les mots de l'utilisateur, peu ou beaucoup. Avec scope docs : le sujet."
+      },
+      "scope": {
+        "type": "string",
+        "enum": ["all", "templates", "kits", "templates+kits", "docs"],
+        "description": "all by default. A part alone: calculated, free.",
+        "x-fr": "all par défaut. Une partie seule : calculée, gratuite."
+      },
+      "mode": {
+        "type": "string",
+        "enum": ["full", "step"],
+        "description": "step: one question at a time, with scope all only. full by default.",
+        "x-fr": "step : une question à la fois, avec scope all seulement. full par défaut."
+      },
+      "answers": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["question_id", "choice"],
+          "properties": {
+            "question_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "The one of the question.",
+              "x-fr": "Celui de la question."
+            },
+            "choice": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "description": "choice of an option, or the words of the user.",
+              "x-fr": "choice d'une option, ou les mots de l'utilisateur."
+            }
+          }
+        },
+        "description": "Mode step: every answer so far, not only the last one.",
+        "x-fr": "Mode step : toutes les réponses déjà données, pas seulement la dernière."
+      },
+      "plan": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60000,
+        "description": "A plan already written, to complete: kept word for word.",
+        "x-fr": "Un plan déjà écrit, à compléter : gardé mot pour mot."
+      },
+      "engine": {
+        "type": "string",
+        "enum": ["gripforge", "godot", "unreal", "unity"],
+        "description": "Left out: read in prompt. Only gripforge is open; the others are coming soon, and the answer says so, free.",
+        "x-fr": "Absent : lu dans prompt. Seul gripforge est ouvert ; les autres arrivent très prochainement, et la réponse le dit, gratuitement."
+      },
+      "platforms": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": ["web", "desktop", "mobile"]
+        },
+        "description": "Where it is played.",
+        "x-fr": "Où il se joue."
+      },
+      "assets": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": ["generation", "community"]
+        },
+        "description": "What the user allows beyond the official assets. Left out: nothing. A plan makes and adds none.",
+        "x-fr": "Ce que l'utilisateur permet en plus des assets officiels. Absent : rien. Un plan n'en crée ni n'en ajoute aucun."
+      },
+      "sdk_version": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "As in sdk_list. The current one by default.",
+        "x-fr": "Comme dans sdk_list. La courante par défaut."
+      },
+      "language": {
+        "type": "string",
+        "pattern": "^[a-z]{2}$",
+        "description": "Language of the plan: two letters, en by default.",
+        "x-fr": "Langue du plan : deux lettres, en par défaut."
+      },
+      "calculated_only": {
+        "type": "boolean",
+        "description": "true: always free, less detailed.",
+        "x-fr": "true : toujours gratuit, moins détaillé."
+      },
+      "confirm": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "As in generation_start: only after a clear yes of the user to the cost of confirmation.",
+        "x-fr": "Comme dans generation_start : seulement après un oui clair de l'utilisateur au coût de confirmation."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 64,
+        "description": "Unique string, new for each request and each answer, the same in the call that confirms.",
+        "x-fr": "Chaîne unique, nouvelle à chaque demande et à chaque réponse, la même dans l'appel qui confirme."
+      }
+    }
+  },
+  "output": {
+    "$ref": "../../shapes/spend.schema.json#/$defs/spendResult"
+  },
+  "errors": [
+    "validation.failed",
+    "game.not_a_game",
+    "game.sdk_version_unknown",
+    "game.sdk_unavailable",
+    "game.sdk_publishing",
+    "game.plan_failed",
+    "credits.cannot_pay",
+    "credits.payment_changed",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "calculated",
+      "given": "minimal",
+      "title": {
+        "en": "A calculated plan: free, given at once",
+        "fr": "Un plan calculé : gratuit, rendu tout de suite"
+      },
+      "input": {
+        "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+        "platforms": ["web"],
+        "calculated_only": true,
+        "idempotency_key": "doc-castle-1"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "generation",
+          "status": "succeeded",
+          "progress": 100,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": null,
+          "result": {
+            "assets": [],
+            "values": {
+              "schema": "gripforge.game-planned/1",
+              "status": "planned",
+              "engine": "gripforge",
+              "plan": {
+                "schema": "gripforge.game-plan/2",
+                "engine": "gripforge",
+                "writtenBy": "calculated",
+                "steps": [
+                  {
+                    "id": "base",
+                    "title": "$any",
+                    "goal": "$any",
+                    "status": "todo",
+                    "after": [],
+                    "read": "$any",
+                    "files": [
+                      {
+                        "path": "project.gripforge",
+                        "action": "edit"
+                      }
+                    ],
+                    "done": "$any"
+                  },
+                  {
+                    "id": "keys",
+                    "title": "$any",
+                    "goal": "$any",
+                    "status": "todo",
+                    "after": ["base"],
+                    "read": "$any",
+                    "files": [
+                      {
+                        "path": "project.gripforge",
+                        "action": "edit"
+                      }
+                    ],
+                    "done": "$any"
+                  }
+                ],
+                "warnings": "$any",
+                "unverified": "$any"
+              },
+              "summary": null,
+              "file": {
+                "name": "game-plan.json",
+                "url": "$any",
+                "url_expires_at": "$any",
+                "size_bytes": "$any",
+                "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+              },
+              "question": null,
+              "coming_soon": null
+            }
+          },
+          "error": null,
+          "studio_url": null,
+          "next": null
+        },
+        "confirmation": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "first-question",
+      "given": "minimal",
+      "title": {
+        "en": "Step by step: the first question, free",
+        "fr": "Pas à pas : la première question, gratuite"
+      },
+      "input": {
+        "prompt": "A little farm game, calm, with animals to feed.",
+        "mode": "step",
+        "idempotency_key": "doc-farm-1"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "generation",
+          "status": "succeeded",
+          "progress": 100,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": null,
+          "result": {
+            "assets": [],
+            "values": {
+              "schema": "gripforge.game-planned/1",
+              "status": "question",
+              "engine": "gripforge",
+              "plan": null,
+              "summary": null,
+              "file": null,
+              "question": {
+                "question_id": "view",
+                "question": "How is the farm seen?",
+                "options": [
+                  {
+                    "choice": "third_person",
+                    "title": "Behind the character",
+                    "why": "The user walks among the animals.",
+                    "recommended": true,
+                    "paid": false
+                  },
+                  {
+                    "choice": "top_down",
+                    "title": "From above",
+                    "why": "The whole farm at a glance.",
+                    "recommended": false,
+                    "paid": false
+                  }
+                ],
+                "remaining": 4
+              },
+              "coming_soon": null
+            }
+          },
+          "error": null,
+          "studio_url": null,
+          "next": null
+        },
+        "confirmation": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "paid-option",
+      "given": "minimal",
+      "title": {
+        "en": "Every answer so far, with a new key: the last question has an option that is paid",
+        "fr": "Toutes les réponses déjà données, avec une nouvelle clé : la dernière question a une option payante"
+      },
+      "input": {
+        "prompt": "A little farm game, calm, with animals to feed.",
+        "mode": "step",
+        "answers": [
+          {
+            "question_id": "view",
+            "choice": "third_person"
+          },
+          {
+            "question_id": "template",
+            "choice": "recommended"
+          },
+          {
+            "question_id": "kits",
+            "choice": "recommended"
+          }
+        ],
+        "idempotency_key": "doc-farm-4"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "generation",
+          "status": "succeeded",
+          "progress": 100,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": null,
+          "result": {
+            "assets": [],
+            "values": {
+              "schema": "gripforge.game-planned/1",
+              "status": "question",
+              "engine": "gripforge",
+              "plan": null,
+              "summary": null,
+              "file": null,
+              "question": {
+                "question_id": "write",
+                "question": "Who writes the content of the game?",
+                "options": [
+                  {
+                    "choice": "calculated",
+                    "title": "The calculated plan",
+                    "why": "Free. Templates, kits and steps, without places nor characters.",
+                    "recommended": true,
+                    "paid": false
+                  },
+                  {
+                    "choice": "complete",
+                    "title": "A complete plan",
+                    "why": "Places, characters and rules are written for this game.",
+                    "recommended": false,
+                    "paid": true
+                  }
+                ],
+                "remaining": 1
+              },
+              "coming_soon": null
+            }
+          },
+          "error": null,
+          "studio_url": null,
+          "next": null
+        },
+        "confirmation": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "credits-announced",
+      "given": "minimal",
+      "title": {
+        "en": "Credits would pay a written plan: the cost is announced, nothing starts",
+        "fr": "Des crédits paieraient un plan rédigé : le coût est annoncé, rien ne part"
+      },
+      "input": {
+        "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+        "assets": ["community"],
+        "idempotency_key": "doc-castle-2"
+      },
+      "output": {
+        "job": null,
+        "confirmation": {
+          "pays": "credits",
+          "credits": 3,
+          "units": null,
+          "out_of_pack": [],
+          "confirm": "$any"
+        },
+        "warnings": "$any"
+      }
+    },
+    {
+      "id": "credits-confirmed",
+      "given": "minimal",
+      "title": {
+        "en": "The user said yes: the same call, with confirm",
+        "fr": "L'utilisateur a dit oui : le même appel, avec confirm"
+      },
+      "input": {
+        "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+        "assets": ["community"],
+        "confirm": "$fixture.confirmPlan",
+        "idempotency_key": "doc-castle-2"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "generation",
+          "status": "queued",
+          "progress": 0,
+          "title": "$any",
+          "cost": 3,
+          "charged": 0,
+          "poll_after_s": 20,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
+        },
+        "confirmation": null,
+        "warnings": "$any"
+      }
+    },
+    {
+      "id": "usage-pays",
+      "given": "subscriber",
+      "title": {
+        "en": "A subscriber gives a plan of their own to complete: the weekly usage pays, it starts at once",
+        "fr": "Un abonné donne son propre plan à compléter : l'usage de la semaine paie, il part tout de suite"
+      },
+      "input": {
+        "prompt": "Complete my plan.",
+        "plan": "1. A harbour at night. 2. A boat to repair. 3. The storm, then the end.",
+        "platforms": ["desktop", "web"],
+        "assets": ["generation", "community"],
+        "language": "en",
+        "idempotency_key": "doc-harbour-1"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "generation",
+          "status": "queued",
+          "progress": 0,
+          "title": "$any",
+          "cost": null,
+          "charged": null,
+          "poll_after_s": 20,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
+        },
+        "confirmation": null,
+        "warnings": "$any"
+      }
+    },
+    {
+      "id": "kits-only",
+      "given": "minimal",
+      "title": {
+        "en": "Only the kits, for one version of the SDK: too long to be given here, a summary and the file",
+        "fr": "Les kits seulement, pour une version du SDK : trop long pour être rendu ici, un résumé et le fichier"
+      },
+      "input": {
+        "prompt": "A racing game with twelve cars, weather, a garage and four championships.",
+        "scope": "kits",
+        "sdk_version": "v1.2.0",
+        "idempotency_key": "doc-race-1"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "generation",
+          "status": "succeeded",
+          "progress": 100,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": null,
+          "result": {
+            "assets": [],
+            "values": {
+              "schema": "gripforge.game-planned/1",
+              "status": "planned",
+              "engine": "gripforge",
+              "plan": null,
+              "summary": {
+                "title": "$any",
+                "steps": [],
+                "decisions": [],
+                "templates": [],
+                "kits": ["$any"]
+              },
+              "file": {
+                "name": "game-plan.json",
+                "url": "$any",
+                "url_expires_at": "$any",
+                "size_bytes": "$any",
+                "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+              },
+              "question": null,
+              "coming_soon": null
+            }
+          },
+          "error": null,
+          "studio_url": null,
+          "next": null
+        },
+        "confirmation": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "coming-soon",
+      "given": "minimal",
+      "title": {
+        "en": "Another engine: coming soon, free",
+        "fr": "Un autre moteur : très prochainement, gratuit"
+      },
+      "input": {
+        "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+        "engine": "unity",
+        "idempotency_key": "doc-castle-3"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "generation",
+          "status": "succeeded",
+          "progress": 100,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": null,
+          "result": {
+            "assets": [],
+            "values": {
+              "schema": "gripforge.game-planned/1",
+              "status": "coming_soon",
+              "engine": "unity",
+              "plan": null,
+              "summary": null,
+              "file": null,
+              "question": null,
+              "coming_soon": {
+                "message": "$any",
+                "next": [
+                  {
+                    "id": "gamekits",
+                    "title": "$any",
+                    "engine": "gripforge"
+                  },
+                  {
+                    "id": "export_assets",
+                    "title": "$any"
+                  }
+                ]
+              }
+            }
+          },
+          "error": null,
+          "studio_url": null,
+          "next": null
+        },
+        "confirmation": null,
+        "warnings": []
+      }
+    }
+  ]
+}

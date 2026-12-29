@@ -32,7 +32,7 @@ One recipe per task that takes several tools: the calls in order, what to ask th
 - Read and manage what pays a generation (`mcp/guides/credits`, skill `gripforge-credits`): Say what pays, warn when the weekly usage runs low, change what pays first only when the user asks.
 - Import and export the animations and textures of a 3D model (`mcp/guides/elements`, skill `gripforge-model-elements`): Read what a 3D model holds, export clips or a material, add an animation or a texture to it.
 - Export the files of an asset (`mcp/guides/export`, skill `gripforge-export`): Save the files of a version or get their addresses; lighter textures; the items of a pack.
-- Make a game on this computer (`mcp/guides/game`, skill `gripforge-game`): Install the SDK, then create the base project of a game, check it and play it on this computer.
+- Make a game on this computer (`mcp/guides/game`, skill `gripforge-game`): Plan a game, install the SDK, then create the base project, follow the plan, check and play on this computer.
 - Generate an asset (`mcp/guides/generate`, skill `gripforge-generate`): Choose a generator, read its parameters, start it; confirm a cost only when the weekly usage does not pay.
 - Import a file (`mcp/guides/import`, skill `gripforge-import`): Analyze the files, ask where they come from, then import them as a new asset or a new version.
 - Sort assets into projects and packs (`mcp/guides/packs`, skill `gripforge-projects-packs`): List the projects, move assets into one, then create or change a pack from assets of one same project.

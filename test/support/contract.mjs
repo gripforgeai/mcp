@@ -247,6 +247,9 @@ export const jobTool = (changes = {}) =>
 		...changes
 	})
 
+/** A valid `generation_start`: the short form of a cost to confirm sends to it for the whole one. */
+export const startTool = () => spendingTool({ name: 'generation_start', category: 'create' })
+
 export const parameter = (changes = {}) => ({
 	type: 'string',
 	description: 'The asset.',

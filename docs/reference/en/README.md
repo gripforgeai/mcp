@@ -67,6 +67,7 @@ The tools of version 1.0.0-dev.0 of the contract, by category.
 
 | Tool | Use | State |
 | --- | --- | --- |
+| [game_plan](game_plan.md) | Plan a game | Planned |
 | [sdk_download](sdk_download.md) | Install the SDK of games | Available |
 | [sdk_list](sdk_list.md) | SDK of games: versions | Available |
 | [sdk_run](sdk_run.md) | Run the SDK of games | Available |
