@@ -60,7 +60,7 @@
       "from_version": {
         "type": "integer",
         "minimum": 1,
-        "description": "Version of it that is read. Left out: its current one.",
+        "description": "Version read. Left out: its current one.",
         "x-fr": "Sa version lue. Absent : sa version courante."
       },
       "clips": {

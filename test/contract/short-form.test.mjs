@@ -76,10 +76,7 @@ test('tools/list: a short job still says how to follow it, and sends to job_get 
 	for (const [name, jobOf] of Object.entries(JOBS)) {
 		const { type, description, ...rest } = jobOf(outputOf(name).properties)
 		assert.deepEqual([type, rest], ['object', {}], name)
-		assert.match(
-			description,
-			/^id: pass it as job_id\. poll_after_s: seconds to wait before job_get\./
-		)
+		assert.match(description, /^id: the job_id\. poll_after_s: seconds before job_get\./)
 		for (const field of [
 			...whole.required,
 			'cost',

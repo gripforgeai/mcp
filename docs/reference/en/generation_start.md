@@ -22,7 +22,7 @@ Start a generation or an asset process of generator_list. It starts at once when
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `generator` | `string` | yes | Generator id from generator_list. Example: model3d.generate. |
+| `generator` | `string` | yes | From generator_list. Example: model3d.generate. |
 | `params` | `object` | yes | Parameters of this generator: generator_get gives their schema. versionId takes a version_id of asset_get; left out: the latest ready version. |
 | `confirm` | `string` | no | Only after an answer that has confirmation, and a clear yes of the user to that cost: its confirm value. One yes covers one start, for one hour. |
 | `idempotency_key` | `string` | yes | Any unique string, the same in the call that confirms. Same key = same job, never charged twice. |
@@ -62,7 +62,7 @@ Start a generation or an asset process of generator_list. It starts at once when
 | `job.next` | `object \| null` | no | The next call, ready to send. |
 | `job.next.tool` | `string` | yes |  |
 | `job.next.args` | `object` | yes |  |
-| `confirmation` | `object \| null` | yes | A cost to tell the user before the start. Null once started. |
+| `confirmation` | `object \| null` | yes | A cost to tell the user first. Null once started. |
 | `confirmation.pays` | `"credits" \| "included"` | yes | credits: purchased credits. included: a creation given by the subscription or bought in a pack. |
 | `confirmation.credits` | `number \| null` | yes | Purchased credits it costs, never charged above: say "N credits". Null when an included creation pays. |
 | `confirmation.units` | `object \| null` | yes | Included creations it costs: say "1 model, 4 of 5 left". Null when credits pay. |

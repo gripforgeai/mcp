@@ -139,6 +139,13 @@ export interface Shapes {
 			saved_at: string
 		}[]
 		publication: Shapes['game/publication']
+		/** passed: it starts, the hero moves, no more. not_played: no fault. */
+		playtest?: {
+			state: "passed" | "failed" | "not_played"
+			message: string
+			branch: string
+			commit: string | null
+		} | null
 	}
 	'game/game': {
 		game_id: string
@@ -559,7 +566,7 @@ export interface Shapes {
 		/** Only in generator_list, with detailed. */
 		param_names?: string[]
 	}
-	/** Generator id from generator_list. Example: model3d.generate. */
+	/** From generator_list. Example: model3d.generate. */
 	'generator/id': string
 	/** Parameters of this generator: generator_get gives their schema. versionId takes a version_id of asset_get; left out: the latest ready version. */
 	'generator/params': Record<string, unknown>
@@ -650,9 +657,9 @@ export interface Shapes {
 	'open/opened': "link" | "window"
 	/** Page to open. GripForge writes it: never build or change one. */
 	'open/url': string
-	/** next_cursor of the previous page. Leave out for the first one. */
+	/** next_cursor of the previous page. First one: leave out. */
 	'page/cursor': string
-	/** Pass it as cursor. Null on the last page. */
+	/** Pass as cursor. Null: last page. */
 	'page/nextCursor': string | null
 	/** A place shown on an image, a place shown on a 3D model, or nothing shown and why. */
 	'place/shown': {
@@ -828,12 +835,12 @@ export interface Shapes {
 	'spend/spendResult': {
 		/** Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. */
 		job: Shapes['job/job'] | null
-		/** A cost to tell the user before the start. Null once started. */
+		/** A cost to tell the user first. Null once started. */
 		confirmation: Shapes['spend/confirmation'] | null
 		/** Advice. Never blocks. */
 		warnings: Shapes['warning/warnings']
 	}
-	/** New asset only: id of the job of the analysis of these files. What it measured is kept. */
+	/** New asset only: job id of the analysis of these files. What it measured is kept. */
 	'upload/analysisId': string
 	/** true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files. */
 	'upload/analyze': boolean
@@ -868,7 +875,7 @@ export interface Shapes {
 	}
 	/** New asset only. */
 	'upload/tags': string[]
-	/** HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as the version before. */
+	/** HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as before. */
 	'upload/uses': string[]
 	/** Instead of a file: path of an image inside the main file, a ZIP of maps. Then every map is given this way, color included. */
 	'upload/zipPath': string
@@ -998,7 +1005,7 @@ export interface Tools {
 	/** Team of the space of this key: its members with their role, and the invitations still open. can_manage: whether the key's account may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Recipe: mcp/guides/team. */
 	member_list: {
 		input: {
-			/** next_cursor of the previous page. Leave out for the first one. */
+			/** next_cursor of the previous page. First one: leave out. */
 			cursor?: string
 		}
 		output: {
@@ -1008,7 +1015,7 @@ export interface Tools {
 			invitations: Shapes['member/invitation'][]
 			/** True for an owner or an admin: member_save and member_delete can work. */
 			can_manage: boolean
-			/** Pass it as cursor. Null on the last page. */
+			/** Pass as cursor. Null: last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1066,7 +1073,7 @@ export interface Tools {
 	/** Delete for good a version of an asset, its old versions, or the original file of one. Two steps: without confirm, nothing is deleted and the answer lists what would go. Show it, get a clear yes from the user, then call again with its confirm. Never the current, published or used version. A whole asset: target asset gives the link. Recipe: mcp/guides/versions. */
 	asset_delete: {
 		input: {
-			/** Asset of the space of this key, from asset_search. */
+			/** Asset of this space, from asset_search. */
 			asset_id: string
 			/** version: one version. old_versions: several, with keep_last or before. original: only the original file of a version. asset: nothing is deleted, see url. */
 			target: "version" | "old_versions" | "original" | "asset"
@@ -1246,7 +1253,7 @@ export interface Tools {
 	/** Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. First the user chooses its licenses; then get a clear yes from the user for this asset and version. Imported file: have them confirm the right to share it. Pack: tell them the items nobody else will see. Copies stay after withdrawal. Recipe: mcp/guides/publish. */
 	asset_publish: {
 		input: {
-			/** Asset of the space of this key, from asset_search. */
+			/** Asset of this space, from asset_search. */
 			asset_id: string
 			/** Version to publish or withdraw. asset_get lists them. */
 			version: number
@@ -1289,7 +1296,7 @@ export interface Tools {
 			order?: "recent" | "oldest" | "updated" | "name" | "name_desc" | "kind" | "size" | "status" | "popular"
 			/** detailed adds tags, size, preview, publisher and licenses. */
 			response_format?: "concise" | "detailed"
-			/** next_cursor of the previous page. Leave out for the first one. */
+			/** next_cursor of the previous page. First one: leave out. */
 			cursor?: string
 		}
 		output: {
@@ -1314,7 +1321,7 @@ export interface Tools {
 				licenses?: string[]
 			})[]
 			total: number
-			/** Pass it as cursor. Null on the last page. */
+			/** Pass as cursor. Null: last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1323,7 +1330,7 @@ export interface Tools {
 	/** Change name, description, tags, category, main type (kind), licenses, current version of an asset, a version note, or the images of its page (media). model3d.autorig takes humanoid, mob, creature. A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Pack: pack_save. Recipe: mcp/guides/versions. */
 	asset_update: {
 		input: {
-			/** Asset of the space of this key, from asset_search. What is left out does not change. */
+			/** Asset of this space, from asset_search. What is left out does not change. */
 			asset_id: string
 			/** New name. */
 			name?: string
@@ -1401,11 +1408,11 @@ export interface Tools {
 			notes?: string
 			/** Convention of the normal map sent. Needed when there is one: ask the user rather than guess. */
 			normal_format?: "opengl" | "directx"
-			/** HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as the version before. */
+			/** HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as before. */
 			uses?: Shapes['upload/uses']
 			/** true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files. */
 			analyze?: boolean
-			/** New asset only: id of the job of the analysis of these files. What it measured is kept. */
+			/** New asset only: job id of the analysis of these files. What it measured is kept. */
 			analysis_id?: string
 			/** New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it. */
 			origin?: Shapes['upload/origin']
@@ -1423,7 +1430,7 @@ export interface Tools {
 			version?: number
 			/** Animation of the space of this key whose clips are added. */
 			from_asset_id: string
-			/** Version of it that is read. Left out: its current one. */
+			/** Version read. Left out: its current one. */
 			from_version?: number
 			/** Only these clips of it, by the names of element_list. Left out: all of them. */
 			clips?: string[]
@@ -1525,7 +1532,7 @@ export interface Tools {
 			material_index?: number
 			/** Texture of the space of this key that is put on it. */
 			from_asset_id: string
-			/** Version of it that is read. Left out: its current one. */
+			/** Version read. Left out: its current one. */
 			from_version?: number
 			/** Maps of the texture that are put. Left out: every map it has. The others stay those of the material, unless replace. */
 			maps?: ("color" | "normal" | "orm" | "emissive")[]
@@ -1621,14 +1628,14 @@ export interface Tools {
 	/** List the projects of "My assets": folders where the user sorts assets. They are not games. A pack only holds assets of one project: read this before pack_save. asset_search with project_id lists the assets of a project. Recipe: mcp/guides/packs. */
 	project_list: {
 		input: {
-			/** next_cursor of the previous page. Leave out for the first one. */
+			/** next_cursor of the previous page. First one: leave out. */
 			cursor?: string
 		}
 		output: {
 			/** In the order of the site. */
 			projects: Shapes['project/project'][]
 			total: number
-			/** Pass it as cursor. Null on the last page. */
+			/** Pass as cursor. Null: last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1687,11 +1694,11 @@ export interface Tools {
 			notes?: string
 			/** Convention of the normal map sent. Needed when there is one: ask the user rather than guess. */
 			normal_format?: "opengl" | "directx"
-			/** HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as the version before. */
+			/** HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as before. */
 			uses?: Shapes['upload/uses']
 			/** true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files. */
 			analyze?: boolean
-			/** New asset only: id of the job of the analysis of these files. What it measured is kept. */
+			/** New asset only: job id of the analysis of these files. What it measured is kept. */
 			analysis_id?: string
 			/** New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it. */
 			origin?: Shapes['upload/origin']
@@ -1755,7 +1762,7 @@ export interface Tools {
 	/** Start a generation or an asset process of generator_list. It starts at once when it costs nothing or when the weekly usage of the subscription pays: do not ask. If credits or an included creation would pay, nothing starts: say the cost of confirmation, get a clear yes from the user, then call again with confirm. Recipe: mcp/guides/generate. */
 	generation_start: {
 		input: {
-			/** Generator id from generator_list. Example: model3d.generate. */
+			/** From generator_list. Example: model3d.generate. */
 			generator: string
 			/** Parameters of this generator: generator_get gives their schema. versionId takes a version_id of asset_get; left out: the latest ready version. */
 			params: Record<string, unknown>
@@ -1769,7 +1776,7 @@ export interface Tools {
 	/** Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and the rules between them. Also what the site recommends for each type. Read it before generation_start: never guess a parameter. */
 	generator_get: {
 		input: {
-			/** Generator id from generator_list. Example: model3d.generate. */
+			/** From generator_list. Example: model3d.generate. */
 			generator: string
 			/** detailed adds examples of the site. */
 			response_format?: "concise" | "detailed"
@@ -1806,12 +1813,12 @@ export interface Tools {
 			studio?: string
 			/** detailed adds the names of the parameters. */
 			response_format?: "concise" | "detailed"
-			/** next_cursor of the previous page. Leave out for the first one. */
+			/** next_cursor of the previous page. First one: leave out. */
 			cursor?: string
 		}
 		output: {
 			generators: Shapes['generator/generator'][]
-			/** Pass it as cursor. Null on the last page. */
+			/** Pass as cursor. Null: last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1820,7 +1827,7 @@ export interface Tools {
 	/** Open an asset by hand: 3D model, texture, sky, animation, HUD, theme, visual effect. Unless opened says window, give url to the user. Some tabs open without signing in, with a job: job_get says what was saved or shown. Tab place: the user shows a spot (image, texture, model). Tab face: a character. Animation: a rigged model. Skeleton, size, LOD not by hand, or no screen: generator_list. */
 	studio_open: {
 		input: {
-			/** Asset of the space of this key, from asset_search. */
+			/** Asset of this space, from asset_search. */
 			asset_id: string
 			/** Tab to show first, of the studio of this asset: doc_search "studio settings". place: the user shows a spot instead. */
 			tab?: "preview" | "mesh" | "texture" | "rig" | "face" | "dressing" | "animation" | "export" | "pinceau" | "cartes" | "phrase" | "edit" | "request" | "settings" | "code" | "colors" | "shapes" | "texts" | "icons" | "editor" | "source" | "place"
@@ -1831,7 +1838,7 @@ export interface Tools {
 		}
 		output: Shapes['open/openResult']
 	}
-	/** State of a long job: generation, import or studio session. Gives progress, then the assets created, the values made, the place shown by the user, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still in the studio. cancelled: ended with nothing saved or shown. After a failure, never start again by yourself: read error. */
+	/** State of a long job: generation, import or studio session. Gives progress, then the assets created, the values made, the place shown by the user, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still in the studio. cancelled: stopped, or nothing saved or shown. After a failure, never start again by yourself: read error. */
 	job_get: {
 		input: {
 			/** id of the job, as returned by the tool that started it or by job_list. */
@@ -1846,12 +1853,12 @@ export interface Tools {
 			state?: "active" | "finished"
 			/** Only this kind of job. */
 			kind?: "generation" | "import" | "studio"
-			/** next_cursor of the previous page. Leave out for the first one. */
+			/** next_cursor of the previous page. First one: leave out. */
 			cursor?: string
 		}
 		output: {
 			jobs: Shapes['job/job'][]
-			/** Pass it as cursor. Null on the last page. */
+			/** Pass as cursor. Null: last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1864,14 +1871,14 @@ export interface Tools {
 			game_id?: string
 			/** true: those in the trash, kept 30 days. */
 			trashed?: boolean
-			/** next_cursor of the previous page. Leave out for the first one. */
+			/** next_cursor of the previous page. First one: leave out. */
 			cursor?: string
 		}
 		output: {
 			games: Shapes['game/game'][]
 			/** Null for the list. */
 			details: Shapes['game/details'] | null
-			/** Pass it as cursor. Null on the last page. */
+			/** Pass as cursor. Null: last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1927,8 +1934,8 @@ export interface Tools {
 	/** Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user. */
 	game_save: {
 		input: {
-			/** share: needs the publish scope. */
-			command: "create" | "rename" | "present" | "trash" | "restore" | "accept" | "roll_back" | "share" | "unshare"
+			/** share: needs the publish scope. stop: its build. */
+			command: "create" | "rename" | "present" | "trash" | "restore" | "accept" | "roll_back" | "share" | "unshare" | "stop"
 			/** From game_list. All but create. */
 			game_id?: string
 			/** create, rename. */
@@ -2105,7 +2112,7 @@ export interface Tools {
 			language?: "en" | "fr"
 			/** detailed adds the passage found. */
 			response_format?: "concise" | "detailed"
-			/** next_cursor of the previous page. Leave out for the first one. */
+			/** next_cursor of the previous page. First one: leave out. */
 			cursor?: string
 		}
 		output: {
@@ -2118,7 +2125,7 @@ export interface Tools {
 				section?: string | null
 				passage?: string
 			})[]
-			/** Pass it as cursor. Null on the last page. */
+			/** Pass as cursor. Null: last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']

@@ -21,7 +21,7 @@ Exact parameters of a generator, as a JSON Schema: values, defaults, limits, and
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `generator` | `string` | yes | Generator id from generator_list. Example: model3d.generate. |
+| `generator` | `string` | yes | From generator_list. Example: model3d.generate. |
 | `response_format` | `"concise" \| "detailed"` | no | detailed adds examples of the site. |
 
 ## Result

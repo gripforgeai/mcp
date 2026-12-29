@@ -39,7 +39,7 @@
     "properties": {
       "asset_id": {
         "type": "string",
-        "description": "Asset of the space of this key, from asset_search.",
+        "description": "Asset of this space, from asset_search.",
         "x-fr": "Asset de l'espace de cette clé, lu dans asset_search."
       },
       "target": {

@@ -26,7 +26,7 @@ Put a texture on a material of a 3D model, from a texture asset of the user: eve
 | `material` | `string` | no | Name of the material that receives the texture, from element_list. Every part of the model that has it changes. |
 | `material_index` | `integer` | no | Its index in element_list, in place of material: no name, or the same name twice. |
 | `from_asset_id` | `string` | yes | Texture of the space of this key that is put on it. |
-| `from_version` | `integer` | no | Version of it that is read. Left out: its current one. |
+| `from_version` | `integer` | no | Version read. Left out: its current one. |
 | `maps` | `("color" \| "normal" \| "orm" \| "emissive")[]` | no | Maps of the texture that are put. Left out: every map it has. The others stay those of the material, unless replace. |
 | `replace` | `boolean` | no | true: the whole material is replaced, and what the texture does not have is taken off. Left out: false. |
 | `repeat` | `number` | no | Tiles per unit of UV, for a texture that repeats. Left out: from the real size of its tile, else 1. |

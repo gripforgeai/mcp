@@ -4,7 +4,7 @@
 
 **Read a job**
 
-State of a long job: generation, import or studio session. Gives progress, then the assets created, the values made, the place shown by the user, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still in the studio. cancelled: ended with nothing saved or shown. After a failure, never start again by yourself: read error.
+State of a long job: generation, import or studio session. Gives progress, then the assets created, the values made, the place shown by the user, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still in the studio. cancelled: stopped, or nothing saved or shown. After a failure, never start again by yourself: read error.
 
 |  |  |
 | --- | --- |

@@ -23,7 +23,7 @@ Create a game on GripForge, rename it, write its page and images (present), tras
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare"` | yes | share: needs the publish scope. |
+| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare" \| "stop"` | yes | share: needs the publish scope. stop: its build. |
 | `game_id` | `string` | no | From game_list. All but create. |
 | `name` | `string` | no | create, rename. |
 | `branch` | `string` | no | accept: branch to merge. |
@@ -94,6 +94,7 @@ Create a game on GripForge, rename it, write its page and images (present), tras
 | `upload.content_refused` | The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media. |
 | `studio.share_unavailable` | Putting games online is not open yet, and nothing was changed. Tell the user, without a date. |
 | `studio.web_missing` | The web version of the game as it is now is not ready, and nothing was put online. Read publication.targets in game_list: if web is running, wait; if not, offer game_publish with web, whose price is told first. |
+| `studio.nothing_to_stop` | Nothing is being built in this game, and nothing was changed: the build may have just ended. Read the game with game_list, and tell the user what it holds. |
 | `game_project.no_room` | The space has no room left for this. Tell the user: they can empty the trash or delete assets on the site. Reading and cloning still work. |
 | `game_project.git_unavailable` | The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made. |
 | `game_project.push_refused` | GripForge refused what was sent, and nothing in the game changed: message says why. Correct it, or tell the user, then send it again. |
@@ -233,6 +234,39 @@ Result:
     "game_id": "$any",
     "name": "Old castle",
     "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Stop the build of a game
+
+Call:
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "stop",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "$any",
     "size_bytes": "$any",
     "updated_at": "$any",
     "trashed_at": null,

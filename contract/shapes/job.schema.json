@@ -7,7 +7,7 @@
         "whole_in": "job_get",
         "schema": {
           "type": "object",
-          "description": "id: pass it as job_id. poll_after_s: seconds to wait before job_get. status, progress, title, cost, charged, result, error, next: as there.",
+          "description": "id: the job_id. poll_after_s: seconds before job_get. status, progress, title, cost, charged, result, error, next: as there.",
           "x-fr": "id : à passer dans job_id. poll_after_s : secondes à attendre avant job_get. status, progress, title, cost, charged, result, error, next : comme là."
         }
       },

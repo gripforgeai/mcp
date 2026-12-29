@@ -40,8 +40,8 @@
     "fr": "Lire un travail"
   },
   "description": {
-    "en": "State of a long job: generation, import or studio session. Gives progress, then the assets created, the values made, the place shown by the user, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still in the studio. cancelled: ended with nothing saved or shown. After a failure, never start again by yourself: read error.",
-    "fr": "État d'un travail long : génération, import ou session de studio. Donne l'avancement, puis les assets créés, les valeurs obtenues, l'endroit montré par l'utilisateur, ou l'erreur. Tant qu'il tourne, attendre poll_after_s secondes avant de relire. waiting_user : l'utilisateur est encore dans le studio ; cancelled : fini sans rien enregistrer ni montrer. Après un échec, ne pas relancer : lire error."
+    "en": "State of a long job: generation, import or studio session. Gives progress, then the assets created, the values made, the place shown by the user, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still in the studio. cancelled: stopped, or nothing saved or shown. After a failure, never start again by yourself: read error.",
+    "fr": "État d'un travail long : génération, import ou session de studio. Donne l'avancement, puis les assets créés, les valeurs obtenues, l'endroit montré par l'utilisateur, ou l'erreur. Tant qu'il tourne, attendre poll_after_s secondes avant de relire. waiting_user : l'utilisateur est encore dans le studio ; cancelled : arrêté, ou rien enregistré ni montré. Après un échec, ne pas relancer : lire error."
   },
   "input": {
     "type": "object",

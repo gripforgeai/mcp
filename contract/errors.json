@@ -77,6 +77,13 @@
       }
     },
     {
+      "code": "job.stopped",
+      "how_to_fix": {
+        "en": "Do not start it again, even when the subscription pays: somebody stopped this work. Tell the user what was stopped and what \"message\" says is kept, then wait until they ask to go on.",
+        "fr": "Ne pas relancer, même si l'abonnement paie : quelqu'un a arrêté ce travail. Dire à l'utilisateur ce qui a été arrêté et ce que « message » dit gardé, puis attendre qu'il demande de continuer."
+      }
+    },
+    {
       "code": "job.lost",
       "how_to_fix": {
         "en": "Do not start it again. GripForge has no news of this job, but it may still finish, make its asset and be charged, never above the cost that was announced and confirmed. Tell the user, then read it again later with job_get, and look with asset_search. Another attempt is a new generation, which may be charged as well: if it announces a cost, get their agreement again.",
@@ -911,6 +918,13 @@
       "how_to_fix": {
         "en": "The web version of the game as it is now is not ready, and nothing was put online. Read publication.targets in game_list: if web is running, wait; if not, offer game_publish with web, whose price is told first.",
         "fr": "La version web du jeu tel qu'il est maintenant n'est pas prête, et rien n'est mis en ligne. Lire publication.targets dans game_list : si web est running, attendre ; sinon, proposer game_publish avec web, dont le prix est dit d'abord."
+      }
+    },
+    {
+      "code": "studio.nothing_to_stop",
+      "how_to_fix": {
+        "en": "Nothing is being built in this game, and nothing was changed: the build may have just ended. Read the game with game_list, and tell the user what it holds.",
+        "fr": "Rien n'est en construction dans ce jeu, et rien n'a changé : la construction vient peut-être de finir. Lire le jeu avec game_list, et dire à l'utilisateur ce qu'il contient."
       }
     },
     {

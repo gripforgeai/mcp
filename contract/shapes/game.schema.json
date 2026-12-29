@@ -1529,6 +1529,28 @@
         },
         "publication": {
           "$ref": "#/$defs/publication"
+        },
+        "playtest": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["state", "message", "branch", "commit"],
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": ["passed", "failed", "not_played"]
+            },
+            "message": {
+              "type": "string"
+            },
+            "branch": {
+              "type": "string"
+            },
+            "commit": {
+              "type": ["string", "null"]
+            }
+          },
+          "description": "passed: it starts, the hero moves, no more. not_played: no fault.",
+          "x-fr": "Essai du dernier travail. passed : le jeu démarre et le héros bouge, rien de plus. not_played : pas un défaut du jeu, rien à corriger."
         }
       }
     },

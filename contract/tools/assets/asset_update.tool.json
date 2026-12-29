@@ -47,7 +47,7 @@
     "properties": {
       "asset_id": {
         "type": "string",
-        "description": "Asset of the space of this key, from asset_search. What is left out does not change.",
+        "description": "Asset of this space, from asset_search. What is left out does not change.",
         "x-fr": "Asset de l'espace de cette clé, lu dans asset_search. Ce qui est absent ne change pas."
       },
       "name": {

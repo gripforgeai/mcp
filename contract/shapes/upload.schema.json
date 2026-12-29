@@ -83,7 +83,7 @@
         "type": "string"
       },
       "maxItems": 20,
-      "description": "HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as the version before.",
+      "description": "HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as before.",
       "x-fr": "HUD seulement : version_id de chaque HUD qu'il utilise, lu dans une analyse ou asset_get. Absent : ceux de la version d'avant."
     },
     "analyze": {
@@ -94,7 +94,7 @@
     "analysisId": {
       "type": "string",
       "maxLength": 100,
-      "description": "New asset only: id of the job of the analysis of these files. What it measured is kept.",
+      "description": "New asset only: job id of the analysis of these files. What it measured is kept.",
       "x-fr": "Nouvel asset seulement : id du travail d'analyse de ces fichiers. Ce qu'elle a mesuré est gardé."
     },
     "origin": {

@@ -340,8 +340,14 @@ test('a merge that is refused says where: the places in conflict, or what would 
 test('what is seen by everybody needs the scope publish too: share, and present for a game online', () => {
 	const { access, input } = tool('game_save')
 	assert.equal(access.scope, 'write')
-	assert.match(input.properties.command.description, /^share: needs the publish scope\.$/)
-	assert.match(input.properties.command['x-fr'], /^share : portée publish en plus\.$/)
+	assert.match(
+		input.properties.command.description,
+		/^share: needs the publish scope\. stop: its build\.$/
+	)
+	assert.match(
+		input.properties.command['x-fr'],
+		/^share : portée publish en plus\. stop : la construction en cours/
+	)
 	const { text } = recipe.sections.find((part) => part.id === 'publish-the-game')
 	assert.match(text.en, /key also needs the scope `publish`; `unshare` does not/)
 	assert.match(text.fr, /clé doit avoir aussi la portée `publish` ; pas pour `unshare`/)
@@ -371,6 +377,39 @@ test('game_list says beforehand whether a game may be cloned, and why not', () =
 	assert.deepEqual(clone.properties.reason.enum, [
 		...['generation_unpaid', 'unlock_required', 'subscription_required', null]
 	])
+})
+
+test('game_save stops the build of a game, with the scope of the tool, and says when there is none', () => {
+	const { command } = tool('game_save').input.properties
+	assert.ok(command.enum.includes('stop'))
+	assert.match(command.description, /stop: its build/)
+	assert.equal(tool('game_save').access.scope, 'write')
+	assert.ok(tool('game_save').errors.includes('studio.nothing_to_stop'))
+	assert.ok(tool('game_save').examples.some(({ input }) => input.command === 'stop'))
+	const { text } = recipe.sections.find(({ text }) => text.en.includes('**Stop it.**'))
+	const { en, fr } = contract.errors.find(({ code }) => code === 'job.stopped').how_to_fix
+	assert.match(en, /^Do not start it again, even when the subscription pays/)
+	assert.match(fr, /^Ne pas relancer, même si l'abonnement paie/)
+	assert.match(text.en, /started here or on the site\. Only when the user asks/)
+	assert.match(text.fr, /lancée d'ici ou du site\. Seulement si l'utilisateur le demande/)
+})
+
+test('game_list gives the automatic try of a game: null, left out, or whole', () => {
+	const { playtest } = contract.shapes['game/details'].properties
+	assert.ok(!contract.shapes['game/details'].required.includes('playtest'))
+	const isValid = validator.compile(playtest)
+	const passed = { state: 'passed', message: 'It starts.', branch: 'main', commit: null }
+	for (const given of [null, passed, { ...passed, state: 'not_played', commit: HEAD }])
+		assert.ok(isValid(given), JSON.stringify(given))
+	for (const given of [
+		{ ...passed, state: 'running' },
+		{ state: 'passed' },
+		{ ...passed, log: '' }
+	])
+		assert.ok(!isValid(given), JSON.stringify(given))
+	const { text } = recipe.sections.find(({ text }) => text.en.includes('details.playtest'))
+	assert.match(text.en, /`not_played`.*no fault of the game: correct nothing/)
+	assert.match(text.fr, /`not_played`.*pas un défaut du jeu : ne rien corriger/)
 })
 
 test('what is simpler is told as a warning when nothing is to confirm, and nothing is asked', () => {

@@ -308,6 +308,7 @@ test('nothing tells the agent to do again what may have been charged or made', (
 	for (const code of [
 		'job.failed',
 		'job.lost',
+		'job.stopped',
 		'job.invalid_output',
 		'asset.conversion_failed',
 		'asset.analysis_failed',
