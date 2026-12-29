@@ -189,11 +189,11 @@ Coder un jeu avec GripForge en Godot, Unreal ou Unity arrive très prochainement
 
 ## Sur GripForge
 
-Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, avec ses versions, et se travailler là ou sur ce poste. C'est le même jeu : ce qu'un côté envoie, l'autre le reçoit.
+Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, avec ses versions, et se travailler là ou sur ce poste. Ce qu'un côté envoie, l'autre le reçoit.
 
-- **Créer, renommer, mettre à la corbeille, en sortir :** `game_save`. La suppression définitive se fait seulement sur le site.
-- **Revenir en arrière :** `roll_back` avec un `version_id` de `game_list`. Cela ajoute une version, et n'en efface aucune.
-- **`base`** est le `head` que l'utilisateur a vu. Si le jeu a changé depuis, rien n'est fait : `revision_stale`. Montrer ce qui est nouveau, et redemander. `accept` demande aussi `commit`, celui de la branche dans `details.branches` que l'utilisateur a regardé : c'est lui qui est fusionné, rien de plus récent.
+- **Créer, renommer, mettre à la corbeille, en sortir :** `game_save`. Suppression définitive : sur le site seulement.
+- **Revenir en arrière :** `roll_back` avec un `version_id` de `game_list`. Ajoute une version, n'en efface aucune.
+- **`base`** est le `head` que l'utilisateur a vu. Si le jeu a changé depuis, rien n'est fait : `revision_stale`. Montrer ce qui est nouveau, et redemander. `accept` demande aussi `commit`, celui de la branche dans `details.branches` que l'utilisateur a regardé : lui seul est fusionné.
 
 **Le faire ou le modifier par une phrase.** Le générateur est `game.build`, lancé par `generation_start` dès que `generator_get` le connaît : lire d'abord son schéma. Pour faire un jeu : `game_plan`, puis `projectId` et `planJobId`, l'id de son travail. Pour en modifier un, `change` à la place du plan :
 
@@ -203,18 +203,18 @@ Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, ave
 
 **Avec l'abonnement, ni prix ni accord.** Faire un jeu, le continuer ou le modifier part tout de suite, à chaque étape. Seulement quand la réponse a `confirmation`, parce que des crédits ou une création incluse paieraient, dire ce coût et attendre un oui clair.
 
-**Dire ce que le jeu ne sera pas.** Un jeu n'est jamais refusé parce qu'il est trop ambitieux : un jeu plus simple, qui se joue, est fait. Le plan gratuit le dit, dans `assumptions` et `later` : le dire à ce moment, et continuer. Une `confirmation` le redit dans `notes` : ce qui est simplifié (`simplified`), reporté (`postponed`) ou supposé (`assumed`). Sans elle, l'avertissement `game.simpler` le dit : le répéter, et continuer.
+**Dire ce que le jeu ne sera pas.** Un jeu trop ambitieux n'est jamais refusé : un jeu plus simple, qui se joue, est fait. Le plan gratuit le dit, dans `assumptions` et `later` : le dire alors, et continuer. Une `confirmation` le redit dans `notes` : ce qui est simplifié (`simplified`), reporté (`postponed`) ou supposé (`assumed`). Sans elle, l'avertissement `game.simpler` le dit : le répéter, et continuer.
 
 `result.values` a un `state` :
 
 - `built` : fini.
 - `partial` : le jeu se joue, mais des parties attendent : les étapes `aside`, dites dans `later`. Dire lesquelles.
-- `blocked`, `limit` : `steps` et `reason` disent ce qui ne l'est pas, `remaining` combien il en reste. Le dire, et continuer par une nouvelle demande.
+- `blocked`, `limit` : `steps` et `reason` disent ce qui ne l'est pas, `remaining` combien il en reste. Le dire, et continuer par une nouvelle demande, avec les mêmes `change` et `agreed`, mot pour mot : ce qui est fait n'est pas repayé. D'autres mots refont tout.
 - `proposed` : une grande modification, et rien n'est encore fait. Dire `proposal.steps`, et `proposal.later`, ce qu'elle laisse de côté, puis relancer avec `change` et `agreed` : `change` et `id` de la proposition, mot pour mot. Avec l'abonnement, ne pas attendre d'accord.
 
-`unverified` est ce qu'il faut essayer en jouant. Quand `branch` n'est pas `main`, rien n'a encore changé dans le jeu : dire le résumé, laisser l'utilisateur regarder par `pull` avec cette `branch`, puis `accept` seulement après un oui clair. Si les deux côtés ont changé au même endroit, `game_project.conflict` dit quels fichiers.
+`unverified` est ce qu'il faut essayer en jouant. Quand `branch` n'est pas `main`, rien n'a encore changé dans le jeu : dire le résumé, laisser l'utilisateur regarder par `pull` avec cette `branch`, puis `accept` seulement après un oui clair. Même endroit changé des deux côtés : `game_project.conflict` dit quels fichiers.
 
-**L'arrêter.** `game_save` avec `stop` et le `game_id` met fin à la construction en cours, lancée d'ici ou du site. Seulement si l'utilisateur le demande. Les étapes déjà faites restent. `studio.nothing_to_stop` : c'était fini. Un travail `cancelled` avec `job.stopped` a été arrêté par quelqu'un : ne pas le relancer avant que l'utilisateur le demande.
+**L'arrêter.** `game_save` avec `stop` et le `game_id` met fin à la construction en cours, lancée d'ici ou du site. Seulement si l'utilisateur le demande. Ce qui est fait reste. `studio.nothing_to_stop` : c'était fini. `cancelled` avec `job.stopped` : arrêté par quelqu'un, ne relancer que si l'utilisateur le demande.
 
 `details.playtest` de `game_list` est le dernier essai automatique, null s'il n'y en a pas ; `branch` et `commit` disent ce qui a été essayé. `passed` : le jeu démarre et le héros bouge, rien de plus. `failed` : dire son `message`, et proposer un `change`. `not_played` : l'essai n'a pas eu lieu. Ce n'est pas un défaut du jeu : ne rien corriger.
 

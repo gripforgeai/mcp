@@ -189,11 +189,11 @@ Coding a game with GripForge in Godot, Unreal or Unity is coming soon, not avail
 
 ## On GripForge
 
-When `game_list` is in your list, a game can be kept on GripForge, with its versions, and worked on there or on this computer. It is the same game: what one side sends, the other one receives.
+When `game_list` is in your list, a game can be kept on GripForge, with its versions, and worked on there or on this computer. What one side sends, the other one receives.
 
 - **Create, rename, trash, take out:** `game_save`. Permanent deletion is on the site only.
 - **Go back:** `roll_back` with a `version_id` of `game_list`. It adds a version, and erases none.
-- **`base`** is the `head` that the user saw. If the game has changed since, nothing is done: `revision_stale`. Show what is new, and ask again. `accept` also needs `commit`, the one of the branch in `details.branches` that the user looked at: that one is merged, nothing later.
+- **`base`** is the `head` that the user saw. If the game has changed since, nothing is done: `revision_stale`. Show what is new, and ask again. `accept` also needs `commit`, the one of the branch in `details.branches` that the user looked at: that one alone is merged.
 
 **Make or change it by a sentence.** The generator is `game.build`, started by `generation_start` once `generator_get` knows it: read its schema first. To make a game: `game_plan`, then `projectId` and `planJobId`, the id of its job. To change one, `change` in place of the plan:
 
@@ -203,18 +203,18 @@ When `game_list` is in your list, a game can be kept on GripForge, with its vers
 
 **With the subscription, no price and no agreement.** Making, going on with or changing a game starts at once, at every step. Only when the answer has `confirmation`, because credits or an included creation would pay, say that cost and wait for a clear yes.
 
-**Say what the game will not be.** A game is never refused because it is too ambitious: a simpler one that plays is made. The free plan says it, in `assumptions` and `later`: tell it then, and go on. A `confirmation` says it again in `notes`: what is `simplified`, `postponed` or `assumed`. Without one, the warning `game.simpler` does: tell it, and go on.
+**Say what the game will not be.** A game too ambitious is never refused: a simpler one that plays is made. The free plan says it, in `assumptions` and `later`: tell it then, and go on. A `confirmation` says it again in `notes`: what is `simplified`, `postponed` or `assumed`. Without one, the warning `game.simpler` does: tell it, and go on.
 
 `result.values` has a `state`:
 
 - `built`: done.
 - `partial`: the game plays, but parts of it wait: steps `aside`, told in `later`. Say which.
-- `blocked`, `limit`: `steps` and `reason` say what is not, `remaining` how much is left. Tell it, and go on with a new request.
+- `blocked`, `limit`: `steps` and `reason` say what is not, `remaining` how much is left. Tell it, and go on with a new request, with the same `change` and `agreed`, word for word: what is done is not paid again. Other words do it all again.
 - `proposed`: a large change, and nothing is done yet. Tell `proposal.steps`, and `proposal.later`, what it leaves out, then start again with `change` and `agreed`: `change` and `id` of the proposal, word for word. With the subscription, do not wait for an agreement.
 
 `unverified` is what to try by playing. When `branch` is not `main`, nothing in the game has changed yet: tell the summary, let the user look with `pull` and that `branch`, then `accept` only after a clear yes. If both sides changed the same place, `game_project.conflict` says which files.
 
-**Stop it.** `game_save` with `stop` and the `game_id` ends the build under way, started here or on the site. Only when the user asks. The steps already done stay. `studio.nothing_to_stop`: it was over. A job `cancelled` with `job.stopped` was stopped by somebody: do not start it again before the user asks.
+**Stop it.** `game_save` with `stop` and the `game_id` ends the build under way, started here or on the site. Only when the user asks. What is done stays. `studio.nothing_to_stop`: it was over. `cancelled` with `job.stopped`: stopped by somebody, start it again only if the user asks.
 
 `details.playtest` of `game_list` is the last automatic try, null without one; `branch` and `commit` say what was tried. `passed`: the game starts and the hero moves, no more. `failed`: tell its `message`, and offer a `change`. `not_played`: the try did not take place. It is no fault of the game: correct nothing.
 

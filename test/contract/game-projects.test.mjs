@@ -195,6 +195,18 @@ test('game.build: the example of the recipe is what the shape takes, in both lan
 		assert.notDeepEqual(problemsOf(params, { ...base, ...wrong }), [], JSON.stringify(wrong))
 })
 
+test('a change that stopped goes on with the same change and the same agreed, word for word', () => {
+	const { en, fr } = section('on-gripforge')
+	assert.match(
+		en,
+		/- `blocked`, `limit`: .*the same `change` and `agreed`, word for word: .*not paid again/
+	)
+	assert.match(
+		fr,
+		/- `blocked`, `limit` : .*les mêmes `change` et `agreed`, mot pour mot : .*pas repayé/
+	)
+})
+
 test('a build says what is left undone, and a large change waits for a yes', () => {
 	const built = validator.compile(contract.shapes['game/built'])
 	const base = {
