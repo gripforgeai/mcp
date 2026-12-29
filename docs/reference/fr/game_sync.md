@@ -52,13 +52,14 @@ Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : cl
 | `game.not_a_clone` | Donner le dossier que game_sync a fait avec la commande clone. Pour un jeu fait ailleurs sur ce poste : cloner son game_id dans un autre dossier, y mettre les fichiers, puis push. |
 | `game.behind` | Rien n'a été envoyé ni remplacé. Faire d'abord pull. Si les deux côtés ont changé, git merge dans le dossier, avec l'utilisateur quand un fichier est en conflit, puis push. Ne jamais forcer. |
 | `game.changes_left` | Rien n'a été remplacé. Montrer ces fichiers à l'utilisateur, puis push avec un message qui dit ce qui a changé, ou demander s'il faut les mettre de côté. |
-| `game.push_refused` | GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger dans le dossier, ou le dire à l'utilisateur, puis refaire push. |
+| `game_project.push_refused` | GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger dans le dossier, ou le dire à l'utilisateur, puis refaire push. |
 | `game.git_failed` | Lire le message : c'est ce que Git a dit. Regarder le dossier avec git status avant de réessayer une fois, et le dire à l'utilisateur en cas de nouvel échec. |
-| `game.not_found` | Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut. |
-| `game.trashed` | Ce jeu est à la corbeille. Demander à l'utilisateur s'il faut l'en sortir : game_save, commande restore. |
-| `game.branch_not_found` | Cette branche n'est pas dans le jeu : elle a pu être déjà acceptée. Lire ses branches avec game_list et son game_id. |
+| `game_project.not_found` | Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut. |
+| `game_project.trashed` | Ce jeu est à la corbeille. Demander à l'utilisateur s'il faut l'en sortir : game_save, commande restore. |
+| `game_project.branch_not_found` | Cette branche n'est pas dans le jeu : elle a pu être déjà acceptée. Lire ses branches avec game_list et son game_id. |
 | `game.subscriber_only` | C'est réservé aux abonnés, sans rien coûter de plus. Le dire à l'utilisateur, lui donner le lien de « url », et ne pas chercher un autre moyen. |
-| `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
+| `game_project.no_room` | L'espace n'a plus de place pour cela. Le dire à l'utilisateur : il peut vider la corbeille ou supprimer des assets sur le site. Lire et cloner marchent toujours. |
+| `game_project.git_unavailable` | Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait. |
 | `file.write_failed` | Vérifier qu'il reste de la place sur le disque et que ce dossier est accessible en écriture, ou choisir un autre dossier, puis rappeler. |
 | `service.no_answer` | Vérifier la connexion à internet. Si l'appel lance ou change quelque chose, il a pu aboutir : regarder d'abord avec job_list ou asset_get. Pour relancer une génération, garder la même idempotency_key. |
 | `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |

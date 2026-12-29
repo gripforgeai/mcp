@@ -107,11 +107,20 @@ test('tools/list: a short asset names its fields, and sends to job_get for the r
 test('tools/list: generation_start describes a cost to confirm whole, the plan of a game in short', () => {
 	const costOf = (name) => outputOf(name).properties.confirmation.anyOf[0]
 	const whole = costOf('generation_start')
-	// The price of each part is only there when several things are paid at once.
-	assert.deepEqual(Object.keys(whole.properties).sort(), [...whole.required, 'parts'].sort())
+	// Only there for a game: what it will not have as asked, and the price of each target.
+	assert.deepEqual(
+		Object.keys(whole.properties).sort(),
+		[...whole.required, 'notes', 'parts'].sort()
+	)
 	const { type, description, ...rest } = costOf('game_plan')
 	assert.deepEqual([type, rest], ['object', {}])
-	for (const word of [...whole.required, 'parts', 'generation_start', 'never charged above'])
+	for (const word of [
+		...whole.required,
+		'parts',
+		'notes',
+		'generation_start',
+		'never charged above'
+	])
 		assert.ok(description.includes(word))
 })
 

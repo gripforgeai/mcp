@@ -31,9 +31,9 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | `answers[].choice` | `string` | yes | choice of an option, id of a suggestion, or none. |
 | `plan` | `string` | no | A plan already written, to complete: kept word for word. |
 | `assets` | `("generation" \| "community")[]` | no | What the user allows beyond official assets. Left out: nothing. A plan makes and adds none. |
-| `sources` | `object` | no | What the user allows to draw from: their own games and assets. Never changed. |
-| `sources.games` | `string[]` | no | game_id of other games of the user. |
-| `sources.assets` | `string[]` | no | asset_id of assets of the user. |
+| `sources` | `object` | no | What the user allows to draw from. Never changed. |
+| `sources.games` | `string[]` | no | game_id of their games. |
+| `sources.assets` | `string[]` | no | asset_id of their assets. |
 | `sdk_version` | `string` | no | As in sdk_list; of a branch, its current build. The current version by default. |
 | `language` | `string` | no | Language of the plan: two letters, en by default. |
 | `calculated_only` | `boolean` | no | true: always free, less detailed. |
@@ -85,9 +85,13 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | `confirmation.units.total` | `integer` | yes | Out of how many. |
 | `confirmation.out_of_pack` | `string[]` | yes | Options asked for that stop an included creation from paying. |
 | `confirmation.confirm` | `string` | yes | After a clear yes of the user to this cost, call again with the same arguments and this value. |
-| `confirmation.parts` | `object[]` | no | When several things are paid at once, such as the targets of a game: the price of each. |
+| `confirmation.parts` | `object[]` | no | The price of each thing, when several are paid at once. |
 | `confirmation.parts[].part` | `string` | yes |  |
 | `confirmation.parts[].credits` | `number` | yes |  |
+| `confirmation.notes` | `object` | no | What the game will not have as asked. Tell it before the yes. |
+| `confirmation.notes.simplified` | `string[]` | yes |  |
+| `confirmation.notes.postponed` | `string[]` | yes |  |
+| `confirmation.notes.assumed` | `string[]` | yes |  |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |

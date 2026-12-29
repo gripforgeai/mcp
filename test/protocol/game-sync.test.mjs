@@ -203,7 +203,7 @@ test('a push that GripForge refuses says why, and changes nothing', async (t) =>
 	server.refusePushes('main is protected')
 	writeFileSync(join(place, 'moat.txt'), 'water')
 	const refusal = await failureOf(call({ command: 'push', folder: place, message: 'Dig' }))
-	assert.equal(refusal.code, 'game.push_refused')
+	assert.equal(refusal.code, 'game_project.push_refused')
 	assert.match(refusal.message, /main is protected/)
 	assert.equal(git(bare, 'rev-parse', 'main'), commit)
 })

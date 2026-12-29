@@ -80,16 +80,19 @@
               }
             }
           },
-          "description": "When several things are paid at once, such as the targets of a game: the price of each.",
-          "x-fr": "Quand plusieurs choses se paient à la fois, comme les cibles d'un jeu : le prix de chacune."
+          "description": "The price of each thing, when several are paid at once.",
+          "x-fr": "Le prix de chaque chose, quand plusieurs se paient à la fois."
+        },
+        "notes": {
+          "$ref": "game.schema.json#/$defs/notes"
         }
       },
       "x-short": {
         "whole_in": "generation_start",
         "schema": {
           "type": "object",
-          "description": "pays, credits (never charged above) or units to say to the user, out_of_pack, parts, and confirm to send after their yes: as in generation_start.",
-          "x-fr": "pays, credits (jamais débité au-delà) ou units à dire à l'utilisateur, out_of_pack, parts, et confirm à envoyer après son oui : comme dans generation_start."
+          "description": "pays, credits (never charged above) or units to say to the user, out_of_pack, parts, notes, and confirm to send after their yes: as in generation_start.",
+          "x-fr": "pays, credits (jamais débité au-delà) ou units à dire à l'utilisateur, out_of_pack, parts, notes, confirm à envoyer après son oui : voir generation_start."
         }
       }
     },

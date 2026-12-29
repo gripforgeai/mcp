@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Publish a version of a game, frozen from one commit: one archive with the targets asked for; with web, a link to play. Always in credits: tell the cost, given per target, get a clear yes from the user, then call again with confirm. Then job_get. Recipe: mcp/guides/game.
+Publish a game as it is now: one numbered version, one archive with the targets asked for; with web, a link to play. Always in credits: tell the cost, given per target, get a clear yes from the user, then call again with confirm. Then job_get. Recipe: mcp/guides/game.
 
 |  |  |
 | --- | --- |
@@ -24,11 +24,8 @@ Publish a version of a game, frozen from one commit: one archive with the target
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `game_id` | `string` | yes | From game_list. |
-| `targets` | `("web" \| "windows-x86_64" \| "macos-arm64" \| "macos-x86_64" \| "linux-x86_64" \| "android" \| "server-linux-x86_64")[]` | yes | Only those the user asks for: each one has its price. |
-| `version` | `string` | no | Like 1.2.0; left out: the next one. One already published: the targets are added to it. |
-| `commit` | `string` | no | Left out: head of the game, or the commit of that version. |
-| `confirm` | `string` | no | As in generation_start: only after a clear yes of the user to the cost of confirmation. |
-| `idempotency_key` | `string` | yes | Any unique string, the same in the call that confirms. Same key = same job, never charged twice. |
+| `targets` | `("web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab")[]` | yes | Only those the user asks for, among the available ones of game_list. apk, aab: Android. |
+| `confirm` | `string` | no | As in generation_start, for 15 minutes: only after a clear yes of the user to the cost. |
 
 ## Result
 
@@ -75,9 +72,13 @@ Publish a version of a game, frozen from one commit: one archive with the target
 | `confirmation.units.total` | `integer` | yes | Out of how many. |
 | `confirmation.out_of_pack` | `string[]` | yes | Options asked for that stop an included creation from paying. |
 | `confirmation.confirm` | `string` | yes | After a clear yes of the user to this cost, call again with the same arguments and this value. |
-| `confirmation.parts` | `object[]` | no | When several things are paid at once, such as the targets of a game: the price of each. |
+| `confirmation.parts` | `object[]` | no | The price of each thing, when several are paid at once. |
 | `confirmation.parts[].part` | `string` | yes |  |
 | `confirmation.parts[].credits` | `number` | yes |  |
+| `confirmation.notes` | `object` | no | What the game will not have as asked. Tell it before the yes. |
+| `confirmation.notes.simplified` | `string[]` | yes |  |
+| `confirmation.notes.postponed` | `string[]` | yes |  |
+| `confirmation.notes.assumed` | `string[]` | yes |  |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
@@ -88,10 +89,10 @@ Publish a version of a game, frozen from one commit: one archive with the target
 | Code | What to do |
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
-| `game.not_found` | No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean. |
-| `game.trashed` | This game is in the trash. Ask the user whether to take it out: game_save, command restore. |
-| `game.target_unavailable` | Nothing was started: a target cannot be published yet, message says which one. Tell the user, and offer the others. |
-| `game.version_taken` | Nothing was started: this version is already published from another commit, and a published version never changes. Give another version, or leave it out for the next one. |
+| `game_project.not_found` | No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean. |
+| `game_project.trashed` | This game is in the trash. Ask the user whether to take it out: game_save, command restore. |
+| `revision_stale` | The game has changed since the user saw it. Read it again with game_list, show what is new, and ask again before calling with its new head. |
+| `game.export_soon` | This target is coming soon and has no price yet. Tell the user, give no date, and offer those that are available in game_list. |
 | `credits.cannot_pay` | Nothing was started. Give the user the message and the link in "url" to unblock the account, then call again with the same arguments. |
 | `credits.payment_changed` | Nothing was started nor charged: what would pay changed while it was being started. Call again with the same arguments and the same idempotency_key, without confirm. If it has a cost to confirm, the answer announces it: tell the user, and confirm only once they agree. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
@@ -113,9 +114,8 @@ Call:
     "game_id": "$fixture.game",
     "targets": [
       "web",
-      "windows-x86_64"
-    ],
-    "idempotency_key": "doc-publish-1"
+      "windows"
+    ]
   }
 }
 ```
@@ -136,7 +136,7 @@ Result:
         "credits": "$any"
       },
       {
-        "part": "windows-x86_64",
+        "part": "windows",
         "credits": "$any"
       }
     ],
@@ -159,9 +159,8 @@ Call:
     "game_id": "$fixture.game",
     "targets": [
       "web",
-      "windows-x86_64"
+      "windows"
     ],
-    "idempotency_key": "doc-publish-1",
     "confirm": "$fixture.confirm"
   }
 }

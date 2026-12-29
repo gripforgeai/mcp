@@ -28,13 +28,13 @@
     "fr": "Publier un jeu"
   },
   "description": {
-    "en": "Publish a version of a game, frozen from one commit: one archive with the targets asked for; with web, a link to play. Always in credits: tell the cost, given per target, get a clear yes from the user, then call again with confirm. Then job_get. Recipe: mcp/guides/game.",
-    "fr": "Publie une version d'un jeu, figée depuis un commit : une seule archive avec les cibles demandées ; avec web, un lien pour jouer. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get. Recette : mcp/guides/game."
+    "en": "Publish a game as it is now: one numbered version, one archive with the targets asked for; with web, a link to play. Always in credits: tell the cost, given per target, get a clear yes from the user, then call again with confirm. Then job_get. Recipe: mcp/guides/game.",
+    "fr": "Publie un jeu tel qu'il est maintenant : une version numérotée, une seule archive avec les cibles demandées ; avec web, un lien pour jouer. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get. Recette : mcp/guides/game."
   },
   "input": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["game_id", "targets", "idempotency_key"],
+    "required": ["game_id", "targets"],
     "properties": {
       "game_id": {
         "type": "string",
@@ -47,45 +47,17 @@
         "uniqueItems": true,
         "items": {
           "type": "string",
-          "enum": [
-            "web",
-            "windows-x86_64",
-            "macos-arm64",
-            "macos-x86_64",
-            "linux-x86_64",
-            "android",
-            "server-linux-x86_64"
-          ]
+          "enum": ["web", "windows", "macos", "linux", "apk", "aab"]
         },
-        "description": "Only those the user asks for: each one has its price.",
-        "x-fr": "Seulement celles que l'utilisateur demande : chacune a son prix."
-      },
-      "version": {
-        "type": "string",
-        "pattern": "^\\d+\\.\\d+\\.\\d+$",
-        "maxLength": 30,
-        "description": "Like 1.2.0; left out: the next one. One already published: the targets are added to it.",
-        "x-fr": "Comme 1.2.0 ; absent : la suivante. Une version déjà publiée : les cibles y sont ajoutées."
-      },
-      "commit": {
-        "type": "string",
-        "pattern": "^[0-9a-f]{40}$",
-        "description": "Left out: head of the game, or the commit of that version.",
-        "x-fr": "Absent : head du jeu, ou le commit de cette version."
+        "description": "Only those the user asks for, among the available ones of game_list. apk, aab: Android.",
+        "x-fr": "Seulement celles que l'utilisateur demande, parmi les available de game_list. apk, aab : Android."
       },
       "confirm": {
         "type": "string",
         "minLength": 1,
         "maxLength": 200,
-        "description": "As in generation_start: only after a clear yes of the user to the cost of confirmation.",
-        "x-fr": "Comme dans generation_start : seulement après un oui clair de l'utilisateur au coût de confirmation."
-      },
-      "idempotency_key": {
-        "type": "string",
-        "minLength": 8,
-        "maxLength": 64,
-        "description": "Any unique string, the same in the call that confirms. Same key = same job, never charged twice.",
-        "x-fr": "Une chaîne unique, la même dans l'appel qui confirme. Même clé = même travail, jamais débité deux fois."
+        "description": "As in generation_start, for 15 minutes: only after a clear yes of the user to the cost.",
+        "x-fr": "Comme dans generation_start, pour 15 minutes : seulement après un oui clair de l'utilisateur au coût."
       }
     }
   },
@@ -94,10 +66,10 @@
   },
   "errors": [
     "validation.failed",
-    "game.not_found",
-    "game.trashed",
-    "game.target_unavailable",
-    "game.version_taken",
+    "game_project.not_found",
+    "game_project.trashed",
+    "revision_stale",
+    "game.export_soon",
     "credits.cannot_pay",
     "credits.payment_changed",
     "auth.scope",
@@ -116,8 +88,7 @@
       },
       "input": {
         "game_id": "$fixture.game",
-        "targets": ["web", "windows-x86_64"],
-        "idempotency_key": "doc-publish-1"
+        "targets": ["web", "windows"]
       },
       "output": {
         "job": null,
@@ -132,7 +103,7 @@
               "credits": "$any"
             },
             {
-              "part": "windows-x86_64",
+              "part": "windows",
               "credits": "$any"
             }
           ],
@@ -150,8 +121,7 @@
       },
       "input": {
         "game_id": "$fixture.game",
-        "targets": ["web", "windows-x86_64"],
-        "idempotency_key": "doc-publish-1",
+        "targets": ["web", "windows"],
         "confirm": "$fixture.confirm"
       },
       "output": {

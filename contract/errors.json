@@ -830,35 +830,35 @@
       }
     },
     {
-      "code": "game.not_found",
+      "code": "game_project.not_found",
       "how_to_fix": {
         "en": "No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean.",
         "fr": "Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut."
       }
     },
     {
-      "code": "game.trashed",
+      "code": "game_project.trashed",
       "how_to_fix": {
         "en": "This game is in the trash. Ask the user whether to take it out: game_save, command restore.",
         "fr": "Ce jeu est à la corbeille. Demander à l'utilisateur s'il faut l'en sortir : game_save, commande restore."
       }
     },
     {
-      "code": "game.changed",
+      "code": "revision_stale",
       "how_to_fix": {
         "en": "The game has changed since the user saw it. Read it again with game_list, show what is new, and ask again before calling with its new head.",
         "fr": "Le jeu a changé depuis que l'utilisateur l'a vu. Le relire avec game_list, montrer ce qui est nouveau, et redemander avant de rappeler avec son nouveau head."
       }
     },
     {
-      "code": "game.branch_not_found",
+      "code": "game_project.branch_not_found",
       "how_to_fix": {
         "en": "This branch is not in the game: it may have been accepted already. Read its branches with game_list and its game_id.",
         "fr": "Cette branche n'est pas dans le jeu : elle a pu être déjà acceptée. Lire ses branches avec game_list et son game_id."
       }
     },
     {
-      "code": "game.merge_conflict",
+      "code": "game_project.conflict",
       "how_to_fix": {
         "en": "The branch and the game changed the same place: nothing was merged. Tell the user which files, from message. Then either ask for the change again on the game as it is now, or merge them in a clone (game_sync).",
         "fr": "La branche et le jeu ont changé au même endroit : rien n'a été fusionné. Dire à l'utilisateur quels fichiers, d'après message. Puis redemander la modification sur le jeu tel qu'il est, ou les fusionner dans un clone (game_sync)."
@@ -872,17 +872,101 @@
       }
     },
     {
-      "code": "game.target_unavailable",
+      "code": "game_project.unrelated",
       "how_to_fix": {
-        "en": "Nothing was started: a target cannot be published yet, message says which one. Tell the user, and offer the others.",
-        "fr": "Rien n'a été lancé : une cible ne peut pas encore être publiée, message dit laquelle. Le dire à l'utilisateur, et proposer les autres."
+        "en": "This branch has no common history with the game, so it cannot be accepted. Tell the user, and make the change again from a clone of the game.",
+        "fr": "Cette branche n'a pas d'histoire commune avec le jeu, elle ne peut donc pas être acceptée. Le dire à l'utilisateur, et refaire la modification depuis un clone du jeu."
       }
     },
     {
-      "code": "game.version_taken",
+      "code": "game_project.version_not_found",
       "how_to_fix": {
-        "en": "Nothing was started: this version is already published from another commit, and a published version never changes. Give another version, or leave it out for the next one.",
-        "fr": "Rien n'a été lancé : cette version est déjà publiée depuis un autre commit, et une version publiée ne change jamais. En donner une autre, ou l'omettre pour avoir la suivante."
+        "en": "This version is not in the game. Read its versions with game_list and its game_id.",
+        "fr": "Cette version n'est pas dans le jeu. Lire ses versions avec game_list et son game_id."
+      }
+    },
+    {
+      "code": "game_project.no_room",
+      "how_to_fix": {
+        "en": "The space has no room left for this. Tell the user: they can empty the trash or delete assets on the site. Reading and cloning still work.",
+        "fr": "L'espace n'a plus de place pour cela. Le dire à l'utilisateur : il peut vider la corbeille ou supprimer des assets sur le site. Lire et cloner marchent toujours."
+      }
+    },
+    {
+      "code": "game_project.git_unavailable",
+      "how_to_fix": {
+        "en": "The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made.",
+        "fr": "Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait."
+      }
+    },
+    {
+      "code": "game.export_soon",
+      "how_to_fix": {
+        "en": "This target is coming soon and has no price yet. Tell the user, give no date, and offer those that are available in game_list.",
+        "fr": "Cette cible arrive bientôt et n'a pas encore de prix. Le dire à l'utilisateur, sans donner de date, et proposer celles qui sont available dans game_list."
+      }
+    },
+    {
+      "code": "game.export_source",
+      "how_to_fix": {
+        "en": "The game could not be read as it was at that commit. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "Le jeu n'a pas pu être lu tel qu'il était à ce commit. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_custom_code",
+      "how_to_fix": {
+        "en": "The game has its own code, which cannot be compiled for this target yet. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "Le jeu a son propre code, qui ne peut pas encore être compilé pour cette cible. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_player_missing",
+      "how_to_fix": {
+        "en": "The player of this target is not ready. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "Le lecteur de cette cible n'est pas prêt. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_player_mismatch",
+      "how_to_fix": {
+        "en": "The player of this target does not match the kits of the game. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "Le lecteur de cette cible ne correspond pas aux kits du jeu. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_signature",
+      "how_to_fix": {
+        "en": "The Android package could not be signed. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "Le paquet Android n'a pas pu être signé. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_too_big",
+      "how_to_fix": {
+        "en": "The game is too big to be published: lighter models, textures or sounds are needed. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "Le jeu est trop gros pour être publié : il faut des modèles, textures ou sons plus légers. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_delivery",
+      "how_to_fix": {
+        "en": "The files that were made are not those that were announced. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "Les fichiers faits ne sont pas ceux annoncés. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_timeout",
+      "how_to_fix": {
+        "en": "The build took too long, and was stopped. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "La construction a pris trop de temps, et a été arrêtée. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_failed",
+      "how_to_fix": {
+        "en": "This target could not be built. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "Cette cible n'a pas pu être construite. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
       }
     },
     {
@@ -948,7 +1032,7 @@
       }
     },
     {
-      "code": "game.push_refused",
+      "code": "game_project.push_refused",
       "message": {
         "en": "The changes were refused.",
         "fr": "Les changements ont été refusés."

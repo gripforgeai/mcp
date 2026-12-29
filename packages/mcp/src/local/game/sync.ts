@@ -168,7 +168,7 @@ export function createGameSync({
 			const words = lastWords(said.replace(/^error: failed to push some refs.*$/gm, ''))
 			if (/^\[remote rejected\]/.test(refusal))
 				throw new LocalFailure({
-					code: 'game.push_refused',
+					code: 'game_project.push_refused',
 					detail: /^remote:/m.test(said) ? words : refusal.slice(0, 300)
 				})
 			throw gitFailed(words)

@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:3fc59ca880500ff915bbc31c4d188b4f8b20091a8999f9fc33e3994412a79470",
+  "fingerprint": "sha256:9f4134c4329fd73cb2d9e16ebd4bc53e91c039d20d4c61fe830984b19809a5d3",
   "language": "fr",
   "categories": [
     {
@@ -9421,7 +9421,7 @@
               "name": "confirmation.parts",
               "type": "object[]",
               "required": false,
-              "description": "Quand plusieurs choses se paient à la fois, comme les cibles d'un jeu : le prix de chacune."
+              "description": "Le prix de chaque chose, quand plusieurs se paient à la fois."
             },
             {
               "name": "confirmation.parts[].part",
@@ -9432,6 +9432,30 @@
             {
               "name": "confirmation.parts[].credits",
               "type": "number",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes",
+              "type": "object",
+              "required": false,
+              "description": "Ce que le jeu n'aura pas comme demandé. Le dire avant le oui."
+            },
+            {
+              "name": "confirmation.notes.simplified",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes.postponed",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes.assumed",
+              "type": "string[]",
               "required": true,
               "description": ""
             },
@@ -11790,7 +11814,7 @@
         {
           "name": "game_list",
           "title": "Lister les jeux, ou en lire un",
-          "description": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, ses branches, versions et publications. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.",
+          "description": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, ses branches, versions, sa publication et le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -11840,7 +11864,7 @@
               "name": "games[].head",
               "type": "string | null",
               "required": true,
-              "description": "Commit en tête de main : ce qu'est le jeu maintenant. Null : encore rien dedans."
+              "description": "Dernier commit de main : le jeu tel qu'il est maintenant. Null : vide."
             },
             {
               "name": "games[].size_bytes",
@@ -11858,13 +11882,13 @@
               "name": "games[].trashed_at",
               "type": "string | null",
               "required": true,
-              "description": "Quand il a été mis à la corbeille. Null : il n'y est pas."
+              "description": ""
             },
             {
               "name": "games[].url",
               "type": "string | null",
               "required": true,
-              "description": "Sa page sur le site, pour l'utilisateur."
+              "description": ""
             },
             {
               "name": "details",
@@ -11876,7 +11900,7 @@
               "name": "details.branches",
               "type": "object[]",
               "required": true,
-              "description": "Autres que main : ia/… porte ce que GripForge propose, à accepter avec game_save."
+              "description": "Sans main. ia/… : ce que GripForge propose, à accepter avec game_save."
             },
             {
               "name": "details.branches[].name",
@@ -11894,7 +11918,7 @@
               "name": "details.versions",
               "type": "object[]",
               "required": true,
-              "description": "La plus récente d'abord, 30 au plus."
+              "description": "La plus récente d'abord."
             },
             {
               "name": "details.versions[].version_id",
@@ -11915,58 +11939,94 @@
               "description": ""
             },
             {
-              "name": "details.publications",
+              "name": "details.publication",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.publication.version",
+              "type": "integer | null",
+              "required": true,
+              "description": "Null : jamais publié tel qu'il est maintenant."
+            },
+            {
+              "name": "details.publication.commit",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.publication.targets",
               "type": "object[]",
               "required": true,
+              "description": "unavailable : bientôt, sans prix. reason : pourquoi, ou le dernier échec."
+            },
+            {
+              "name": "details.publication.targets[].target",
+              "type": "\"web\" | \"windows\" | \"macos\" | \"linux\" | \"apk\" | \"aab\"",
+              "required": true,
               "description": ""
             },
             {
-              "name": "details.publications[].version",
+              "name": "details.publication.targets[].state",
+              "type": "\"available\" | \"unavailable\" | \"running\" | \"ready\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.publication.targets[].credits",
+              "type": "number | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.publication.targets[].note",
               "type": "string",
               "required": true,
               "description": ""
             },
             {
-              "name": "details.publications[].commit",
+              "name": "details.publication.targets[].reason",
               "type": "string",
-              "required": true,
+              "required": false,
               "description": ""
             },
             {
-              "name": "details.publications[].targets",
-              "type": "string[]",
-              "required": true,
+              "name": "details.publication.targets[].detail",
+              "type": "string",
+              "required": false,
               "description": ""
             },
             {
-              "name": "details.publications[].zip",
+              "name": "details.publication.zip",
               "type": "object | null",
               "required": true,
-              "description": "Une seule archive avec toutes les cibles. Null tant qu'elle se construit."
+              "description": "Une archive, toutes les cibles."
             },
             {
-              "name": "details.publications[].zip.url",
+              "name": "details.publication.zip.url",
               "type": "string",
               "required": true,
               "description": ""
             },
             {
-              "name": "details.publications[].zip.size_bytes",
+              "name": "details.publication.zip.size_bytes",
               "type": "integer",
               "required": true,
               "description": ""
             },
             {
-              "name": "details.publications[].zip.sha256",
+              "name": "details.publication.zip.sha256",
               "type": "string",
               "required": true,
               "description": ""
             },
             {
-              "name": "details.publications[].play_url",
+              "name": "details.publication.play_url",
               "type": "string | null",
               "required": true,
-              "description": "Où se joue la cible web."
+              "description": ""
             },
             {
               "name": "next_cursor",
@@ -12005,7 +12065,7 @@
               "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
             },
             {
-              "code": "game.not_found",
+              "code": "game_project.not_found",
               "how_to_fix": "Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut."
             },
             {
@@ -12063,21 +12123,17 @@
                     }
                   ],
                   "versions": "$any",
-                  "publications": [
-                    {
-                      "version": "1.0.0",
-                      "commit": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
-                      "targets": [
-                        "web"
-                      ],
-                      "zip": {
-                        "url": "$any",
-                        "size_bytes": "$any",
-                        "sha256": "$any"
-                      },
-                      "play_url": "$any"
-                    }
-                  ]
+                  "publication": {
+                    "version": 1,
+                    "commit": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                    "targets": "$any",
+                    "zip": {
+                      "url": "$any",
+                      "size_bytes": "$any",
+                      "sha256": "$any"
+                    },
+                    "play_url": "$any"
+                  }
                 },
                 "next_cursor": null,
                 "warnings": []
@@ -12148,19 +12204,19 @@
               "name": "sources",
               "type": "object",
               "required": false,
-              "description": "Ce où l'utilisateur permet de puiser : ses propres jeux et assets. Jamais modifiés."
+              "description": "Ce où l'utilisateur permet de puiser. Jamais modifié."
             },
             {
               "name": "sources.games",
               "type": "string[]",
               "required": false,
-              "description": "game_id d'autres jeux de l'utilisateur."
+              "description": "game_id de ses jeux."
             },
             {
               "name": "sources.assets",
               "type": "string[]",
               "required": false,
-              "description": "asset_id d'assets de l'utilisateur."
+              "description": "asset_id de ses assets."
             },
             {
               "name": "sdk_version",
@@ -12444,7 +12500,7 @@
               "name": "confirmation.parts",
               "type": "object[]",
               "required": false,
-              "description": "Quand plusieurs choses se paient à la fois, comme les cibles d'un jeu : le prix de chacune."
+              "description": "Le prix de chaque chose, quand plusieurs se paient à la fois."
             },
             {
               "name": "confirmation.parts[].part",
@@ -12455,6 +12511,30 @@
             {
               "name": "confirmation.parts[].credits",
               "type": "number",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes",
+              "type": "object",
+              "required": false,
+              "description": "Ce que le jeu n'aura pas comme demandé. Le dire avant le oui."
+            },
+            {
+              "name": "confirmation.notes.simplified",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes.postponed",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes.assumed",
+              "type": "string[]",
               "required": true,
               "description": ""
             },
@@ -13250,7 +13330,7 @@
         {
           "name": "game_publish",
           "title": "Publier un jeu",
-          "description": "Publie une version d'un jeu, figée depuis un commit : une seule archive avec les cibles demandées ; avec web, un lien pour jouer. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get. Recette : mcp/guides/game.",
+          "description": "Publie un jeu tel qu'il est maintenant : une version numérotée, une seule archive avec les cibles demandées ; avec web, un lien pour jouer. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get. Recette : mcp/guides/game.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -13266,33 +13346,15 @@
             },
             {
               "name": "targets",
-              "type": "(\"web\" | \"windows-x86_64\" | \"macos-arm64\" | \"macos-x86_64\" | \"linux-x86_64\" | \"android\" | \"server-linux-x86_64\")[]",
+              "type": "(\"web\" | \"windows\" | \"macos\" | \"linux\" | \"apk\" | \"aab\")[]",
               "required": true,
-              "description": "Seulement celles que l'utilisateur demande : chacune a son prix."
-            },
-            {
-              "name": "version",
-              "type": "string",
-              "required": false,
-              "description": "Comme 1.2.0 ; absent : la suivante. Une version déjà publiée : les cibles y sont ajoutées."
-            },
-            {
-              "name": "commit",
-              "type": "string",
-              "required": false,
-              "description": "Absent : head du jeu, ou le commit de cette version."
+              "description": "Seulement celles que l'utilisateur demande, parmi les available de game_list. apk, aab : Android."
             },
             {
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "Comme dans generation_start : seulement après un oui clair de l'utilisateur au coût de confirmation."
-            },
-            {
-              "name": "idempotency_key",
-              "type": "string",
-              "required": true,
-              "description": "Une chaîne unique, la même dans l'appel qui confirme. Même clé = même travail, jamais débité deux fois."
+              "description": "Comme dans generation_start, pour 15 minutes : seulement après un oui clair de l'utilisateur au coût."
             }
           ],
           "result": [
@@ -13546,7 +13608,7 @@
               "name": "confirmation.parts",
               "type": "object[]",
               "required": false,
-              "description": "Quand plusieurs choses se paient à la fois, comme les cibles d'un jeu : le prix de chacune."
+              "description": "Le prix de chaque chose, quand plusieurs se paient à la fois."
             },
             {
               "name": "confirmation.parts[].part",
@@ -13557,6 +13619,30 @@
             {
               "name": "confirmation.parts[].credits",
               "type": "number",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes",
+              "type": "object",
+              "required": false,
+              "description": "Ce que le jeu n'aura pas comme demandé. Le dire avant le oui."
+            },
+            {
+              "name": "confirmation.notes.simplified",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes.postponed",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes.assumed",
+              "type": "string[]",
               "required": true,
               "description": ""
             },
@@ -13591,20 +13677,20 @@
               "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
             },
             {
-              "code": "game.not_found",
+              "code": "game_project.not_found",
               "how_to_fix": "Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut."
             },
             {
-              "code": "game.trashed",
+              "code": "game_project.trashed",
               "how_to_fix": "Ce jeu est à la corbeille. Demander à l'utilisateur s'il faut l'en sortir : game_save, commande restore."
             },
             {
-              "code": "game.target_unavailable",
-              "how_to_fix": "Rien n'a été lancé : une cible ne peut pas encore être publiée, message dit laquelle. Le dire à l'utilisateur, et proposer les autres."
+              "code": "revision_stale",
+              "how_to_fix": "Le jeu a changé depuis que l'utilisateur l'a vu. Le relire avec game_list, montrer ce qui est nouveau, et redemander avant de rappeler avec son nouveau head."
             },
             {
-              "code": "game.version_taken",
-              "how_to_fix": "Rien n'a été lancé : cette version est déjà publiée depuis un autre commit, et une version publiée ne change jamais. En donner une autre, ou l'omettre pour avoir la suivante."
+              "code": "game.export_soon",
+              "how_to_fix": "Cette cible arrive bientôt et n'a pas encore de prix. Le dire à l'utilisateur, sans donner de date, et proposer celles qui sont available dans game_list."
             },
             {
               "code": "credits.cannot_pay",
@@ -13643,9 +13729,8 @@
                 "game_id": "$fixture.game",
                 "targets": [
                   "web",
-                  "windows-x86_64"
-                ],
-                "idempotency_key": "doc-publish-1"
+                  "windows"
+                ]
               },
               "output": {
                 "job": null,
@@ -13660,7 +13745,7 @@
                       "credits": "$any"
                     },
                     {
-                      "part": "windows-x86_64",
+                      "part": "windows",
                       "credits": "$any"
                     }
                   ],
@@ -13676,9 +13761,8 @@
                 "game_id": "$fixture.game",
                 "targets": [
                   "web",
-                  "windows-x86_64"
+                  "windows"
                 ],
-                "idempotency_key": "doc-publish-1",
                 "confirm": "$fixture.confirm"
               },
               "output": {
@@ -13778,7 +13862,7 @@
               "name": "game.head",
               "type": "string | null",
               "required": true,
-              "description": "Commit en tête de main : ce qu'est le jeu maintenant. Null : encore rien dedans."
+              "description": "Dernier commit de main : le jeu tel qu'il est maintenant. Null : vide."
             },
             {
               "name": "game.size_bytes",
@@ -13796,13 +13880,13 @@
               "name": "game.trashed_at",
               "type": "string | null",
               "required": true,
-              "description": "Quand il a été mis à la corbeille. Null : il n'y est pas."
+              "description": ""
             },
             {
               "name": "game.url",
               "type": "string | null",
               "required": true,
-              "description": "Sa page sur le site, pour l'utilisateur."
+              "description": ""
             },
             {
               "name": "warnings",
@@ -13835,28 +13919,40 @@
               "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
             },
             {
-              "code": "game.not_found",
+              "code": "game_project.not_found",
               "how_to_fix": "Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut."
             },
             {
-              "code": "game.trashed",
+              "code": "game_project.trashed",
               "how_to_fix": "Ce jeu est à la corbeille. Demander à l'utilisateur s'il faut l'en sortir : game_save, commande restore."
             },
             {
-              "code": "game.changed",
+              "code": "revision_stale",
               "how_to_fix": "Le jeu a changé depuis que l'utilisateur l'a vu. Le relire avec game_list, montrer ce qui est nouveau, et redemander avant de rappeler avec son nouveau head."
             },
             {
-              "code": "game.branch_not_found",
+              "code": "game_project.branch_not_found",
               "how_to_fix": "Cette branche n'est pas dans le jeu : elle a pu être déjà acceptée. Lire ses branches avec game_list et son game_id."
             },
             {
-              "code": "game.merge_conflict",
+              "code": "game_project.conflict",
               "how_to_fix": "La branche et le jeu ont changé au même endroit : rien n'a été fusionné. Dire à l'utilisateur quels fichiers, d'après message. Puis redemander la modification sur le jeu tel qu'il est, ou les fusionner dans un clone (game_sync)."
             },
             {
-              "code": "disk_usage.over",
-              "how_to_fix": "Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler."
+              "code": "game_project.unrelated",
+              "how_to_fix": "Cette branche n'a pas d'histoire commune avec le jeu, elle ne peut donc pas être acceptée. Le dire à l'utilisateur, et refaire la modification depuis un clone du jeu."
+            },
+            {
+              "code": "game_project.version_not_found",
+              "how_to_fix": "Cette version n'est pas dans le jeu. Lire ses versions avec game_list et son game_id."
+            },
+            {
+              "code": "game_project.no_room",
+              "how_to_fix": "L'espace n'a plus de place pour cela. Le dire à l'utilisateur : il peut vider la corbeille ou supprimer des assets sur le site. Lire et cloner marchent toujours."
+            },
+            {
+              "code": "game_project.git_unavailable",
+              "how_to_fix": "Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait."
             },
             {
               "code": "auth.scope",
@@ -14107,7 +14203,7 @@
               "how_to_fix": "Rien n'a été remplacé. Montrer ces fichiers à l'utilisateur, puis push avec un message qui dit ce qui a changé, ou demander s'il faut les mettre de côté."
             },
             {
-              "code": "game.push_refused",
+              "code": "game_project.push_refused",
               "how_to_fix": "GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger dans le dossier, ou le dire à l'utilisateur, puis refaire push."
             },
             {
@@ -14115,15 +14211,15 @@
               "how_to_fix": "Lire le message : c'est ce que Git a dit. Regarder le dossier avec git status avant de réessayer une fois, et le dire à l'utilisateur en cas de nouvel échec."
             },
             {
-              "code": "game.not_found",
+              "code": "game_project.not_found",
               "how_to_fix": "Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut."
             },
             {
-              "code": "game.trashed",
+              "code": "game_project.trashed",
               "how_to_fix": "Ce jeu est à la corbeille. Demander à l'utilisateur s'il faut l'en sortir : game_save, commande restore."
             },
             {
-              "code": "game.branch_not_found",
+              "code": "game_project.branch_not_found",
               "how_to_fix": "Cette branche n'est pas dans le jeu : elle a pu être déjà acceptée. Lire ses branches avec game_list et son game_id."
             },
             {
@@ -14131,8 +14227,12 @@
               "how_to_fix": "C'est réservé aux abonnés, sans rien coûter de plus. Le dire à l'utilisateur, lui donner le lien de « url », et ne pas chercher un autre moyen."
             },
             {
-              "code": "disk_usage.over",
-              "how_to_fix": "Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler."
+              "code": "game_project.no_room",
+              "how_to_fix": "L'espace n'a plus de place pour cela. Le dire à l'utilisateur : il peut vider la corbeille ou supprimer des assets sur le site. Lire et cloner marchent toujours."
+            },
+            {
+              "code": "game_project.git_unavailable",
+              "how_to_fix": "Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait."
             },
             {
               "code": "file.write_failed",

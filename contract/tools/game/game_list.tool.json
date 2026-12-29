@@ -31,8 +31,8 @@
     "fr": "Lister les jeux, ou en lire un"
   },
   "description": {
-    "en": "Games that the user keeps on GripForge. With game_id: that game in full, its branches, versions and publications. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.",
-    "fr": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, ses branches, versions et publications. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game."
+    "en": "Games that the user keeps on GripForge. With game_id: that game in full, its branches, versions, publication and the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.",
+    "fr": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, ses branches, versions, sa publication et le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game."
   },
   "input": {
     "type": "object",
@@ -87,7 +87,7 @@
   },
   "errors": [
     "validation.failed",
-    "game.not_found",
+    "game_project.not_found",
     "auth.scope",
     "http.forbidden",
     "rate.limited",
@@ -139,19 +139,17 @@
             }
           ],
           "versions": "$any",
-          "publications": [
-            {
-              "version": "1.0.0",
-              "commit": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
-              "targets": ["web"],
-              "zip": {
-                "url": "$any",
-                "size_bytes": "$any",
-                "sha256": "$any"
-              },
-              "play_url": "$any"
-            }
-          ]
+          "publication": {
+            "version": 1,
+            "commit": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+            "targets": "$any",
+            "zip": {
+              "url": "$any",
+              "size_bytes": "$any",
+              "sha256": "$any"
+            },
+            "play_url": "$any"
+          }
         },
         "next_cursor": null,
         "warnings": []

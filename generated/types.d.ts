@@ -30,51 +30,69 @@ export interface Shapes {
 		error: Shapes['error/error']
 	}
 	'game/buildParams': {
-		/** The game to make or change, from game_list. */
-		gameId: string
-		/** What to make or change, in the words of the user. */
-		prompt: string
-		/** Job of game_plan whose plan is followed. Left out: a change by a sentence. */
+		/** game_id of the game to make or change. */
+		projectId: string
+		/** To make a game: job.id of game_plan. Never with change. */
 		planJobId?: string
-		/** head of the game that the user saw. Changed since: game.changed. */
-		base?: string
-		/** What the user allows to draw from: their own games and assets. Never changed. */
-		sources?: Shapes['game/sources']
+		/** To change a game: what to change, in the words of the user. */
+		change?: string
+		/** After a proposal that the user accepted: its id, with its change word for word. */
+		agreed?: string
+		lang?: "fr" | "en"
+		quality?: "standard" | "high"
+		sdkVersion?: string
 	}
 	/** result.values of a build. */
 	'game/built': {
-		game_id: string
-		/** main for the first build of an empty game, else ia/…: the user looks at it, then accepts it. */
+		/** proposed: a large change, nothing is done before the user accepts proposal. blocked, limit: some steps are left. */
+		state: "built" | "blocked" | "limit" | "proposed"
+		/** main for the first build of a game, else ia/…: the user looks at it, then accepts it. */
 		branch: string
-		commit: string
-		/** What was made, to tell the user. */
-		summary: string
-		url: string | null
+		commit: string | null
+		reason: string | null
+		steps: ({
+			id: string
+			state: "done" | "blocked"
+			commit: string | null
+			reason: string | null
+			/** What nobody has tried by playing yet. */
+			unverified: string[]
+			summary: string | null
+			changed: ({
+				what: "added" | "changed" | "removed"
+				at: string
+			})[]
+		})[]
+		proposal: {
+			id: string
+			change: string
+			steps: string[]
+		} | null
+		/** Steps left to do. */
+		remaining: number
 	}
 	'game/details': {
-		/** Other than main: ia/… holds what GripForge proposes, to accept with game_save. */
+		/** Not main. ia/…: what GripForge proposes, to accept with game_save. */
 		branches: {
 			name: string
 			commit: string
 		}[]
-		/** Latest first, 30 at most. */
+		/** Latest first. */
 		versions: {
 			version_id: string
 			title: string
 			saved_at: string
 		}[]
-		publications: Shapes['game/publication'][]
+		publication: Shapes['game/publication']
 	}
 	'game/game': {
 		game_id: string
 		name: string
-		/** Commit at the top of main: what the game is now. Null: nothing in it yet. */
+		/** Last commit of main: the game as it is now. Null: empty. */
 		head: string | null
 		size_bytes: number
 		updated_at: string
-		/** When it was put in the trash. Null: it is not there. */
 		trashed_at: string | null
-		/** Its page on the site, for the user. */
 		url: string | null
 	}
 	/** What the local program receives to clone or send a game. No tool returns it. */
@@ -86,6 +104,12 @@ export interface Shapes {
 		expires_at: string
 		/** The only branch it may write. Null: it only reads. */
 		branch: string | null
+	}
+	/** What the game will not have as asked. Tell it before the yes. */
+	'game/notes': {
+		simplified: string[]
+		postponed: string[]
+		assumed: string[]
 	}
 	/** A plan, whole. Closed: a field that is not here is never given. */
 	'game/plan': {
@@ -402,24 +426,33 @@ export interface Shapes {
 		} | null
 	}
 	'game/publication': {
-		version: string
-		commit: string
-		targets: string[]
-		/** One archive with every target. Null while it is being built. */
+		/** Null: never published as it is now. */
+		version: number | null
+		commit: string | null
+		/** unavailable: coming soon, no price. reason: why, or the last failure. */
+		targets: Shapes['game/target'][]
+		/** One archive, every target. */
 		zip: {
 			url: string
 			size_bytes: number
 			sha256: string
 		} | null
-		/** Where the web target is played. */
 		play_url: string | null
 	}
-	/** What the user allows to draw from: their own games and assets. Never changed. */
+	/** What the user allows to draw from. Never changed. */
 	'game/sources': {
-		/** game_id of other games of the user. */
+		/** game_id of their games. */
 		games?: string[]
-		/** asset_id of assets of the user. */
+		/** asset_id of their assets. */
 		assets?: string[]
+	}
+	'game/target': {
+		target: "web" | "windows" | "macos" | "linux" | "apk" | "aab"
+		state: "available" | "unavailable" | "running" | "ready"
+		credits: number | null
+		note: string
+		reason?: string
+		detail?: string
 	}
 	'generator/generator': {
 		generator: string
@@ -698,11 +731,13 @@ export interface Shapes {
 		out_of_pack: string[]
 		/** After a clear yes of the user to this cost, call again with the same arguments and this value. */
 		confirm: string
-		/** When several things are paid at once, such as the targets of a game: the price of each. */
+		/** The price of each thing, when several are paid at once. */
 		parts?: {
 			part: string
 			credits: number
 		}[]
+		/** What the game will not have as asked. Tell it before the yes. */
+		notes?: Shapes['game/notes']
 	}
 	'spend/spendResult': {
 		/** Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. */
@@ -1736,7 +1771,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Games that the user keeps on GripForge. With game_id: that game in full, its branches, versions and publications. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game. */
+	/** Games that the user keeps on GripForge. With game_id: that game in full, its branches, versions, publication and the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game. */
 	game_list: {
 		input: {
 			/** The game to read in full. Left out: the list. */
@@ -1776,7 +1811,7 @@ export interface Tools {
 			plan?: string
 			/** What the user allows beyond official assets. Left out: nothing. A plan makes and adds none. */
 			assets?: ("generation" | "community")[]
-			/** What the user allows to draw from: their own games and assets. Never changed. */
+			/** What the user allows to draw from. Never changed. */
 			sources?: Shapes['game/sources']
 			/** As in sdk_list; of a branch, its current build. The current version by default. */
 			sdk_version?: string
@@ -1791,21 +1826,15 @@ export interface Tools {
 		}
 		output: Shapes['spend/spendResult']
 	}
-	/** Publish a version of a game, frozen from one commit: one archive with the targets asked for; with web, a link to play. Always in credits: tell the cost, given per target, get a clear yes from the user, then call again with confirm. Then job_get. Recipe: mcp/guides/game. */
+	/** Publish a game as it is now: one numbered version, one archive with the targets asked for; with web, a link to play. Always in credits: tell the cost, given per target, get a clear yes from the user, then call again with confirm. Then job_get. Recipe: mcp/guides/game. */
 	game_publish: {
 		input: {
 			/** From game_list. */
 			game_id: string
-			/** Only those the user asks for: each one has its price. */
-			targets: ("web" | "windows-x86_64" | "macos-arm64" | "macos-x86_64" | "linux-x86_64" | "android" | "server-linux-x86_64")[]
-			/** Like 1.2.0; left out: the next one. One already published: the targets are added to it. */
-			version?: string
-			/** Left out: head of the game, or the commit of that version. */
-			commit?: string
-			/** As in generation_start: only after a clear yes of the user to the cost of confirmation. */
+			/** Only those the user asks for, among the available ones of game_list. apk, aab: Android. */
+			targets: ("web" | "windows" | "macos" | "linux" | "apk" | "aab")[]
+			/** As in generation_start, for 15 minutes: only after a clear yes of the user to the cost. */
 			confirm?: string
-			/** Any unique string, the same in the call that confirms. Same key = same job, never charged twice. */
-			idempotency_key: string
 		}
 		output: Shapes['spend/spendResult']
 	}

@@ -250,8 +250,6 @@ test('a storage over its limit also stops a change of an asset and its download 
 			'asset_upload',
 			'clip_add',
 			'clip_extract',
-			'game_save',
-			'game_sync',
 			'generation_start',
 			'material_extract',
 			'material_update',

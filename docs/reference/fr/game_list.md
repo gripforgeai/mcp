@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, ses branches, versions et publications. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.
+Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, ses branches, versions, sa publication et le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.
 
 |  |  |
 | --- | --- |
@@ -33,28 +33,34 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | `games` | `object[]` | oui |  |
 | `games[].game_id` | `string` | oui |  |
 | `games[].name` | `string` | oui |  |
-| `games[].head` | `string \| null` | oui | Commit en tête de main : ce qu'est le jeu maintenant. Null : encore rien dedans. |
+| `games[].head` | `string \| null` | oui | Dernier commit de main : le jeu tel qu'il est maintenant. Null : vide. |
 | `games[].size_bytes` | `integer` | oui |  |
 | `games[].updated_at` | `string` | oui |  |
-| `games[].trashed_at` | `string \| null` | oui | Quand il a été mis à la corbeille. Null : il n'y est pas. |
-| `games[].url` | `string \| null` | oui | Sa page sur le site, pour l'utilisateur. |
+| `games[].trashed_at` | `string \| null` | oui |  |
+| `games[].url` | `string \| null` | oui |  |
 | `details` | `object \| null` | oui | Null pour la liste. |
-| `details.branches` | `object[]` | oui | Autres que main : ia/… porte ce que GripForge propose, à accepter avec game_save. |
+| `details.branches` | `object[]` | oui | Sans main. ia/… : ce que GripForge propose, à accepter avec game_save. |
 | `details.branches[].name` | `string` | oui |  |
 | `details.branches[].commit` | `string` | oui |  |
-| `details.versions` | `object[]` | oui | La plus récente d'abord, 30 au plus. |
+| `details.versions` | `object[]` | oui | La plus récente d'abord. |
 | `details.versions[].version_id` | `string` | oui |  |
 | `details.versions[].title` | `string` | oui |  |
 | `details.versions[].saved_at` | `string` | oui |  |
-| `details.publications` | `object[]` | oui |  |
-| `details.publications[].version` | `string` | oui |  |
-| `details.publications[].commit` | `string` | oui |  |
-| `details.publications[].targets` | `string[]` | oui |  |
-| `details.publications[].zip` | `object \| null` | oui | Une seule archive avec toutes les cibles. Null tant qu'elle se construit. |
-| `details.publications[].zip.url` | `string` | oui |  |
-| `details.publications[].zip.size_bytes` | `integer` | oui |  |
-| `details.publications[].zip.sha256` | `string` | oui |  |
-| `details.publications[].play_url` | `string \| null` | oui | Où se joue la cible web. |
+| `details.publication` | `object` | oui |  |
+| `details.publication.version` | `integer \| null` | oui | Null : jamais publié tel qu'il est maintenant. |
+| `details.publication.commit` | `string \| null` | oui |  |
+| `details.publication.targets` | `object[]` | oui | unavailable : bientôt, sans prix. reason : pourquoi, ou le dernier échec. |
+| `details.publication.targets[].target` | `"web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab"` | oui |  |
+| `details.publication.targets[].state` | `"available" \| "unavailable" \| "running" \| "ready"` | oui |  |
+| `details.publication.targets[].credits` | `number \| null` | oui |  |
+| `details.publication.targets[].note` | `string` | oui |  |
+| `details.publication.targets[].reason` | `string` | non |  |
+| `details.publication.targets[].detail` | `string` | non |  |
+| `details.publication.zip` | `object \| null` | oui | Une archive, toutes les cibles. |
+| `details.publication.zip.url` | `string` | oui |  |
+| `details.publication.zip.size_bytes` | `integer` | oui |  |
+| `details.publication.zip.sha256` | `string` | oui |  |
+| `details.publication.play_url` | `string \| null` | oui |  |
 | `next_cursor` | `string \| null` | oui | À passer dans cursor pour lire la suite. Null sur la dernière page. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
 | `warnings[].code` | `string` | oui |  |
@@ -66,7 +72,7 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | Code | Que faire |
 | --- | --- |
 | `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
-| `game.not_found` | Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut. |
+| `game_project.not_found` | Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut. |
 | `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
@@ -134,21 +140,17 @@ Résultat :
       }
     ],
     "versions": "$any",
-    "publications": [
-      {
-        "version": "1.0.0",
-        "commit": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
-        "targets": [
-          "web"
-        ],
-        "zip": {
-          "url": "$any",
-          "size_bytes": "$any",
-          "sha256": "$any"
-        },
-        "play_url": "$any"
-      }
-    ]
+    "publication": {
+      "version": 1,
+      "commit": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+      "targets": "$any",
+      "zip": {
+        "url": "$any",
+        "size_bytes": "$any",
+        "sha256": "$any"
+      },
+      "play_url": "$any"
+    }
   },
   "next_cursor": null,
   "warnings": []

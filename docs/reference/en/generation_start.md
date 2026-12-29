@@ -72,9 +72,13 @@ Start a generation or an asset process of generator_list. It starts at once when
 | `confirmation.units.total` | `integer` | yes | Out of how many. |
 | `confirmation.out_of_pack` | `string[]` | yes | Options asked for that stop an included creation from paying. |
 | `confirmation.confirm` | `string` | yes | After a clear yes of the user to this cost, call again with the same arguments and this value. |
-| `confirmation.parts` | `object[]` | no | When several things are paid at once, such as the targets of a game: the price of each. |
+| `confirmation.parts` | `object[]` | no | The price of each thing, when several are paid at once. |
 | `confirmation.parts[].part` | `string` | yes |  |
 | `confirmation.parts[].credits` | `number` | yes |  |
+| `confirmation.notes` | `object` | no | What the game will not have as asked. Tell it before the yes. |
+| `confirmation.notes.simplified` | `string[]` | yes |  |
+| `confirmation.notes.postponed` | `string[]` | yes |  |
+| `confirmation.notes.assumed` | `string[]` | yes |  |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |

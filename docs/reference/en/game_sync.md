@@ -52,13 +52,14 @@ Take a game of GripForge on this computer and send the changes back, with Git: c
 | `game.not_a_clone` | Give the folder that game_sync made with the command clone. For a game that was made elsewhere on this computer: clone its game_id in another folder, put the files there, then push. |
 | `game.behind` | Nothing was sent nor replaced. Pull first. If both sides changed, git merge in the folder, with the user when a file has a conflict, then push. Never force. |
 | `game.changes_left` | Nothing was replaced. Show these files to the user, then push with a message that says what changed, or ask whether to put them aside. |
-| `game.push_refused` | GripForge refused what was sent, and nothing in the game changed: message says why. Correct it in the folder, or tell the user, then push again. |
+| `game_project.push_refused` | GripForge refused what was sent, and nothing in the game changed: message says why. Correct it in the folder, or tell the user, then push again. |
 | `game.git_failed` | Read the message: it is what Git said. Look at the folder with git status before trying once more, and tell the user if it fails again. |
-| `game.not_found` | No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean. |
-| `game.trashed` | This game is in the trash. Ask the user whether to take it out: game_save, command restore. |
-| `game.branch_not_found` | This branch is not in the game: it may have been accepted already. Read its branches with game_list and its game_id. |
+| `game_project.not_found` | No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean. |
+| `game_project.trashed` | This game is in the trash. Ask the user whether to take it out: game_save, command restore. |
+| `game_project.branch_not_found` | This branch is not in the game: it may have been accepted already. Read its branches with game_list and its game_id. |
 | `game.subscriber_only` | This is reserved to subscribers, and costs them nothing more. Tell the user, give them the link in "url", and do not look for another way. |
-| `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
+| `game_project.no_room` | The space has no room left for this. Tell the user: they can empty the trash or delete assets on the site. Reading and cloning still work. |
+| `game_project.git_unavailable` | The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made. |
 | `file.write_failed` | Check that the disk has room left and that this folder can be written, or choose another folder, then call again. |
 | `service.no_answer` | Check the internet connection. If the call starts or changes something, it may have worked: look with job_list or asset_get first. To start a generation again, use the same idempotency_key. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |

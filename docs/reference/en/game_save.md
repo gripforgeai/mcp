@@ -37,11 +37,11 @@ Create a game on GripForge, rename it, put it in the trash or take it out, accep
 | `game` | `object` | yes |  |
 | `game.game_id` | `string` | yes |  |
 | `game.name` | `string` | yes |  |
-| `game.head` | `string \| null` | yes | Commit at the top of main: what the game is now. Null: nothing in it yet. |
+| `game.head` | `string \| null` | yes | Last commit of main: the game as it is now. Null: empty. |
 | `game.size_bytes` | `integer` | yes |  |
 | `game.updated_at` | `string` | yes |  |
-| `game.trashed_at` | `string \| null` | yes | When it was put in the trash. Null: it is not there. |
-| `game.url` | `string \| null` | yes | Its page on the site, for the user. |
+| `game.trashed_at` | `string \| null` | yes |  |
+| `game.url` | `string \| null` | yes |  |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
@@ -52,12 +52,15 @@ Create a game on GripForge, rename it, put it in the trash or take it out, accep
 | Code | What to do |
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
-| `game.not_found` | No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean. |
-| `game.trashed` | This game is in the trash. Ask the user whether to take it out: game_save, command restore. |
-| `game.changed` | The game has changed since the user saw it. Read it again with game_list, show what is new, and ask again before calling with its new head. |
-| `game.branch_not_found` | This branch is not in the game: it may have been accepted already. Read its branches with game_list and its game_id. |
-| `game.merge_conflict` | The branch and the game changed the same place: nothing was merged. Tell the user which files, from message. Then either ask for the change again on the game as it is now, or merge them in a clone (game_sync). |
-| `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
+| `game_project.not_found` | No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean. |
+| `game_project.trashed` | This game is in the trash. Ask the user whether to take it out: game_save, command restore. |
+| `revision_stale` | The game has changed since the user saw it. Read it again with game_list, show what is new, and ask again before calling with its new head. |
+| `game_project.branch_not_found` | This branch is not in the game: it may have been accepted already. Read its branches with game_list and its game_id. |
+| `game_project.conflict` | The branch and the game changed the same place: nothing was merged. Tell the user which files, from message. Then either ask for the change again on the game as it is now, or merge them in a clone (game_sync). |
+| `game_project.unrelated` | This branch has no common history with the game, so it cannot be accepted. Tell the user, and make the change again from a clone of the game. |
+| `game_project.version_not_found` | This version is not in the game. Read its versions with game_list and its game_id. |
+| `game_project.no_room` | The space has no room left for this. Tell the user: they can empty the trash or delete assets on the site. Reading and cloning still work. |
+| `game_project.git_unavailable` | The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |

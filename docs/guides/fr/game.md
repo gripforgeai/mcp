@@ -193,28 +193,38 @@ Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, ave
 
 - **Créer, renommer, mettre à la corbeille, en sortir :** `game_save`. La suppression définitive se fait seulement sur le site.
 - **Revenir en arrière :** `roll_back` avec un `version_id` de `game_list`. Cela ajoute une version, et n'en efface aucune.
-- **`base`** est le `head` que l'utilisateur a vu. Si le jeu a changé depuis, rien n'est fait : `game.changed`. Montrer ce qui est nouveau, et redemander.
+- **`base`** est le `head` que l'utilisateur a vu. Si le jeu a changé depuis, rien n'est fait : `revision_stale`. Montrer ce qui est nouveau, et redemander.
 
-**Le faire ou le modifier par une phrase.** Le générateur est `game.build`, lancé par `generation_start` dès que `generator_get` le connaît : lire d'abord son schéma. Exemple de `params` :
+**Le faire ou le modifier par une phrase.** Le générateur est `game.build`, lancé par `generation_start` dès que `generator_get` le connaît : lire d'abord son schéma. Pour faire un jeu : `game_plan`, puis `projectId` et `planJobId`, l'id de son travail. Pour en modifier un, `change` à la place du plan :
 
 ```json
-{ "gameId": "<game_id>", "prompt": "Creuse des douves autour du château.", "sources": { "games": ["<game_id>"], "assets": ["<asset_id>"] } }
+{ "projectId": "<game_id>", "change": "Creuse des douves autour du château." }
 ```
 
-Pour faire un jeu, d'abord `game_plan`, puis son travail dans `planJobId`. Pour en modifier un, `prompt` suffit. `sources`, aussi dans `game_plan`, nomme où puiser : d'autres jeux et des assets de l'utilisateur, seulement ceux qu'il accepte. Ils sont lus, jamais modifiés. Le coût suit les mêmes règles que tout lancement. Le travail donne une `branch` et un `summary` dans `result.values`. Quand la branche n'est pas `main`, rien n'a encore changé dans le jeu : dire le résumé, laisser l'utilisateur regarder, par l'`url` ou par `pull` avec cette `branch`, puis `accept` seulement après un oui clair. Si les deux côtés ont changé au même endroit, `game.merge_conflict` dit quels fichiers.
+**Avant le oui, dire ce que le jeu ne sera pas.** Un jeu n'est jamais refusé parce qu'il est trop ambitieux : un jeu plus simple, qui se joue, est fait. Dire à l'utilisateur, avec le coût : ce que le plan a supposé (dans `decisions.settled`, ce à quoi il n'a pas répondu lui-même), ce qui est simplifié ou reporté (les étapes avec `code: true`, et leur `codeReason`), et `notes` de `confirmation` s'il y en a. Quand l'usage de la semaine paie, rien n'attend de oui : le dire avant de lancer.
+
+`result.values` a un `state` :
+
+- `built` : fini. `blocked`, `limit` : `steps` et `reason` disent ce qui ne l'est pas, `remaining` combien il en reste. Le dire. Continuer est une nouvelle demande, avec un nouvel accord.
+- `proposed` : une grande modification, et rien n'est encore fait. Montrer `proposal.steps`. Après un oui clair, relancer avec `change` et `agreed` : `change` et `id` de la proposition, mot pour mot.
+
+`unverified` est ce qu'il faut essayer en jouant. Quand `branch` n'est pas `main`, rien n'a encore changé dans le jeu : dire le résumé, laisser l'utilisateur regarder par `pull` avec cette `branch`, puis `accept` seulement après un oui clair. Si les deux côtés ont changé au même endroit, `game_project.conflict` dit quels fichiers.
+
+**Puiser dans d'autres jeux et assets.** `sources` de `game_plan` nomme ceux que l'utilisateur permet. Ils sont lus, jamais modifiés.
 
 **Sur ce poste.** `game_sync` demande le programme local, Git, et Git LFS pour les modèles, images et sons. Il est réservé aux abonnés et ne coûte rien. `clone` une fois, puis `pull` avant de travailler et `push` après. Envoyer votre propre travail sur une branche, comme `moat`, plutôt que sur `main` : l'utilisateur l'accepte comme une autre. Ne jamais mettre une clé ni un jeton dans l'adresse du dépôt : l'outil demande un droit court à chaque fois, et n'en garde aucun. `push` avec un `message` fait un commit de tous les changements du dossier : en montrer d'abord la liste à l'utilisateur quand il peut contenir quelque chose de privé. Dans le dossier, `sdk_run` vérifie et fait jouer.
 
 ## Publier le jeu
 
-Quand `game_publish` est dans votre liste. Une publication est une version, figée depuis un commit : une seule archive, toujours à la même forme, avec une ou plusieurs cibles (`web`, Windows, macOS, Linux, Android, un serveur). Elle est reconstruite depuis le commit : une archive faite sur ce poste n'est pas prise.
+Quand `game_publish` est dans votre liste. Une publication est une version numérotée du jeu tel qu'il est maintenant, figée depuis un commit : une seule archive, toujours à la même forme, avec une ou plusieurs cibles parmi `web`, `windows`, `macos`, `linux`, `apk` et `aab` (les deux pour Android). Elle est reconstruite depuis le commit : une archive faite sur ce poste n'est pas prise.
 
-1. Demander quelles cibles l'utilisateur veut : chacune a son prix. N'en ajouter aucune.
-2. Appeler sans `confirm` : rien ne part. `confirmation.parts` donne le prix de chaque cible, `credits` le tout. Dire les deux.
-3. Si l'avertissement `game.first_free` est là, le dire avant le coût : le premier jeu pour le web peut être publié sans payer, seulement depuis sa page sur le site. Donner le lien.
-4. Après un oui clair, rappeler avec `confirm`, puis `job_get`. `game_list` avec `game_id` donne l'archive, son SHA-256, et `play_url` pour le web.
+1. Lire le jeu avec `game_list` et son `game_id` : `publication.targets` donne l'état et le prix de chaque cible. `unavailable` arrive bientôt : le dire, sans date. `running` et `ready` sont déjà demandées.
+2. Demander lesquelles l'utilisateur veut. N'en ajouter aucune.
+3. Appeler sans `confirm` : rien ne part. `confirmation.parts` donne le prix de chaque cible, `credits` le tout. Dire les deux, et `notes` s'il y en a.
+4. Si l'avertissement `game.first_free` est là, le dire avant le coût : le premier jeu pour le web peut être publié sans payer, seulement depuis sa page sur le site. Donner le lien.
+5. Après un oui clair, rappeler avec `confirm`, dans les 15 minutes, puis `job_get`. Si le jeu ou un prix a changé, la réponse est `revision_stale` : relire, redire. `game_list` donne ensuite l'archive, son SHA-256, et `play_url` pour le web.
 
-Ajouter une cible plus tard : la même `version`, avec la nouvelle cible seulement. Elle complète la même publication, et seule cette cible est payée. Une cible qui n'est pas ouverte répond `game.target_unavailable`. Une version publiée ne change jamais : pour un jeu qui a changé, une nouvelle version.
+Une cible qui échoue a une `reason`, et ses crédits sont rendus ; les autres sont gardées. Tant que le jeu n'a pas changé, demander une autre cible complète la même version, et seule cette cible est payée. Une fois qu'il a changé, c'est une nouvelle version.
 
 Le SDK fait la même archive sur le poste d'un abonné, sans aucun coût, quand la version installée a cette commande : `sdk_run` dit lesquelles elle a.
 

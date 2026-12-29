@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Publie une version d'un jeu, figée depuis un commit : une seule archive avec les cibles demandées ; avec web, un lien pour jouer. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get. Recette : mcp/guides/game.
+Publie un jeu tel qu'il est maintenant : une version numérotée, une seule archive avec les cibles demandées ; avec web, un lien pour jouer. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get. Recette : mcp/guides/game.
 
 |  |  |
 | --- | --- |
@@ -24,11 +24,8 @@ Publie une version d'un jeu, figée depuis un commit : une seule archive avec le
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `game_id` | `string` | oui | Lu dans game_list. |
-| `targets` | `("web" \| "windows-x86_64" \| "macos-arm64" \| "macos-x86_64" \| "linux-x86_64" \| "android" \| "server-linux-x86_64")[]` | oui | Seulement celles que l'utilisateur demande : chacune a son prix. |
-| `version` | `string` | non | Comme 1.2.0 ; absent : la suivante. Une version déjà publiée : les cibles y sont ajoutées. |
-| `commit` | `string` | non | Absent : head du jeu, ou le commit de cette version. |
-| `confirm` | `string` | non | Comme dans generation_start : seulement après un oui clair de l'utilisateur au coût de confirmation. |
-| `idempotency_key` | `string` | oui | Une chaîne unique, la même dans l'appel qui confirme. Même clé = même travail, jamais débité deux fois. |
+| `targets` | `("web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab")[]` | oui | Seulement celles que l'utilisateur demande, parmi les available de game_list. apk, aab : Android. |
+| `confirm` | `string` | non | Comme dans generation_start, pour 15 minutes : seulement après un oui clair de l'utilisateur au coût. |
 
 ## Résultat
 
@@ -75,9 +72,13 @@ Publie une version d'un jeu, figée depuis un commit : une seule archive avec le
 | `confirmation.units.total` | `integer` | oui | Sur combien. |
 | `confirmation.out_of_pack` | `string[]` | oui | Options demandées qui empêchent une création incluse de payer. |
 | `confirmation.confirm` | `string` | oui | Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur. |
-| `confirmation.parts` | `object[]` | non | Quand plusieurs choses se paient à la fois, comme les cibles d'un jeu : le prix de chacune. |
+| `confirmation.parts` | `object[]` | non | Le prix de chaque chose, quand plusieurs se paient à la fois. |
 | `confirmation.parts[].part` | `string` | oui |  |
 | `confirmation.parts[].credits` | `number` | oui |  |
+| `confirmation.notes` | `object` | non | Ce que le jeu n'aura pas comme demandé. Le dire avant le oui. |
+| `confirmation.notes.simplified` | `string[]` | oui |  |
+| `confirmation.notes.postponed` | `string[]` | oui |  |
+| `confirmation.notes.assumed` | `string[]` | oui |  |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
 | `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |
@@ -88,10 +89,10 @@ Publie une version d'un jeu, figée depuis un commit : une seule archive avec le
 | Code | Que faire |
 | --- | --- |
 | `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
-| `game.not_found` | Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut. |
-| `game.trashed` | Ce jeu est à la corbeille. Demander à l'utilisateur s'il faut l'en sortir : game_save, commande restore. |
-| `game.target_unavailable` | Rien n'a été lancé : une cible ne peut pas encore être publiée, message dit laquelle. Le dire à l'utilisateur, et proposer les autres. |
-| `game.version_taken` | Rien n'a été lancé : cette version est déjà publiée depuis un autre commit, et une version publiée ne change jamais. En donner une autre, ou l'omettre pour avoir la suivante. |
+| `game_project.not_found` | Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut. |
+| `game_project.trashed` | Ce jeu est à la corbeille. Demander à l'utilisateur s'il faut l'en sortir : game_save, commande restore. |
+| `revision_stale` | Le jeu a changé depuis que l'utilisateur l'a vu. Le relire avec game_list, montrer ce qui est nouveau, et redemander avant de rappeler avec son nouveau head. |
+| `game.export_soon` | Cette cible arrive bientôt et n'a pas encore de prix. Le dire à l'utilisateur, sans donner de date, et proposer celles qui sont available dans game_list. |
 | `credits.cannot_pay` | Rien n'a été lancé. Donner à l'utilisateur le message et le lien de « url » pour débloquer le compte, puis rappeler avec les mêmes arguments. |
 | `credits.payment_changed` | Rien n'a été lancé ni débité : ce qui devait payer a changé pendant le lancement. Rappeler avec les mêmes arguments et la même idempotency_key, sans confirm. S'il y a un coût à confirmer, la réponse l'annonce : le dire à l'utilisateur, et confirmer seulement après son accord. |
 | `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
@@ -113,9 +114,8 @@ Appel :
     "game_id": "$fixture.game",
     "targets": [
       "web",
-      "windows-x86_64"
-    ],
-    "idempotency_key": "doc-publish-1"
+      "windows"
+    ]
   }
 }
 ```
@@ -136,7 +136,7 @@ Résultat :
         "credits": "$any"
       },
       {
-        "part": "windows-x86_64",
+        "part": "windows",
         "credits": "$any"
       }
     ],
@@ -159,9 +159,8 @@ Appel :
     "game_id": "$fixture.game",
     "targets": [
       "web",
-      "windows-x86_64"
+      "windows"
     ],
-    "idempotency_key": "doc-publish-1",
     "confirm": "$fixture.confirm"
   }
 }

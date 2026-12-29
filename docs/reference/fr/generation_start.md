@@ -72,9 +72,13 @@ Lance une génération ou un traitement de generator_list. Part aussitôt si cel
 | `confirmation.units.total` | `integer` | oui | Sur combien. |
 | `confirmation.out_of_pack` | `string[]` | oui | Options demandées qui empêchent une création incluse de payer. |
 | `confirmation.confirm` | `string` | oui | Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur. |
-| `confirmation.parts` | `object[]` | non | Quand plusieurs choses se paient à la fois, comme les cibles d'un jeu : le prix de chacune. |
+| `confirmation.parts` | `object[]` | non | Le prix de chaque chose, quand plusieurs se paient à la fois. |
 | `confirmation.parts[].part` | `string` | oui |  |
 | `confirmation.parts[].credits` | `number` | oui |  |
+| `confirmation.notes` | `object` | non | Ce que le jeu n'aura pas comme demandé. Le dire avant le oui. |
+| `confirmation.notes.simplified` | `string[]` | oui |  |
+| `confirmation.notes.postponed` | `string[]` | oui |  |
+| `confirmation.notes.assumed` | `string[]` | oui |  |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
 | `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |

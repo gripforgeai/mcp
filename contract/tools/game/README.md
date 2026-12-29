@@ -78,11 +78,18 @@ Four tools, and no more: reading, changing, publishing, and the folder of the co
 - **Building and changing** have no tool: `game.build` is a generator like any other, with `generation_start`, its cost and its job.
   `buildParams` and `built` of [game.schema.json](../../shapes/game.schema.json) are its `params` and its `result.values`. Except for
   the first build of an empty game, the result is a branch that the user accepts.
-- **`sources`**, in `game_plan` and in `game.build`: other games and assets of the user. Read, never changed; one that the key may not
-  read answers `game.not_found` or `asset.not_found`.
-- **Publishing.** One version, one commit, one archive, several targets. The price of each target is in `confirmation.parts`, and their
-  sum in `credits`. A target without a price is unavailable, never free. Adding a target to a version pays that target only. Always
-  in credits here: `game.first_free` says that the first game for the web is free on the site, and gives the link.
+- **`sources`**, in `game_plan`: other games and assets of the user to draw from. Read, never changed.
+- **Publishing.** The game as it is now: the server freezes its commit and numbers the version, so neither is an argument. One
+  archive, several targets among `web`, `windows`, `macos`, `linux`, `apk`, `aab`. `game_list` gives the state and the price of each: only the
+  server says which ones are open. The others are `unavailable`, coming soon, without a price, never free. The price of each target asked for is in
+  `confirmation.parts`, their sum in `credits`, and the offer holds for 15 minutes. As long as the game has not changed, another target completes the same
+  version and only that one is paid. Always in credits here: `game.first_free` says that the first game for the web is free on the site,
+  and gives the link. Sending the same `confirm` twice pays once, so there is no `idempotency_key`.
+- **A target that fails** does not take the others with it: it has a `reason`, one of the `game.export_…` codes of
+  [errors.json](../../errors.json), and its credits are given back.
+- **No game is refused for being too ambitious.** What is assumed, simplified or postponed is in the plan (`decisions.settled`, and `codeReason` of the
+  steps with `code`), what is left undone in the `steps` of the result. `notes`, optional in a `confirmation`, is the place to say it again beside
+  the cost. The user hears it before saying yes.
 - **Who may.** `game_sync` is for subscribers, without any cost: the server decides, and answers `game.subscriber_only`.
 
 **The right to use Git.** `game_sync` asks `POST <address of the server>/games/<game_id>/git`, with the key, for `{ "access": "read" }`
@@ -128,9 +135,16 @@ prévus : le serveur ne les donne pas encore. Un jeu n'est pas un projet de « M
 et le serveur refuse si ce n'est plus celui-là ; rien n'est jamais effacé. Construire et modifier n'ont pas d'outil : `game.build` est un
 générateur, avec `generation_start` ; `buildParams` et `built` de [game.schema.json](../../shapes/game.schema.json) sont ses `params` et ses
 `result.values`, et sauf pour la première construction d'un jeu vide, le résultat est une branche à accepter. `sources` nomme les autres
-jeux et les assets où puiser : lus, jamais modifiés. Une publication est une version, un commit, une archive, plusieurs cibles : le prix de
-chacune est dans `confirmation.parts`, une cible sans prix est indisponible, jamais gratuite, et en ajouter une ne paie qu'elle. Toujours en
-crédits ici : `game.first_free` dit que le premier jeu pour le web est gratuit sur le site, avec le lien.
+jeux et les assets où puiser : lus, jamais modifiés. Une publication est le jeu tel qu'il est
+maintenant : le serveur fige le commit et numérote la version, donc aucun des deux n'est un argument. Une archive, plusieurs cibles parmi `web`,
+`windows`, `macos`, `linux`, `apk`, `aab`. `game_list` donne l'état et le prix de chacune : le serveur seul dit lesquelles sont ouvertes, les autres
+sont `unavailable`, bientôt, sans prix, jamais gratuites. Le prix de chaque cible demandée est dans `confirmation.parts`, et l'offre vaut
+15 minutes. Tant que le jeu n'a pas changé, une autre cible complète la même version et se paie seule. Toujours en crédits ici : `game.first_free`
+dit que le premier jeu pour le web est gratuit sur le site, avec le lien. Le même `confirm` envoyé deux fois paie une fois : pas
+d'`idempotency_key`. Une cible qui échoue a une `reason`, un des codes `game.export_…`, et ses crédits sont rendus. Aucun jeu n'est refusé
+parce qu'il est trop ambitieux : ce qui est supposé, simplifié ou reporté est dans le plan
+(`decisions.settled`, et `codeReason` des étapes avec `code`), ce qui n'est pas fait dans les `steps` du résultat, et `notes`, facultatif dans une
+`confirmation`, le redit à côté du coût.
 
 `game_sync` demande le droit d'utiliser Git par `POST <adresse du serveur>/games/<game_id>/git`, avec la clé : `{ "access": "read" }` ou
 `{ "access": "write", "branch": "moat" }`. La réponse est `gitAccess`, un refus est `errorResult` avec un statut HTTP autre que 200. Ce
