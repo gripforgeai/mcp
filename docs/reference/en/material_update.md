@@ -4,7 +4,7 @@
 
 **Put a texture on a material**
 
-Put a texture on a material of a 3D model, from a texture asset of the user: every map it has, or those of maps, to replace one map alone. replace changes the whole material. Makes a new version, which does not become the current one. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.
+Put a texture on a material of a 3D model, from a texture asset of the user: every map it has, or those of maps, to replace one map alone. replace changes the whole material. Makes a new version, which does not become the current one. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/elements.
 
 |  |  |
 | --- | --- |

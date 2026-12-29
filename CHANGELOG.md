@@ -215,6 +215,13 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   a word. `GRIPFORGE_STUDIO_DOWNLOADS` gives another folder, or turns this off.
 - Added: `GRIPFORGE_STUDIO_ORIGIN` lets the studio window show the embedded pages of another server, over HTTPS, and
   `GRIPFORGE_STUDIO_HEADERS` holds the headers it asks for. A page of this computer may have a name that ends with `.localhost`.
+- Added: a planned tool, `game_plan`. A first call, free, suggests templates and kits and says what to ask the user; a second
+  one, free too, composes the plan and its steps from the choices. A plan written by a model is an option, with the same rules as
+  `generation_start` when it costs. No server gives it yet. The recipe `game` starts with these two calls, then follows the steps;
+  the local program still gives the recipe without a key.
+- Changed: a job and a cost to confirm are described in short in `tools/list`, whole in `job_get` and `generation_start`, and 20
+  descriptions are shorter. A tool that may spend still says that costs are in credits and that a failure is not charged. The
+  answers are the same.
 
 ## 0.1.168
 

@@ -12,8 +12,8 @@ export function citedTools(text: string, contract: Named): string[] {
 	const verbs = contract.verbs.map(({ id }) => id)
 	const objects = contract.categories.flatMap((category) => category.objects)
 	const fields = fieldsOf(contract)
-	// After a dot, the word is the end of an error code (`asset.not_rigged`), not a name.
-	const words = text.match(/(?<![.\w])[a-z]+(?:_[a-z]+)+\b/g) ?? []
+	// After a dot, the word is the end of an error code (`asset.not_rigged`), not a name. Before one, a file (`game_code.rs`).
+	const words = text.match(/(?<![.\w])[a-z]+(?:_[a-z]+)+\b(?!\.[a-z])/g) ?? []
 	return [...new Set(words)].filter((word) => {
 		const parts = word.split('_')
 		return verbs.includes(parts.at(-1)!) || (objects.includes(parts[0]!) && !fields.has(word))

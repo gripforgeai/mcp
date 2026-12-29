@@ -10,8 +10,8 @@ import type { Contract, Finding, JsonSchema, Tool } from './types.js'
 
 /** Everything an agent receives has a ceiling. Sizes in bytes are for the English texts sent. */
 export const LIMITS = {
-	tools: 37,
-	hosted: 31,
+	tools: 38,
+	hosted: 32,
 	local: 6,
 	alwaysLoad: 3,
 	instructions: 2000,

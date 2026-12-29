@@ -4,7 +4,7 @@
 
 **Finish an upload**
 
-Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the others. analyze only looks at them and advises. To replace one map only: studio_open. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/import.
+Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the others. analyze only looks at them and advises. To replace one map only: studio_open. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/import.
 
 |  |  |
 | --- | --- |

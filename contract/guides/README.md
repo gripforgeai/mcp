@@ -42,7 +42,8 @@ served; `elements`, `packs` and `team` wait for theirs.
 
 A recipe may call a planned tool: its page says at its top which ones are not available yet, and names apart the planned
 tools that a text only cites. The manifest does the same: `tools` are the tools that the steps call, `named` those that the
-texts only name. The generators it names (`model3d.autorig`) are checked by the tests, against the list they keep.
+texts only name. The local program gives by itself, without a key, a recipe that calls tools with the scope `none`: it leaves
+out a step whose tool is still planned, so no text refers to a step by its number. The generators it names (`model3d.autorig`) are checked by the tests, against the list they keep.
 
 **Français.** Les recettes : un fichier par tâche qui demande plusieurs outils, `<id>.guide.json`, à la forme de
 [guide.schema.json](../schema/guide.schema.json). [guides.json](../guides.json) est la page qui les liste, avec ce qu'un agent
@@ -73,3 +74,6 @@ sont servis ; `elements`, `packs` et `team` attendent les leurs.
 Une recette peut appeler un outil prévu : sa page dit en tête lesquels ne sont pas encore disponibles, et nomme à part les
 outils prévus qu'un texte ne fait que citer. Le manifeste fait de même : `tools` porte les outils que les étapes appellent,
 `named` ceux que les textes nomment seulement. Les générateurs qu'elle nomme sont vérifiés par les tests.
+
+Le programme local donne lui-même, sans clé, une recette qui appelle des outils de portée `none` ; il laisse de côté une étape dont
+l'outil est encore prévu, donc aucun texte ne cite une étape par son numéro.

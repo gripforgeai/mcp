@@ -84,6 +84,13 @@
         "en": "Install the SDK, then create, check and play a game on this computer.",
         "fr": "Installer le SDK, puis créer, vérifier et jouer un jeu sur ce poste."
       }
+    },
+    {
+      "id": "plan",
+      "title": {
+        "en": "Turn an idea of a game into a plan that can be followed step by step.",
+        "fr": "Faire d'une idée de jeu un plan qui se suit étape par étape."
+      }
     }
   ]
 }

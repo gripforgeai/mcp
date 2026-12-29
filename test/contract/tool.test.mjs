@@ -7,7 +7,8 @@ import {
 	parameter,
 	readTool,
 	shapeRef,
-	spendingTool
+	spendingTool,
+	startTool
 } from '#support/contract.mjs'
 
 const input = (properties, required = []) => ({
@@ -27,7 +28,7 @@ const localTool = (changes) =>
 
 const accepted = {
 	'a tool that reads': [readTool()],
-	'a tool that spends and returns a job': [spendingTool(), jobTool()],
+	'a tool that spends and returns a job': [spendingTool(), jobTool(), startTool()],
 	'a tool that spends and announces a cost instead of a job': [
 		spendingTool({
 			examples: [
@@ -54,12 +55,14 @@ const accepted = {
 				})
 			]
 		}),
-		jobTool()
+		jobTool(),
+		startTool()
 	],
 	'a planned tool and a preview': [
 		readTool(),
 		spendingTool({ availability: 'planned' }),
-		jobTool({ runs: 'local', availability: 'preview' })
+		jobTool({ runs: 'local', availability: 'preview' }),
+		startTool()
 	],
 	'a tool proved by a listed need': [readTool({ reflects: [{ need: 'lib' }] })],
 	'a tool that says it may destroy, when its verb does not': [

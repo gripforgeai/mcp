@@ -4,7 +4,7 @@
 
 **List jobs**
 
-Jobs of the account of this key, in its space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only while its file is converted and for 15 minutes after: later, or when nothing had to be converted, find its asset with asset_search. Studio sessions are kept about 90 days.
+Jobs of the account of this key, in its space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only during its conversion and 15 minutes after: otherwise, find its asset with asset_search. Studio sessions are kept about 90 days.
 
 |  |  |
 | --- | --- |

@@ -64,6 +64,14 @@
           "description": "After a clear yes of the user to this cost, call again with the same arguments and this value.",
           "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
         }
+      },
+      "x-short": {
+        "whole_in": "generation_start",
+        "schema": {
+          "type": "object",
+          "description": "pays, credits (never charged above) or units to say to the user, out_of_pack, and confirm to send after their yes: as in generation_start.",
+          "x-fr": "pays, credits (jamais débité au-delà) ou units à dire à l'utilisateur, out_of_pack, et confirm à envoyer après son oui : comme dans generation_start."
+        }
       }
     },
     "spendResult": {
@@ -72,8 +80,8 @@
       "required": ["job", "confirmation", "warnings"],
       "properties": {
         "job": {
-          "description": "The job started. Null: nothing was started, see confirmation.",
-          "x-fr": "Le travail lancé. Null : rien n'a été lancé, voir confirmation.",
+          "description": "Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args.",
+          "x-fr": "Null : rien de lancé, voir confirmation. cost, charged : en crédits, null si l'abonnement paie ; échec non débité. next : le prochain appel, outil et args.",
           "anyOf": [
             {
               "$ref": "job.schema.json#/$defs/job"

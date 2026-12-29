@@ -4,7 +4,7 @@
 
 **Copy an asset into My assets**
 
-Copy an asset into the assets of the user: one of the community, or one of their own (asset_id). A free copy with its files, that can then be changed. It takes storage, and each call makes a new copy. The description, the images and the publication are not copied. project_id sorts the copy into a project. A community pack comes with the assets it holds, in a project of its own.
+Copy an asset into the assets of the user: one of the community, or one of their own (asset_id). A free copy with its files, that can be changed. It takes storage; each call makes a new one. The description, the images and the publication are not copied. project_id sorts the copy into a project. A community pack comes with its assets, in a project of its own.
 
 |  |  |
 | --- | --- |

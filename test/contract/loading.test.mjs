@@ -19,12 +19,13 @@ test('the closed lists hold what the documentation says', () => {
 		contract.categories.map(({ id }) => id),
 		['space', 'assets', 'create', 'studios', 'jobs', 'game', 'docs']
 	)
-	assert.equal(contract.verbs.length, 17)
-	assert.equal(contract.needs.length, 12)
+	assert.equal(contract.verbs.length, 18)
+	assert.equal(contract.needs.length, 13)
 	assert.deepEqual(Object.keys(contract.shapes).sort(), [
 		'asset/asset',
 		'error/error',
 		'error/errorResult',
+		'game/planned',
 		'generator/generator',
 		'generator/id',
 		'generator/params',

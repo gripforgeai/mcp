@@ -760,6 +760,62 @@
       }
     },
     {
+      "code": "game.not_a_game",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: the request does not describe a game. Ask the user what they want to play, then call again with a new idempotency_key. For an asset alone, see generator_list.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : la demande ne décrit pas un jeu. Demander à l'utilisateur à quoi il veut jouer, puis rappeler avec une nouvelle idempotency_key. Pour un asset seul, voir generator_list."
+      }
+    },
+    {
+      "code": "game.unknown_choice",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: an answer is not one of the choices. message names it and gives the valid ones. Correct it, then call again with a new idempotency_key.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : une réponse n'est pas un des choix. message la nomme et donne ceux qui valent. La corriger, puis rappeler avec une nouvelle idempotency_key."
+      }
+    },
+    {
+      "code": "game.choice_conflict",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: two choices exclude each other, as message says. Ask the user which one to keep, then call again with a new idempotency_key.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : deux choix s'excluent, message dit lesquels. Demander à l'utilisateur lequel garder, puis rappeler avec une nouvelle idempotency_key."
+      }
+    },
+    {
+      "code": "game.sdk_version_unknown",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: this version of the SDK does not exist. Leave sdk_version out for the current one, or give one that sdk_list shows, with a new idempotency_key.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : cette version du SDK n'existe pas. Ne pas donner sdk_version pour avoir la courante, ou en donner une que montre sdk_list, avec une nouvelle idempotency_key."
+      }
+    },
+    {
+      "code": "game.sdk_unavailable",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: the server cannot read the SDK for the moment. Try again later: same idempotency_key if there was no job, a new one if a job failed. Or make the game without a plan: doc_get mcp/guides/game.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : le serveur ne peut pas lire le SDK pour le moment. Réessayer plus tard : même idempotency_key s'il n'y a pas eu de travail, une nouvelle si un travail a échoué. Ou faire le jeu sans plan : doc_get mcp/guides/game."
+      }
+    },
+    {
+      "code": "game.sdk_publishing",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: a version of the SDK is being published. Call again in a few minutes: same idempotency_key if there was no job, a new one if a job failed.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : une version du SDK est en cours de publication. Rappeler dans quelques minutes : même idempotency_key s'il n'y a pas eu de travail, une nouvelle si un travail a échoué."
+      }
+    },
+    {
+      "code": "game.sdk_branch_current",
+      "how_to_fix": {
+        "en": "The plan is made on the current build of this branch, not on the one that was asked. Tell the user, and follow the plan with the build that it names in sdk.",
+        "fr": "Le plan est fait sur le build courant de cette branche, pas sur celui demandé. Le dire à l'utilisateur, et suivre le plan avec le build qu'il nomme dans sdk."
+      }
+    },
+    {
+      "code": "game.plan_failed",
+      "how_to_fix": {
+        "en": "Tell the user that this plan could not be written and that they pay nothing for it. Do not start it again by yourself: offer a calculated plan, free (calculated_only), or another attempt, a new request with a new idempotency_key.",
+        "fr": "Dire à l'utilisateur que ce plan n'a pas pu être écrit et qu'il n'est débité de rien. Ne pas relancer de soi-même : proposer un plan calculé, gratuit (calculated_only), ou un autre essai, une nouvelle demande avec une nouvelle idempotency_key."
+      }
+    },
+    {
       "code": "sdk.system_unsupported",
       "how_to_fix": {
         "en": "Tell the user that no version exists for this system yet. Do not look for another way: there is none.",

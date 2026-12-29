@@ -4,7 +4,7 @@
 
 **Put an animation on a model**
 
-Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. Bones that the model lacks are left out. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.
+Add clips of an animation asset of the user, body or face, to a 3D model, bones matched by name. Makes a new version, which does not become the current one. Bones that the model lacks are left out. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/elements.
 
 |  |  |
 | --- | --- |

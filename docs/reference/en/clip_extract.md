@@ -4,7 +4,7 @@
 
 **Extract clips as an animation**
 
-Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the file. Recipe: doc_get mcp/guides/elements.
+Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns an import job; then asset_download saves the file. Recipe: doc_get mcp/guides/elements.
 
 |  |  |
 | --- | --- |

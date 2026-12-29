@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:b0b756dab5e4b4c59b3b6cb4af0898c4070fb9016fe6c29bf4bf81e53a87cf90",
+  "fingerprint": "sha256:7e7fdc6f5e2219bfde1b904a7c7a84e58de251787cd6da691b37906ac52e7e49",
   "language": "en",
   "categories": [
     {
@@ -473,7 +473,7 @@
         {
           "name": "account_update",
           "title": "Choose what pays first",
-          "description": "Change what pays a generation first (subscription usage, included creations or credits), or the part of the weekly usage from which a warning is given. Only when the user explicitly asks; never to work around an empty reserve. It applies to the whole account. Nothing is bought or charged. Recipe: doc_get mcp/guides/credits.",
+          "description": "Change what pays a generation first (subscription usage, included creations or credits), or the part of the weekly usage that gives a warning. Only when the user explicitly asks; never to work around an empty reserve. It applies to the whole account. Nothing is bought or charged. Recipe: doc_get mcp/guides/credits.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -588,7 +588,7 @@
         {
           "name": "member_delete",
           "title": "Remove a member or cancel an invitation",
-          "description": "Remove a member from the space of this key: they lose access to it at once. Or cancel an invitation: its link stops working. Two steps: without confirm, nothing is done and the answer says who would be removed. Show it, get a clear yes from the user, then call again with its confirm. Each time. The owner is never removed. Recipe: doc_get mcp/guides/team.",
+          "description": "Remove a member from the space of this key: they lose access at once. Or cancel an invitation: its link stops working. Two steps: without confirm, nothing is done and the answer says who would be removed. Show it, get a clear yes from the user, then call again with its confirm. Each time. The owner is never removed. Recipe: doc_get mcp/guides/team.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -838,7 +838,7 @@
         {
           "name": "member_list",
           "title": "Read the team of the space",
-          "description": "Team of the space of this key: its members with their role, and the invitations still open. can_manage says whether the account of the key may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Changes nothing. Recipe: doc_get mcp/guides/team.",
+          "description": "Team of the space of this key: its members with their role, and the invitations still open. can_manage: whether the key's account may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Changes nothing. Recipe: doc_get mcp/guides/team.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1320,7 +1320,7 @@
         {
           "name": "asset_add",
           "title": "Copy an asset into My assets",
-          "description": "Copy an asset into the assets of the user: one of the community, or one of their own (asset_id). A free copy with its files, that can then be changed. It takes storage, and each call makes a new copy. The description, the images and the publication are not copied. project_id sorts the copy into a project. A community pack comes with the assets it holds, in a project of its own.",
+          "description": "Copy an asset into the assets of the user: one of the community, or one of their own (asset_id). A free copy with its files, that can be changed. It takes storage; each call makes a new one. The description, the images and the publication are not copied. project_id sorts the copy into a project. A community pack comes with its assets, in a project of its own.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1947,7 +1947,7 @@
         {
           "name": "asset_download",
           "title": "Download an asset",
-          "description": "Save the files of an asset in a folder of this computer. Give asset_id for an asset of the user, or community_id for a published one. Each file is checked before it takes its place. A file that is already there is never replaced, unless overwrite is true. Recipe: doc_get mcp/guides/export.",
+          "description": "Save the files of an asset in a folder of this computer. asset_id: an asset of the user; community_id: a published one. Each file is checked before it takes its place. A file already there is never replaced, unless overwrite is true. Recipe: doc_get mcp/guides/export.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "local",
@@ -2265,7 +2265,7 @@
         {
           "name": "asset_get",
           "title": "Read an asset",
-          "description": "Asset details: description, tags, kind, licenses, versions, files, images, link of its studio, items of a pack. Give asset_id for an asset of the user, or community_id for a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id.",
+          "description": "Asset details: description, tags, kind, licenses, versions, files, images, link of its studio, items of a pack. asset_id: an asset of the user; community_id: a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -4051,7 +4051,7 @@
         {
           "name": "asset_upload",
           "title": "Upload files",
-          "description": "Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the others. analyze only looks at them and advises: do it first. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/import.",
+          "description": "Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the others. analyze only looks at them and advises: do it first. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/import.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "local",
@@ -4836,7 +4836,7 @@
         {
           "name": "clip_add",
           "title": "Put an animation on a model",
-          "description": "Import an animation into a 3D model: clips of an animation asset of the user, body or face, are added to it, bones matched by name. Makes a new version, which does not become the current one. Bones that the model lacks are left out. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.",
+          "description": "Add clips of an animation asset of the user, body or face, to a 3D model, bones matched by name. Makes a new version, which does not become the current one. Bones that the model lacks are left out. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/elements.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -5239,7 +5239,7 @@
         {
           "name": "clip_extract",
           "title": "Extract clips as an animation",
-          "description": "Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the file. Recipe: doc_get mcp/guides/elements.",
+          "description": "Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns an import job; then asset_download saves the file. Recipe: doc_get mcp/guides/elements.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -5627,7 +5627,7 @@
         {
           "name": "element_list",
           "title": "List the elements of a model",
-          "description": "Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. They are all in its main GLB file: asset_get lists the files, this tool what that file holds. Export: clip_extract, material_extract. Import: clip_add, material_update. Recipe: doc_get mcp/guides/elements.",
+          "description": "Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. asset_get lists files, this tool what the main GLB holds. Export: clip_extract, material_extract. Import: clip_add, material_update. Recipe: doc_get mcp/guides/elements.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -5941,7 +5941,7 @@
         {
           "name": "material_extract",
           "title": "Extract a material as a texture",
-          "description": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, or its index, from element_list. The model does not change. Returns a job of kind import; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.",
+          "description": "Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, or its index, from element_list. The model does not change. Returns an import job; then asset_download saves the files. Recipe: doc_get mcp/guides/elements.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -6341,7 +6341,7 @@
         {
           "name": "material_update",
           "title": "Put a texture on a material",
-          "description": "Put a texture on a material of a 3D model, from a texture asset of the user: every map it has, or those of maps, to replace one map alone. replace changes the whole material. Makes a new version, which does not become the current one. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/elements.",
+          "description": "Put a texture on a material of a 3D model, from a texture asset of the user: every map it has, or those of maps, to replace one map alone. replace changes the whole material. Makes a new version, which does not become the current one. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/elements.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -6798,7 +6798,7 @@
         {
           "name": "media_upload",
           "title": "Add an image of this computer to an asset page",
-          "description": "Send an image of this computer and add it to the page of an asset of the user, after the ones already there: what people see of it in \"My assets\" and, once published, in the community. cover makes it the image of its card. Returns every image and video of the page. To order, caption, remove, or add a video: asset_update (media). It is not an import: a file to work on goes with asset_upload.",
+          "description": "Add an image of this computer to the page of an asset of the user, after those already there: what people see in \"My assets\" and, once published, in the community. cover makes it the image of its card. Returns every image and video of the page. To order, caption, remove, or add a video: asset_update (media). It is not an import: a file to work on goes with asset_upload.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "local",
@@ -6994,7 +6994,7 @@
         {
           "name": "pack_save",
           "title": "Create a pack or replace its content",
-          "description": "Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one same project, and no pack. To change a pack, give back the pack_version_id read with asset_get: a pack changed since is refused. The version written is not current: asset_update makes it so, if the user accepts. Recipe: doc_get mcp/guides/packs.",
+          "description": "Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one project, and no pack. To change a pack, give back the pack_version_id read with asset_get: a pack changed since is refused. The version written is not current: asset_update makes it so, if the user accepts. Recipe: doc_get mcp/guides/packs.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -7490,7 +7490,7 @@
         {
           "name": "project_list",
           "title": "List the projects of My assets",
-          "description": "List the projects of \"My assets\": the folders in which the user sorts assets. They are not games. A pack only holds assets of one same project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets. Recipe: doc_get mcp/guides/packs.",
+          "description": "List the projects of \"My assets\": folders where the user sorts assets. They are not games. A pack only holds assets of one project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets. Recipe: doc_get mcp/guides/packs.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -7891,7 +7891,7 @@
         {
           "name": "upload_finish",
           "title": "Finish an upload",
-          "description": "Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the others. analyze only looks at them and advises. To replace one map only: studio_open. Returns a job of kind import; read it with job_get. Recipe: doc_get mcp/guides/import.",
+          "description": "Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the others. analyze only looks at them and advises. To replace one map only: studio_open. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/import.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -8664,7 +8664,7 @@
         {
           "name": "upload_start",
           "title": "Start an upload",
-          "description": "Upload a file, first step: returns the addresses where to send its bytes with PUT, without any key. Send every part, then call upload_finish; several files: one upload_start each. After a cut, upload_id alone returns the missing parts. An upload lives 24 hours. Models, textures, images, sounds, HUD archives. Recipe: doc_get mcp/guides/import.",
+          "description": "First step of an upload: returns the addresses that take its bytes with PUT, without any key. Send every part, then call upload_finish; several files: one upload_start each. After a cut, upload_id alone returns the missing parts. An upload lives 24 hours. Models, textures, images, sounds, HUD archives. Recipe: doc_get mcp/guides/import.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -8922,7 +8922,7 @@
         {
           "name": "generation_open",
           "title": "Open a creation page",
-          "description": "Open the page of the site that creates a model, a texture, a sky, an animation, a HUD, a HUD theme or a visual effect, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_start.",
+          "description": "Open the page of the site that creates a model, a texture, a sky, an animation, a HUD, a HUD theme or a visual effect, with its settings already chosen. Nothing starts nor is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_start.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -9175,7 +9175,7 @@
               "name": "job",
               "type": "object | null",
               "required": true,
-              "description": "The job started. Null: nothing was started, see confirmation."
+              "description": "Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args."
             },
             {
               "name": "job.id",
@@ -11401,7 +11401,7 @@
         {
           "name": "job_list",
           "title": "List jobs",
-          "description": "Jobs of the account of this key, in its space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only while its file is converted and for 15 minutes after: later, or when nothing had to be converted, find its asset with asset_search. Studio sessions are kept about 90 days.",
+          "description": "Jobs of the account of this key, in its space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only during its conversion and 15 minutes after: otherwise, find its asset with asset_search. Studio sessions are kept about 90 days.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -11728,9 +11728,1099 @@
       "title": "Game (advanced users)",
       "tools": [
         {
+          "name": "game_plan",
+          "title": "Plan a game",
+          "description": "Plan a game before making it: suggests templates and kits, then composes the plan and its steps from your choices. Then job_get. Questions and calculated plans are free. If credits or an included creation would pay, nothing starts: say the cost, get a clear yes from the user, then call again with confirm. Recipe: doc_get mcp/guides/game.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "spend",
+          "cost": "confirmed",
+          "long": "job",
+          "arguments": [
+            {
+              "name": "prompt",
+              "type": "string",
+              "required": true,
+              "description": "The game in the words of the user. With scope docs: the subject."
+            },
+            {
+              "name": "scope",
+              "type": "\"all\" | \"templates\" | \"kits\" | \"templates+kits\" | \"docs\"",
+              "required": false,
+              "description": "all by default. A part alone: suggestions, free."
+            },
+            {
+              "name": "mode",
+              "type": "\"full\" | \"step\"",
+              "required": false,
+              "description": "step: always free, with scope all only. full by default."
+            },
+            {
+              "name": "answers",
+              "type": "object[]",
+              "required": false,
+              "description": "Every choice so far. kits: one entry per kit. Without view, nothing can cost."
+            },
+            {
+              "name": "answers[].question_id",
+              "type": "\"engine\" | \"view\" | \"template\" | \"kits\" | \"platforms\"",
+              "required": true,
+              "description": "A question, or your own choice. engine: only gripforge is open; godot, unreal, unity: coming soon, free."
+            },
+            {
+              "name": "answers[].choice",
+              "type": "string",
+              "required": true,
+              "description": "choice of an option, id of a suggestion, or none."
+            },
+            {
+              "name": "plan",
+              "type": "string",
+              "required": false,
+              "description": "A plan already written, to complete: kept word for word."
+            },
+            {
+              "name": "assets",
+              "type": "(\"generation\" | \"community\")[]",
+              "required": false,
+              "description": "What the user allows beyond official assets. Left out: nothing. A plan makes and adds none."
+            },
+            {
+              "name": "sdk_version",
+              "type": "string",
+              "required": false,
+              "description": "As in sdk_list; of a branch, its current build. The current version by default."
+            },
+            {
+              "name": "language",
+              "type": "string",
+              "required": false,
+              "description": "Language of the plan: two letters, en by default."
+            },
+            {
+              "name": "calculated_only",
+              "type": "boolean",
+              "required": false,
+              "description": "true: always free, less detailed."
+            },
+            {
+              "name": "confirm",
+              "type": "string",
+              "required": false,
+              "description": "As in generation_start: only after a clear yes of the user to the cost of confirmation."
+            },
+            {
+              "name": "idempotency_key",
+              "type": "string",
+              "required": true,
+              "description": "Unique string: new for each request, each answer and after a failed job; the same to confirm, or after an error without a job."
+            }
+          ],
+          "result": [
+            {
+              "name": "job",
+              "type": "object | null",
+              "required": true,
+              "description": "Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args."
+            },
+            {
+              "name": "job.id",
+              "type": "string",
+              "required": true,
+              "description": "Pass it as job_id."
+            },
+            {
+              "name": "job.kind",
+              "type": "\"generation\" | \"import\" | \"studio\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.status",
+              "type": "\"queued\" | \"running\" | \"waiting_user\" | \"succeeded\" | \"failed\" | \"cancelled\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.progress",
+              "type": "number | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.title",
+              "type": "string | null",
+              "required": false,
+              "description": "Name for the user."
+            },
+            {
+              "name": "job.cost",
+              "type": "number | null",
+              "required": false,
+              "description": "Cost in credits. Null when the account sees no cost."
+            },
+            {
+              "name": "job.charged",
+              "type": "number | null",
+              "required": false,
+              "description": "Credits really charged, nothing for a failure. Null when the subscription pays."
+            },
+            {
+              "name": "job.poll_after_s",
+              "type": "number | null",
+              "required": false,
+              "description": "Seconds to wait before job_get. Null when the job is over."
+            },
+            {
+              "name": "job.created_at",
+              "type": "string",
+              "required": false,
+              "description": "When it was asked for: ISO 8601, UTC."
+            },
+            {
+              "name": "job.result",
+              "type": "object | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].asset_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].version",
+              "type": "integer | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].category",
+              "type": "string",
+              "required": true,
+              "description": "3d, texture, sky, hud, animation…"
+            },
+            {
+              "name": "job.result.assets[].studio_url",
+              "type": "string | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].proposal",
+              "type": "boolean",
+              "required": false,
+              "description": "True for a generated image that is not kept yet."
+            },
+            {
+              "name": "job.result.values",
+              "type": "object",
+              "required": false,
+              "description": "What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown."
+            },
+            {
+              "name": "job.error",
+              "type": "object | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.error.code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.error.message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.error.how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.error.url",
+              "type": "string | null",
+              "required": false,
+              "description": "Page to give to the user."
+            },
+            {
+              "name": "job.error.fields",
+              "type": "object | null",
+              "required": false,
+              "description": "Messages by path of the faulty argument. Example of a path: /params/type."
+            },
+            {
+              "name": "job.error.fields.*",
+              "type": "string[]",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.error.retry_after_s",
+              "type": "number | null",
+              "required": false,
+              "description": "Seconds to wait before calling again."
+            },
+            {
+              "name": "job.studio_url",
+              "type": "string | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.next",
+              "type": "object | null",
+              "required": false,
+              "description": "The next call, ready to send."
+            },
+            {
+              "name": "job.next.tool",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.next.args",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation",
+              "type": "object | null",
+              "required": true,
+              "description": "A cost to announce to the user before anything starts. Null when the job was started."
+            },
+            {
+              "name": "confirmation.pays",
+              "type": "\"credits\" | \"included\"",
+              "required": true,
+              "description": "credits: purchased credits. included: a creation given by the subscription or bought in a pack."
+            },
+            {
+              "name": "confirmation.credits",
+              "type": "number | null",
+              "required": true,
+              "description": "Purchased credits it costs, never charged above: say \"N credits\". Null when an included creation pays."
+            },
+            {
+              "name": "confirmation.units",
+              "type": "object | null",
+              "required": true,
+              "description": "Included creations it costs: say \"1 model, 4 of 5 left\". Null when credits pay."
+            },
+            {
+              "name": "confirmation.units.kind",
+              "type": "string",
+              "required": true,
+              "description": "models, concepts (one per image), textures, animations, vfx, huds…"
+            },
+            {
+              "name": "confirmation.units.count",
+              "type": "integer",
+              "required": true,
+              "description": "How many it takes."
+            },
+            {
+              "name": "confirmation.units.left",
+              "type": "integer",
+              "required": true,
+              "description": "Left now, before this start."
+            },
+            {
+              "name": "confirmation.units.total",
+              "type": "integer",
+              "required": true,
+              "description": "Out of how many."
+            },
+            {
+              "name": "confirmation.out_of_pack",
+              "type": "string[]",
+              "required": true,
+              "description": "Options asked for that stop an included creation from paying."
+            },
+            {
+              "name": "confirmation.confirm",
+              "type": "string",
+              "required": true,
+              "description": "After a clear yes of the user to this cost, call again with the same arguments and this value."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "game.not_a_game",
+              "how_to_fix": "No plan was made, and it is free: the request does not describe a game. Ask the user what they want to play, then call again with a new idempotency_key. For an asset alone, see generator_list."
+            },
+            {
+              "code": "game.unknown_choice",
+              "how_to_fix": "No plan was made, and it is free: an answer is not one of the choices. message names it and gives the valid ones. Correct it, then call again with a new idempotency_key."
+            },
+            {
+              "code": "game.choice_conflict",
+              "how_to_fix": "No plan was made, and it is free: two choices exclude each other, as message says. Ask the user which one to keep, then call again with a new idempotency_key."
+            },
+            {
+              "code": "game.sdk_version_unknown",
+              "how_to_fix": "No plan was made, and it is free: this version of the SDK does not exist. Leave sdk_version out for the current one, or give one that sdk_list shows, with a new idempotency_key."
+            },
+            {
+              "code": "game.sdk_unavailable",
+              "how_to_fix": "No plan was made, and it is free: the server cannot read the SDK for the moment. Try again later: same idempotency_key if there was no job, a new one if a job failed. Or make the game without a plan: doc_get mcp/guides/game."
+            },
+            {
+              "code": "game.sdk_publishing",
+              "how_to_fix": "No plan was made, and it is free: a version of the SDK is being published. Call again in a few minutes: same idempotency_key if there was no job, a new one if a job failed."
+            },
+            {
+              "code": "game.plan_failed",
+              "how_to_fix": "Tell the user that this plan could not be written and that they pay nothing for it. Do not start it again by yourself: offer a calculated plan, free (calculated_only), or another attempt, a new request with a new idempotency_key."
+            },
+            {
+              "code": "credits.cannot_pay",
+              "how_to_fix": "Nothing was started. Give the user the message and the link in \"url\" to unblock the account, then call again with the same arguments."
+            },
+            {
+              "code": "credits.payment_changed",
+              "how_to_fix": "Nothing was started nor charged: what would pay changed while it was being started. Call again with the same arguments and the same idempotency_key, without confirm. If it has a cost to confirm, the answer announces it: tell the user, and confirm only once they agree."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Wait {retry_after_s} seconds, then call again with the same arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice."
+            }
+          ],
+          "examples": [
+            {
+              "id": "suggestions",
+              "title": "First call: suggestions and what to ask, free",
+              "input": {
+                "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+                "calculated_only": true,
+                "idempotency_key": "doc-castle-1"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "succeeded",
+                  "progress": 100,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": null,
+                  "result": {
+                    "assets": [],
+                    "values": {
+                      "schema": "gripforge.game-planned/1",
+                      "status": "question",
+                      "engine": "gripforge",
+                      "plan": {
+                        "schema": "gripforge.game-plan/2",
+                        "engine": "gripforge",
+                        "writtenBy": "calculated",
+                        "suggestions": {
+                          "templates": [
+                            {
+                              "id": "exploration",
+                              "title": "$any",
+                              "why": "$any"
+                            }
+                          ],
+                          "kits": [
+                            {
+                              "id": "game.inventory",
+                              "title": "$any",
+                              "why": "$any"
+                            },
+                            {
+                              "id": "ai.patrol",
+                              "title": "$any",
+                              "why": "$any"
+                            }
+                          ]
+                        },
+                        "warnings": "$any",
+                        "unverified": "$any"
+                      },
+                      "summary": null,
+                      "file": {
+                        "name": "game-plan.json",
+                        "url": "$any",
+                        "url_expires_at": "$any",
+                        "size_bytes": "$any",
+                        "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+                      },
+                      "question": {
+                        "question_id": "view",
+                        "question": "How is the game seen?",
+                        "options": [
+                          {
+                            "choice": "third_person",
+                            "title": "Behind the character",
+                            "why": "The user sees their character walk.",
+                            "recommended": false
+                          },
+                          {
+                            "choice": "first_person",
+                            "title": "Through their eyes",
+                            "why": "Closer to the walls and to the guard.",
+                            "recommended": false
+                          },
+                          {
+                            "choice": "pointer",
+                            "title": "From above",
+                            "why": "The user points where to go.",
+                            "recommended": false
+                          },
+                          {
+                            "choice": "vehicle",
+                            "title": "In a vehicle",
+                            "why": "The user drives.",
+                            "recommended": false
+                          },
+                          {
+                            "choice": "none",
+                            "title": "No character",
+                            "why": "Cards, quiz, chess.",
+                            "recommended": false
+                          }
+                        ],
+                        "remaining": 1
+                      },
+                      "questions": [],
+                      "coming_soon": null
+                    }
+                  },
+                  "error": null,
+                  "studio_url": null,
+                  "next": null
+                },
+                "confirmation": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "calculated",
+              "title": "The choices are made: the plan and its steps, free",
+              "input": {
+                "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+                "answers": [
+                  {
+                    "question_id": "view",
+                    "choice": "third_person"
+                  },
+                  {
+                    "question_id": "template",
+                    "choice": "exploration"
+                  },
+                  {
+                    "question_id": "kits",
+                    "choice": "game.inventory"
+                  },
+                  {
+                    "question_id": "kits",
+                    "choice": "ai.patrol"
+                  },
+                  {
+                    "question_id": "platforms",
+                    "choice": "web"
+                  }
+                ],
+                "calculated_only": true,
+                "idempotency_key": "doc-castle-4"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "succeeded",
+                  "progress": 100,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": null,
+                  "result": {
+                    "assets": [],
+                    "values": {
+                      "schema": "gripforge.game-planned/1",
+                      "status": "planned",
+                      "engine": "gripforge",
+                      "plan": {
+                        "schema": "gripforge.game-plan/2",
+                        "engine": "gripforge",
+                        "writtenBy": "calculated",
+                        "suggestions": "$any",
+                        "content": [
+                          {
+                            "id": "key",
+                            "title": "$any",
+                            "at": "game.items"
+                          }
+                        ],
+                        "steps": [
+                          {
+                            "id": "base",
+                            "title": "$any",
+                            "goal": "$any",
+                            "status": "todo",
+                            "after": [],
+                            "read": "$any",
+                            "files": [
+                              {
+                                "path": "project.gripforge",
+                                "action": "edit"
+                              }
+                            ],
+                            "done": "$any",
+                            "install": [
+                              "core.input"
+                            ],
+                            "content": [],
+                            "project": "$any"
+                          },
+                          {
+                            "id": "keys",
+                            "title": "$any",
+                            "goal": "$any",
+                            "status": "todo",
+                            "after": [
+                              "base"
+                            ],
+                            "read": "$any",
+                            "files": [
+                              {
+                                "path": "project.gripforge",
+                                "action": "edit"
+                              }
+                            ],
+                            "done": "$any",
+                            "install": [
+                              "game.inventory"
+                            ],
+                            "content": [
+                              "key"
+                            ]
+                          }
+                        ],
+                        "warnings": "$any",
+                        "unverified": "$any"
+                      },
+                      "summary": null,
+                      "file": {
+                        "name": "game-plan.json",
+                        "url": "$any",
+                        "url_expires_at": "$any",
+                        "size_bytes": "$any",
+                        "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+                      },
+                      "question": null,
+                      "questions": [],
+                      "coming_soon": null
+                    }
+                  },
+                  "error": null,
+                  "studio_url": null,
+                  "next": null
+                },
+                "confirmation": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "which-engine",
+              "title": "The engine is not clear: the question comes before the others, free",
+              "input": {
+                "prompt": "A card duel like the ones made in Unity.",
+                "calculated_only": true,
+                "idempotency_key": "doc-cards-1"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "succeeded",
+                  "progress": 100,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": null,
+                  "result": {
+                    "assets": [],
+                    "values": {
+                      "schema": "gripforge.game-planned/1",
+                      "status": "question",
+                      "engine": "gripforge",
+                      "plan": {
+                        "schema": "gripforge.game-plan/2",
+                        "engine": "gripforge",
+                        "writtenBy": "calculated",
+                        "suggestions": {
+                          "templates": [],
+                          "kits": []
+                        },
+                        "warnings": "$any",
+                        "unverified": "$any"
+                      },
+                      "summary": null,
+                      "file": {
+                        "name": "game-plan.json",
+                        "url": "$any",
+                        "url_expires_at": "$any",
+                        "size_bytes": "$any",
+                        "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+                      },
+                      "question": {
+                        "question_id": "engine",
+                        "question": "Which engine is this game for?",
+                        "options": [
+                          {
+                            "choice": "gripforge",
+                            "title": "GripForge",
+                            "why": "Available: this plan is made for it.",
+                            "recommended": true
+                          },
+                          {
+                            "choice": "unity",
+                            "title": "Unity",
+                            "why": "Coming very soon: no plan is possible today.",
+                            "recommended": false
+                          }
+                        ],
+                        "remaining": 2
+                      },
+                      "questions": [],
+                      "coming_soon": null
+                    }
+                  },
+                  "error": null,
+                  "studio_url": null,
+                  "next": null
+                },
+                "confirmation": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "step-by-step",
+              "title": "Step by step: the view is known, the plan stands, one question is left",
+              "input": {
+                "prompt": "A little farm game, calm, with animals to feed.",
+                "mode": "step",
+                "answers": [
+                  {
+                    "question_id": "view",
+                    "choice": "pointer"
+                  },
+                  {
+                    "question_id": "kits",
+                    "choice": "none"
+                  }
+                ],
+                "idempotency_key": "doc-farm-2"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "succeeded",
+                  "progress": 100,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": null,
+                  "result": {
+                    "assets": [],
+                    "values": {
+                      "schema": "gripforge.game-planned/1",
+                      "status": "planned",
+                      "engine": "gripforge",
+                      "plan": {
+                        "schema": "gripforge.game-plan/2",
+                        "engine": "gripforge",
+                        "writtenBy": "calculated",
+                        "steps": [
+                          {
+                            "id": "base",
+                            "title": "$any",
+                            "goal": "$any",
+                            "status": "todo",
+                            "after": [],
+                            "read": "$any",
+                            "files": [
+                              {
+                                "path": "project.gripforge",
+                                "action": "edit"
+                              }
+                            ],
+                            "done": "$any"
+                          }
+                        ],
+                        "warnings": "$any",
+                        "unverified": "$any",
+                        "suggestions": "$any"
+                      },
+                      "summary": null,
+                      "file": {
+                        "name": "game-plan.json",
+                        "url": "$any",
+                        "url_expires_at": "$any",
+                        "size_bytes": "$any",
+                        "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+                      },
+                      "question": null,
+                      "questions": [
+                        {
+                          "question_id": "platforms",
+                          "question": "Where is it played?",
+                          "options": [
+                            {
+                              "choice": "web",
+                              "title": "In the browser",
+                              "why": "Nothing to install.",
+                              "recommended": true
+                            },
+                            {
+                              "choice": "web+mobile",
+                              "title": "Browser and phone",
+                              "why": "Bigger buttons, lighter scenes.",
+                              "recommended": false
+                            }
+                          ]
+                        }
+                      ],
+                      "coming_soon": null
+                    }
+                  },
+                  "error": null,
+                  "studio_url": null,
+                  "next": null
+                },
+                "confirmation": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "credits-announced",
+              "title": "The plan written for this game, an option: the cost is announced, nothing starts",
+              "input": {
+                "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+                "assets": [
+                  "community"
+                ],
+                "answers": [
+                  {
+                    "question_id": "view",
+                    "choice": "third_person"
+                  },
+                  {
+                    "question_id": "kits",
+                    "choice": "game.inventory"
+                  }
+                ],
+                "idempotency_key": "doc-castle-2"
+              },
+              "output": {
+                "job": null,
+                "confirmation": {
+                  "pays": "credits",
+                  "credits": 3,
+                  "units": null,
+                  "out_of_pack": [],
+                  "confirm": "$any"
+                },
+                "warnings": "$any"
+              }
+            },
+            {
+              "id": "credits-confirmed",
+              "title": "The user said yes: the same call, with confirm",
+              "input": {
+                "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+                "assets": [
+                  "community"
+                ],
+                "answers": [
+                  {
+                    "question_id": "view",
+                    "choice": "third_person"
+                  },
+                  {
+                    "question_id": "kits",
+                    "choice": "game.inventory"
+                  }
+                ],
+                "confirm": "$fixture.confirmPlan",
+                "idempotency_key": "doc-castle-2"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "queued",
+                  "progress": 0,
+                  "title": "$any",
+                  "cost": 3,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "confirmation": null,
+                "warnings": "$any"
+              }
+            },
+            {
+              "id": "usage-pays",
+              "title": "A subscriber gives a plan of their own to complete: the weekly usage pays, it starts at once",
+              "input": {
+                "prompt": "Complete my plan.",
+                "plan": "1. A harbour at night. 2. A boat to repair. 3. The storm, then the end.",
+                "assets": [
+                  "generation",
+                  "community"
+                ],
+                "language": "en",
+                "answers": [
+                  {
+                    "question_id": "view",
+                    "choice": "third_person"
+                  },
+                  {
+                    "question_id": "platforms",
+                    "choice": "web+desktop"
+                  }
+                ],
+                "idempotency_key": "doc-harbour-1"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "queued",
+                  "progress": 0,
+                  "title": "$any",
+                  "cost": null,
+                  "charged": null,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "confirmation": null,
+                "warnings": "$any"
+              }
+            },
+            {
+              "id": "kits-only",
+              "title": "The kits only, for one version of the SDK: too long to be given here, a summary and the file",
+              "input": {
+                "prompt": "A racing game with twelve cars, weather, a garage and four championships.",
+                "scope": "kits",
+                "sdk_version": "v1.2.0",
+                "idempotency_key": "doc-race-1"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "succeeded",
+                  "progress": 100,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": null,
+                  "result": {
+                    "assets": [],
+                    "values": {
+                      "schema": "gripforge.game-planned/1",
+                      "status": "planned",
+                      "engine": "gripforge",
+                      "plan": null,
+                      "summary": {
+                        "title": "$any",
+                        "steps": [],
+                        "decisions": [],
+                        "templates": [],
+                        "kits": [],
+                        "optional_kits": [
+                          "$any"
+                        ],
+                        "suggestions": {
+                          "templates": [],
+                          "kits": [
+                            {
+                              "id": "$any",
+                              "title": "$any",
+                              "why": "$any"
+                            }
+                          ]
+                        },
+                        "warnings": [
+                          {
+                            "code": "$any",
+                            "message": "$any"
+                          }
+                        ]
+                      },
+                      "file": {
+                        "name": "game-plan.json",
+                        "url": "$any",
+                        "url_expires_at": "$any",
+                        "size_bytes": "$any",
+                        "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+                      },
+                      "question": null,
+                      "questions": [],
+                      "coming_soon": null
+                    }
+                  },
+                  "error": null,
+                  "studio_url": null,
+                  "next": null
+                },
+                "confirmation": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "coming-soon",
+              "title": "Another engine: coming soon, free",
+              "input": {
+                "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+                "answers": [
+                  {
+                    "question_id": "engine",
+                    "choice": "unity"
+                  }
+                ],
+                "idempotency_key": "doc-castle-3"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "succeeded",
+                  "progress": 100,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": null,
+                  "result": {
+                    "assets": [],
+                    "values": {
+                      "schema": "gripforge.game-planned/1",
+                      "status": "coming_soon",
+                      "engine": "unity",
+                      "plan": null,
+                      "summary": null,
+                      "file": null,
+                      "question": null,
+                      "questions": [],
+                      "coming_soon": {
+                        "message": "$any",
+                        "next": [
+                          {
+                            "id": "gamekits",
+                            "title": "$any",
+                            "engine": "gripforge"
+                          },
+                          {
+                            "id": "export_assets",
+                            "title": "$any"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "error": null,
+                  "studio_url": null,
+                  "next": null
+                },
+                "confirmation": null,
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
           "name": "sdk_download",
           "title": "Install the SDK of games",
-          "description": "Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side, and none is ever updated by itself. While status is downloading, call again after poll_after_s seconds.",
+          "description": "Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side; none changes by itself. While status is downloading, call again after poll_after_s seconds.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "local",

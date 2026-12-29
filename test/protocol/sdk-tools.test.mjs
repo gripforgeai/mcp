@@ -1007,6 +1007,9 @@ test(
 		// Its recipe needs no key either.
 		const recipe = await call('doc_get', { doc_id: 'mcp/guides/game' })
 		assert.match(recipe.text, /"tool":"sdk_download"/)
+		// The step of the plan waits for a server that gives it: the list has no such tool.
+		assert.ok(!tools.some(({ name }) => name === 'game_plan'))
+		assert.doesNotMatch(recipe.text, /"tool":"game_plan"/)
 		const steps = { doc_id: 'mcp/guides/game', section: 'steps', language: 'fr' }
 		assert.match(
 			(await call('doc_get', steps)).text,

@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:b0b756dab5e4b4c59b3b6cb4af0898c4070fb9016fe6c29bf4bf81e53a87cf90",
+  "fingerprint": "sha256:7e7fdc6f5e2219bfde1b904a7c7a84e58de251787cd6da691b37906ac52e7e49",
   "language": "fr",
   "categories": [
     {
@@ -9175,7 +9175,7 @@
               "name": "job",
               "type": "object | null",
               "required": true,
-              "description": "Le travail lancé. Null : rien n'a été lancé, voir confirmation."
+              "description": "Null : rien de lancé, voir confirmation. cost, charged : en crédits, null si l'abonnement paie ; échec non débité. next : le prochain appel, outil et args."
             },
             {
               "name": "job.id",
@@ -11727,6 +11727,1096 @@
       "id": "game",
       "title": "Jeu (utilisateurs avancés)",
       "tools": [
+        {
+          "name": "game_plan",
+          "title": "Préparer le plan d'un jeu",
+          "description": "Prépare un jeu avant de le faire : propose des templates et des kits, puis compose le plan et ses étapes avec vos choix. Rend un travail : job_get. Questions et plans calculés sont gratuits. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : doc_get mcp/guides/game.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "spend",
+          "cost": "confirmed",
+          "long": "job",
+          "arguments": [
+            {
+              "name": "prompt",
+              "type": "string",
+              "required": true,
+              "description": "Le jeu avec les mots de l'utilisateur. Avec scope docs : le sujet."
+            },
+            {
+              "name": "scope",
+              "type": "\"all\" | \"templates\" | \"kits\" | \"templates+kits\" | \"docs\"",
+              "required": false,
+              "description": "all par défaut. Une partie seule : des suggestions, gratuites."
+            },
+            {
+              "name": "mode",
+              "type": "\"full\" | \"step\"",
+              "required": false,
+              "description": "step : toujours gratuit, avec scope all seulement. full par défaut."
+            },
+            {
+              "name": "answers",
+              "type": "object[]",
+              "required": false,
+              "description": "Tous les choix déjà faits. kits : une entrée par kit. Sans view, rien ne peut coûter."
+            },
+            {
+              "name": "answers[].question_id",
+              "type": "\"engine\" | \"view\" | \"template\" | \"kits\" | \"platforms\"",
+              "required": true,
+              "description": "Une question, ou votre propre choix. engine : seul gripforge est ouvert ; godot, unreal, unity : très prochainement, gratuit."
+            },
+            {
+              "name": "answers[].choice",
+              "type": "string",
+              "required": true,
+              "description": "choice d'une option, id d'une suggestion, ou none."
+            },
+            {
+              "name": "plan",
+              "type": "string",
+              "required": false,
+              "description": "Un plan déjà écrit, à compléter : gardé mot pour mot."
+            },
+            {
+              "name": "assets",
+              "type": "(\"generation\" | \"community\")[]",
+              "required": false,
+              "description": "Ce que l'utilisateur permet en plus des assets officiels. Absent : rien. Un plan n'en crée ni n'en ajoute aucun."
+            },
+            {
+              "name": "sdk_version",
+              "type": "string",
+              "required": false,
+              "description": "Comme dans sdk_list ; pour une branche, son build courant. La version courante par défaut."
+            },
+            {
+              "name": "language",
+              "type": "string",
+              "required": false,
+              "description": "Langue du plan : deux lettres, en par défaut."
+            },
+            {
+              "name": "calculated_only",
+              "type": "boolean",
+              "required": false,
+              "description": "true : toujours gratuit, moins détaillé."
+            },
+            {
+              "name": "confirm",
+              "type": "string",
+              "required": false,
+              "description": "Comme dans generation_start : seulement après un oui clair de l'utilisateur au coût de confirmation."
+            },
+            {
+              "name": "idempotency_key",
+              "type": "string",
+              "required": true,
+              "description": "Chaîne unique : nouvelle à chaque demande, à chaque réponse et après un travail en échec ; la même pour confirmer, ou après une erreur sans travail."
+            }
+          ],
+          "result": [
+            {
+              "name": "job",
+              "type": "object | null",
+              "required": true,
+              "description": "Null : rien de lancé, voir confirmation. cost, charged : en crédits, null si l'abonnement paie ; échec non débité. next : le prochain appel, outil et args."
+            },
+            {
+              "name": "job.id",
+              "type": "string",
+              "required": true,
+              "description": "À passer dans job_id."
+            },
+            {
+              "name": "job.kind",
+              "type": "\"generation\" | \"import\" | \"studio\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.status",
+              "type": "\"queued\" | \"running\" | \"waiting_user\" | \"succeeded\" | \"failed\" | \"cancelled\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.progress",
+              "type": "number | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.title",
+              "type": "string | null",
+              "required": false,
+              "description": "Nom pour l'utilisateur."
+            },
+            {
+              "name": "job.cost",
+              "type": "number | null",
+              "required": false,
+              "description": "Coût en crédits. Null quand le compte ne voit pas de coût."
+            },
+            {
+              "name": "job.charged",
+              "type": "number | null",
+              "required": false,
+              "description": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
+            },
+            {
+              "name": "job.poll_after_s",
+              "type": "number | null",
+              "required": false,
+              "description": "Secondes à attendre avant job_get. Null quand le travail est fini."
+            },
+            {
+              "name": "job.created_at",
+              "type": "string",
+              "required": false,
+              "description": "Quand il a été demandé : ISO 8601, UTC."
+            },
+            {
+              "name": "job.result",
+              "type": "object | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].asset_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].version",
+              "type": "integer | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].category",
+              "type": "string",
+              "required": true,
+              "description": "3d, texture, sky, hud, animation…"
+            },
+            {
+              "name": "job.result.assets[].studio_url",
+              "type": "string | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].proposal",
+              "type": "boolean",
+              "required": false,
+              "description": "Vrai pour une image générée qui n'est pas encore gardée."
+            },
+            {
+              "name": "job.result.values",
+              "type": "object",
+              "required": false,
+              "description": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
+            },
+            {
+              "name": "job.error",
+              "type": "object | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.error.code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.error.message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.error.how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.error.url",
+              "type": "string | null",
+              "required": false,
+              "description": "Page à donner à l'utilisateur."
+            },
+            {
+              "name": "job.error.fields",
+              "type": "object | null",
+              "required": false,
+              "description": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type."
+            },
+            {
+              "name": "job.error.fields.*",
+              "type": "string[]",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.error.retry_after_s",
+              "type": "number | null",
+              "required": false,
+              "description": "Secondes à attendre avant de rappeler."
+            },
+            {
+              "name": "job.studio_url",
+              "type": "string | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.next",
+              "type": "object | null",
+              "required": false,
+              "description": "L'appel suivant, prêt à envoyer."
+            },
+            {
+              "name": "job.next.tool",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.next.args",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation",
+              "type": "object | null",
+              "required": true,
+              "description": "Un coût à annoncer à l'utilisateur avant tout lancement. Null quand le travail a été lancé."
+            },
+            {
+              "name": "confirmation.pays",
+              "type": "\"credits\" | \"included\"",
+              "required": true,
+              "description": "credits : les crédits achetés. included : une création donnée par l'abonnement ou achetée dans un pack."
+            },
+            {
+              "name": "confirmation.credits",
+              "type": "number | null",
+              "required": true,
+              "description": "Crédits achetés que cela coûte, jamais débité au-delà : dire « N crédits ». Null si une création incluse paie."
+            },
+            {
+              "name": "confirmation.units",
+              "type": "object | null",
+              "required": true,
+              "description": "Créations incluses que cela coûte : dire « 1 modèle, reste 4 sur 5 ». Null si les crédits paient."
+            },
+            {
+              "name": "confirmation.units.kind",
+              "type": "string",
+              "required": true,
+              "description": "models, concepts (un par image), textures, animations, vfx, huds…"
+            },
+            {
+              "name": "confirmation.units.count",
+              "type": "integer",
+              "required": true,
+              "description": "Combien cela en prend."
+            },
+            {
+              "name": "confirmation.units.left",
+              "type": "integer",
+              "required": true,
+              "description": "Restantes maintenant, avant ce lancement."
+            },
+            {
+              "name": "confirmation.units.total",
+              "type": "integer",
+              "required": true,
+              "description": "Sur combien."
+            },
+            {
+              "name": "confirmation.out_of_pack",
+              "type": "string[]",
+              "required": true,
+              "description": "Options demandées qui empêchent une création incluse de payer."
+            },
+            {
+              "name": "confirmation.confirm",
+              "type": "string",
+              "required": true,
+              "description": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Conseils. Ne bloquent jamais."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+            },
+            {
+              "code": "game.not_a_game",
+              "how_to_fix": "Aucun plan n'a été fait, et c'est gratuit : la demande ne décrit pas un jeu. Demander à l'utilisateur à quoi il veut jouer, puis rappeler avec une nouvelle idempotency_key. Pour un asset seul, voir generator_list."
+            },
+            {
+              "code": "game.unknown_choice",
+              "how_to_fix": "Aucun plan n'a été fait, et c'est gratuit : une réponse n'est pas un des choix. message la nomme et donne ceux qui valent. La corriger, puis rappeler avec une nouvelle idempotency_key."
+            },
+            {
+              "code": "game.choice_conflict",
+              "how_to_fix": "Aucun plan n'a été fait, et c'est gratuit : deux choix s'excluent, message dit lesquels. Demander à l'utilisateur lequel garder, puis rappeler avec une nouvelle idempotency_key."
+            },
+            {
+              "code": "game.sdk_version_unknown",
+              "how_to_fix": "Aucun plan n'a été fait, et c'est gratuit : cette version du SDK n'existe pas. Ne pas donner sdk_version pour avoir la courante, ou en donner une que montre sdk_list, avec une nouvelle idempotency_key."
+            },
+            {
+              "code": "game.sdk_unavailable",
+              "how_to_fix": "Aucun plan n'a été fait, et c'est gratuit : le serveur ne peut pas lire le SDK pour le moment. Réessayer plus tard : même idempotency_key s'il n'y a pas eu de travail, une nouvelle si un travail a échoué. Ou faire le jeu sans plan : doc_get mcp/guides/game."
+            },
+            {
+              "code": "game.sdk_publishing",
+              "how_to_fix": "Aucun plan n'a été fait, et c'est gratuit : une version du SDK est en cours de publication. Rappeler dans quelques minutes : même idempotency_key s'il n'y a pas eu de travail, une nouvelle si un travail a échoué."
+            },
+            {
+              "code": "game.plan_failed",
+              "how_to_fix": "Dire à l'utilisateur que ce plan n'a pas pu être écrit et qu'il n'est débité de rien. Ne pas relancer de soi-même : proposer un plan calculé, gratuit (calculated_only), ou un autre essai, une nouvelle demande avec une nouvelle idempotency_key."
+            },
+            {
+              "code": "credits.cannot_pay",
+              "how_to_fix": "Rien n'a été lancé. Donner à l'utilisateur le message et le lien de « url » pour débloquer le compte, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "credits.payment_changed",
+              "how_to_fix": "Rien n'a été lancé ni débité : ce qui devait payer a changé pendant le lancement. Rappeler avec les mêmes arguments et la même idempotency_key, sans confirm. S'il y a un coût à confirmer, la réponse l'annonce : le dire à l'utilisateur, et confirmer seulement après son accord."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+            }
+          ],
+          "examples": [
+            {
+              "id": "suggestions",
+              "title": "Premier appel : des suggestions et ce qu'il faut demander, gratuit",
+              "input": {
+                "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+                "calculated_only": true,
+                "idempotency_key": "doc-castle-1"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "succeeded",
+                  "progress": 100,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": null,
+                  "result": {
+                    "assets": [],
+                    "values": {
+                      "schema": "gripforge.game-planned/1",
+                      "status": "question",
+                      "engine": "gripforge",
+                      "plan": {
+                        "schema": "gripforge.game-plan/2",
+                        "engine": "gripforge",
+                        "writtenBy": "calculated",
+                        "suggestions": {
+                          "templates": [
+                            {
+                              "id": "exploration",
+                              "title": "$any",
+                              "why": "$any"
+                            }
+                          ],
+                          "kits": [
+                            {
+                              "id": "game.inventory",
+                              "title": "$any",
+                              "why": "$any"
+                            },
+                            {
+                              "id": "ai.patrol",
+                              "title": "$any",
+                              "why": "$any"
+                            }
+                          ]
+                        },
+                        "warnings": "$any",
+                        "unverified": "$any"
+                      },
+                      "summary": null,
+                      "file": {
+                        "name": "game-plan.json",
+                        "url": "$any",
+                        "url_expires_at": "$any",
+                        "size_bytes": "$any",
+                        "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+                      },
+                      "question": {
+                        "question_id": "view",
+                        "question": "How is the game seen?",
+                        "options": [
+                          {
+                            "choice": "third_person",
+                            "title": "Behind the character",
+                            "why": "The user sees their character walk.",
+                            "recommended": false
+                          },
+                          {
+                            "choice": "first_person",
+                            "title": "Through their eyes",
+                            "why": "Closer to the walls and to the guard.",
+                            "recommended": false
+                          },
+                          {
+                            "choice": "pointer",
+                            "title": "From above",
+                            "why": "The user points where to go.",
+                            "recommended": false
+                          },
+                          {
+                            "choice": "vehicle",
+                            "title": "In a vehicle",
+                            "why": "The user drives.",
+                            "recommended": false
+                          },
+                          {
+                            "choice": "none",
+                            "title": "No character",
+                            "why": "Cards, quiz, chess.",
+                            "recommended": false
+                          }
+                        ],
+                        "remaining": 1
+                      },
+                      "questions": [],
+                      "coming_soon": null
+                    }
+                  },
+                  "error": null,
+                  "studio_url": null,
+                  "next": null
+                },
+                "confirmation": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "calculated",
+              "title": "Les choix sont faits : le plan et ses étapes, gratuit",
+              "input": {
+                "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+                "answers": [
+                  {
+                    "question_id": "view",
+                    "choice": "third_person"
+                  },
+                  {
+                    "question_id": "template",
+                    "choice": "exploration"
+                  },
+                  {
+                    "question_id": "kits",
+                    "choice": "game.inventory"
+                  },
+                  {
+                    "question_id": "kits",
+                    "choice": "ai.patrol"
+                  },
+                  {
+                    "question_id": "platforms",
+                    "choice": "web"
+                  }
+                ],
+                "calculated_only": true,
+                "idempotency_key": "doc-castle-4"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "succeeded",
+                  "progress": 100,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": null,
+                  "result": {
+                    "assets": [],
+                    "values": {
+                      "schema": "gripforge.game-planned/1",
+                      "status": "planned",
+                      "engine": "gripforge",
+                      "plan": {
+                        "schema": "gripforge.game-plan/2",
+                        "engine": "gripforge",
+                        "writtenBy": "calculated",
+                        "suggestions": "$any",
+                        "content": [
+                          {
+                            "id": "key",
+                            "title": "$any",
+                            "at": "game.items"
+                          }
+                        ],
+                        "steps": [
+                          {
+                            "id": "base",
+                            "title": "$any",
+                            "goal": "$any",
+                            "status": "todo",
+                            "after": [],
+                            "read": "$any",
+                            "files": [
+                              {
+                                "path": "project.gripforge",
+                                "action": "edit"
+                              }
+                            ],
+                            "done": "$any",
+                            "install": [
+                              "core.input"
+                            ],
+                            "content": [],
+                            "project": "$any"
+                          },
+                          {
+                            "id": "keys",
+                            "title": "$any",
+                            "goal": "$any",
+                            "status": "todo",
+                            "after": [
+                              "base"
+                            ],
+                            "read": "$any",
+                            "files": [
+                              {
+                                "path": "project.gripforge",
+                                "action": "edit"
+                              }
+                            ],
+                            "done": "$any",
+                            "install": [
+                              "game.inventory"
+                            ],
+                            "content": [
+                              "key"
+                            ]
+                          }
+                        ],
+                        "warnings": "$any",
+                        "unverified": "$any"
+                      },
+                      "summary": null,
+                      "file": {
+                        "name": "game-plan.json",
+                        "url": "$any",
+                        "url_expires_at": "$any",
+                        "size_bytes": "$any",
+                        "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+                      },
+                      "question": null,
+                      "questions": [],
+                      "coming_soon": null
+                    }
+                  },
+                  "error": null,
+                  "studio_url": null,
+                  "next": null
+                },
+                "confirmation": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "which-engine",
+              "title": "Le moteur n'est pas clair : la question vient avant les autres, gratuite",
+              "input": {
+                "prompt": "A card duel like the ones made in Unity.",
+                "calculated_only": true,
+                "idempotency_key": "doc-cards-1"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "succeeded",
+                  "progress": 100,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": null,
+                  "result": {
+                    "assets": [],
+                    "values": {
+                      "schema": "gripforge.game-planned/1",
+                      "status": "question",
+                      "engine": "gripforge",
+                      "plan": {
+                        "schema": "gripforge.game-plan/2",
+                        "engine": "gripforge",
+                        "writtenBy": "calculated",
+                        "suggestions": {
+                          "templates": [],
+                          "kits": []
+                        },
+                        "warnings": "$any",
+                        "unverified": "$any"
+                      },
+                      "summary": null,
+                      "file": {
+                        "name": "game-plan.json",
+                        "url": "$any",
+                        "url_expires_at": "$any",
+                        "size_bytes": "$any",
+                        "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+                      },
+                      "question": {
+                        "question_id": "engine",
+                        "question": "Which engine is this game for?",
+                        "options": [
+                          {
+                            "choice": "gripforge",
+                            "title": "GripForge",
+                            "why": "Available: this plan is made for it.",
+                            "recommended": true
+                          },
+                          {
+                            "choice": "unity",
+                            "title": "Unity",
+                            "why": "Coming very soon: no plan is possible today.",
+                            "recommended": false
+                          }
+                        ],
+                        "remaining": 2
+                      },
+                      "questions": [],
+                      "coming_soon": null
+                    }
+                  },
+                  "error": null,
+                  "studio_url": null,
+                  "next": null
+                },
+                "confirmation": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "step-by-step",
+              "title": "Pas à pas : la vue est connue, le plan tient, il reste une question",
+              "input": {
+                "prompt": "A little farm game, calm, with animals to feed.",
+                "mode": "step",
+                "answers": [
+                  {
+                    "question_id": "view",
+                    "choice": "pointer"
+                  },
+                  {
+                    "question_id": "kits",
+                    "choice": "none"
+                  }
+                ],
+                "idempotency_key": "doc-farm-2"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "succeeded",
+                  "progress": 100,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": null,
+                  "result": {
+                    "assets": [],
+                    "values": {
+                      "schema": "gripforge.game-planned/1",
+                      "status": "planned",
+                      "engine": "gripforge",
+                      "plan": {
+                        "schema": "gripforge.game-plan/2",
+                        "engine": "gripforge",
+                        "writtenBy": "calculated",
+                        "steps": [
+                          {
+                            "id": "base",
+                            "title": "$any",
+                            "goal": "$any",
+                            "status": "todo",
+                            "after": [],
+                            "read": "$any",
+                            "files": [
+                              {
+                                "path": "project.gripforge",
+                                "action": "edit"
+                              }
+                            ],
+                            "done": "$any"
+                          }
+                        ],
+                        "warnings": "$any",
+                        "unverified": "$any",
+                        "suggestions": "$any"
+                      },
+                      "summary": null,
+                      "file": {
+                        "name": "game-plan.json",
+                        "url": "$any",
+                        "url_expires_at": "$any",
+                        "size_bytes": "$any",
+                        "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+                      },
+                      "question": null,
+                      "questions": [
+                        {
+                          "question_id": "platforms",
+                          "question": "Where is it played?",
+                          "options": [
+                            {
+                              "choice": "web",
+                              "title": "In the browser",
+                              "why": "Nothing to install.",
+                              "recommended": true
+                            },
+                            {
+                              "choice": "web+mobile",
+                              "title": "Browser and phone",
+                              "why": "Bigger buttons, lighter scenes.",
+                              "recommended": false
+                            }
+                          ]
+                        }
+                      ],
+                      "coming_soon": null
+                    }
+                  },
+                  "error": null,
+                  "studio_url": null,
+                  "next": null
+                },
+                "confirmation": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "credits-announced",
+              "title": "Le plan rédigé pour ce jeu, une option : le coût est annoncé, rien ne part",
+              "input": {
+                "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+                "assets": [
+                  "community"
+                ],
+                "answers": [
+                  {
+                    "question_id": "view",
+                    "choice": "third_person"
+                  },
+                  {
+                    "question_id": "kits",
+                    "choice": "game.inventory"
+                  }
+                ],
+                "idempotency_key": "doc-castle-2"
+              },
+              "output": {
+                "job": null,
+                "confirmation": {
+                  "pays": "credits",
+                  "credits": 3,
+                  "units": null,
+                  "out_of_pack": [],
+                  "confirm": "$any"
+                },
+                "warnings": "$any"
+              }
+            },
+            {
+              "id": "credits-confirmed",
+              "title": "L'utilisateur a dit oui : le même appel, avec confirm",
+              "input": {
+                "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+                "assets": [
+                  "community"
+                ],
+                "answers": [
+                  {
+                    "question_id": "view",
+                    "choice": "third_person"
+                  },
+                  {
+                    "question_id": "kits",
+                    "choice": "game.inventory"
+                  }
+                ],
+                "confirm": "$fixture.confirmPlan",
+                "idempotency_key": "doc-castle-2"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "queued",
+                  "progress": 0,
+                  "title": "$any",
+                  "cost": 3,
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "confirmation": null,
+                "warnings": "$any"
+              }
+            },
+            {
+              "id": "usage-pays",
+              "title": "Un abonné donne son propre plan à compléter : l'usage de la semaine paie, il part tout de suite",
+              "input": {
+                "prompt": "Complete my plan.",
+                "plan": "1. A harbour at night. 2. A boat to repair. 3. The storm, then the end.",
+                "assets": [
+                  "generation",
+                  "community"
+                ],
+                "language": "en",
+                "answers": [
+                  {
+                    "question_id": "view",
+                    "choice": "third_person"
+                  },
+                  {
+                    "question_id": "platforms",
+                    "choice": "web+desktop"
+                  }
+                ],
+                "idempotency_key": "doc-harbour-1"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "queued",
+                  "progress": 0,
+                  "title": "$any",
+                  "cost": null,
+                  "charged": null,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "confirmation": null,
+                "warnings": "$any"
+              }
+            },
+            {
+              "id": "kits-only",
+              "title": "Les kits seulement, pour une version du SDK : trop long pour être rendu ici, un résumé et le fichier",
+              "input": {
+                "prompt": "A racing game with twelve cars, weather, a garage and four championships.",
+                "scope": "kits",
+                "sdk_version": "v1.2.0",
+                "idempotency_key": "doc-race-1"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "succeeded",
+                  "progress": 100,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": null,
+                  "result": {
+                    "assets": [],
+                    "values": {
+                      "schema": "gripforge.game-planned/1",
+                      "status": "planned",
+                      "engine": "gripforge",
+                      "plan": null,
+                      "summary": {
+                        "title": "$any",
+                        "steps": [],
+                        "decisions": [],
+                        "templates": [],
+                        "kits": [],
+                        "optional_kits": [
+                          "$any"
+                        ],
+                        "suggestions": {
+                          "templates": [],
+                          "kits": [
+                            {
+                              "id": "$any",
+                              "title": "$any",
+                              "why": "$any"
+                            }
+                          ]
+                        },
+                        "warnings": [
+                          {
+                            "code": "$any",
+                            "message": "$any"
+                          }
+                        ]
+                      },
+                      "file": {
+                        "name": "game-plan.json",
+                        "url": "$any",
+                        "url_expires_at": "$any",
+                        "size_bytes": "$any",
+                        "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+                      },
+                      "question": null,
+                      "questions": [],
+                      "coming_soon": null
+                    }
+                  },
+                  "error": null,
+                  "studio_url": null,
+                  "next": null
+                },
+                "confirmation": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "coming-soon",
+              "title": "Un autre moteur : très prochainement, gratuit",
+              "input": {
+                "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+                "answers": [
+                  {
+                    "question_id": "engine",
+                    "choice": "unity"
+                  }
+                ],
+                "idempotency_key": "doc-castle-3"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "succeeded",
+                  "progress": 100,
+                  "title": "$any",
+                  "cost": 0,
+                  "charged": 0,
+                  "poll_after_s": null,
+                  "result": {
+                    "assets": [],
+                    "values": {
+                      "schema": "gripforge.game-planned/1",
+                      "status": "coming_soon",
+                      "engine": "unity",
+                      "plan": null,
+                      "summary": null,
+                      "file": null,
+                      "question": null,
+                      "questions": [],
+                      "coming_soon": {
+                        "message": "$any",
+                        "next": [
+                          {
+                            "id": "gamekits",
+                            "title": "$any",
+                            "engine": "gripforge"
+                          },
+                          {
+                            "id": "export_assets",
+                            "title": "$any"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "error": null,
+                  "studio_url": null,
+                  "next": null
+                },
+                "confirmation": null,
+                "warnings": []
+              }
+            }
+          ]
+        },
         {
           "name": "sdk_download",
           "title": "Installer le SDK de jeux",

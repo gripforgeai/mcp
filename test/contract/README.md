@@ -16,6 +16,7 @@
 - `studio-urls.test.mjs`: the addresses of the site, and the tools that open a page with them.
 - `place.test.mjs`: the tab `place` of `studio_open`: a page of its own, how one that the site does not write yet
   waits in its file, the pages shown alone, the place read with `job_get` and its closed form `gripforge.place/1`, the recipe that names every field.
+- `game-plan.test.mjs`: the plan of a game: what may be asked, what is free, the closed form `gripforge.game-planned/1`, the recipe that follows it.
 - `short-form.test.mjs`: the short forms (`x-short`) of `tools/list`: size before and after, what stays whole, what is refused.
 - `loading.test.mjs`: the real contract of this repository, and how it loads.
 
@@ -41,3 +42,4 @@ pas encore attend dans son fichier, les pages montrées seules, l'endroit lu par
 chaque champ.
 `short-form.test.mjs` vérifie les formes courtes (`x-short`) de `tools/list` : taille avant et après, ce qui reste entier.
 `loading.test.mjs` vérifie le vrai contrat du dépôt et son chargement.
+`game-plan.test.mjs` vérifie le plan d'un jeu : ce qui se demande, ce qui est gratuit, la forme rendue, et la recette qui le suit.

@@ -36,6 +36,7 @@ const bytes = (entries) => Buffer.byteLength(JSON.stringify({ tools: entries }))
 
 /** Where each tool that repeats a job holds it. */
 const JOBS = {
+	game_plan: ({ job }) => job.anyOf[0],
 	generation_start: ({ job }) => job.anyOf[0],
 	upload_finish: ({ job }) => job,
 	asset_upload: ({ job }) => job,
@@ -73,14 +74,41 @@ test('tools/list: a short job still says how to follow it, and sends to job_get 
 	const whole = outputOf('job_get').properties.job
 	for (const [name, jobOf] of Object.entries(JOBS)) {
 		const job = jobOf(outputOf(name).properties)
-		const { result, error, next, ...others } = job.properties
+		assert.match(job.description, /\bjob_get\b/, name)
+		assert.deepEqual(job.required, whole.required, name)
 		assert.deepEqual(Object.keys(job.properties), Object.keys(whole.properties), name)
-		for (const [field, schema] of Object.entries(others))
-			assert.deepEqual(schema, whole.properties[field], `${name}, ${field}`)
-		for (const { type, description } of [result, error, next]) {
-			assert.deepEqual(type, ['object', 'null'], name)
-			assert.match(description, /\bjob_get\b/, name)
-		}
+		for (const field of ['kind', 'status'])
+			assert.deepEqual(job.properties[field], whole.properties[field], `${name}, ${field}`)
+		// What to send next, and when, is told in each of them.
+		for (const field of ['id', 'poll_after_s'])
+			assert.equal(
+				job.properties[field].description,
+				whole.properties[field].description,
+				`${name}, ${field}`
+			)
+		for (const field of ['result', 'error', 'next'])
+			assert.deepEqual(job.properties[field], { type: ['object', 'null'] }, name)
+	}
+})
+
+test('tools/list: generation_start describes a cost to confirm whole, the plan of a game in short', () => {
+	const costOf = (name) => outputOf(name).properties.confirmation.anyOf[0]
+	const whole = costOf('generation_start')
+	assert.deepEqual(Object.keys(whole.properties), whole.required)
+	const { type, description, ...rest } = costOf('game_plan')
+	assert.deepEqual([type, rest], ['object', {}])
+	for (const word of [...whole.required, 'generation_start', 'never charged above'])
+		assert.ok(description.includes(word))
+})
+
+test('tools/list: a tool that may spend says what cost, charged and next hold', () => {
+	for (const name of ['generation_start', 'game_plan']) {
+		const { description } = outputOf(name).properties.job
+		assert.match(
+			description,
+			/cost, charged: in credits, null if the subscription pays; a failure is not charged/
+		)
+		assert.match(description, /next: the next call, tool and args/)
 	}
 })
 
@@ -88,7 +116,7 @@ test('tools/list: short warnings name their fields, in every tool but job_get', 
 	for (const { name } of tools.filter((tool) => tool.name !== 'job_get')) {
 		const { warnings } = outputOf(name).properties
 		assert.deepEqual(warnings.items, { type: 'object' }, name)
-		for (const word of ['code', 'message', 'how_to_fix', 'job_get'])
+		for (const word of ['Never blocks', 'code', 'message', 'how_to_fix', 'job_get'])
 			assert.ok(warnings.description.includes(word), `${name}: ${word}`)
 	}
 })
