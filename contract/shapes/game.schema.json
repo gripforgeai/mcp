@@ -16,6 +16,8 @@
         "file",
         "question",
         "questions",
+        "assumptions",
+        "later",
         "coming_soon"
       ],
       "properties": {
@@ -327,6 +329,61 @@
               }
             }
           }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "choice", "text"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The question, as in answers.",
+                "x-fr": "La question, comme dans answers."
+              },
+              "choice": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string",
+                "description": "The sentence to tell.",
+                "x-fr": "La phrase à dire."
+              }
+            }
+          },
+          "description": "What the plan chose because nobody said. To change one, send its id and another choice in answers.",
+          "x-fr": "Ce que le plan a choisi parce que personne ne l'a dit. Pour en changer un, envoyer son id et un autre choix dans answers."
+        },
+        "later": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "what", "simpler", "step"],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "what": {
+                "type": "string",
+                "description": "What this part will bring, or empty.",
+                "x-fr": "Ce que cette partie apportera, ou vide."
+              },
+              "simpler": {
+                "type": "boolean",
+                "description": "true: made now, in a simpler way. false: left for later.",
+                "x-fr": "true : fait maintenant, en plus simple. false : laissé pour plus tard."
+              },
+              "step": {
+                "type": ["string", "null"],
+                "description": "Step of the plan. Null: the whole game.",
+                "x-fr": "Étape du plan. Null : tout le jeu."
+              }
+            }
+          },
+          "description": "What the game will not have yet, or in a simpler way. It plays without it. Tell the user now, before any cost.",
+          "x-fr": "Ce que le jeu n'aura pas encore, ou en plus simple. Il se joue sans. Le dire à l'utilisateur dès maintenant, avant tout coût."
         },
         "coming_soon": {
           "description": "The engine asked for is not open yet: free, and no date is given.",
@@ -1313,6 +1370,21 @@
           "items": {
             "type": "string"
           }
+        },
+        "request": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prompt"],
+          "properties": {
+            "prompt": {
+              "type": "string"
+            },
+            "plan": {
+              "type": "string"
+            }
+          },
+          "description": "What the user asked, word for word, and the plan that they gave.",
+          "x-fr": "Ce que l'utilisateur a demandé, mot pour mot, et le plan qu'il a donné."
         }
       },
       "description": "A plan, whole. Closed: a field that is not here is never given.",
@@ -1406,8 +1478,11 @@
     "details": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["branches", "versions", "publication"],
+      "required": ["page", "branches", "versions", "publication"],
       "properties": {
+        "page": {
+          "$ref": "#/$defs/page"
+        },
         "branches": {
           "type": "array",
           "items": {
@@ -1751,6 +1826,38 @@
         },
         "detail": {
           "type": "string"
+        }
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "summary", "description", "media"],
+      "properties": {
+        "title": {
+          "type": ["string", "null"]
+        },
+        "summary": {
+          "type": ["string", "null"]
+        },
+        "description": {
+          "type": ["string", "null"]
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "$ref": "media.schema.json#/$defs/media"
+          }
+        }
+      },
+      "description": "Its page, online with the game. title null: its name.",
+      "x-fr": "Sa page, en ligne avec le jeu. title null : son nom.",
+      "x-short": {
+        "whole_in": "game_list",
+        "schema": {
+          "type": "object",
+          "description": "After present: as in game_list.",
+          "x-fr": "Après present : comme dans game_list."
         }
       }
     }

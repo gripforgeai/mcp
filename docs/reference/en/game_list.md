@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Games that the user keeps on GripForge. With game_id: that game in full, its branches, versions, publication and the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.
+Games that the user keeps on GripForge. With game_id: that game in full, its page, branches, versions, publication and the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.
 
 |  |  |
 | --- | --- |
@@ -39,6 +39,16 @@ Games that the user keeps on GripForge. With game_id: that game in full, its bra
 | `games[].trashed_at` | `string \| null` | yes |  |
 | `games[].url` | `string \| null` | yes |  |
 | `details` | `object \| null` | yes | Null for the list. |
+| `details.page` | `object` | yes | Its page, online with the game. title null: its name. |
+| `details.page.title` | `string \| null` | yes |  |
+| `details.page.summary` | `string \| null` | yes |  |
+| `details.page.description` | `string \| null` | yes |  |
+| `details.page.media` | `object[]` | yes |  |
+| `details.page.media[].media_id` | `string` | yes |  |
+| `details.page.media[].kind` | `"image" \| "video"` | yes |  |
+| `details.page.media[].url` | `string` | yes | The image, an address that may expire, or the page of the video. |
+| `details.page.media[].caption` | `string \| null` | yes |  |
+| `details.page.media[].cover` | `boolean` | yes | The image of the card. One at most; without one, the first image. |
 | `details.branches` | `object[]` | yes | Not main. ia/…: what GripForge proposes, to accept with game_save. |
 | `details.branches[].name` | `string` | yes |  |
 | `details.branches[].commit` | `string` | yes |  |
@@ -73,7 +83,7 @@ Games that the user keeps on GripForge. With game_id: that game in full, its bra
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
 | `game_project.not_found` | No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
@@ -133,6 +143,7 @@ Result:
     }
   ],
   "details": {
+    "page": "$any",
     "branches": [
       {
         "name": "ia/moat",

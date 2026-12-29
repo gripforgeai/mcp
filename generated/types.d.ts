@@ -21,7 +21,7 @@ export interface Shapes {
 		how_to_fix: string
 		/** Page to give to the user. */
 		url?: string | null
-		/** Messages by path of the faulty argument. Example of a path: /params/type. */
+		/** Messages by path of the faulty argument. Example: /params/type. */
 		fields?: Record<string, string[]> | null
 		/** Seconds to wait before calling again. */
 		retry_after_s?: number | null
@@ -81,6 +81,8 @@ export interface Shapes {
 		}[]
 	}
 	'game/details': {
+		/** Its page, online with the game. title null: its name. */
+		page: Shapes['game/page']
 		/** Not main. ia/…: what GripForge proposes, to accept with game_save. */
 		branches: {
 			name: string
@@ -119,6 +121,13 @@ export interface Shapes {
 		simplified: string[]
 		postponed: string[]
 		assumed: string[]
+	}
+	/** Its page, online with the game. title null: its name. */
+	'game/page': {
+		title: string | null
+		summary: string | null
+		description: string | null
+		media: Shapes['media/media'][]
 	}
 	/** A plan, whole. Closed: a field that is not here is never given. */
 	'game/plan': {
@@ -342,6 +351,11 @@ export interface Shapes {
 			message: string
 		}[]
 		unverified: string[]
+		/** What the user asked, word for word, and the plan that they gave. */
+		request?: {
+			prompt: string
+			plan?: string
+		}
 	}
 	/** A plan, a question for the user, or an engine that is not open yet. */
 	'game/planned': {
@@ -422,6 +436,24 @@ export interface Shapes {
 				recommended: boolean
 			}[]
 		}[]
+		/** What the plan chose because nobody said. To change one, send its id and another choice in answers. */
+		assumptions: {
+			/** The question, as in answers. */
+			id: string
+			choice: string
+			/** The sentence to tell. */
+			text: string
+		}[]
+		/** What the game will not have yet, or in a simpler way. It plays without it. Tell the user now, before any cost. */
+		later: ({
+			title: string
+			/** What this part will bring, or empty. */
+			what: string
+			/** true: made now, in a simpler way. false: left for later. */
+			simpler: boolean
+			/** Step of the plan. Null: the whole game. */
+			step: string | null
+		})[]
 		/** The engine asked for is not open yet: free, and no date is given. */
 		coming_soon: {
 			/** For the user, in their language. */
@@ -469,11 +501,11 @@ export interface Shapes {
 		title: string
 		/** Studio this generator belongs to. Example: 3d, texture, animation, hud. */
 		studio: string | null
-		/** true: it cannot start without an asset of the user, or an image. An optional one does not count. */
+		/** true: it cannot start without an asset of the user, or an image. */
 		needs_asset: boolean
 		/** new_version: a new version of the asset given. values: only values, no asset is created. Example: the colors of a HUD theme. */
 		result: "new_asset" | "new_version" | "values"
-		/** Cost with the default parameters, in credits. Null when the account sees no cost. */
+		/** Credits, with the default parameters. Null when the account sees no cost. */
 		from_cost: number | null
 		/** Estimated duration. Null when unknown. */
 		duration_s: number | null
@@ -504,7 +536,7 @@ export interface Shapes {
 		created_at?: string
 		result?: {
 			assets: Shapes['asset/asset'][]
-			/** What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown. */
+			/** What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown. */
 			values?: Record<string, unknown>
 		} | null
 		error?: Shapes['error/error'] | null
@@ -523,10 +555,10 @@ export interface Shapes {
 	'media/media': {
 		media_id: string
 		kind: "image" | "video"
-		/** Address of the image, which may expire, or of the page of the video. */
+		/** The image, an address that may expire, or the page of the video. */
 		url: string
 		caption: string | null
-		/** True for the image shown on the card of the asset. One at most; without one, the first image. */
+		/** The image of the card. One at most; without one, the first image. */
 		cover: boolean
 	}
 	'member/invitation': {
@@ -536,7 +568,7 @@ export interface Shapes {
 		role: "admin" | "member"
 		/** expired: its link no longer works. member_save with invitation_id sends a new one. */
 		status: "pending" | "expired"
-		/** When its link stops working (ISO 8601): 7 days after it was sent. */
+		/** End of its link (ISO 8601): 7 days after it was sent. */
 		expires_at: string
 	}
 	'member/invitationPreview': {
@@ -558,20 +590,20 @@ export interface Shapes {
 		role: "owner" | "admin" | "member"
 	}
 	'open/openResult': {
-		/** Follows what the user does. Null when GripForge cannot follow this page. */
+		/** Follows what the user does. Null: it cannot. */
 		job: Shapes['job/job'] | null
-		/** Page to open, for the user. GripForge writes it: never build or change one. */
+		/** Page to open. GripForge writes it: never build or change one. */
 		url: string
 		/** window: already on the screen of the user. link: give url to the user. */
 		opened: "link" | "window"
-		/** When url stops working (ISO 8601). Null for a normal page of the site. */
+		/** End of url (ISO 8601). Null for a normal page. */
 		expires_at: string | null
 		/** Advice. Never blocks. */
 		warnings: Shapes['warning/warnings']
 	}
 	/** window: already on the screen of the user. link: give url to the user. */
 	'open/opened': "link" | "window"
-	/** Page to open, for the user. GripForge writes it: never build or change one. */
+	/** Page to open. GripForge writes it: never build or change one. */
 	'open/url': string
 	/** next_cursor of the previous page. Leave out for the first one. */
 	'page/cursor': string
@@ -717,7 +749,7 @@ export interface Shapes {
 	'project/project': {
 		project_id: string
 		name: string
-		/** HUD theme that previews the HUDs of the project. Null: none, or one of another space. */
+		/** HUD theme of its previews. Null: none, or one of another space. */
 		theme_asset_id: string | null
 	}
 	'spend/confirmation': {
@@ -751,7 +783,7 @@ export interface Shapes {
 	'spend/spendResult': {
 		/** Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. */
 		job: Shapes['job/job'] | null
-		/** A cost to announce to the user before anything starts. Null when the job was started. */
+		/** A cost to tell the user before the start. Null once started. */
 		confirmation: Shapes['spend/confirmation'] | null
 		/** Advice. Never blocks. */
 		warnings: Shapes['warning/warnings']
@@ -764,7 +796,7 @@ export interface Shapes {
 	'upload/assetId': string
 	/** Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, vfx, image, sound. */
 	'upload/category': string
-	/** What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze. */
+	/** A map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze. */
 	'upload/fileAs': "color" | "normal" | "height" | "roughness" | "gloss" | "metallic" | "occlusion" | "opacity" | "emissive" | "orm" | "px" | "nx" | "py" | "ny" | "pz" | "nz" | "blend"
 	/** New asset only: main type inside the category. Example: humanoid. */
 	'upload/kind': string
@@ -791,7 +823,7 @@ export interface Shapes {
 	}
 	/** New asset only. */
 	'upload/tags': string[]
-	/** HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: those of the version before. */
+	/** HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as the version before. */
 	'upload/uses': string[]
 	/** Instead of a file: path of an image inside the main file, a ZIP of maps. Then every map is given this way, color included. */
 	'upload/zipPath': string
@@ -834,13 +866,13 @@ export interface Tools {
 				pays: "quota" | "included" | "credits" | null
 				/** What pays first: quota is the weekly usage of the subscription, included the creations of units, credits the purchased credits. */
 				spend_first: "quota" | "included" | "credits"
-				/** Purchased credits left. Null when the account does not show them. */
+				/** Purchased credits left. Null when not shown. */
 				balance: number | null
-				/** Part of the weekly usage of the subscription already used. Null without a subscription. */
+				/** Weekly usage already used. Null without a subscription. */
 				usage_percent: number | null
-				/** From this part of the weekly usage, the answers carry the warning credits.quota_near. 80 by default. */
+				/** From this part of the usage, answers warn with credits.quota_near. 80 by default. */
 				alert_percent: number
-				/** When usage_percent starts again from 0 (ISO 8601). Null without a subscription. */
+				/** When usage_percent starts again from 0. Null without a subscription. */
 				week_ends_at: string | null
 				/** Included creations left, by type. Empty: none. */
 				units: {
@@ -850,14 +882,14 @@ export interface Tools {
 					left: number
 					/** Out of how many: those of the month, plus those bought once. */
 					total: number
-					/** Those of left that the subscription gave, lost at month_ends_at. The others do not expire. */
+					/** Those given by the subscription, lost at month_ends_at. The others stay. */
 					month_left: number
 				}[]
-				/** Until when month_left can be used (ISO 8601). Null without a subscription. */
+				/** End of month_left. Null without a subscription. */
 				month_ends_at: string | null
 				/** Why the account can only read, if it does. */
 				blocked_reason: "disk_quota_exceeded" | "payment_overdue" | "email_unverified" | null
-				/** Usage page of the account, for the user: it leads to the offers and to credits. */
+				/** For the user: the page that leads to the offers and to credits. */
 				buy_url: string
 			}
 			disk: {
@@ -867,10 +899,10 @@ export interface Tools {
 				/** over: sending and adding files is refused. */
 				state: "ok" | "warning" | "full" | "over"
 			}
-			/** Local package in use, from the version it announces. Null without it. */
+			/** Local package in use. Null without it. */
 			client: {
 				version: string
-				/** Newest version known to GripForge, or the one in use when it is newer. */
+				/** Newest version known, or the one in use. */
 				latest: string
 				outdated: boolean
 			} | null
@@ -881,7 +913,7 @@ export interface Tools {
 	/** Change what pays a generation first (subscription usage, included creations or credits), or the part of the weekly usage that gives a warning. Only when the user explicitly asks; never to work around an empty reserve. It applies to the whole account. Nothing is bought or charged. Recipe: mcp/guides/credits. */
 	account_update: {
 		input: {
-			/** Order. quota: weekly usage, included creations, credits. included: creations, usage, credits. credits: credits, usage, creations. */
+			/** quota: weekly usage, included creations, credits. included: creations, usage, credits. credits: credits, usage, creations. */
 			spend_first?: "quota" | "included" | "credits"
 			/** Part of the weekly usage, in percent, from which the answers warn that the limit is near. 80 by default. */
 			alert_percent?: number
@@ -906,7 +938,7 @@ export interface Tools {
 			confirm?: string
 		}
 		output: {
-			/** false: a preview, nothing was removed. true: the member is out of the space, or the invitation is cancelled. */
+			/** false: a preview, nothing was removed. true: the member is out, or the invitation cancelled. */
 			deleted: boolean
 			/** The member removed, or who would be. Null for an invitation. */
 			member: Shapes['member/member'] | null
@@ -925,11 +957,11 @@ export interface Tools {
 			cursor?: string
 		}
 		output: {
-			/** Members of the space, the owner first. A long team comes page by page. */
+			/** The owner first. */
 			members: Shapes['member/member'][]
-			/** Invitations not accepted yet, pending or expired, the latest first: 100 at most, with the first page only. Empty unless can_manage. */
+			/** Not accepted yet, the latest first: 100 at most, with the first page only. Empty unless can_manage. */
 			invitations: Shapes['member/invitation'][]
-			/** True when the account of the key is owner or admin of the space: member_save and member_delete can work. */
+			/** True for an owner or an admin: member_save and member_delete can work. */
 			can_manage: boolean
 			/** Pass it as cursor to read on. Null on the last page. */
 			next_cursor: string | null
@@ -954,11 +986,11 @@ export interface Tools {
 		output: {
 			/** false: a preview, no e-mail was sent and nothing changed. true: it is done. */
 			saved: boolean
-			/** Role change: the member, with the role asked for. Null for an invitation. */
+			/** Role change: the member, with the new role. Else null. */
 			member: Shapes['member/member'] | null
 			/** Invitation made or sent again. Once saved is true, its invitation_id and expires_at are never null. Null for a role change. */
 			invitation: Shapes['member/invitationPreview'] | null
-			/** Role change: the role before, to say "from member to admin". Null otherwise. */
+			/** Role change: the role before, to say "from member to admin". Else null. */
 			previous_role: string | null
 			/** Preview: what to send back to do exactly this. Null once it is done. */
 			confirm: string | null
@@ -1005,7 +1037,7 @@ export interface Tools {
 		output: {
 			/** false: a preview, nothing was deleted. true: removed is gone for good. */
 			deleted: boolean
-			/** What is deleted, or would be: a whole version, or only its original file. */
+			/** What is deleted, or would be: a version, or only its original file. */
 			removed: ({
 				version: number
 				version_id: string
@@ -1027,12 +1059,12 @@ export interface Tools {
 					name: string | null
 				})[]
 			})[]
-			/** What will no longer be possible afterwards, in sentences: tell them to the user before they say yes. */
+			/** What will no longer be possible, in sentences: tell the user before their yes. */
 			lost: string[]
 			freed_bytes: number
-			/** Preview: what to send back to delete exactly this. Null when nothing can be deleted, or once it is done. */
+			/** Preview: what to send back to delete exactly this. Else null. */
 			confirm: string | null
-			/** With target asset: the page where the user deletes the whole asset. Null otherwise. */
+			/** Target asset: the page where the user deletes it. Else null. */
 			url: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1067,7 +1099,7 @@ export interface Tools {
 				size_bytes: number
 				/** Fingerprint of what was saved. */
 				sha256: string
-				/** False when GripForge gave no fingerprint: only the size was then checked. */
+				/** False: no fingerprint was given, only the size was checked. */
 				verified: boolean
 			}[]
 			/** Advice. Never blocks. */
@@ -1094,7 +1126,7 @@ export interface Tools {
 			asset: Shapes['asset/asset']
 			/** Published version that was read. Null for an asset of the user. */
 			community_id?: string | null
-			/** Project of "My assets" it is sorted into. Null: none, or a published asset. */
+			/** Its project of "My assets". Null: none, or a published asset. */
 			project_id?: string | null
 			description: string | null
 			kind: string | null
@@ -1103,10 +1135,10 @@ export interface Tools {
 			published_by?: string | null
 			/** Codes of its licenses. Example: cc0. */
 			licenses?: string[]
-			/** The 50 last ones, latest first. Only the one read, for a published asset. */
+			/** The last 50, latest first. Published asset: only the one read. */
 			versions: ({
 				version: number
-				/** Id of the version: what versionId takes in the params of a generator. */
+				/** What versionId takes in the params of a generator. */
 				version_id: string
 				status: "processing" | "ready" | "failed"
 				is_current: boolean
@@ -1133,21 +1165,21 @@ export interface Tools {
 				name: string
 				/** main: the asset itself. compiled: the HUD as the game takes it. Others: original, preview, thumbnail, texture, lod… */
 				role: string
-				/** Map of a texture (color, normal, roughness, orm…) or face of a sky (px, nx…) that it holds. */
+				/** Map of a texture (color, normal, orm…) or face of a sky (px, nx…). */
 				map?: string | null
 				content_type: string
 				size_bytes: number
 				sha256: string | null
-				/** Send no key to it. Null when this file cannot be downloaded, or while it is being prepared. Compressed: name, size_bytes and sha256 are its own. */
+				/** Send no key to it. Null: not downloadable, or being prepared. Compressed: name, size_bytes and sha256 are its own. */
 				url?: string | null
 				/** ISO 8601. Afterwards, ask for another address. */
 				url_expires_at?: string | null
 			})[]
-			/** Images and videos of its page, in their order. asset_update (media) changes them. */
+			/** Images and videos of its page, in order. asset_update changes them. */
 			media?: Shapes['media/media'][]
-			/** Only for a pack of the user: id of the version whose content was read. It is the base_version_id of pack_save. */
+			/** Pack of the user: version whose content was read, the base_version_id of pack_save. */
 			pack_version_id?: string | null
-			/** Only for a pack: its content, to read item by item with asset_id and version, or community_id. Both are null for a deleted asset. */
+			/** Only for a pack: each item is read with asset_id and version, or community_id. Both null: deleted asset. */
 			pack_items?: ({
 				/** Asset of this space. */
 				asset_id: string | null
@@ -1157,7 +1189,7 @@ export interface Tools {
 				name: string | null
 				category: string | null
 				licenses: string[]
-				/** Its latest ready version: higher than version, the item can be updated. Null in another space. */
+				/** Latest ready version: if higher, the item can be updated. Null in another space. */
 				latest_version?: number | null
 				/** false: once the pack is published, nobody else sees this item. */
 				published?: boolean
@@ -1218,7 +1250,7 @@ export interface Tools {
 		output: {
 			assets: ({
 				asset_id: string
-				/** Published version, to pass to asset_get or asset_add. Only with scope community. */
+				/** Published version, for asset_get or asset_add. Only with scope community. */
 				community_id?: string
 				version?: number | null
 				name: string
@@ -1227,7 +1259,7 @@ export interface Tools {
 				status?: "processing" | "ready" | "failed" | null
 				proposal?: boolean
 				studio_url?: string | null
-				/** Project of "My assets" it is sorted into. Null: none. Only with scope mine. */
+				/** Its project of "My assets". Null: none. Only with scope mine. */
 				project_id?: string | null
 				tags?: string[]
 				size_bytes?: number | null
@@ -1266,7 +1298,7 @@ export interface Tools {
 			notes?: string | null
 			/** Version whose note changes. Goes with notes. */
 			notes_version?: number
-			/** Images and videos of the page to add, change or remove, done in this order. Those not named stay as they are. asset_get lists them. */
+			/** Images and videos of the page to add, change or remove, in this order. Those not named stay as they are. asset_get lists them. */
 			media?: ({
 				/** One already on the page, from asset_get, to change or remove. Else give upload_id or video_url, never two of the three. */
 				media_id?: string
@@ -1290,7 +1322,7 @@ export interface Tools {
 			asset: Shapes['asset/asset']
 			description: string | null
 			tags: string[]
-			/** With media: every image and video of the page afterwards, in its order. */
+			/** With media: the whole page afterwards, in order. */
 			media?: Shapes['media/media'][]
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1307,7 +1339,7 @@ export interface Tools {
 				file_path?: string
 				/** Instead of a file: path of an image inside the main file, a ZIP of maps. Then every map is given this way, color included. */
 				path?: string
-				/** What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze. */
+				/** A map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze. */
 				as?: "color" | "normal" | "height" | "roughness" | "gloss" | "metallic" | "occlusion" | "opacity" | "emissive" | "orm" | "px" | "nx" | "py" | "ny" | "pz" | "nz" | "blend"
 			})[]
 			/** Asset that receives a new version, which does not become the current one. Left out: a new asset. */
@@ -1324,7 +1356,7 @@ export interface Tools {
 			notes?: string
 			/** Convention of the normal map sent. Needed when there is one: ask the user rather than guess. */
 			normal_format?: "opengl" | "directx"
-			/** HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: those of the version before. */
+			/** HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as the version before. */
 			uses?: Shapes['upload/uses']
 			/** true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files. */
 			analyze?: boolean
@@ -1397,11 +1429,11 @@ export interface Tools {
 				bones: string[]
 			} | null
 			materials: ({
-				/** Its rank in the file: it tells one material, even without a name. */
+				/** Its rank in the file, even without a name. */
 				index: number
 				/** Null: it has no name. Two materials may have the same. */
 				name: string | null
-				/** Images it has: color, normal, orm, occlusion, emissive… Empty: a plain colour. */
+				/** color, normal, orm, occlusion, emissive… Empty: a plain colour. */
 				maps: string[]
 			})[]
 			/** Levels of detail in the file, 0 first. Empty: none. */
@@ -1426,7 +1458,7 @@ export interface Tools {
 			version?: number
 			/** Name of the material, from element_list. One without any image becomes a plain colour. */
 			material?: string
-			/** Its index in element_list, in place of material: for one without a name, or whose name another one has. */
+			/** Its index in element_list, in place of material: no name, or the same name twice. */
 			material_index?: number
 			/** Only this map of it, which becomes the color of the new texture. Left out: every map it has. */
 			map?: "color" | "normal" | "orm" | "occlusion" | "emissive"
@@ -1444,7 +1476,7 @@ export interface Tools {
 			version?: number
 			/** Name of the material that receives the texture, from element_list. Every part of the model that has it changes. */
 			material?: string
-			/** Its index in element_list, in place of material: for one without a name, or whose name another one has. */
+			/** Its index in element_list, in place of material: no name, or the same name twice. */
 			material_index?: number
 			/** Texture of the space of this key that is put on it. */
 			from_asset_id: string
@@ -1477,7 +1509,7 @@ export interface Tools {
 		}
 		output: {
 			asset_id: string
-			/** Every image and video of the page, in its order, the new image included. */
+			/** The whole page, in order, the new image included. */
 			media: Shapes['media/media'][]
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1502,9 +1534,9 @@ export interface Tools {
 		}
 		output: {
 			asset: Shapes['asset/asset']
-			/** Id of the version written: the base_version_id of the next change. */
+			/** Version written: the base_version_id of the next change. */
 			pack_version_id: string
-			/** false: the pack still shows its content of before, until asset_update gets current_version. */
+			/** false: the pack shows its former content, until asset_update gets current_version. */
 			is_current: boolean
 			/** Project of the pack: the one of its items. */
 			project_id: string
@@ -1524,13 +1556,13 @@ export interface Tools {
 			/** false: a preview, nothing was deleted. true: the project is gone for good. */
 			deleted: boolean
 			project: Shapes['project/project']
-			/** Assets that leave the project and stay, in no project: the first 50. asset_search with project_id lists them all. */
+			/** Assets that stay, in no project: the first 50. asset_search with project_id lists them all. */
 			released: {
 				asset_id: string
 				name: string
 			}[]
 			released_total: number
-			/** Packs that can no longer be changed afterwards, until project_save sorts them and their items into one project. Tell the user before they say yes. */
+			/** Packs that can no longer change afterwards, until project_save sorts them and their items into one project. Tell the user before their yes. */
 			blocked_packs: {
 				asset_id: string
 				name: string
@@ -1572,7 +1604,7 @@ export interface Tools {
 		output: {
 			/** The project as it is now. Null with project_id none. */
 			project: Shapes['project/project'] | null
-			/** Where the assets moved were, one entry per place: call again with each to put them back. Empty when none moved. */
+			/** Where the assets were, by place: call again with each to put them back. */
 			moved: ({
 				/** Null: they were in no project. */
 				from_project_id: string | null
@@ -1593,7 +1625,7 @@ export interface Tools {
 				upload_id?: string
 				/** Instead of a file: path of an image inside the main file, a ZIP of maps. Then every map is given this way, color included. */
 				path?: string
-				/** What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze. */
+				/** A map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze. */
 				as?: "color" | "normal" | "height" | "roughness" | "gloss" | "metallic" | "occlusion" | "opacity" | "emissive" | "orm" | "px" | "nx" | "py" | "ny" | "pz" | "nz" | "blend"
 			})[]
 			/** Asset that receives a new version, which does not become the current one. Left out: a new asset. */
@@ -1610,7 +1642,7 @@ export interface Tools {
 			notes?: string
 			/** Convention of the normal map sent. Needed when there is one: ask the user rather than guess. */
 			normal_format?: "opengl" | "directx"
-			/** HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: those of the version before. */
+			/** HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as the version before. */
 			uses?: Shapes['upload/uses']
 			/** true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files. */
 			analyze?: boolean
@@ -1667,7 +1699,7 @@ export interface Tools {
 			job_id?: string
 		}
 		output: {
-			/** Page to open, for the user. GripForge writes it: never build or change one. */
+			/** Page to open. GripForge writes it: never build or change one. */
 			url: string
 			/** window: already on the screen of the user. link: give url to the user. */
 			opened: "link" | "window"
@@ -1699,9 +1731,9 @@ export interface Tools {
 		}
 		output: {
 			generator: Shapes['generator/generator']
-			/** JSON Schema of params: names, values, defaults, limits. Few have a description. An image is given by its asset_id. */
+			/** JSON Schema of params. Few have a description. An image is given by its asset_id. */
 			params_schema: Record<string, unknown>
-			/** What the schema cannot say: one sentence per rule, which starts with the name of the parameter. */
+			/** What the schema cannot say: a sentence per rule, the parameter first. */
 			rules: string[]
 			/** Settings that the page of the site selects by itself. */
 			recommended: {
@@ -1780,7 +1812,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Games that the user keeps on GripForge. With game_id: that game in full, its branches, versions, publication and the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game. */
+	/** Games that the user keeps on GripForge. With game_id: that game in full, its page, branches, versions, publication and the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game. */
 	game_list: {
 		input: {
 			/** The game to read in full. Left out: the list. */
@@ -1830,7 +1862,7 @@ export interface Tools {
 			calculated_only?: boolean
 			/** As in generation_start: only after a clear yes of the user to the cost of confirmation. */
 			confirm?: string
-			/** Unique string: new for each request, each answer and after a failed job; the same to confirm, or after an error without a job. */
+			/** Unique: new for each request, each answer and after a failed job; the same to confirm, or after an error without a job. */
 			idempotency_key: string
 		}
 		output: Shapes['spend/spendResult']
@@ -1847,11 +1879,11 @@ export interface Tools {
 		}
 		output: Shapes['spend/spendResult']
 	}
-	/** Create a game on GripForge, rename it, put it in the trash or take it out, accept a branch that GripForge proposes, go back to a version. Before trash, accept and roll_back: show what changes, get a clear yes from the user. Nothing is lost: each adds a version, the trash keeps 30 days. */
+	/** Create a game on GripForge, rename it, write its page and choose its images (present), put it in the trash or take it out, accept a branch that GripForge proposes, go back to a version. Before trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user. */
 	game_save: {
 		input: {
 			/** What to do. restore takes it out of the trash. */
-			command: "create" | "rename" | "trash" | "restore" | "accept" | "roll_back"
+			command: "create" | "rename" | "present" | "trash" | "restore" | "accept" | "roll_back"
 			/** From game_list. All but create. */
 			game_id?: string
 			/** create, rename. */
@@ -1862,9 +1894,37 @@ export interface Tools {
 			version_id?: string
 			/** Needed by accept and roll_back: head of the game that the user saw. Changed since: refused. */
 			base?: string
+			/** present: only what changes. null empties a text. */
+			page?: {
+				/** null: the name of the game. */
+				title?: string | null
+				/** One or two sentences. */
+				summary?: string | null
+				/** The full text. */
+				description?: string | null
+				/** As media of asset_update. */
+				media?: ({
+					/** One of the page. */
+					media_id?: string
+					/** New image. */
+					upload_id?: string
+					/** New video. */
+					video_url?: string
+					/** null: none. */
+					caption?: string | null
+					/** Image only. */
+					cover?: boolean
+					/** 0: first. */
+					position?: number
+					/** Gone for good. */
+					remove?: true
+				})[]
+			}
 		}
 		output: {
 			game: Shapes['game/game']
+			/** Its page, online with the game. title null: its name. */
+			page?: Shapes['game/page']
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
 		}

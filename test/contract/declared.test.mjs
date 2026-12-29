@@ -858,10 +858,10 @@ test('asset_delete takes a version, the old versions or an original, and sends a
 	)
 	assert.match(fix('asset.delete_on_site').en, /^Nothing was deleted.*by the user only.*"url"/s)
 	// No way round: nothing else of the contract deletes an asset. project_delete deletes a project, whose assets stay,
-	// member_delete takes a member out of the space, and asset_update deletes no more than an image of the page.
+	// member_delete takes a member out of the space, and asset_update and game_save delete no more than an image of a page.
 	assert.deepEqual(
 		namesWhere(({ annotations }) => annotations.destructiveHint),
-		['asset_delete', 'asset_update', 'member_delete', 'project_delete']
+		['asset_delete', 'asset_update', 'game_save', 'member_delete', 'project_delete']
 	)
 })
 

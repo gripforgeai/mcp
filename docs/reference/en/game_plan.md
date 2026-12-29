@@ -38,7 +38,7 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | `language` | `string` | no | Language of the plan: two letters, en by default. |
 | `calculated_only` | `boolean` | no | true: always free, less detailed. |
 | `confirm` | `string` | no | As in generation_start: only after a clear yes of the user to the cost of confirmation. |
-| `idempotency_key` | `string` | yes | Unique string: new for each request, each answer and after a failed job; the same to confirm, or after an error without a job. |
+| `idempotency_key` | `string` | yes | Unique: new for each request, each answer and after a failed job; the same to confirm, or after an error without a job. |
 
 ## Result
 
@@ -62,20 +62,20 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | `job.result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
 | `job.result.assets[].studio_url` | `string \| null` | no |  |
 | `job.result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `job.result.values` | `object` | no | What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
+| `job.result.values` | `object` | no | What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
 | `job.error` | `object \| null` | no |  |
 | `job.error.code` | `string` | yes |  |
 | `job.error.message` | `string` | yes |  |
 | `job.error.how_to_fix` | `string` | yes |  |
 | `job.error.url` | `string \| null` | no | Page to give to the user. |
-| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example of a path: /params/type. |
+| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example: /params/type. |
 | `job.error.fields.*` | `string[]` | no |  |
 | `job.error.retry_after_s` | `number \| null` | no | Seconds to wait before calling again. |
 | `job.studio_url` | `string \| null` | no |  |
 | `job.next` | `object \| null` | no | The next call, ready to send. |
 | `job.next.tool` | `string` | yes |  |
 | `job.next.args` | `object` | yes |  |
-| `confirmation` | `object \| null` | yes | A cost to announce to the user before anything starts. Null when the job was started. |
+| `confirmation` | `object \| null` | yes | A cost to tell the user before the start. Null once started. |
 | `confirmation.pays` | `"credits" \| "included"` | yes | credits: purchased credits. included: a creation given by the subscription or bought in a pack. |
 | `confirmation.credits` | `number \| null` | yes | Purchased credits it costs, never charged above: say "N credits". Null when an included creation pays. |
 | `confirmation.units` | `object \| null` | yes | Included creations it costs: say "1 model, 4 of 5 left". Null when credits pay. |
@@ -103,6 +103,7 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
 | `game.not_a_game` | No plan was made, and it is free: the request does not describe a game. Ask the user what they want to play, then call again with a new idempotency_key. For an asset alone, see generator_list. |
+| `game.forbidden_content` | No plan was made: a part of the request asks for a content that is not allowed. The message says which. Tell the user, and call again without it, with a new idempotency_key. |
 | `game.unknown_choice` | No plan was made, and it is free: an answer is not one of the choices. message names it and gives the valid ones. Correct it, then call again with a new idempotency_key. |
 | `game.choice_conflict` | No plan was made, and it is free: two choices exclude each other, as message says. Ask the user which one to keep, then call again with a new idempotency_key. |
 | `game.sdk_version_unknown` | No plan was made, and it is free: this version of the SDK does not exist. Leave sdk_version out for the current one, or give one that sdk_list shows, with a new idempotency_key. |
@@ -111,7 +112,7 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | `game.plan_failed` | Tell the user that this plan could not be written and that they pay nothing for it. Do not start it again by yourself: offer a calculated plan, free (calculated_only), or another attempt, a new request with a new idempotency_key. |
 | `credits.cannot_pay` | Nothing was started. Give the user the message and the link in "url" to unblock the account, then call again with the same arguments. |
 | `credits.payment_changed` | Nothing was started nor charged: what would pay changed while it was being started. Call again with the same arguments and the same idempotency_key, without confirm. If it has a cost to confirm, the answer announces it: tell the user, and confirm only once they agree. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
@@ -227,6 +228,8 @@ Result:
           "remaining": 2
         },
         "questions": [],
+        "assumptions": [],
+        "later": [],
         "coming_soon": null
       }
     },
@@ -355,7 +358,10 @@ Result:
             }
           ],
           "warnings": "$any",
-          "unverified": "$any"
+          "unverified": "$any",
+          "request": {
+            "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard."
+          }
         },
         "summary": null,
         "file": {
@@ -367,6 +373,21 @@ Result:
         },
         "question": null,
         "questions": [],
+        "assumptions": [
+          {
+            "id": "platforms",
+            "choice": "web",
+            "text": "$any"
+          }
+        ],
+        "later": [
+          {
+            "title": "$any",
+            "what": "$any",
+            "simpler": false,
+            "step": null
+          }
+        ],
         "coming_soon": null
       }
     },
@@ -454,6 +475,8 @@ Result:
           "remaining": 3
         },
         "questions": [],
+        "assumptions": [],
+        "later": [],
         "coming_soon": null
       }
     },
@@ -566,6 +589,8 @@ Result:
             ]
           }
         ],
+        "assumptions": [],
+        "later": [],
         "coming_soon": null
       }
     },
@@ -850,6 +875,8 @@ Result:
         },
         "question": null,
         "questions": [],
+        "assumptions": [],
+        "later": [],
         "coming_soon": null
       }
     },
@@ -908,6 +935,8 @@ Result:
         "file": null,
         "question": null,
         "questions": [],
+        "assumptions": [],
+        "later": [],
         "coming_soon": {
           "message": "$any",
           "next": [

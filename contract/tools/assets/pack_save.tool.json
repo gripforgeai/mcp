@@ -91,12 +91,12 @@
       },
       "pack_version_id": {
         "type": "string",
-        "description": "Id of the version written: the base_version_id of the next change.",
+        "description": "Version written: the base_version_id of the next change.",
         "x-fr": "Id de la version écrite : le base_version_id du prochain changement."
       },
       "is_current": {
         "type": "boolean",
-        "description": "false: the pack still shows its content of before, until asset_update gets current_version.",
+        "description": "false: the pack shows its former content, until asset_update gets current_version.",
         "x-fr": "false : le pack montre encore son contenu d'avant, jusqu'à ce qu'asset_update reçoive current_version."
       },
       "project_id": {

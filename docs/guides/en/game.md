@@ -147,7 +147,7 @@ When `game_plan` is in your list, it answers with a job. If it is not over, read
 - `question`: **the plan is not finished: it has no steps, and must not be followed yet.** It comes when the engine is not clear, or when nobody said how the game is seen. Do not answer in place of the user. Ask `question`, with its options and the one that is recommended, if any. The next question, if `remaining` says so, comes with the next answer. Then call again with every answer so far in `answers`, and a new `idempotency_key`: each answer is a new request. The same key with other arguments is refused with `validation.failed`.
 - `coming_soon`: the engine is not open yet. Give `message`, and offer what `next` says.
 
-With `planned`, `questions` may still hold one, such as the platforms: the plan stands without it.
+With `planned`, `questions` may still hold one: the plan stands without it. **Tell the user** `assumptions`, what the plan chose for them, and `later`, what the game will not have yet, or in a simpler way.
 
 **A question always comes before a cost.** Without the choice `view`, nothing can cost: the answer is the free one, even without `calculated_only`. A free answer may still ask for the engine when the words leave it unclear, even with `view`. A plan that may cost never asks: it is made for GripForge, for the web when no platform was said (the warning `game.platform_web` says so with the cost, and changing it is free), and its `questions` is empty. If the request names another engine and `answers` has no `engine`, no such plan is made: the answer is the free one, with the warning `game.engine_unclear`. Nobody ever pays, then receives a question.
 
@@ -156,7 +156,7 @@ The written plan may not be open yet: the answer is then `validation.failed` on 
 **Choosing.** `suggestions` are ordered, the most fitting first, each with its reason: `why`. Nothing in them is installed, and they are not a proof that the game needs them: you read the request, so you choose. When its lists are empty, which is normal, look in the catalogue: `sdk_run` with `list`. In `answers`:
 
 - `engine`: `gripforge`, only when it is asked.
-- `view`: `third_person`, `first_person`, `pointer` (from above), `vehicle` (driving) or `none` (no character).
+- `view`: `third_person`, `first_person`, `pointer` (from above), `vehicle` (driving), `flight` or `none` (no character).
 - `template`: one id, or `none`. It is read, and its kits are proposed as optional.
 - `kits`: one entry per kit, or one `none` for no other kit.
 - `platforms`: `web`, `web+mobile` or `web+desktop`.
@@ -201,7 +201,7 @@ When `game_list` is in your list, a game can be kept on GripForge, with its vers
 { "projectId": "<game_id>", "change": "Dig a moat around the castle." }
 ```
 
-**Before the yes, say what the game will not be.** A game is never refused because it is too ambitious: a simpler one that plays is made. Tell the user, with the cost, `notes` of `confirmation`: what is `simplified`, `postponed` or `assumed`. Without `notes`, read it in the plan: `decisions.settled`, and `codeReason` of the steps with `code: true`. When the weekly usage pays, nothing waits for a yes: say it before starting.
+**Before the yes, say what the game will not be.** A game is never refused because it is too ambitious: a simpler one that plays is made. Tell the user, with the cost, `notes` of `confirmation`: what is `simplified`, `postponed` or `assumed`. The free plan already says it, in `assumptions` and `later`: tell it then, do not wait for the cost. When the weekly usage pays, nothing waits for a yes: say it before starting.
 
 `result.values` has a `state`:
 
@@ -215,6 +215,21 @@ When `game_list` is in your list, a game can be kept on GripForge, with its vers
 **Drawing from other games and assets.** `sources`, in `game_plan` and in the params of `game.build`, names those that the user allows. `not_found`: not in this space. `empty`: a game with nothing in it. They are read, never changed.
 
 **On this computer.** `game_sync` needs the local program, Git, and Git LFS for the models, images and sounds. It is reserved to subscribers and costs nothing. `clone` once, then `pull` before working and `push` after. Send your own work to a branch, such as `moat`, rather than to `main`: the user accepts it like any other. Never put a key nor a token in the address of the repository: the tool asks for a short right each time, and keeps none. `push` with a `message` commits every change of the folder: show the list to the user first when it may hold something private. In the folder, `sdk_run` checks and plays.
+
+## The page of the game
+
+When `game_save` is in your list. A game has a page: a title, a summary, a description, images and videos. All of it is optional, and shown while the game is online. It is kept beside the game, not in its files: writing it costs nothing, makes no version, and nothing has to be published again.
+
+Read it with `game_list` and its `game_id`: `details.page`. Change it with `game_save`, the command `present` and `page`. What is left out stays as it is, and `null` empties a text. Write only what the user says or agrees to.
+
+`media` is a list of changes, done in order, exactly as for the page of an asset. Each one names one thing only:
+
+- an image already sent: `upload_id`, from `upload_start` with `use: "media"`, without `upload_finish`;
+- a video: `video_url`, the address of its page;
+- one already there: `media_id`, to change its `caption`, its `position` (0 is first) or to make it the `cover`. A video is never the cover;
+- one to take off: `media_id` with `remove: true`, and nothing else. The image is deleted for good: ask first.
+
+30 at most. The address of an image lasts ten minutes: read again, never keep it.
 
 ## Publish the game
 

@@ -74,10 +74,15 @@ Four tools, and no more: reading, changing, publishing, and the folder of the co
 
 - **Not a project.** `project_list` and `project_save` are about "My assets", folders that sort assets. A game is a `game_id`.
 - **`base`.** Accepting a branch and going back both change what the user looked at: they carry the `head` that was seen, and the
-  server refuses them when it is no longer that one. Neither erases anything, which is why no tool here is destructive.
+  server refuses them when it is no longer that one. Neither erases anything.
 - **Building and changing** have no tool: `game.build` is a generator like any other, with `generation_start`, its cost and its job.
   `buildParams` and `built` of [game.schema.json](../../shapes/game.schema.json) are its `params` and its `result.values`. Except for
   the first build of an empty game, the result is a branch that the user accepts.
+- **The page of a game** (title, summary, description, images and videos) has no tool of its own: `game_list` reads it in `details.page`, and
+  `game_save` changes it with `present`. `page.media` takes the same items as `media` of `asset_update`, with the same refusals, and one of its
+  own for a full page: `game_presentation.media_limit`. The page is kept beside the game: no cost, no version, nothing to publish again. An image
+  taken off is deleted for good, which is why `game_save` says it is destructive. Fixtures of `games`: `$fixture.gamemedia` and
+  `$fixture.gamemedia2` are two images of the page of `$fixture.game`.
 - **`sources`**, in `game_plan` and `game.build`: other games and assets of the user to draw from. Read, never changed.
 - **Publishing.** The game as it is now: the server freezes its commit and numbers the version, so neither is an argument. One
   archive, several targets among `web`, `windows`, `macos`, `linux`, `apk`, `aab`. `game_list` gives the state and the price of each: only the
@@ -87,8 +92,8 @@ Four tools, and no more: reading, changing, publishing, and the folder of the co
   and gives the link. Sending the same `confirm` twice pays once, so there is no `idempotency_key`.
 - **A target that fails** does not take the others with it: it has a `reason`, one of the `game.export_…` codes of
   [errors.json](../../errors.json), and its credits are given back.
-- **No game is refused for being too ambitious.** What is assumed, simplified or postponed is in the plan (`decisions.settled`, and `codeReason` of the
-  steps with `code`), what is left undone in `later` and the `steps` of the result (`partial`: it plays, parts wait). `notes`, optional in a `confirmation`, is the place to say it again beside
+- **No game is refused for being too ambitious.** What is assumed, simplified or postponed comes with the free plan (`assumptions` and `later`, beside `plan`, so that a plan
+  too long to be given still has them), what is left undone in `later` and the `steps` of the result (`partial`: it plays, parts wait). `notes`, optional in a `confirmation`, is the place to say it again beside
   the cost. The user hears it before saying yes.
 - **Who may.** `game_sync` is for subscribers, without any cost: the server decides, and answers `game.subscriber_only`.
 
@@ -132,7 +137,11 @@ Limite : l'outil a la portée `spend`, même pour ce qui est gratuit ; une clé 
 **Un jeu sur GripForge.** Quatre outils, pas plus : lire (`game_list`), modifier (`game_save`), publier (`game_publish`), et le dossier du
 poste (`game_sync`, local, avec une clé). `command` choisit ce que font `game_save` et `game_sync`, comme dans `sdk_run`. Tous sont
 prévus : le serveur ne les donne pas encore. Un jeu n'est pas un projet de « Mes assets ». `base` porte le `head` que l'utilisateur a vu,
-et le serveur refuse si ce n'est plus celui-là ; rien n'est jamais effacé. Construire et modifier n'ont pas d'outil : `game.build` est un
+et le serveur refuse si ce n'est plus celui-là ; aucune version n'est jamais effacée. La page d'un jeu (titre, résumé, description, images,
+vidéos) n'a pas d'outil à elle : `game_list` la lit dans `details.page`, `game_save` la change avec `present`, et `page.media` prend les mêmes
+éléments que `media` d'`asset_update`, avec les mêmes refus, plus `game_presentation.media_limit` pour une page pleine. Elle est gardée à côté du
+jeu : sans coût, sans version, rien à republier. Une image retirée est supprimée définitivement : c'est pourquoi `game_save` se dit
+destructeur. Dans `games`, `$fixture.gamemedia` et `$fixture.gamemedia2` sont deux images de la page de `$fixture.game`. Construire et modifier n'ont pas d'outil : `game.build` est un
 générateur, avec `generation_start` ; `buildParams` et `built` de [game.schema.json](../../shapes/game.schema.json) sont ses `params` et ses
 `result.values`, et sauf pour la première construction d'un jeu vide, le résultat est une branche à accepter. `sources` nomme les autres
 jeux et les assets où puiser : lus, jamais modifiés. Une publication est le jeu tel qu'il est
@@ -142,8 +151,8 @@ sont `unavailable`, avec une `reason` (bientôt, pas encore de prix, service arr
 15 minutes. Tant que le jeu n'a pas changé, une autre cible complète la même version et se paie seule. Toujours en crédits ici : `game.first_free`
 dit que le premier jeu pour le web est gratuit sur le site, avec le lien. Le même `confirm` envoyé deux fois paie une fois : pas
 d'`idempotency_key`. Une cible qui échoue a une `reason`, un des codes `game.export_…`, et ses crédits sont rendus. Aucun jeu n'est refusé
-parce qu'il est trop ambitieux : ce qui est supposé, simplifié ou reporté est dans le plan
-(`decisions.settled`, et `codeReason` des étapes avec `code`), ce qui n'est pas fait dans `later` et les `steps` du résultat (`partial` : il se joue, des parties attendent), et `notes`, facultatif dans une
+parce qu'il est trop ambitieux : ce qui est supposé, simplifié ou reporté vient avec le plan
+gratuit (`assumptions` et `later`, à côté de `plan`, donc aussi quand il est trop long pour être donné), ce qui n'est pas fait dans `later` et les `steps` du résultat (`partial` : il se joue, des parties attendent), et `notes`, facultatif dans une
 `confirmation`, le redit à côté du coût.
 
 `game_sync` demande le droit d'utiliser Git par `POST <adresse du serveur>/games/<game_id>/git`, avec la clé : `{ "access": "read" }` ou

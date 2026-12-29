@@ -49,20 +49,20 @@ Publish a game as it is now: one numbered version, one archive with the targets 
 | `job.result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
 | `job.result.assets[].studio_url` | `string \| null` | no |  |
 | `job.result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `job.result.values` | `object` | no | What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
+| `job.result.values` | `object` | no | What was made or found instead of an asset. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
 | `job.error` | `object \| null` | no |  |
 | `job.error.code` | `string` | yes |  |
 | `job.error.message` | `string` | yes |  |
 | `job.error.how_to_fix` | `string` | yes |  |
 | `job.error.url` | `string \| null` | no | Page to give to the user. |
-| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example of a path: /params/type. |
+| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example: /params/type. |
 | `job.error.fields.*` | `string[]` | no |  |
 | `job.error.retry_after_s` | `number \| null` | no | Seconds to wait before calling again. |
 | `job.studio_url` | `string \| null` | no |  |
 | `job.next` | `object \| null` | no | The next call, ready to send. |
 | `job.next.tool` | `string` | yes |  |
 | `job.next.args` | `object` | yes |  |
-| `confirmation` | `object \| null` | yes | A cost to announce to the user before anything starts. Null when the job was started. |
+| `confirmation` | `object \| null` | yes | A cost to tell the user before the start. Null once started. |
 | `confirmation.pays` | `"credits" \| "included"` | yes | credits: purchased credits. included: a creation given by the subscription or bought in a pack. |
 | `confirmation.credits` | `number \| null` | yes | Purchased credits it costs, never charged above: say "N credits". Null when an included creation pays. |
 | `confirmation.units` | `object \| null` | yes | Included creations it costs: say "1 model, 4 of 5 left". Null when credits pay. |
@@ -97,7 +97,7 @@ Publish a game as it is now: one numbered version, one archive with the targets 
 | `game.export_service_down` | The build service cannot be reached for the moment. Tell the user, and read game_list again later: do not send the request in a loop. |
 | `credits.cannot_pay` | Nothing was started. Give the user the message and the link in "url" to unblock the account, then call again with the same arguments. |
 | `credits.payment_changed` | Nothing was started nor charged: what would pay changed while it was being started. Call again with the same arguments and the same idempotency_key, without confirm. If it has a cost to confirm, the answer announces it: tell the user, and confirm only once they agree. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

@@ -131,7 +131,7 @@
             "index": {
               "type": "integer",
               "minimum": 0,
-              "description": "Its rank in the file: it tells one material, even without a name.",
+              "description": "Its rank in the file, even without a name.",
               "x-fr": "Son rang dans le fichier : il désigne un seul matériau, même sans nom."
             },
             "name": {
@@ -144,7 +144,7 @@
               "items": {
                 "type": "string"
               },
-              "description": "Images it has: color, normal, orm, occlusion, emissive… Empty: a plain colour.",
+              "description": "color, normal, orm, occlusion, emissive… Empty: a plain colour.",
               "x-fr": "Images qu'il porte : color, normal, orm, occlusion, emissive… Vide : une couleur unie."
             }
           }

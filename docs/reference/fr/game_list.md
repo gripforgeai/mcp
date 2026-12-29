@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, ses branches, versions, sa publication et le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.
+Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, sa page, ses branches, versions, sa publication et le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.
 
 |  |  |
 | --- | --- |
@@ -39,6 +39,16 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | `games[].trashed_at` | `string \| null` | oui |  |
 | `games[].url` | `string \| null` | oui |  |
 | `details` | `object \| null` | oui | Null pour la liste. |
+| `details.page` | `object` | oui | Sa page, en ligne avec le jeu. title null : son nom. |
+| `details.page.title` | `string \| null` | oui |  |
+| `details.page.summary` | `string \| null` | oui |  |
+| `details.page.description` | `string \| null` | oui |  |
+| `details.page.media` | `object[]` | oui |  |
+| `details.page.media[].media_id` | `string` | oui |  |
+| `details.page.media[].kind` | `"image" \| "video"` | oui |  |
+| `details.page.media[].url` | `string` | oui | Adresse de l'image, qui peut expirer, ou de la page de la vidéo. |
+| `details.page.media[].caption` | `string \| null` | oui |  |
+| `details.page.media[].cover` | `boolean` | oui | Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image. |
 | `details.branches` | `object[]` | oui | Sans main. ia/… : ce que GripForge propose, à accepter avec game_save. |
 | `details.branches[].name` | `string` | oui |  |
 | `details.branches[].commit` | `string` | oui |  |
@@ -73,7 +83,7 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | --- | --- |
 | `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
 | `game_project.not_found` | Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut. |
-| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
+| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte. |
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
 | `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
@@ -133,6 +143,7 @@ Résultat :
     }
   ],
   "details": {
+    "page": "$any",
     "branches": [
       {
         "name": "ia/moat",

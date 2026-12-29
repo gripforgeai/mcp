@@ -69,7 +69,7 @@ Supprime définitivement une version d'un asset, ses anciennes versions, ou l'or
 | `asset.original_busy` | Rien n'a été supprimé : un travail lit ce fichier d'origine. Le suivre avec job_list, puis relire un aperçu quand il est terminé. |
 | `asset.original_only_file` | Rien n'a été supprimé : le fichier d'origine est le seul fichier de cette version, qui resterait vide. Pour libérer sa place, supprimer la version elle-même (target version), si l'utilisateur est d'accord. |
 | `asset.delete_changed` | Rien n'a été supprimé : ce qui serait supprimé n'est plus ce que l'utilisateur a accepté. Rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair. |
-| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/. |
+| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte. |
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
 | `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |

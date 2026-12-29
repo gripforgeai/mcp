@@ -56,7 +56,7 @@
       "material_index": {
         "type": "integer",
         "minimum": 0,
-        "description": "Its index in element_list, in place of material: for one without a name, or whose name another one has.",
+        "description": "Its index in element_list, in place of material: no name, or the same name twice.",
         "x-fr": "Son index dans element_list, à la place de material : pour un matériau sans nom, ou dont un autre porte le nom."
       },
       "map": {

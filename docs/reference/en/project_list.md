@@ -29,7 +29,7 @@ List the projects of "My assets": folders where the user sorts assets. They are 
 | `projects` | `object[]` | yes | In the order of the site. |
 | `projects[].project_id` | `string` | yes |  |
 | `projects[].name` | `string` | yes |  |
-| `projects[].theme_asset_id` | `string \| null` | yes | HUD theme that previews the HUDs of the project. Null: none, or one of another space. |
+| `projects[].theme_asset_id` | `string \| null` | yes | HUD theme of its previews. Null: none, or one of another space. |
 | `total` | `integer` | yes |  |
 | `next_cursor` | `string \| null` | yes | Pass it as cursor to read on. Null on the last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
@@ -42,7 +42,7 @@ List the projects of "My assets": folders where the user sorts assets. They are 
 | Code | What to do |
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

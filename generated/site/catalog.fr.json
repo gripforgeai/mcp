@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:2301f683c88c18b920ad6de1d0591c807096aa0fcb83157f8fc3d86e1dd03152",
+  "fingerprint": "sha256:a4e13e3e2b2fd7594e9e6070d9bfb39cb3a6e9b33175193909e1dbf4d7ffaf7c",
   "language": "fr",
   "categories": [
     {
@@ -262,7 +262,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -539,7 +539,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -742,11 +742,11 @@
             },
             {
               "code": "workspace.owner_locked",
-              "how_to_fix": "Rien n'a été changé : le propriétaire d'un espace garde son rôle et ne peut pas être retiré. Donner l'espace à un autre membre se fait par le propriétaire seul, sur le site : https://gripforge.ai/fr/account/team/. Un agent ne le fait jamais."
+              "how_to_fix": "Rien n'a été changé : le propriétaire d'un espace garde son rôle et ne peut pas être retiré. Donner l'espace à un autre membre se fait par le propriétaire seul, sur le site, dans la page de l'équipe de son compte. Un agent ne le fait jamais."
             },
             {
               "code": "workspace.member_self",
-              "how_to_fix": "Rien n'a été changé : un agent ne change pas le rôle du compte de sa propre clé, et ne lui fait pas quitter l'espace, car la clé cesserait de marcher. L'utilisateur le fait sur le site : https://gripforge.ai/fr/account/team/."
+              "how_to_fix": "Rien n'a été changé : un agent ne change pas le rôle du compte de sa propre clé, et ne lui fait pas quitter l'espace, car la clé cesserait de marcher. L'utilisateur le fait sur le site, dans la page de l'équipe de son compte."
             },
             {
               "code": "workspace.team_changed",
@@ -754,7 +754,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -964,7 +964,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -1189,11 +1189,11 @@
             },
             {
               "code": "workspace.owner_locked",
-              "how_to_fix": "Rien n'a été changé : le propriétaire d'un espace garde son rôle et ne peut pas être retiré. Donner l'espace à un autre membre se fait par le propriétaire seul, sur le site : https://gripforge.ai/fr/account/team/. Un agent ne le fait jamais."
+              "how_to_fix": "Rien n'a été changé : le propriétaire d'un espace garde son rôle et ne peut pas être retiré. Donner l'espace à un autre membre se fait par le propriétaire seul, sur le site, dans la page de l'équipe de son compte. Un agent ne le fait jamais."
             },
             {
               "code": "workspace.member_self",
-              "how_to_fix": "Rien n'a été changé : un agent ne change pas le rôle du compte de sa propre clé, et ne lui fait pas quitter l'espace, car la clé cesserait de marcher. L'utilisateur le fait sur le site : https://gripforge.ai/fr/account/team/."
+              "how_to_fix": "Rien n'a été changé : un agent ne change pas le rôle du compte de sa propre clé, et ne lui fait pas quitter l'espace, car la clé cesserait de marcher. L'utilisateur le fait sur le site, dans la page de l'équipe de son compte."
             },
             {
               "code": "workspace.team_changed",
@@ -1201,7 +1201,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -1474,7 +1474,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -1778,7 +1778,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -2123,7 +2123,7 @@
             },
             {
               "code": "asset.file_not_downloadable",
-              "how_to_fix": "Lire l'état de la version avec asset_get. Si elle est en préparation, attendre ; sinon rappeler ne changerait rien : dire à l'utilisateur quel fichier est concerné, la page de l'asset sur https://gripforge.ai le montre. Avec roles, les autres fichiers peuvent être enregistrés."
+              "how_to_fix": "Lire l'état de la version avec asset_get. Si elle est en préparation, attendre ; sinon rappeler ne changerait rien : dire à l'utilisateur quel fichier est concerné, la page de l'asset sur le site le montre. Avec roles, les autres fichiers peuvent être enregistrés."
             },
             {
               "code": "asset.compressed_preparing",
@@ -2151,7 +2151,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -2679,7 +2679,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -3069,7 +3069,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -3368,7 +3368,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -3777,7 +3777,7 @@
             },
             {
               "code": "asset.media_not_found",
-              "how_to_fix": "Cette image ou cette vidéo n'est pas sur la fiche de cet asset. Lire media_id avec asset_get, puis rappeler. Rien n'a été changé."
+              "how_to_fix": "Cette image ou cette vidéo n'est pas sur cette page. Lire media_id avec asset_get, ou game_list pour un jeu, puis rappeler. Rien n'a été changé."
             },
             {
               "code": "asset.media_limit",
@@ -3789,7 +3789,7 @@
             },
             {
               "code": "asset.media_cover_image",
-              "how_to_fix": "Rien n'a été changé : une vidéo n'est jamais l'image de la carte d'un asset. Donner cover à une image de la fiche (kind image dans asset_get), ou en ajouter une avec upload_id."
+              "how_to_fix": "Rien n'a été changé : une vidéo n'est jamais la couverture d'un asset ou d'un jeu. Donner cover à une image de la page (kind image dans asset_get, ou game_list pour un jeu), ou en ajouter une avec upload_id."
             },
             {
               "code": "upload.not_found",
@@ -3821,7 +3821,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -4499,7 +4499,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -5146,7 +5146,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -5535,7 +5535,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -5847,7 +5847,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -6253,7 +6253,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -6671,7 +6671,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -6954,7 +6954,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -7164,7 +7164,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -7424,7 +7424,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -7574,7 +7574,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -7728,7 +7728,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -8327,7 +8327,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -8796,7 +8796,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -9020,7 +9020,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -9519,7 +9519,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -9915,7 +9915,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -10140,7 +10140,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -10566,7 +10566,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -10984,7 +10984,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -11737,7 +11737,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -11814,7 +11814,7 @@
         {
           "name": "game_list",
           "title": "Lister les jeux, ou en lire un",
-          "description": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, ses branches, versions, sa publication et le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.",
+          "description": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, sa page, ses branches, versions, sa publication et le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -11895,6 +11895,66 @@
               "type": "object | null",
               "required": true,
               "description": "Null pour la liste."
+            },
+            {
+              "name": "details.page",
+              "type": "object",
+              "required": true,
+              "description": "Sa page, en ligne avec le jeu. title null : son nom."
+            },
+            {
+              "name": "details.page.title",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.page.summary",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.page.description",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.page.media",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.page.media[].media_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.page.media[].kind",
+              "type": "\"image\" | \"video\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.page.media[].url",
+              "type": "string",
+              "required": true,
+              "description": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
+            },
+            {
+              "name": "details.page.media[].caption",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.page.media[].cover",
+              "type": "boolean",
+              "required": true,
+              "description": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
             },
             {
               "name": "details.branches",
@@ -12070,7 +12130,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -12116,6 +12176,7 @@
                   }
                 ],
                 "details": {
+                  "page": "$any",
                   "branches": [
                     {
                       "name": "ia/moat",
@@ -12573,6 +12634,10 @@
               "how_to_fix": "Aucun plan n'a été fait, et c'est gratuit : la demande ne décrit pas un jeu. Demander à l'utilisateur à quoi il veut jouer, puis rappeler avec une nouvelle idempotency_key. Pour un asset seul, voir generator_list."
             },
             {
+              "code": "game.forbidden_content",
+              "how_to_fix": "Aucun plan n'a été fait : une partie de la demande réclame un contenu interdit. Le message dit laquelle. Le dire à l'utilisateur, et rappeler sans elle, avec une nouvelle idempotency_key."
+            },
+            {
               "code": "game.unknown_choice",
               "how_to_fix": "Aucun plan n'a été fait, et c'est gratuit : une réponse n'est pas un des choix. message la nomme et donne ceux qui valent. La corriger, puis rappeler avec une nouvelle idempotency_key."
             },
@@ -12606,7 +12671,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -12724,6 +12789,8 @@
                         "remaining": 2
                       },
                       "questions": [],
+                      "assumptions": [],
+                      "later": [],
                       "coming_soon": null
                     }
                   },
@@ -12839,7 +12906,10 @@
                           }
                         ],
                         "warnings": "$any",
-                        "unverified": "$any"
+                        "unverified": "$any",
+                        "request": {
+                          "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard."
+                        }
                       },
                       "summary": null,
                       "file": {
@@ -12851,6 +12921,21 @@
                       },
                       "question": null,
                       "questions": [],
+                      "assumptions": [
+                        {
+                          "id": "platforms",
+                          "choice": "web",
+                          "text": "$any"
+                        }
+                      ],
+                      "later": [
+                        {
+                          "title": "$any",
+                          "what": "$any",
+                          "simpler": false,
+                          "step": null
+                        }
+                      ],
                       "coming_soon": null
                     }
                   },
@@ -12925,6 +13010,8 @@
                         "remaining": 3
                       },
                       "questions": [],
+                      "assumptions": [],
+                      "later": [],
                       "coming_soon": null
                     }
                   },
@@ -13024,6 +13111,8 @@
                           ]
                         }
                       ],
+                      "assumptions": [],
+                      "later": [],
                       "coming_soon": null
                     }
                   },
@@ -13256,6 +13345,8 @@
                       },
                       "question": null,
                       "questions": [],
+                      "assumptions": [],
+                      "later": [],
                       "coming_soon": null
                     }
                   },
@@ -13301,6 +13392,8 @@
                       "file": null,
                       "question": null,
                       "questions": [],
+                      "assumptions": [],
+                      "later": [],
                       "coming_soon": {
                         "message": "$any",
                         "next": [
@@ -13710,7 +13803,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -13802,7 +13895,7 @@
         {
           "name": "game_save",
           "title": "Créer ou modifier un jeu",
-          "description": "Crée un jeu sur GripForge, le renomme, le met à la corbeille ou l'en sort, accepte une branche proposée par GripForge, revient à une version. Avant trash, accept et roll_back : montrer ce qui change et obtenir un oui clair de l'utilisateur. Rien n'est perdu : chacun ajoute une version, et la corbeille garde 30 jours.",
+          "description": "Crée un jeu sur GripForge, le renomme, écrit sa page et choisit ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée par GripForge, revient à une version. Avant trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -13812,7 +13905,7 @@
           "arguments": [
             {
               "name": "command",
-              "type": "\"create\" | \"rename\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\"",
+              "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\"",
               "required": true,
               "description": "Quoi faire. restore le sort de la corbeille."
             },
@@ -13845,6 +13938,78 @@
               "type": "string",
               "required": false,
               "description": "Nécessaire à accept et roll_back : head du jeu vu par l'utilisateur. Changé depuis : refusé."
+            },
+            {
+              "name": "page",
+              "type": "object",
+              "required": false,
+              "description": "present : seulement ce qui change. null vide un texte."
+            },
+            {
+              "name": "page.title",
+              "type": "string | null",
+              "required": false,
+              "description": "null : le nom du jeu."
+            },
+            {
+              "name": "page.summary",
+              "type": "string | null",
+              "required": false,
+              "description": "Une ou deux phrases."
+            },
+            {
+              "name": "page.description",
+              "type": "string | null",
+              "required": false,
+              "description": "Le texte complet."
+            },
+            {
+              "name": "page.media",
+              "type": "object[]",
+              "required": false,
+              "description": "Comme media d'asset_update."
+            },
+            {
+              "name": "page.media[].media_id",
+              "type": "string",
+              "required": false,
+              "description": "Une de la page."
+            },
+            {
+              "name": "page.media[].upload_id",
+              "type": "string",
+              "required": false,
+              "description": "Nouvelle image."
+            },
+            {
+              "name": "page.media[].video_url",
+              "type": "string",
+              "required": false,
+              "description": "Nouvelle vidéo."
+            },
+            {
+              "name": "page.media[].caption",
+              "type": "string | null",
+              "required": false,
+              "description": "null : aucune."
+            },
+            {
+              "name": "page.media[].cover",
+              "type": "boolean",
+              "required": false,
+              "description": "Image seulement."
+            },
+            {
+              "name": "page.media[].position",
+              "type": "integer",
+              "required": false,
+              "description": "0 : en premier."
+            },
+            {
+              "name": "page.media[].remove",
+              "type": "true",
+              "required": false,
+              "description": "Définitif."
             }
           ],
           "result": [
@@ -13895,6 +14060,66 @@
               "type": "string | null",
               "required": true,
               "description": ""
+            },
+            {
+              "name": "page",
+              "type": "object",
+              "required": false,
+              "description": "Sa page, en ligne avec le jeu. title null : son nom."
+            },
+            {
+              "name": "page.title",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "page.summary",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "page.description",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "page.media",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "page.media[].media_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "page.media[].kind",
+              "type": "\"image\" | \"video\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "page.media[].url",
+              "type": "string",
+              "required": true,
+              "description": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
+            },
+            {
+              "name": "page.media[].caption",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "page.media[].cover",
+              "type": "boolean",
+              "required": true,
+              "description": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
             },
             {
               "name": "warnings",
@@ -13955,6 +14180,42 @@
               "how_to_fix": "Cette version n'est pas dans le jeu. Lire ses versions avec game_list et son game_id."
             },
             {
+              "code": "asset.media_not_found",
+              "how_to_fix": "Cette image ou cette vidéo n'est pas sur cette page. Lire media_id avec asset_get, ou game_list pour un jeu, puis rappeler. Rien n'a été changé."
+            },
+            {
+              "code": "game_presentation.media_limit",
+              "how_to_fix": "Rien n'a été changé : la page d'un jeu contient 30 images et vidéos au plus. Demander à l'utilisateur lesquelles retirer, et les envoyer avec remove dans le même appel, en premier."
+            },
+            {
+              "code": "asset.media_video_url",
+              "how_to_fix": "Rien n'a été changé : cette adresse n'est pas une vidéo que le site sait montrer. Le message nomme les sites qu'il prend. Demander à l'utilisateur l'adresse de la page de la vidéo ; un fichier vidéo n'est jamais envoyé."
+            },
+            {
+              "code": "asset.media_cover_image",
+              "how_to_fix": "Rien n'a été changé : une vidéo n'est jamais la couverture d'un asset ou d'un jeu. Donner cover à une image de la page (kind image dans asset_get, ou game_list pour un jeu), ou en ajouter une avec upload_id."
+            },
+            {
+              "code": "upload.not_found",
+              "how_to_fix": "Ne pas renvoyer le fichier tout de suite : cet envoi est peut-être déjà devenu un asset. Regarder d'abord avec job_list, puis asset_search. Seulement si rien n'y est, il a été nettoyé ou n'a jamais existé : recommencer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, regarder plutôt la fiche avec asset_get ; si elle n'y est pas, la renvoyer avec media_upload, ou upload_start avec use : media."
+            },
+            {
+              "code": "upload.incomplete",
+              "how_to_fix": "Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler avec le même upload_id : upload_finish pour un fichier à importer, asset_update (media) pour une image de fiche. Dans le paquet local : rappeler asset_upload, ou media_upload pour une image de fiche."
+            },
+            {
+              "code": "upload.not_pending",
+              "how_to_fix": "Cet envoi est déjà terminé ou refusé. Chercher son import avec job_list, puis son asset avec asset_search, avant d'envoyer de nouveau le fichier. Pour une image de fiche, regarder plutôt la fiche avec asset_get ; si elle n'y est pas, la renvoyer avec media_upload, ou upload_start avec use : media."
+            },
+            {
+              "code": "upload.wrong_use",
+              "how_to_fix": "Cet envoi a été commencé pour un autre usage. Une image de fiche commence par upload_start avec use « media », puis va dans asset_update (media), jamais dans upload_finish. Un fichier à importer commence sans use, puis va dans upload_finish. Commencer le bon envoi et renvoyer le fichier."
+            },
+            {
+              "code": "upload.content_refused",
+              "how_to_fix": "Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, avec media_upload, ou upload_start avec use : media."
+            },
+            {
               "code": "game_project.no_room",
               "how_to_fix": "L'espace n'a plus de place pour cela. Le dire à l'utilisateur : il peut vider la corbeille ou supprimer des assets sur le site. Lire et cloner marchent toujours."
             },
@@ -13964,7 +14225,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -14085,6 +14346,93 @@
                   "updated_at": "$any",
                   "trashed_at": "$any",
                   "url": "$any"
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "present",
+              "title": "Écrire la page d'un jeu, avec une image et une vidéo",
+              "input": {
+                "command": "present",
+                "game_id": "$fixture.game",
+                "page": {
+                  "title": "Castle at dusk",
+                  "summary": "Hold the keep until dawn.",
+                  "media": [
+                    {
+                      "upload_id": "$fixture.uploadMedia",
+                      "caption": "The keep",
+                      "cover": true
+                    },
+                    {
+                      "video_url": "$fixture.videoUrl"
+                    }
+                  ]
+                }
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "page": {
+                  "title": "Castle at dusk",
+                  "summary": "Hold the keep until dawn.",
+                  "description": null,
+                  "media": "$any"
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "media-order",
+              "title": "Mettre une image en premier, et en retirer une autre",
+              "input": {
+                "command": "present",
+                "game_id": "$fixture.game",
+                "page": {
+                  "media": [
+                    {
+                      "media_id": "$fixture.gamemedia",
+                      "remove": true
+                    },
+                    {
+                      "media_id": "$fixture.gamemedia2",
+                      "position": 0,
+                      "cover": true
+                    }
+                  ]
+                }
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "page": {
+                  "title": null,
+                  "summary": null,
+                  "description": null,
+                  "media": [
+                    {
+                      "media_id": "$any",
+                      "kind": "image",
+                      "url": "$any",
+                      "caption": null,
+                      "cover": true
+                    }
+                  ]
                 },
                 "warnings": []
               }
@@ -14252,7 +14600,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -14936,7 +15284,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",
@@ -15143,7 +15491,7 @@
             },
             {
               "code": "auth.scope",
-              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
             {
               "code": "http.forbidden",

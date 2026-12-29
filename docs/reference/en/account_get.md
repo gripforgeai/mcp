@@ -39,26 +39,26 @@ None.
 | `credits.mode` | `"credits" \| "subscriber"` | yes | How the account pays. |
 | `credits.pays` | `"quota" \| "included" \| "credits" \| null` | yes | First reserve of spend_first that is not empty. quota: starts ask nothing. included only pays its own types. Null: nothing can pay. |
 | `credits.spend_first` | `"quota" \| "included" \| "credits"` | yes | What pays first: quota is the weekly usage of the subscription, included the creations of units, credits the purchased credits. |
-| `credits.balance` | `number \| null` | yes | Purchased credits left. Null when the account does not show them. |
-| `credits.usage_percent` | `number \| null` | yes | Part of the weekly usage of the subscription already used. Null without a subscription. |
-| `credits.alert_percent` | `integer` | yes | From this part of the weekly usage, the answers carry the warning credits.quota_near. 80 by default. |
-| `credits.week_ends_at` | `string \| null` | yes | When usage_percent starts again from 0 (ISO 8601). Null without a subscription. |
+| `credits.balance` | `number \| null` | yes | Purchased credits left. Null when not shown. |
+| `credits.usage_percent` | `number \| null` | yes | Weekly usage already used. Null without a subscription. |
+| `credits.alert_percent` | `integer` | yes | From this part of the usage, answers warn with credits.quota_near. 80 by default. |
+| `credits.week_ends_at` | `string \| null` | yes | When usage_percent starts again from 0. Null without a subscription. |
 | `credits.units` | `object[]` | yes | Included creations left, by type. Empty: none. |
 | `credits.units[].kind` | `string` | yes | models, concepts (one per image), textures, animations, vfx, huds… |
 | `credits.units[].left` | `integer` | yes | Left now: say "left of total". |
 | `credits.units[].total` | `integer` | yes | Out of how many: those of the month, plus those bought once. |
-| `credits.units[].month_left` | `integer` | yes | Those of left that the subscription gave, lost at month_ends_at. The others do not expire. |
-| `credits.month_ends_at` | `string \| null` | yes | Until when month_left can be used (ISO 8601). Null without a subscription. |
+| `credits.units[].month_left` | `integer` | yes | Those given by the subscription, lost at month_ends_at. The others stay. |
+| `credits.month_ends_at` | `string \| null` | yes | End of month_left. Null without a subscription. |
 | `credits.blocked_reason` | `"disk_quota_exceeded" \| "payment_overdue" \| "email_unverified" \| null` | yes | Why the account can only read, if it does. |
-| `credits.buy_url` | `string` | yes | Usage page of the account, for the user: it leads to the offers and to credits. |
+| `credits.buy_url` | `string` | yes | For the user: the page that leads to the offers and to credits. |
 | `disk` | `object` | yes |  |
 | `disk.used_bytes` | `integer` | yes |  |
 | `disk.quota_bytes` | `integer` | yes |  |
 | `disk.percent` | `number` | yes |  |
 | `disk.state` | `"ok" \| "warning" \| "full" \| "over"` | yes | over: sending and adding files is refused. |
-| `client` | `object \| null` | yes | Local package in use, from the version it announces. Null without it. |
+| `client` | `object \| null` | yes | Local package in use. Null without it. |
 | `client.version` | `string` | yes |  |
-| `client.latest` | `string` | yes | Newest version known to GripForge, or the one in use when it is newer. |
+| `client.latest` | `string` | yes | Newest version known, or the one in use. |
 | `client.outdated` | `boolean` | yes |  |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
@@ -70,7 +70,7 @@ None.
 | Code | What to do |
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

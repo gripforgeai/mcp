@@ -341,8 +341,8 @@ test('member_delete removes a member or cancels an invitation; leaving and trans
 		assert.ok(errors.includes(code), code)
 	// What an agent never does is sent to the page of the site.
 	for (const code of ['workspace.owner_locked', 'workspace.member_self']) {
-		assert.match(fix(code).en, /gripforge\.ai\/account\/team\//, code)
-		assert.match(fix(code).fr, /gripforge\.ai\/fr\/account\/team\//, code)
+		assert.match(fix(code).en, /on the page of the team/, code)
+		assert.match(fix(code).fr, /dans la page de l'équipe/, code)
 	}
 })
 

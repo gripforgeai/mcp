@@ -20,7 +20,8 @@ test('four tools, all planned, and none that deletes: a trash and a version can 
 	for (const name of NAMES) {
 		const { availability, annotations } = tool(name)
 		assert.equal(availability, 'planned', name)
-		assert.equal(annotations.destructiveHint, false, name)
+		// Only an image taken off the page of a game is gone for good, as for an asset.
+		assert.equal(annotations.destructiveHint, name === 'game_save', name)
 	}
 	assert.equal(tool('game_sync').runs, 'local')
 	assert.equal(tool('game_sync').cost, 'free')
@@ -49,6 +50,62 @@ test('every command of a game has an argument to say it, and nothing else is tak
 	const sync = asks('game_sync')
 	for (const wrong of [{ branch: '-u' }, { token: 'x' }, { git_url: 'x' }, { force: true }])
 		assert.notDeepEqual(sync({ command: 'push', folder: '/projects/castle', ...wrong }), [])
+})
+
+test('the page of a game is read and changed as the one of an asset, and costs nothing', () => {
+	const { input, output, access, cost, errors, examples } = tool('game_save')
+	assert.deepEqual([access.scope, cost, 'confirm' in input.properties], ['write', 'free', false])
+	const { title, summary, description, media } = input.properties.page.properties
+	assert.deepEqual(
+		[title, summary, description].map((text) => text.maxLength),
+		[120, 300, 20000]
+	)
+	for (const text of [title, summary, description])
+		assert.deepEqual(text.type, ['string', 'null'])
+	// The same changes, with the same limits: only the texts are shorter, and lead to asset_update.
+	const bare = (form) =>
+		Object.fromEntries(
+			Object.entries(form).filter(([key]) => !['description', 'x-fr'].includes(key))
+		)
+	const same = tool('asset_update').input.properties.media
+	assert.deepEqual([media.minItems, media.maxItems], [same.minItems, same.maxItems])
+	assert.deepEqual(
+		Object.entries(media.items.properties).map(([name, form]) => [name, bare(form)]),
+		Object.entries(same.items.properties).map(([name, form]) => [name, bare(form)])
+	)
+	assert.match(media.description, /asset_update/)
+	const page = contract.shapes['game/page']
+	assert.deepEqual(page.required, ['title', 'summary', 'description', 'media'])
+	assert.deepEqual(page.properties.media.items, contract.shapes['media/media'])
+	assert.deepEqual(contract.shapes['game/details'].properties.page, page)
+	assert.deepEqual(output.properties.page, page)
+	const save = asks('game_save')
+	const given = { command: 'present', game_id: 'g1' }
+	for (const change of [
+		{ upload_id: 'u1', caption: 'The keep', cover: true },
+		{ video_url: 'https://example.com/watch' },
+		{ media_id: 'm1', position: 0 },
+		{ media_id: 'm1', remove: true }
+	])
+		assert.deepEqual(save({ ...given, page: { media: [change] } }), [])
+	assert.deepEqual(save({ ...given, page: { title: null, summary: 'Hold the keep.' } }), [])
+	for (const wrong of [
+		{},
+		{ media: [] },
+		{ media: [{}] },
+		{ video: 'x' },
+		{ title: 'x'.repeat(121) }
+	])
+		assert.notDeepEqual(save({ ...given, page: wrong }), [], JSON.stringify(wrong).slice(0, 60))
+	for (const code of [
+		...['asset.media_not_found', 'asset.media_video_url', 'asset.media_cover_image'],
+		...['game_presentation.media_limit', 'game_project.trashed', 'upload.wrong_use']
+	])
+		assert.ok(errors.includes(code), code)
+	assert.ok(examples.some(({ input }) => input.page?.media?.some(({ remove }) => remove)))
+	for (const text of Object.values(section('the-page-of-the-game')))
+		for (const word of ['present', 'media_id', 'upload_id', 'video_url', 'cover', 'position'])
+			assert.ok(text.includes(`\`${word}`), word)
 })
 
 test('one publication takes several targets, and its cost gives the price of each', () => {
@@ -96,7 +153,7 @@ test('what is simplified, postponed or assumed is told before the yes', () => {
 	assert.deepEqual(notes, contract.shapes['game/notes'])
 	assert.deepEqual(notes.required, ['simplified', 'postponed', 'assumed'])
 	for (const text of Object.values(section('on-gripforge')))
-		for (const word of ['notes', 'confirmation', 'decisions.settled', 'codeReason'])
+		for (const word of ['notes', 'confirmation', 'assumptions', 'later'])
 			assert.ok(text.includes(`\`${word}\``), word)
 })
 

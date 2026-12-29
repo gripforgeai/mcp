@@ -19,7 +19,7 @@
   "always_load": false,
   "annotations": {
     "readOnlyHint": false,
-    "destructiveHint": false,
+    "destructiveHint": true,
     "idempotentHint": false,
     "openWorldHint": false
   },
@@ -28,8 +28,8 @@
     "fr": "Créer ou modifier un jeu"
   },
   "description": {
-    "en": "Create a game on GripForge, rename it, put it in the trash or take it out, accept a branch that GripForge proposes, go back to a version. Before trash, accept and roll_back: show what changes, get a clear yes from the user. Nothing is lost: each adds a version, the trash keeps 30 days.",
-    "fr": "Crée un jeu sur GripForge, le renomme, le met à la corbeille ou l'en sort, accepte une branche proposée par GripForge, revient à une version. Avant trash, accept et roll_back : montrer ce qui change et obtenir un oui clair de l'utilisateur. Rien n'est perdu : chacun ajoute une version, et la corbeille garde 30 jours."
+    "en": "Create a game on GripForge, rename it, write its page and choose its images (present), put it in the trash or take it out, accept a branch that GripForge proposes, go back to a version. Before trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.",
+    "fr": "Crée un jeu sur GripForge, le renomme, écrit sa page et choisit ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée par GripForge, revient à une version. Avant trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur."
   },
   "input": {
     "type": "object",
@@ -38,7 +38,7 @@
     "properties": {
       "command": {
         "type": "string",
-        "enum": ["create", "rename", "trash", "restore", "accept", "roll_back"],
+        "enum": ["create", "rename", "present", "trash", "restore", "accept", "roll_back"],
         "description": "What to do. restore takes it out of the trash.",
         "x-fr": "Quoi faire. restore le sort de la corbeille."
       },
@@ -72,6 +72,87 @@
         "pattern": "^[0-9a-f]{40}$",
         "description": "Needed by accept and roll_back: head of the game that the user saw. Changed since: refused.",
         "x-fr": "Nécessaire à accept et roll_back : head du jeu vu par l'utilisateur. Changé depuis : refusé."
+      },
+      "page": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "description": "present: only what changes. null empties a text.",
+        "x-fr": "present : seulement ce qui change. null vide un texte.",
+        "properties": {
+          "title": {
+            "type": ["string", "null"],
+            "maxLength": 120,
+            "description": "null: the name of the game.",
+            "x-fr": "null : le nom du jeu."
+          },
+          "summary": {
+            "type": ["string", "null"],
+            "maxLength": 300,
+            "description": "One or two sentences.",
+            "x-fr": "Une ou deux phrases."
+          },
+          "description": {
+            "type": ["string", "null"],
+            "maxLength": 20000,
+            "description": "The full text.",
+            "x-fr": "Le texte complet."
+          },
+          "media": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 30,
+            "description": "As media of asset_update.",
+            "x-fr": "Comme media d'asset_update.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "media_id": {
+                  "type": "string",
+                  "description": "One of the page.",
+                  "x-fr": "Une de la page."
+                },
+                "upload_id": {
+                  "type": "string",
+                  "description": "New image.",
+                  "x-fr": "Nouvelle image."
+                },
+                "video_url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "description": "New video.",
+                  "x-fr": "Nouvelle vidéo."
+                },
+                "caption": {
+                  "type": ["string", "null"],
+                  "maxLength": 300,
+                  "description": "null: none.",
+                  "x-fr": "null : aucune."
+                },
+                "cover": {
+                  "type": "boolean",
+                  "description": "Image only.",
+                  "x-fr": "Image seulement."
+                },
+                "position": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "0: first.",
+                  "x-fr": "0 : en premier."
+                },
+                "remove": {
+                  "type": "boolean",
+                  "const": true,
+                  "description": "Gone for good.",
+                  "x-fr": "Définitif."
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -82,6 +163,9 @@
     "properties": {
       "game": {
         "$ref": "../../shapes/game.schema.json#/$defs/game"
+      },
+      "page": {
+        "$ref": "../../shapes/game.schema.json#/$defs/page"
       },
       "warnings": {
         "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
@@ -97,6 +181,15 @@
     "game_project.conflict",
     "game_project.unrelated",
     "game_project.version_not_found",
+    "asset.media_not_found",
+    "game_presentation.media_limit",
+    "asset.media_video_url",
+    "asset.media_cover_image",
+    "upload.not_found",
+    "upload.incomplete",
+    "upload.not_pending",
+    "upload.wrong_use",
+    "upload.content_refused",
     "game_project.no_room",
     "game_project.git_unavailable",
     "auth.scope",
@@ -227,6 +320,101 @@
           "updated_at": "$any",
           "trashed_at": "$any",
           "url": "$any"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "present",
+      "given": "games",
+      "title": {
+        "en": "Write the page of a game, with an image and a video",
+        "fr": "Écrire la page d'un jeu, avec une image et une vidéo"
+      },
+      "input": {
+        "command": "present",
+        "game_id": "$fixture.game",
+        "page": {
+          "title": "Castle at dusk",
+          "summary": "Hold the keep until dawn.",
+          "media": [
+            {
+              "upload_id": "$fixture.uploadMedia",
+              "caption": "The keep",
+              "cover": true
+            },
+            {
+              "video_url": "$fixture.videoUrl"
+            }
+          ]
+        }
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "page": {
+          "title": "Castle at dusk",
+          "summary": "Hold the keep until dawn.",
+          "description": null,
+          "media": "$any"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "media-order",
+      "given": "games",
+      "title": {
+        "en": "Put an image first, and take another one off",
+        "fr": "Mettre une image en premier, et en retirer une autre"
+      },
+      "input": {
+        "command": "present",
+        "game_id": "$fixture.game",
+        "page": {
+          "media": [
+            {
+              "media_id": "$fixture.gamemedia",
+              "remove": true
+            },
+            {
+              "media_id": "$fixture.gamemedia2",
+              "position": 0,
+              "cover": true
+            }
+          ]
+        }
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "page": {
+          "title": null,
+          "summary": null,
+          "description": null,
+          "media": [
+            {
+              "media_id": "$any",
+              "kind": "image",
+              "url": "$any",
+              "caption": null,
+              "cover": true
+            }
+          ]
         },
         "warnings": []
       }

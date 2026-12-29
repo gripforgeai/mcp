@@ -21,7 +21,7 @@ Change what pays a generation first (subscription usage, included creations or c
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `spend_first` | `"quota" \| "included" \| "credits"` | no | Order. quota: weekly usage, included creations, credits. included: creations, usage, credits. credits: credits, usage, creations. |
+| `spend_first` | `"quota" \| "included" \| "credits"` | no | quota: weekly usage, included creations, credits. included: creations, usage, credits. credits: credits, usage, creations. |
 | `alert_percent` | `integer` | no | Part of the weekly usage, in percent, from which the answers warn that the limit is near. 80 by default. |
 
 ## Result
@@ -40,7 +40,7 @@ Change what pays a generation first (subscription usage, included creations or c
 | Code | What to do |
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

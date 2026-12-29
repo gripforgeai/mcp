@@ -151,7 +151,7 @@
             },
             "community_id": {
               "type": "string",
-              "description": "Published version, to pass to asset_get or asset_add. Only with scope community.",
+              "description": "Published version, for asset_get or asset_add. Only with scope community.",
               "x-fr": "Version publiée, à passer à asset_get ou asset_add. Seulement avec scope community."
             },
             "version": {
@@ -179,7 +179,7 @@
             },
             "project_id": {
               "type": ["string", "null"],
-              "description": "Project of \"My assets\" it is sorted into. Null: none. Only with scope mine.",
+              "description": "Its project of \"My assets\". Null: none. Only with scope mine.",
               "x-fr": "Projet de « Mes assets » où il est rangé. Null : aucun. Seulement avec scope mine."
             },
             "tags": {

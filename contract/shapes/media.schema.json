@@ -16,7 +16,7 @@
         },
         "url": {
           "type": "string",
-          "description": "Address of the image, which may expire, or of the page of the video.",
+          "description": "The image, an address that may expire, or the page of the video.",
           "x-fr": "Adresse de l'image, qui peut expirer, ou de la page de la vidéo."
         },
         "caption": {
@@ -24,7 +24,7 @@
         },
         "cover": {
           "type": "boolean",
-          "description": "True for the image shown on the card of the asset. One at most; without one, the first image.",
+          "description": "The image of the card. One at most; without one, the first image.",
           "x-fr": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
         }
       },

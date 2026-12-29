@@ -152,6 +152,38 @@ test('the plan is closed: a field that the contract does not name is refused, wh
 	assert.match(contract.shapes['game/plan'].description, /^A plan, whole\. Closed/)
 })
 
+test('what the plan assumed, and what comes later, is told with the plan, free, whatever its size', () => {
+	for (const { id } of given) {
+		const { assumptions, later } = filled(id)
+		assert.ok(Array.isArray(assumptions) && Array.isArray(later), id)
+		for (const name of ['assumptions', 'later']) {
+			const values = filled(id)
+			delete values[name]
+			assert.notDeepEqual(problemsOf(planned, values), [], `${id}: ${name}`)
+		}
+	}
+	const told = filled('kits-only')
+	assert.equal(told.plan, null)
+	told.assumptions = [{ id: 'view', choice: 'flight', text: 'The ship is seen from behind.' }]
+	told.later = [
+		{ title: 'Two players', what: 'Playing together online.', simpler: false, step: null },
+		{ title: 'Boats', what: 'Waves that carry them.', simpler: true, step: 'boats' }
+	]
+	assert.deepEqual(problemsOf(planned, told), [])
+	delete told.later[0].simpler
+	assert.notDeepEqual(problemsOf(planned, told), [])
+	// The request goes with the plan that a builder reads again, word for word.
+	const values = filled('calculated')
+	values.plan.request = { prompt: 'A castle', plan: '- A moat' }
+	assert.deepEqual(problemsOf(planned, values), [])
+	values.plan.request = { prompt: 'A castle', user: 'u1' }
+	assert.notDeepEqual(problemsOf(planned, values), [])
+	const { sections } = contract.guides.find(({ id }) => id === 'game')
+	for (const id of ['the-plan', 'on-gripforge'])
+		for (const text of Object.values(sections.find((section) => section.id === id).text))
+			for (const word of ['`assumptions`', '`later`']) assert.ok(text.includes(word), id)
+})
+
 test('a plan that is too long gives a summary and its file, and the file always has it whole', () => {
 	const { plan: whole, file } = shape.properties
 	assert.match(whole.description, /up to 20,000 characters.*null, see summary and file/)

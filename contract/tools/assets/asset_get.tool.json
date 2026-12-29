@@ -102,7 +102,7 @@
       },
       "project_id": {
         "type": ["string", "null"],
-        "description": "Project of \"My assets\" it is sorted into. Null: none, or a published asset.",
+        "description": "Its project of \"My assets\". Null: none, or a published asset.",
         "x-fr": "Projet de « Mes assets » où il est rangé. Null : aucun, ou un asset publié."
       },
       "description": {
@@ -150,7 +150,7 @@
             },
             "version_id": {
               "type": "string",
-              "description": "Id of the version: what versionId takes in the params of a generator.",
+              "description": "What versionId takes in the params of a generator.",
               "x-fr": "Id de la version : ce que prend versionId dans les params d'un générateur."
             },
             "status": {
@@ -210,7 +210,7 @@
           }
         },
         "maxItems": 50,
-        "description": "The 50 last ones, latest first. Only the one read, for a published asset.",
+        "description": "The last 50, latest first. Published asset: only the one read.",
         "x-fr": "Les 50 dernières, la plus récente en premier. Seulement celle lue, pour un asset publié."
       },
       "files": {
@@ -233,7 +233,7 @@
             },
             "map": {
               "type": ["string", "null"],
-              "description": "Map of a texture (color, normal, roughness, orm…) or face of a sky (px, nx…) that it holds.",
+              "description": "Map of a texture (color, normal, orm…) or face of a sky (px, nx…).",
               "x-fr": "Carte d'une texture (color, normal, roughness, orm…) ou face d'un ciel (px, nx…) qu'il porte."
             },
             "content_type": {
@@ -248,7 +248,7 @@
             },
             "url": {
               "type": ["string", "null"],
-              "description": "Send no key to it. Null when this file cannot be downloaded, or while it is being prepared. Compressed: name, size_bytes and sha256 are its own.",
+              "description": "Send no key to it. Null: not downloadable, or being prepared. Compressed: name, size_bytes and sha256 are its own.",
               "x-fr": "Ne pas y envoyer la clé. Null si ce fichier ne se télécharge pas, ou est en préparation. Compressé : name, size_bytes et sha256 sont les siens."
             },
             "url_expires_at": {
@@ -266,12 +266,12 @@
         "items": {
           "$ref": "../../shapes/media.schema.json#/$defs/media"
         },
-        "description": "Images and videos of its page, in their order. asset_update (media) changes them.",
+        "description": "Images and videos of its page, in order. asset_update changes them.",
         "x-fr": "Images et vidéos de sa fiche, dans leur ordre. asset_update (media) les change."
       },
       "pack_version_id": {
         "type": ["string", "null"],
-        "description": "Only for a pack of the user: id of the version whose content was read. It is the base_version_id of pack_save.",
+        "description": "Pack of the user: version whose content was read, the base_version_id of pack_save.",
         "x-fr": "Seulement pour un pack de l'utilisateur : id de la version dont le contenu a été lu. C'est le base_version_id de pack_save."
       },
       "pack_items": {
@@ -310,7 +310,7 @@
             "latest_version": {
               "type": ["integer", "null"],
               "minimum": 1,
-              "description": "Its latest ready version: higher than version, the item can be updated. Null in another space.",
+              "description": "Latest ready version: if higher, the item can be updated. Null in another space.",
               "x-fr": "Sa dernière version prête : plus haute que version, l'élément peut être mis à jour. Null dans un autre espace."
             },
             "published": {
@@ -320,7 +320,7 @@
             }
           }
         },
-        "description": "Only for a pack: its content, to read item by item with asset_id and version, or community_id. Both are null for a deleted asset.",
+        "description": "Only for a pack: each item is read with asset_id and version, or community_id. Both null: deleted asset.",
         "x-fr": "Seulement pour un pack : son contenu, à lire un par un avec asset_id et version, ou community_id. Les deux sont null pour un asset supprimé."
       },
       "warnings": {

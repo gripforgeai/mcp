@@ -117,7 +117,7 @@
             }
           }
         },
-        "description": "What is deleted, or would be: a whole version, or only its original file.",
+        "description": "What is deleted, or would be: a version, or only its original file.",
         "x-fr": "Ce qui est supprimé, ou le serait : une version entière, ou seulement son fichier d'origine."
       },
       "kept": {
@@ -169,7 +169,7 @@
         "items": {
           "type": "string"
         },
-        "description": "What will no longer be possible afterwards, in sentences: tell them to the user before they say yes.",
+        "description": "What will no longer be possible, in sentences: tell the user before their yes.",
         "x-fr": "Ce qui ne sera plus possible ensuite, en phrases : les dire à l'utilisateur avant son oui."
       },
       "freed_bytes": {
@@ -178,12 +178,12 @@
       },
       "confirm": {
         "type": ["string", "null"],
-        "description": "Preview: what to send back to delete exactly this. Null when nothing can be deleted, or once it is done.",
+        "description": "Preview: what to send back to delete exactly this. Else null.",
         "x-fr": "Aperçu : ce qu'il faut renvoyer pour supprimer exactement cela. Null si rien ne peut être supprimé, ou une fois que c'est fait."
       },
       "url": {
         "type": ["string", "null"],
-        "description": "With target asset: the page where the user deletes the whole asset. Null otherwise.",
+        "description": "Target asset: the page where the user deletes it. Else null.",
         "x-fr": "Avec target asset : la page où l'utilisateur supprime l'asset entier. Null sinon."
       },
       "warnings": {

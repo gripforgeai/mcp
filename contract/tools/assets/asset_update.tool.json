@@ -115,7 +115,7 @@
         "type": "array",
         "minItems": 1,
         "maxItems": 30,
-        "description": "Images and videos of the page to add, change or remove, done in this order. Those not named stay as they are. asset_get lists them.",
+        "description": "Images and videos of the page to add, change or remove, in this order. Those not named stay as they are. asset_get lists them.",
         "x-fr": "Images et vidéos de la fiche à ajouter, changer ou retirer, dans cet ordre. Celles qui ne sont pas nommées restent telles quelles. asset_get les liste.",
         "items": {
           "type": "object",
@@ -196,7 +196,7 @@
         "items": {
           "$ref": "../../shapes/media.schema.json#/$defs/media"
         },
-        "description": "With media: every image and video of the page afterwards, in its order.",
+        "description": "With media: the whole page afterwards, in order.",
         "x-fr": "Avec media : toutes les images et vidéos de la fiche ensuite, dans leur ordre."
       },
       "warnings": {

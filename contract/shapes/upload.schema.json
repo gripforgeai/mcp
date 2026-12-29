@@ -61,7 +61,7 @@
         "nz",
         "blend"
       ],
-      "description": "What it is: a map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze.",
+      "description": "A map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze.",
       "x-fr": "Ce que c'est : une carte de texture, une face de ciel, ou blend, la source Blender d'un modèle. Nécessaire, sauf avec analyze."
     },
     "zipPath": {
@@ -83,7 +83,7 @@
         "type": "string"
       },
       "maxItems": 20,
-      "description": "HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: those of the version before.",
+      "description": "HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as the version before.",
       "x-fr": "HUD seulement : version_id de chaque HUD qu'il utilise, lu dans une analyse ou asset_get. Absent : ceux de la version d'avant."
     },
     "analyze": {

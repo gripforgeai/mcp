@@ -40,7 +40,7 @@ Find assets (3D models, textures, skies, animations, HUD, images, sounds) among 
 | --- | --- | --- | --- |
 | `assets` | `object[]` | yes |  |
 | `assets[].asset_id` | `string` | yes |  |
-| `assets[].community_id` | `string` | no | Published version, to pass to asset_get or asset_add. Only with scope community. |
+| `assets[].community_id` | `string` | no | Published version, for asset_get or asset_add. Only with scope community. |
 | `assets[].version` | `integer \| null` | no |  |
 | `assets[].name` | `string` | yes |  |
 | `assets[].category` | `string` | yes |  |
@@ -48,7 +48,7 @@ Find assets (3D models, textures, skies, animations, HUD, images, sounds) among 
 | `assets[].status` | `"processing" \| "ready" \| "failed" \| null` | no |  |
 | `assets[].proposal` | `boolean` | no |  |
 | `assets[].studio_url` | `string \| null` | no |  |
-| `assets[].project_id` | `string \| null` | no | Project of "My assets" it is sorted into. Null: none. Only with scope mine. |
+| `assets[].project_id` | `string \| null` | no | Its project of "My assets". Null: none. Only with scope mine. |
 | `assets[].tags` | `string[]` | no |  |
 | `assets[].size_bytes` | `integer \| null` | no |  |
 | `assets[].thumbnail_url` | `string \| null` | no | Signed address, for a short time. |
@@ -68,7 +68,7 @@ Find assets (3D models, textures, skies, animations, HUD, images, sounds) among 
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
 | `asset.category_not_found` | Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search "asset labels" gives their main types and licenses. If asset_add, clip_extract, material_extract or pack_save answers this, nothing was made: the site has closed the category that the new asset needs. Tell the user. |
 | `asset.asset_project_not_found` | There is no such project in the space of this key. Read its project_id with project_list, then call again. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |

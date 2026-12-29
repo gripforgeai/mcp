@@ -63,7 +63,7 @@
     "properties": {
       "deleted": {
         "type": "boolean",
-        "description": "false: a preview, nothing was removed. true: the member is out of the space, or the invitation is cancelled.",
+        "description": "false: a preview, nothing was removed. true: the member is out, or the invitation cancelled.",
         "x-fr": "false : un aperçu, rien n'a été retiré. true : le membre est sorti de l'espace, ou l'invitation est annulée."
       },
       "member": {

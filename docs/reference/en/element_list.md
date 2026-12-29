@@ -44,9 +44,9 @@ Elements inside a 3D model or an animation: clips, skeleton and bones, materials
 | `skeleton.rig` | `string \| null` | yes | humanoid, quadruped, bird or custom. Null: not known. |
 | `skeleton.bones` | `string[]` | yes |  |
 | `materials` | `object[]` | yes |  |
-| `materials[].index` | `integer` | yes | Its rank in the file: it tells one material, even without a name. |
+| `materials[].index` | `integer` | yes | Its rank in the file, even without a name. |
 | `materials[].name` | `string \| null` | yes | Null: it has no name. Two materials may have the same. |
-| `materials[].maps` | `string[]` | yes | Images it has: color, normal, orm, occlusion, emissive… Empty: a plain colour. |
+| `materials[].maps` | `string[]` | yes | color, normal, orm, occlusion, emissive… Empty: a plain colour. |
 | `lods` | `object[]` | yes | Levels of detail in the file, 0 first. Empty: none. |
 | `lods[].level` | `integer` | yes |  |
 | `lods[].triangles` | `integer` | yes |  |
@@ -66,7 +66,7 @@ Elements inside a 3D model or an animation: clips, skeleton and bones, materials
 | `asset.version_not_found` | This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search. |
 | `asset.version_not_ready` | This version is still being prepared, or its preparation failed. Read its status with asset_get, then use a version that is ready. |
 | `asset.element_source` | Nothing was made: an asset given is not of the kind that this tool takes, its file cannot be read, or the files weigh more than 256 MiB together: the message then says so, and only the studio (studio_open) can do it. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add. |
-| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
