@@ -47,7 +47,9 @@ export async function createProgram({ entry, env, log, patience }: ProgramOption
 	const program = usesDelivered ? delivered.program : studioWindow
 	const refusal = usesDelivered ? delivered.refusal : undefined
 	const allowLocal = isPlainLocal(settings.address)
-	const window = program
+	/** The windows that were opened: each one settles when it is gone. */
+	const shown: Promise<void>[] = []
+	const made = program
 		? createStudioWindow({
 				program,
 				gpu,
@@ -61,6 +63,14 @@ export async function createProgram({ entry, env, log, patience }: ProgramOption
 				refusal
 			})
 		: null
+	const window = made && {
+		...made,
+		async open(...args: Parameters<typeof made.open>) {
+			const opening = await made.open(...args)
+			if (opening.inWindow) shown.push(opening.ended)
+			return opening
+		}
+	}
 	const closed = createClosedWindows()
 	// Once: the list of the tools does not change while the program runs.
 	const studios = await hasGraphicalSession(env, window)
@@ -92,6 +102,10 @@ export async function createProgram({ entry, env, log, patience }: ProgramOption
 		studios,
 		/** Makes the MCP server of one connection. */
 		relay,
+		/** Settles once no window is open and no game is served: what a call started may outlive its answer. */
+		async ended() {
+			await Promise.all([sdk.ended(), ...shown])
+		},
 		close() {
 			void hosted.close()
 			window?.close()

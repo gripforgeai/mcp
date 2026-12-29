@@ -256,6 +256,8 @@ export function createSdk({
 		list,
 		download,
 		run,
+		/** Settles once no game is served any more. */
+		ended: runner.ended,
 		/** Nothing goes on without this program: no download, no game served. */
 		close() {
 			installer.close()

@@ -130,7 +130,9 @@
     "GITHUB_REF_NAME",
     "GITHUB_SHA",
     "PUBLISHER_VERSION",
-    "PUBLISHER_SHA256"
+    "PUBLISHER_SHA256",
+    "LC_ALL",
+    "LC_MESSAGES"
   ],
   "exceptions": [
     {

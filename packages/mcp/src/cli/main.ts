@@ -76,7 +76,15 @@ export async function main(args: string[], entry: string): Promise<number> {
 			}))
 	}
 
-	const fail = (exit: number, code: string, message: string, fix?: string) => {
+	/** What was typed may be quoted, and a key may have been pasted there. */
+	const hideKey = (text: string) => {
+		const key = env.GRIPFORGE_API_KEY?.trim()
+		const known = key ? text.replaceAll(key, '[key]') : text
+		return known.replace(/\bgfc?_[\w-]+/g, '[key]')
+	}
+
+	const fail = (exit: number, code: string, typed: string, fix?: string) => {
+		const message = hideKey(typed)
 		const error = { code, message, ...(fix && { how_to_fix: fix }) }
 		if (json) cli.answer({ ok: false, error }, '')
 		else cli.note(`gripforge: ${message}${fix ? `\n${fix}` : ''}`)
