@@ -1,6 +1,8 @@
 // game_sync: the real Git of the computer, and a repository served as GripForge serves it. The tool is planned: the
 // program does not list it, so it is called here from a manifest where it is served.
 import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import test from 'node:test'
@@ -182,6 +184,67 @@ test('pull brings what changed; push and pull never replace a change of the othe
 	// Now both sides have a commit: this tool merges nothing by itself.
 	assert.equal((await failureOf(call({ command: 'pull', folder: place }))).code, 'game.behind')
 	assert.equal(readFileSync(join(place, 'project.gripforge'), 'utf8'), '{"mine":1}\n')
+})
+
+/** Git as the agent runs it in the folder: no key, no question, and no way out when `offline`. */
+async function byHand(place, args, offline = true) {
+	const env = { ...GIT_ENV, GIT_TERMINAL_PROMPT: '0' }
+	const closed = offline ? ['-c', 'protocol.allow=never'] : []
+	// Not a call that blocks: the server that answers Git is in this process.
+	const child = spawn('git', ['-C', place, ...closed, ...args], {
+		env,
+		stdio: ['ignore', 'pipe', 'ignore']
+	})
+	let stdout = ''
+	child.stdout.setEncoding('utf8').on('data', (text) => (stdout += text))
+	const [status] = await once(child, 'close')
+	return { status, stdout }
+}
+
+test('both sides changed: after the pull that is refused, a merge without network settles it, then push', async (t) => {
+	const { place, clone, call, commit, bare } = await setUp(t)
+	await clone()
+	const theirs = commit({ 'project.gripforge': '{"theirs":1}\n', 'moat.txt': 'water' })
+	writeFileSync(join(place, 'project.gripforge'), '{"mine":1}\n')
+	const refusal = await failureOf(call({ command: 'push', folder: place, message: 'Mine' }))
+	assert.equal(refusal.code, 'game.behind')
+	assert.match(refusal.how_to_fix, /Pull first.*git merge origin\/main.*push/)
+	// The folder keeps no right: only the tool can fetch.
+	assert.notEqual((await byHand(place, ['fetch', 'origin'], false)).status, 0)
+	assert.equal((await failureOf(call({ command: 'pull', folder: place }))).code, 'game.behind')
+
+	assert.notEqual((await byHand(place, ['merge', 'origin/main'])).status, 0)
+	assert.equal(
+		(await byHand(place, ['diff', '--name-only', '--diff-filter=U'])).stdout,
+		'project.gripforge\n'
+	)
+	writeFileSync(join(place, 'project.gripforge'), '{"mine":1,"theirs":1}\n')
+	assert.equal((await byHand(place, ['add', 'project.gripforge'])).status, 0)
+	assert.equal((await byHand(place, ['commit', '--no-edit'])).status, 0)
+	const sent = await call({ command: 'push', folder: place })
+	assert.equal(git(bare, 'rev-parse', 'main'), sent.commit)
+	assert.equal(git(bare, 'rev-parse', 'main^2'), theirs)
+	assert.equal(git(bare, 'show', 'main:project.gripforge'), '{"mine":1,"theirs":1}')
+	assert.equal(git(bare, 'show', 'main:moat.txt'), 'water')
+})
+
+test('both sides changed, and it cannot be settled: the work goes to its own branch, main does not move', async (t) => {
+	const { place, clone, call, commit, bare } = await setUp(t)
+	await clone()
+	const theirs = commit({ 'project.gripforge': '{"theirs":1}\n' })
+	writeFileSync(join(place, 'project.gripforge'), '{"mine":1}\n')
+	await failureOf(call({ command: 'push', folder: place, message: 'Mine' }))
+	await failureOf(call({ command: 'pull', folder: place }))
+	assert.notEqual((await byHand(place, ['merge', 'origin/main'])).status, 0)
+	assert.equal((await byHand(place, ['merge', '--abort'])).status, 0)
+	const { branch, commit: mine } = await call({
+		command: 'push',
+		folder: place,
+		branch: 'work/mine'
+	})
+	assert.equal(branch, 'work/mine')
+	assert.equal(git(bare, 'rev-parse', 'work/mine'), mine)
+	assert.equal(git(bare, 'rev-parse', 'main'), theirs)
 })
 
 test('pull goes to another branch, to try what GripForge proposes', async (t) => {

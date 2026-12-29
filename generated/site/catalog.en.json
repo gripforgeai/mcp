@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:4753f82b8e3bb353b1c16d3869a74dbec6969893b82cf613049db24496e3c446",
+  "fingerprint": "sha256:1bd3565bb262f516a26ba32b58ae460ea1ed96031de5d9365f07cce2d8c51d6a",
   "language": "en",
   "categories": [
     {
@@ -14659,7 +14659,7 @@
             },
             {
               "code": "game.behind",
-              "how_to_fix": "Nothing was sent nor replaced. Pull first. If both sides changed, git merge in the folder, with the user when a file has a conflict, then push. Never force."
+              "how_to_fix": "Nothing was sent nor replaced. Pull first. If pull says this again, both sides changed: in the folder, git merge origin/main (or the branch named), without network. Settle each file in conflict with the user, git add, git commit, then push. If it cannot be settled: git merge --abort, push to a branch of its own, then accept with game_save. Never force."
             },
             {
               "code": "game.changes_left",

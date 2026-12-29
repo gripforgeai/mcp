@@ -234,6 +234,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: `sources`, in `game_plan`: the other games and the assets of the user to draw from. `parts`, in a cost to confirm: the price of each
   thing when several are paid at once. `notes`, there too: what a game will have simplified, postponed or assumed. The
   free plan says it first, in `assumptions` and `later`.
+- Changed: `game.behind` and the recipe of a game say each step when both sides changed: merge in the folder without network, or a
+  branch of its own.
 - Added: `share` and `unshare` in `game_save` put the web version of a game online and take it off. `game_publish` never does it.
 - Added: `export` in `sdk_run`, the web archive of a project on this computer, with a version of the SDK that has it.
 - Added: `details.clone` in `game_list`, whether `game_sync` may take the game, and why not. Warning `game.simpler`.

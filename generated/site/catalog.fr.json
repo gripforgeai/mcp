@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:4753f82b8e3bb353b1c16d3869a74dbec6969893b82cf613049db24496e3c446",
+  "fingerprint": "sha256:1bd3565bb262f516a26ba32b58ae460ea1ed96031de5d9365f07cce2d8c51d6a",
   "language": "fr",
   "categories": [
     {
@@ -14659,7 +14659,7 @@
             },
             {
               "code": "game.behind",
-              "how_to_fix": "Rien n'a été envoyé ni remplacé. Faire d'abord pull. Si les deux côtés ont changé, git merge dans le dossier, avec l'utilisateur quand un fichier est en conflit, puis push. Ne jamais forcer."
+              "how_to_fix": "Rien n'a été envoyé ni remplacé. Faire d'abord pull. Si pull le redit, les deux côtés ont changé : dans le dossier, git merge origin/main (ou la branche nommée), sans réseau. Régler chaque fichier en conflit avec l'utilisateur, git add, git commit, puis push. Si cela ne se règle pas : git merge --abort, push vers une branche à part, puis accept avec game_save. Ne jamais forcer."
             },
             {
               "code": "game.changes_left",
