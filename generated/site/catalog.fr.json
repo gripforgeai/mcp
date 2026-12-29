@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:1ddd8085456ada9083a087565ce53cf8125b9f910d9a2abc653c5d2bc12647b6",
+  "fingerprint": "sha256:fadb63faf7d54fb8c44deb47541caa80710bc4d19baffd0628e24d460a72b537",
   "language": "fr",
   "categories": [
     {
@@ -14449,7 +14449,7 @@
         {
           "name": "game_sync",
           "title": "Prendre un jeu sur ce poste, le renvoyer",
-          "description": "Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : clone dans un nouveau dossier, pull, push. Pour les abonnés, gratuit. Ne remplace jamais un changement fait d'un côté ou de l'autre. Recette : mcp/guides/game.",
+          "description": "Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : clone dans un nouveau dossier, pull, push. Avec l'abonnement, ou le jeu débloqué. Ne remplace jamais un changement fait d'un côté ou de l'autre. Recette : mcp/guides/game.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "local",
@@ -14587,7 +14587,11 @@
             },
             {
               "code": "game.subscriber_only",
-              "how_to_fix": "C'est réservé aux abonnés, sans rien coûter de plus. Le dire à l'utilisateur, lui donner le lien de « url », et ne pas chercher un autre moyen."
+              "how_to_fix": "Avoir ce jeu sur un ordinateur demande l'abonnement, ou son déblocage en crédits, sur le site. Le dire à l'utilisateur, lui donner message et le lien de « url ». Ne jamais payer de soi-même, et ne pas chercher un autre moyen."
+            },
+            {
+              "code": "game.free_not_cloned",
+              "how_to_fix": "Un jeu fait gratuitement ne se clone pas : il se joue et se modifie sur le site. Le dire à l'utilisateur, lui donner message et le lien de « url ». Ne jamais rien payer de soi-même, et ne pas chercher un autre moyen."
             },
             {
               "code": "game_project.no_room",

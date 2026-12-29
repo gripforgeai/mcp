@@ -253,3 +253,24 @@ test('with the subscription, a game is planned, made and changed without a price
 	assert.match(section('the-assets-of-the-game').fr, /que si la réponse porte `confirmation`/)
 	assert.match(tool('game_plan').description.en, /with the subscription, ask nothing/)
 })
+
+test('a game on the computer: the subscription or the game unlocked, never a game made for free, and an agent never pays', () => {
+	const { errors } = tool('game_sync')
+	for (const code of ['game.subscriber_only', 'game.free_not_cloned']) {
+		assert.ok(errors.includes(code), code)
+		const { en, fr } = contract.errors.find((error) => error.code === code).how_to_fix
+		assert.match(en, /"url".*Never pay/, code)
+		assert.match(fr, /« url ».*Ne jamais (?:rien )?payer/, code)
+	}
+	const { en, fr } = section('on-gripforge')
+	assert.match(
+		en,
+		/unlocked with credits.*made for free is not cloned.*Never pay for the unlocking yourself/
+	)
+	assert.match(
+		fr,
+		/déblocage de ce jeu en crédits.*gratuitement ne se clone pas.*Ne jamais payer ce déblocage/
+	)
+	for (const text of [en, fr])
+		assert.doesNotMatch(text, /reserved to subscribers|réservé aux abonnés/)
+})

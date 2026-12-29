@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:1ddd8085456ada9083a087565ce53cf8125b9f910d9a2abc653c5d2bc12647b6",
+  "fingerprint": "sha256:fadb63faf7d54fb8c44deb47541caa80710bc4d19baffd0628e24d460a72b537",
   "language": "en",
   "categories": [
     {
@@ -14449,7 +14449,7 @@
         {
           "name": "game_sync",
           "title": "Take a game on this computer, send it back",
-          "description": "Take a game of GripForge on this computer and send the changes back, with Git: clone in a new folder, pull, push. For subscribers, free. Never replaces a change of either side. Recipe: mcp/guides/game.",
+          "description": "Take a game of GripForge on this computer and send the changes back, with Git: clone, pull, push. With a subscription, or the game unlocked. Never replaces a change of either side. Recipe: mcp/guides/game.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "local",
@@ -14587,7 +14587,11 @@
             },
             {
               "code": "game.subscriber_only",
-              "how_to_fix": "This is reserved to subscribers, and costs them nothing more. Tell the user, give them the link in \"url\", and do not look for another way."
+              "how_to_fix": "Having this game on a computer takes the subscription, or unlocking it with credits, on the site. Tell the user, give them message and the link in \"url\". Never pay for it yourself, and do not look for another way."
+            },
+            {
+              "code": "game.free_not_cloned",
+              "how_to_fix": "A game made for free cannot be cloned: it can be played and changed on the site. Tell the user, give them message and the link in \"url\". Never pay for anything yourself, and do not look for another way."
             },
             {
               "code": "game_project.no_room",

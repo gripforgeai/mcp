@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Take a game of GripForge on this computer and send the changes back, with Git: clone in a new folder, pull, push. For subscribers, free. Never replaces a change of either side. Recipe: mcp/guides/game.
+Take a game of GripForge on this computer and send the changes back, with Git: clone, pull, push. With a subscription, or the game unlocked. Never replaces a change of either side. Recipe: mcp/guides/game.
 
 |  |  |
 | --- | --- |
@@ -57,7 +57,8 @@ Take a game of GripForge on this computer and send the changes back, with Git: c
 | `game_project.not_found` | No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean. |
 | `game_project.trashed` | This game is in the trash. Ask the user whether to take it out: game_save, command restore. |
 | `game_project.branch_not_found` | This branch is not in the game: it may have been accepted already. Read its branches with game_list and its game_id. |
-| `game.subscriber_only` | This is reserved to subscribers, and costs them nothing more. Tell the user, give them the link in "url", and do not look for another way. |
+| `game.subscriber_only` | Having this game on a computer takes the subscription, or unlocking it with credits, on the site. Tell the user, give them message and the link in "url". Never pay for it yourself, and do not look for another way. |
+| `game.free_not_cloned` | A game made for free cannot be cloned: it can be played and changed on the site. Tell the user, give them message and the link in "url". Never pay for anything yourself, and do not look for another way. |
 | `game_project.no_room` | The space has no room left for this. Tell the user: they can empty the trash or delete assets on the site. Reading and cloning still work. |
 | `game_project.git_unavailable` | The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made. |
 | `file.write_failed` | Check that the disk has room left and that this folder can be written, or choose another folder, then call again. |
