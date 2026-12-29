@@ -41,18 +41,20 @@ export interface Shapes {
 		lang?: "fr" | "en"
 		quality?: "standard" | "high"
 		sdkVersion?: string
+		/** What the user allows to draw from. Never changed. */
+		sources?: Shapes['game/sources']
 	}
 	/** result.values of a build. */
 	'game/built': {
-		/** proposed: a large change, nothing is done before the user accepts proposal. blocked, limit: some steps are left. */
-		state: "built" | "blocked" | "limit" | "proposed"
+		/** partial: the game plays, some parts wait. proposed: nothing is done before the user accepts proposal. blocked, limit: steps are left. */
+		state: "built" | "partial" | "blocked" | "limit" | "proposed"
 		/** main for the first build of a game, else ia/…: the user looks at it, then accepts it. */
 		branch: string
 		commit: string | null
 		reason: string | null
 		steps: ({
 			id: string
-			state: "done" | "blocked"
+			state: "done" | "aside" | "blocked"
 			commit: string | null
 			reason: string | null
 			/** What nobody has tried by playing yet. */
@@ -67,9 +69,16 @@ export interface Shapes {
 			id: string
 			change: string
 			steps: string[]
+			/** What this would leave for later. */
+			later: string | null
 		} | null
 		/** Steps left to do. */
 		remaining: number
+		/** What the game does not have yet. Empty: nothing is missing. */
+		later: {
+			title: string
+			what: string
+		}[]
 	}
 	'game/details': {
 		/** Not main. ia/…: what GripForge proposes, to accept with game_save. */
@@ -429,9 +438,9 @@ export interface Shapes {
 		/** Null: never published as it is now. */
 		version: number | null
 		commit: string | null
-		/** unavailable: coming soon, no price. reason: why, or the last failure. */
+		/** unavailable: not to ask for. reason: why, or the last failure. */
 		targets: Shapes['game/target'][]
-		/** One archive, every target. */
+		/** One archive, every target. url: 10 minutes. */
 		zip: {
 			url: string
 			size_bytes: number

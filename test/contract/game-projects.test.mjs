@@ -80,8 +80,12 @@ test('a target without a price is unavailable, and every way to fail has its tex
 	const soon = { target: 'apk', state: 'unavailable', credits: null, note: 'Coming soon.' }
 	assert.deepEqual(problemsOf(target, { ...soon, reason: 'game.export_soon' }), [])
 	const reasons = contract.errors.filter(({ code }) => code.startsWith('game.export_'))
-	assert.equal(reasons.length, 10)
-	for (const { code, how_to_fix: fix } of reasons.filter(({ code }) => !code.endsWith('_soon'))) {
+	assert.equal(reasons.length, 12)
+	// Why a target is not open: nothing was started, so there is nothing to give back.
+	const closed = /_(soon|no_price|service_down)$/
+	const refused = tool('game_publish').errors.filter((code) => closed.test(code))
+	assert.equal(refused.length, 3)
+	for (const { code, how_to_fix: fix } of reasons.filter(({ code }) => !closed.test(code))) {
 		assert.match(fix.en, /credits are given back/, code)
 		assert.match(fix.fr, /crédits sont rendus/, code)
 	}
@@ -114,6 +118,8 @@ test('game.build: the example of the recipe is what the shape takes, in both lan
 	const agreed = 'a'.repeat(24)
 	assert.deepEqual(problemsOf(params, { ...base, planJobId: 'gen_1', quality: 'high' }), [])
 	assert.deepEqual(problemsOf(params, { ...base, change: 'Dig a moat.', agreed }), [])
+	const sources = { games: ['g2'], assets: ['a1'] }
+	assert.deepEqual(problemsOf(params, { ...base, planJobId: 'gen_1', sources }), [])
 	for (const wrong of [
 		{ planJobId: 'gen_1', change: 'Dig a moat.' },
 		{ change: 'Dig a moat.', agreed: 'yes' },
@@ -125,10 +131,28 @@ test('game.build: the example of the recipe is what the shape takes, in both lan
 
 test('a build says what is left undone, and a large change waits for a yes', () => {
 	const built = validator.compile(contract.shapes['game/built'])
-	const base = { branch: 'ia/0a1b2c3d', commit: null, reason: null, steps: [], remaining: 2 }
-	const proposal = { id: 'a'.repeat(24), change: 'Dig a moat.', steps: ['Dig', 'Fill'] }
+	const base = {
+		branch: 'ia/0a1b2c3d',
+		commit: null,
+		reason: null,
+		steps: [],
+		remaining: 2,
+		later: []
+	}
+	const proposal = {
+		id: 'a'.repeat(24),
+		change: 'Dig a moat.',
+		steps: ['Dig', 'Fill'],
+		later: null
+	}
 	assert.deepEqual(problemsOf(built, { ...base, state: 'proposed', proposal }), [])
 	assert.notDeepEqual(problemsOf(built, { ...base, state: 'proposed' }), [])
+	const aside = { id: 'boat', state: 'aside', commit: null, reason: 'Needs code.' }
+	const steps = [{ ...aside, unverified: [], summary: null, changed: [] }]
+	const later = [{ title: 'Boat', what: 'A boat that floats.' }]
+	const partial = { ...base, state: 'partial', steps, later, proposal: null }
+	assert.deepEqual(problemsOf(built, partial), [])
+	assert.notDeepEqual(problemsOf(built, { ...partial, later: undefined }), [])
 	for (const text of Object.values(section('on-gripforge')))
 		for (const state of contract.shapes['game/built'].properties.state.enum)
 			assert.ok(text.includes(`\`${state}\``), state)

@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:9f4134c4329fd73cb2d9e16ebd4bc53e91c039d20d4c61fe830984b19809a5d3",
+  "fingerprint": "sha256:2301f683c88c18b920ad6de1d0591c807096aa0fcb83157f8fc3d86e1dd03152",
   "language": "fr",
   "categories": [
     {
@@ -11960,7 +11960,7 @@
               "name": "details.publication.targets",
               "type": "object[]",
               "required": true,
-              "description": "unavailable : bientôt, sans prix. reason : pourquoi, ou le dernier échec."
+              "description": "unavailable : à ne pas demander. reason : pourquoi, ou le dernier échec."
             },
             {
               "name": "details.publication.targets[].target",
@@ -12002,7 +12002,7 @@
               "name": "details.publication.zip",
               "type": "object | null",
               "required": true,
-              "description": "Une archive, toutes les cibles."
+              "description": "Une archive, toutes les cibles. url : 10 minutes."
             },
             {
               "name": "details.publication.zip.url",
@@ -13690,7 +13690,15 @@
             },
             {
               "code": "game.export_soon",
-              "how_to_fix": "Cette cible arrive bientôt et n'a pas encore de prix. Le dire à l'utilisateur, sans donner de date, et proposer celles qui sont available dans game_list."
+              "how_to_fix": "Cette cible arrive bientôt. Le dire à l'utilisateur, sans donner de date, et proposer celles qui sont available dans game_list."
+            },
+            {
+              "code": "game.export_no_price",
+              "how_to_fix": "Cette cible n'a pas encore de prix, elle ne peut donc pas être demandée. Le dire à l'utilisateur : elle n'est pas gratuite, et il n'y a pas de date. Proposer celles qui sont available dans game_list."
+            },
+            {
+              "code": "game.export_service_down",
+              "how_to_fix": "Le service de construction est injoignable pour le moment. Le dire à l'utilisateur, et relire game_list plus tard : ne pas renvoyer la demande en boucle."
             },
             {
               "code": "credits.cannot_pay",

@@ -200,16 +200,18 @@ When `game_list` is in your list, a game can be kept on GripForge, with its vers
 { "projectId": "<game_id>", "change": "Dig a moat around the castle." }
 ```
 
-**Before the yes, say what the game will not be.** A game is never refused because it is too ambitious: a simpler one that plays is made. Tell the user, with the cost: what the plan assumed (in `decisions.settled`, what they did not answer themselves), what is simplified or postponed (the steps with `code: true`, and their `codeReason`), and `notes` of `confirmation` if it is there. When the weekly usage pays, nothing waits for a yes: say it before starting.
+**Before the yes, say what the game will not be.** A game is never refused because it is too ambitious: a simpler one that plays is made. Tell the user, with the cost, `notes` of `confirmation`: what is `simplified`, `postponed` or `assumed`. Without `notes`, read it in the plan: `decisions.settled`, and `codeReason` of the steps with `code: true`. When the weekly usage pays, nothing waits for a yes: say it before starting.
 
 `result.values` has a `state`:
 
-- `built`: done. `blocked`, `limit`: `steps` and `reason` say what is not, `remaining` how much is left. Tell it. Going on is a new request, with a new agreement.
-- `proposed`: a large change, and nothing is done yet. Show `proposal.steps`. After a clear yes, start again with `change` and `agreed`: `change` and `id` of the proposal, word for word.
+- `built`: done.
+- `partial`: the game plays, but parts of it wait: steps `aside`, told in `later`. Say which.
+- `blocked`, `limit`: `steps` and `reason` say what is not, `remaining` how much is left. Tell it. Going on is a new request, with a new agreement.
+- `proposed`: a large change, and nothing is done yet. Show `proposal.steps`, and `proposal.later`, what it leaves out. After a clear yes, start again with `change` and `agreed`: `change` and `id` of the proposal, word for word.
 
 `unverified` is what to try by playing. When `branch` is not `main`, nothing in the game has changed yet: tell the summary, let the user look with `pull` and that `branch`, then `accept` only after a clear yes. If both sides changed the same place, `game_project.conflict` says which files.
 
-**Drawing from other games and assets.** `sources` of `game_plan` names those that the user allows. They are read, never changed.
+**Drawing from other games and assets.** `sources`, in `game_plan` and in the params of `game.build`, names those that the user allows. `not_found`: not in this space. `empty`: a game with nothing in it. They are read, never changed.
 
 **On this computer.** `game_sync` needs the local program, Git, and Git LFS for the models, images and sounds. It is reserved to subscribers and costs nothing. `clone` once, then `pull` before working and `push` after. Send your own work to a branch, such as `moat`, rather than to `main`: the user accepts it like any other. Never put a key nor a token in the address of the repository: the tool asks for a short right each time, and keeps none. `push` with a `message` commits every change of the folder: show the list to the user first when it may hold something private. In the folder, `sdk_run` checks and plays.
 
@@ -217,11 +219,11 @@ When `game_list` is in your list, a game can be kept on GripForge, with its vers
 
 When `game_publish` is in your list. One publication is one numbered version of the game as it is now, frozen from one commit: one archive, always in the same form, with one target or several among `web`, `windows`, `macos`, `linux`, `apk` and `aab` (both Android). It is built again from the commit: an archive made on this computer is not taken.
 
-1. Read the game with `game_list` and its `game_id`: `publication.targets` gives the state and the price of each target. `unavailable` is coming soon: say so, without a date. `running` and `ready` are already asked for.
+1. Read the game with `game_list` and its `game_id`: `publication.targets` gives the state and the price of each target. `unavailable` cannot be asked for: say why with its `note`, without a date. `running` and `ready` are already asked for.
 2. Ask which ones the user wants. Do not add any.
 3. Call without `confirm`: nothing starts. `confirmation.parts` gives the price of each target, `credits` the whole. Tell both, and `notes` if it is there.
 4. If the warning `game.first_free` is there, say it before the cost: the first game for the web can be published without paying, only from its page on the site. Give the link.
-5. After a clear yes, call again with `confirm`, within 15 minutes, then `job_get`. If the game or a price has changed, the answer is `revision_stale`: read again, tell again. `game_list` then gives the archive, its SHA-256, and `play_url` for the web.
+5. After a clear yes, call again with `confirm`, within 15 minutes, then `job_get`. If the game or a price has changed, the answer is `revision_stale`: read again, tell again. `game_list` then gives the archive (its link lasts 10 minutes: read again for a new one), its SHA-256, and `play_url` for the web.
 
 A target that fails has a `reason`, and its credits are given back; the others are kept. As long as the game has not changed, asking for another target completes the same version, and only that target is paid. Once it has changed, it is a new version.
 

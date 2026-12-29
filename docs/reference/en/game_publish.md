@@ -92,7 +92,9 @@ Publish a game as it is now: one numbered version, one archive with the targets 
 | `game_project.not_found` | No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean. |
 | `game_project.trashed` | This game is in the trash. Ask the user whether to take it out: game_save, command restore. |
 | `revision_stale` | The game has changed since the user saw it. Read it again with game_list, show what is new, and ask again before calling with its new head. |
-| `game.export_soon` | This target is coming soon and has no price yet. Tell the user, give no date, and offer those that are available in game_list. |
+| `game.export_soon` | This target is coming soon. Tell the user, give no date, and offer those that are available in game_list. |
+| `game.export_no_price` | This target has no price yet, so it cannot be asked for. Tell the user: it is not free, and there is no date. Offer those that are available in game_list. |
+| `game.export_service_down` | The build service cannot be reached for the moment. Tell the user, and read game_list again later: do not send the request in a loop. |
 | `credits.cannot_pay` | Nothing was started. Give the user the message and the link in "url" to unblock the account, then call again with the same arguments. |
 | `credits.payment_changed` | Nothing was started nor charged: what would pay changed while it was being started. Call again with the same arguments and the same idempotency_key, without confirm. If it has a cost to confirm, the answer announces it: tell the user, and confirm only once they agree. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |

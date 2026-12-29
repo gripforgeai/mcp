@@ -49,14 +49,14 @@ Games that the user keeps on GripForge. With game_id: that game in full, its bra
 | `details.publication` | `object` | yes |  |
 | `details.publication.version` | `integer \| null` | yes | Null: never published as it is now. |
 | `details.publication.commit` | `string \| null` | yes |  |
-| `details.publication.targets` | `object[]` | yes | unavailable: coming soon, no price. reason: why, or the last failure. |
+| `details.publication.targets` | `object[]` | yes | unavailable: not to ask for. reason: why, or the last failure. |
 | `details.publication.targets[].target` | `"web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab"` | yes |  |
 | `details.publication.targets[].state` | `"available" \| "unavailable" \| "running" \| "ready"` | yes |  |
 | `details.publication.targets[].credits` | `number \| null` | yes |  |
 | `details.publication.targets[].note` | `string` | yes |  |
 | `details.publication.targets[].reason` | `string` | no |  |
 | `details.publication.targets[].detail` | `string` | no |  |
-| `details.publication.zip` | `object \| null` | yes | One archive, every target. |
+| `details.publication.zip` | `object \| null` | yes | One archive, every target. url: 10 minutes. |
 | `details.publication.zip.url` | `string` | yes |  |
 | `details.publication.zip.size_bytes` | `integer` | yes |  |
 | `details.publication.zip.sha256` | `string` | yes |  |

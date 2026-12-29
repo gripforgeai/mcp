@@ -902,8 +902,22 @@
     {
       "code": "game.export_soon",
       "how_to_fix": {
-        "en": "This target is coming soon and has no price yet. Tell the user, give no date, and offer those that are available in game_list.",
-        "fr": "Cette cible arrive bientôt et n'a pas encore de prix. Le dire à l'utilisateur, sans donner de date, et proposer celles qui sont available dans game_list."
+        "en": "This target is coming soon. Tell the user, give no date, and offer those that are available in game_list.",
+        "fr": "Cette cible arrive bientôt. Le dire à l'utilisateur, sans donner de date, et proposer celles qui sont available dans game_list."
+      }
+    },
+    {
+      "code": "game.export_no_price",
+      "how_to_fix": {
+        "en": "This target has no price yet, so it cannot be asked for. Tell the user: it is not free, and there is no date. Offer those that are available in game_list.",
+        "fr": "Cette cible n'a pas encore de prix, elle ne peut donc pas être demandée. Le dire à l'utilisateur : elle n'est pas gratuite, et il n'y a pas de date. Proposer celles qui sont available dans game_list."
+      }
+    },
+    {
+      "code": "game.export_service_down",
+      "how_to_fix": {
+        "en": "The build service cannot be reached for the moment. Tell the user, and read game_list again later: do not send the request in a loop.",
+        "fr": "Le service de construction est injoignable pour le moment. Le dire à l'utilisateur, et relire game_list plus tard : ne pas renvoyer la demande en boucle."
       }
     },
     {
