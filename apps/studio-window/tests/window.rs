@@ -198,6 +198,86 @@ fn a_file_is_only_saved_where_the_caller_says() {
 }
 
 #[test]
+fn the_window_says_what_became_of_a_file() {
+	let shown = |home: &Home| {
+		let scripts = home.received("Runtime.evaluate");
+		scripts.last().unwrap()["params"]["expression"]
+			.as_str()
+			.unwrap()
+			.lines()
+			.last()
+			.unwrap()
+			.to_string()
+	};
+	let home = Home::new();
+	let folder = home.path().join("saved");
+	let options = ["--download-dir", folder.to_str().unwrap()];
+	let outcome = run(home.open("interrupts", &options), ADDRESS);
+	assert_eq!(
+		outcome.types(),
+		["opened", "loaded", "download_failed", "closed"]
+	);
+	assert!(!folder.exists());
+	assert_eq!(
+		shown(&home),
+		r#"gripforgeNotice({"name":"model.glb","reason":"interrupted","what":"failed"})"#
+	);
+
+	let home = Home::new();
+	let mut child = start(home.open("wanders", &["--close-with-stdin"]), ADDRESS);
+	eventually("it is told", || home.received("Runtime.evaluate").len() > 1);
+	drop(child.stdin.take());
+	child.wait().unwrap();
+	assert_eq!(shown(&home), r#"gripforgeNotice({"what":"off"})"#);
+}
+
+#[test]
+fn the_headers_of_access_go_to_the_chosen_server_only() {
+	let home = Home::new();
+	let mut command = home.open("asks", &["--allow-origin", "https://embed.example.com"]);
+	command
+		.env("GRIPFORGE_STUDIO_HEADERS", "X-Key: SECRET")
+		.env("GRIPFORGE_API_KEY", "SECRET");
+	let outcome = run(command, "https://embed.example.com/embed/studio/1/\n");
+	assert_eq!(
+		(outcome.code, outcome.types()),
+		(Some(0), vec!["opened", "loaded", "closed"])
+	);
+	assert!(!outcome.text.contains("SECRET"));
+	assert_eq!(home.log()[0]["secrets"], 0);
+	assert!(!home.log()[0].to_string().contains("X-Key"));
+	let sent = home.received("Fetch.continueRequest");
+	let headers = |id: &str| {
+		let answer = sent.iter().find(|line| line["params"]["requestId"] == id);
+		answer.unwrap()["params"]["headers"].clone()
+	};
+	let own = serde_json::json!({ "name": "X-Key", "value": "SECRET" });
+	assert_eq!(headers("first"), serde_json::json!([own]));
+	assert_eq!(
+		headers("script"),
+		serde_json::json!([{ "name": "Accept", "value": "*/*" }, own])
+	);
+	assert!(headers("elsewhere").is_null());
+
+	// Without a server that the user chose, or badly written: nothing starts, and nothing is repeated.
+	for (option, value) in [
+		(&[][..], "X-Key: SECRET"),
+		(
+			&["--allow-origin", "https://embed.example.com"][..],
+			"SECRET",
+		),
+	] {
+		let home = Home::new();
+		let mut command = home.open("stays", option);
+		command.env("GRIPFORGE_STUDIO_HEADERS", value);
+		let outcome = run(command, ADDRESS);
+		assert_eq!((outcome.code, outcome.error()), (Some(2), "usage.invalid"));
+		assert!(!outcome.text.contains("SECRET"));
+		assert!(home.log().is_empty());
+	}
+}
+
+#[test]
 fn the_caller_closes_with_the_standard_input() {
 	let home = Home::new();
 	let mut child = start(home.open("stays", &["--close-with-stdin"]), ADDRESS);

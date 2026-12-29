@@ -1,6 +1,6 @@
 //! One window on one address: what it may show, what it tells, and when it stops.
 
-use crate::address::{Address, Origins, origin_name};
+use crate::address::{Access, Address, Origins, origin_name};
 use crate::args::OpenOptions;
 use crate::browser::Browser;
 use crate::devtools::{DevTools, Message};
@@ -25,10 +25,16 @@ const RESUME: Duration = Duration::from_secs(2);
 const LINKS: &str = "gripforgeRefused";
 
 /// What the browser is asked to do before anything is shown.
-fn lock_down(tools: &mut DevTools, downloads: Option<&Path>) -> Result<(), String> {
+fn lock_down(
+	tools: &mut DevTools,
+	downloads: Option<&Path>,
+	access: Option<&Access>,
+) -> Result<(), String> {
 	// The document of a page, of a frame or of a new window, and each of its redirects.
-	let documents = json!({ "patterns": [{ "urlPattern": "*", "resourceType": "Document" }] });
-	tools.call("Fetch.enable", documents, START)?;
+	let mut patterns = vec![json!({ "urlPattern": "*", "resourceType": "Document" })];
+	// Whatever is asked of the protected server, by a page or a worker.
+	patterns.extend(access.map(|access| json!({ "urlPattern": access.pattern() })));
+	tools.call("Fetch.enable", json!({ "patterns": patterns }), START)?;
 	let downloads = match downloads {
 		// Received apart under another name, then moved once its origin is checked.
 		Some(folder) => {
@@ -51,6 +57,8 @@ fn lock_down(tools: &mut DevTools, downloads: Option<&Path>) -> Result<(), Strin
 pub struct Request<'a> {
 	pub address: &'a Address,
 	pub origins: &'a Origins,
+	/// For the server that asks for headers.
+	pub access: Option<&'a Access>,
 	pub options: &'a OpenOptions,
 	/// The number of the program that started this one, read by `caller` before anything else.
 	pub caller: u32,
@@ -72,7 +80,12 @@ pub fn open(system: &System, request: &Request, reporter: &mut Reporter) -> Resu
 	};
 	let incoming = running.profile().join("incoming");
 	let receives = request.options.download_dir.is_some();
-	lock_down(&mut tools, receives.then_some(incoming.as_path())).map_err(|_| {
+	lock_down(
+		&mut tools,
+		receives.then_some(incoming.as_path()),
+		request.access,
+	)
+	.map_err(|_| {
 		Failure::new(
 			Code::BrowserUnusable,
 			"This browser does not accept to be restricted.",
@@ -181,6 +194,8 @@ enum Asked {
 	World,
 	Adapter,
 	Card,
+	/// Where to show what became of a file, and what to say.
+	Notice(Value),
 }
 
 struct Page {
@@ -311,7 +326,11 @@ impl Window<'_, '_> {
 					));
 				}
 			}
-			"Fetch.requestPaused" => self.document(session, params),
+			"Fetch.requestPaused" if params["resourceType"] == "Document" => {
+				self.document(session, params);
+			}
+			// Only asked for the headers: the rules of the page decide of the rest.
+			"Fetch.requestPaused" => self.let_go(session, params),
 			"Page.frameNavigated" if is_page => self.navigated(&params["frame"])?,
 			"Page.loadEventFired" if is_page && self.arrived && !self.loaded => {
 				self.loaded = true;
@@ -333,7 +352,9 @@ impl Window<'_, '_> {
 			"Browser.downloadProgress" => match text("state") {
 				"completed" => self.saved(text("guid")),
 				"canceled" => {
-					self.saving.remove(text("guid"));
+					if let Some(name) = self.saving.remove(text("guid")) {
+						self.not_saved(&name, "interrupted");
+					}
 				}
 				_ => {}
 			},
@@ -399,10 +420,17 @@ impl Window<'_, '_> {
 	/// A link to another application never becomes a request: only the page itself can stop it.
 	fn guard_frame(&mut self, session: &str) {
 		let mut send = |method: &str, params: Value| self.tools.send(Some(session), method, params);
-		// The browser only tells its windows: each page and frame tells the frames that it holds.
+		// The browser only tells its windows: each page and frame tells what it holds. All of it and not the frames
+		// only: Chromium pauses the workers whatever this filter says, and those that it hides would never start.
 		let frames = json!({
 			"autoAttach": true, "waitForDebuggerOnStart": true, "flatten": true,
-			"filter": [{ "type": "iframe" }],
+			"filter": [
+				{ "type": "browser", "exclude": true },
+				{ "type": "tab", "exclude": true },
+				// The windows are told by the browser.
+				{ "type": "page", "exclude": true },
+				{},
+			],
 		});
 		send("Target.setAutoAttach", frames);
 		send("Page.enable", json!({}));
@@ -422,8 +450,7 @@ impl Window<'_, '_> {
 			.as_str()
 			.is_some_and(|frame| self.closing.contains(frame));
 		if (self.request.origins.admit(url) || url == START_PAGE) && !is_closing {
-			self.tools
-				.send(session, "Fetch.continueRequest", json!({ "requestId": id }));
+			self.let_go(session, params);
 			return;
 		}
 		// "Aborted" leaves the current page in place, where another reason would show an error page.
@@ -437,6 +464,22 @@ impl Window<'_, '_> {
 			.as_ref()
 			.is_some_and(|page| params["frameId"] == *page.target);
 		self.refused(if is_page { "navigation" } else { "frame" }, url);
+	}
+
+	/// Lets a request leave, with the headers of access when it goes to their server. The browser forgets them if that
+	/// server answers with a redirect: the next request is told apart.
+	fn let_go(&mut self, session: Option<&str>, params: &Value) {
+		let request = &params["request"];
+		let url = request["url"].as_str().unwrap_or_default();
+		let mut answer = json!({ "requestId": params["requestId"] });
+		if let Some(headers) = self
+			.request
+			.access
+			.and_then(|access| access.complete(url, &request["headers"]))
+		{
+			answer["headers"] = headers;
+		}
+		self.tools.send(session, "Fetch.continueRequest", answer);
 	}
 
 	/// Second guard: whatever the way, the window never stays on another origin.
@@ -513,6 +556,14 @@ impl Window<'_, '_> {
 				self.card = result["gpu"]["auxAttributes"]["glRenderer"].clone();
 				self.tell_loaded();
 			}
+			Asked::Notice(what) => {
+				let show = include_str!("notice.js");
+				let script = json!({
+					"expression": format!("{show}\ngripforgeNotice({what})"),
+					"contextId": result["executionContextId"],
+				});
+				self.page("Runtime.evaluate", script);
+			}
 		}
 		Ok(())
 	}
@@ -520,7 +571,8 @@ impl Window<'_, '_> {
 	fn tell_loaded(&mut self) {
 		// Once: an answer that comes too late is dropped.
 		self.tell_by = None;
-		self.asked.clear();
+		self.asked
+			.retain(|_, asked| matches!(asked, Asked::Notice(_)));
 		let adapter = adapter(&self.seen, &self.card);
 		let card = [
 			&adapter["webgpu"]["description"],
@@ -541,6 +593,13 @@ impl Window<'_, '_> {
 			.say(event, &format!("Page loaded. Graphics card: {card}."));
 	}
 
+	/// Shows the user what became of a file, in the window. Nothing depends on it.
+	fn notice(&mut self, what: Value) {
+		let frame = self.page.as_ref().map(|page| page.target.clone());
+		let world = json!({ "frameId": frame, "worldName": "gripforge" });
+		self.ask(Asked::Notice(what), "Page.createIsolatedWorld", world);
+	}
+
 	fn refused(&mut self, what: &str, url: &str) {
 		let origin = origin_name(url);
 		self.reporter.say(
@@ -552,13 +611,15 @@ impl Window<'_, '_> {
 	fn saving(&mut self, params: &Value) {
 		let url = params["url"].as_str().unwrap_or_default();
 		let guid = params["guid"].as_str().unwrap_or_default().to_string();
-		if self.request.options.download_dir.is_some() && self.request.origins.admit(url) {
+		let is_on = self.request.options.download_dir.is_some();
+		if is_on && self.request.origins.admit(url) {
 			let name = params["suggestedFilename"].as_str().unwrap_or_default();
 			self.saving.insert(guid, clean_name(name));
 		} else {
 			self.tools
 				.send(None, "Browser.cancelDownload", json!({ "guid": guid }));
 			self.refused("download", url);
+			self.notice(json!({ "what": if is_on { "origin" } else { "off" } }));
 		}
 	}
 
@@ -572,18 +633,24 @@ impl Window<'_, '_> {
 		};
 		let received = self.incoming.join(clean_name(guid));
 		match put(&received, folder, &name) {
-			Ok(path) => self.reporter.say(
-				json!({ "type": "downloaded", "path": path }),
-				&format!("Saved: {}", path.display()),
-			),
-			Err(error) => {
-				let reason = error.kind().to_string();
+			Ok(path) => {
+				let place = path.display().to_string();
 				self.reporter.say(
-					json!({ "type": "download_failed", "name": name, "reason": reason }),
-					&format!("Not saved: {name} ({reason})."),
+					json!({ "type": "downloaded", "path": path }),
+					&format!("Saved: {place}"),
 				);
+				self.notice(json!({ "what": "saved", "path": place }));
 			}
+			Err(error) => self.not_saved(&name, &error.kind().to_string()),
 		}
+	}
+
+	fn not_saved(&mut self, name: &str, reason: &str) {
+		self.reporter.say(
+			json!({ "type": "download_failed", "name": name, "reason": reason }),
+			&format!("Not saved: {name} ({reason})."),
+		);
+		self.notice(json!({ "what": "failed", "name": name, "reason": reason }));
 	}
 }
 
@@ -606,12 +673,16 @@ fn adapter(seen: &Value, card: &Value) -> Value {
 	})
 }
 
-/// A name suggested by a page: one file, visible, without the signs that a system refuses.
+/// A name suggested by a page: one file, visible, without the signs that a system refuses, nor those that show
+/// another name than the real one.
 fn clean_name(name: &str) -> String {
+	/// In bytes. The systems stop at 255, and a number may be added.
+	const LONGEST: usize = 200;
+	let is_misleading = |c: char| matches!(c, '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{feff}');
 	let name: String = name
 		.chars()
 		.map(|c| {
-			if c.is_control() || r#"/\:*?"<>|"#.contains(c) {
+			if c.is_control() || is_misleading(c) || r#"/\:*?"<>|"#.contains(c) {
 				'_'
 			} else {
 				c
@@ -619,8 +690,24 @@ fn clean_name(name: &str) -> String {
 		})
 		.collect();
 	let name = name.trim_matches(|c: char| c == '.' || c.is_whitespace());
-	let name: String = name.chars().take(120).collect();
-	if name.is_empty() { "file".into() } else { name }
+	let (stem, extension) = match name.rsplit_once('.') {
+		Some((stem, extension)) if extension.len() <= 20 => (stem, format!(".{extension}")),
+		_ => (name, String::new()),
+	};
+	let end = stem.floor_char_boundary(LONGEST - extension.len());
+	let stem = stem[..end].trim_end();
+	// Windows gives these names to devices, whatever follows the first dot.
+	let first = stem.split('.').next().unwrap_or_default().trim_end();
+	let first = first.to_ascii_uppercase();
+	let is_device = matches!(first.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+		|| (first.len() == 4
+			&& (first.starts_with("COM") || first.starts_with("LPT"))
+			&& first.ends_with(|c: char| c.is_ascii_digit()));
+	match stem {
+		"" => "file".into(),
+		_ if is_device => format!("_{stem}{extension}"),
+		_ => format!("{stem}{extension}"),
+	}
 }
 
 /// Moves a file without ever replacing another one.
@@ -730,6 +817,12 @@ mod tests {
 		for empty in ["", "..", " . "] {
 			assert_eq!(clean_name(empty), "file");
 		}
+		assert_eq!(clean_name("model\u{202e}blg.exe"), "model_blg.exe");
+		assert_eq!(clean_name("con.glb"), "_con.glb");
+		assert_eq!(clean_name("LPT1"), "_LPT1");
+		assert_eq!(clean_name("console.glb"), "console.glb");
+		let long = clean_name(&format!("{}.glb", "é".repeat(300)));
+		assert!(long.len() <= 200 && long.ends_with("é.glb"));
 	}
 
 	#[test]

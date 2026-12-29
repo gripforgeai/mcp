@@ -42,7 +42,11 @@ fn main() {
 	.into_iter()
 	.filter_map(|name| Some((name.to_string(), std::env::var(name).ok()?.into())))
 	.collect();
-	writeln!(log, "{}", json!({ "args": args, "offload": offload })).unwrap();
+	let secrets = std::env::vars()
+		.filter(|(_, value)| value.contains("SECRET"))
+		.count();
+	let line = json!({ "args": args, "offload": offload, "secrets": secrets });
+	writeln!(log, "{line}").unwrap();
 	if incident == "no-sandbox" {
 		eprintln!("[1:1:FATAL:zygote_host_impl_linux.cc(128)] No usable sandbox! token=SECRET");
 		std::process::exit(1);
@@ -288,6 +292,33 @@ impl Fake {
 					json!({ "guid": "g2", "state": "completed" }),
 				);
 				// Left running: the program is asked to close once the file is there.
+			}
+			"interrupts" => {
+				self.closes_later();
+				self.expected = vec!["Page.createIsolatedWorld", "Runtime.evaluate"];
+				let origin = self.address.split("/embed/").next().unwrap();
+				let url = format!("blob:{origin}/1");
+				let begin = json!({ "guid": "g3", "url": url, "suggestedFilename": "model.glb" });
+				self.event("Browser.downloadWillBegin", begin);
+				let end = json!({ "guid": "g3", "state": "canceled" });
+				self.event("Browser.downloadProgress", end);
+			}
+			"asks" => {
+				self.closes_later();
+				self.expected = vec!["Fetch.continueRequest", "Fetch.continueRequest"];
+				let origin = self.address.split("/embed/").next().unwrap();
+				for (id, url) in [
+					("script", format!("{origin}/a.js")),
+					("elsewhere", ELSEWHERE.to_string()),
+				] {
+					self.event(
+						"Fetch.requestPaused",
+						json!({
+							"requestId": id, "frameId": PAGE, "resourceType": "Script",
+							"request": { "url": url, "headers": { "Accept": "*/*" } },
+						}),
+					);
+				}
 			}
 			"stays" => {}
 			_ => self.user_closes(),

@@ -1,5 +1,6 @@
 //! Starts the browser on a private profile, and makes sure that both disappear.
 
+use crate::address;
 use crate::browser::Browser;
 use crate::devtools::DevTools;
 use crate::gpu::GpuPlan;
@@ -186,6 +187,10 @@ impl Running {
 			.stdin(Stdio::null())
 			.stdout(Stdio::null())
 			.stderr(Stdio::piped());
+		// Secrets that are not for the browser.
+		for name in [address::HEADERS, "GRIPFORGE_API_KEY"] {
+			command.env_remove(name);
+		}
 		for name in &gpu.unset {
 			command.env_remove(name);
 		}

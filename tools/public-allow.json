@@ -43,6 +43,10 @@
     "registry.modelcontextprotocol.io",
     "static.modelcontextprotocol.io",
     "localhost",
+    "embed.localhost",
+    "example.com",
+    "embed.example.com",
+    "localhost.example.com",
     "127.0.0.1"
   ],
   "urlPrefixes": [
@@ -65,6 +69,11 @@
     "GRIPFORGE_BROWSERS_DIR",
     "GRIPFORGE_STUDIO_WINDOW",
     "GRIPFORGE_STUDIO_GPU",
+    "GRIPFORGE_STUDIO_ORIGIN",
+    "GRIPFORGE_STUDIO_HEADERS",
+    "GRIPFORGE_STUDIO_DOWNLOADS",
+    "XDG_CONFIG_HOME",
+    "XDG_DOWNLOAD_DIR",
     "SSH_CONNECTION",
     "SYSTEMROOT",
     "XDG_DATA_HOME",
@@ -94,6 +103,12 @@
   "exceptions": [
     {
       "file": "apps/studio-window/src/address.rs",
+      "rule": "host",
+      "count": 3,
+      "reason": "Tests: an address that holds a user name is refused."
+    },
+    {
+      "file": "test/packages/core.test.mjs",
       "rule": "host",
       "count": 1,
       "reason": "A test: an address that holds a user name is refused."

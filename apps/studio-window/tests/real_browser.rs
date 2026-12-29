@@ -209,6 +209,203 @@ fn a_real_browser_stays_where_it_is_told() {
 	);
 }
 
+/// Opens a page that asks for `/done` once it has done all it had to, and closes the window.
+fn visit(
+	home: &Home,
+	server: &Server,
+	args: &[&str],
+	variables: &[(&str, &str)],
+) -> support::Outcome {
+	let gpu = gpu();
+	let mut all = vec!["open", "--url-stdin", "--close-with-stdin", "--gpu", &gpu];
+	all.extend(args);
+	let mut command = home.command(&all);
+	command.envs(variables.iter().copied());
+	let mut child = start(command, &format!("{}/embed\n", server.origin));
+	let stop = child.stdin.take();
+	let paths = server.paths.clone();
+	let closing = std::thread::spawn(move || {
+		for _ in 0..200 {
+			if paths.lock().unwrap().iter().any(|path| path == "/done") {
+				break;
+			}
+			std::thread::sleep(std::time::Duration::from_millis(100));
+		}
+		drop(stop);
+	});
+	let outcome = support::read(child.wait_with_output().unwrap());
+	closing.join().unwrap();
+	println!("{}\nasked for: {:?}", outcome.text, server.paths());
+	outcome
+}
+
+/// A worker that never starts leaves a page waiting for ever, without any error.
+#[test]
+#[ignore = "opens a real window"]
+fn the_workers_of_a_page_run() {
+	const PAGE: &str = r#"<!doctype html><script>
+new Worker('/worker.js').onmessage = () => fetch('/done')
+</script>"#;
+	const ALL: &str = r#"<!doctype html><iframe src="FRIEND/frame"></iframe><script>
+const answer = (worker) => new Promise((resolve) => { (worker.port ?? worker).onmessage = resolve })
+onload = async () => {
+	const blob = new Blob(["postMessage(1)"], { type: 'text/javascript' })
+	await answer(new Worker(URL.createObjectURL(blob)))
+	await answer(new Worker('/worker.js', { type: 'module' }))
+	await answer(new Worker('/parent.js'))
+	await answer(new SharedWorker('/shared.js'))
+	while (!(await (await fetch('/framed')).text()).startsWith('yes')) await new Promise((r) => setTimeout(r, 100))
+	fetch('/done')
+}
+</script>"#;
+	const FRAME: &str = r#"<!doctype html><script>
+new Worker('/worker.js').onmessage = () => fetch('/frame-done')
+</script>"#;
+	fn answer(request: &support::Request, stream: &mut std::net::TcpStream, page: &str) {
+		let script = "200 OK\r\nContent-Type: text/javascript";
+		match request.path.as_str() {
+			"/worker.js" => respond(stream, script, b"postMessage(1)"),
+			"/parent.js" => {
+				let child = b"new Worker('/worker.js').onmessage = () => postMessage(1)";
+				respond(stream, script, child);
+			}
+			"/shared.js" => {
+				respond(
+					stream,
+					script,
+					b"onconnect = ({ ports }) => ports[0].postMessage(1)",
+				);
+			}
+			_ => respond(stream, "200 OK\r\nContent-Type: text/html", page.as_bytes()),
+		}
+	}
+	let home = Home::new();
+	let server = Server::start(|request, stream| answer(request, stream, PAGE));
+	visit(
+		&home,
+		&server,
+		&["--allow-local-origin", &server.origin],
+		&[],
+	);
+	assert!(server.paths().contains(&"/done".to_string()), "the worker");
+
+	let friend = Server::start(|request, stream| answer(request, stream, FRAME));
+	let friend_origin = friend.origin.replace("127.0.0.1", "embed.localhost");
+	let (page, framed) = (ALL.replace("FRIEND", &friend_origin), friend.paths.clone());
+	let server = Server::start(move |request, stream| {
+		if request.path == "/framed" {
+			let is_done = framed
+				.lock()
+				.unwrap()
+				.iter()
+				.any(|path| path == "/frame-done");
+			return respond(stream, "200 OK", if is_done { b"yes" } else { b"no" });
+		}
+		answer(request, stream, &page);
+	});
+	let origins = [
+		"--allow-local-origin",
+		&server.origin,
+		"--allow-local-origin",
+		&friend_origin,
+	];
+	visit(&home, &server, &origins, &[]);
+	assert!(
+		server.paths().contains(&"/done".to_string()),
+		"every worker"
+	);
+}
+
+/// Whatever asks for it, and never after a redirect to another server.
+#[test]
+#[ignore = "opens a real window"]
+fn the_headers_of_access_stay_with_their_server() {
+	const PAGE: &str = r#"<!doctype html><link rel="stylesheet" href="/style.css"><script src="/script.js"></script>
+<img src="OTHER/image"><script>
+onload = async () => {
+	await fetch('/data', { method: 'POST', body: 'content' })
+	await fetch('/leaves').catch(() => {})
+	await fetch('OTHER/data').catch(() => {})
+	const worker = new Worker('/worker.js')
+	await new Promise((resolve) => { worker.onmessage = resolve })
+	const { serviceWorker } = navigator
+	const ready = new Promise((resolve) => { serviceWorker.onmessage = resolve })
+	await serviceWorker.register('/service.js')
+	;(await serviceWorker.ready).active.postMessage(1)
+	await ready
+	fetch('/done')
+}
+</script>"#;
+	type Seen = Arc<std::sync::Mutex<Vec<(String, Option<String>)>>>;
+	let note = |seen: &Seen, request: &support::Request| {
+		let header = request.headers.get("x-key").cloned();
+		seen.lock().unwrap().push((request.path.clone(), header));
+	};
+	let (inside, outside) = (Seen::default(), Seen::default());
+	let there = outside.clone();
+	let other = Server::start(move |request, stream| {
+		note(&there, request);
+		respond(stream, "200 OK\r\nAccess-Control-Allow-Origin: *", b"other");
+	});
+	let (page, here) = (PAGE.replace("OTHER", &other.origin), inside.clone());
+	let elsewhere = other.origin.clone();
+	let server = Server::start(move |request, stream| {
+		note(&here, request);
+		let script = "200 OK\r\nContent-Type: text/javascript";
+		match request.path.as_str() {
+			"/leaves" => {
+				let head = format!("302 Found\r\nLocation: {elsewhere}/redirected");
+				respond(stream, &head, b"");
+			}
+			"/worker.js" => {
+				respond(
+					stream,
+					script,
+					b"fetch('/by-worker').then(() => postMessage(1))",
+				);
+			}
+			"/service.js" => {
+				let text = b"onmessage = ({ source }) => fetch('/by-service').then(() => source.postMessage(1))";
+				respond(stream, script, text);
+			}
+			"/script.js" => respond(stream, script, b""),
+			"/embed" => respond(stream, "200 OK\r\nContent-Type: text/html", page.as_bytes()),
+			_ => respond(stream, "200 OK", b""),
+		}
+	});
+	let home = Home::new();
+	let variables = [("GRIPFORGE_STUDIO_HEADERS", "X-Key: SECRET")];
+	let outcome = visit(
+		&home,
+		&server,
+		&["--allow-origin", &server.origin],
+		&variables,
+	);
+	assert!(!outcome.text.contains("SECRET"));
+	let (inside, outside) = (inside.lock().unwrap(), outside.lock().unwrap());
+	println!("{inside:?}\n{outside:?}");
+	for path in [
+		"/embed",
+		"/style.css",
+		"/script.js",
+		"/data",
+		"/leaves",
+		"/worker.js",
+		"/by-worker",
+		"/service.js",
+		"/by-service",
+		"/done",
+	] {
+		let received = inside.iter().find(|(seen, _)| seen == path);
+		let (_, header) = received.unwrap_or_else(|| panic!("{path} was not asked for"));
+		assert_eq!(header.as_deref(), Some("SECRET"), "{path}");
+	}
+	for path in ["/image", "/redirected", "/data"] {
+		assert!(outside.iter().any(|(seen, _)| seen == path), "{path}");
+	}
+	assert!(outside.iter().all(|(_, header)| header.is_none()));
+}
+
 /// A page that takes long to come has no title of its own yet, and the window would show its address.
 #[test]
 #[ignore = "opens a real window"]

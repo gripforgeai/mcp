@@ -107,11 +107,19 @@ On Windows and macOS, the choice belongs to the settings of the system: `nvidia`
 ## What the window refuses
 
 - A page or a frame of another origin than `https://embed.gripforge.ai`, redirects included, before any request
-  leaves. `--allow-local-origin http://localhost:3000` admits a server of this computer, to develop a page.
+  leaves. `--allow-local-origin http://localhost:3000` admits a server of this computer, to develop a page: `localhost`, any
+  name that ends with `.localhost`, or an address such as `127.0.0.1`. `--allow-origin https://embed.example.com` admits
+  another server, that the user chose: only over HTTPS, except on this computer.
 - Any second window or tab, and the developer tools.
 - Any link to another application, such as `mailto:`.
-- Any file, unless `--download-dir` says where to save. Only those of an admitted origin are then accepted, and none
-  replaces another.
+- Any file, unless `--download-dir` says where to save. Only those of an admitted origin are then accepted, under a cleaned
+  name; none replaces another, and none is opened. A message in the window says where the file is, or why it was not saved.
+
+**A protected server.** `GRIPFORGE_STUDIO_HEADERS` holds the headers that the server of `--allow-origin` asks for, one
+`Name: value` per line. Each request to that origin carries them, those of its workers included, and no other request does: neither
+after a redirect elsewhere nor to another name of the same domain. They are never an argument, a line or a message, and the
+browser does not find them in its variables. The headers that a browser writes itself, such as `Cookie` or `Host`, are refused. A
+WebSocket does not carry them.
 
 The address appears in no message and no list of processes. The title is the one of the page, or `GripForge`; while a
 slow page has sent nothing to show, the title is its address without the part after `?`. The browser takes an instant
@@ -128,8 +136,8 @@ should take its token out of its address once it has used it.
 
 - **Linux, Windows and macOS**, on hosted runners without a graphics card for the page: a real Chrome opens on a local
   test page, refuses the navigations, frames and `mailto:` links that lead elsewhere, also from an admitted frame of another
-  site, does not leave the token in its title, saves an admitted file, closes
-  when asked, and leaves no profile. This runs at each change. On Linux it is under a virtual X11 screen.
+  site, does not leave the token in its title, saves an admitted file, runs the workers of the page and of its frames, sends the
+  headers of access to their server only, closes when asked, and leaves no profile. This runs at each change. On Linux it is under a virtual X11 screen.
 - **Linux and macOS**, there too: a second window is refused. **macOS**: the default browser receives the address.
 - **Linux**, by hand under a virtual screen: keyboard shortcuts open no window and no developer tools, `Ctrl+W` ends the
   program, and the browser stops when this program is killed.
@@ -182,9 +190,18 @@ construire avec `cargo build --release --locked`.
   une autre application, comme `mailto:` ; les outils de développement ; tout fichier, sauf avec `--download-dir` et
   depuis une origine admise. Le titre est celui de la page, ou `GripForge` ; tant qu'une page lente n'a rien envoyé à
   montrer, c'est son adresse sans ce qui suit le `?`. Le navigateur met un instant à la raccourcir : pendant ce temps, le titre
-  peut porter le jeton. `--allow-local-origin` admet un serveur de ce poste, pour développer une page. Le profil
+  peut porter le jeton. `--allow-local-origin` admet un serveur de ce poste, pour développer une page : `localhost`, un nom qui
+  finit par `.localhost`, ou une adresse comme `127.0.0.1`. `--allow-origin` admet un autre serveur, choisi par
+  l'utilisateur : en HTTPS seulement, sauf sur ce poste. Le profil
   est neuf à chaque fois, et effacé avec la fenêtre. Après une coupure ou un arrêt forcé, il reste sur le disque, et
   son historique peut contenir l'adresse : le prochain `open`, `doctor` ou `browser remove` l'efface.
+- **Fichiers.** Avec `--download-dir`, le nom est nettoyé, rien n'est remplacé ni ouvert, et un message dans la fenêtre dit où est
+  le fichier, ou pourquoi il n'est pas enregistré.
+- **Serveur protégé.** `GRIPFORGE_STUDIO_HEADERS` contient les en-têtes que demande le serveur de `--allow-origin`, un
+  `Nom: valeur` par ligne. Chaque requête vers cette origine les porte, celles de ses workers comprises, et aucune autre : ni après
+  une redirection ailleurs, ni vers un autre nom du même domaine. Ils ne sont jamais un argument, une ligne ou un message, et le
+  navigateur ne les trouve pas dans ses variables. Ceux qu'un navigateur écrit lui-même, comme `Cookie` ou `Host`, sont
+  refusés. Un WebSocket ne les porte pas.
 - **Fin.** Le navigateur s'arrête avec ce programme, quelle que soit la façon ; ce programme s'arrête quand celui qui
   l'a lancé disparaît (sous Windows, seulement avec `--close-with-stdin`).
 - **Limites.** La page peut encore charger scripts, images et données d'autres origines : cela dépend de ses propres

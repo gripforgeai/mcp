@@ -20,6 +20,7 @@ Commands
     --url-stdin      Read the address on the first line of the standard input
     --url-file FILE  Read it in a file that only you can read
     --allow-local-origin ORIGIN  Also admit a server of this computer (to develop)
+    --allow-origin ORIGIN  Also admit another server that you chose, with https://
     --close-with-stdin   Close the window when the standard input is closed
     --download-dir DIR   Let the page save its files, in this folder
     --size WxH       Size of the window (1280x800)
@@ -33,7 +34,9 @@ Options of every command
   --json             One JSON object per line
   --help, --version
 
-The address is never an argument: other users of the computer could read it.";
+The address is never an argument: other users of the computer could read it.
+GRIPFORGE_STUDIO_HEADERS holds the headers that the server of --allow-origin asks for,
+one \"Name: value\" per line. No other server receives them.";
 
 #[derive(Debug, PartialEq)]
 pub enum Command {
@@ -63,6 +66,7 @@ pub struct OpenOptions {
 	pub browser: BrowserOptions,
 	pub address: AddressSource,
 	pub local_origins: Vec<String>,
+	pub other_origin: Option<String>,
 	pub close_with_stdin: bool,
 	pub download_dir: Option<PathBuf>,
 	pub size: (u32, u32),
@@ -111,11 +115,12 @@ fn usage(message: &str) -> Failure {
 	Failure::new(Code::Usage, message)
 }
 
-const WITH_VALUE: [&str; 7] = [
+const WITH_VALUE: [&str; 8] = [
 	"--gpu",
 	"--browser-path",
 	"--url-file",
 	"--allow-local-origin",
+	"--allow-origin",
 	"--download-dir",
 	"--size",
 	"--fallback",
@@ -223,6 +228,7 @@ impl Options {
 			browser: self.browser()?,
 			address,
 			local_origins: self.all("--allow-local-origin"),
+			other_origin: self.one("--allow-origin")?,
 			close_with_stdin: self.flag("--close-with-stdin"),
 			download_dir: self.one("--download-dir")?.map(PathBuf::from),
 			size,
@@ -283,6 +289,7 @@ mod tests {
 			"open --url-stdin --size 1x1",
 			"open --url-stdin --fallback SECRET",
 			"open --url-stdin --gpu auto --gpu auto",
+			"open --url-stdin --allow-origin https://example.com --allow-origin https://embed.example.com",
 			"open --url-stdin --probe",
 			"open",
 			"open --url-file",

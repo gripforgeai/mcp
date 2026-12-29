@@ -1,6 +1,6 @@
 use serde_json::json;
 use std::process::ExitCode;
-use studio_window::address::{self, Origins};
+use studio_window::address::{self, Access, Origins};
 use studio_window::args::{self, AddressSource, Command, OpenOptions};
 use studio_window::browser;
 use studio_window::display::Display;
@@ -109,7 +109,9 @@ fn open(
 	options: &OpenOptions,
 	reporter: &mut Reporter,
 ) -> Result<(), Failure> {
-	let origins = Origins::new(&options.local_origins)?;
+	let other = options.other_origin.as_deref();
+	let origins = Origins::new(&options.local_origins, other)?;
+	let access = Access::new(other, system.var(address::HEADERS))?;
 	let text = match &options.address {
 		AddressSource::Stdin => address::read_line(std::io::stdin().lock())?,
 		AddressSource::File(path) => address::read_file(path)?,
@@ -142,6 +144,7 @@ fn open(
 	let request = window::Request {
 		address: &address,
 		origins: &origins,
+		access: access.as_ref(),
 		options,
 		caller,
 		browser,
