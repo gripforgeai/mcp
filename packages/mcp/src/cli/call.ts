@@ -173,10 +173,13 @@ async function call(args: string[], cli: Cli): Promise<number> {
 		try {
 			return await client.callTool({ name, arguments: given }, { timeout: LONGEST })
 		} catch (error) {
+			if (!(error instanceof ProtocolError)) throw error
 			// Refused before the tool: the server has its own list.
-			if (error instanceof ProtocolError && error.code === ProtocolErrorCode.InvalidParams)
-				throw unknownTool(name)
-			throw error
+			if (error.code === ProtocolErrorCode.InvalidParams) throw unknownTool(name)
+			throw new CliError(EXIT.failed, 'service.no_answer', {
+				en: `The server could not handle the call: ${error.message}`,
+				fr: `Le serveur n'a pas pu traiter l'appel : ${error.message}`
+			})
 		}
 	}
 

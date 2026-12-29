@@ -97,9 +97,13 @@ test('without a key, or refused, the reason is given and the exit code says it',
 	const refused = await gripforge(t, ['call', 'project_delete', PROJECT, '--json'], { env })
 	assert.equal(refused.code, 4)
 	assert.equal(JSON.parse(refused.out).error.code, 'auth.scope')
-	const wrong = await gripforge(t, ['call', 'asset_get', '{}'], { env })
+	const wrong = await gripforge(t, ['call', 'asset_search', '{"nothing_like_it":1}'], { env })
 	assert.equal(wrong.code, 1)
-	assert.match(wrong.err, /asset_id/)
+	assert.match(wrong.err, /nothing_like_it/)
+	// The fake server has no such example, and answers with an error of the protocol.
+	const broken = await gripforge(t, ['call', 'asset_get', '{}', '--json'], { env })
+	assert.equal(broken.code, 1)
+	assert.equal(JSON.parse(broken.out).error.code, 'service.no_answer')
 })
 
 test('what is announced is not done without its confirm, even with --yes', async (t) => {
