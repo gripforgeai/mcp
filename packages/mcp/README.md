@@ -88,6 +88,10 @@ The SDK runs with the rights of your account, like any program that you install.
 same account can read it where your client keeps it; the other environment variables are passed on. A long answer is cut for the
 agent, and kept whole in `.answers`, in the folder of the SDK.
 
+**Your engine.** A game is coded with GripForge and its gamekits. Godot, Unreal and Unity are coming soon. Until then, you can use
+your assets in your own engine: models and animations are saved as GLB, textures, skies and images as image files. Check that your
+engine imports GLB: nothing is converted to another format.
+
 **Linux x64 only today.** On another system, the tools say so and download nothing.
 
 Versions are installed side by side, in `gripforge/sdk/`: in `$XDG_DATA_HOME` or `~/.local/share` on Linux, in
@@ -239,6 +243,10 @@ GripForge », puis de créer un jeu.
 Le SDK tourne avec les droits de votre compte, comme tout programme que vous installez. Votre clé ne lui est pas donnée, mais un
 programme du même compte peut la lire là où votre client la garde ; les autres variables d'environnement passent. Une longue
 réponse est coupée pour l'agent, et gardée entière dans `.answers`, dans le dossier du SDK.
+
+**Votre moteur.** Un jeu se code avec GripForge et ses gamekits. Godot, Unreal et Unity arrivent très prochainement. En attendant,
+vos assets peuvent servir dans votre moteur : les modèles et les animations s'enregistrent en GLB, les textures, les ciels et les
+images en fichiers d'image. Vérifiez que votre moteur importe le GLB : rien n'est converti dans un autre format.
 
 **Linux x64 seulement aujourd'hui.** Sur un autre système, les outils le disent et ne téléchargent rien.
 

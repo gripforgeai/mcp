@@ -8,11 +8,13 @@ Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
 
 Installer le SDK, puis créer le projet de base d'un jeu, le vérifier et le jouer sur ce poste.
 
+**Quel moteur ?** Aujourd'hui, un jeu se code seulement avec GripForge et ses gamekits. Godot, Unreal et Unity arrivent très prochainement. Si l'utilisateur veut l'un d'eux, le dire avant de commencer quoi que ce soit : voir la section sur les autres moteurs.
+
 Le SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les templates à lire, le compilateur qui vérifie, et le lecteur pour le navigateur. Cette recette demande le programme local : le serveur hébergé seul n'a aucun de ces outils. Aucune clé n'est nécessaire, et rien n'est envoyé. Le SDK n'existe aujourd'hui que pour Linux x64 : quand `supported` est faux, le dire et s'arrêter.
 
 ## Étapes
 
-1. Voir ce qui est installé et ce qui peut l'être. Si une version est installée, aller à l'étape 3, sauf si l'utilisateur en veut une autre.
+1. Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter ici : cela arrive très prochainement, lire la section `other-engines`. Sinon, voir ce qui est installé et ce qui peut l'être. Si une version est installée, aller à l'étape 3, sauf si l'utilisateur en veut une autre.
 
    ```json
    {
@@ -88,6 +90,13 @@ Le SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les tem
      }
    }
    ```
+
+## Autres moteurs
+
+Coder un jeu avec GripForge en Godot, Unreal ou Unity arrive très prochainement, et n'est pas encore disponible. Le dire à l'utilisateur, sans donner de date : aucune n'est annoncée. N'écrire aucun code pour eux au nom de GripForge. Proposer l'une de ces deux voies, et le laisser choisir :
+
+- Le même jeu avec les gamekits de GripForge, par les étapes de cette recette.
+- Ses assets, pour s'en servir dans son moteur : `mcp/guides/export`, avec une clé. Un modèle 3D ou une animation est un fichier GLB ; une texture, un ciel ou une image vient avec ses fichiers d'image, que liste `asset_get`. Laisser `textures` sur `normal` : la copie allégée est en KTX2, qu'un moteur peut ne pas lire. Un HUD et un effet visuel sont faits pour un jeu GripForge. Rien n'est converti en FBX ni dans le format propre à un moteur : l'utilisateur vérifie que le sien importe le GLB.
 
 ## Versions
 

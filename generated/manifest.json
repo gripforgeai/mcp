@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:62b279c28373c8deef708833154cd59337021414dc943cbf8d564f32f27230fa",
+  "fingerprint": "sha256:b0b756dab5e4b4c59b3b6cb4af0898c4070fb9016fe6c29bf4bf81e53a87cf90",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job: job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team, game. All: mcp/guides. More: doc_search.",
   "categories": [
@@ -23590,8 +23590,8 @@
     },
     "limits": [
       {
-        "en": "No sound is generated, and no game is published: say so, and offer the assets. A game is made on the computer of the user, with the local program: `mcp/guides/game`.",
-        "fr": "Aucun son n'est généré, et aucun jeu n'est publié : le dire, et proposer les assets. Un jeu se fait sur le poste de l'utilisateur, avec le programme local : `mcp/guides/game`."
+        "en": "No sound is generated, and no game is published: say so, and offer the assets. A game is made on the computer of the user, with the local program and the gamekits of GripForge: `mcp/guides/game`. Coding one in Godot, Unreal or Unity is coming soon: say so before starting.",
+        "fr": "Aucun son n'est généré, et aucun jeu n'est publié : le dire, et proposer les assets. Un jeu se fait sur le poste de l'utilisateur, avec le programme local et les gamekits de GripForge : `mcp/guides/game`. En coder un en Godot, Unreal ou Unity arrive très prochainement : le dire avant de commencer."
       },
       {
         "en": "Subscription, payment and buying credits: on the site, by the user. `account_get` gives the link in `buy_url`.",
@@ -24017,23 +24017,25 @@
       },
       "skill": {
         "name": "gripforge-game",
-        "description": "Make a game with GripForge on this computer: install the SDK or another version of it, create the base project, check it, play it in the browser, stop it. Use when the user asks to install the GripForge SDK, or to create, check, run or play a game locally."
+        "description": "Make a game with GripForge on this computer: install the SDK or another version of it, create the base project, check it, play it in the browser, stop it. Use when the user asks to install the GripForge SDK, or to create, code, check, run or play a game, also when they name Godot, Unreal or Unity: coding for these engines is coming soon, and the recipe says what to offer today."
       },
       "tools": [
         "sdk_download",
         "sdk_list",
         "sdk_run"
       ],
-      "named": [],
+      "named": [
+        "asset_get"
+      ],
       "intro": {
-        "en": "The SDK holds what a game needs to be made on this computer: the kits, the templates to read, the compiler that checks, and the player for the browser. This recipe needs the local program: the hosted server alone has none of these tools. No key is needed, and nothing is sent. Today the SDK exists for Linux x64 only: when `supported` is false, say so and stop.",
-        "fr": "Le SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les templates à lire, le compilateur qui vérifie, et le lecteur pour le navigateur. Cette recette demande le programme local : le serveur hébergé seul n'a aucun de ces outils. Aucune clé n'est nécessaire, et rien n'est envoyé. Le SDK n'existe aujourd'hui que pour Linux x64 : quand `supported` est faux, le dire et s'arrêter."
+        "en": "**Which engine?** Today, a game is coded with GripForge and its gamekits only. Godot, Unreal and Unity are coming soon. If the user wants one of them, say so before starting anything: see the section on other engines.\n\nThe SDK holds what a game needs to be made on this computer: the kits, the templates to read, the compiler that checks, and the player for the browser. This recipe needs the local program: the hosted server alone has none of these tools. No key is needed, and nothing is sent. Today the SDK exists for Linux x64 only: when `supported` is false, say so and stop.",
+        "fr": "**Quel moteur ?** Aujourd'hui, un jeu se code seulement avec GripForge et ses gamekits. Godot, Unreal et Unity arrivent très prochainement. Si l'utilisateur veut l'un d'eux, le dire avant de commencer quoi que ce soit : voir la section sur les autres moteurs.\n\nLe SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les templates à lire, le compilateur qui vérifie, et le lecteur pour le navigateur. Cette recette demande le programme local : le serveur hébergé seul n'a aucun de ces outils. Aucune clé n'est nécessaire, et rien n'est envoyé. Le SDK n'existe aujourd'hui que pour Linux x64 : quand `supported` est faux, le dire et s'arrêter."
       },
       "steps": [
         {
           "text": {
-            "en": "See what is installed and what can be. If a version is installed, go to step 3, unless the user wants another one.",
-            "fr": "Voir ce qui est installé et ce qui peut l'être. Si une version est installée, aller à l'étape 3, sauf si l'utilisateur en veut une autre."
+            "en": "If the user named Godot, Unreal or Unity, stop here: it is coming soon, read the section `other-engines`. Otherwise, see what is installed and what can be. If a version is installed, go to step 3, unless the user wants another one.",
+            "fr": "Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter ici : cela arrive très prochainement, lire la section `other-engines`. Sinon, voir ce qui est installé et ce qui peut l'être. Si une version est installée, aller à l'étape 3, sauf si l'utilisateur en veut une autre."
           },
           "call": {
             "tool": "sdk_list",
@@ -24116,6 +24118,17 @@
         }
       ],
       "sections": [
+        {
+          "id": "other-engines",
+          "title": {
+            "en": "Other engines",
+            "fr": "Autres moteurs"
+          },
+          "text": {
+            "en": "Coding a game with GripForge in Godot, Unreal or Unity is coming soon, not available yet. Tell the user so, and give no date: none is announced. Write no code for them in the name of GripForge. Offer one of these two, and let the user choose:\n\n- The same game with the gamekits of GripForge, by the steps of this recipe.\n- Their assets, to use in their own engine: `mcp/guides/export`, with a key. A 3D model or an animation is a GLB file; a texture, a sky or an image comes as its image files, which `asset_get` lists. Keep `textures` on `normal`: the lighter copy is in KTX2, which an engine may not read. A HUD and a visual effect are made for a GripForge game. Nothing is converted to FBX nor to the own format of an engine: the user checks that theirs imports GLB.",
+            "fr": "Coder un jeu avec GripForge en Godot, Unreal ou Unity arrive très prochainement, et n'est pas encore disponible. Le dire à l'utilisateur, sans donner de date : aucune n'est annoncée. N'écrire aucun code pour eux au nom de GripForge. Proposer l'une de ces deux voies, et le laisser choisir :\n\n- Le même jeu avec les gamekits de GripForge, par les étapes de cette recette.\n- Ses assets, pour s'en servir dans son moteur : `mcp/guides/export`, avec une clé. Un modèle 3D ou une animation est un fichier GLB ; une texture, un ciel ou une image vient avec ses fichiers d'image, que liste `asset_get`. Laisser `textures` sur `normal` : la copie allégée est en KTX2, qu'un moteur peut ne pas lire. Un HUD et un effet visuel sont faits pour un jeu GripForge. Rien n'est converti en FBX ni dans le format propre à un moteur : l'utilisateur vérifie que le sien importe le GLB."
+          }
+        },
         {
           "id": "versions",
           "title": {

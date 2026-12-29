@@ -24,7 +24,7 @@ Une recette par tâche qui demande plusieurs outils : les appels dans l'ordre, q
 
 ## Ce qu'un agent ne peut pas faire
 
-- Aucun son n'est généré, et aucun jeu n'est publié : le dire, et proposer les assets. Un jeu se fait sur le poste de l'utilisateur, avec le programme local : `mcp/guides/game`.
+- Aucun son n'est généré, et aucun jeu n'est publié : le dire, et proposer les assets. Un jeu se fait sur le poste de l'utilisateur, avec le programme local et les gamekits de GripForge : `mcp/guides/game`. En coder un en Godot, Unreal ou Unity arrive très prochainement : le dire avant de commencer.
 - Abonnement, paiement et achat de crédits : sur le site, par l'utilisateur. `account_get` donne le lien dans `buy_url`.
 - Connexion, mot de passe, clés API et leurs portées : sur le site, par l'utilisateur.
 - Donner un espace à quelqu'un d'autre, ou le quitter : sur le site, par l'utilisateur.

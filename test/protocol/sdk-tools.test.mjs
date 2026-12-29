@@ -893,7 +893,10 @@ test(
 		const recipe = await call('doc_get', { doc_id: 'mcp/guides/game' })
 		assert.match(recipe.text, /"tool":"sdk_download"/)
 		const steps = { doc_id: 'mcp/guides/game', section: 'steps', language: 'fr' }
-		assert.match((await call('doc_get', steps)).text, /^## Étapes\n\n1\. Voir/)
+		assert.match(
+			(await call('doc_get', steps)).text,
+			/^## Étapes\n\n1\. .*Godot, Unreal ou Unity/
+		)
 		for (const [input, code] of [
 			[{ doc_id: 'mcp/guides/game', section: 'none' }, 'validation.failed'],
 			[{ doc_id: 'mcp/guides/generate' }, 'auth.missing']

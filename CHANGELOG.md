@@ -199,7 +199,9 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: three local tools to make games on this computer with the GripForge SDK, without a key. `sdk_list` reads the versions,
   `sdk_download` installs one when the user asks, checked before it is opened, `sdk_run` runs its commands: `list`, `new`, `check`,
   `demo`, and stops a demo. Linux x64 only today. `GRIPFORGE_SDK_DIR` and `GRIPFORGE_SDK_URL` change the folder and the channel.
-- Added: the recipe `game` and its skill. The local program gives it without a key. The instructions no longer say that a game cannot be built.
+- Added: the recipe `game` and its skill. The local program gives it without a key.
+- Added: the recipe `game`, its skill and the documentation say that coding a game in Godot, Unreal or Unity is coming soon, and what
+  to offer today. The instructions no longer say that a game cannot be built.
 - Changed: the media, members, invitations, projects and generators that several tools return are described in short in
   `tools/list`, and whole in one of them. The answers are the same.
 

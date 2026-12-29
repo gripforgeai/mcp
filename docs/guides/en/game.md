@@ -8,11 +8,13 @@ Generated from the contract by `npm run gen`: [do not edit](../README.md). An ag
 
 Install the SDK, then create the base project of a game, check it and play it on this computer.
 
+**Which engine?** Today, a game is coded with GripForge and its gamekits only. Godot, Unreal and Unity are coming soon. If the user wants one of them, say so before starting anything: see the section on other engines.
+
 The SDK holds what a game needs to be made on this computer: the kits, the templates to read, the compiler that checks, and the player for the browser. This recipe needs the local program: the hosted server alone has none of these tools. No key is needed, and nothing is sent. Today the SDK exists for Linux x64 only: when `supported` is false, say so and stop.
 
 ## Steps
 
-1. See what is installed and what can be. If a version is installed, go to step 3, unless the user wants another one.
+1. If the user named Godot, Unreal or Unity, stop here: it is coming soon, read the section `other-engines`. Otherwise, see what is installed and what can be. If a version is installed, go to step 3, unless the user wants another one.
 
    ```json
    {
@@ -88,6 +90,13 @@ The SDK holds what a game needs to be made on this computer: the kits, the templ
      }
    }
    ```
+
+## Other engines
+
+Coding a game with GripForge in Godot, Unreal or Unity is coming soon, not available yet. Tell the user so, and give no date: none is announced. Write no code for them in the name of GripForge. Offer one of these two, and let the user choose:
+
+- The same game with the gamekits of GripForge, by the steps of this recipe.
+- Their assets, to use in their own engine: `mcp/guides/export`, with a key. A 3D model or an animation is a GLB file; a texture, a sky or an image comes as its image files, which `asset_get` lists. Keep `textures` on `normal`: the lighter copy is in KTX2, which an engine may not read. A HUD and a visual effect are made for a GripForge game. Nothing is converted to FBX nor to the own format of an engine: the user checks that theirs imports GLB.
 
 ## Versions
 
