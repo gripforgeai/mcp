@@ -201,7 +201,7 @@ Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, ave
 { "projectId": "<game_id>", "change": "Creuse des douves autour du château." }
 ```
 
-**Avec l'abonnement, ni prix ni accord.** Faire un jeu, le continuer ou le modifier part tout de suite, à chaque étape. Seulement quand la réponse a `confirmation`, parce que des crédits paieraient, dire ce coût et attendre un oui clair.
+**Avec l'abonnement, ni prix ni accord.** Faire un jeu, le continuer ou le modifier part tout de suite, à chaque étape. Seulement quand la réponse a `confirmation`, parce que des crédits ou une création incluse paieraient, dire ce coût et attendre un oui clair.
 
 **Dire ce que le jeu ne sera pas.** Un jeu n'est jamais refusé parce qu'il est trop ambitieux : un jeu plus simple, qui se joue, est fait. Le plan gratuit le dit, dans `assumptions` et `later` : le dire à ce moment, et continuer. Une `confirmation` le redit dans `notes` : ce qui est simplifié (`simplified`), reporté (`postponed`) ou supposé (`assumed`).
 
@@ -253,7 +253,7 @@ Les versions s'installent côte à côte, chacune dans son dossier. Un projet ga
 
 ## Les assets du jeu
 
-Pour faire ou modifier un jeu, prendre les assets de la communauté (`asset_search`), ceux de l'utilisateur, ou une forme simple. **Ne jamais lancer une génération 3D de soi-même :** seulement quand l'utilisateur en demande une explicitement, par `mcp/guides/generate`. Avec des crédits, son coût est annoncé d'abord ; avec l'abonnement, rien n'est demandé.
+Pour faire ou modifier un jeu, prendre les assets de la communauté (`asset_search`), ceux de l'utilisateur, ou une forme simple. **Ne jamais lancer une génération 3D de soi-même :** seulement quand l'utilisateur en demande une explicitement, par `mcp/guides/generate`. Son coût n'est annoncé et confirmé que si la réponse porte `confirmation` ; sinon, ne rien demander.
 
 Pour mettre un asset dans le dossier du jeu : `mcp/guides/export`. Les deux demandent une clé.
 

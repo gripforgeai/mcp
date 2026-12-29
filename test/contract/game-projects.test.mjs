@@ -248,5 +248,8 @@ test('with the subscription, a game is planned, made and changed without a price
 		section('the-assets-of-the-game').fr,
 		/Ne jamais lancer une génération 3D de soi-même/
 	)
+	// An included creation is confirmed too: the answer decides, not the kind of account.
+	assert.match(section('the-assets-of-the-game').en, /only when the answer has `confirmation`/)
+	assert.match(section('the-assets-of-the-game').fr, /que si la réponse porte `confirmation`/)
 	assert.match(tool('game_plan').description.en, /with the subscription, ask nothing/)
 })

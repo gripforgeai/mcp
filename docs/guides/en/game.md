@@ -201,7 +201,7 @@ When `game_list` is in your list, a game can be kept on GripForge, with its vers
 { "projectId": "<game_id>", "change": "Dig a moat around the castle." }
 ```
 
-**With the subscription, no price and no agreement.** Making, going on with or changing a game starts at once, at every step. Only when the answer has `confirmation`, because credits would pay, say that cost and wait for a clear yes.
+**With the subscription, no price and no agreement.** Making, going on with or changing a game starts at once, at every step. Only when the answer has `confirmation`, because credits or an included creation would pay, say that cost and wait for a clear yes.
 
 **Say what the game will not be.** A game is never refused because it is too ambitious: a simpler one that plays is made. The free plan says it, in `assumptions` and `later`: tell it then, and go on. A `confirmation` says it again in `notes`: what is `simplified`, `postponed` or `assumed`.
 
@@ -253,7 +253,7 @@ Versions are installed side by side, each in its own folder. A project keeps the
 
 ## The assets of the game
 
-While making or changing a game, use the assets of the community (`asset_search`), those of the user, or a simple shape. **Never start a 3D generation by yourself:** only when the user explicitly asks for one, by `mcp/guides/generate`. With credits, its cost is announced first; with the subscription, nothing is asked.
+While making or changing a game, use the assets of the community (`asset_search`), those of the user, or a simple shape. **Never start a 3D generation by yourself:** only when the user explicitly asks for one, by `mcp/guides/generate`. Its cost is told and confirmed only when the answer has `confirmation`; otherwise, ask nothing.
 
 To put an asset in the folder of the game: `mcp/guides/export`. Both need a key.
 
