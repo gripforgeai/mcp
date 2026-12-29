@@ -11,11 +11,11 @@ s'installe.
 
 ## S'en servir
 
-Dézipper l'archive à un endroit où elle peut rester : elle donne un dossier nommé `gripforge-mcp`. Donner ensuite à
-l'agent le chemin complet de `gripforge-mcp.mjs`. Avec Claude Code :
+Dézipper l'archive à un endroit où elle peut rester : elle donne un dossier nommé `gripforge-mcp`. Régler ensuite
+`GRIPFORGE_API_KEY`, et relier Claude Code, ou `codex`, `gemini`, `cursor` :
 
 ```sh
-claude mcp add gripforge -e GRIPFORGE_API_KEY=<votre clé> -- node <dossier>/gripforge-mcp/gripforge-mcp.mjs
+node <dossier>/gripforge-mcp/gripforge-mcp.mjs connect claude
 ```
 
 Avec un client qui lit un fichier JSON :
@@ -34,6 +34,9 @@ Avec un client qui lit un fichier JSON :
 
 Pour changer de version, supprimer le dossier et dézipper la nouvelle archive au même endroit. Le programme ne se met
 jamais à jour tout seul.
+
+Le même programme est une commande pour vous : `node <dossier>/gripforge-mcp/gripforge-mcp.mjs help` liste ce qu'elle sait faire.
+Elle s'y nomme `gripforge`, comme dans sa [documentation](https://github.com/gripforgeai/mcp/tree/main/docs/commands).
 
 ## Réglages
 

@@ -18,13 +18,13 @@ npm ci
 npm run build
 ```
 
-Then give your agent the command `node <repository>/packages/mcp/bin/gripforge-mcp.js`. With Claude Code:
+Then set `GRIPFORGE_API_KEY`, and connect Claude Code, or `codex`, `gemini`, `cursor`:
 
 ```sh
-claude mcp add gripforge -e GRIPFORGE_API_KEY=<your key> -- node <repository>/packages/mcp/bin/gripforge-mcp.js
+node <repository>/packages/mcp/bin/gripforge-mcp.js connect claude
 ```
 
-With a client that reads a JSON file:
+Another agent starts `node <repository>/packages/mcp/bin/gripforge-mcp.js`, without argument. With a client that reads a JSON file:
 
 ```json
 {
@@ -40,9 +40,14 @@ With a client that reads a JSON file:
 
 Once this version is published, `npx -y @gripforgeai/mcp` will replace that command.
 
+## The command `gripforge`
+
+The same program, for you or for a script: `gripforge connect claude`, `gripforge sdk install`,
+`gripforge call account_get`, `gripforge doctor`. [All its commands](../../docs/commands/README.md).
+
 ## Settings
 
-Environment variables, and nothing else: no settings file is read, and there is no option on the command line.
+Environment variables, and nothing else: no settings file is read, and a key is never taken from the command line.
 
 | Variable                     | Role                                                                                                                                                                                                                                                    |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -201,12 +206,16 @@ fenêtre : voir plus bas.
 > décrit pas. Ce programme marche et connaît les outils de la version 1.0.0, mais le serveur qui y répond n'est
 > pas encore sorti. Ce qu'il liste avec une clé dépend du serveur.
 
-**L'essayer depuis les sources.** Il faut Node.js 22.13 ou plus récent. Lancer `npm ci` puis `npm run build`, et
-donner à l'agent la commande `node <dépôt>/packages/mcp/bin/gripforge-mcp.js` : voir les deux exemples plus haut.
+**L'essayer depuis les sources.** Il faut Node.js 22.13 ou plus récent. Lancer `npm ci` puis `npm run build`, régler
+`GRIPFORGE_API_KEY`, et relier Claude Code avec `node <dépôt>/packages/mcp/bin/gripforge-mcp.js connect claude` ; `codex`, `gemini` et
+`cursor` se relient de même. Un autre agent lance ce programme sans argument : voir l'exemple plus haut.
 Une fois cette version publiée, `npx -y @gripforgeai/mcp` remplacera cette commande.
 
-**Réglages.** Des variables d’environnement, et rien d’autre : aucun fichier de réglages lu, aucune option de ligne de
-commande.
+**La commande `gripforge`.** Le même programme, pour vous ou pour un script : `gripforge connect claude`,
+`gripforge sdk install`, `gripforge call account_get`, `gripforge doctor`. [Toutes ses commandes](../../docs/commands/README.md).
+
+**Réglages.** Des variables d’environnement, et rien d’autre : aucun fichier de réglages lu, et une clé n'est jamais prise
+dans la ligne de commande.
 
 - `GRIPFORGE_API_KEY` : votre clé. Sans elle, les outils sont listés, et chaque appel répond `auth.missing` avec
   ce qu'il faut faire.

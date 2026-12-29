@@ -47,7 +47,8 @@ test('settings: no key, a usable key, a key that cannot be one', () => {
 		const { key, refusal } = readSettings({ GRIPFORGE_API_KEY: value })
 		return [key, refusal]
 	}
-	for (const value of [undefined, '', '  ']) assert.deepEqual(read(value), [null, 'auth.missing'])
+	for (const value of [undefined, '', '  ', '${GRIPFORGE_API_KEY}', '${env:GRIPFORGE_API_KEY}'])
+		assert.deepEqual(read(value), [null, 'auth.missing'])
 	assert.deepEqual(read(` ${KEY}\n`), [KEY, null])
 	for (const value of ['gf_…', `${KEY} ${KEY}`, 'short'])
 		assert.deepEqual(read(value), [null, 'auth.invalid'])

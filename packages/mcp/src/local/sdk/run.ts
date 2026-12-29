@@ -159,6 +159,17 @@ export function createRunner(env: NodeJS.ProcessEnv) {
 
 		demos: (): Demo[] => [...demos.values()],
 
+		/** Settles once no demo runs any more, whoever stopped them. */
+		async ended() {
+			await Promise.all(
+				[...demos.values()].map(({ child }) =>
+					child.exitCode === null && child.signalCode === null
+						? once(child, 'exit')
+						: null
+				)
+			)
+		},
+
 		/** Stops the demo of a project, or all of them. Gives those that were running. */
 		async stop(project?: string): Promise<Demo[]> {
 			const chosen = [...demos.values()].filter(

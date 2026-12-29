@@ -270,6 +270,10 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: `details.playtest` in `game_list`: what the automatic try of the last work gave, on which branch and commit. It is not required.
 - Fixed: `game_sync` says the scopes that its key needs: `project_read` to take a game, `project_write` too to send it. It said `write`, which
   opens no game.
+- Added: the command `gripforge`, the same program as `gripforge-mcp`, for a person or a script. `connect` and `disconnect` an agent,
+  start `claude` or `codex` connected, install the SDK of games and run its commands with `sdk`, list the `tools` and `call` one with the
+  same confirmations as an agent, and `doctor`. Help in English and in French, `--json`, exit codes.
+- Changed: `gripforge-mcp` with an argument, or typed in a terminal, runs as `gripforge` instead of waiting for an agent.
 
 ## 0.1.168
 
