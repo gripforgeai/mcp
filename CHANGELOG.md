@@ -209,6 +209,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Fixed: `studio_open` without a tab opens the HUD studio in the window, on its first tab that needs no signing in.
 - Fixed: closing the studio window by the button of the system ends its job, `cancelled` unless something was saved. It stayed
   `waiting_user`.
+- Fixed: in the studio window, a click on a `mailto:` link for a new tab no longer opens the mail program.
 - Fixed: a studio window that is not allowed to run says so, with the command that allows it.
 - Added: the studio window saves the files you ask for in `GripForge`, in your downloads, and says where. It refused them without
   a word. `GRIPFORGE_STUDIO_DOWNLOADS` gives another folder, or turns this off.
