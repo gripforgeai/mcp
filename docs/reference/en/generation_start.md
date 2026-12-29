@@ -31,7 +31,7 @@ Start a generation or an asset process of generator_list. It starts at once when
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `job` | `object \| null` | yes | The job started. Null: nothing was started, see confirmation. |
+| `job` | `object \| null` | yes | Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. |
 | `job.id` | `string` | yes | Pass it as job_id. |
 | `job.kind` | `"generation" \| "import" \| "studio"` | yes |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | yes |  |

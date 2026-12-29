@@ -30,8 +30,8 @@
         "schema": {
           "type": "array",
           "items": { "type": "object" },
-          "description": "Advice: code, message, how_to_fix, as in job_get.",
-          "x-fr": "Conseils : code, message, how_to_fix, comme dans job_get."
+          "description": "Never blocks: code, message, how_to_fix (job_get).",
+          "x-fr": "Ne bloque jamais : code, message, how_to_fix (job_get)."
         }
       }
     }

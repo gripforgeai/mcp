@@ -270,6 +270,7 @@ test('a start that costs is confirmed in a step that waits for a yes, after the 
 test('a text names tools and recipes that exist, in both languages, and the code of an error is not a tool', () => {
 	const saying = (en, fr = en) => messages([guide({ intro: { en, fr } })])
 	assert.deepEqual(saying('Then call asset_find.'), ['intro: "asset_find" is not a tool'])
+	assert.deepEqual(saying('Change asset_find.rs only.'), [])
 	assert.deepEqual(saying('Call asset_get.', 'Appeler.'), [
 		'intro: "asset_get" is named in one language only'
 	])

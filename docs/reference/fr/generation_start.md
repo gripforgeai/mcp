@@ -31,7 +31,7 @@ Lance une génération ou un traitement de generator_list. Part aussitôt si cel
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `job` | `object \| null` | oui | Le travail lancé. Null : rien n'a été lancé, voir confirmation. |
+| `job` | `object \| null` | oui | Null : rien de lancé, voir confirmation. cost, charged : en crédits, null si l'abonnement paie ; échec non débité. next : le prochain appel, outil et args. |
 | `job.id` | `string` | oui | À passer dans job_id. |
 | `job.kind` | `"generation" \| "import" \| "studio"` | oui |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | oui |  |

@@ -97,15 +97,26 @@ test('tools/list: generation_start describes a cost to confirm whole, the plan o
 	assert.deepEqual(Object.keys(whole.properties), whole.required)
 	const { type, description, ...rest } = costOf('game_plan')
 	assert.deepEqual([type, rest], ['object', {}])
-	for (const word of [...whole.required, 'generation_start'])
+	for (const word of [...whole.required, 'generation_start', 'never charged above'])
 		assert.ok(description.includes(word))
+})
+
+test('tools/list: a tool that may spend says what cost, charged and next hold', () => {
+	for (const name of ['generation_start', 'game_plan']) {
+		const { description } = outputOf(name).properties.job
+		assert.match(
+			description,
+			/cost, charged: in credits, null if the subscription pays; a failure is not charged/
+		)
+		assert.match(description, /next: the next call, tool and args/)
+	}
 })
 
 test('tools/list: short warnings name their fields, in every tool but job_get', () => {
 	for (const { name } of tools.filter((tool) => tool.name !== 'job_get')) {
 		const { warnings } = outputOf(name).properties
 		assert.deepEqual(warnings.items, { type: 'object' }, name)
-		for (const word of ['code', 'message', 'how_to_fix', 'job_get'])
+		for (const word of ['Never blocks', 'code', 'message', 'how_to_fix', 'job_get'])
 			assert.ok(warnings.description.includes(word), `${name}: ${word}`)
 	}
 })

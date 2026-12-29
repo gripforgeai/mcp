@@ -32,6 +32,7 @@ export interface Shapes {
 	/** A plan, a question for the user, or an engine that is not open yet. */
 	'game/planned': {
 		schema: "gripforge.game-planned/1"
+		/** question: NOT finished. Ask the user, then call again with answers. The plan given with it is partial: do not follow it yet. */
 		status: "planned" | "question" | "coming_soon"
 		engine: "gripforge" | "godot" | "unreal" | "unity"
 		/** The whole plan, gripforge.game-plan/2, up to 20,000 characters of JSON. Beyond: null, see summary and file. */
@@ -61,7 +62,7 @@ export interface Shapes {
 			size_bytes: number
 			sha256: string
 		} | null
-		/** Mode step: what to ask the user now. */
+		/** With status question: what to ask the user now. */
 		question: {
 			/** Give it back in answers. */
 			question_id: string
@@ -77,6 +78,22 @@ export interface Shapes {
 			/** Questions left, this one included. */
 			remaining: number
 		} | null
+		/** Mode full: the other questions, to ask in the same go. With status planned, the plan holds without them: an answer makes it closer to the game. */
+		questions: {
+			/** Give it back in answers. */
+			question_id: string
+			question: string
+			options: {
+				choice: string
+				title: string
+				why: string
+				recommended: boolean
+				/** True: this choice uses the weekly usage, credits or an included creation. Tell the user before they choose. */
+				paid: boolean
+			}[]
+		}[]
+		/** Kinds of game and words of the request that the plan does not cover. Tell the user; invent nothing for them. */
+		not_covered: string[]
 		/** The engine asked for is not open yet: free, and no date is given. */
 		coming_soon: {
 			/** For the user, in their language. */
@@ -368,7 +385,7 @@ export interface Shapes {
 		confirm: string
 	}
 	'spend/spendResult': {
-		/** The job started. Null: nothing was started, see confirmation. */
+		/** Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. */
 		job: Shapes['job/job'] | null
 		/** A cost to announce to the user before anything starts. Null when the job was started. */
 		confirmation: Shapes['spend/confirmation'] | null
@@ -537,7 +554,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Team of the space of this key: its members with their role, and the invitations still open. can_manage: whether the key may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Changes nothing. Recipe: doc_get mcp/guides/team. */
+	/** Team of the space of this key: its members with their role, and the invitations still open. can_manage: whether the key's account may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Changes nothing. Recipe: doc_get mcp/guides/team. */
 	member_list: {
 		input: {
 			/** next_cursor of the previous page. Leave out for the first one. */
@@ -992,7 +1009,7 @@ export interface Tools {
 		}
 		output: Shapes['job/jobResult']
 	}
-	/** Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. They are all in its main GLB file, listed by asset_get. Export: clip_extract, material_extract. Import: clip_add, material_update. Recipe: doc_get mcp/guides/elements. */
+	/** Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. asset_get lists files, this tool what the main GLB holds. Export: clip_extract, material_extract. Import: clip_add, material_update. Recipe: doc_get mcp/guides/elements. */
 	element_list: {
 		input: {
 			/** 3D model or animation of the space of this key, from asset_search. */
@@ -1411,7 +1428,7 @@ export interface Tools {
 			scope?: "all" | "templates" | "kits" | "templates+kits" | "docs"
 			/** step: one question at a time, with scope all only. full by default. */
 			mode?: "full" | "step"
-			/** Mode step: every answer so far, not only the last one. */
+			/** Every answer so far. */
 			answers?: {
 				/** The one of the question. */
 				question_id: string
@@ -1426,7 +1443,7 @@ export interface Tools {
 			platforms?: ("web" | "desktop" | "mobile")[]
 			/** What the user allows beyond the official assets. Left out: nothing. A plan makes and adds none. */
 			assets?: ("generation" | "community")[]
-			/** As in sdk_list. The current one by default. */
+			/** As in sdk_list; of a branch, its current build. The current version by default. */
 			sdk_version?: string
 			/** Language of the plan: two letters, en by default. */
 			language?: string
@@ -1434,7 +1451,7 @@ export interface Tools {
 			calculated_only?: boolean
 			/** As in generation_start: only after a clear yes of the user to the cost of confirmation. */
 			confirm?: string
-			/** Unique string, new for each request and each answer, the same in the call that confirms. */
+			/** Unique string: new for each request, each answer and after a failed job; the same to confirm, or after an error without a job. */
 			idempotency_key: string
 		}
 		output: Shapes['spend/spendResult']

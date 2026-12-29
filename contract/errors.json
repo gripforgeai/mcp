@@ -769,22 +769,29 @@
     {
       "code": "game.sdk_version_unknown",
       "how_to_fix": {
-        "en": "No plan was made, and it is free: this version of the SDK does not exist. Leave sdk_version out for the current one, or give one that sdk_list shows.",
-        "fr": "Aucun plan n'a été fait, et c'est gratuit : cette version du SDK n'existe pas. Ne pas donner sdk_version pour avoir la courante, ou en donner une que montre sdk_list."
+        "en": "No plan was made, and it is free: this version of the SDK does not exist. Leave sdk_version out for the current one, or give one that sdk_list shows, with a new idempotency_key.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : cette version du SDK n'existe pas. Ne pas donner sdk_version pour avoir la courante, ou en donner une que montre sdk_list, avec une nouvelle idempotency_key."
       }
     },
     {
       "code": "game.sdk_unavailable",
       "how_to_fix": {
-        "en": "No plan was made, and it is free: the server cannot read the SDK for the moment. Try again later with the same arguments, or make the game without a plan: doc_get mcp/guides/game.",
-        "fr": "Aucun plan n'a été fait, et c'est gratuit : le serveur ne peut pas lire le SDK pour le moment. Réessayer plus tard avec les mêmes arguments, ou faire le jeu sans plan : doc_get mcp/guides/game."
+        "en": "No plan was made, and it is free: the server cannot read the SDK for the moment. Try again later: same idempotency_key if there was no job, a new one if a job failed. Or make the game without a plan: doc_get mcp/guides/game.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : le serveur ne peut pas lire le SDK pour le moment. Réessayer plus tard : même idempotency_key s'il n'y a pas eu de travail, une nouvelle si un travail a échoué. Ou faire le jeu sans plan : doc_get mcp/guides/game."
       }
     },
     {
       "code": "game.sdk_publishing",
       "how_to_fix": {
-        "en": "No plan was made, and it is free: a version of the SDK is being published. Call again in a few minutes with the same arguments.",
-        "fr": "Aucun plan n'a été fait, et c'est gratuit : une version du SDK est en cours de publication. Rappeler dans quelques minutes avec les mêmes arguments."
+        "en": "No plan was made, and it is free: a version of the SDK is being published. Call again in a few minutes: same idempotency_key if there was no job, a new one if a job failed.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : une version du SDK est en cours de publication. Rappeler dans quelques minutes : même idempotency_key s'il n'y a pas eu de travail, une nouvelle si un travail a échoué."
+      }
+    },
+    {
+      "code": "game.sdk_branch_current",
+      "how_to_fix": {
+        "en": "The plan is made on the current build of this branch, not on the one that was asked. Tell the user, and follow the plan with the build that it names in sdk.",
+        "fr": "Le plan est fait sur le build courant de cette branche, pas sur celui demandé. Le dire à l'utilisateur, et suivre le plan avec le build qu'il nomme dans sdk."
       }
     },
     {

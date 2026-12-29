@@ -31,6 +31,15 @@ yes to the cost announced. The plan is in `result.values` of the job, in the for
   templates and the kits. `file` always has the whole plan. It is the limit that the contract sets on an answer in an example.
 - **Step by step.** No state is kept: each call gives every answer so far, with a new `idempotency_key`. The same key with
   other arguments answers `validation.failed`, on `/idempotency_key`. `mode: step` with a `scope` other than `all` does too.
+- **Question.** The calculated plan, partial, always comes with it: to show, not to follow.
+- **The key.** A refusal given before a job exists uses no key: the same call goes again with it. A job that ended as failed has
+  used it: a new one.
+- **Version.** A build of a branch, `develop@<build>` as `sdk_list` writes it, is taken as its branch: the plan is made on the current
+  build, and a warning says so.
+- **Not clear.** `mode: full` takes `answers` too. When the engine is not clear or two choices contradict each other, no model is
+  called: the answer is free, with the status `question`, a partial plan, `question` and the other ones in `questions`. The user
+  answers, then the same request goes again with `answers`. A cost confirmed for this call is not charged. With `planned`, `questions` holds what may still be said.
+- **Not covered.** `not_covered` names what the plan advises nothing for: the agent says it, and invents nothing.
 - **Engine.** Left out, it is read in the request. A request that clearly asks for Godot, Unreal or Unity gives `coming_soon`. A
   mere mention never does: the plan is made for GripForge with a warning, or a question is asked.
 - **What the account may do** is read by the server from the account. No argument says it, and an unknown one is refused.
@@ -49,8 +58,12 @@ confirmer : `calculated_only`, une portée autre que `all`, une question du pas 
 jeu, un plan qui échoue (`game.plan_failed`, `charged` à 0). Peuvent coûter : `mode: full`, et la réponse à une option marquée `paid`.
 Jusqu'à 20 000 caractères de JSON, `plan` est entier ; au-delà il est null et `summary` donne les étapes, les décisions, les
 templates et les kits ; `file` a toujours le plan entier. Pas à pas, aucun état n'est gardé : chaque appel donne toutes les réponses,
-avec une nouvelle `idempotency_key` ; la même clé avec d'autres arguments rend `validation.failed`, comme `mode: step` avec une portée
-autre que `all`. Sans `engine`, le moteur est lu dans la demande : une demande claire de Godot, Unreal ou Unity rend `coming_soon`, une
+avec une nouvelle `idempotency_key`, et une question vient toujours avec le plan calculé, partiel ; un refus rendu avant qu'un
+travail existe ne consomme pas la clé, un travail fini en échec la consomme ; `develop@<build>` est lu comme sa branche, et un
+avertissement dit que le plan est fait sur le build courant ; la même clé avec d'autres arguments rend `validation.failed`, comme `mode: step` avec une portée
+autre que `all`. `mode: full` accepte aussi `answers` : si le moteur n'est pas clair ou si deux choix se contredisent, aucun modèle n'est
+appelé, et la réponse est gratuite, même si un coût avait été confirmé pour cet appel, au statut `question`, avec un plan partiel, `question` et les autres dans `questions`.
+`not_covered` nomme ce pour quoi le plan ne conseille rien : l'agent le dit et n'invente rien. Sans `engine`, le moteur est lu dans la demande : une demande claire de Godot, Unreal ou Unity rend `coming_soon`, une
 simple mention jamais. Ce que le compte permet est lu par le serveur : aucun argument ne le dit, et un argument inconnu est refusé.
 Limite : l'outil a la portée `spend`, même pour ce qui est gratuit ; une clé qui ne fait que lire n'a pas de plan dans cette version.
 

@@ -26,24 +26,24 @@ Prépare un jeu avant de le faire : templates, kits et étapes, depuis quelques 
 | `prompt` | `string` | oui | Le jeu avec les mots de l'utilisateur, peu ou beaucoup. Avec scope docs : le sujet. |
 | `scope` | `"all" \| "templates" \| "kits" \| "templates+kits" \| "docs"` | non | all par défaut. Une partie seule : calculée, gratuite. |
 | `mode` | `"full" \| "step"` | non | step : une question à la fois, avec scope all seulement. full par défaut. |
-| `answers` | `object[]` | non | Mode step : toutes les réponses déjà données, pas seulement la dernière. |
+| `answers` | `object[]` | non | Toutes les réponses déjà données. |
 | `answers[].question_id` | `string` | oui | Celui de la question. |
 | `answers[].choice` | `string` | oui | choice d'une option, ou les mots de l'utilisateur. |
 | `plan` | `string` | non | Un plan déjà écrit, à compléter : gardé mot pour mot. |
 | `engine` | `"gripforge" \| "godot" \| "unreal" \| "unity"` | non | Absent : lu dans prompt. Seul gripforge est ouvert ; les autres arrivent très prochainement, et la réponse le dit, gratuitement. |
 | `platforms` | `("web" \| "desktop" \| "mobile")[]` | non | Où il se joue. |
 | `assets` | `("generation" \| "community")[]` | non | Ce que l'utilisateur permet en plus des assets officiels. Absent : rien. Un plan n'en crée ni n'en ajoute aucun. |
-| `sdk_version` | `string` | non | Comme dans sdk_list. La courante par défaut. |
+| `sdk_version` | `string` | non | Comme dans sdk_list ; pour une branche, son build courant. La version courante par défaut. |
 | `language` | `string` | non | Langue du plan : deux lettres, en par défaut. |
 | `calculated_only` | `boolean` | non | true : toujours gratuit, moins détaillé. |
 | `confirm` | `string` | non | Comme dans generation_start : seulement après un oui clair de l'utilisateur au coût de confirmation. |
-| `idempotency_key` | `string` | oui | Chaîne unique, nouvelle à chaque demande et à chaque réponse, la même dans l'appel qui confirme. |
+| `idempotency_key` | `string` | oui | Chaîne unique : nouvelle à chaque demande, à chaque réponse et après un travail en échec ; la même pour confirmer, ou après une erreur sans travail. |
 
 ## Résultat
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `job` | `object \| null` | oui | Le travail lancé. Null : rien n'a été lancé, voir confirmation. |
+| `job` | `object \| null` | oui | Null : rien de lancé, voir confirmation. cost, charged : en crédits, null si l'abonnement paie ; échec non débité. next : le prochain appel, outil et args. |
 | `job.id` | `string` | oui | À passer dans job_id. |
 | `job.kind` | `"generation" \| "import" \| "studio"` | oui |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | oui |  |
@@ -95,9 +95,9 @@ Prépare un jeu avant de le faire : templates, kits et étapes, depuis quelques 
 | --- | --- |
 | `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
 | `game.not_a_game` | Aucun plan n'a été fait, et c'est gratuit : la demande ne décrit pas un jeu. Demander à l'utilisateur à quoi il veut jouer, puis rappeler avec une nouvelle idempotency_key. Pour un asset seul, voir generator_list. |
-| `game.sdk_version_unknown` | Aucun plan n'a été fait, et c'est gratuit : cette version du SDK n'existe pas. Ne pas donner sdk_version pour avoir la courante, ou en donner une que montre sdk_list. |
-| `game.sdk_unavailable` | Aucun plan n'a été fait, et c'est gratuit : le serveur ne peut pas lire le SDK pour le moment. Réessayer plus tard avec les mêmes arguments, ou faire le jeu sans plan : doc_get mcp/guides/game. |
-| `game.sdk_publishing` | Aucun plan n'a été fait, et c'est gratuit : une version du SDK est en cours de publication. Rappeler dans quelques minutes avec les mêmes arguments. |
+| `game.sdk_version_unknown` | Aucun plan n'a été fait, et c'est gratuit : cette version du SDK n'existe pas. Ne pas donner sdk_version pour avoir la courante, ou en donner une que montre sdk_list, avec une nouvelle idempotency_key. |
+| `game.sdk_unavailable` | Aucun plan n'a été fait, et c'est gratuit : le serveur ne peut pas lire le SDK pour le moment. Réessayer plus tard : même idempotency_key s'il n'y a pas eu de travail, une nouvelle si un travail a échoué. Ou faire le jeu sans plan : doc_get mcp/guides/game. |
+| `game.sdk_publishing` | Aucun plan n'a été fait, et c'est gratuit : une version du SDK est en cours de publication. Rappeler dans quelques minutes : même idempotency_key s'il n'y a pas eu de travail, une nouvelle si un travail a échoué. |
 | `game.plan_failed` | Dire à l'utilisateur que ce plan n'a pas pu être écrit et qu'il n'est débité de rien. Ne pas relancer de soi-même : proposer un plan calculé, gratuit (calculated_only), ou un autre essai, une nouvelle demande avec une nouvelle idempotency_key. |
 | `credits.cannot_pay` | Rien n'a été lancé. Donner à l'utilisateur le message et le lien de « url » pour débloquer le compte, puis rappeler avec les mêmes arguments. |
 | `credits.payment_changed` | Rien n'a été lancé ni débité : ce qui devait payer a changé pendant le lancement. Rappeler avec les mêmes arguments et la même idempotency_key, sans confirm. S'il y a un coût à confirmer, la réponse l'annonce : le dire à l'utilisateur, et confirmer seulement après son accord. |
@@ -196,6 +196,134 @@ Résultat :
           "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
         },
         "question": null,
+        "questions": [],
+        "not_covered": [],
+        "coming_soon": null
+      }
+    },
+    "error": null,
+    "studio_url": null,
+    "next": null
+  },
+  "confirmation": null,
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.
+
+### La demande n'est pas claire : un plan partiel, à ne pas suivre encore, et les questions à poser d'abord à l'utilisateur
+
+Appel :
+
+```json
+{
+  "name": "game_plan",
+  "arguments": {
+    "prompt": "A card duel like the ones made in Unity, played with cards, but also on foot in the town.",
+    "calculated_only": true,
+    "idempotency_key": "doc-cards-1"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "generation",
+    "status": "succeeded",
+    "progress": 100,
+    "title": "$any",
+    "cost": 0,
+    "charged": 0,
+    "poll_after_s": null,
+    "result": {
+      "assets": [],
+      "values": {
+        "schema": "gripforge.game-planned/1",
+        "status": "question",
+        "engine": "gripforge",
+        "plan": {
+          "schema": "gripforge.game-plan/2",
+          "engine": "gripforge",
+          "writtenBy": "calculated",
+          "steps": [
+            {
+              "id": "base",
+              "title": "$any",
+              "goal": "$any",
+              "status": "todo",
+              "after": [],
+              "read": "$any",
+              "files": [
+                {
+                  "path": "project.gripforge",
+                  "action": "edit"
+                }
+              ],
+              "done": "$any"
+            }
+          ],
+          "warnings": "$any",
+          "unverified": "$any"
+        },
+        "summary": null,
+        "file": {
+          "name": "game-plan.json",
+          "url": "$any",
+          "url_expires_at": "$any",
+          "size_bytes": "$any",
+          "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+        },
+        "question": {
+          "question_id": "engine",
+          "question": "Which engine is this game for?",
+          "options": [
+            {
+              "choice": "gripforge",
+              "title": "GripForge",
+              "why": "Available: this plan is made for it.",
+              "recommended": true,
+              "paid": false
+            },
+            {
+              "choice": "unity",
+              "title": "Unity",
+              "why": "Coming very soon: no plan is possible today.",
+              "recommended": false,
+              "paid": false
+            }
+          ],
+          "remaining": 2
+        },
+        "questions": [
+          {
+            "question_id": "view",
+            "question": "How is it played?",
+            "options": [
+              {
+                "choice": "third_person",
+                "title": "Behind the character",
+                "why": "You see your character.",
+                "recommended": false,
+                "paid": false
+              },
+              {
+                "choice": "none",
+                "title": "No character to move",
+                "why": "Cards and menus: you act on the screen.",
+                "recommended": false,
+                "paid": false
+              }
+            ]
+          }
+        ],
+        "not_covered": [
+          "card game"
+        ],
         "coming_soon": null
       }
     },
@@ -244,9 +372,38 @@ Résultat :
         "schema": "gripforge.game-planned/1",
         "status": "question",
         "engine": "gripforge",
-        "plan": null,
+        "plan": {
+          "schema": "gripforge.game-plan/2",
+          "engine": "gripforge",
+          "writtenBy": "calculated",
+          "steps": [
+            {
+              "id": "base",
+              "title": "$any",
+              "goal": "$any",
+              "status": "todo",
+              "after": [],
+              "read": "$any",
+              "files": [
+                {
+                  "path": "project.gripforge",
+                  "action": "edit"
+                }
+              ],
+              "done": "$any"
+            }
+          ],
+          "warnings": "$any",
+          "unverified": "$any"
+        },
         "summary": null,
-        "file": null,
+        "file": {
+          "name": "game-plan.json",
+          "url": "$any",
+          "url_expires_at": "$any",
+          "size_bytes": "$any",
+          "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+        },
         "question": {
           "question_id": "view",
           "question": "How is the farm seen?",
@@ -259,8 +416,8 @@ Résultat :
               "paid": false
             },
             {
-              "choice": "top_down",
-              "title": "From above",
+              "choice": "click_move",
+              "title": "Point where to go",
               "why": "The whole farm at a glance.",
               "recommended": false,
               "paid": false
@@ -268,6 +425,8 @@ Résultat :
           ],
           "remaining": 4
         },
+        "questions": [],
+        "not_covered": [],
         "coming_soon": null
       }
     },
@@ -298,12 +457,12 @@ Appel :
         "choice": "third_person"
       },
       {
-        "question_id": "template",
-        "choice": "recommended"
+        "question_id": "ambition",
+        "choice": "2"
       },
       {
-        "question_id": "kits",
-        "choice": "recommended"
+        "question_id": "platforms",
+        "choice": "web"
       }
     ],
     "idempotency_key": "doc-farm-4"
@@ -330,9 +489,38 @@ Résultat :
         "schema": "gripforge.game-planned/1",
         "status": "question",
         "engine": "gripforge",
-        "plan": null,
+        "plan": {
+          "schema": "gripforge.game-plan/2",
+          "engine": "gripforge",
+          "writtenBy": "calculated",
+          "steps": [
+            {
+              "id": "base",
+              "title": "$any",
+              "goal": "$any",
+              "status": "todo",
+              "after": [],
+              "read": "$any",
+              "files": [
+                {
+                  "path": "project.gripforge",
+                  "action": "edit"
+                }
+              ],
+              "done": "$any"
+            }
+          ],
+          "warnings": "$any",
+          "unverified": "$any"
+        },
         "summary": null,
-        "file": null,
+        "file": {
+          "name": "game-plan.json",
+          "url": "$any",
+          "url_expires_at": "$any",
+          "size_bytes": "$any",
+          "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+        },
         "question": {
           "question_id": "write",
           "question": "Who writes the content of the game?",
@@ -354,6 +542,8 @@ Résultat :
           ],
           "remaining": 1
         },
+        "questions": [],
+        "not_covered": [],
         "coming_soon": null
       }
     },
@@ -433,7 +623,7 @@ Résultat :
     "title": "$any",
     "cost": 3,
     "charged": 0,
-    "poll_after_s": 20,
+    "poll_after_s": 10,
     "result": null,
     "error": null,
     "studio_url": null,
@@ -487,7 +677,7 @@ Résultat :
     "title": "$any",
     "cost": null,
     "charged": null,
-    "poll_after_s": 20,
+    "poll_after_s": 10,
     "result": null,
     "error": null,
     "studio_url": null,
@@ -558,6 +748,10 @@ Résultat :
           "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
         },
         "question": null,
+        "questions": [],
+        "not_covered": [
+          "garage"
+        ],
         "coming_soon": null
       }
     },
@@ -610,6 +804,8 @@ Résultat :
         "summary": null,
         "file": null,
         "question": null,
+        "questions": [],
+        "not_covered": [],
         "coming_soon": {
           "message": "$any",
           "next": [

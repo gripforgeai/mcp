@@ -44,6 +44,7 @@ test('a few words are enough, and every way to ask is taken', () => {
 		{},
 		{ prompt: 'x'.repeat(20_000) },
 		{ plan: 'x'.repeat(60_000) },
+		{ mode: 'full', answers: [{ question_id: 'engine', choice: 'gripforge' }] },
 		{ mode: 'step', answers: [{ question_id: 'view', choice: 'From above, please.' }] },
 		...['all', 'templates', 'kits', 'templates+kits', 'docs'].map((scope) => ({ scope })),
 		...['gripforge', 'godot', 'unreal', 'unity'].map((engine) => ({ engine })),
@@ -99,7 +100,13 @@ test('a finished job gives a plan, a question or an engine that is coming soon, 
 		['first-question', (values) => delete values.question.options[0].paid],
 		['coming-soon', (values) => (values.coming_soon = null)],
 		['coming-soon', (values) => (values.plan = {})],
-		['coming-soon', (values) => (values.price = 0)]
+		['coming-soon', (values) => (values.price = 0)],
+		['coming-soon', (values) => (values.not_covered = ['garage'])],
+		['not-sure', (values) => (values.question = null)],
+		['not-sure', (values) => delete values.questions],
+		['first-question', (values) => ((values.plan = null), (values.file = null))],
+		['not-sure', (values) => delete values.questions[0].options[0].paid],
+		['kits-only', (values) => delete values.not_covered]
 	])
 		assert.notDeepEqual(refusedFor(id, change), [], `${id}: ${change}`)
 })
@@ -119,6 +126,39 @@ test('a plan that is too long gives a summary and its file, and the file always 
 		'templates',
 		'kits'
 	])
+})
+
+test('a request that is not clear gives a partial plan that says it is not finished, and all it has to ask', () => {
+	const { status, plan: partial, question, questions } = valuesOf(example('not-sure'))
+	assert.equal(status, 'question')
+	assert.equal(example('not-sure').input.mode, undefined)
+	assert.ok(partial.steps.length > 0)
+	assert.equal(question.remaining, 1 + questions.length)
+	assert.match(shape.properties.status.description, /NOT finished.*partial: do not follow it yet/)
+	assert.match(shape.properties.status['x-fr'], /PAS fini.*partiel : ne pas encore le suivre/)
+	// The answers go with both modes.
+	assert.doesNotMatch(plan.input.properties.answers.description, /mode/i)
+	const { text } = contract.guides
+		.find(({ id }) => id === 'game')
+		.sections.find(({ id }) => id === 'the-plan')
+	assert.match(text.en, /the plan is not finished, and must not be followed yet/)
+	assert.match(text.fr, /le plan n'est pas fini, et ne se suit pas encore/)
+	assert.match(text.en, /Do not answer in place of the user/)
+	assert.match(text.fr, /Ne pas répondre à la place de l'utilisateur/)
+})
+
+test('what the plan does not cover is named, and the recipe says to tell it and to invent nothing', () => {
+	const named = given.flatMap((item) => valuesOf(item).not_covered)
+	assert.ok(named.length > 0)
+	assert.match(shape.properties.not_covered.description, /Tell the user; invent nothing/)
+	const { text } = contract.guides
+		.find(({ id }) => id === 'game')
+		.sections.find(({ id }) => id === 'the-plan')
+	assert.match(text.en, /`not_covered`.*Tell the user before starting.*never invent/)
+	assert.match(
+		text.fr,
+		/`not_covered`.*Le dire à l'utilisateur avant de commencer.*ne jamais inventer/
+	)
 })
 
 test('a question, a calculated plan, a part alone and another engine are free, without a cost to confirm', () => {
@@ -149,9 +189,13 @@ test('each answer is a new request: a new key, with every answer so far', () => 
 		.map(({ input }) => input.idempotency_key)
 	assert.equal(new Set(keys).size, keys.length)
 	const { idempotency_key: key, answers } = plan.input.properties
-	assert.match(key.description, /new for each request and each answer/)
-	assert.match(key['x-fr'], /nouvelle à chaque demande et à chaque réponse/)
-	assert.match(answers.description, /every answer so far/)
+	assert.match(key.description, /new for each request, each answer and after a failed job/)
+	assert.match(key.description, /the same to confirm, or after an error without a job/)
+	assert.match(
+		key['x-fr'],
+		/nouvelle à chaque demande, à chaque réponse et après un travail en échec/
+	)
+	assert.match(answers.description, /every answer so far/i)
 })
 
 test('a refusal says that no plan was made and that it is free, and a failure that nothing is paid', () => {
@@ -185,7 +229,21 @@ test('the recipe starts with the plan, follows its steps with a check each time,
 	// The local program leaves out a step that is planned: a number would then name another one.
 	for (const { text } of [...steps, ...sections])
 		assert.doesNotMatch(`${text.en} ${text.fr}`, /\b(?:step|étape) \d/)
+	assert.match(
+		steps[0].text.en,
+		/not to install the SDK, take up a game again or correct a detail/
+	)
+	assert.match(steps[0].text.en, /refuse or cannot pay.*`calculated_only`/)
 	const { text } = sections.find(({ id }) => id === 'the-plan')
+	for (const said of [text.en, text.fr]) {
+		assert.match(
+			said,
+			/`project\.gripforge` (?:and|et) `game_code\.rs`, (?:directly in|directement dans)/
+		)
+		for (const field of ['read', 'install', 'content', 'files', 'done'])
+			assert.match(said, new RegExp(`^- \`${field}\``, 'm'))
+	}
+	assert.match(text.en, /An error without a job uses nothing.*same `idempotency_key`/)
 	assert.match(text.en, /a new `idempotency_key`.*`validation\.failed`/)
 	assert.match(text.fr, /une nouvelle `idempotency_key`.*`validation\.failed`/)
 	assert.match(text.en, /Run only the commands of `sdk_run`/)

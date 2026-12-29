@@ -82,8 +82,8 @@
             }
           }
         },
-        "description": "Mode step: every answer so far, not only the last one.",
-        "x-fr": "Mode step : toutes les réponses déjà données, pas seulement la dernière."
+        "description": "Every answer so far.",
+        "x-fr": "Toutes les réponses déjà données."
       },
       "plan": {
         "type": "string",
@@ -123,8 +123,8 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 100,
-        "description": "As in sdk_list. The current one by default.",
-        "x-fr": "Comme dans sdk_list. La courante par défaut."
+        "description": "As in sdk_list; of a branch, its current build. The current version by default.",
+        "x-fr": "Comme dans sdk_list ; pour une branche, son build courant. La version courante par défaut."
       },
       "language": {
         "type": "string",
@@ -148,8 +148,8 @@
         "type": "string",
         "minLength": 8,
         "maxLength": 64,
-        "description": "Unique string, new for each request and each answer, the same in the call that confirms.",
-        "x-fr": "Chaîne unique, nouvelle à chaque demande et à chaque réponse, la même dans l'appel qui confirme."
+        "description": "Unique string: new for each request, each answer and after a failed job; the same to confirm, or after an error without a job.",
+        "x-fr": "Chaîne unique : nouvelle à chaque demande, à chaque réponse et après un travail en échec ; la même pour confirmer, ou après une erreur sans travail."
       }
     }
   },
@@ -249,6 +249,123 @@
                 "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
               },
               "question": null,
+              "questions": [],
+              "not_covered": [],
+              "coming_soon": null
+            }
+          },
+          "error": null,
+          "studio_url": null,
+          "next": null
+        },
+        "confirmation": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "not-sure",
+      "given": "minimal",
+      "title": {
+        "en": "The request is not clear: a partial plan, not to follow yet, and the questions to ask the user first",
+        "fr": "La demande n'est pas claire : un plan partiel, à ne pas suivre encore, et les questions à poser d'abord à l'utilisateur"
+      },
+      "input": {
+        "prompt": "A card duel like the ones made in Unity, played with cards, but also on foot in the town.",
+        "calculated_only": true,
+        "idempotency_key": "doc-cards-1"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "generation",
+          "status": "succeeded",
+          "progress": 100,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": null,
+          "result": {
+            "assets": [],
+            "values": {
+              "schema": "gripforge.game-planned/1",
+              "status": "question",
+              "engine": "gripforge",
+              "plan": {
+                "schema": "gripforge.game-plan/2",
+                "engine": "gripforge",
+                "writtenBy": "calculated",
+                "steps": [
+                  {
+                    "id": "base",
+                    "title": "$any",
+                    "goal": "$any",
+                    "status": "todo",
+                    "after": [],
+                    "read": "$any",
+                    "files": [
+                      {
+                        "path": "project.gripforge",
+                        "action": "edit"
+                      }
+                    ],
+                    "done": "$any"
+                  }
+                ],
+                "warnings": "$any",
+                "unverified": "$any"
+              },
+              "summary": null,
+              "file": {
+                "name": "game-plan.json",
+                "url": "$any",
+                "url_expires_at": "$any",
+                "size_bytes": "$any",
+                "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+              },
+              "question": {
+                "question_id": "engine",
+                "question": "Which engine is this game for?",
+                "options": [
+                  {
+                    "choice": "gripforge",
+                    "title": "GripForge",
+                    "why": "Available: this plan is made for it.",
+                    "recommended": true,
+                    "paid": false
+                  },
+                  {
+                    "choice": "unity",
+                    "title": "Unity",
+                    "why": "Coming very soon: no plan is possible today.",
+                    "recommended": false,
+                    "paid": false
+                  }
+                ],
+                "remaining": 2
+              },
+              "questions": [
+                {
+                  "question_id": "view",
+                  "question": "How is it played?",
+                  "options": [
+                    {
+                      "choice": "third_person",
+                      "title": "Behind the character",
+                      "why": "You see your character.",
+                      "recommended": false,
+                      "paid": false
+                    },
+                    {
+                      "choice": "none",
+                      "title": "No character to move",
+                      "why": "Cards and menus: you act on the screen.",
+                      "recommended": false,
+                      "paid": false
+                    }
+                  ]
+                }
+              ],
+              "not_covered": ["card game"],
               "coming_soon": null
             }
           },
@@ -288,9 +405,38 @@
               "schema": "gripforge.game-planned/1",
               "status": "question",
               "engine": "gripforge",
-              "plan": null,
+              "plan": {
+                "schema": "gripforge.game-plan/2",
+                "engine": "gripforge",
+                "writtenBy": "calculated",
+                "steps": [
+                  {
+                    "id": "base",
+                    "title": "$any",
+                    "goal": "$any",
+                    "status": "todo",
+                    "after": [],
+                    "read": "$any",
+                    "files": [
+                      {
+                        "path": "project.gripforge",
+                        "action": "edit"
+                      }
+                    ],
+                    "done": "$any"
+                  }
+                ],
+                "warnings": "$any",
+                "unverified": "$any"
+              },
               "summary": null,
-              "file": null,
+              "file": {
+                "name": "game-plan.json",
+                "url": "$any",
+                "url_expires_at": "$any",
+                "size_bytes": "$any",
+                "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+              },
               "question": {
                 "question_id": "view",
                 "question": "How is the farm seen?",
@@ -303,8 +449,8 @@
                     "paid": false
                   },
                   {
-                    "choice": "top_down",
-                    "title": "From above",
+                    "choice": "click_move",
+                    "title": "Point where to go",
                     "why": "The whole farm at a glance.",
                     "recommended": false,
                     "paid": false
@@ -312,6 +458,8 @@
                 ],
                 "remaining": 4
               },
+              "questions": [],
+              "not_covered": [],
               "coming_soon": null
             }
           },
@@ -339,12 +487,12 @@
             "choice": "third_person"
           },
           {
-            "question_id": "template",
-            "choice": "recommended"
+            "question_id": "ambition",
+            "choice": "2"
           },
           {
-            "question_id": "kits",
-            "choice": "recommended"
+            "question_id": "platforms",
+            "choice": "web"
           }
         ],
         "idempotency_key": "doc-farm-4"
@@ -365,9 +513,38 @@
               "schema": "gripforge.game-planned/1",
               "status": "question",
               "engine": "gripforge",
-              "plan": null,
+              "plan": {
+                "schema": "gripforge.game-plan/2",
+                "engine": "gripforge",
+                "writtenBy": "calculated",
+                "steps": [
+                  {
+                    "id": "base",
+                    "title": "$any",
+                    "goal": "$any",
+                    "status": "todo",
+                    "after": [],
+                    "read": "$any",
+                    "files": [
+                      {
+                        "path": "project.gripforge",
+                        "action": "edit"
+                      }
+                    ],
+                    "done": "$any"
+                  }
+                ],
+                "warnings": "$any",
+                "unverified": "$any"
+              },
               "summary": null,
-              "file": null,
+              "file": {
+                "name": "game-plan.json",
+                "url": "$any",
+                "url_expires_at": "$any",
+                "size_bytes": "$any",
+                "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+              },
               "question": {
                 "question_id": "write",
                 "question": "Who writes the content of the game?",
@@ -389,6 +566,8 @@
                 ],
                 "remaining": 1
               },
+              "questions": [],
+              "not_covered": [],
               "coming_soon": null
             }
           },
@@ -446,7 +625,7 @@
           "title": "$any",
           "cost": 3,
           "charged": 0,
-          "poll_after_s": 20,
+          "poll_after_s": 10,
           "result": null,
           "error": null,
           "studio_url": null,
@@ -485,7 +664,7 @@
           "title": "$any",
           "cost": null,
           "charged": null,
-          "poll_after_s": 20,
+          "poll_after_s": 10,
           "result": null,
           "error": null,
           "studio_url": null,
@@ -545,6 +724,8 @@
                 "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
               },
               "question": null,
+              "questions": [],
+              "not_covered": ["garage"],
               "coming_soon": null
             }
           },
@@ -588,6 +769,8 @@
               "summary": null,
               "file": null,
               "question": null,
+              "questions": [],
+              "not_covered": [],
               "coming_soon": {
                 "message": "$any",
                 "next": [
