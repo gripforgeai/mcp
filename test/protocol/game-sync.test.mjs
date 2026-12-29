@@ -10,7 +10,7 @@ import { contractFailure, createHttpClient } from '@gripforgeai/mcp-core'
 import { createLocalTools } from '#mcp/local/index.js'
 import { answerChecker } from '#support/answers.mjs'
 import { readManifest } from '#support/fake-backend/index.mjs'
-import { fakeLfs, folderFor, git, GIT_ENV, startFakeGit } from '#support/fake-git.mjs'
+import { fakeLfs, folderFor, git, GIT_ENV, POINTER, startFakeGit } from '#support/fake-git.mjs'
 
 const real = readManifest()
 const manifest = {
@@ -22,6 +22,7 @@ const manifest = {
 const checkAnswer = answerChecker(manifest)
 const KEY = ['gf', 'test', 'only'].join('_')
 const LFS = '*.glb filter=lfs diff=lfs merge=lfs -text\n'
+const MODEL = 'model'.repeat(1000)
 
 async function setUp(t, { lfs, ...options } = {}) {
 	const server = await startFakeGit(t, options)
@@ -605,6 +606,86 @@ test('big files: a download that fails leaves the clone, and says it', async (t)
 	assert.equal(warnings[0].code, 'game.big_files_missing')
 	assert.match(warnings[0].message, /storage closed/)
 	assert.ok(existsSync(join(place, '.gitattributes')))
+})
+
+test('big files: a game that was empty when it was cloned sends its first models by Git LFS', async (t) => {
+	const lfs = fakeLfs(t)
+	const { place, bare, clone, call } = await setUp(t, { files: null, lfs })
+	await clone()
+	assert.deepEqual(lfs.calls(), [])
+	writeFileSync(join(place, '.gitattributes'), LFS)
+	writeFileSync(join(place, 'well.glb'), MODEL)
+	// This one was put there by Git alone: it does not read it again by itself.
+	writeFileSync(join(place, 'tower é.glb'), MODEL)
+	git(place, 'add', 'tower é.glb')
+	await call({ command: 'push', folder: place, message: 'Models' })
+	assert.equal(git(bare, 'show', 'main:well.glb'), POINTER)
+	assert.equal(git(bare, 'show', 'main:tower é.glb'), POINTER)
+	assert.equal(readFileSync(join(place, 'well.glb'), 'utf8'), MODEL)
+	assert.ok(lfs.calls().some(({ args }) => args === 'install --local --skip-smudge'))
+})
+
+for (const [game, files, undo] of [
+	['an empty game', null, /git update-ref -d HEAD/],
+	['a game with commits', { 'project.gripforge': '{}\n' }, /git reset --soft [0-9a-f]{12}/]
+])
+	test(`big files: in ${game}, a commit made without Git LFS is not sent, and the error says how to settle it`, async (t) => {
+		const { place, bare, clone, call, asked } = await setUp(t, { files, lfs: fakeLfs(t) })
+		await clone()
+		const before = git(bare, 'for-each-ref')
+		writeFileSync(join(place, 'well.glb'), MODEL)
+		git(place, 'add', '--all')
+		git(place, 'commit', '--quiet', '--message', 'By hand')
+		writeFileSync(join(place, '.gitattributes'), LFS)
+		git(place, 'add', '--all')
+		git(place, 'commit', '--quiet', '--message', 'By hand too')
+		const mine = git(place, 'rev-parse', 'HEAD')
+		const refusal = await failureOf(call({ command: 'push', folder: place }))
+		assert.equal(refusal.code, 'game.git_failed')
+		assert.match(refusal.message, /well\.glb/)
+		const [command] = undo.exec(refusal.message)
+		assert.equal(git(place, 'rev-parse', 'HEAD'), mine)
+		assert.equal(git(bare, 'for-each-ref'), before)
+		assert.equal(asked.filter(({ access }) => access === 'write').length, 0)
+
+		git(place, ...command.split(' ').slice(1))
+		assert.equal(readFileSync(join(place, 'well.glb'), 'utf8'), MODEL)
+		await call({ command: 'push', folder: place, message: 'Well' })
+		assert.equal(git(bare, 'show', 'main:well.glb'), POINTER)
+		const sent = git(bare, 'rev-list', '--objects', 'main').split('\n')
+		const sizes = sent.map((line) => Number(git(bare, 'cat-file', '-s', line.split(' ')[0])))
+		assert.ok(Math.max(...sizes) < MODEL.length)
+	})
+
+test('big files: a model that GripForge already has in Git does not stop another one', async (t) => {
+	const files = { '.gitattributes': LFS, 'old.glb': MODEL }
+	const { place, bare, clone, call } = await setUp(t, { files, lfs: fakeLfs(t) })
+	await clone()
+	writeFileSync(join(place, 'well.glb'), MODEL)
+	await call({ command: 'push', folder: place, message: 'Well' })
+	assert.equal(git(bare, 'show', 'main:well.glb'), POINTER)
+})
+
+test('big files: a pre-push hook of the user must call Git LFS, and is never replaced', async (t) => {
+	const lfs = fakeLfs(t, { hook: true })
+	const { place, bare, clone, call } = await setUp(t, { files: null, lfs })
+	await clone()
+	const hook = join(place, '.git', 'hooks', 'pre-push')
+	mkdirSync(join(place, '.git', 'hooks'), { recursive: true })
+	writeFileSync(hook, '#!/bin/sh\nexit 0\n', { mode: 0o755 })
+	writeFileSync(join(place, '.gitattributes'), LFS)
+	writeFileSync(join(place, 'well.glb'), MODEL)
+	const push = () => call({ command: 'push', folder: place, message: 'Well' })
+	const refusal = await failureOf(push())
+	assert.equal(refusal.code, 'game.git_failed')
+	assert.match(refusal.message, /pre-push.*git lfs update --manual/)
+	assert.equal(git(bare, 'for-each-ref'), '')
+	assert.ok(existsSync(join(place, 'well.glb')))
+	const theirs = '#!/bin/sh\ngit lfs pre-push "$@"\n'
+	writeFileSync(hook, theirs)
+	await push()
+	assert.equal(git(bare, 'show', 'main:well.glb'), POINTER)
+	assert.equal(readFileSync(hook, 'utf8'), theirs)
 })
 
 test('a call that is given up leaves nothing', async (t) => {

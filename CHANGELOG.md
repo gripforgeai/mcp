@@ -270,6 +270,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: `details.playtest` in `game_list`: what the automatic try of the last work gave, on which branch and commit. It is not required.
 - Fixed: `game_sync` says the scopes that its key needs: `project_read` to take a game, `project_write` too to send it. It said `write`, which
   opens no game.
+- Fixed: `push` of `game_sync` gets Git LFS ready before Git reads any file. In a game that was empty when it was cloned, the first models went into
+  the history itself. A commit that holds such a model is no longer sent: the error gives the command that undoes it, without touching a file.
 
 ## 0.1.168
 
