@@ -52,7 +52,7 @@ Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : cl
 | `game.not_a_clone` | Donner le dossier que game_sync a fait avec la commande clone. Pour un jeu fait ailleurs sur ce poste : cloner son game_id dans un autre dossier, y mettre les fichiers, puis push. |
 | `game.behind` | Rien n'a été envoyé ni remplacé. Faire d'abord pull. Si pull le redit, les deux côtés ont changé : dans le dossier, git merge origin/main (ou la branche nommée), sans réseau. Régler chaque fichier en conflit avec l'utilisateur, git add, git commit, puis push. Si cela ne se règle pas : git merge --abort, push vers une branche à part, puis accept avec game_save. Ne jamais forcer. |
 | `game.changes_left` | Rien n'a été remplacé. Montrer ces fichiers à l'utilisateur, puis push avec un message qui dit ce qui a changé, ou demander s'il faut les mettre de côté. |
-| `game_project.push_refused` | GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger dans le dossier, ou le dire à l'utilisateur, puis refaire push. |
+| `game_project.push_refused` | GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger, ou le dire à l'utilisateur, puis renvoyer. |
 | `game.git_failed` | Lire le message : c'est ce que Git a dit. Regarder le dossier avec git status avant de réessayer une fois, et le dire à l'utilisateur en cas de nouvel échec. |
 | `game_project.not_found` | Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut. |
 | `game_project.trashed` | Ce jeu est à la corbeille. Demander à l'utilisateur s'il faut l'en sortir : game_save, commande restore. |

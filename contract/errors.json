@@ -1094,8 +1094,8 @@
         "fr": "Les changements ont été refusés."
       },
       "how_to_fix": {
-        "en": "GripForge refused what was sent, and nothing in the game changed: message says why. Correct it in the folder, or tell the user, then push again.",
-        "fr": "GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger dans le dossier, ou le dire à l'utilisateur, puis refaire push."
+        "en": "GripForge refused what was sent, and nothing in the game changed: message says why. Correct it, or tell the user, then send it again.",
+        "fr": "GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger, ou le dire à l'utilisateur, puis renvoyer."
       }
     },
     {

@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:1bd3565bb262f516a26ba32b58ae460ea1ed96031de5d9365f07cce2d8c51d6a",
+  "fingerprint": "sha256:babe6df9a37c094ed752e14b2796ad63c430f9f33dda73cea98da1c199825f67",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job: job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team, game. All: mcp/guides. More: doc_search.",
   "categories": [
@@ -5205,8 +5205,8 @@
         "fr": "Les changements ont été refusés."
       },
       "how_to_fix": {
-        "en": "GripForge refused what was sent, and nothing in the game changed: message says why. Correct it in the folder, or tell the user, then push again.",
-        "fr": "GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger dans le dossier, ou le dire à l'utilisateur, puis refaire push."
+        "en": "GripForge refused what was sent, and nothing in the game changed: message says why. Correct it, or tell the user, then send it again.",
+        "fr": "GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger, ou le dire à l'utilisateur, puis renvoyer."
       }
     },
     {
@@ -27237,6 +27237,7 @@
       "errors": [
         "validation.failed",
         "game_project.not_found",
+        "game_project.git_unavailable",
         "auth.scope",
         "http.forbidden",
         "rate.limited",
@@ -29338,6 +29339,8 @@
         "game_project.not_found",
         "game_project.trashed",
         "revision_stale",
+        "game_project.git_unavailable",
+        "disk_usage.over",
         "game.export_soon",
         "game.export_no_price",
         "game.export_service_down",
@@ -29478,8 +29481,8 @@
               "share",
               "unshare"
             ],
-            "description": "restore: out of the trash.",
-            "x-fr": "restore : le sortir de la corbeille."
+            "description": "share: needs the publish scope.",
+            "x-fr": "share : portée publish en plus."
           },
           "game_id": {
             "type": "string",
@@ -29489,7 +29492,7 @@
           "name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 120,
+            "maxLength": 80,
             "description": "create, rename.",
             "x-fr": "create, rename."
           },
@@ -29827,6 +29830,8 @@
         "studio.web_missing",
         "game_project.no_room",
         "game_project.git_unavailable",
+        "game_project.push_refused",
+        "disk_usage.over",
         "auth.scope",
         "http.forbidden",
         "rate.limited",
@@ -32156,8 +32161,8 @@
             "fr": "Publier le jeu"
           },
           "text": {
-            "en": "When `game_publish` is in your list. One publication is one numbered version of the game as it is now, frozen from one commit: one archive, always in the same form, with one target or several among `web`, `windows`, `macos`, `linux`, `apk` and `aab` (both Android). It is built again from the commit: an archive made on this computer is not taken.\n\n1. Read the game with `game_list` and its `game_id`: `publication.targets` gives the state and the price of each target. `unavailable` cannot be asked for: say why with its `note`, without a date. `running` and `ready` are already asked for.\n2. Ask which ones the user wants. Do not add any.\n3. Call without `confirm`: nothing starts. `confirmation.parts` gives the price of each target, `credits` the whole. Tell both, and `notes` if it is there.\n4. If the warning `game.first_free` is there, say it before the cost: the first game for the web can be published without paying, only from its page on the site. Give the link.\n5. After a clear yes, call again with `confirm`, within 15 minutes, then `job_get`. If the game or a price has changed, the answer is `revision_stale`: read again, tell again. `game_list` then gives the archive (its link lasts 10 minutes: read again for a new one), its SHA-256, and `play_url` once the game is online.\n\nA target that fails has a `reason`, and its credits are given back; the others are kept. As long as the game has not changed, asking for another target completes the same version, and only that target is paid. Once it has changed, it is a new version.\n\n**Then, online.** Publishing gives the archive and puts nothing online by itself. Never stop there: as soon as `web` is `ready`, give the archive and offer to put the game online. Say it is free, and that anyone with the link will be able to play, and to see the page of the game. After a clear yes, `game_save` with `share` and `base`, the `head` they saw; then give `play_url` of `game_list`. `unshare` takes it off, after a clear yes too. Both are free.\n\n**At home.** For a project on this computer, `sdk_run` with `export` makes a web archive too, free, to put on any host of files: `result.archives` gives its path. A game with its own Rust is compiled first, by the `sdk compile` of the SDK. A version without `export` refuses it: offer a newer one. This archive is not taken by `game_publish`.",
-            "fr": "Quand `game_publish` est dans votre liste. Une publication est une version numérotée du jeu tel qu'il est maintenant, figée depuis un commit : une seule archive, toujours à la même forme, avec une ou plusieurs cibles parmi `web`, `windows`, `macos`, `linux`, `apk` et `aab` (les deux pour Android). Elle est reconstruite depuis le commit : une archive faite sur ce poste n'est pas prise.\n\n1. Lire le jeu avec `game_list` et son `game_id` : `publication.targets` donne l'état et le prix de chaque cible. `unavailable` ne se demande pas : dire pourquoi avec sa `note`, sans date. `running` et `ready` sont déjà demandées.\n2. Demander lesquelles l'utilisateur veut. N'en ajouter aucune.\n3. Appeler sans `confirm` : rien ne part. `confirmation.parts` donne le prix de chaque cible, `credits` le tout. Dire les deux, et `notes` s'il y en a.\n4. Si l'avertissement `game.first_free` est là, le dire avant le coût : le premier jeu pour le web peut être publié sans payer, seulement depuis sa page sur le site. Donner le lien.\n5. Après un oui clair, rappeler avec `confirm`, dans les 15 minutes, puis `job_get`. Si le jeu ou un prix a changé, la réponse est `revision_stale` : relire, redire. `game_list` donne ensuite l'archive (son lien vaut 10 minutes : relire pour en avoir un neuf), son SHA-256, et `play_url` une fois le jeu en ligne.\n\nUne cible qui échoue a une `reason`, et ses crédits sont rendus ; les autres sont gardées. Tant que le jeu n'a pas changé, demander une autre cible complète la même version, et seule cette cible est payée. Une fois qu'il a changé, c'est une nouvelle version.\n\n**Ensuite, en ligne.** Publier donne l'archive et ne met rien en ligne tout seul. Ne jamais s'arrêter là : dès que `web` est `ready`, donner l'archive et proposer de mettre le jeu en ligne. Dire que c'est gratuit, et que toute personne qui a le lien pourra jouer, et voir la page du jeu. Après un oui clair, `game_save` avec `share` et `base`, le `head` qu'il a vu ; puis donner `play_url` de `game_list`. `unshare` le retire, après un oui clair aussi. Les deux sont gratuits.\n\n**Chez soi.** Pour un projet sur ce poste, `sdk_run` avec `export` fait aussi une archive web, gratuite, à poser sur n'importe quel hébergement de fichiers : `result.archives` donne son chemin. Un jeu qui a son propre Rust se compile d'abord, par `sdk compile` du SDK. Une version sans `export` le refuse : en proposer une plus récente. `game_publish` ne prend pas cette archive."
+            "en": "When `game_publish` is in your list. One publication is one numbered version of the game as it is now, frozen from one commit: one archive, always in the same form, with one target or several among `web`, `windows`, `macos`, `linux`, `apk` and `aab` (both Android). It is built again from the commit: an archive made on this computer is not taken.\n\n1. Read the game with `game_list` and its `game_id`: `publication.targets` gives the state and the price of each target. `unavailable` cannot be asked for: say why with its `note`, without a date. `running` and `ready` are already asked for.\n2. Ask which ones the user wants. Do not add any.\n3. Call without `confirm`: nothing starts. `confirmation.parts` gives the price of each target, `credits` the whole. Tell both, and `notes` if it is there.\n4. If the warning `game.first_free` is there, say it before the cost: the first game for the web can be published without paying, only from its page on the site. Give the link.\n5. After a clear yes, call again with `confirm`, within 15 minutes, then `job_get`. If the game or a price has changed, the answer is `revision_stale`: read again, tell again. `game_list` then gives the archive (its link lasts 10 minutes: read again for a new one), its SHA-256, and `play_url` once the game is online.\n\nA target that fails has a `reason`, and its credits are given back; the others are kept. As long as the game has not changed, asking for another target completes the same version, and only that target is paid. Once it has changed, it is a new version.\n\n**Then, online.** Publishing gives the archive and puts nothing online by itself. Never stop there: as soon as `web` is `ready`, give the archive and offer to put the game online. Say it is free, and that anyone with the link will be able to play, and to see the page of the game. After a clear yes, `game_save` with `share` and `base`, the `head` they saw; then give `play_url` of `game_list`. As it makes the game public, the key also needs the scope `publish`; `unshare` does not. `unshare` takes it off, after a clear yes too. Both are free.\n\n**At home.** For a project on this computer, `sdk_run` with `export` makes a web archive too, free, to put on any host of files: `result.archives` gives its path. A game with its own Rust is compiled first, by the `sdk compile` of the SDK. A version without `export` refuses it: offer a newer one. This archive is not taken by `game_publish`.",
+            "fr": "Quand `game_publish` est dans votre liste. Une publication est une version numérotée du jeu tel qu'il est maintenant, figée depuis un commit : une seule archive, toujours à la même forme, avec une ou plusieurs cibles parmi `web`, `windows`, `macos`, `linux`, `apk` et `aab` (les deux pour Android). Elle est reconstruite depuis le commit : une archive faite sur ce poste n'est pas prise.\n\n1. Lire le jeu avec `game_list` et son `game_id` : `publication.targets` donne l'état et le prix de chaque cible. `unavailable` ne se demande pas : dire pourquoi avec sa `note`, sans date. `running` et `ready` sont déjà demandées.\n2. Demander lesquelles l'utilisateur veut. N'en ajouter aucune.\n3. Appeler sans `confirm` : rien ne part. `confirmation.parts` donne le prix de chaque cible, `credits` le tout. Dire les deux, et `notes` s'il y en a.\n4. Si l'avertissement `game.first_free` est là, le dire avant le coût : le premier jeu pour le web peut être publié sans payer, seulement depuis sa page sur le site. Donner le lien.\n5. Après un oui clair, rappeler avec `confirm`, dans les 15 minutes, puis `job_get`. Si le jeu ou un prix a changé, la réponse est `revision_stale` : relire, redire. `game_list` donne ensuite l'archive (son lien vaut 10 minutes : relire pour en avoir un neuf), son SHA-256, et `play_url` une fois le jeu en ligne.\n\nUne cible qui échoue a une `reason`, et ses crédits sont rendus ; les autres sont gardées. Tant que le jeu n'a pas changé, demander une autre cible complète la même version, et seule cette cible est payée. Une fois qu'il a changé, c'est une nouvelle version.\n\n**Ensuite, en ligne.** Publier donne l'archive et ne met rien en ligne tout seul. Ne jamais s'arrêter là : dès que `web` est `ready`, donner l'archive et proposer de mettre le jeu en ligne. Dire que c'est gratuit, et que toute personne qui a le lien pourra jouer, et voir la page du jeu. Après un oui clair, `game_save` avec `share` et `base`, le `head` qu'il a vu ; puis donner `play_url` de `game_list`. Comme cela rend le jeu public, la clé doit avoir aussi la portée `publish` ; pas pour `unshare`. `unshare` le retire, après un oui clair aussi. Les deux sont gratuits.\n\n**Chez soi.** Pour un projet sur ce poste, `sdk_run` avec `export` fait aussi une archive web, gratuite, à poser sur n'importe quel hébergement de fichiers : `result.archives` donne son chemin. Un jeu qui a son propre Rust se compile d'abord, par `sdk compile` du SDK. Une version sans `export` le refuse : en proposer une plus récente. `game_publish` ne prend pas cette archive."
           }
         },
         {

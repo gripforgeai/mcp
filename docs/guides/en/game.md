@@ -253,7 +253,7 @@ When `game_publish` is in your list. One publication is one numbered version of 
 
 A target that fails has a `reason`, and its credits are given back; the others are kept. As long as the game has not changed, asking for another target completes the same version, and only that target is paid. Once it has changed, it is a new version.
 
-**Then, online.** Publishing gives the archive and puts nothing online by itself. Never stop there: as soon as `web` is `ready`, give the archive and offer to put the game online. Say it is free, and that anyone with the link will be able to play, and to see the page of the game. After a clear yes, `game_save` with `share` and `base`, the `head` they saw; then give `play_url` of `game_list`. `unshare` takes it off, after a clear yes too. Both are free.
+**Then, online.** Publishing gives the archive and puts nothing online by itself. Never stop there: as soon as `web` is `ready`, give the archive and offer to put the game online. Say it is free, and that anyone with the link will be able to play, and to see the page of the game. After a clear yes, `game_save` with `share` and `base`, the `head` they saw; then give `play_url` of `game_list`. As it makes the game public, the key also needs the scope `publish`; `unshare` does not. `unshare` takes it off, after a clear yes too. Both are free.
 
 **At home.** For a project on this computer, `sdk_run` with `export` makes a web archive too, free, to put on any host of files: `result.archives` gives its path. A game with its own Rust is compiled first, by the `sdk compile` of the SDK. A version without `export` refuses it: offer a newer one. This archive is not taken by `game_publish`.
 

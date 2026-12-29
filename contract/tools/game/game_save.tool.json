@@ -49,8 +49,8 @@
           "share",
           "unshare"
         ],
-        "description": "restore: out of the trash.",
-        "x-fr": "restore : le sortir de la corbeille."
+        "description": "share: needs the publish scope.",
+        "x-fr": "share : portée publish en plus."
       },
       "game_id": {
         "type": "string",
@@ -60,7 +60,7 @@
       "name": {
         "type": "string",
         "minLength": 1,
-        "maxLength": 120,
+        "maxLength": 80,
         "description": "create, rename.",
         "x-fr": "create, rename."
       },
@@ -210,6 +210,8 @@
     "studio.web_missing",
     "game_project.no_room",
     "game_project.git_unavailable",
+    "game_project.push_refused",
+    "disk_usage.over",
     "auth.scope",
     "http.forbidden",
     "rate.limited",

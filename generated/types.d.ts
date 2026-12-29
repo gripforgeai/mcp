@@ -1894,7 +1894,7 @@ export interface Tools {
 	/** Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user. */
 	game_save: {
 		input: {
-			/** restore: out of the trash. */
+			/** share: needs the publish scope. */
 			command: "create" | "rename" | "present" | "trash" | "restore" | "accept" | "roll_back" | "share" | "unshare"
 			/** From game_list. All but create. */
 			game_id?: string

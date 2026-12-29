@@ -92,6 +92,8 @@ Publish a game as it is now: a numbered version, one archive with the targets as
 | `game_project.not_found` | No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean. |
 | `game_project.trashed` | This game is in the trash. Ask the user whether to take it out: game_save, command restore. |
 | `revision_stale` | The game has changed since the user saw it. Read it again with game_list, show what is new, and ask again before calling with its new head. |
+| `game_project.git_unavailable` | The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made. |
+| `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `game.export_soon` | This target is coming soon. Tell the user, give no date, and offer those that are available in game_list. |
 | `game.export_no_price` | This target has no price yet, so it cannot be asked for. Tell the user: it is not free, and there is no date. Offer those that are available in game_list. |
 | `game.export_service_down` | The build service cannot be reached for the moment. Tell the user, and read game_list again later: do not send the request in a loop. |

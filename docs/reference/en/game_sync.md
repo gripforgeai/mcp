@@ -52,7 +52,7 @@ Take a game of GripForge on this computer and send the changes back, with Git: c
 | `game.not_a_clone` | Give the folder that game_sync made with the command clone. For a game that was made elsewhere on this computer: clone its game_id in another folder, put the files there, then push. |
 | `game.behind` | Nothing was sent nor replaced. Pull first. If pull says this again, both sides changed: in the folder, git merge origin/main (or the branch named), without network. Settle each file in conflict with the user, git add, git commit, then push. If it cannot be settled: git merge --abort, push to a branch of its own, then accept with game_save. Never force. |
 | `game.changes_left` | Nothing was replaced. Show these files to the user, then push with a message that says what changed, or ask whether to put them aside. |
-| `game_project.push_refused` | GripForge refused what was sent, and nothing in the game changed: message says why. Correct it in the folder, or tell the user, then push again. |
+| `game_project.push_refused` | GripForge refused what was sent, and nothing in the game changed: message says why. Correct it, or tell the user, then send it again. |
 | `game.git_failed` | Read the message: it is what Git said. Look at the folder with git status before trying once more, and tell the user if it fails again. |
 | `game_project.not_found` | No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean. |
 | `game_project.trashed` | This game is in the trash. Ask the user whether to take it out: game_save, command restore. |
