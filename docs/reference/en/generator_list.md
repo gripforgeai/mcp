@@ -23,7 +23,7 @@ Read this before saying that something cannot be made. New asset: 3D model, text
 | `asset_id` | `string` | no | Only the generators that can start from this asset. |
 | `studio` | `string` | no | Only the generators of this studio. Example: 3d, texture, animation, hud. |
 | `response_format` | `"concise" \| "detailed"` | no | detailed adds the names of the parameters. |
-| `cursor` | `string` | no | next_cursor of the previous page. Leave out for the first one. |
+| `cursor` | `string` | no | next_cursor of the previous page. First one: leave out. |
 
 ## Result
 
@@ -39,7 +39,7 @@ Read this before saying that something cannot be made. New asset: 3D model, text
 | `generators[].duration_s` | `number \| null` | yes | Estimate. Null: unknown. |
 | `generators[].use` | `string` | no | One sentence: what it is for and on what it works, in the language of the request. |
 | `generators[].param_names` | `string[]` | no | Only in generator_list, with detailed. |
-| `next_cursor` | `string \| null` | yes | Pass it as cursor. Null on the last page. |
+| `next_cursor` | `string \| null` | yes | Pass as cursor. Null: last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |

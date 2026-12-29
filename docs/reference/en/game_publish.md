@@ -62,7 +62,7 @@ Publish a game as it is now: a numbered version, one archive with the targets as
 | `job.next` | `object \| null` | no | The next call, ready to send. |
 | `job.next.tool` | `string` | yes |  |
 | `job.next.args` | `object` | yes |  |
-| `confirmation` | `object \| null` | yes | A cost to tell the user before the start. Null once started. |
+| `confirmation` | `object \| null` | yes | A cost to tell the user first. Null once started. |
 | `confirmation.pays` | `"credits" \| "included"` | yes | credits: purchased credits. included: a creation given by the subscription or bought in a pack. |
 | `confirmation.credits` | `number \| null` | yes | Purchased credits it costs, never charged above: say "N credits". Null when an included creation pays. |
 | `confirmation.units` | `object \| null` | yes | Included creations it costs: say "1 model, 4 of 5 left". Null when credits pay. |

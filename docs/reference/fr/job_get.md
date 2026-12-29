@@ -4,7 +4,7 @@
 
 **Lire un travail**
 
-État d'un travail long : génération, import ou session de studio. Donne l'avancement, puis les assets créés, les valeurs obtenues, l'endroit montré par l'utilisateur, ou l'erreur. Tant qu'il tourne, attendre poll_after_s secondes avant de relire. waiting_user : l'utilisateur est encore dans le studio ; cancelled : fini sans rien enregistrer ni montrer. Après un échec, ne pas relancer : lire error.
+État d'un travail long : génération, import ou session de studio. Donne l'avancement, puis les assets créés, les valeurs obtenues, l'endroit montré par l'utilisateur, ou l'erreur. Tant qu'il tourne, attendre poll_after_s secondes avant de relire. waiting_user : l'utilisateur est encore dans le studio ; cancelled : arrêté, ou rien enregistré ni montré. Après un échec, ne pas relancer : lire error.
 
 |  |  |
 | --- | --- |

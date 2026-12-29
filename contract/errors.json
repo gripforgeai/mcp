@@ -77,6 +77,13 @@
       }
     },
     {
+      "code": "job.stopped",
+      "how_to_fix": {
+        "en": "Do not start it again, even when the subscription pays: somebody stopped this work. Tell the user what was stopped and what \"message\" says is kept, then wait until they ask to go on.",
+        "fr": "Ne pas relancer, même si l'abonnement paie : quelqu'un a arrêté ce travail. Dire à l'utilisateur ce qui a été arrêté et ce que « message » dit gardé, puis attendre qu'il demande de continuer."
+      }
+    },
+    {
       "code": "job.lost",
       "how_to_fix": {
         "en": "Do not start it again. GripForge has no news of this job, but it may still finish, make its asset and be charged, never above the cost that was announced and confirmed. Tell the user, then read it again later with job_get, and look with asset_search. Another attempt is a new generation, which may be charged as well: if it announces a cost, get their agreement again.",
@@ -914,10 +921,31 @@
       }
     },
     {
+      "code": "studio.build_starting",
+      "how_to_fix": {
+        "en": "The build is still starting, and was not stopped. Wait a few seconds, then call game_save again with the same arguments.",
+        "fr": "La construction est en train de démarrer, et n'a pas été arrêtée. Attendre quelques secondes, puis rappeler game_save avec les mêmes arguments."
+      }
+    },
+    {
+      "code": "studio.nothing_to_stop",
+      "how_to_fix": {
+        "en": "Nothing is being built in this game, and nothing was changed: the build may have just ended. Read the game with game_list, and tell the user what it holds.",
+        "fr": "Rien n'est en construction dans ce jeu, et rien n'a changé : la construction vient peut-être de finir. Lire le jeu avec game_list, et dire à l'utilisateur ce qu'il contient."
+      }
+    },
+    {
       "code": "game_presentation.media_limit",
       "how_to_fix": {
         "en": "Nothing was changed: the page of a game holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call, first.",
         "fr": "Rien n'a été changé : la page d'un jeu contient 30 images et vidéos au plus. Demander à l'utilisateur lesquelles retirer, et les envoyer avec remove dans le même appel, en premier."
+      }
+    },
+    {
+      "code": "game_project.merged_to_try",
+      "how_to_fix": {
+        "en": "The change is merged. Tell the user what \"message\" lists: both sides took the same name or the same key there. Offer to play the game to check it. If something is wrong, correct it with them, or go back with roll_back after a clear yes.",
+        "fr": "Le changement est fusionné. Dire à l'utilisateur ce que liste « message » : les deux côtés y ont pris le même nom ou la même touche. Proposer de jouer pour vérifier. Si quelque chose ne va pas, le corriger avec lui, ou revenir en arrière avec roll_back après un oui clair."
       }
     },
     {

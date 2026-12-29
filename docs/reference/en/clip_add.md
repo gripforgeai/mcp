@@ -24,7 +24,7 @@ Add clips of an animation asset of the user, body or face, to a 3D model, bones 
 | `asset_id` | `string` | yes | 3D model of the space of this key that receives them. |
 | `version` | `integer` | no | Version of the model to start from. Left out: the latest ready one. |
 | `from_asset_id` | `string` | yes | Animation of the space of this key whose clips are added. |
-| `from_version` | `integer` | no | Version of it that is read. Left out: its current one. |
+| `from_version` | `integer` | no | Version read. Left out: its current one. |
 | `clips` | `string[]` | no | Only these clips of it, by the names of element_list. Left out: all of them. |
 | `same_name` | `"replace" \| "keep_both"` | no | A clip of the model that has the same name: replace takes its place, keep_both numbers the new one. Left out: replace. |
 | `notes` | `string` | no | What this version changes. |

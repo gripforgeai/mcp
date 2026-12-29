@@ -114,7 +114,7 @@
           ]
         },
         "confirmation": {
-          "description": "A cost to tell the user before the start. Null once started.",
+          "description": "A cost to tell the user first. Null once started.",
           "x-fr": "Un coût à annoncer à l'utilisateur avant tout lancement. Null quand le travail a été lancé.",
           "anyOf": [
             {

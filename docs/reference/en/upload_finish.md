@@ -33,9 +33,9 @@ Import the files sent: a new asset (give category and name) or a new version (gi
 | `tags` | `string[]` | no | New asset only. |
 | `notes` | `string` | no | What this version changes. |
 | `normal_format` | `"opengl" \| "directx"` | no | Convention of the normal map sent. Needed when there is one: ask the user rather than guess. |
-| `uses` | `string[]` | no | HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as the version before. |
+| `uses` | `string[]` | no | HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as before. |
 | `analyze` | `boolean` | no | true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files. |
-| `analysis_id` | `string` | no | New asset only: id of the job of the analysis of these files. What it measured is kept. |
+| `analysis_id` | `string` | no | New asset only: job id of the analysis of these files. What it measured is kept. |
 | `origin` | `object` | no | New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it. |
 | `origin.author` | `string` | no | Who made it. |
 | `origin.license` | `string` | no | License of the file as received. Example: CC-BY-4.0. |

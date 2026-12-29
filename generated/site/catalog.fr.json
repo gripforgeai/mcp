@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:807de94935c67b4e65af9f1655f449ec4af134564b67874ac94202b29e351581",
+  "fingerprint": "sha256:9d4dae3abb5bf4f196c389fb56dd85ddc80d24c3534160cb83999232ea4c72cc",
   "language": "fr",
   "categories": [
     {
@@ -10750,7 +10750,7 @@
         {
           "name": "job_get",
           "title": "Lire un travail",
-          "description": "État d'un travail long : génération, import ou session de studio. Donne l'avancement, puis les assets créés, les valeurs obtenues, l'endroit montré par l'utilisateur, ou l'erreur. Tant qu'il tourne, attendre poll_after_s secondes avant de relire. waiting_user : l'utilisateur est encore dans le studio ; cancelled : fini sans rien enregistrer ni montrer. Après un échec, ne pas relancer : lire error.",
+          "description": "État d'un travail long : génération, import ou session de studio. Donne l'avancement, puis les assets créés, les valeurs obtenues, l'endroit montré par l'utilisateur, ou l'erreur. Tant qu'il tourne, attendre poll_after_s secondes avant de relire. waiting_user : l'utilisateur est encore dans le studio ; cancelled : arrêté, ou rien enregistré ni montré. Après un échec, ne pas relancer : lire error.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -12127,6 +12127,36 @@
               "type": "string | null",
               "required": true,
               "description": "Null : pas en ligne."
+            },
+            {
+              "name": "details.playtest",
+              "type": "object | null",
+              "required": false,
+              "description": "Essai du dernier travail. passed : le jeu démarre et le héros bouge, rien de plus. not_played : pas un défaut du jeu, rien à corriger."
+            },
+            {
+              "name": "details.playtest.state",
+              "type": "\"passed\" | \"failed\" | \"not_played\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.playtest.message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.playtest.branch",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.playtest.commit",
+              "type": "string | null",
+              "required": true,
+              "description": ""
             },
             {
               "name": "next_cursor",
@@ -13968,9 +13998,9 @@
           "arguments": [
             {
               "name": "command",
-              "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\" | \"share\" | \"unshare\"",
+              "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\" | \"share\" | \"unshare\" | \"stop\"",
               "required": true,
-              "description": "share : portée publish en plus."
+              "description": "share : portée publish en plus. stop : la construction en cours, lancée d'ici ou du site."
             },
             {
               "name": "game_id",
@@ -14245,6 +14275,10 @@
               "how_to_fix": "Réunis, les deux changements casseraient le jeu : rien n'a été fusionné. Dire à l'utilisateur quoi, d'après problems, et donner url, la page du jeu. Pour corriger : fusionner dans un clone (game_sync), réparer, vérifier avec sdk_run, puis push."
             },
             {
+              "code": "game_project.merged_to_try",
+              "how_to_fix": "Le changement est fusionné. Dire à l'utilisateur ce que liste « message » : les deux côtés y ont pris le même nom ou la même touche. Proposer de jouer pour vérifier. Si quelque chose ne va pas, le corriger avec lui, ou revenir en arrière avec roll_back après un oui clair."
+            },
+            {
               "code": "game_project.unrelated",
               "how_to_fix": "Cette branche n'a pas d'histoire commune avec le jeu, elle ne peut donc pas être acceptée. Le dire à l'utilisateur, et refaire la modification depuis un clone du jeu."
             },
@@ -14295,6 +14329,14 @@
             {
               "code": "studio.web_missing",
               "how_to_fix": "La version web du jeu tel qu'il est maintenant n'est pas prête, et rien n'est mis en ligne. Lire publication.targets dans game_list : si web est running, attendre ; sinon, proposer game_publish avec web, dont le prix est dit d'abord."
+            },
+            {
+              "code": "studio.build_starting",
+              "how_to_fix": "La construction est en train de démarrer, et n'a pas été arrêtée. Attendre quelques secondes, puis rappeler game_save avec les mêmes arguments."
+            },
+            {
+              "code": "studio.nothing_to_stop",
+              "how_to_fix": "Rien n'est en construction dans ce jeu, et rien n'a changé : la construction vient peut-être de finir. Lire le jeu avec game_list, et dire à l'utilisateur ce qu'il contient."
             },
             {
               "code": "game_project.no_room",
@@ -14412,6 +14454,26 @@
                   "game_id": "$any",
                   "name": "Old castle",
                   "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "stop",
+              "title": "Arrêter la construction d'un jeu",
+              "input": {
+                "command": "stop",
+                "game_id": "$fixture.game"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "$any",
                   "size_bytes": "$any",
                   "updated_at": "$any",
                   "trashed_at": null,

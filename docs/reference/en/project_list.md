@@ -20,7 +20,7 @@ List the projects of "My assets": folders where the user sorts assets. They are 
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cursor` | `string` | no | next_cursor of the previous page. Leave out for the first one. |
+| `cursor` | `string` | no | next_cursor of the previous page. First one: leave out. |
 
 ## Result
 
@@ -31,7 +31,7 @@ List the projects of "My assets": folders where the user sorts assets. They are 
 | `projects[].name` | `string` | yes |  |
 | `projects[].theme_asset_id` | `string \| null` | yes | HUD theme of its previews. Null: none, or one of another space. |
 | `total` | `integer` | yes |  |
-| `next_cursor` | `string \| null` | yes | Pass it as cursor. Null on the last page. |
+| `next_cursor` | `string \| null` | yes | Pass as cursor. Null: last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |

@@ -20,7 +20,7 @@ Team of the space of this key: its members with their role, and the invitations 
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cursor` | `string` | no | next_cursor of the previous page. Leave out for the first one. |
+| `cursor` | `string` | no | next_cursor of the previous page. First one: leave out. |
 
 ## Result
 
@@ -38,7 +38,7 @@ Team of the space of this key: its members with their role, and the invitations 
 | `invitations[].status` | `"pending" \| "expired"` | yes | expired: its link is dead. member_save with invitation_id sends a new one. |
 | `invitations[].expires_at` | `string` | yes | End of its link (ISO 8601): 7 days after it was sent. |
 | `can_manage` | `boolean` | yes | True for an owner or an admin: member_save and member_delete can work. |
-| `next_cursor` | `string \| null` | yes | Pass it as cursor. Null on the last page. |
+| `next_cursor` | `string \| null` | yes | Pass as cursor. Null: last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |

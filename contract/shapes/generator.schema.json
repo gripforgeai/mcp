@@ -77,7 +77,7 @@
     "id": {
       "type": "string",
       "maxLength": 80,
-      "description": "Generator id from generator_list. Example: model3d.generate.",
+      "description": "From generator_list. Example: model3d.generate.",
       "x-fr": "Identifiant du générateur, lu dans generator_list. Exemple : model3d.generate."
     },
     "params": {

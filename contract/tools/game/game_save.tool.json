@@ -47,10 +47,11 @@
           "accept",
           "roll_back",
           "share",
-          "unshare"
+          "unshare",
+          "stop"
         ],
-        "description": "share: needs the publish scope.",
-        "x-fr": "share : portée publish en plus."
+        "description": "share: needs the publish scope. stop: its build.",
+        "x-fr": "share : portée publish en plus. stop : la construction en cours, lancée d'ici ou du site."
       },
       "game_id": {
         "type": "string",
@@ -196,6 +197,7 @@
     "game_project.branch_not_found",
     "game_project.conflict",
     "game_project.broken",
+    "game_project.merged_to_try",
     "game_project.unrelated",
     "game_project.version_not_found",
     "asset.media_not_found",
@@ -209,6 +211,8 @@
     "upload.content_refused",
     "studio.share_unavailable",
     "studio.web_missing",
+    "studio.build_starting",
+    "studio.nothing_to_stop",
     "game_project.no_room",
     "game_project.git_unavailable",
     "game_project.push_refused",
@@ -314,6 +318,30 @@
           "game_id": "$any",
           "name": "Old castle",
           "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "stop",
+      "given": "games",
+      "title": {
+        "en": "Stop the build of a game",
+        "fr": "Arrêter la construction d'un jeu"
+      },
+      "input": {
+        "command": "stop",
+        "game_id": "$fixture.game"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "$any",
           "size_bytes": "$any",
           "updated_at": "$any",
           "trashed_at": null,

@@ -22,7 +22,7 @@ Publish one version of an asset to the community, where anyone may see and add i
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `asset_id` | `string` | yes | Asset of the space of this key, from asset_search. |
+| `asset_id` | `string` | yes | Asset of this space, from asset_search. |
 | `version` | `integer` | yes | Version to publish or withdraw. asset_get lists them. |
 | `published` | `boolean` | yes | true: publish. false: withdraw. |
 

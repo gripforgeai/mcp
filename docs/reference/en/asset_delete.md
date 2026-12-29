@@ -21,7 +21,7 @@ Delete for good a version of an asset, its old versions, or the original file of
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `asset_id` | `string` | yes | Asset of the space of this key, from asset_search. |
+| `asset_id` | `string` | yes | Asset of this space, from asset_search. |
 | `target` | `"version" \| "old_versions" \| "original" \| "asset"` | yes | version: one version. old_versions: several, with keep_last or before. original: only the original file of a version. asset: nothing is deleted, see url. |
 | `version` | `integer` | no | With version or original: the number of the version, from asset_get. Never with old_versions. |
 | `keep_last` | `integer` | no | With old_versions: keeps this many of the latest versions. Give either keep_last or before. |

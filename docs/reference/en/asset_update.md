@@ -21,7 +21,7 @@ Change name, description, tags, category, main type (kind), licenses, current ve
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `asset_id` | `string` | yes | Asset of the space of this key, from asset_search. What is left out does not change. |
+| `asset_id` | `string` | yes | Asset of this space, from asset_search. What is left out does not change. |
 | `name` | `string` | no | New name. |
 | `description` | `string \| null` | no | New description, in the language of the account. null removes it. |
 | `tags` | `string[]` | no | Replaces the whole list. With keep: added to it, and at least one is needed. |

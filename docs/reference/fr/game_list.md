@@ -77,6 +77,11 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | `details.publication.zip.size_bytes` | `integer` | oui |  |
 | `details.publication.zip.sha256` | `string` | oui |  |
 | `details.publication.play_url` | `string \| null` | oui | Null : pas en ligne. |
+| `details.playtest` | `object \| null` | non | Essai du dernier travail. passed : le jeu démarre et le héros bouge, rien de plus. not_played : pas un défaut du jeu, rien à corriger. |
+| `details.playtest.state` | `"passed" \| "failed" \| "not_played"` | oui |  |
+| `details.playtest.message` | `string` | oui |  |
+| `details.playtest.branch` | `string` | oui |  |
+| `details.playtest.commit` | `string \| null` | oui |  |
 | `next_cursor` | `string \| null` | oui | À passer dans cursor pour lire la suite. Null sur la dernière page. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
 | `warnings[].code` | `string` | oui |  |

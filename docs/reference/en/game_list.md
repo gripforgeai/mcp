@@ -24,7 +24,7 @@ Games that the user keeps on GripForge. With game_id: that game in full, with th
 | --- | --- | --- | --- |
 | `game_id` | `string` | no | The game to read in full. Left out: the list. |
 | `trashed` | `boolean` | no | true: those in the trash, kept 30 days. |
-| `cursor` | `string` | no | next_cursor of the previous page. Leave out for the first one. |
+| `cursor` | `string` | no | next_cursor of the previous page. First one: leave out. |
 
 ## Result
 
@@ -77,7 +77,12 @@ Games that the user keeps on GripForge. With game_id: that game in full, with th
 | `details.publication.zip.size_bytes` | `integer` | yes |  |
 | `details.publication.zip.sha256` | `string` | yes |  |
 | `details.publication.play_url` | `string \| null` | yes | Null: not online. |
-| `next_cursor` | `string \| null` | yes | Pass it as cursor. Null on the last page. |
+| `details.playtest` | `object \| null` | no | passed: it starts, the hero moves, no more. not_played: no fault. |
+| `details.playtest.state` | `"passed" \| "failed" \| "not_played"` | yes |  |
+| `details.playtest.message` | `string` | yes |  |
+| `details.playtest.branch` | `string` | yes |  |
+| `details.playtest.commit` | `string \| null` | yes |  |
+| `next_cursor` | `string \| null` | yes | Pass as cursor. Null: last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
