@@ -16,7 +16,7 @@ Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et 
 
 ## Étapes
 
-1. Le plan d'abord, pour créer un jeu ou lui ajouter une grosse partie ; pas pour installer le SDK, reprendre un jeu ou corriger un détail. Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter ici : cela arrive très prochainement, lire `other-engines`. Sinon, envoyer le jeu avec ses mots, ou son propre plan dans `plan`. Dans `assets`, seulement ce qu'il permet. Si la réponse a `confirmation`, dire le coût, attendre un oui clair, puis rappeler avec son `confirm`. S'il refuse ou ne peut pas payer, proposer `calculated_only`, gratuit, avec une nouvelle `idempotency_key`. Sans clé ou sans `game_plan`, continuer sans plan. Le reste est dans `the-plan`.
+1. Le plan d'abord, pour créer un jeu ou lui ajouter une grosse partie ; pas pour installer le SDK, reprendre un jeu ou corriger un détail. Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter ici : cela arrive très prochainement, lire `other-engines`. Sinon, envoyer le jeu avec ses mots, ou son propre plan dans `plan`. Dans `assets`, seulement ce qu'il permet. Cette première réponse est gratuite : `suggestions`, dans le plan, liste des templates et des kits, avec leur raison, et `question` peut dire quoi demander. Sans clé ou sans `game_plan`, continuer sans plan.
 
    ```json
    {
@@ -26,12 +26,43 @@ Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et 
        "platforms": [
          "web"
        ],
+       "calculated_only": true,
        "idempotency_key": "castle-plan-1"
      }
    }
    ```
 
-2. Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter : cela arrive très prochainement, lire la section `other-engines`. Sinon, voir ce qui est installé et ce qui peut l'être. Si une version est installée, créer le projet avec elle, sauf si l'utilisateur en veut une autre ou si le plan en nomme une autre dans `sdk`.
+2. Choisir : le serveur propose, il ne devine pas. Garder les suggestions dont ce jeu a vraiment besoin, et demander à l'utilisateur ce que vous ne savez pas. Rappeler avec tous les choix dans `answers`, une entrée par kit, et une nouvelle `idempotency_key` : le serveur ajoute ce que ces kits exigent, le socle jouable et les étapes. Gratuit aussi. Sans `calculated_only`, un plan est rédigé pour ce jeu : une option, jamais nécessaire. Si la réponse a `confirmation`, dire le coût, attendre un oui clair, rappeler avec son `confirm`. S'il refuse ou ne peut pas payer, garder `calculated_only`. Le reste : `the-plan`.
+
+   ```json
+   {
+     "tool": "game_plan",
+     "arguments": {
+       "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+       "platforms": [
+         "web"
+       ],
+       "answers": [
+         {
+           "question_id": "view",
+           "choice": "third_person"
+         },
+         {
+           "question_id": "template",
+           "choice": "exploration"
+         },
+         {
+           "question_id": "kits",
+           "choice": "game.inventory"
+         }
+       ],
+       "calculated_only": true,
+       "idempotency_key": "castle-plan-2"
+     }
+   }
+   ```
+
+3. Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter : cela arrive très prochainement, lire la section `other-engines`. Sinon, voir ce qui est installé et ce qui peut l'être. Si une version est installée, créer le projet avec elle, sauf si l'utilisateur en veut une autre ou si le plan en nomme une autre dans `sdk`.
 
    ```json
    {
@@ -40,7 +71,7 @@ Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et 
    }
    ```
 
-3. Quand l'utilisateur demande le SDK, lui dire la taille et le dossier, puis installer la version courante : sa demande suffit, ne pas demander quelle version. Tant que `status` vaut `downloading`, dire où cela en est et rappeler après `poll_after_s` secondes.
+4. Quand l'utilisateur demande le SDK, lui dire la taille et le dossier, puis installer la version courante : sa demande suffit, ne pas demander quelle version. Tant que `status` vaut `downloading`, dire où cela en est et rappeler après `poll_after_s` secondes.
 
    ```json
    {
@@ -49,7 +80,7 @@ Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et 
    }
    ```
 
-4. Créer le projet de base dans un nouveau dossier, choisi avec l'utilisateur : il écrit `project.gripforge`, commenté. Un projet déjà là n'est jamais remplacé. Avec un plan, l'enregistrer entier à côté, dans `game-plan.json`.
+5. Créer le projet de base dans un nouveau dossier, choisi avec l'utilisateur : il écrit `project.gripforge`, commenté. Un projet déjà là n'est jamais remplacé. Avec un plan, l'enregistrer entier à côté, dans `game-plan.json`.
 
    ```json
    {
@@ -61,7 +92,7 @@ Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et 
    }
    ```
 
-5. Avant de le modifier, lire la documentation livrée avec cette version : lister le dossier `docs/` de son `path`, donné par `sdk_list`, et commencer par la page qui dit comment écrire un jeu. Une page en anglais finit par `.en.md`. Les templates et les kits de cette version sont listés ici. Un template se lit, il ne se copie pas.
+6. Avant de le modifier, lire la documentation livrée avec cette version : lister le dossier `docs/` de son `path`, donné par `sdk_list`, et commencer par la page qui dit comment écrire un jeu. Une page en anglais finit par `.en.md`. Les templates et les kits de cette version sont listés ici. Un template se lit, il ne se copie pas.
 
    ```json
    {
@@ -72,7 +103,7 @@ Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et 
    }
    ```
 
-6. Faire le jeu : les étapes du plan, une à la fois, dans l'ordre de `after` ; sans plan, de petits changements. Vérifier après chacun, avant le suivant. Une longue réponse est coupée : un avertissement nomme le fichier où elle est entière. Quand `ok` est faux et qu'il y a un `report`, chaque entrée de `report.issues` dit ce qui ne va pas et souvent comment le corriger : corriger, puis revérifier.
+7. Faire le jeu : les étapes du plan, une à la fois, dans l'ordre de `after` ; sans plan, de petits changements. Vérifier après chacun, avant le suivant. Une longue réponse est coupée : un avertissement nomme le fichier où elle est entière. Quand `ok` est faux et qu'il y a un `report`, chaque entrée de `report.issues` dit ce qui ne va pas et souvent comment le corriger : corriger, puis revérifier.
 
    ```json
    {
@@ -84,7 +115,7 @@ Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et 
    }
    ```
 
-7. Le jouer : donner à l'utilisateur l'`url` du résultat. La page lit le projet en direct : après un changement, la recharger. Une adresse qui répond ne prouve pas que le jeu se joue bien : demander à l'utilisateur ce qu'il voit.
+8. Le jouer : donner à l'utilisateur l'`url` du résultat. La page lit le projet en direct : après un changement, la recharger. Une adresse qui répond ne prouve pas que le jeu se joue bien : demander à l'utilisateur ce qu'il voit.
 
    ```json
    {
@@ -96,7 +127,7 @@ Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et 
    }
    ```
 
-8. L'arrêter quand l'utilisateur a fini. Il s'arrête aussi avec ce programme.
+9. L'arrêter quand l'utilisateur a fini. Il s'arrête aussi avec ce programme.
 
    ```json
    {
@@ -112,13 +143,22 @@ Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et 
 
 Quand `game_plan` est dans votre liste, il répond par un travail. S'il n'est pas fini, le lire avec `job_get`. `result.values` a un `status` :
 
-- `planned` : `plan` contient tout. Quand il est trop long, `plan` est null : `summary` donne ses étapes, décisions, templates et kits, et `file` l'adresse du plan entier. Le télécharger dans le dossier du jeu plutôt que de tout lire ici.
-- `question` : **le plan n'est pas fini, et ne se suit pas encore.** Vient avec `mode` à `step`, et aussi avec un plan entier demandé quand le moteur n'est pas clair ou que deux choix se contredisent. Le plan donné avec est calculé sur ce qui est déjà connu : partiel, et gratuit. Ne pas répondre à la place de l'utilisateur. Poser `question`, puis celles de `questions`, avec leurs options et celle qui est conseillée, s'il y en a une. Quand une option a `paid`, le dire avant que l'utilisateur choisisse. Puis rappeler avec toutes les réponses déjà données dans `answers`, et une nouvelle `idempotency_key` : chaque réponse est une nouvelle demande. La même clé avec d'autres arguments est refusée par `validation.failed`.
+- `planned` : `plan` contient tout, avec ses étapes. Quand il est trop long, `plan` est null : `summary` donne ses étapes, décisions, templates, kits, kits facultatifs, suggestions et avertissements, et `file` l'adresse du plan entier. Le télécharger dans le dossier du jeu plutôt que de tout lire ici.
+- `question` : **le plan n'est pas fini : il n'a pas d'étapes, et ne se suit pas encore.** Vient quand le moteur n'est pas clair, ou quand personne n'a dit comment le jeu se voit. Ne pas répondre à la place de l'utilisateur. Poser `question`, avec ses options et celle qui est conseillée, s'il y en a une, puis celles de `questions`. Puis rappeler avec toutes les réponses déjà données dans `answers`, et une nouvelle `idempotency_key` : chaque réponse est une nouvelle demande. La même clé avec d'autres arguments est refusée par `validation.failed`.
 - `coming_soon` : le moteur n'est pas encore ouvert. Donner `message`, et proposer ce que dit `next`.
 
-**Ce que le plan ne couvre pas.** `not_covered` nomme les genres de jeu et les mots de la demande pour lesquels rien n'est conseillé. Le dire à l'utilisateur avant de commencer, et lui demander ce qu'il veut là : ne jamais inventer un kit, un template ou une règle qui les couvrirait. Avec `planned`, `questions` peut encore en contenir : le plan tient sans elles, et une réponse le rapproche du jeu.
+Avec `planned`, `questions` peut encore en contenir une, comme les plateformes : le plan tient sans elle.
 
-**Ce qui est gratuit.** Une question, un plan avec `calculated_only`, une partie seule (`scope`), un moteur qui arrive très prochainement et une demande qui n'est pas un jeu ne coûtent rien et ne demandent rien. Seul un plan rédigé pour ce jeu peut coûter : dans l'usage de la semaine il part sans demander, sinon le coût est annoncé d'abord. Un plan qui échoue n'est pas débité. Le compte décide de ce qui est permis : il n'y a rien à déclarer, et un argument inconnu est refusé.
+**Choisir.** `suggestions` est rangé, le plus adapté d'abord, chacun avec sa raison : `why`. Rien n'y est installé, et rien n'y prouve que le jeu en a besoin : c'est vous qui lisez la demande, donc vous qui choisissez. Dans `answers` :
+
+- `view` : `third_person`, `first_person`, `pointer` (vue du dessus) ou `none` (aucun personnage).
+- `template` : un id, ou `none`. Il se lit, et ses kits sont proposés comme facultatifs.
+- `kits` : une entrée par kit, ou une seule `none` pour aucun autre kit.
+- `platforms` : `web`, `web+mobile` ou `web+desktop`.
+
+Ne pas ajouter un kit qu'un autre exige : le serveur le fait. Deux vues qui s'excluent échouent avec `game.choice_conflict`, et un id inconnu avec `game.unknown_choice`, sans rien coûter. Ce dont le jeu a besoin et qu'aucune suggestion ne couvre : le dire à l'utilisateur avant de commencer, et lui demander ce qu'il veut là. Ne jamais inventer un kit, un template ou une règle.
+
+**Ce qui est gratuit.** `calculated_only`, `mode` à `step`, une partie seule (`scope`), une question, un moteur qui arrive très prochainement et une demande qui n'est pas un jeu ne coûtent rien et ne demandent rien. Seul un plan rédigé pour ce jeu peut coûter : dans l'usage de la semaine il part sans demander, sinon le coût est annoncé d'abord. Vous pouvez écrire le contenu vous-même avec l'utilisateur : cette option sert surtout au site. Un plan qui échoue n'est pas débité. Le compte décide de ce qui est permis : il n'y a rien à déclarer, et un argument inconnu est refusé.
 
 **La clé d'un appel.** Une erreur sans travail ne consomme rien : rappeler avec la même `idempotency_key`. Un travail fini en `failed` l'a consommée : en prendre une nouvelle.
 

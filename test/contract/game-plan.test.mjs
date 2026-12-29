@@ -45,7 +45,8 @@ test('a few words are enough, and every way to ask is taken', () => {
 		{ prompt: 'x'.repeat(20_000) },
 		{ plan: 'x'.repeat(60_000) },
 		{ mode: 'full', answers: [{ question_id: 'engine', choice: 'gripforge' }] },
-		{ mode: 'step', answers: [{ question_id: 'view', choice: 'From above, please.' }] },
+		{ mode: 'step', answers: [{ question_id: 'view', choice: 'pointer' }] },
+		{ answers: Array(40).fill({ question_id: 'kits', choice: 'game.inventory' }) },
 		...['all', 'templates', 'kits', 'templates+kits', 'docs'].map((scope) => ({ scope })),
 		...['gripforge', 'godot', 'unreal', 'unity'].map((engine) => ({ engine })),
 		{ platforms: ['web', 'desktop', 'mobile'] },
@@ -65,7 +66,8 @@ test('a few words are enough, and every way to ask is taken', () => {
 		{ engine: 'other' },
 		{ platforms: ['console'] },
 		{ assets: ['bought'] },
-		{ answers: Array(21).fill({ question_id: 'view', choice: 'a' }) },
+		{ answers: Array(41).fill({ question_id: 'kits', choice: 'a' }) },
+		{ answers: [{ question_id: 'need.combat', choice: 'yes' }] },
 		{ confirm: '' }
 	]
 	for (const way of refused)
@@ -94,19 +96,19 @@ test('a finished job gives a plan, a question or an engine that is coming soon, 
 		['calculated', (values) => (values.file = null)],
 		['calculated', (values) => (values.plan = null)],
 		['calculated', (values) => (values.summary = filled('kits-only').summary)],
-		['calculated', (values) => (values.question = filled('first-question').question)],
+		['calculated', (values) => (values.question = filled('suggestions').question)],
 		['kits-only', (values) => (values.summary = null)],
-		['first-question', (values) => (values.question = null)],
-		['first-question', (values) => delete values.question.options[0].paid],
+		['kits-only', (values) => delete values.summary.suggestions],
+		['kits-only', (values) => delete values.summary.warnings],
+		['kits-only', (values) => delete values.summary.optional_kits],
+		['suggestions', (values) => (values.question = null)],
+		['suggestions', (values) => delete values.question.options[0].paid],
+		['suggestions', (values) => ((values.plan = null), (values.file = null))],
+		['step-by-step', (values) => delete values.questions],
+		['step-by-step', (values) => delete values.questions[0].options[0].paid],
 		['coming-soon', (values) => (values.coming_soon = null)],
 		['coming-soon', (values) => (values.plan = {})],
-		['coming-soon', (values) => (values.price = 0)],
-		['coming-soon', (values) => (values.not_covered = ['garage'])],
-		['not-sure', (values) => (values.question = null)],
-		['not-sure', (values) => delete values.questions],
-		['first-question', (values) => ((values.plan = null), (values.file = null))],
-		['not-sure', (values) => delete values.questions[0].options[0].paid],
-		['kits-only', (values) => delete values.not_covered]
+		['coming-soon', (values) => (values.price = 0)]
 	])
 		assert.notDeepEqual(refusedFor(id, change), [], `${id}: ${change}`)
 })
@@ -124,41 +126,61 @@ test('a plan that is too long gives a summary and its file, and the file always 
 		'steps',
 		'decisions',
 		'templates',
-		'kits'
+		'kits',
+		'optional_kits',
+		'suggestions',
+		'warnings'
 	])
 })
 
-test('a request that is not clear gives a partial plan that says it is not finished, and all it has to ask', () => {
-	const { status, plan: partial, question, questions } = valuesOf(example('not-sure'))
-	assert.equal(status, 'question')
-	assert.equal(example('not-sure').input.mode, undefined)
-	assert.ok(partial.steps.length > 0)
-	assert.equal(question.remaining, 1 + questions.length)
-	assert.match(shape.properties.status.description, /NOT finished.*partial: do not follow it yet/)
-	assert.match(shape.properties.status['x-fr'], /PAS fini.*partiel : ne pas encore le suivre/)
+test('without a choice, the free answer suggests, asks and has no steps; with the choices, it has them', () => {
+	const first = valuesOf(example('suggestions'))
+	assert.equal(example('suggestions').input.answers, undefined)
+	assert.equal(first.status, 'question')
+	assert.equal('steps' in first.plan, false)
+	for (const list of [first.plan.suggestions.templates, first.plan.suggestions.kits])
+		for (const suggested of list)
+			assert.deepEqual(Object.keys(suggested), ['id', 'title', 'why'])
+	const chosen = example('calculated').input.answers
+	const ids = [...first.plan.suggestions.templates, ...first.plan.suggestions.kits].map(
+		({ id }) => id
+	)
+	assert.deepEqual(
+		chosen.filter(({ question_id: id }) => id !== 'view').map(({ choice }) => choice),
+		ids
+	)
+	assert.equal(chosen.filter(({ question_id: id }) => id === 'kits').length, 2)
+	assert.ok(valuesOf(example('calculated')).plan.steps.length > 0)
+	assert.match(shape.properties.status.description, /NOT finished, no steps yet/)
+	assert.match(shape.properties.status['x-fr'], /PAS fini, pas encore d'étapes/)
+	const { answers } = plan.input.properties
+	assert.match(answers.description, /kits: one entry per kit/)
+	assert.match(answers['x-fr'], /kits : une entrée par kit/)
 	// The answers go with both modes.
-	assert.doesNotMatch(plan.input.properties.answers.description, /mode/i)
-	const { text } = contract.guides
-		.find(({ id }) => id === 'game')
-		.sections.find(({ id }) => id === 'the-plan')
-	assert.match(text.en, /the plan is not finished, and must not be followed yet/)
-	assert.match(text.fr, /le plan n'est pas fini, et ne se suit pas encore/)
-	assert.match(text.en, /Do not answer in place of the user/)
-	assert.match(text.fr, /Ne pas répondre à la place de l'utilisateur/)
+	assert.doesNotMatch(answers.description, /mode/i)
 })
 
-test('what the plan does not cover is named, and the recipe says to tell it and to invent nothing', () => {
-	const named = given.flatMap((item) => valuesOf(item).not_covered)
-	assert.ok(named.length > 0)
-	assert.match(shape.properties.not_covered.description, /Tell the user; invent nothing/)
-	const { text } = contract.guides
-		.find(({ id }) => id === 'game')
-		.sections.find(({ id }) => id === 'the-plan')
-	assert.match(text.en, /`not_covered`.*Tell the user before starting.*never invent/)
+test('the recipe: suggestions first, free, then the choices of the agent and the user, then the plan', () => {
+	const { steps, sections } = contract.guides.find(({ id }) => id === 'game')
+	const [first, second] = steps.map(({ call }) => call.arguments)
+	assert.deepEqual([first.calculated_only, second.calculated_only], [true, true])
+	assert.deepEqual([first.answers, second.answers.length], [undefined, 3])
+	assert.notEqual(first.idempotency_key, second.idempotency_key)
+	assert.match(steps[1].text.en, /the server suggests, it does not guess/)
+	assert.match(steps[1].text.fr, /le serveur propose, il ne devine pas/)
+	const { text } = sections.find(({ id }) => id === 'the-plan')
+	assert.match(text.en, /the plan is not finished: it has no steps, and must not be followed yet/)
+	assert.match(text.fr, /le plan n'est pas fini : il n'a pas d'étapes, et ne se suit pas encore/)
+	assert.match(text.en, /Do not answer in place of the user/)
+	assert.match(text.fr, /Ne pas répondre à la place de l'utilisateur/)
+	// What nothing covers is told, never invented.
+	assert.match(text.en, /no suggestion covers: tell the user before starting.*Never invent a kit/)
 	assert.match(
 		text.fr,
-		/`not_covered`.*Le dire à l'utilisateur avant de commencer.*ne jamais inventer/
+		/aucune suggestion ne couvre : le dire à l'utilisateur.*Ne jamais inventer un kit/
 	)
+	for (const { choice } of valuesOf(example('suggestions')).question.options)
+		for (const said of [text.en, text.fr]) assert.ok(said.includes(`\`${choice}\``), choice)
 })
 
 test('a question, a calculated plan, a part alone and another engine are free, without a cost to confirm', () => {
@@ -166,14 +188,13 @@ test('a question, a calculated plan, a part alone and another engine are free, w
 		assert.deepEqual([output.job.cost, output.job.charged], [0, 0], id)
 		assert.equal(output.confirmation, null, id)
 	}
-	const options = given.flatMap((item) => valuesOf(item).question?.options ?? [])
-	// Only the last question leads to a model, and its option says so before it is chosen.
-	assert.deepEqual(
-		options.filter(({ paid }) => paid).map(({ choice }) => choice),
-		['complete']
-	)
-	for (const item of given.filter((one) => valuesOf(one).question))
-		assert.equal(valuesOf(item).question.options.filter((one) => one.recommended).length, 1)
+	// No question leads to a model by itself: the written plan is asked for, without calculated_only.
+	const asks = given.flatMap(({ output }) => {
+		const { question, questions } = output.job.result.values
+		return [question, ...questions].filter(Boolean)
+	})
+	assert.ok(asks.length >= 3)
+	for (const { options } of asks) assert.ok(options.every(({ paid }) => paid === false))
 	const announced = example('credits-announced')
 	const { confirm, ...same } = example('credits-confirmed').input
 	assert.match(confirm, /^\$fixture\./)
@@ -195,12 +216,15 @@ test('each answer is a new request: a new key, with every answer so far', () => 
 		key['x-fr'],
 		/nouvelle à chaque demande, à chaque réponse et après un travail en échec/
 	)
-	assert.match(answers.description, /every answer so far/i)
+	assert.match(answers.description, /^Every choice so far/)
 })
 
 test('a refusal says that no plan was made and that it is free, and a failure that nothing is paid', () => {
 	const fix = (code) => contract.errors.find((error) => error.code === code).how_to_fix
-	for (const code of ['not_a_game', 'sdk_version_unknown', 'sdk_unavailable', 'sdk_publishing']) {
+	for (const code of [
+		...['not_a_game', 'unknown_choice', 'choice_conflict', 'sdk_version_unknown'],
+		...['sdk_unavailable', 'sdk_publishing']
+	]) {
 		assert.ok(plan.errors.includes(`game.${code}`), code)
 		assert.match(fix(`game.${code}`).en, /^No plan was made, and it is free/, code)
 		assert.match(fix(`game.${code}`).fr, /^Aucun plan n'a été fait, et c'est gratuit/, code)
@@ -213,9 +237,19 @@ test('the recipe starts with the plan, follows its steps with a check each time,
 	const { steps, sections } = contract.guides.find(({ id }) => id === 'game')
 	const called = steps.map(({ call }) => call?.arguments.command ?? call?.tool)
 	assert.deepEqual(called, [
-		...['game_plan', 'sdk_list', 'sdk_download', 'new', 'list', 'check', 'demo', 'stop']
+		...[
+			'game_plan',
+			'game_plan',
+			'sdk_list',
+			'sdk_download',
+			'new',
+			'list',
+			'check',
+			'demo',
+			'stop'
+		]
 	])
-	const check = steps[5].text
+	const check = steps[6].text
 	assert.match(
 		check.en,
 		/the steps of the plan, one at a time.*Check after each one, before the next/
@@ -233,7 +267,7 @@ test('the recipe starts with the plan, follows its steps with a check each time,
 		steps[0].text.en,
 		/not to install the SDK, take up a game again or correct a detail/
 	)
-	assert.match(steps[0].text.en, /refuse or cannot pay.*`calculated_only`/)
+	assert.match(steps[1].text.en, /refuse or cannot pay.*`calculated_only`/)
 	const { text } = sections.find(({ id }) => id === 'the-plan')
 	for (const said of [text.en, text.fr]) {
 		assert.match(
@@ -259,7 +293,7 @@ test('the local program gives this recipe by itself, with the step of the plan o
 		)
 	assert.equal(stepsOf().length, 7)
 	manifest.tools.find(({ name }) => name === 'game_plan').availability = 'stable'
-	assert.equal(stepsOf().length, 8)
+	assert.equal(stepsOf().length, 9)
 	// The other recipes call the hosted server: it gives them.
 	for (const { doc_id } of manifest.guides.filter(({ id }) => id !== 'game'))
 		assert.equal(localRecipe(manifest, { doc_id }), null, doc_id)

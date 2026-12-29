@@ -16,7 +16,6 @@
         "file",
         "question",
         "questions",
-        "not_covered",
         "coming_soon"
       ],
       "properties": {
@@ -26,8 +25,8 @@
         "status": {
           "type": "string",
           "enum": ["planned", "question", "coming_soon"],
-          "description": "question: NOT finished. Ask the user, then call again with answers. The plan given with it is partial: do not follow it yet.",
-          "x-fr": "question : PAS fini. Demander à l'utilisateur, puis rappeler avec answers. Le plan donné avec est partiel : ne pas encore le suivre."
+          "description": "question: NOT finished, no steps yet. Ask the user, then call again with answers. planned: the plan has its steps.",
+          "x-fr": "question : PAS fini, pas encore d'étapes. Demander à l'utilisateur, puis rappeler avec answers. planned : le plan a ses étapes."
         },
         "engine": {
           "type": "string",
@@ -35,8 +34,8 @@
         },
         "plan": {
           "type": ["object", "null"],
-          "description": "The whole plan, gripforge.game-plan/2, up to 20,000 characters of JSON. Beyond: null, see summary and file.",
-          "x-fr": "Le plan entier, gripforge.game-plan/2, jusqu'à 20 000 caractères de JSON. Au-delà : null, voir summary et file."
+          "description": "The whole plan, gripforge.game-plan/2, up to 20,000 characters of JSON. Beyond: null, see summary and file. suggestions: installed only when chosen.",
+          "x-fr": "Le plan entier, gripforge.game-plan/2, jusqu'à 20 000 caractères de JSON. Au-delà : null, voir summary et file. suggestions : installées si choisies."
         },
         "summary": {
           "description": "In place of a plan that is too long to be given here.",
@@ -45,7 +44,16 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": ["title", "steps", "decisions", "templates", "kits"],
+              "required": [
+                "title",
+                "steps",
+                "decisions",
+                "templates",
+                "kits",
+                "optional_kits",
+                "suggestions",
+                "warnings"
+              ],
               "properties": {
                 "title": {
                   "type": "string"
@@ -101,6 +109,79 @@
                   "items": {
                     "type": "string"
                   }
+                },
+                "optional_kits": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Not installed. To have one, choose it in answers.",
+                  "x-fr": "Pas installés. Pour en avoir un, le choisir dans answers."
+                },
+                "suggestions": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["templates", "kits"],
+                  "description": "The most fitting first. Empty in job_list: read the job with job_get.",
+                  "x-fr": "Les plus adaptés d'abord. Vide dans job_list : lire le travail avec job_get.",
+                  "properties": {
+                    "templates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["id", "title", "why"],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "why": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "kits": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["id", "title", "why"],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "why": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "warnings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["code", "message"],
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "description": "What the plan says to know. Never blocks.",
+                  "x-fr": "Ce que le plan dit de savoir. Ne bloque jamais."
                 }
               }
             },
@@ -204,8 +285,8 @@
         },
         "questions": {
           "type": "array",
-          "description": "Mode full: the other questions, to ask in the same go. With status planned, the plan holds without them: an answer makes it closer to the game.",
-          "x-fr": "Mode full : les autres questions, à poser d'un coup. Avec le statut planned, le plan tient sans elles : une réponse le rapproche du jeu.",
+          "description": "Other questions, to ask in the same go. With status planned, the plan holds without them.",
+          "x-fr": "Autres questions, à poser d'un coup. Avec le statut planned, le plan tient sans elles.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -248,14 +329,6 @@
                 }
               }
             }
-          }
-        },
-        "not_covered": {
-          "type": "array",
-          "description": "Kinds of game and words of the request that the plan does not cover. Tell the user; invent nothing for them.",
-          "x-fr": "Genres de jeu et mots de la demande que le plan ne couvre pas. Le dire à l'utilisateur ; ne rien inventer pour eux.",
-          "items": {
-            "type": "string"
           }
         },
         "coming_soon": {
@@ -374,9 +447,6 @@
                 "type": "object"
               },
               "questions": {
-                "maxItems": 0
-              },
-              "not_covered": {
                 "maxItems": 0
               }
             }

@@ -32,10 +32,10 @@ export interface Shapes {
 	/** A plan, a question for the user, or an engine that is not open yet. */
 	'game/planned': {
 		schema: "gripforge.game-planned/1"
-		/** question: NOT finished. Ask the user, then call again with answers. The plan given with it is partial: do not follow it yet. */
+		/** question: NOT finished, no steps yet. Ask the user, then call again with answers. planned: the plan has its steps. */
 		status: "planned" | "question" | "coming_soon"
 		engine: "gripforge" | "godot" | "unreal" | "unity"
-		/** The whole plan, gripforge.game-plan/2, up to 20,000 characters of JSON. Beyond: null, see summary and file. */
+		/** The whole plan, gripforge.game-plan/2, up to 20,000 characters of JSON. Beyond: null, see summary and file. suggestions: installed only when chosen. */
 		plan: Record<string, unknown> | null
 		/** In place of a plan that is too long to be given here. */
 		summary: {
@@ -52,6 +52,26 @@ export interface Shapes {
 			}[]
 			templates: string[]
 			kits: string[]
+			/** Not installed. To have one, choose it in answers. */
+			optional_kits: string[]
+			/** The most fitting first. Empty in job_list: read the job with job_get. */
+			suggestions: {
+				templates: {
+					id: string
+					title: string
+					why: string
+				}[]
+				kits: {
+					id: string
+					title: string
+					why: string
+				}[]
+			}
+			/** What the plan says to know. Never blocks. */
+			warnings: {
+				code: string
+				message: string
+			}[]
 		} | null
 		/** The whole plan, whatever its size: to keep in the folder of the game, next to project.gripforge. */
 		file: {
@@ -78,7 +98,7 @@ export interface Shapes {
 			/** Questions left, this one included. */
 			remaining: number
 		} | null
-		/** Mode full: the other questions, to ask in the same go. With status planned, the plan holds without them: an answer makes it closer to the game. */
+		/** Other questions, to ask in the same go. With status planned, the plan holds without them. */
 		questions: {
 			/** Give it back in answers. */
 			question_id: string
@@ -92,8 +112,6 @@ export interface Shapes {
 				paid: boolean
 			}[]
 		}[]
-		/** Kinds of game and words of the request that the plan does not cover. Tell the user; invent nothing for them. */
-		not_covered: string[]
 		/** The engine asked for is not open yet: free, and no date is given. */
 		coming_soon: {
 			/** For the user, in their language. */
@@ -1419,29 +1437,29 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Plan a game before making it: templates, kits and steps, from a few words or a plan to complete, at once or step by step. Then job_get. Questions and calculated plans are free. If credits or an included creation would pay, nothing starts: say the cost, get a clear yes from the user, then call again with confirm. Recipe: doc_get mcp/guides/game. */
+	/** Plan a game before making it: suggests templates and kits, then composes the plan and its steps from your choices. Then job_get. Questions and calculated plans are free. If credits or an included creation would pay, nothing starts: say the cost, get a clear yes from the user, then call again with confirm. Recipe: doc_get mcp/guides/game. */
 	game_plan: {
 		input: {
-			/** The game in the words of the user, a few or many. With scope docs: the subject. */
+			/** The game in the words of the user. With scope docs: the subject. */
 			prompt: string
-			/** all by default. A part alone: calculated, free. */
+			/** all by default. A part alone: suggestions, free. */
 			scope?: "all" | "templates" | "kits" | "templates+kits" | "docs"
-			/** step: one question at a time, with scope all only. full by default. */
+			/** step: always free, with scope all only. full by default. */
 			mode?: "full" | "step"
-			/** Every answer so far. */
-			answers?: {
-				/** The one of the question. */
-				question_id: string
-				/** choice of an option, or the words of the user. */
+			/** Every choice so far. kits: one entry per kit. */
+			answers?: ({
+				/** A question, or your own choice. */
+				question_id: "engine" | "view" | "template" | "kits" | "platforms"
+				/** choice of an option, id of a suggestion, or none. */
 				choice: string
-			}[]
+			})[]
 			/** A plan already written, to complete: kept word for word. */
 			plan?: string
-			/** Left out: read in prompt. Only gripforge is open; the others are coming soon, and the answer says so, free. */
+			/** Left out: read in prompt. Only gripforge is open; the others are coming soon: the answer says so, free. */
 			engine?: "gripforge" | "godot" | "unreal" | "unity"
 			/** Where it is played. */
 			platforms?: ("web" | "desktop" | "mobile")[]
-			/** What the user allows beyond the official assets. Left out: nothing. A plan makes and adds none. */
+			/** What the user allows beyond official assets. Left out: nothing. A plan makes and adds none. */
 			assets?: ("generation" | "community")[]
 			/** As in sdk_list; of a branch, its current build. The current version by default. */
 			sdk_version?: string

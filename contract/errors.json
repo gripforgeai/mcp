@@ -767,6 +767,20 @@
       }
     },
     {
+      "code": "game.unknown_choice",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: an answer is not one of the choices. message names it and gives the valid ones. Correct it, then call again with a new idempotency_key.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : une réponse n'est pas un des choix. message la nomme et donne ceux qui valent. La corriger, puis rappeler avec une nouvelle idempotency_key."
+      }
+    },
+    {
+      "code": "game.choice_conflict",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: two choices exclude each other, as message says. Ask the user which one to keep, then call again with a new idempotency_key.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : deux choix s'excluent, message dit lesquels. Demander à l'utilisateur lequel garder, puis rappeler avec une nouvelle idempotency_key."
+      }
+    },
+    {
       "code": "game.sdk_version_unknown",
       "how_to_fix": {
         "en": "No plan was made, and it is free: this version of the SDK does not exist. Leave sdk_version out for the current one, or give one that sdk_list shows, with a new idempotency_key.",

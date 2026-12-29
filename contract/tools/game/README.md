@@ -21,25 +21,30 @@ those of [create](../create/README.md): the weekly usage pays without asking, cr
 yes to the cost announced. The plan is in `result.values` of the job, in the form `planned` of
 [game.schema.json](../../shapes/game.schema.json). A plan that is only calculated may come back finished, in the first answer.
 
-| Request                                                                   | What it costs                                           |
-| ------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `calculated_only`, a `scope` other than `all`, a question of `mode: step` | nothing, and nothing to confirm                         |
-| Another engine, a request that is not a game, a plan that fails           | nothing, and nothing to confirm                         |
-| `mode: full`, or the answer to an option that has `paid`                  | the weekly usage, or a cost to confirm before it starts |
+**In two calls, both free.** First the request, with `calculated_only`: the plan holds `suggestions` (templates and kits, with a
+reason) and `question` says what is not known. The server guesses nothing from the text. The agent reads the request, chooses, asks
+the user, and calls again with the choices in `answers`: the server adds what the chosen kits require, the base that plays and the
+steps. A plan written by a model is an option, mostly for the site.
 
-- **Size.** Up to 20,000 characters of JSON, `plan` is whole. Beyond, it is null and `summary` gives the steps, the decisions, the
-  templates and the kits. `file` always has the whole plan. It is the limit that the contract sets on an answer in an example.
+| Request                                                                     | What it costs                                           |
+| --------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `calculated_only`, a `scope` other than `all`, `mode: step`                 | nothing, and nothing to confirm                         |
+| A question, another engine, a request that is not a game, a plan that fails | nothing                                                 |
+| `mode: full`, without `calculated_only`                                     | the weekly usage, or a cost to confirm before it starts |
+
+- **Size.** Up to 20,000 characters of JSON, `plan` is whole. Beyond, it is null and `summary` gives the steps, decisions,
+  templates, kits, optional kits, suggestions and warnings; the questions stay beside it. `file` always has the whole plan. It is the limit that the contract sets on an answer in an example.
 - **Step by step.** No state is kept: each call gives every answer so far, with a new `idempotency_key`. The same key with
   other arguments answers `validation.failed`, on `/idempotency_key`. `mode: step` with a `scope` other than `all` does too.
-- **Question.** The calculated plan, partial, always comes with it: to show, not to follow.
+- **Question.** It comes with the calculated plan, which has no steps yet: to show, not to follow. At most three are ever asked:
+  `engine`, `view`, `platforms`. The last one never holds the plan back: it is then in `questions`, with the status `planned`.
+- **Choices.** `answers` takes `engine`, `view`, `template`, `kits` (one entry per kit) and `platforms`, 40 at most. An unknown choice
+  ends the job with `game.unknown_choice`, two views that exclude each other with `game.choice_conflict`: free.
 - **The key.** A refusal given before a job exists uses no key: the same call goes again with it. A job that ended as failed has
   used it: a new one.
 - **Version.** A build of a branch, `develop@<build>` as `sdk_list` writes it, is taken as its branch: the plan is made on the current
   build, and a warning says so.
-- **Not clear.** `mode: full` takes `answers` too. When the engine is not clear or two choices contradict each other, no model is
-  called: the answer is free, with the status `question`, a partial plan, `question` and the other ones in `questions`. The user
-  answers, then the same request goes again with `answers`. A cost confirmed for this call is not charged. With `planned`, `questions` holds what may still be said.
-- **Not covered.** `not_covered` names what the plan advises nothing for: the agent says it, and invents nothing.
+- **Not covered.** The agent compares the request and the suggestions: what nothing covers is told to the user, never invented.
 - **Engine.** Left out, it is read in the request. A request that clearly asks for Godot, Unreal or Unity gives `coming_soon`. A
   mere mention never does: the plan is made for GripForge with a warning, or a question is asked.
 - **What the account may do** is read by the server from the account. No argument says it, and an unknown one is refused.
@@ -53,18 +58,23 @@ une clé.
 `game_plan` prépare un jeu depuis peu ou beaucoup de mots, ou un plan à compléter. Il est prévu : aucun serveur ne le donne encore.
 Il rend ce que rend `generation_start`, un `job` ou une `confirmation`, avec les mêmes règles d'argent : voir
 [create](../create/README.md). Le plan est dans `result.values` du travail, à la forme `planned` de
-[game.schema.json](../../shapes/game.schema.json) ; un plan seulement calculé peut revenir déjà fini. Sont gratuits, sans rien à
-confirmer : `calculated_only`, une portée autre que `all`, une question du pas à pas, un autre moteur, une demande qui n'est pas un
-jeu, un plan qui échoue (`game.plan_failed`, `charged` à 0). Peuvent coûter : `mode: full`, et la réponse à une option marquée `paid`.
-Jusqu'à 20 000 caractères de JSON, `plan` est entier ; au-delà il est null et `summary` donne les étapes, les décisions, les
-templates et les kits ; `file` a toujours le plan entier. Pas à pas, aucun état n'est gardé : chaque appel donne toutes les réponses,
-avec une nouvelle `idempotency_key`, et une question vient toujours avec le plan calculé, partiel ; un refus rendu avant qu'un
-travail existe ne consomme pas la clé, un travail fini en échec la consomme ; `develop@<build>` est lu comme sa branche, et un
-avertissement dit que le plan est fait sur le build courant ; la même clé avec d'autres arguments rend `validation.failed`, comme `mode: step` avec une portée
-autre que `all`. `mode: full` accepte aussi `answers` : si le moteur n'est pas clair ou si deux choix se contredisent, aucun modèle n'est
-appelé, et la réponse est gratuite, même si un coût avait été confirmé pour cet appel, au statut `question`, avec un plan partiel, `question` et les autres dans `questions`.
-`not_covered` nomme ce pour quoi le plan ne conseille rien : l'agent le dit et n'invente rien. Sans `engine`, le moteur est lu dans la demande : une demande claire de Godot, Unreal ou Unity rend `coming_soon`, une
-simple mention jamais. Ce que le compte permet est lu par le serveur : aucun argument ne le dit, et un argument inconnu est refusé.
+[game.schema.json](../../shapes/game.schema.json) ; un plan seulement calculé peut revenir déjà fini.
+
+En deux appels, gratuits. D'abord la demande, avec `calculated_only` : le plan porte `suggestions` (templates et kits, avec leur
+raison), et `question` dit ce qu'on ne sait pas. Le serveur ne devine rien dans le texte : l'agent lit la demande, choisit, demande à
+l'utilisateur, et rappelle avec les choix dans `answers` (`engine`, `view`, `template`, `kits`, une entrée par kit, `platforms` ; 40 au
+plus). Le serveur ajoute ce que ces kits exigent, le socle jouable et les étapes. Un plan rédigé par un modèle reste une option, utile
+surtout au site : seul `mode: full` sans `calculated_only` peut coûter. Sont gratuits, sans rien à confirmer : `calculated_only`, une
+portée autre que `all`, `mode: step`, une question, un autre moteur, une demande qui n'est pas un jeu, un plan qui échoue. Une
+question vient avec un plan sans étapes, à ne pas suivre. Un choix inconnu finit le travail avec `game.unknown_choice`, deux vues qui
+s'excluent avec `game.choice_conflict`. Ce que rien ne couvre se dit à l'utilisateur et ne s'invente pas.
+
+Jusqu'à 20 000 caractères de JSON, `plan` est entier ; au-delà il est null et `summary` donne les étapes, décisions, templates, kits,
+kits facultatifs, suggestions et avertissements ; `file` a toujours le plan entier. Aucun état n'est gardé : chaque appel donne toutes
+les réponses, avec une nouvelle `idempotency_key`. Un refus rendu avant qu'un travail existe ne consomme pas la clé, un travail fini en
+échec la consomme ; la même clé avec d'autres arguments rend `validation.failed`, comme `mode: step` avec une portée autre que `all`.
+`develop@<build>` est lu comme sa branche, et un avertissement dit que le plan est fait sur le build courant. Sans `engine`, le moteur
+est lu dans la demande : une demande claire de Godot, Unreal ou Unity rend `coming_soon`, une simple mention jamais. Ce que le compte permet est lu par le serveur : aucun argument ne le dit, et un argument inconnu est refusé.
 Limite : l'outil a la portée `spend`, même pour ce qui est gratuit ; une clé qui ne fait que lire n'a pas de plan dans cette version.
 
 **Le SDK.** `sdk_list` lit les versions qui existent, celles

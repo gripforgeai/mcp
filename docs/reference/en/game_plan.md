@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Plan a game before making it: templates, kits and steps, from a few words or a plan to complete, at once or step by step. Then job_get. Questions and calculated plans are free. If credits or an included creation would pay, nothing starts: say the cost, get a clear yes from the user, then call again with confirm. Recipe: doc_get mcp/guides/game.
+Plan a game before making it: suggests templates and kits, then composes the plan and its steps from your choices. Then job_get. Questions and calculated plans are free. If credits or an included creation would pay, nothing starts: say the cost, get a clear yes from the user, then call again with confirm. Recipe: doc_get mcp/guides/game.
 
 |  |  |
 | --- | --- |
@@ -23,16 +23,16 @@ Plan a game before making it: templates, kits and steps, from a few words or a p
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `prompt` | `string` | yes | The game in the words of the user, a few or many. With scope docs: the subject. |
-| `scope` | `"all" \| "templates" \| "kits" \| "templates+kits" \| "docs"` | no | all by default. A part alone: calculated, free. |
-| `mode` | `"full" \| "step"` | no | step: one question at a time, with scope all only. full by default. |
-| `answers` | `object[]` | no | Every answer so far. |
-| `answers[].question_id` | `string` | yes | The one of the question. |
-| `answers[].choice` | `string` | yes | choice of an option, or the words of the user. |
+| `prompt` | `string` | yes | The game in the words of the user. With scope docs: the subject. |
+| `scope` | `"all" \| "templates" \| "kits" \| "templates+kits" \| "docs"` | no | all by default. A part alone: suggestions, free. |
+| `mode` | `"full" \| "step"` | no | step: always free, with scope all only. full by default. |
+| `answers` | `object[]` | no | Every choice so far. kits: one entry per kit. |
+| `answers[].question_id` | `"engine" \| "view" \| "template" \| "kits" \| "platforms"` | yes | A question, or your own choice. |
+| `answers[].choice` | `string` | yes | choice of an option, id of a suggestion, or none. |
 | `plan` | `string` | no | A plan already written, to complete: kept word for word. |
-| `engine` | `"gripforge" \| "godot" \| "unreal" \| "unity"` | no | Left out: read in prompt. Only gripforge is open; the others are coming soon, and the answer says so, free. |
+| `engine` | `"gripforge" \| "godot" \| "unreal" \| "unity"` | no | Left out: read in prompt. Only gripforge is open; the others are coming soon: the answer says so, free. |
 | `platforms` | `("web" \| "desktop" \| "mobile")[]` | no | Where it is played. |
-| `assets` | `("generation" \| "community")[]` | no | What the user allows beyond the official assets. Left out: nothing. A plan makes and adds none. |
+| `assets` | `("generation" \| "community")[]` | no | What the user allows beyond official assets. Left out: nothing. A plan makes and adds none. |
 | `sdk_version` | `string` | no | As in sdk_list; of a branch, its current build. The current version by default. |
 | `language` | `string` | no | Language of the plan: two letters, en by default. |
 | `calculated_only` | `boolean` | no | true: always free, less detailed. |
@@ -95,6 +95,8 @@ Plan a game before making it: templates, kits and steps, from a few words or a p
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
 | `game.not_a_game` | No plan was made, and it is free: the request does not describe a game. Ask the user what they want to play, then call again with a new idempotency_key. For an asset alone, see generator_list. |
+| `game.unknown_choice` | No plan was made, and it is free: an answer is not one of the choices. message names it and gives the valid ones. Correct it, then call again with a new idempotency_key. |
+| `game.choice_conflict` | No plan was made, and it is free: two choices exclude each other, as message says. Ask the user which one to keep, then call again with a new idempotency_key. |
 | `game.sdk_version_unknown` | No plan was made, and it is free: this version of the SDK does not exist. Leave sdk_version out for the current one, or give one that sdk_list shows, with a new idempotency_key. |
 | `game.sdk_unavailable` | No plan was made, and it is free: the server cannot read the SDK for the moment. Try again later: same idempotency_key if there was no job, a new one if a job failed. Or make the game without a plan: doc_get mcp/guides/game. |
 | `game.sdk_publishing` | No plan was made, and it is free: a version of the SDK is being published. Call again in a few minutes: same idempotency_key if there was no job, a new one if a job failed. |
@@ -109,7 +111,7 @@ Plan a game before making it: templates, kits and steps, from a few words or a p
 
 ## Examples
 
-### A calculated plan: free, given at once
+### First call: suggestions and what to ask, free
 
 Call:
 
@@ -144,12 +146,154 @@ Result:
       "assets": [],
       "values": {
         "schema": "gripforge.game-planned/1",
+        "status": "question",
+        "engine": "gripforge",
+        "plan": {
+          "schema": "gripforge.game-plan/2",
+          "engine": "gripforge",
+          "writtenBy": "calculated",
+          "suggestions": {
+            "templates": [
+              {
+                "id": "exploration",
+                "title": "$any",
+                "why": "$any"
+              }
+            ],
+            "kits": [
+              {
+                "id": "game.inventory",
+                "title": "$any",
+                "why": "$any"
+              },
+              {
+                "id": "ai.patrol",
+                "title": "$any",
+                "why": "$any"
+              }
+            ]
+          },
+          "warnings": "$any",
+          "unverified": "$any"
+        },
+        "summary": null,
+        "file": {
+          "name": "game-plan.json",
+          "url": "$any",
+          "url_expires_at": "$any",
+          "size_bytes": "$any",
+          "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
+        },
+        "question": {
+          "question_id": "view",
+          "question": "How is the game seen?",
+          "options": [
+            {
+              "choice": "third_person",
+              "title": "Behind the character",
+              "why": "The user sees their character walk.",
+              "recommended": false,
+              "paid": false
+            },
+            {
+              "choice": "first_person",
+              "title": "Through their eyes",
+              "why": "Closer to the walls and to the guard.",
+              "recommended": false,
+              "paid": false
+            },
+            {
+              "choice": "pointer",
+              "title": "From above",
+              "why": "The user points where to go.",
+              "recommended": false,
+              "paid": false
+            },
+            {
+              "choice": "none",
+              "title": "No character",
+              "why": "Cards, quiz, chess.",
+              "recommended": false,
+              "paid": false
+            }
+          ],
+          "remaining": 1
+        },
+        "questions": [],
+        "coming_soon": null
+      }
+    },
+    "error": null,
+    "studio_url": null,
+    "next": null
+  },
+  "confirmation": null,
+  "warnings": []
+}
+```
+
+`$any` stands for any value.
+
+### The choices are made: the plan and its steps, free
+
+Call:
+
+```json
+{
+  "name": "game_plan",
+  "arguments": {
+    "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+    "platforms": [
+      "web"
+    ],
+    "answers": [
+      {
+        "question_id": "view",
+        "choice": "third_person"
+      },
+      {
+        "question_id": "template",
+        "choice": "exploration"
+      },
+      {
+        "question_id": "kits",
+        "choice": "game.inventory"
+      },
+      {
+        "question_id": "kits",
+        "choice": "ai.patrol"
+      }
+    ],
+    "calculated_only": true,
+    "idempotency_key": "doc-castle-4"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "generation",
+    "status": "succeeded",
+    "progress": 100,
+    "title": "$any",
+    "cost": 0,
+    "charged": 0,
+    "poll_after_s": null,
+    "result": {
+      "assets": [],
+      "values": {
+        "schema": "gripforge.game-planned/1",
         "status": "planned",
         "engine": "gripforge",
         "plan": {
           "schema": "gripforge.game-plan/2",
           "engine": "gripforge",
           "writtenBy": "calculated",
+          "suggestions": "$any",
           "steps": [
             {
               "id": "base",
@@ -197,7 +341,6 @@ Result:
         },
         "question": null,
         "questions": [],
-        "not_covered": [],
         "coming_soon": null
       }
     },
@@ -212,7 +355,7 @@ Result:
 
 `$any` stands for any value.
 
-### The request is not clear: a partial plan, not to follow yet, and the questions to ask the user first
+### The engine is not clear: the question comes before the others, free
 
 Call:
 
@@ -220,8 +363,7 @@ Call:
 {
   "name": "game_plan",
   "arguments": {
-    "prompt": "A card duel like the ones made in Unity, played with cards, but also on foot in the town.",
-    "calculated_only": true,
+    "prompt": "A card duel like the ones made in Unity.",
     "idempotency_key": "doc-cards-1"
   }
 }
@@ -250,23 +392,10 @@ Result:
           "schema": "gripforge.game-plan/2",
           "engine": "gripforge",
           "writtenBy": "calculated",
-          "steps": [
-            {
-              "id": "base",
-              "title": "$any",
-              "goal": "$any",
-              "status": "todo",
-              "after": [],
-              "read": "$any",
-              "files": [
-                {
-                  "path": "project.gripforge",
-                  "action": "edit"
-                }
-              ],
-              "done": "$any"
-            }
-          ],
+          "suggestions": {
+            "templates": [],
+            "kits": []
+          },
           "warnings": "$any",
           "unverified": "$any"
         },
@@ -299,134 +428,7 @@ Result:
           ],
           "remaining": 2
         },
-        "questions": [
-          {
-            "question_id": "view",
-            "question": "How is it played?",
-            "options": [
-              {
-                "choice": "third_person",
-                "title": "Behind the character",
-                "why": "You see your character.",
-                "recommended": false,
-                "paid": false
-              },
-              {
-                "choice": "none",
-                "title": "No character to move",
-                "why": "Cards and menus: you act on the screen.",
-                "recommended": false,
-                "paid": false
-              }
-            ]
-          }
-        ],
-        "not_covered": [
-          "card game"
-        ],
-        "coming_soon": null
-      }
-    },
-    "error": null,
-    "studio_url": null,
-    "next": null
-  },
-  "confirmation": null,
-  "warnings": []
-}
-```
-
-`$any` stands for any value.
-
-### Step by step: the first question, free
-
-Call:
-
-```json
-{
-  "name": "game_plan",
-  "arguments": {
-    "prompt": "A little farm game, calm, with animals to feed.",
-    "mode": "step",
-    "idempotency_key": "doc-farm-1"
-  }
-}
-```
-
-Result:
-
-```json
-{
-  "job": {
-    "id": "$any",
-    "kind": "generation",
-    "status": "succeeded",
-    "progress": 100,
-    "title": "$any",
-    "cost": 0,
-    "charged": 0,
-    "poll_after_s": null,
-    "result": {
-      "assets": [],
-      "values": {
-        "schema": "gripforge.game-planned/1",
-        "status": "question",
-        "engine": "gripforge",
-        "plan": {
-          "schema": "gripforge.game-plan/2",
-          "engine": "gripforge",
-          "writtenBy": "calculated",
-          "steps": [
-            {
-              "id": "base",
-              "title": "$any",
-              "goal": "$any",
-              "status": "todo",
-              "after": [],
-              "read": "$any",
-              "files": [
-                {
-                  "path": "project.gripforge",
-                  "action": "edit"
-                }
-              ],
-              "done": "$any"
-            }
-          ],
-          "warnings": "$any",
-          "unverified": "$any"
-        },
-        "summary": null,
-        "file": {
-          "name": "game-plan.json",
-          "url": "$any",
-          "url_expires_at": "$any",
-          "size_bytes": "$any",
-          "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
-        },
-        "question": {
-          "question_id": "view",
-          "question": "How is the farm seen?",
-          "options": [
-            {
-              "choice": "third_person",
-              "title": "Behind the character",
-              "why": "The user walks among the animals.",
-              "recommended": true,
-              "paid": false
-            },
-            {
-              "choice": "click_move",
-              "title": "Point where to go",
-              "why": "The whole farm at a glance.",
-              "recommended": false,
-              "paid": false
-            }
-          ],
-          "remaining": 4
-        },
         "questions": [],
-        "not_covered": [],
         "coming_soon": null
       }
     },
@@ -441,7 +443,7 @@ Result:
 
 `$any` stands for any value.
 
-### Every answer so far, with a new key: the last question has an option that is paid
+### Step by step: the view is known, the plan stands, one question is left
 
 Call:
 
@@ -454,18 +456,14 @@ Call:
     "answers": [
       {
         "question_id": "view",
-        "choice": "third_person"
+        "choice": "pointer"
       },
       {
-        "question_id": "ambition",
-        "choice": "2"
-      },
-      {
-        "question_id": "platforms",
-        "choice": "web"
+        "question_id": "kits",
+        "choice": "none"
       }
     ],
-    "idempotency_key": "doc-farm-4"
+    "idempotency_key": "doc-farm-2"
   }
 }
 ```
@@ -487,7 +485,7 @@ Result:
       "assets": [],
       "values": {
         "schema": "gripforge.game-planned/1",
-        "status": "question",
+        "status": "planned",
         "engine": "gripforge",
         "plan": {
           "schema": "gripforge.game-plan/2",
@@ -511,7 +509,8 @@ Result:
             }
           ],
           "warnings": "$any",
-          "unverified": "$any"
+          "unverified": "$any",
+          "suggestions": "$any"
         },
         "summary": null,
         "file": {
@@ -521,29 +520,29 @@ Result:
           "size_bytes": "$any",
           "sha256": "9f2c4be07a1d5386c0e47b92f15d3a688be0c71d24f9a5360b7e81cd45a2f619"
         },
-        "question": {
-          "question_id": "write",
-          "question": "Who writes the content of the game?",
-          "options": [
-            {
-              "choice": "calculated",
-              "title": "The calculated plan",
-              "why": "Free. Templates, kits and steps, without places nor characters.",
-              "recommended": true,
-              "paid": false
-            },
-            {
-              "choice": "complete",
-              "title": "A complete plan",
-              "why": "Places, characters and rules are written for this game.",
-              "recommended": false,
-              "paid": true
-            }
-          ],
-          "remaining": 1
-        },
-        "questions": [],
-        "not_covered": [],
+        "question": null,
+        "questions": [
+          {
+            "question_id": "platforms",
+            "question": "Where is it played?",
+            "options": [
+              {
+                "choice": "web",
+                "title": "In the browser",
+                "why": "Nothing to install.",
+                "recommended": true,
+                "paid": false
+              },
+              {
+                "choice": "web+mobile",
+                "title": "Browser and phone",
+                "why": "Bigger buttons, lighter scenes.",
+                "recommended": false,
+                "paid": false
+              }
+            ]
+          }
+        ],
         "coming_soon": null
       }
     },
@@ -558,7 +557,7 @@ Result:
 
 `$any` stands for any value.
 
-### Credits would pay a written plan: the cost is announced, nothing starts
+### The plan written for this game, an option: the cost is announced, nothing starts
 
 Call:
 
@@ -695,7 +694,7 @@ Result:
 
 `$any` stands for any value.
 
-### Only the kits, for one version of the SDK: too long to be given here, a summary and the file
+### The kits only, for one version of the SDK: too long to be given here, a summary and the file
 
 Call:
 
@@ -736,8 +735,25 @@ Result:
           "steps": [],
           "decisions": [],
           "templates": [],
-          "kits": [
+          "kits": [],
+          "optional_kits": [
             "$any"
+          ],
+          "suggestions": {
+            "templates": [],
+            "kits": [
+              {
+                "id": "$any",
+                "title": "$any",
+                "why": "$any"
+              }
+            ]
+          },
+          "warnings": [
+            {
+              "code": "$any",
+              "message": "$any"
+            }
           ]
         },
         "file": {
@@ -749,9 +765,6 @@ Result:
         },
         "question": null,
         "questions": [],
-        "not_covered": [
-          "garage"
-        ],
         "coming_soon": null
       }
     },
@@ -805,7 +818,6 @@ Result:
         "file": null,
         "question": null,
         "questions": [],
-        "not_covered": [],
         "coming_soon": {
           "message": "$any",
           "next": [
