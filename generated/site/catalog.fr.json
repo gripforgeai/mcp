@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:c1e205ae6fb7e756b46e8304c709f1fce232fa6da5ceddc0481066e76b489fb2",
+  "fingerprint": "sha256:807de94935c67b4e65af9f1655f449ec4af134564b67874ac94202b29e351581",
   "language": "fr",
   "categories": [
     {
@@ -9507,7 +9507,7 @@
             },
             {
               "code": "game.simpler",
-              "how_to_fix": "Rien n'est bloqué, et le travail est lancé. Dire à l'utilisateur ce que liste message : les parties du jeu plus simples, ou remises à plus tard. Puis continuer, sans rien demander."
+              "how_to_fix": "Rien n'est bloqué. Dire à l'utilisateur ce que liste message : les parties du jeu plus simples, ou remises à plus tard. Puis continuer, sans rien demander."
             },
             {
               "code": "credits.cannot_pay",
@@ -12714,7 +12714,7 @@
             },
             {
               "code": "game.simpler",
-              "how_to_fix": "Rien n'est bloqué, et le travail est lancé. Dire à l'utilisateur ce que liste message : les parties du jeu plus simples, ou remises à plus tard. Puis continuer, sans rien demander."
+              "how_to_fix": "Rien n'est bloqué. Dire à l'utilisateur ce que liste message : les parties du jeu plus simples, ou remises à plus tard. Puis continuer, sans rien demander."
             },
             {
               "code": "credits.cannot_pay",

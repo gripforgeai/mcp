@@ -110,7 +110,7 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | `game.sdk_unavailable` | No plan was made, and it is free: the server cannot read the SDK for the moment. Try again later: same idempotency_key if there was no job, a new one if a job failed. Or make the game without a plan: doc_get mcp/guides/game. |
 | `game.sdk_publishing` | No plan was made, and it is free: a version of the SDK is being published. Call again in a few minutes: same idempotency_key if there was no job, a new one if a job failed. |
 | `game.plan_failed` | Tell the user that this plan could not be written and that they pay nothing for it. Do not start it again by yourself: offer a calculated plan, free (calculated_only), or another attempt, a new request with a new idempotency_key. |
-| `game.simpler` | Nothing is blocked, and the work has started. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing. |
+| `game.simpler` | Nothing is blocked. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing. |
 | `credits.cannot_pay` | Nothing was started. Give the user the message and the link in "url" to unblock the account, then call again with the same arguments. |
 | `credits.payment_changed` | Nothing was started nor charged: what would pay changed while it was being started. Call again with the same arguments and the same idempotency_key, without confirm. If it has a cost to confirm, the answer announces it: tell the user, and confirm only once they agree. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |

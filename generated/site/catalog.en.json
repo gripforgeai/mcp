@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:c1e205ae6fb7e756b46e8304c709f1fce232fa6da5ceddc0481066e76b489fb2",
+  "fingerprint": "sha256:807de94935c67b4e65af9f1655f449ec4af134564b67874ac94202b29e351581",
   "language": "en",
   "categories": [
     {
@@ -9507,7 +9507,7 @@
             },
             {
               "code": "game.simpler",
-              "how_to_fix": "Nothing is blocked, and the work has started. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing."
+              "how_to_fix": "Nothing is blocked. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing."
             },
             {
               "code": "credits.cannot_pay",
@@ -12714,7 +12714,7 @@
             },
             {
               "code": "game.simpler",
-              "how_to_fix": "Nothing is blocked, and the work has started. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing."
+              "how_to_fix": "Nothing is blocked. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing."
             },
             {
               "code": "credits.cannot_pay",
