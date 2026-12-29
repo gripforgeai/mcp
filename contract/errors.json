@@ -942,6 +942,13 @@
       }
     },
     {
+      "code": "game_project.merged_to_try",
+      "how_to_fix": {
+        "en": "The change is merged. Tell the user what \"message\" lists: both sides took the same name or the same key there. Offer to play the game to check it. If something is wrong, correct it with them, or go back with roll_back after a clear yes.",
+        "fr": "Le changement est fusionné. Dire à l'utilisateur ce que liste « message » : les deux côtés y ont pris le même nom ou la même touche. Proposer de jouer pour vérifier. Si quelque chose ne va pas, le corriger avec lui, ou revenir en arrière avec roll_back après un oui clair."
+      }
+    },
+    {
       "code": "game_project.unrelated",
       "how_to_fix": {
         "en": "This branch has no common history with the game, so it cannot be accepted. Tell the user, and make the change again from a clone of the game.",

@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:c1abb7ecb3f8b8fc07a271444252e268cad53e5faa8d87eacd03744b84709858",
+  "fingerprint": "sha256:9d4dae3abb5bf4f196c389fb56dd85ddc80d24c3534160cb83999232ea4c72cc",
   "language": "fr",
   "categories": [
     {
@@ -14273,6 +14273,10 @@
             {
               "code": "game_project.broken",
               "how_to_fix": "Réunis, les deux changements casseraient le jeu : rien n'a été fusionné. Dire à l'utilisateur quoi, d'après problems, et donner url, la page du jeu. Pour corriger : fusionner dans un clone (game_sync), réparer, vérifier avec sdk_run, puis push."
+            },
+            {
+              "code": "game_project.merged_to_try",
+              "how_to_fix": "Le changement est fusionné. Dire à l'utilisateur ce que liste « message » : les deux côtés y ont pris le même nom ou la même touche. Proposer de jouer pour vérifier. Si quelque chose ne va pas, le corriger avec lui, ou revenir en arrière avec roll_back après un oui clair."
             },
             {
               "code": "game_project.unrelated",

@@ -379,6 +379,15 @@ test('game_list says beforehand whether a game may be cloned, and why not', () =
 	])
 })
 
+test('a merge that went well may still have to be tried: a warning, never a refusal', () => {
+	assert.ok(tool('game_save').errors.includes('game_project.merged_to_try'))
+	const { en, fr } = contract.errors.find(
+		({ code }) => code === 'game_project.merged_to_try'
+	).how_to_fix
+	assert.match(en, /^The change is merged\..*roll_back after a clear yes/)
+	assert.match(fr, /^Le changement est fusionné\..*roll_back après un oui clair/)
+})
+
 test('game_save stops the build of a game, with the scope of the tool, and says when there is none', () => {
 	const { command } = tool('game_save').input.properties
 	assert.ok(command.enum.includes('stop'))

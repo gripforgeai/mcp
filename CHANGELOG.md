@@ -262,6 +262,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: `stop` in `game_save`: ends the build under way of a game, started here or on the site. `studio.nothing_to_stop` when there is none, `studio.build_starting` when it is too
   early.
 - Added: `job.stopped`, in `error` of a `cancelled` job: somebody stopped it, and it is not started again before the user asks.
+- Added: the warning `game_project.merged_to_try` of `game_save`: a change is merged, but both sides took the same name or the same key.
 - Added: `details.playtest` in `game_list`: what the automatic try of the last work gave, on which branch and commit. It is not required.
 
 ## 0.1.168

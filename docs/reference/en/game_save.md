@@ -81,6 +81,7 @@ Create a game on GripForge, rename it, write its page and images (present), tras
 | `game_project.branch_not_found` | This branch is not in the game: it may have been accepted already. Read its branches with game_list and its game_id. |
 | `game_project.conflict` | The branch and the game changed the same places: nothing was merged. Tell the user which ones, from pieces if it is there, else from message. Then give url, the page of the game, where they may settle this working copy, or ask for the change again on the game as it is now, or merge in a clone (game_sync). |
 | `game_project.broken` | Both changes together would break the game: nothing was merged. Tell the user what, from problems, and give url, the page of the game. To correct it: merge in a clone (game_sync), repair, check with sdk_run, then push. |
+| `game_project.merged_to_try` | The change is merged. Tell the user what "message" lists: both sides took the same name or the same key there. Offer to play the game to check it. If something is wrong, correct it with them, or go back with roll_back after a clear yes. |
 | `game_project.unrelated` | This branch has no common history with the game, so it cannot be accepted. Tell the user, and make the change again from a clone of the game. |
 | `game_project.version_not_found` | This version is not in the game. Read its versions with game_list and its game_id. |
 | `asset.media_not_found` | There is no such image or video on this page. Read media_id with asset_get, or game_list for a game, then call again. Nothing was changed. |

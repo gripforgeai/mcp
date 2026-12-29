@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:c1abb7ecb3f8b8fc07a271444252e268cad53e5faa8d87eacd03744b84709858",
+  "fingerprint": "sha256:9d4dae3abb5bf4f196c389fb56dd85ddc80d24c3534160cb83999232ea4c72cc",
   "language": "en",
   "categories": [
     {
@@ -14273,6 +14273,10 @@
             {
               "code": "game_project.broken",
               "how_to_fix": "Both changes together would break the game: nothing was merged. Tell the user what, from problems, and give url, the page of the game. To correct it: merge in a clone (game_sync), repair, check with sdk_run, then push."
+            },
+            {
+              "code": "game_project.merged_to_try",
+              "how_to_fix": "The change is merged. Tell the user what \"message\" lists: both sides took the same name or the same key there. Offer to play the game to check it. If something is wrong, correct it with them, or go back with roll_back after a clear yes."
             },
             {
               "code": "game_project.unrelated",
