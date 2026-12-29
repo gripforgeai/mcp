@@ -111,6 +111,8 @@ Four tools, and no more: reading, changing, publishing, and the folder of the co
 - **With the subscription, planning, making and changing a game show no price and wait for no agreement.** A cost is
   confirmed only when the answer has `confirmation`. The
   agent never starts a 3D generation by itself for a game: assets of the community, of the user, or a simple shape.
+- **What the key needs.** `game_sync` has its own scopes, which `read` and `write` do not hold: `project_read` to take a game (on the site, "Get
+  my games"), and `project_write` too to send it ("Send my games"). A refusal, `auth.scope`, names what is missing.
 - **Who may.** Having the project on a computer takes the subscription, or that game unlocked with credits on the site: otherwise `game.subscriber_only`.
   A game made for free is not cloned: `game.free_not_cloned`. The server decides, says why in `message` and where in `url`. An agent never pays for the
   unlocking.
@@ -192,7 +194,8 @@ L'agent ne lance jamais de lui-même une génération 3D pour un jeu : assets de
 `game_sync` demande le droit d'utiliser Git par `POST <adresse du serveur>/games/<game_id>/git`, avec la clé : `{ "access": "read" }` ou
 `{ "access": "write", "branch": "moat" }`. La réponse est `gitAccess`, un refus est `errorResult` avec un statut HTTP autre que 200. Ce
 n'est pas un outil : un agent lit le résultat d'un outil, et le journal de son client aussi. Git envoie le jeton comme mot de passe
-`Basic`, avec n'importe quel nom. Il faut l'abonnement, ou le
+`Basic`, avec n'importe quel nom. La clé doit avoir `project_read` pour prendre un jeu (sur le site, « Récupérer mes jeux »), et `project_write`
+en plus pour l'envoyer (« Envoyer mes jeux ») : `read` et `write` ne les contiennent pas, et le refus `auth.scope` nomme ce qui manque. Il faut l'abonnement, ou le
 déblocage de ce jeu en crédits, sur le site : sinon `game.subscriber_only`. Un jeu fait gratuitement ne se clone pas : `game.free_not_cloned`. Le
 serveur décide, dit pourquoi dans `message` et où dans `url`. Un agent ne paie jamais ce déblocage.
 

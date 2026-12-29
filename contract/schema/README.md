@@ -14,25 +14,25 @@ form, written here while the site does not write them.
 
 What `tool.schema.json` says:
 
-| Field            | Rule                                                                                                                                  |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`           | `<object>_<verb>`, 32 characters at most, without the name of the product                                                             |
-| `availability`   | `stable`, `preview`, or `planned`: documented as coming, not served                                                                   |
-| `runs`           | `hosted`, or `local`: in the npm package                                                                                              |
-| `reflects`       | at least one page of `studios.json` or need of `needs.json`                                                                           |
-| `access.scope`   | what the key must allow: `read`, `write`, `spend`, `publish`, `delete` or `team`; `none` for a local tool that never calls the server |
-| `cost`           | `free`, or `confirmed`: then the scope is `spend`, the string `confirm` is optional and the output is `spendResult`                   |
-| `long`           | `none`, or `job`: then the output is `jobResult` of the shape `job`, `openResult` of `open` or `spendResult` of `spend`               |
-| `annotations`    | the four hints, all written. A tool may say `destructiveHint` beyond its verb, when an argument deletes for good                      |
-| `always_load`    | `true` for three tools at most                                                                                                        |
-| `hides`, `relay` | local tools only: the hosted tools it replaces, the SDK command it relays                                                             |
-| `deprecated`     | stable tools only: `since`, the version being prepared, and `replaced_by`, a stable tool                                              |
-| `description`    | English and French, 400 characters at most each. Start with the words an agent would search                                           |
-| `input`          | an object that refuses unknown arguments. Each one has `description` (English) and `x-fr`, 160 characters at most each                |
-| names of `input` | lower case with underscores; never `id` alone (`asset_id`), never `action`: `command`                                                 |
-| `output`         | an object. A field may go without a description; if it has one, in both languages                                                     |
-| `errors`         | codes of `errors.json`                                                                                                                |
-| `examples`       | at least one, valid against `input` and `output`                                                                                      |
+| Field            | Rule                                                                                                                                                                   |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`           | `<object>_<verb>`, 32 characters at most, without the name of the product                                                                                              |
+| `availability`   | `stable`, `preview`, or `planned`: documented as coming, not served                                                                                                    |
+| `runs`           | `hosted`, or `local`: in the npm package                                                                                                                               |
+| `reflects`       | at least one page of `studios.json` or need of `needs.json`                                                                                                            |
+| `access.scope`   | what the key must allow: `read`, `write`, `spend`, `publish`, `delete`, `team`, `project_read` or `project_write`; `none` for a local tool that never calls the server |
+| `cost`           | `free`, or `confirmed`: then the scope is `spend`, the string `confirm` is optional and the output is `spendResult`                                                    |
+| `long`           | `none`, or `job`: then the output is `jobResult` of the shape `job`, `openResult` of `open` or `spendResult` of `spend`                                                |
+| `annotations`    | the four hints, all written. A tool may say `destructiveHint` beyond its verb, when an argument deletes for good                                                       |
+| `always_load`    | `true` for three tools at most                                                                                                                                         |
+| `hides`, `relay` | local tools only: the hosted tools it replaces, the SDK command it relays                                                                                              |
+| `deprecated`     | stable tools only: `since`, the version being prepared, and `replaced_by`, a stable tool                                                                               |
+| `description`    | English and French, 400 characters at most each. Start with the words an agent would search                                                                            |
+| `input`          | an object that refuses unknown arguments. Each one has `description` (English) and `x-fr`, 160 characters at most each                                                 |
+| names of `input` | lower case with underscores; never `id` alone (`asset_id`), never `action`: `command`                                                                                  |
+| `output`         | an object. A field may go without a description; if it has one, in both languages                                                                                      |
+| `errors`         | codes of `errors.json`                                                                                                                                                 |
+| `examples`       | at least one, valid against `input` and `output`                                                                                                                       |
 
 `input` and `output` are JSON Schema 2020-12. An unknown keyword is refused, `format` included: use
 `pattern`. A `$ref` leads to a shape, or to a list of the site (`../../studio-urls.json#/$defs/`, then `tab`, `settingName` or
@@ -68,7 +68,7 @@ au-delà de son verbe, quand un argument supprime pour de bon), l'anglais et le 
 partout, 400 caractères au plus pour un outil et 160 pour un paramètre, au moins un exemple valide. Un outil
 payant (`confirmed`) demande la portée `spend`, un argument `confirm` facultatif et rend `spendResult` : un travail, ou un coût à
 faire confirmer ; un outil long (`job`) rend `jobResult`, `spendResult`, ou `openResult` pour une page à ouvrir. `access.scope` dit ce que la clé doit
-permettre : `read`, `write`, `spend`, `publish`, `delete` ou `team` ; `none` pour un outil local qui n'appelle jamais le serveur.
+permettre : `read`, `write`, `spend`, `publish`, `delete`, `team`, `project_read` ou `project_write` ; `none` pour un outil local qui n'appelle jamais le serveur.
 
 `input` et `output` sont du JSON Schema 2020-12. Un mot-clé inconnu est refusé, `format` compris : utiliser
 `pattern`. Un `$ref` mène à une forme, ou à une liste du site (`../../studio-urls.json#/$defs/`, puis

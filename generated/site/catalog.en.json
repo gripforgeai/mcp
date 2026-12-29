@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:9d4dae3abb5bf4f196c389fb56dd85ddc80d24c3534160cb83999232ea4c72cc",
+  "fingerprint": "sha256:7a6cc527422720120ebe08b9a346348f31c857aa23acb5995241286f2d1ea718",
   "language": "en",
   "categories": [
     {
@@ -42,7 +42,7 @@
               "name": "key.scopes",
               "type": "string[]",
               "required": true,
-              "description": "What this key may do: read, write, spend, publish, delete, team. Any other value: newer than this list."
+              "description": "What this key may do: read, write, spend, publish, delete, team, project_read, project_write. Any other one is newer."
             },
             {
               "name": "workspace",
@@ -14639,7 +14639,7 @@
           "availability": "planned",
           "since": "1.0.0",
           "runs": "local",
-          "scope": "write",
+          "scope": "project_read",
           "cost": "free",
           "long": "none",
           "arguments": [
@@ -14647,13 +14647,13 @@
               "name": "command",
               "type": "\"clone\" | \"pull\" | \"push\"",
               "required": true,
-              "description": "What to do."
+              "description": "push: needs project_write too."
             },
             {
               "name": "folder",
               "type": "string",
               "required": true,
-              "description": "Absolute path. clone: a folder that does not exist yet, or empty. pull, push: that clone."
+              "description": "Absolute path. clone: a new folder, or an empty one. pull, push: that clone."
             },
             {
               "name": "game_id",
@@ -14671,7 +14671,7 @@
               "name": "message",
               "type": "string",
               "required": false,
-              "description": "push: first makes a commit of every change in the folder, but what .gitignore leaves out."
+              "description": "push: first commits every change in the folder, but what .gitignore leaves out."
             },
             {
               "name": "big_files",

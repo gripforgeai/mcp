@@ -100,7 +100,17 @@
       "properties": {
         "scope": {
           "type": "string",
-          "enum": ["read", "write", "spend", "publish", "delete", "team", "none"],
+          "enum": [
+            "read",
+            "write",
+            "spend",
+            "publish",
+            "delete",
+            "team",
+            "project_read",
+            "project_write",
+            "none"
+          ],
           "description": "none: a local tool that never calls the server, and works without a key."
         }
       }

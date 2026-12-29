@@ -11,7 +11,7 @@ Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : cl
 |  |  |
 | --- | --- |
 | Lieu d'exécution | Sur votre machine, dans le paquet npm |
-| Portée de la clé | `write` |
+| Portée de la clé | `project_read` |
 | Coût | Gratuit |
 | Réponse | Tout de suite |
 | Effet | Écrit |
@@ -23,11 +23,11 @@ Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : cl
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `command` | `"clone" \| "pull" \| "push"` | oui | Quoi faire. |
-| `folder` | `string` | oui | Chemin absolu. clone : un dossier qui n'existe pas encore, ou vide. pull, push : ce clone. |
+| `command` | `"clone" \| "pull" \| "push"` | oui | push : portée project_write en plus. |
+| `folder` | `string` | oui | Chemin absolu. clone : un dossier nouveau, ou vide. pull, push : ce clone. |
 | `game_id` | `string` | non | clone : lu dans game_list. |
 | `branch` | `string` | non | clone, pull : celle où travailler. push : celle qui reçoit. Absent : la branche courante. |
-| `message` | `string` | non | push : fait d'abord un commit de tous les changements du dossier, sauf ce qu'écarte .gitignore. |
+| `message` | `string` | non | push : commite d'abord tous les changements du dossier, sauf ce qu'écarte .gitignore. |
 | `big_files` | `boolean` | non | clone, pull. false : sans les modèles, images et sons. |
 
 ## Résultat

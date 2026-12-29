@@ -264,6 +264,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: `job.stopped`, in `error` of a `cancelled` job: somebody stopped it, and it is not started again before the user asks.
 - Added: the warning `game_project.merged_to_try` of `game_save`: a change is merged, but both sides took the same name or the same key.
 - Added: `details.playtest` in `game_list`: what the automatic try of the last work gave, on which branch and commit. It is not required.
+- Fixed: `game_sync` says the scopes that its key needs: `project_read` to take a game, `project_write` too to send it. It said `write`, which
+  opens no game.
 
 ## 0.1.168
 
