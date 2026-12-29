@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:eb5fc1ed71d4c11808acdb818c07327d563c681832b927ff5f272adf9c890a3b",
+  "fingerprint": "sha256:9f4134c4329fd73cb2d9e16ebd4bc53e91c039d20d4c61fe830984b19809a5d3",
   "language": "fr",
   "categories": [
     {
@@ -11,7 +11,7 @@
         {
           "name": "account_get",
           "title": "Lire le compte",
-          "description": "Compte, espace et stockage de la clé actuelle, et ce qui paie une génération : usage de la semaine de l'abonnement en pourcentage, créations incluses restantes (X sur Y), crédits, ce qui paie d'abord. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits. Recette : doc_get mcp/guides/credits.",
+          "description": "Compte, espace et stockage de la clé actuelle, et ce qui paie une génération : usage de la semaine de l'abonnement en pourcentage, créations incluses restantes (X sur Y), crédits, ce qui paie d'abord. À appeler en premier : dit ce que la clé permet, ce qui bloque le compte et où acheter des crédits. Recette : mcp/guides/credits.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -473,7 +473,7 @@
         {
           "name": "account_update",
           "title": "Choisir ce qui paie d'abord",
-          "description": "Changer ce qui paie d'abord une génération (usage de l'abonnement, créations incluses ou crédits), ou la part de l'usage de la semaine à partir de laquelle un avertissement est donné. Seulement quand l'utilisateur le demande explicitement ; jamais pour contourner une réserve vide. Vaut pour tout le compte. Rien n'est acheté ni débité. Recette : doc_get mcp/guides/credits.",
+          "description": "Changer ce qui paie d'abord une génération (usage de l'abonnement, créations incluses ou crédits), ou la part de l'usage de la semaine à partir de laquelle un avertissement est donné. Seulement quand l'utilisateur le demande explicitement ; jamais pour contourner une réserve vide. Vaut pour tout le compte. Rien n'est acheté ni débité. Recette : mcp/guides/credits.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -555,7 +555,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -588,7 +588,7 @@
         {
           "name": "member_delete",
           "title": "Retirer un membre ou annuler une invitation",
-          "description": "Retire un membre de l'espace de cette clé : il en perd l'accès aussitôt. Ou annule une invitation : son lien ne marche plus. Deux temps : sans confirm, rien n'est fait et la réponse dit qui serait retiré. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois. Le propriétaire n'est jamais retiré. Recette : doc_get mcp/guides/team.",
+          "description": "Retire un membre de l'espace de cette clé : il en perd l'accès aussitôt. Ou annule une invitation : son lien ne marche plus. Deux temps : sans confirm, rien n'est fait et la réponse dit qui serait retiré. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois. Le propriétaire n'est jamais retiré. Recette : mcp/guides/team.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -770,7 +770,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -838,7 +838,7 @@
         {
           "name": "member_list",
           "title": "Lire l'équipe de l'espace",
-          "description": "Équipe de l'espace de cette clé : ses membres avec leur rôle, et les invitations encore ouvertes. can_manage dit si le compte de la clé peut inviter, changer un rôle ou retirer quelqu'un. Donne les adresses e-mail d'autres personnes : ne s'en servir que pour ce que l'utilisateur demande. Ne change rien. Recette : doc_get mcp/guides/team.",
+          "description": "Équipe de l'espace de cette clé : ses membres avec leur rôle, et les invitations encore ouvertes. can_manage dit si le compte de la clé peut inviter, changer un rôle ou retirer quelqu'un. Donne les adresses e-mail d'autres personnes : ne s'en servir que pour ce que l'utilisateur demande. Ne change rien. Recette : mcp/guides/team.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1005,7 +1005,7 @@
         {
           "name": "member_save",
           "title": "Inviter quelqu'un ou changer un rôle",
-          "description": "Invite quelqu'un dans l'espace de cette clé par e-mail, renvoie une invitation, ou change un rôle. Une invitation envoie un vrai e-mail, et qui l'accepte peut utiliser tous les assets de l'espace. Deux temps : sans confirm, rien n'est fait. Montrer ce que dit la réponse, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois. Recette : doc_get mcp/guides/team.",
+          "description": "Invite quelqu'un dans l'espace de cette clé par e-mail, renvoie une invitation, ou change un rôle. Une invitation envoie un vrai e-mail, et qui l'accepte peut utiliser tous les assets de l'espace. Deux temps : sans confirm, rien n'est fait. Montrer ce que dit la réponse, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. À chaque fois. Recette : mcp/guides/team.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1217,7 +1217,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -1358,7 +1358,7 @@
               "name": "asset",
               "type": "object",
               "required": true,
-              "description": "La copie."
+              "description": ""
             },
             {
               "name": "asset.asset_id",
@@ -1490,7 +1490,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -1558,7 +1558,7 @@
         {
           "name": "asset_delete",
           "title": "Supprimer des versions d'un asset",
-          "description": "Supprime définitivement une version d'un asset, ses anciennes versions, ou l'original d'une version. Deux temps : sans confirm, rien n'est supprimé et la réponse liste ce qui partirait. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Jamais la version courante, publiée ou utilisée. Asset entier : target asset donne le lien. Recette : doc_get mcp/guides/versions.",
+          "description": "Supprime définitivement une version d'un asset, ses anciennes versions, ou l'original d'une version. Deux temps : sans confirm, rien n'est supprimé et la réponse liste ce qui partirait. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Jamais la version courante, publiée ou utilisée. Asset entier : target asset donne le lien. Recette : mcp/guides/versions.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -1794,7 +1794,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -1947,7 +1947,7 @@
         {
           "name": "asset_download",
           "title": "Télécharger un asset",
-          "description": "Enregistrer les fichiers d'un asset dans un dossier de ce poste. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. Chaque fichier est vérifié avant de prendre sa place. Un fichier déjà là n'est jamais remplacé, sauf si overwrite vaut true. Recette : doc_get mcp/guides/export.",
+          "description": "Enregistrer les fichiers d'un asset dans un dossier de ce poste. Donner asset_id pour un asset de l'utilisateur, ou community_id pour un asset publié. Chaque fichier est vérifié avant de prendre sa place. Un fichier déjà là n'est jamais remplacé, sauf si overwrite vaut true. Recette : mcp/guides/export.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "local",
@@ -2913,7 +2913,7 @@
         {
           "name": "asset_publish",
           "title": "Publier ou retirer un asset",
-          "description": "Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, l'utilisateur choisit ses licences ; puis obtenir un oui clair de l'utilisateur pour cet asset et cette version. Fichier importé : faire confirmer le droit de partage. Pack : dire d'abord les éléments que nul autre ne verra. Les copies restent après retrait. Recette : doc_get mcp/guides/publish.",
+          "description": "Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, l'utilisateur choisit ses licences ; puis obtenir un oui clair de l'utilisateur pour cet asset et cette version. Fichier importé : faire confirmer le droit de partage. Pack : dire d'abord les éléments que nul autre ne verra. Les copies restent après retrait. Recette : mcp/guides/publish.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -2945,7 +2945,7 @@
               "name": "asset",
               "type": "object",
               "required": true,
-              "description": "L'asset, avec la version publiée ou retirée."
+              "description": ""
             },
             {
               "name": "asset.asset_id",
@@ -3085,7 +3085,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -3499,7 +3499,7 @@
         {
           "name": "asset_update",
           "title": "Modifier ou garder un asset",
-          "description": "Modifie nom, description, tags, catégorie, type (kind), licences, version courante, note de version ou images de la fiche (media) d'un asset. model3d.autorig prend humanoid, mob, creature. Une nouvelle version n'est pas courante : current_version la choisit si l'utilisateur accepte. keep garde l'image proposée. Pack : pack_save. Recette : doc_get mcp/guides/versions.",
+          "description": "Modifie nom, description, tags, catégorie, type (kind), licences, version courante, note de version ou images de la fiche (media) d'un asset. model3d.autorig prend humanoid, mob, creature. Une nouvelle version n'est pas courante : current_version la choisit si l'utilisateur accepte. keep garde l'image proposée. Pack : pack_save. Recette : mcp/guides/versions.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -3837,7 +3837,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -4051,7 +4051,7 @@
         {
           "name": "asset_upload",
           "title": "Envoyer des fichiers",
-          "description": "Envoie des fichiers de ce poste : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. file_path est le fichier principal ; files ajoute les autres. analyze les regarde seulement, et conseille : le faire d'abord. Rend un travail import, à lire avec job_get. Recette : doc_get mcp/guides/import.",
+          "description": "Envoie des fichiers de ce poste : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. file_path est le fichier principal ; files ajoute les autres. analyze les regarde seulement, et conseille : le faire d'abord. Rend un travail import, à lire avec job_get. Recette : mcp/guides/import.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "local",
@@ -4515,7 +4515,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -4836,7 +4836,7 @@
         {
           "name": "clip_add",
           "title": "Poser une animation sur un modèle",
-          "description": "Importe une animation dans un modèle 3D : les clips d'une animation de l'utilisateur, corps ou visage, s'y ajoutent, les os appariés par leur nom. Crée une nouvelle version, qui ne devient pas la courante. Les os absents du modèle sont laissés de côté. Rend un travail import : job_get. Recette : doc_get mcp/guides/elements.",
+          "description": "Importe une animation dans un modèle 3D : les clips d'une animation de l'utilisateur, corps ou visage, s'y ajoutent, les os appariés par leur nom. Crée une nouvelle version, qui ne devient pas la courante. Les os absents du modèle sont laissés de côté. Rend un travail import : job_get. Recette : mcp/guides/elements.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -5162,7 +5162,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -5239,7 +5239,7 @@
         {
           "name": "clip_extract",
           "title": "Extraire des clips en animation",
-          "description": "Exporte des clips d'un modèle 3D ou d'une animation en un nouvel asset animation : os, mouvements et expressions du visage, sans le modèle. Donner leurs noms, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite le fichier. Recette : doc_get mcp/guides/elements.",
+          "description": "Exporte des clips d'un modèle 3D ou d'une animation en un nouvel asset animation : os, mouvements et expressions du visage, sans le modèle. Donner leurs noms, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite le fichier. Recette : mcp/guides/elements.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -5551,7 +5551,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -5627,7 +5627,7 @@
         {
           "name": "element_list",
           "title": "Lister les éléments d'un modèle",
-          "description": "Éléments d'un modèle 3D ou d'une animation : clips, squelette et os, matériaux et leurs cartes, niveaux de LOD, prise en main, formes du visage. asset_get liste ses fichiers, cet outil ce que contient le GLB principal. Exporter : clip_extract, material_extract. Importer : clip_add, material_update. Recette : doc_get mcp/guides/elements.",
+          "description": "Éléments d'un modèle 3D ou d'une animation : clips, squelette et os, matériaux et leurs cartes, niveaux de LOD, prise en main, formes du visage. asset_get liste ses fichiers, cet outil ce que contient le GLB principal. Exporter : clip_extract, material_extract. Importer : clip_add, material_update. Recette : mcp/guides/elements.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -5941,7 +5941,7 @@
         {
           "name": "material_extract",
           "title": "Extraire un matériau en texture",
-          "description": "Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, ou son index, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Recette : doc_get mcp/guides/elements.",
+          "description": "Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en fichiers ; avec map, cette seule image. Donner le nom du matériau, ou son index, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite les fichiers. Recette : mcp/guides/elements.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -6269,7 +6269,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -6341,7 +6341,7 @@
         {
           "name": "material_update",
           "title": "Poser une texture sur un matériau",
-          "description": "Pose une texture sur un matériau d'un modèle 3D, depuis un asset texture de l'utilisateur : toutes ses cartes, ou celles de maps, pour remplacer une seule carte. replace change tout le matériau. Crée une nouvelle version, qui ne devient pas la courante. Rend un travail import : job_get. Recette : doc_get mcp/guides/elements.",
+          "description": "Pose une texture sur un matériau d'un modèle 3D, depuis un asset texture de l'utilisateur : toutes ses cartes, ou celles de maps, pour remplacer une seule carte. replace change tout le matériau. Crée une nouvelle version, qui ne devient pas la courante. Rend un travail import : job_get. Recette : mcp/guides/elements.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -6687,7 +6687,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -6970,7 +6970,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -6994,7 +6994,7 @@
         {
           "name": "pack_save",
           "title": "Créer un pack ou remplacer son contenu",
-          "description": "Crée un pack, ou remplace son contenu : items est la nouvelle liste, dans l'ordre. Un pack prend des assets d'un même projet, et aucun pack. Pour le changer, rendre le pack_version_id lu par asset_get : un pack changé depuis est refusé. La version écrite n'est pas courante : asset_update la choisit, si l'utilisateur accepte. Recette : doc_get mcp/guides/packs.",
+          "description": "Crée un pack, ou remplace son contenu : items est la nouvelle liste, dans l'ordre. Un pack prend des assets d'un même projet, et aucun pack. Pour le changer, rendre le pack_version_id lu par asset_get : un pack changé depuis est refusé. La version écrite n'est pas courante : asset_update la choisit, si l'utilisateur accepte. Recette : mcp/guides/packs.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -7044,7 +7044,7 @@
               "name": "asset",
               "type": "object",
               "required": true,
-              "description": "Le pack, avec la version écrite."
+              "description": ""
             },
             {
               "name": "asset.asset_id",
@@ -7180,7 +7180,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -7284,7 +7284,7 @@
         {
           "name": "project_delete",
           "title": "Supprimer un projet de Mes assets",
-          "description": "Supprime définitivement un projet de « Mes assets ». Ses assets ne sont pas supprimés : ils restent, sans projet. Deux temps : sans confirm, rien n'est supprimé et la réponse liste les assets qui quittent le projet et les packs qui ne se modifient plus. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Recette : doc_get mcp/guides/packs.",
+          "description": "Supprime définitivement un projet de « Mes assets ». Ses assets ne sont pas supprimés : ils restent, sans projet. Deux temps : sans confirm, rien n'est supprimé et la réponse liste les assets qui quittent le projet et les packs qui ne se modifient plus. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Recette : mcp/guides/packs.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -7440,7 +7440,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -7490,7 +7490,7 @@
         {
           "name": "project_list",
           "title": "Lister les projets de Mes assets",
-          "description": "Liste les projets de « Mes assets » : les dossiers où l'utilisateur range ses assets. Ce ne sont pas des jeux. Un pack ne réunit que des assets d'un même projet : lire ceci avant pack_save. asset_search avec project_id liste les assets d'un projet ; project_save en crée un ou déplace des assets. Recette : doc_get mcp/guides/packs.",
+          "description": "Liste les projets de « Mes assets » : les dossiers où l'utilisateur range ses assets. Ce ne sont pas des jeux. Un pack ne réunit que des assets d'un même projet : lire ceci avant pack_save. asset_search avec project_id liste les assets d'un projet ; project_save en crée un ou déplace des assets. Recette : mcp/guides/packs.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -7612,7 +7612,7 @@
         {
           "name": "project_save",
           "title": "Créer ou modifier un projet de Mes assets",
-          "description": "Crée un projet de « Mes assets », ou en modifie un : son nom, son thème, les assets qui y sont rangés. Pas un jeu. Un asset est dans un projet ou aucun : asset_ids les déplace. Avant de sortir des assets d'un projet, obtenir un oui clair de l'utilisateur : un pack ne se modifie plus si ses éléments ne sont plus tous dans son projet. Recette : doc_get mcp/guides/packs.",
+          "description": "Crée un projet de « Mes assets », ou en modifie un : son nom, son thème, les assets qui y sont rangés. Pas un jeu. Un asset est dans un projet ou aucun : asset_ids les déplace. Avant de sortir des assets d'un projet, obtenir un oui clair de l'utilisateur : un pack ne se modifie plus si ses éléments ne sont plus tous dans son projet. Recette : mcp/guides/packs.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -7744,7 +7744,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -7891,7 +7891,7 @@
         {
           "name": "upload_finish",
           "title": "Terminer un envoi",
-          "description": "Importe les fichiers envoyés : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. upload_id est le fichier principal ; files ajoute les autres. analyze les regarde seulement, et conseille. Remplacer une seule carte : studio_open. Rend un travail import, à lire avec job_get. Recette : doc_get mcp/guides/import.",
+          "description": "Importe les fichiers envoyés : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. upload_id est le fichier principal ; files ajoute les autres. analyze les regarde seulement, et conseille. Remplacer une seule carte : studio_open. Rend un travail import, à lire avec job_get. Recette : mcp/guides/import.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -8343,7 +8343,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -8664,7 +8664,7 @@
         {
           "name": "upload_start",
           "title": "Commencer un envoi",
-          "description": "Envoyer un fichier, première étape : rend les adresses où envoyer ses octets avec PUT, sans aucune clé. Envoyer toutes les parties, puis appeler upload_finish ; plusieurs fichiers : un upload_start chacun. Après une coupure, upload_id seul rend les parties manquantes. Un envoi vit 24 heures. Modèles, textures, images, sons, HUD. Recette : doc_get mcp/guides/import.",
+          "description": "Envoyer un fichier, première étape : rend les adresses où envoyer ses octets avec PUT, sans aucune clé. Envoyer toutes les parties, puis appeler upload_finish ; plusieurs fichiers : un upload_start chacun. Après une coupure, upload_id seul rend les parties manquantes. Un envoi vit 24 heures. Modèles, textures, images, sons, HUD. Recette : mcp/guides/import.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -8812,7 +8812,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -9137,7 +9137,7 @@
         {
           "name": "generation_start",
           "title": "Lancer une génération",
-          "description": "Lance une génération ou un traitement de generator_list. Part aussitôt si cela ne coûte rien ou si l'usage de la semaine de l'abonnement paie : ne rien demander. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût de confirmation, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : doc_get mcp/guides/generate.",
+          "description": "Lance une génération ou un traitement de generator_list. Part aussitôt si cela ne coûte rien ou si l'usage de la semaine de l'abonnement paie : ne rien demander. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût de confirmation, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : mcp/guides/generate.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -9418,6 +9418,48 @@
               "description": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
             },
             {
+              "name": "confirmation.parts",
+              "type": "object[]",
+              "required": false,
+              "description": "Le prix de chaque chose, quand plusieurs se paient à la fois."
+            },
+            {
+              "name": "confirmation.parts[].part",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.parts[].credits",
+              "type": "number",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes",
+              "type": "object",
+              "required": false,
+              "description": "Ce que le jeu n'aura pas comme demandé. Le dire avant le oui."
+            },
+            {
+              "name": "confirmation.notes.simplified",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes.postponed",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes.assumed",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
               "name": "warnings",
               "type": "object[]",
               "required": true,
@@ -9493,7 +9535,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -9962,7 +10004,7 @@
         {
           "name": "generator_list",
           "title": "Lister ce qui peut être généré",
-          "description": "À lire avant de dire « impossible ». Nouvel asset : modèle 3D, texture, ciel, animation, image, HUD, effet visuel. Nouvelle version d'un asset : squelette, taille réelle et sens, retouche par une phrase, LOD, finition, prise d'arme, visage. Ni son ni jeu. Pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset. Puis generator_get. Recette : doc_get mcp/guides/generate.",
+          "description": "À lire avant de dire « impossible ». Nouvel asset : modèle 3D, texture, ciel, animation, image, HUD, effet visuel. Nouvelle version d'un asset : squelette, taille réelle et sens, retouche par une phrase, LOD, finition, prise d'arme, visage. Ni son ni jeu. Pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset. Puis generator_get. Recette : mcp/guides/generate.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "hosted",
@@ -11770,9 +11812,339 @@
       "title": "Jeu (utilisateurs avancés)",
       "tools": [
         {
+          "name": "game_list",
+          "title": "Lister les jeux, ou en lire un",
+          "description": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, ses branches, versions, sa publication et le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "read",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "game_id",
+              "type": "string",
+              "required": false,
+              "description": "Le jeu à lire en entier. Absent : la liste."
+            },
+            {
+              "name": "trashed",
+              "type": "boolean",
+              "required": false,
+              "description": "true : ceux de la corbeille, gardés 30 jours."
+            },
+            {
+              "name": "cursor",
+              "type": "string",
+              "required": false,
+              "description": "next_cursor de la page précédente. À omettre pour la première."
+            }
+          ],
+          "result": [
+            {
+              "name": "games",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "games[].game_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "games[].name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "games[].head",
+              "type": "string | null",
+              "required": true,
+              "description": "Dernier commit de main : le jeu tel qu'il est maintenant. Null : vide."
+            },
+            {
+              "name": "games[].size_bytes",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "games[].updated_at",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "games[].trashed_at",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "games[].url",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details",
+              "type": "object | null",
+              "required": true,
+              "description": "Null pour la liste."
+            },
+            {
+              "name": "details.branches",
+              "type": "object[]",
+              "required": true,
+              "description": "Sans main. ia/… : ce que GripForge propose, à accepter avec game_save."
+            },
+            {
+              "name": "details.branches[].name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.branches[].commit",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.versions",
+              "type": "object[]",
+              "required": true,
+              "description": "La plus récente d'abord."
+            },
+            {
+              "name": "details.versions[].version_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.versions[].title",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.versions[].saved_at",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.publication",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.publication.version",
+              "type": "integer | null",
+              "required": true,
+              "description": "Null : jamais publié tel qu'il est maintenant."
+            },
+            {
+              "name": "details.publication.commit",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.publication.targets",
+              "type": "object[]",
+              "required": true,
+              "description": "unavailable : bientôt, sans prix. reason : pourquoi, ou le dernier échec."
+            },
+            {
+              "name": "details.publication.targets[].target",
+              "type": "\"web\" | \"windows\" | \"macos\" | \"linux\" | \"apk\" | \"aab\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.publication.targets[].state",
+              "type": "\"available\" | \"unavailable\" | \"running\" | \"ready\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.publication.targets[].credits",
+              "type": "number | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.publication.targets[].note",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.publication.targets[].reason",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "details.publication.targets[].detail",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "details.publication.zip",
+              "type": "object | null",
+              "required": true,
+              "description": "Une archive, toutes les cibles."
+            },
+            {
+              "name": "details.publication.zip.url",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.publication.zip.size_bytes",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.publication.zip.sha256",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "details.publication.play_url",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "next_cursor",
+              "type": "string | null",
+              "required": true,
+              "description": "À passer dans cursor pour lire la suite. Null sur la dernière page."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Conseils. Ne bloquent jamais."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+            },
+            {
+              "code": "game_project.not_found",
+              "how_to_fix": "Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            }
+          ],
+          "examples": [
+            {
+              "id": "list",
+              "title": "Les jeux de l'utilisateur",
+              "input": {},
+              "output": {
+                "games": "$any",
+                "details": null,
+                "next_cursor": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "one",
+              "title": "Un jeu, avec une modification à accepter",
+              "input": {
+                "game_id": "$fixture.game"
+              },
+              "output": {
+                "games": [
+                  {
+                    "game_id": "$any",
+                    "name": "Castle",
+                    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                    "size_bytes": "$any",
+                    "updated_at": "$any",
+                    "trashed_at": null,
+                    "url": "$any"
+                  }
+                ],
+                "details": {
+                  "branches": [
+                    {
+                      "name": "ia/moat",
+                      "commit": "9ab39ab39ab39ab39ab39ab39ab39ab39ab39ab3"
+                    }
+                  ],
+                  "versions": "$any",
+                  "publication": {
+                    "version": 1,
+                    "commit": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                    "targets": "$any",
+                    "zip": {
+                      "url": "$any",
+                      "size_bytes": "$any",
+                      "sha256": "$any"
+                    },
+                    "play_url": "$any"
+                  }
+                },
+                "next_cursor": null,
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
           "name": "game_plan",
           "title": "Préparer le plan d'un jeu",
-          "description": "Prépare un jeu avant de le faire : propose des templates et des kits, puis compose le plan et ses étapes avec vos choix. Rend un travail : job_get. Questions et plans calculés sont gratuits. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : doc_get mcp/guides/game.",
+          "description": "Prépare un jeu avant de le faire : propose des templates et des kits, puis compose le plan et ses étapes avec vos choix. Rend un travail : job_get. Questions et plans calculés sont gratuits. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : mcp/guides/game.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -11827,6 +12199,24 @@
               "type": "(\"generation\" | \"community\")[]",
               "required": false,
               "description": "Ce que l'utilisateur permet en plus des assets officiels. Absent : rien. Un plan n'en crée ni n'en ajoute aucun."
+            },
+            {
+              "name": "sources",
+              "type": "object",
+              "required": false,
+              "description": "Ce où l'utilisateur permet de puiser. Jamais modifié."
+            },
+            {
+              "name": "sources.games",
+              "type": "string[]",
+              "required": false,
+              "description": "game_id de ses jeux."
+            },
+            {
+              "name": "sources.assets",
+              "type": "string[]",
+              "required": false,
+              "description": "asset_id de ses assets."
             },
             {
               "name": "sdk_version",
@@ -12107,6 +12497,48 @@
               "description": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
             },
             {
+              "name": "confirmation.parts",
+              "type": "object[]",
+              "required": false,
+              "description": "Le prix de chaque chose, quand plusieurs se paient à la fois."
+            },
+            {
+              "name": "confirmation.parts[].part",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.parts[].credits",
+              "type": "number",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes",
+              "type": "object",
+              "required": false,
+              "description": "Ce que le jeu n'aura pas comme demandé. Le dire avant le oui."
+            },
+            {
+              "name": "confirmation.notes.simplified",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes.postponed",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes.assumed",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
               "name": "warnings",
               "type": "object[]",
               "required": true,
@@ -12190,7 +12622,7 @@
             },
             {
               "code": "tool.outcome_unknown",
-              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
             }
           ],
           "examples": [
@@ -12621,7 +13053,15 @@
                     "choice": "game.inventory"
                   }
                 ],
-                "idempotency_key": "doc-castle-2"
+                "idempotency_key": "doc-castle-2",
+                "sources": {
+                  "games": [
+                    "$fixture.game"
+                  ],
+                  "assets": [
+                    "$fixture.asset3d"
+                  ]
+                }
               },
               "output": {
                 "job": null,
@@ -12660,7 +13100,15 @@
                   }
                 ],
                 "confirm": "$fixture.confirmPlan",
-                "idempotency_key": "doc-castle-2"
+                "idempotency_key": "doc-castle-2",
+                "sources": {
+                  "games": [
+                    "$fixture.game"
+                  ],
+                  "assets": [
+                    "$fixture.asset3d"
+                  ]
+                }
               },
               "output": {
                 "job": {
@@ -12713,7 +13161,15 @@
                     "choice": "web+desktop"
                   }
                 ],
-                "idempotency_key": "doc-harbour-1"
+                "idempotency_key": "doc-harbour-1",
+                "sources": {
+                  "games": [
+                    "$fixture.game"
+                  ],
+                  "assets": [
+                    "$fixture.asset3d"
+                  ]
+                }
               },
               "output": {
                 "job": {
@@ -12866,6 +13322,993 @@
                   "next": null
                 },
                 "confirmation": null,
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "game_publish",
+          "title": "Publier un jeu",
+          "description": "Publie un jeu tel qu'il est maintenant : une version numérotée, une seule archive avec les cibles demandées ; avec web, un lien pour jouer. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get. Recette : mcp/guides/game.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "spend",
+          "cost": "confirmed",
+          "long": "job",
+          "arguments": [
+            {
+              "name": "game_id",
+              "type": "string",
+              "required": true,
+              "description": "Lu dans game_list."
+            },
+            {
+              "name": "targets",
+              "type": "(\"web\" | \"windows\" | \"macos\" | \"linux\" | \"apk\" | \"aab\")[]",
+              "required": true,
+              "description": "Seulement celles que l'utilisateur demande, parmi les available de game_list. apk, aab : Android."
+            },
+            {
+              "name": "confirm",
+              "type": "string",
+              "required": false,
+              "description": "Comme dans generation_start, pour 15 minutes : seulement après un oui clair de l'utilisateur au coût."
+            }
+          ],
+          "result": [
+            {
+              "name": "job",
+              "type": "object | null",
+              "required": true,
+              "description": "Null : rien de lancé, voir confirmation. cost, charged : en crédits, null si l'abonnement paie ; échec non débité. next : le prochain appel, outil et args."
+            },
+            {
+              "name": "job.id",
+              "type": "string",
+              "required": true,
+              "description": "À passer dans job_id."
+            },
+            {
+              "name": "job.kind",
+              "type": "\"generation\" | \"import\" | \"studio\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.status",
+              "type": "\"queued\" | \"running\" | \"waiting_user\" | \"succeeded\" | \"failed\" | \"cancelled\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.progress",
+              "type": "number | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.title",
+              "type": "string | null",
+              "required": false,
+              "description": "Nom pour l'utilisateur."
+            },
+            {
+              "name": "job.cost",
+              "type": "number | null",
+              "required": false,
+              "description": "Coût en crédits. Null quand le compte ne voit pas de coût."
+            },
+            {
+              "name": "job.charged",
+              "type": "number | null",
+              "required": false,
+              "description": "Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie."
+            },
+            {
+              "name": "job.poll_after_s",
+              "type": "number | null",
+              "required": false,
+              "description": "Secondes à attendre avant job_get. Null quand le travail est fini."
+            },
+            {
+              "name": "job.created_at",
+              "type": "string",
+              "required": false,
+              "description": "Quand il a été demandé : ISO 8601, UTC."
+            },
+            {
+              "name": "job.result",
+              "type": "object | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].asset_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].version",
+              "type": "integer | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].category",
+              "type": "string",
+              "required": true,
+              "description": "3d, texture, sky, hud, animation…"
+            },
+            {
+              "name": "job.result.assets[].studio_url",
+              "type": "string | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.result.assets[].proposal",
+              "type": "boolean",
+              "required": false,
+              "description": "Vrai pour une image générée qui n'est pas encore gardée."
+            },
+            {
+              "name": "job.result.values",
+              "type": "object",
+              "required": false,
+              "description": "Ce qui a été fait ou trouvé à la place d'un asset, ou montré par l'utilisateur. Exemple : un thème de HUD, les conseils d'une analyse, un endroit montré."
+            },
+            {
+              "name": "job.error",
+              "type": "object | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.error.code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.error.message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.error.how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.error.url",
+              "type": "string | null",
+              "required": false,
+              "description": "Page à donner à l'utilisateur."
+            },
+            {
+              "name": "job.error.fields",
+              "type": "object | null",
+              "required": false,
+              "description": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type."
+            },
+            {
+              "name": "job.error.fields.*",
+              "type": "string[]",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.error.retry_after_s",
+              "type": "number | null",
+              "required": false,
+              "description": "Secondes à attendre avant de rappeler."
+            },
+            {
+              "name": "job.studio_url",
+              "type": "string | null",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "job.next",
+              "type": "object | null",
+              "required": false,
+              "description": "L'appel suivant, prêt à envoyer."
+            },
+            {
+              "name": "job.next.tool",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "job.next.args",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation",
+              "type": "object | null",
+              "required": true,
+              "description": "Un coût à annoncer à l'utilisateur avant tout lancement. Null quand le travail a été lancé."
+            },
+            {
+              "name": "confirmation.pays",
+              "type": "\"credits\" | \"included\"",
+              "required": true,
+              "description": "credits : les crédits achetés. included : une création donnée par l'abonnement ou achetée dans un pack."
+            },
+            {
+              "name": "confirmation.credits",
+              "type": "number | null",
+              "required": true,
+              "description": "Crédits achetés que cela coûte, jamais débité au-delà : dire « N crédits ». Null si une création incluse paie."
+            },
+            {
+              "name": "confirmation.units",
+              "type": "object | null",
+              "required": true,
+              "description": "Créations incluses que cela coûte : dire « 1 modèle, reste 4 sur 5 ». Null si les crédits paient."
+            },
+            {
+              "name": "confirmation.units.kind",
+              "type": "string",
+              "required": true,
+              "description": "models, concepts (un par image), textures, animations, vfx, huds…"
+            },
+            {
+              "name": "confirmation.units.count",
+              "type": "integer",
+              "required": true,
+              "description": "Combien cela en prend."
+            },
+            {
+              "name": "confirmation.units.left",
+              "type": "integer",
+              "required": true,
+              "description": "Restantes maintenant, avant ce lancement."
+            },
+            {
+              "name": "confirmation.units.total",
+              "type": "integer",
+              "required": true,
+              "description": "Sur combien."
+            },
+            {
+              "name": "confirmation.out_of_pack",
+              "type": "string[]",
+              "required": true,
+              "description": "Options demandées qui empêchent une création incluse de payer."
+            },
+            {
+              "name": "confirmation.confirm",
+              "type": "string",
+              "required": true,
+              "description": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
+            },
+            {
+              "name": "confirmation.parts",
+              "type": "object[]",
+              "required": false,
+              "description": "Le prix de chaque chose, quand plusieurs se paient à la fois."
+            },
+            {
+              "name": "confirmation.parts[].part",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.parts[].credits",
+              "type": "number",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes",
+              "type": "object",
+              "required": false,
+              "description": "Ce que le jeu n'aura pas comme demandé. Le dire avant le oui."
+            },
+            {
+              "name": "confirmation.notes.simplified",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes.postponed",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "confirmation.notes.assumed",
+              "type": "string[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Conseils. Ne bloquent jamais."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+            },
+            {
+              "code": "game_project.not_found",
+              "how_to_fix": "Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut."
+            },
+            {
+              "code": "game_project.trashed",
+              "how_to_fix": "Ce jeu est à la corbeille. Demander à l'utilisateur s'il faut l'en sortir : game_save, commande restore."
+            },
+            {
+              "code": "revision_stale",
+              "how_to_fix": "Le jeu a changé depuis que l'utilisateur l'a vu. Le relire avec game_list, montrer ce qui est nouveau, et redemander avant de rappeler avec son nouveau head."
+            },
+            {
+              "code": "game.export_soon",
+              "how_to_fix": "Cette cible arrive bientôt et n'a pas encore de prix. Le dire à l'utilisateur, sans donner de date, et proposer celles qui sont available dans game_list."
+            },
+            {
+              "code": "credits.cannot_pay",
+              "how_to_fix": "Rien n'a été lancé. Donner à l'utilisateur le message et le lien de « url » pour débloquer le compte, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "credits.payment_changed",
+              "how_to_fix": "Rien n'a été lancé ni débité : ce qui devait payer a changé pendant le lancement. Rappeler avec les mêmes arguments et la même idempotency_key, sans confirm. S'il y a un coût à confirmer, la réponse l'annonce : le dire à l'utilisateur, et confirmer seulement après son accord."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+            }
+          ],
+          "examples": [
+            {
+              "id": "cost",
+              "title": "Le coût de deux cibles : rien n'est lancé",
+              "input": {
+                "game_id": "$fixture.game",
+                "targets": [
+                  "web",
+                  "windows"
+                ]
+              },
+              "output": {
+                "job": null,
+                "confirmation": {
+                  "pays": "credits",
+                  "credits": "$any",
+                  "units": null,
+                  "out_of_pack": [],
+                  "parts": [
+                    {
+                      "part": "web",
+                      "credits": "$any"
+                    },
+                    {
+                      "part": "windows",
+                      "credits": "$any"
+                    }
+                  ],
+                  "confirm": "$any"
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "confirmed",
+              "title": "L'utilisateur a dit oui",
+              "input": {
+                "game_id": "$fixture.game",
+                "targets": [
+                  "web",
+                  "windows"
+                ],
+                "confirm": "$fixture.confirm"
+              },
+              "output": {
+                "job": {
+                  "id": "$any",
+                  "kind": "generation",
+                  "status": "queued",
+                  "progress": 0,
+                  "title": "$any",
+                  "cost": "$any",
+                  "charged": 0,
+                  "poll_after_s": 10,
+                  "result": null,
+                  "error": null,
+                  "studio_url": null,
+                  "next": {
+                    "tool": "job_get",
+                    "args": {
+                      "job_id": "$any"
+                    }
+                  }
+                },
+                "confirmation": null,
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "game_save",
+          "title": "Créer ou modifier un jeu",
+          "description": "Crée un jeu sur GripForge, le renomme, le met à la corbeille ou l'en sort, accepte une branche proposée par GripForge, revient à une version. Avant trash, accept et roll_back : montrer ce qui change et obtenir un oui clair de l'utilisateur. Rien n'est perdu : chacun ajoute une version, et la corbeille garde 30 jours.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "hosted",
+          "scope": "write",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "command",
+              "type": "\"create\" | \"rename\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\"",
+              "required": true,
+              "description": "Quoi faire. restore le sort de la corbeille."
+            },
+            {
+              "name": "game_id",
+              "type": "string",
+              "required": false,
+              "description": "Lu dans game_list. Tout sauf create."
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "description": "create, rename."
+            },
+            {
+              "name": "branch",
+              "type": "string",
+              "required": false,
+              "description": "accept : la branche à fusionner dans le jeu."
+            },
+            {
+              "name": "version_id",
+              "type": "string",
+              "required": false,
+              "description": "roll_back : lu dans game_list."
+            },
+            {
+              "name": "base",
+              "type": "string",
+              "required": false,
+              "description": "Nécessaire à accept et roll_back : head du jeu vu par l'utilisateur. Changé depuis : refusé."
+            }
+          ],
+          "result": [
+            {
+              "name": "game",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "game.game_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "game.name",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "game.head",
+              "type": "string | null",
+              "required": true,
+              "description": "Dernier commit de main : le jeu tel qu'il est maintenant. Null : vide."
+            },
+            {
+              "name": "game.size_bytes",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "game.updated_at",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "game.trashed_at",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "game.url",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Conseils. Ne bloquent jamais."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+            },
+            {
+              "code": "game_project.not_found",
+              "how_to_fix": "Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut."
+            },
+            {
+              "code": "game_project.trashed",
+              "how_to_fix": "Ce jeu est à la corbeille. Demander à l'utilisateur s'il faut l'en sortir : game_save, commande restore."
+            },
+            {
+              "code": "revision_stale",
+              "how_to_fix": "Le jeu a changé depuis que l'utilisateur l'a vu. Le relire avec game_list, montrer ce qui est nouveau, et redemander avant de rappeler avec son nouveau head."
+            },
+            {
+              "code": "game_project.branch_not_found",
+              "how_to_fix": "Cette branche n'est pas dans le jeu : elle a pu être déjà acceptée. Lire ses branches avec game_list et son game_id."
+            },
+            {
+              "code": "game_project.conflict",
+              "how_to_fix": "La branche et le jeu ont changé au même endroit : rien n'a été fusionné. Dire à l'utilisateur quels fichiers, d'après message. Puis redemander la modification sur le jeu tel qu'il est, ou les fusionner dans un clone (game_sync)."
+            },
+            {
+              "code": "game_project.unrelated",
+              "how_to_fix": "Cette branche n'a pas d'histoire commune avec le jeu, elle ne peut donc pas être acceptée. Le dire à l'utilisateur, et refaire la modification depuis un clone du jeu."
+            },
+            {
+              "code": "game_project.version_not_found",
+              "how_to_fix": "Cette version n'est pas dans le jeu. Lire ses versions avec game_list et son game_id."
+            },
+            {
+              "code": "game_project.no_room",
+              "how_to_fix": "L'espace n'a plus de place pour cela. Le dire à l'utilisateur : il peut vider la corbeille ou supprimer des assets sur le site. Lire et cloner marchent toujours."
+            },
+            {
+              "code": "game_project.git_unavailable",
+              "how_to_fix": "Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+            }
+          ],
+          "examples": [
+            {
+              "id": "create",
+              "title": "Créer un jeu",
+              "input": {
+                "command": "create",
+                "name": "Castle"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": null,
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "accept",
+              "title": "Accepter la modification que l'utilisateur a regardée",
+              "input": {
+                "command": "accept",
+                "game_id": "$fixture.game",
+                "branch": "ia/moat",
+                "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "$any",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "roll-back",
+              "title": "Revenir à une version précédente",
+              "input": {
+                "command": "roll_back",
+                "game_id": "$fixture.game",
+                "version_id": "$fixture.gameversion",
+                "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "$any",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "rename",
+              "title": "Renommer un jeu",
+              "input": {
+                "command": "rename",
+                "game_id": "$fixture.game",
+                "name": "Old castle"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Old castle",
+                  "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "trash",
+              "title": "Mettre un jeu à la corbeille",
+              "input": {
+                "command": "trash",
+                "game_id": "$fixture.game"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": "$any",
+                  "url": "$any"
+                },
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "game_sync",
+          "title": "Prendre un jeu sur ce poste, le renvoyer",
+          "description": "Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : clone dans un nouveau dossier, pull, push. Pour les abonnés, gratuit. Ne remplace jamais un changement fait d'un côté ou de l'autre. Recette : mcp/guides/game.",
+          "availability": "planned",
+          "since": "1.0.0",
+          "runs": "local",
+          "scope": "write",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "command",
+              "type": "\"clone\" | \"pull\" | \"push\"",
+              "required": true,
+              "description": "Quoi faire."
+            },
+            {
+              "name": "folder",
+              "type": "string",
+              "required": true,
+              "description": "Chemin absolu. clone : un dossier qui n'existe pas encore, ou vide. pull, push : ce clone."
+            },
+            {
+              "name": "game_id",
+              "type": "string",
+              "required": false,
+              "description": "clone : lu dans game_list."
+            },
+            {
+              "name": "branch",
+              "type": "string",
+              "required": false,
+              "description": "clone, pull : celle où travailler. push : celle qui reçoit. Absent : la branche courante."
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "required": false,
+              "description": "push : fait d'abord un commit de tous les changements du dossier, sauf ce qu'écarte .gitignore."
+            },
+            {
+              "name": "big_files",
+              "type": "boolean",
+              "required": false,
+              "description": "clone, pull. false : sans les modèles, images et sons."
+            }
+          ],
+          "result": [
+            {
+              "name": "game_id",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "folder",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "branch",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "commit",
+              "type": "string | null",
+              "required": true,
+              "description": "Ce que contient le dossier maintenant. Null : un jeu vide."
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Conseils. Ne bloquent jamais."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+            },
+            {
+              "code": "game.git_missing",
+              "how_to_fix": "Dire à l'utilisateur quoi installer : Git 2.31 ou plus récent, sur git-scm.com, ou Git LFS, sur git-lfs.com, pour les modèles, images et sons. Ne pas l'installer sans son accord."
+            },
+            {
+              "code": "game.not_a_clone",
+              "how_to_fix": "Donner le dossier que game_sync a fait avec la commande clone. Pour un jeu fait ailleurs sur ce poste : cloner son game_id dans un autre dossier, y mettre les fichiers, puis push."
+            },
+            {
+              "code": "game.behind",
+              "how_to_fix": "Rien n'a été envoyé ni remplacé. Faire d'abord pull. Si les deux côtés ont changé, git merge dans le dossier, avec l'utilisateur quand un fichier est en conflit, puis push. Ne jamais forcer."
+            },
+            {
+              "code": "game.changes_left",
+              "how_to_fix": "Rien n'a été remplacé. Montrer ces fichiers à l'utilisateur, puis push avec un message qui dit ce qui a changé, ou demander s'il faut les mettre de côté."
+            },
+            {
+              "code": "game_project.push_refused",
+              "how_to_fix": "GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger dans le dossier, ou le dire à l'utilisateur, puis refaire push."
+            },
+            {
+              "code": "game.git_failed",
+              "how_to_fix": "Lire le message : c'est ce que Git a dit. Regarder le dossier avec git status avant de réessayer une fois, et le dire à l'utilisateur en cas de nouvel échec."
+            },
+            {
+              "code": "game_project.not_found",
+              "how_to_fix": "Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut."
+            },
+            {
+              "code": "game_project.trashed",
+              "how_to_fix": "Ce jeu est à la corbeille. Demander à l'utilisateur s'il faut l'en sortir : game_save, commande restore."
+            },
+            {
+              "code": "game_project.branch_not_found",
+              "how_to_fix": "Cette branche n'est pas dans le jeu : elle a pu être déjà acceptée. Lire ses branches avec game_list et son game_id."
+            },
+            {
+              "code": "game.subscriber_only",
+              "how_to_fix": "C'est réservé aux abonnés, sans rien coûter de plus. Le dire à l'utilisateur, lui donner le lien de « url », et ne pas chercher un autre moyen."
+            },
+            {
+              "code": "game_project.no_room",
+              "how_to_fix": "L'espace n'a plus de place pour cela. Le dire à l'utilisateur : il peut vider la corbeille ou supprimer des assets sur le site. Lire et cloner marchent toujours."
+            },
+            {
+              "code": "game_project.git_unavailable",
+              "how_to_fix": "Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait."
+            },
+            {
+              "code": "file.write_failed",
+              "how_to_fix": "Vérifier qu'il reste de la place sur le disque et que ce dossier est accessible en écriture, ou choisir un autre dossier, puis rappeler."
+            },
+            {
+              "code": "service.no_answer",
+              "how_to_fix": "Vérifier la connexion à internet. Si l'appel lance ou change quelque chose, il a pu aboutir : regarder d'abord avec job_list ou asset_get. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "auth.scope",
+              "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a dans https://gripforge.ai/fr/account/api-keys/."
+            },
+            {
+              "code": "http.forbidden",
+              "how_to_fix": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
+            },
+            {
+              "code": "rate.limited",
+              "how_to_fix": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "tool.unavailable",
+              "how_to_fix": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+            },
+            {
+              "code": "tool.outcome_unknown",
+              "how_to_fix": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+            }
+          ],
+          "examples": [
+            {
+              "id": "clone",
+              "title": "Prendre un jeu sur ce poste",
+              "input": {
+                "command": "clone",
+                "game_id": "$fixture.game",
+                "folder": "/projects/castle"
+              },
+              "output": {
+                "game_id": "$any",
+                "folder": "/projects/castle",
+                "branch": "main",
+                "commit": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                "warnings": []
+              }
+            },
+            {
+              "id": "push",
+              "title": "Envoyer les changements sur une branche",
+              "input": {
+                "command": "push",
+                "folder": "/projects/castle",
+                "branch": "moat",
+                "message": "Dig a moat"
+              },
+              "output": {
+                "game_id": "$any",
+                "folder": "/projects/castle",
+                "branch": "moat",
+                "commit": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "pull",
+              "title": "Apporter ce qui a changé",
+              "input": {
+                "command": "pull",
+                "folder": "/projects/castle"
+              },
+              "output": {
+                "game_id": "$any",
+                "folder": "/projects/castle",
+                "branch": "main",
+                "commit": "$any",
                 "warnings": []
               }
             }
@@ -13025,7 +14468,7 @@
         {
           "name": "sdk_list",
           "title": "SDK de jeux : versions",
-          "description": "Le SDK GripForge, pour faire des jeux sur ce poste : versions à télécharger, avec leur taille, celles installées, le dossier, les jeux en cours. Ne télécharge rien. supported est faux quand aucune version n'existe pour ce système. Recette : doc_get mcp/guides/game.",
+          "description": "Le SDK GripForge, pour faire des jeux sur ce poste : versions à télécharger, avec leur taille, celles installées, le dossier, les jeux en cours. Ne télécharge rien. supported est faux quand aucune version n'existe pour ce système. Recette : mcp/guides/game.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "local",

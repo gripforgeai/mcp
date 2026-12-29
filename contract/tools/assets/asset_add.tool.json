@@ -37,7 +37,7 @@
     "fr": "Copier un asset dans Mes assets"
   },
   "description": {
-    "en": "Copy an asset into the assets of the user: one of the community, or one of their own (asset_id). A free copy with its files, that can be changed. It takes storage; each call makes a new one. The description, the images and the publication are not copied. project_id sorts the copy into a project. A community pack comes with its assets, in a project of its own.",
+    "en": "Copy an asset, of the community or of the user (asset_id), into the assets of the user. Free, with its files, can be changed. It takes storage; each call makes a new one. The description, images and publication are not copied. A community pack comes with its assets, in a project of its own.",
     "fr": "Copie un asset dans ceux de l'utilisateur : un asset de la communauté, ou l'un des siens (asset_id). Copie gratuite, avec ses fichiers, modifiable ensuite. Elle prend du stockage, et chaque appel en fait une nouvelle. Ni la description, ni les images, ni la publication ne sont copiées. project_id range la copie dans un projet. Un pack de la communauté arrive avec ses assets, dans un projet à lui."
   },
   "input": {
@@ -74,9 +74,7 @@
     "required": ["asset", "warnings"],
     "properties": {
       "asset": {
-        "$ref": "../../shapes/asset.schema.json#/$defs/asset",
-        "description": "The copy.",
-        "x-fr": "La copie."
+        "$ref": "../../shapes/asset.schema.json#/$defs/asset"
       },
       "project_id": {
         "type": ["string", "null"],

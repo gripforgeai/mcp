@@ -4,7 +4,7 @@
 
 **SDK de jeux : versions**
 
-Le SDK GripForge, pour faire des jeux sur ce poste : versions à télécharger, avec leur taille, celles installées, le dossier, les jeux en cours. Ne télécharge rien. supported est faux quand aucune version n'existe pour ce système. Recette : doc_get mcp/guides/game.
+Le SDK GripForge, pour faire des jeux sur ce poste : versions à télécharger, avec leur taille, celles installées, le dossier, les jeux en cours. Ne télécharge rien. supported est faux quand aucune version n'existe pour ce système. Recette : mcp/guides/game.
 
 |  |  |
 | --- | --- |

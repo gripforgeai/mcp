@@ -6,7 +6,7 @@
 
 > **Prévu.** Cet outil n'est pas encore disponible.
 
-Prépare un jeu avant de le faire : propose des templates et des kits, puis compose le plan et ses étapes avec vos choix. Rend un travail : job_get. Questions et plans calculés sont gratuits. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : doc_get mcp/guides/game.
+Prépare un jeu avant de le faire : propose des templates et des kits, puis compose le plan et ses étapes avec vos choix. Rend un travail : job_get. Questions et plans calculés sont gratuits. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : mcp/guides/game.
 
 |  |  |
 | --- | --- |
@@ -31,6 +31,9 @@ Prépare un jeu avant de le faire : propose des templates et des kits, puis comp
 | `answers[].choice` | `string` | oui | choice d'une option, id d'une suggestion, ou none. |
 | `plan` | `string` | non | Un plan déjà écrit, à compléter : gardé mot pour mot. |
 | `assets` | `("generation" \| "community")[]` | non | Ce que l'utilisateur permet en plus des assets officiels. Absent : rien. Un plan n'en crée ni n'en ajoute aucun. |
+| `sources` | `object` | non | Ce où l'utilisateur permet de puiser. Jamais modifié. |
+| `sources.games` | `string[]` | non | game_id de ses jeux. |
+| `sources.assets` | `string[]` | non | asset_id de ses assets. |
 | `sdk_version` | `string` | non | Comme dans sdk_list ; pour une branche, son build courant. La version courante par défaut. |
 | `language` | `string` | non | Langue du plan : deux lettres, en par défaut. |
 | `calculated_only` | `boolean` | non | true : toujours gratuit, moins détaillé. |
@@ -82,6 +85,13 @@ Prépare un jeu avant de le faire : propose des templates et des kits, puis comp
 | `confirmation.units.total` | `integer` | oui | Sur combien. |
 | `confirmation.out_of_pack` | `string[]` | oui | Options demandées qui empêchent une création incluse de payer. |
 | `confirmation.confirm` | `string` | oui | Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur. |
+| `confirmation.parts` | `object[]` | non | Le prix de chaque chose, quand plusieurs se paient à la fois. |
+| `confirmation.parts[].part` | `string` | oui |  |
+| `confirmation.parts[].credits` | `number` | oui |  |
+| `confirmation.notes` | `object` | non | Ce que le jeu n'aura pas comme demandé. Le dire avant le oui. |
+| `confirmation.notes.simplified` | `string[]` | oui |  |
+| `confirmation.notes.postponed` | `string[]` | oui |  |
+| `confirmation.notes.assumed` | `string[]` | oui |  |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
 | `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |
@@ -105,7 +115,7 @@ Prépare un jeu avant de le faire : propose des templates et des kits, puis comp
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
 | `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
-| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
+| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
 
 ## Exemples
 
@@ -592,7 +602,15 @@ Appel :
         "choice": "game.inventory"
       }
     ],
-    "idempotency_key": "doc-castle-2"
+    "idempotency_key": "doc-castle-2",
+    "sources": {
+      "games": [
+        "$fixture.game"
+      ],
+      "assets": [
+        "$fixture.asset3d"
+      ]
+    }
   }
 }
 ```
@@ -619,7 +637,7 @@ Résultat :
 }
 ```
 
-`$any` remplace n'importe quelle valeur.
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
 
 ### L'utilisateur a dit oui : le même appel, avec confirm
 
@@ -644,7 +662,15 @@ Appel :
       }
     ],
     "confirm": "$fixture.confirmPlan",
-    "idempotency_key": "doc-castle-2"
+    "idempotency_key": "doc-castle-2",
+    "sources": {
+      "games": [
+        "$fixture.game"
+      ],
+      "assets": [
+        "$fixture.asset3d"
+      ]
+    }
   }
 }
 ```
@@ -710,7 +736,15 @@ Appel :
         "choice": "web+desktop"
       }
     ],
-    "idempotency_key": "doc-harbour-1"
+    "idempotency_key": "doc-harbour-1",
+    "sources": {
+      "games": [
+        "$fixture.game"
+      ],
+      "assets": [
+        "$fixture.asset3d"
+      ]
+    }
   }
 }
 ```
@@ -743,7 +777,7 @@ Résultat :
 }
 ```
 
-`$any` remplace n'importe quelle valeur.
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
 
 ### Les kits seulement, pour une version du SDK : trop long pour être rendu ici, un résumé et le fichier
 

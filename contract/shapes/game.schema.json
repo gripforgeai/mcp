@@ -1317,6 +1317,407 @@
       },
       "description": "A plan, whole. Closed: a field that is not here is never given.",
       "x-fr": "Un plan entier. Fermé : un champ absent d'ici n'est jamais donné."
+    },
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["game_id", "name", "head", "size_bytes", "updated_at", "trashed_at", "url"],
+      "properties": {
+        "game_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "head": {
+          "type": ["string", "null"],
+          "description": "Last commit of main: the game as it is now. Null: empty.",
+          "x-fr": "Dernier commit de main : le jeu tel qu'il est maintenant. Null : vide."
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "trashed_at": {
+          "type": ["string", "null"]
+        },
+        "url": {
+          "type": ["string", "null"]
+        }
+      },
+      "x-short": {
+        "whole_in": "game_list",
+        "schema": {
+          "type": "object",
+          "description": "game_id, name, head…, as in game_list.",
+          "x-fr": "game_id, name, head…, comme dans game_list."
+        }
+      }
+    },
+    "publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "commit", "targets", "zip", "play_url"],
+      "properties": {
+        "version": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "description": "Null: never published as it is now.",
+          "x-fr": "Null : jamais publié tel qu'il est maintenant."
+        },
+        "commit": {
+          "type": ["string", "null"]
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/target"
+          },
+          "description": "unavailable: coming soon, no price. reason: why, or the last failure.",
+          "x-fr": "unavailable : bientôt, sans prix. reason : pourquoi, ou le dernier échec."
+        },
+        "zip": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["url", "size_bytes", "sha256"],
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sha256": {
+              "type": "string"
+            }
+          },
+          "description": "One archive, every target.",
+          "x-fr": "Une archive, toutes les cibles."
+        },
+        "play_url": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "details": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["branches", "versions", "publication"],
+      "properties": {
+        "branches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "commit"],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "commit": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Not main. ia/…: what GripForge proposes, to accept with game_save.",
+          "x-fr": "Sans main. ia/… : ce que GripForge propose, à accepter avec game_save."
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["version_id", "title", "saved_at"],
+            "properties": {
+              "version_id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "saved_at": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Latest first.",
+          "x-fr": "La plus récente d'abord."
+        },
+        "publication": {
+          "$ref": "#/$defs/publication"
+        }
+      }
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "games": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 10,
+          "items": {
+            "type": "string"
+          },
+          "description": "game_id of their games.",
+          "x-fr": "game_id de ses jeux."
+        },
+        "assets": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string"
+          },
+          "description": "asset_id of their assets.",
+          "x-fr": "asset_id de ses assets."
+        }
+      },
+      "description": "What the user allows to draw from. Never changed.",
+      "x-fr": "Ce où l'utilisateur permet de puiser. Jamais modifié."
+    },
+    "buildParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projectId"],
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "description": "game_id of the game to make or change.",
+          "x-fr": "game_id du jeu à faire ou à modifier."
+        },
+        "planJobId": {
+          "type": "string",
+          "pattern": "^gen_.+$",
+          "maxLength": 40,
+          "description": "To make a game: job.id of game_plan. Never with change.",
+          "x-fr": "Pour faire un jeu : job.id de game_plan. Jamais avec change."
+        },
+        "change": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 8000,
+          "description": "To change a game: what to change, in the words of the user.",
+          "x-fr": "Pour modifier un jeu : quoi changer, avec les mots de l'utilisateur."
+        },
+        "agreed": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$",
+          "description": "After a proposal that the user accepted: its id, with its change word for word.",
+          "x-fr": "Après une proposition que l'utilisateur a acceptée : son id, avec son change mot pour mot."
+        },
+        "lang": {
+          "type": "string",
+          "enum": ["fr", "en"]
+        },
+        "quality": {
+          "type": "string",
+          "enum": ["standard", "high"]
+        },
+        "sdkVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      },
+      "not": {
+        "required": ["planJobId", "change"]
+      }
+    },
+    "built": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "branch", "commit", "reason", "steps", "proposal", "remaining"],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": ["built", "blocked", "limit", "proposed"],
+          "description": "proposed: a large change, nothing is done before the user accepts proposal. blocked, limit: some steps are left.",
+          "x-fr": "proposed : une grande modification, rien n'est fait avant que l'utilisateur accepte proposal. blocked, limit : il reste des étapes."
+        },
+        "branch": {
+          "type": "string",
+          "description": "main for the first build of a game, else ia/…: the user looks at it, then accepts it.",
+          "x-fr": "main pour la première construction d'un jeu, sinon ia/… : l'utilisateur la regarde, puis l'accepte."
+        },
+        "commit": {
+          "type": ["string", "null"]
+        },
+        "reason": {
+          "type": ["string", "null"]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "state", "commit", "reason", "unverified", "summary", "changed"],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": ["done", "blocked"]
+              },
+              "commit": {
+                "type": ["string", "null"]
+              },
+              "reason": {
+                "type": ["string", "null"]
+              },
+              "unverified": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "What nobody has tried by playing yet.",
+                "x-fr": "Ce que personne n'a encore essayé en jouant."
+              },
+              "summary": {
+                "type": ["string", "null"]
+              },
+              "changed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["what", "at"],
+                  "properties": {
+                    "what": {
+                      "type": "string",
+                      "enum": ["added", "changed", "removed"]
+                    },
+                    "at": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "proposal": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "change", "steps"],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "change": {
+                  "type": "string"
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "remaining": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Steps left to do.",
+          "x-fr": "Étapes qui restent à faire."
+        }
+      },
+      "description": "result.values of a build.",
+      "x-fr": "result.values d'une construction."
+    },
+    "gitAccess": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["git_url", "token", "expires_at", "branch"],
+      "properties": {
+        "git_url": {
+          "type": "string",
+          "description": "Address of the repository, without any secret.",
+          "x-fr": "Adresse du dépôt, sans aucun secret."
+        },
+        "token": {
+          "type": "string",
+          "description": "For this game alone, 30 minutes at most. Never shown, written nor logged.",
+          "x-fr": "Pour ce jeu seul, 30 minutes au plus. Jamais montré, écrit ni journalisé."
+        },
+        "expires_at": {
+          "type": "string"
+        },
+        "branch": {
+          "type": ["string", "null"],
+          "description": "The only branch it may write. Null: it only reads.",
+          "x-fr": "La seule branche qu'il peut écrire. Null : il ne fait que lire."
+        }
+      },
+      "description": "What the local program receives to clone or send a game. No tool returns it.",
+      "x-fr": "Ce que reçoit le programme local pour cloner ou envoyer un jeu. Aucun outil ne le rend."
+    },
+    "notes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["simplified", "postponed", "assumed"],
+      "properties": {
+        "simplified": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "postponed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "assumed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "What the game will not have as asked. Tell it before the yes.",
+      "x-fr": "Ce que le jeu n'aura pas comme demandé. Le dire avant le oui."
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "state", "credits", "note"],
+      "properties": {
+        "target": {
+          "type": "string",
+          "enum": ["web", "windows", "macos", "linux", "apk", "aab"]
+        },
+        "state": {
+          "type": "string",
+          "enum": ["available", "unavailable", "running", "ready"]
+        },
+        "credits": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "note": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
     }
   }
 }

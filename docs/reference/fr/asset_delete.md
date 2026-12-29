@@ -4,7 +4,7 @@
 
 **Supprimer des versions d'un asset**
 
-Supprime définitivement une version d'un asset, ses anciennes versions, ou l'original d'une version. Deux temps : sans confirm, rien n'est supprimé et la réponse liste ce qui partirait. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Jamais la version courante, publiée ou utilisée. Asset entier : target asset donne le lien. Recette : doc_get mcp/guides/versions.
+Supprime définitivement une version d'un asset, ses anciennes versions, ou l'original d'une version. Deux temps : sans confirm, rien n'est supprimé et la réponse liste ce qui partirait. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Jamais la version courante, publiée ou utilisée. Asset entier : target asset donne le lien. Recette : mcp/guides/versions.
 
 |  |  |
 | --- | --- |
@@ -73,7 +73,7 @@ Supprime définitivement une version d'un asset, ses anciennes versions, ou l'or
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
 | `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
-| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, pack, projet ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
+| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
 
 ## Exemples
 

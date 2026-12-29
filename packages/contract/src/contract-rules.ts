@@ -10,9 +10,9 @@ import type { Contract, Finding, JsonSchema, Tool } from './types.js'
 
 /** Everything an agent receives has a ceiling. Sizes in bytes are for the English texts sent. */
 export const LIMITS = {
-	tools: 38,
-	hosted: 32,
-	local: 6,
+	tools: 42,
+	hosted: 35,
+	local: 7,
 	alwaysLoad: 3,
 	instructions: 2000,
 	/** Recipes that doc_get serves. Each one is also a skill, whose description a client keeps loaded. */

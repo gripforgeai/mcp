@@ -4,7 +4,7 @@
 
 **List the elements of a model**
 
-Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. asset_get lists files, this tool what the main GLB holds. Export: clip_extract, material_extract. Import: clip_add, material_update. Recipe: doc_get mcp/guides/elements.
+Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. Export: clip_extract, material_extract. Import: clip_add, material_update. Recipe: mcp/guides/elements.
 
 |  |  |
 | --- | --- |

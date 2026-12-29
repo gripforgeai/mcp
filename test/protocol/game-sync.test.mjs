@@ -1,0 +1,326 @@
+// game_sync: the real Git of the computer, and a repository served as GripForge serves it. The tool is planned: the
+// program does not list it, so it is called here from a manifest where it is served.
+import assert from 'node:assert/strict'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { delimiter, join } from 'node:path'
+import test from 'node:test'
+import { contractFailure, createHttpClient } from '@gripforgeai/mcp-core'
+import { createLocalTools } from '#mcp/local/index.js'
+import { answerChecker } from '#support/answers.mjs'
+import { readManifest } from '#support/fake-backend/index.mjs'
+import { fakeLfs, folderFor, git, GIT_ENV, startFakeGit } from '#support/fake-git.mjs'
+
+const real = readManifest()
+const manifest = {
+	...real,
+	tools: real.tools
+		.filter(({ name }) => name === 'game_sync')
+		.map((tool) => ({ ...tool, availability: 'stable' }))
+}
+const checkAnswer = answerChecker(manifest)
+const KEY = ['gf', 'test', 'only'].join('_')
+const LFS = '*.glb filter=lfs diff=lfs merge=lfs -text\n'
+
+async function setUp(t, { lfs, ...options } = {}) {
+	const server = await startFakeGit(t, options)
+	const folder = folderFor(t)
+	// A computer without Git LFS, whatever the one that runs the tests has: `git lfs` finds this one first.
+	const none = lfs ?? fakeLfs(t, { fails: 'version' })
+	const saved = { ...process.env }
+	Object.assign(process.env, GIT_ENV, {
+		GRIPFORGE_API_KEY: KEY,
+		GIT_TRACE_CURL: join(folder, 'trace.txt'),
+		PATH: `${none.folder}${delimiter}${saved.PATH}`
+	})
+	const http = createHttpClient({ address: server.address, key: KEY }, 'test')
+	const tools = createLocalTools({ manifest, http, address: server.address })
+	for (const name of Object.keys(process.env)) if (!(name in saved)) delete process.env[name]
+	Object.assign(process.env, saved)
+	const call = async (input, signal = new AbortController().signal) => {
+		const { isError, structuredContent } = await tools.get('game_sync')(input, signal)
+		if (isError) throw Object.assign(new Error('refused'), { failure: structuredContent.error })
+		checkAnswer('game_sync', structuredContent)
+		return structuredContent
+	}
+	const place = join(folder, 'castle')
+	const clone = (more) => call({ command: 'clone', folder: place, game_id: server.game, ...more })
+	return { ...server, server, folder, place, call, clone }
+}
+
+/** The error of the contract, worded as the agent reads it. */
+async function failureOf(work) {
+	const error = await work.then(
+		() => assert.fail('it was expected to fail'),
+		(error) => error
+	)
+	if (!error.failure) throw error
+	return contractFailure(manifest, error.failure).structuredContent.error
+}
+
+/** Every file under a folder that holds one of these texts. */
+function holding(folder, texts) {
+	return readdirSync(folder, { recursive: true, withFileTypes: true })
+		.filter((entry) => entry.isFile())
+		.map((entry) => join(entry.parentPath, entry.name))
+		.filter((file) => {
+			const content = readFileSync(file, 'latin1')
+			return texts.some((text) => content.includes(text))
+		})
+}
+const secretsOf = (tokens) =>
+	tokens.flatMap((token) => [token, Buffer.from(`gripforge:${token}`).toString('base64')])
+
+test('clone: the game is on the computer, and no token stays there', async (t) => {
+	const { place, folder, clone, asked, tokens, game, url, bare } = await setUp(t)
+	const answer = await clone()
+	assert.deepEqual(answer, {
+		game_id: game,
+		folder: place,
+		branch: 'main',
+		commit: git(bare, 'rev-parse', 'main'),
+		warnings: []
+	})
+	assert.equal(readFileSync(join(place, 'project.gripforge'), 'utf8'), '{}\n')
+	// The key goes to GripForge, which gives a right to read this game alone.
+	assert.deepEqual(asked, [{ access: 'read', key: `Bearer ${KEY}` }])
+	assert.equal(git(place, 'remote', 'get-url', 'origin'), url)
+	// Neither in the settings of the clone, nor in a trace that the environment asked for, nor the draft of the clone.
+	assert.deepEqual(holding(folder, [KEY, ...secretsOf(tokens())]), [])
+	assert.deepEqual(readdirSync(folder), ['castle'])
+})
+
+test('clone: a folder that holds something is refused before anything is asked for', async (t) => {
+	const { place, clone, call, asked } = await setUp(t)
+	mkdirSync(place)
+	writeFileSync(join(place, 'mine.txt'), 'mine')
+	assert.deepEqual(Object.keys((await failureOf(clone())).fields), ['/folder'])
+	const relative = await failureOf(call({ command: 'clone', folder: 'castle', game_id: 'g' }))
+	assert.deepEqual(Object.keys(relative.fields), ['/folder'])
+	const nameless = await failureOf(call({ command: 'clone', folder: join(place, 'a') }))
+	assert.deepEqual(Object.keys(nameless.fields), ['/game_id'])
+	assert.deepEqual(asked, [])
+	assert.deepEqual(readdirSync(place), ['mine.txt'])
+})
+
+test('clone: an empty folder is taken, and a branch may be chosen', async (t) => {
+	const { place, clone, commit } = await setUp(t)
+	const head = commit({ 'moat.txt': 'water' }, 'ia/moat')
+	mkdirSync(place)
+	const { branch, commit: at } = await clone({ branch: 'ia/moat' })
+	assert.deepEqual([branch, at], ['ia/moat', head])
+	rmSync(place, { recursive: true })
+	const { code, fields } = await failureOf(clone({ branch: 'ia/none' }))
+	assert.deepEqual([code, Object.keys(fields)], ['validation.failed', ['/branch']])
+	assert.ok(!existsSync(place))
+})
+
+test('an empty game is taken, then its first commit goes to main', async (t) => {
+	const { place, clone, call, bare } = await setUp(t, { files: null })
+	const { branch, commit } = await clone()
+	assert.deepEqual([branch, commit], ['main', null])
+	assert.equal((await call({ command: 'pull', folder: place })).commit, null)
+	const nothing = await failureOf(call({ command: 'push', folder: place }))
+	assert.deepEqual(Object.keys(nothing.fields), ['/message'])
+	writeFileSync(join(place, 'project.gripforge'), '{}')
+	const sent = await call({ command: 'push', folder: place, message: 'First' })
+	assert.equal(sent.commit, git(bare, 'rev-parse', 'main'))
+})
+
+test('push: a commit of every change goes to the branch asked for, with a right on it alone', async (t) => {
+	const { place, folder, clone, call, asked, tokens, bare } = await setUp(t)
+	await clone()
+	writeFileSync(join(place, '.gitignore'), 'secret.txt\n')
+	writeFileSync(join(place, 'secret.txt'), 'mine')
+	writeFileSync(join(place, 'moat.txt'), 'water')
+	const before = git(bare, 'rev-parse', 'main')
+	const answer = await call({ command: 'push', folder: place, branch: 'moat', message: 'Dig' })
+	assert.deepEqual([answer.branch, answer.warnings], ['moat', []])
+	assert.equal(git(bare, 'rev-parse', 'moat'), answer.commit)
+	assert.equal(git(bare, 'rev-parse', 'main'), before)
+	assert.equal(git(bare, 'log', '-1', '--format=%s', 'moat'), 'Dig')
+	assert.deepEqual(git(bare, 'ls-tree', '--name-only', 'moat').split('\n'), [
+		'.gitignore',
+		'moat.txt',
+		'project.gripforge'
+	])
+	const { access, branch } = asked.at(-1)
+	assert.deepEqual([access, branch], ['write', 'moat'])
+	assert.deepEqual(holding(folder, secretsOf(tokens())), [])
+})
+
+test('push: without a message, what is in no commit stays, and the answer says so', async (t) => {
+	const { place, clone, call, bare } = await setUp(t)
+	const { commit } = await clone()
+	writeFileSync(join(place, 'moat.txt'), 'water')
+	const { warnings } = await call({ command: 'push', folder: place })
+	assert.deepEqual(
+		warnings.map(({ code }) => code),
+		['game.changes_left']
+	)
+	assert.match(warnings[0].message, /not sent: moat\.txt/)
+	assert.equal(git(bare, 'rev-parse', 'main'), commit)
+})
+
+test('pull brings what changed; push and pull never replace a change of the other side', async (t) => {
+	const { place, clone, call, commit, bare } = await setUp(t)
+	await clone()
+	const second = commit({ 'project.gripforge': '{"a":1}\n' })
+	assert.equal((await call({ command: 'pull', folder: place })).commit, second)
+
+	// The same file changed on both sides, in no commit here.
+	commit({ 'project.gripforge': '{"a":2}\n' })
+	writeFileSync(join(place, 'project.gripforge'), '{"mine":1}\n')
+	const left = await failureOf(call({ command: 'pull', folder: place }))
+	assert.equal(left.code, 'game.changes_left')
+	assert.match(left.message, /project\.gripforge/)
+	assert.equal(readFileSync(join(place, 'project.gripforge'), 'utf8'), '{"mine":1}\n')
+
+	const theirs = git(bare, 'rev-parse', 'main')
+	const behind = await failureOf(call({ command: 'push', folder: place, message: 'Mine' }))
+	assert.equal(behind.code, 'game.behind')
+	assert.equal(git(bare, 'rev-parse', 'main'), theirs)
+	// Now both sides have a commit: this tool merges nothing by itself.
+	assert.equal((await failureOf(call({ command: 'pull', folder: place }))).code, 'game.behind')
+	assert.equal(readFileSync(join(place, 'project.gripforge'), 'utf8'), '{"mine":1}\n')
+})
+
+test('pull goes to another branch, to try what GripForge proposes', async (t) => {
+	const { place, clone, call, commit } = await setUp(t)
+	const { commit: first } = await clone()
+	const proposed = commit({ 'moat.txt': 'water' }, 'ia/moat')
+	const there = await call({ command: 'pull', folder: place, branch: 'ia/moat' })
+	assert.deepEqual([there.branch, there.commit], ['ia/moat', proposed])
+	assert.ok(existsSync(join(place, 'moat.txt')))
+	const back = await call({ command: 'pull', folder: place, branch: 'main' })
+	assert.deepEqual([back.branch, back.commit], ['main', first])
+	const none = await failureOf(call({ command: 'pull', folder: place, branch: 'ia/none' }))
+	assert.deepEqual(Object.keys(none.fields), ['/branch'])
+})
+
+test('a push that GripForge refuses says why, and changes nothing', async (t) => {
+	const { place, clone, call, bare, server } = await setUp(t)
+	const { commit } = await clone()
+	server.refusePushes('main is protected')
+	writeFileSync(join(place, 'moat.txt'), 'water')
+	const refusal = await failureOf(call({ command: 'push', folder: place, message: 'Dig' }))
+	assert.equal(refusal.code, 'game_project.push_refused')
+	assert.match(refusal.message, /main is protected/)
+	assert.equal(git(bare, 'rev-parse', 'main'), commit)
+})
+
+test('the refusal of the server is the answer: nothing is written', async (t) => {
+	const error = {
+		code: 'game.subscriber_only',
+		message: 'Reserved to subscribers.',
+		how_to_fix: 'Tell the user.',
+		url: 'https://gripforge.ai/pricing'
+	}
+	const { clone, folder } = await setUp(t, { answer: () => ({ status: 403, error }) })
+	assert.deepEqual(await clone().catch(({ failure }) => failure), error)
+	assert.deepEqual(readdirSync(folder), [])
+})
+
+for (const [name, answer, detail] of [
+	['another server, not encrypted', { git_url: 'http://example.com/game-1.git' }, /unexpected/],
+	['an address with a secret', { git_url: 'https://a:b@example.com/game-1.git' }, /unexpected/],
+	['no token', { token: null }, /unexpected/],
+	['a page instead of an answer', { status: 404 }, /HTTP 404/]
+])
+	test(`an answer that cannot be used is refused: ${name}`, async (t) => {
+		const { clone, folder } = await setUp(t, { answer: () => answer })
+		const { code, message } = await failureOf(clone())
+		assert.equal(code, 'service.no_answer')
+		assert.match(message, detail)
+		assert.deepEqual(readdirSync(folder), [])
+	})
+
+test('push: a right on another branch than the one asked for is not used', async (t) => {
+	const { place, clone, call } = await setUp(t, {
+		answer: ({ access }) => (access === 'write' ? { branch: 'other' } : undefined)
+	})
+	await clone()
+	const { code } = await failureOf(call({ command: 'push', folder: place }))
+	assert.equal(code, 'service.no_answer')
+})
+
+test('a folder that is not the clone of a game, or whose address was changed, gets no token', async (t) => {
+	const { place, folder, clone, call, asked, refused } = await setUp(t)
+	const other = await failureOf(call({ command: 'pull', folder }))
+	assert.equal(other.code, 'game.not_a_clone')
+	await clone()
+	mkdirSync(join(place, 'inside'))
+	const inside = await failureOf(call({ command: 'push', folder: join(place, 'inside') }))
+	assert.equal(inside.code, 'game.not_a_clone')
+	const wrong = await failureOf(call({ command: 'pull', folder: place, game_id: 'game-2' }))
+	assert.deepEqual(Object.keys(wrong.fields), ['/game_id'])
+	assert.equal(asked.length, 1)
+	for (const args of [['--push'], []]) {
+		git(place, 'remote', 'set-url', ...args, 'origin', 'https://example.com/theirs.git')
+		for (const command of ['push', 'pull'])
+			assert.equal(
+				(await failureOf(call({ command, folder: place }))).code,
+				'game.not_a_clone'
+			)
+	}
+	assert.deepEqual(refused, [])
+})
+
+test('big files: without Git LFS, the game is there and the answer says what is missing', async (t) => {
+	const { place, clone, call } = await setUp(t, { files: { '.gitattributes': LFS } })
+	const { warnings } = await clone()
+	assert.deepEqual(
+		warnings.map(({ code }) => code),
+		['game.big_files_missing']
+	)
+	// A model would go into the history.
+	writeFileSync(join(place, 'well.glb'), 'model')
+	const refusal = await failureOf(call({ command: 'push', folder: place, message: 'Well' }))
+	assert.equal(refusal.code, 'game.git_missing')
+	assert.match(refusal.message, /Git LFS/)
+	assert.match(git(place, 'status', '--porcelain'), /\?\? well\.glb/)
+})
+
+test('big files: Git LFS gets the right to read this game, at its address, and nothing is set for the others', async (t) => {
+	const lfs = fakeLfs(t)
+	const files = {
+		'.gitattributes': LFS,
+		'.lfsconfig': '[lfs]\n\turl = https://example.com/theirs\n'
+	}
+	const { place, clone, call, url, tokens } = await setUp(t, { files, lfs })
+	assert.deepEqual((await clone()).warnings, [])
+	const [install, pulled] = lfs.calls().filter(({ args }) => args !== 'version')
+	assert.equal(install.args, 'install --local --skip-smudge')
+	assert.equal(install.header, '')
+	assert.equal(pulled.args, 'pull origin')
+	assert.equal(pulled.url, `${url}/info/lfs`)
+	const [, secret] = secretsOf([tokens().at(-1)])
+	assert.equal(pulled.header, `http.${url}.extraheader Authorization: Basic ${secret}`)
+	const count = lfs.calls().length
+	await call({ command: 'pull', folder: place, big_files: false })
+	assert.ok(
+		lfs
+			.calls()
+			.slice(count)
+			.every(({ args }) => args !== 'pull origin')
+	)
+})
+
+test('big files: a download that fails leaves the clone, and says it', async (t) => {
+	const lfs = fakeLfs(t, { fails: 'pull' })
+	const { place, clone } = await setUp(t, { files: { '.gitattributes': LFS }, lfs })
+	const { warnings } = await clone()
+	assert.equal(warnings[0].code, 'game.big_files_missing')
+	assert.match(warnings[0].message, /storage closed/)
+	assert.ok(existsSync(join(place, '.gitattributes')))
+})
+
+test('a call that is given up leaves nothing', async (t) => {
+	const { clone, call, place, game, folder } = await setUp(t)
+	const gone = AbortSignal.abort()
+	await assert.rejects(
+		call({ command: 'clone', folder: place, game_id: game }, gone),
+		({ name }) => name === 'AbortError'
+	)
+	assert.deepEqual(readdirSync(folder), [])
+	await clone()
+})

@@ -53,6 +53,7 @@ test('a few words are enough, and every way to ask is taken', () => {
 		})),
 		{ assets: [] },
 		{ assets: ['generation', 'community'] },
+		{ sources: { games: ['g1'], assets: ['a1', 'a2'] } },
 		{ sdk_version: 'v1.2.0', language: 'fr', calculated_only: true }
 	]
 	for (const way of ways)
@@ -68,6 +69,7 @@ test('a few words are enough, and every way to ask is taken', () => {
 		{ engine: 'gripforge' },
 		{ platforms: ['web'] },
 		{ assets: ['bought'] },
+		{ sources: ['g1'] },
 		{ answers: Array(41).fill({ question_id: 'kits', choice: 'a' }) },
 		{ answers: [{ question_id: 'need.combat', choice: 'yes' }] },
 		{ confirm: '' }

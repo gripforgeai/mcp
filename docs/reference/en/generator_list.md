@@ -4,7 +4,7 @@
 
 **List what can be generated**
 
-Read this before saying that something cannot be made. New asset: 3D model, texture, sky, animation, image, HUD, visual effect. New version of an asset: skeleton, real size and orientation, edit by a sentence, LOD, finish, weapon grip, face. No sound, no game. Pages: follow next_cursor. With asset_id: what applies to this asset and kind. Then generator_get. Recipe: doc_get mcp/guides/generate.
+Read this before saying that something cannot be made. New asset: 3D model, texture, sky, animation, image, HUD, visual effect. New version of an asset: skeleton, real size and orientation, edit by a sentence, LOD, finish, weapon grip, face. No sound, no game. Pages: follow next_cursor. With asset_id: what applies to this asset and kind. Then generator_get. Recipe: mcp/guides/generate.
 
 |  |  |
 | --- | --- |

@@ -1,0 +1,158 @@
+# game_sync
+
+[Tools reference](README.md) / [Game (advanced users)](game.md)
+
+**Take a game on this computer, send it back**
+
+> **Planned.** This tool is not available yet.
+
+Take a game of GripForge on this computer and send the changes back, with Git: clone in a new folder, pull, push. For subscribers, free. Never replaces a change of either side. Recipe: mcp/guides/game.
+
+|  |  |
+| --- | --- |
+| Runs | On your machine, in the npm package |
+| Scope of the key | `write` |
+| Cost | Free |
+| Answer | At once |
+| Effect | Writes |
+| Called twice with the same arguments | Acts twice |
+| Since version | 1.0.0 |
+| Need it answers | Keep a game on GripForge: name it, go back to a version, accept a change, take it on a computer and send it back. |
+
+## Arguments
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `command` | `"clone" \| "pull" \| "push"` | yes | What to do. |
+| `folder` | `string` | yes | Absolute path. clone: a folder that does not exist yet, or empty. pull, push: that clone. |
+| `game_id` | `string` | no | clone: from game_list. |
+| `branch` | `string` | no | clone, pull: the one to work on. push: the one that receives. Left out: the current one. |
+| `message` | `string` | no | push: first makes a commit of every change in the folder, but what .gitignore leaves out. |
+| `big_files` | `boolean` | no | clone, pull. false: without the models, images and sounds. |
+
+## Result
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `game_id` | `string` | yes |  |
+| `folder` | `string` | yes |  |
+| `branch` | `string` | yes |  |
+| `commit` | `string \| null` | yes | What the folder holds now. Null: an empty game. |
+| `warnings` | `object[]` | yes | Advice. Never blocks. |
+| `warnings[].code` | `string` | yes |  |
+| `warnings[].message` | `string` | yes |  |
+| `warnings[].how_to_fix` | `string` | yes |  |
+
+## Errors
+
+| Code | What to do |
+| --- | --- |
+| `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
+| `game.git_missing` | Tell the user what to install: Git 2.31 or later, from git-scm.com, or Git LFS, from git-lfs.com, for the models, images and sounds. Do not install it yourself without their agreement. |
+| `game.not_a_clone` | Give the folder that game_sync made with the command clone. For a game that was made elsewhere on this computer: clone its game_id in another folder, put the files there, then push. |
+| `game.behind` | Nothing was sent nor replaced. Pull first. If both sides changed, git merge in the folder, with the user when a file has a conflict, then push. Never force. |
+| `game.changes_left` | Nothing was replaced. Show these files to the user, then push with a message that says what changed, or ask whether to put them aside. |
+| `game_project.push_refused` | GripForge refused what was sent, and nothing in the game changed: message says why. Correct it in the folder, or tell the user, then push again. |
+| `game.git_failed` | Read the message: it is what Git said. Look at the folder with git status before trying once more, and tell the user if it fails again. |
+| `game_project.not_found` | No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean. |
+| `game_project.trashed` | This game is in the trash. Ask the user whether to take it out: game_save, command restore. |
+| `game_project.branch_not_found` | This branch is not in the game: it may have been accepted already. Read its branches with game_list and its game_id. |
+| `game.subscriber_only` | This is reserved to subscribers, and costs them nothing more. Tell the user, give them the link in "url", and do not look for another way. |
+| `game_project.no_room` | The space has no room left for this. Tell the user: they can empty the trash or delete assets on the site. Reading and cloning still work. |
+| `game_project.git_unavailable` | The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made. |
+| `file.write_failed` | Check that the disk has room left and that this folder can be written, or choose another folder, then call again. |
+| `service.no_answer` | Check the internet connection. If the call starts or changes something, it may have worked: look with job_list or asset_get first. To start a generation again, use the same idempotency_key. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
+| `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
+| `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
+| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, changed a pack, a project, a game or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, game_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
+
+## Examples
+
+### Take a game on this computer
+
+Call:
+
+```json
+{
+  "name": "game_sync",
+  "arguments": {
+    "command": "clone",
+    "game_id": "$fixture.game",
+    "folder": "/projects/castle"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game_id": "$any",
+  "folder": "/projects/castle",
+  "branch": "main",
+  "commit": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Send the changes to a branch
+
+Call:
+
+```json
+{
+  "name": "game_sync",
+  "arguments": {
+    "command": "push",
+    "folder": "/projects/castle",
+    "branch": "moat",
+    "message": "Dig a moat"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game_id": "$any",
+  "folder": "/projects/castle",
+  "branch": "moat",
+  "commit": "$any",
+  "warnings": []
+}
+```
+
+`$any` stands for any value.
+
+### Bring what changed
+
+Call:
+
+```json
+{
+  "name": "game_sync",
+  "arguments": {
+    "command": "pull",
+    "folder": "/projects/castle"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game_id": "$any",
+  "folder": "/projects/castle",
+  "branch": "main",
+  "commit": "$any",
+  "warnings": []
+}
+```
+
+`$any` stands for any value.

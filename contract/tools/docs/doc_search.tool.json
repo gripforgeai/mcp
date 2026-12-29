@@ -29,7 +29,7 @@
     "fr": "Chercher dans la documentation"
   },
   "description": {
-    "en": "Search the GripForge documentation and guides: tools, generations, credits, studios, errors, and the categories, tags and licenses an asset may have (\"asset labels\"). Returns one line per page; read one with doc_get.",
+    "en": "Search the GripForge documentation and guides, with the categories, tags and licenses an asset may have (\"asset labels\"). Returns one line per page; read one with doc_get.",
     "fr": "Cherche dans la documentation et les guides de GripForge : outils, générations, crédits, studios, erreurs, et les catégories, étiquettes et licences qu'un asset peut avoir (« étiquettes d'asset »). Rend une ligne par page ; en lire une avec doc_get."
   },
   "input": {

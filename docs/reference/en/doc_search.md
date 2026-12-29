@@ -4,7 +4,7 @@
 
 **Search the documentation**
 
-Search the GripForge documentation and guides: tools, generations, credits, studios, errors, and the categories, tags and licenses an asset may have ("asset labels"). Returns one line per page; read one with doc_get.
+Search the GripForge documentation and guides, with the categories, tags and licenses an asset may have ("asset labels"). Returns one line per page; read one with doc_get.
 
 |  |  |
 | --- | --- |

@@ -30,6 +30,14 @@
           "description": "True for a generated image that is not kept yet.",
           "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
         }
+      },
+      "x-short": {
+        "whole_in": "job_get",
+        "schema": {
+          "type": "object",
+          "description": "asset_id, version, name, category, studio_url, proposal (a generated image not kept yet), as in job_get.",
+          "x-fr": "asset_id, version, name, category, studio_url, proposal (une image générée pas encore gardée), comme dans job_get."
+        }
       }
     }
   }

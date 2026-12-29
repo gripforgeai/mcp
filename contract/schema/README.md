@@ -29,7 +29,7 @@ What `tool.schema.json` says:
 | `deprecated`     | stable tools only: `since`, the version being prepared, and `replaced_by`, a stable tool                                              |
 | `description`    | English and French, 400 characters at most each. Start with the words an agent would search                                           |
 | `input`          | an object that refuses unknown arguments. Each one has `description` (English) and `x-fr`, 160 characters at most each                |
-| names of `input` | lower case with underscores; never `id` alone (`asset_id`), never `action`                                                            |
+| names of `input` | lower case with underscores; never `id` alone (`asset_id`), never `action`: `command`                                                 |
 | `output`         | an object. A field may go without a description; if it has one, in both languages                                                     |
 | `errors`         | codes of `errors.json`                                                                                                                |
 | `examples`       | at least one, valid against `input` and `output`                                                                                      |

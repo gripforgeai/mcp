@@ -4,7 +4,7 @@
 
 **Lister ce qui peut être généré**
 
-À lire avant de dire « impossible ». Nouvel asset : modèle 3D, texture, ciel, animation, image, HUD, effet visuel. Nouvelle version d'un asset : squelette, taille réelle et sens, retouche par une phrase, LOD, finition, prise d'arme, visage. Ni son ni jeu. Pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset. Puis generator_get. Recette : doc_get mcp/guides/generate.
+À lire avant de dire « impossible ». Nouvel asset : modèle 3D, texture, ciel, animation, image, HUD, effet visuel. Nouvelle version d'un asset : squelette, taille réelle et sens, retouche par une phrase, LOD, finition, prise d'arme, visage. Ni son ni jeu. Pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset. Puis generator_get. Recette : mcp/guides/generate.
 
 |  |  |
 | --- | --- |

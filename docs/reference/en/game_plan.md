@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Plan a game before making it: suggests templates and kits, then composes the plan and its steps from your choices. Then job_get. Questions and calculated plans are free. If credits or an included creation would pay, nothing starts: say the cost, get a clear yes from the user, then call again with confirm. Recipe: doc_get mcp/guides/game.
+Plan a game before making it: suggests templates and kits, then composes the plan and its steps from your choices. Then job_get. Questions and calculated plans are free. A cost to confirm needs a clear yes from the user, as in generation_start. Recipe: mcp/guides/game.
 
 |  |  |
 | --- | --- |
@@ -31,6 +31,9 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | `answers[].choice` | `string` | yes | choice of an option, id of a suggestion, or none. |
 | `plan` | `string` | no | A plan already written, to complete: kept word for word. |
 | `assets` | `("generation" \| "community")[]` | no | What the user allows beyond official assets. Left out: nothing. A plan makes and adds none. |
+| `sources` | `object` | no | What the user allows to draw from. Never changed. |
+| `sources.games` | `string[]` | no | game_id of their games. |
+| `sources.assets` | `string[]` | no | asset_id of their assets. |
 | `sdk_version` | `string` | no | As in sdk_list; of a branch, its current build. The current version by default. |
 | `language` | `string` | no | Language of the plan: two letters, en by default. |
 | `calculated_only` | `boolean` | no | true: always free, less detailed. |
@@ -82,6 +85,13 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | `confirmation.units.total` | `integer` | yes | Out of how many. |
 | `confirmation.out_of_pack` | `string[]` | yes | Options asked for that stop an included creation from paying. |
 | `confirmation.confirm` | `string` | yes | After a clear yes of the user to this cost, call again with the same arguments and this value. |
+| `confirmation.parts` | `object[]` | no | The price of each thing, when several are paid at once. |
+| `confirmation.parts[].part` | `string` | yes |  |
+| `confirmation.parts[].credits` | `number` | yes |  |
+| `confirmation.notes` | `object` | no | What the game will not have as asked. Tell it before the yes. |
+| `confirmation.notes.simplified` | `string[]` | yes |  |
+| `confirmation.notes.postponed` | `string[]` | yes |  |
+| `confirmation.notes.assumed` | `string[]` | yes |  |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
@@ -105,7 +115,7 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
-| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
+| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, changed a pack, a project, a game or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, game_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
 
 ## Examples
 
@@ -592,7 +602,15 @@ Call:
         "choice": "game.inventory"
       }
     ],
-    "idempotency_key": "doc-castle-2"
+    "idempotency_key": "doc-castle-2",
+    "sources": {
+      "games": [
+        "$fixture.game"
+      ],
+      "assets": [
+        "$fixture.asset3d"
+      ]
+    }
   }
 }
 ```
@@ -619,7 +637,7 @@ Result:
 }
 ```
 
-`$any` stands for any value.
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
 
 ### The user said yes: the same call, with confirm
 
@@ -644,7 +662,15 @@ Call:
       }
     ],
     "confirm": "$fixture.confirmPlan",
-    "idempotency_key": "doc-castle-2"
+    "idempotency_key": "doc-castle-2",
+    "sources": {
+      "games": [
+        "$fixture.game"
+      ],
+      "assets": [
+        "$fixture.asset3d"
+      ]
+    }
   }
 }
 ```
@@ -710,7 +736,15 @@ Call:
         "choice": "web+desktop"
       }
     ],
-    "idempotency_key": "doc-harbour-1"
+    "idempotency_key": "doc-harbour-1",
+    "sources": {
+      "games": [
+        "$fixture.game"
+      ],
+      "assets": [
+        "$fixture.asset3d"
+      ]
+    }
   }
 }
 ```
@@ -743,7 +777,7 @@ Result:
 }
 ```
 
-`$any` stands for any value.
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
 
 ### The kits only, for one version of the SDK: too long to be given here, a summary and the file
 

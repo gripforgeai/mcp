@@ -4,7 +4,7 @@
 
 **Run the SDK of games**
 
-Run a command of the installed SDK. list: its templates and kits. new: write the base project of a game in project. check: is the project right? demo: serve it; give the url to the user; it plays until stop, or until this program ends. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version.
+Run a command of the installed SDK. list: its templates and kits. new: write the base project of a game. check: is the project right? demo: serve it; give the url to the user; it plays until stop, or until this program ends. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version.
 
 |  |  |
 | --- | --- |

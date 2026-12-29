@@ -29,6 +29,88 @@ export interface Shapes {
 	'error/errorResult': {
 		error: Shapes['error/error']
 	}
+	'game/buildParams': {
+		/** game_id of the game to make or change. */
+		projectId: string
+		/** To make a game: job.id of game_plan. Never with change. */
+		planJobId?: string
+		/** To change a game: what to change, in the words of the user. */
+		change?: string
+		/** After a proposal that the user accepted: its id, with its change word for word. */
+		agreed?: string
+		lang?: "fr" | "en"
+		quality?: "standard" | "high"
+		sdkVersion?: string
+	}
+	/** result.values of a build. */
+	'game/built': {
+		/** proposed: a large change, nothing is done before the user accepts proposal. blocked, limit: some steps are left. */
+		state: "built" | "blocked" | "limit" | "proposed"
+		/** main for the first build of a game, else ia/…: the user looks at it, then accepts it. */
+		branch: string
+		commit: string | null
+		reason: string | null
+		steps: ({
+			id: string
+			state: "done" | "blocked"
+			commit: string | null
+			reason: string | null
+			/** What nobody has tried by playing yet. */
+			unverified: string[]
+			summary: string | null
+			changed: ({
+				what: "added" | "changed" | "removed"
+				at: string
+			})[]
+		})[]
+		proposal: {
+			id: string
+			change: string
+			steps: string[]
+		} | null
+		/** Steps left to do. */
+		remaining: number
+	}
+	'game/details': {
+		/** Not main. ia/…: what GripForge proposes, to accept with game_save. */
+		branches: {
+			name: string
+			commit: string
+		}[]
+		/** Latest first. */
+		versions: {
+			version_id: string
+			title: string
+			saved_at: string
+		}[]
+		publication: Shapes['game/publication']
+	}
+	'game/game': {
+		game_id: string
+		name: string
+		/** Last commit of main: the game as it is now. Null: empty. */
+		head: string | null
+		size_bytes: number
+		updated_at: string
+		trashed_at: string | null
+		url: string | null
+	}
+	/** What the local program receives to clone or send a game. No tool returns it. */
+	'game/gitAccess': {
+		/** Address of the repository, without any secret. */
+		git_url: string
+		/** For this game alone, 30 minutes at most. Never shown, written nor logged. */
+		token: string
+		expires_at: string
+		/** The only branch it may write. Null: it only reads. */
+		branch: string | null
+	}
+	/** What the game will not have as asked. Tell it before the yes. */
+	'game/notes': {
+		simplified: string[]
+		postponed: string[]
+		assumed: string[]
+	}
 	/** A plan, whole. Closed: a field that is not here is never given. */
 	'game/plan': {
 		schema: "gripforge.game-plan/2"
@@ -343,6 +425,35 @@ export interface Shapes {
 			})[]
 		} | null
 	}
+	'game/publication': {
+		/** Null: never published as it is now. */
+		version: number | null
+		commit: string | null
+		/** unavailable: coming soon, no price. reason: why, or the last failure. */
+		targets: Shapes['game/target'][]
+		/** One archive, every target. */
+		zip: {
+			url: string
+			size_bytes: number
+			sha256: string
+		} | null
+		play_url: string | null
+	}
+	/** What the user allows to draw from. Never changed. */
+	'game/sources': {
+		/** game_id of their games. */
+		games?: string[]
+		/** asset_id of their assets. */
+		assets?: string[]
+	}
+	'game/target': {
+		target: "web" | "windows" | "macos" | "linux" | "apk" | "aab"
+		state: "available" | "unavailable" | "running" | "ready"
+		credits: number | null
+		note: string
+		reason?: string
+		detail?: string
+	}
 	'generator/generator': {
 		generator: string
 		/** Name for the user, in the language of the request. */
@@ -620,6 +731,13 @@ export interface Shapes {
 		out_of_pack: string[]
 		/** After a clear yes of the user to this cost, call again with the same arguments and this value. */
 		confirm: string
+		/** The price of each thing, when several are paid at once. */
+		parts?: {
+			part: string
+			credits: number
+		}[]
+		/** What the game will not have as asked. Tell it before the yes. */
+		notes?: Shapes['game/notes']
 	}
 	'spend/spendResult': {
 		/** Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. */
@@ -679,7 +797,7 @@ export interface Shapes {
 
 /** Every declared tool, the planned ones included. */
 export interface Tools {
-	/** Account, space and storage of the current key, and what pays a generation: weekly usage of the subscription in percent, included creations left (X of Y), credits, what pays first. Call it first: it says what the key may do, what blocks the account and where to buy credits. Recipe: doc_get mcp/guides/credits. */
+	/** Account, space and storage of the current key, and what pays a generation: weekly usage of the subscription in percent, included creations left (X of Y), credits, what pays first. Call it first: it says what the key may do, what blocks the account and where to buy credits. Recipe: mcp/guides/credits. */
 	account_get: {
 		input: Record<string, never>
 		output: {
@@ -751,7 +869,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Change what pays a generation first (subscription usage, included creations or credits), or the part of the weekly usage that gives a warning. Only when the user explicitly asks; never to work around an empty reserve. It applies to the whole account. Nothing is bought or charged. Recipe: doc_get mcp/guides/credits. */
+	/** Change what pays a generation first (subscription usage, included creations or credits), or the part of the weekly usage that gives a warning. Only when the user explicitly asks; never to work around an empty reserve. It applies to the whole account. Nothing is bought or charged. Recipe: mcp/guides/credits. */
 	account_update: {
 		input: {
 			/** Order. quota: weekly usage, included creations, credits. included: creations, usage, credits. credits: credits, usage, creations. */
@@ -768,7 +886,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Remove a member from the space of this key: they lose access at once. Or cancel an invitation: its link stops working. Two steps: without confirm, nothing is done and the answer says who would be removed. Show it, get a clear yes from the user, then call again with its confirm. Each time. The owner is never removed. Recipe: doc_get mcp/guides/team. */
+	/** Remove a member from the space of this key: they lose access at once. Or cancel an invitation: its link stops working. Two steps: without confirm, nothing is done and the answer says who would be removed. Show it, get a clear yes from the user, then call again with its confirm. Each time. The owner is never removed. Recipe: mcp/guides/team. */
 	member_delete: {
 		input: {
 			/** Member to remove, from member_list. Never the owner, nor the account of this key. Not with invitation_id. */
@@ -791,7 +909,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Team of the space of this key: its members with their role, and the invitations still open. can_manage: whether the key's account may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Changes nothing. Recipe: doc_get mcp/guides/team. */
+	/** Team of the space of this key: its members with their role, and the invitations still open. can_manage: whether the key's account may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Recipe: mcp/guides/team. */
 	member_list: {
 		input: {
 			/** next_cursor of the previous page. Leave out for the first one. */
@@ -810,7 +928,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Invite someone to the space by e-mail, send an invitation again, or change a role. An invitation sends a real e-mail, and whoever accepts can use every asset of the space. Two steps: without confirm, nothing is done. Show what the answer says, get a clear yes from the user, then call again with its confirm. Each time. Recipe: doc_get mcp/guides/team. */
+	/** Invite someone to the space by e-mail, send an invitation again, or change a role. An invitation sends a real e-mail, and whoever accepts can use every asset of the space. Two steps: without confirm, nothing is done. Show the answer, get a clear yes from the user, then call again with its confirm. Each time. Recipe: mcp/guides/team. */
 	member_save: {
 		input: {
 			/** To invite: the address that the user gave, never a guessed one. With role. Not with member_id nor invitation_id. Its link works 7 days. */
@@ -839,7 +957,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Copy an asset into the assets of the user: one of the community, or one of their own (asset_id). A free copy with its files, that can be changed. It takes storage; each call makes a new one. The description, the images and the publication are not copied. project_id sorts the copy into a project. A community pack comes with its assets, in a project of its own. */
+	/** Copy an asset, of the community or of the user (asset_id), into the assets of the user. Free, with its files, can be changed. It takes storage; each call makes a new one. The description, images and publication are not copied. A community pack comes with its assets, in a project of its own. */
 	asset_add: {
 		input: {
 			/** Published version, from asset_search with scope community. Give either community_id or asset_id. */
@@ -852,7 +970,6 @@ export interface Tools {
 			name?: string
 		}
 		output: {
-			/** The copy. */
 			asset: Shapes['asset/asset']
 			/** Project of the copy. Null: none. */
 			project_id?: string | null
@@ -860,7 +977,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Delete for good a version of an asset, its old versions, or the original file of one. Two steps: without confirm, nothing is deleted and the answer lists what would go. Show it, get a clear yes from the user, then call again with its confirm. Never the current, published or used version. A whole asset: target asset gives the link. Recipe: doc_get mcp/guides/versions. */
+	/** Delete for good a version of an asset, its old versions, or the original file of one. Two steps: without confirm, nothing is deleted and the answer lists what would go. Show it, get a clear yes from the user, then call again with its confirm. Never the current, published or used version. A whole asset: target asset gives the link. Recipe: mcp/guides/versions. */
 	asset_delete: {
 		input: {
 			/** Asset of the space of this key, from asset_search. */
@@ -912,7 +1029,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Save the files of an asset in a folder of this computer. asset_id: an asset of the user; community_id: a published one. Each file is checked before it takes its place. A file already there is never replaced, unless overwrite is true. Recipe: doc_get mcp/guides/export. */
+	/** Save the files of an asset in a folder of this computer. Each file is checked before it takes its place. A file already there is never replaced, unless overwrite is true. Recipe: mcp/guides/export. */
 	asset_download: {
 		input: {
 			/** Asset of the space of this key. Give either asset_id or community_id. */
@@ -948,7 +1065,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Asset details: description, tags, kind, licenses, versions, files, images, link of its studio, items of a pack. asset_id: an asset of the user; community_id: a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id. */
+	/** Asset details: description, tags, kind, licenses, versions, files, images, link of its studio, items of a pack. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id. */
 	asset_get: {
 		input: {
 			/** Asset of the space of this key. Give either asset_id or community_id. */
@@ -1040,7 +1157,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. First the user chooses its licenses; then get a clear yes from the user for this asset and version. Imported file: have them confirm the right to share it. Pack: tell them the items nobody else will see. Copies stay after withdrawal. Recipe: doc_get mcp/guides/publish. */
+	/** Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. First the user chooses its licenses; then get a clear yes from the user for this asset and version. Imported file: have them confirm the right to share it. Pack: tell them the items nobody else will see. Copies stay after withdrawal. Recipe: mcp/guides/publish. */
 	asset_publish: {
 		input: {
 			/** Asset of the space of this key, from asset_search. */
@@ -1051,7 +1168,6 @@ export interface Tools {
 			published: boolean
 		}
 		output: {
-			/** The asset, with the version published or withdrawn. */
 			asset: Shapes['asset/asset']
 			published: boolean
 			/** Null once withdrawn. */
@@ -1118,7 +1234,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Change name, description, tags, category, main type (kind), licenses, current version of an asset, a version note, or the images of its page (media). model3d.autorig takes humanoid, mob, creature. A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Pack: pack_save. Recipe: doc_get mcp/guides/versions. */
+	/** Change name, description, tags, category, main type (kind), licenses, current version of an asset, a version note, or the images of its page (media). model3d.autorig takes humanoid, mob, creature. A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Pack: pack_save. Recipe: mcp/guides/versions. */
 	asset_update: {
 		input: {
 			/** Asset of the space of this key, from asset_search. What is left out does not change. */
@@ -1171,7 +1287,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the others. analyze only looks at them and advises: do it first. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/import. */
+	/** Upload files of this computer: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. file_path is the main file; files adds the others. analyze only looks at them and advises: do it first. Returns an import job. Recipe: mcp/guides/import. */
 	asset_upload: {
 		input: {
 			/** Absolute path of the main file: the model, the color of a texture, the face px of a sky, or the ZIP. A link is refused. */
@@ -1212,7 +1328,7 @@ export interface Tools {
 		}
 		output: Shapes['job/jobResult']
 	}
-	/** Add clips of an animation asset of the user, body or face, to a 3D model, bones matched by name. Makes a new version, which does not become the current one. Bones that the model lacks are left out. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/elements. */
+	/** Add clips of an animation asset of the user, body or face, to a 3D model, bones matched by name. Makes a new version, which does not become the current one. Bones that the model lacks are left out. Returns an import job. Recipe: mcp/guides/elements. */
 	clip_add: {
 		input: {
 			/** 3D model of the space of this key that receives them. */
@@ -1232,7 +1348,7 @@ export interface Tools {
 		}
 		output: Shapes['job/jobResult']
 	}
-	/** Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns an import job; then asset_download saves the file. Recipe: doc_get mcp/guides/elements. */
+	/** Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns an import job; then asset_download saves the file. Recipe: mcp/guides/elements. */
 	clip_extract: {
 		input: {
 			/** 3D model or animation of the space of this key, from asset_search. */
@@ -1246,7 +1362,7 @@ export interface Tools {
 		}
 		output: Shapes['job/jobResult']
 	}
-	/** Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. asset_get lists files, this tool what the main GLB holds. Export: clip_extract, material_extract. Import: clip_add, material_update. Recipe: doc_get mcp/guides/elements. */
+	/** Elements inside a 3D model or an animation: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. Export: clip_extract, material_extract. Import: clip_add, material_update. Recipe: mcp/guides/elements. */
 	element_list: {
 		input: {
 			/** 3D model or animation of the space of this key, from asset_search. */
@@ -1292,7 +1408,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, or its index, from element_list. The model does not change. Returns an import job; then asset_download saves the files. Recipe: doc_get mcp/guides/elements. */
+	/** Export a material of a 3D model as a new texture asset, its maps as files; with map, that image alone. Give the name of the material, or its index, from element_list. The model does not change. Returns an import job; then asset_download saves the files. Recipe: mcp/guides/elements. */
 	material_extract: {
 		input: {
 			/** 3D model of the space of this key, from asset_search. */
@@ -1310,7 +1426,7 @@ export interface Tools {
 		}
 		output: Shapes['job/jobResult']
 	}
-	/** Put a texture on a material of a 3D model, from a texture asset of the user: every map it has, or those of maps, to replace one map alone. replace changes the whole material. Makes a new version, which does not become the current one. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/elements. */
+	/** Put a texture on a material of a 3D model, from a texture asset of the user: every map it has, or those of maps, to replace one map alone. replace changes the whole material. Makes a new version, which does not become the current one. Returns an import job. Recipe: mcp/guides/elements. */
 	material_update: {
 		input: {
 			/** 3D model of the space of this key whose material changes. */
@@ -1338,7 +1454,7 @@ export interface Tools {
 		}
 		output: Shapes['job/jobResult']
 	}
-	/** Add an image of this computer to the page of an asset of the user, after those already there: what people see in "My assets" and, once published, in the community. cover makes it the image of its card. Returns every image and video of the page. To order, caption, remove, or add a video: asset_update (media). It is not an import: a file to work on goes with asset_upload. */
+	/** Add an image of this computer to the page of an asset of the user, after those already there. cover makes it the image of its card. To order, caption, remove, or add a video: asset_update (media). Not an import: a file to work on goes with asset_upload. */
 	media_upload: {
 		input: {
 			/** Absolute path of the image, such as a PNG, a JPEG or a WebP. A link is refused. */
@@ -1358,7 +1474,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one project, and no pack. To change a pack, give back the pack_version_id read with asset_get: a pack changed since is refused. The version written is not current: asset_update makes it so, if the user accepts. Recipe: doc_get mcp/guides/packs. */
+	/** Create a pack, or replace the whole content of one: items is the new list, in order. A pack takes assets of one project, and no pack. To change a pack, give back the pack_version_id read with asset_get: a pack changed since is refused. The version written is not current: asset_update makes it so, if the user accepts. Recipe: mcp/guides/packs. */
 	pack_save: {
 		input: {
 			/** asset_id of the pack to change, with base_version_id. Left out: a new pack, which needs name. */
@@ -1376,7 +1492,6 @@ export interface Tools {
 			})[]
 		}
 		output: {
-			/** The pack, with the version written. */
 			asset: Shapes['asset/asset']
 			/** Id of the version written: the base_version_id of the next change. */
 			pack_version_id: string
@@ -1388,7 +1503,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Delete for good a project of "My assets". Its assets are not deleted: they stay, in no project. Two steps: without confirm, nothing is deleted and the answer lists the assets that leave the project and the packs that can no longer be changed. Show it, get a clear yes from the user, then call again with the confirm it gave. Recipe: doc_get mcp/guides/packs. */
+	/** Delete for good a project of "My assets". Its assets are not deleted: they stay, in no project. Two steps: without confirm, nothing is deleted and the answer lists the assets that leave the project and the packs that can no longer be changed. Show it, get a clear yes from the user, then call again with its confirm. Recipe: mcp/guides/packs. */
 	project_delete: {
 		input: {
 			/** Project of the space of this key, from project_list. */
@@ -1417,7 +1532,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** List the projects of "My assets": folders where the user sorts assets. They are not games. A pack only holds assets of one project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets. Recipe: doc_get mcp/guides/packs. */
+	/** List the projects of "My assets": folders where the user sorts assets. They are not games. A pack only holds assets of one project: read this before pack_save. asset_search with project_id lists the assets of a project. Recipe: mcp/guides/packs. */
 	project_list: {
 		input: {
 			/** next_cursor of the previous page. Leave out for the first one. */
@@ -1433,7 +1548,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Create a project of "My assets", or change one: its name, its theme, the assets sorted into it. Not a game. An asset is in one project or none: asset_ids moves them. Before taking assets out of a project, get a clear yes from the user: a pack can no longer be changed once its items are not all in its project. Recipe: doc_get mcp/guides/packs. */
+	/** Create a project of "My assets", or change one: its name, its theme, the assets sorted into it. Not a game. An asset is in one project or none: asset_ids moves them. Before taking assets out of a project, get a clear yes from the user: a pack can no longer be changed once its items are not all in its project. Recipe: mcp/guides/packs. */
 	project_save: {
 		input: {
 			/** Project to change, from project_list. Left out: a new project, which needs name. "none": takes asset_ids out of their projects, with no other argument. */
@@ -1458,7 +1573,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the others. analyze only looks at them and advises. To replace one map only: studio_open. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/import. */
+	/** Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the others. analyze only looks at them and advises. To replace one map only: studio_open. Returns an import job. Recipe: mcp/guides/import. */
 	upload_finish: {
 		input: {
 			/** Main file, from upload_start: the model, the color of a texture, the face px of a sky, or the ZIP. */
@@ -1499,7 +1614,7 @@ export interface Tools {
 		}
 		output: Shapes['job/jobResult']
 	}
-	/** First step of an upload: returns the addresses that take its bytes with PUT, without any key. Send every part, then call upload_finish; several files: one upload_start each. After a cut, upload_id alone returns the missing parts. An upload lives 24 hours. Models, textures, images, sounds, HUD archives. Recipe: doc_get mcp/guides/import. */
+	/** First step of an upload: returns the addresses that take its bytes with PUT, without any key. Send every part, then call upload_finish; several files: one upload_start each. After a cut, upload_id alone returns the missing parts. An upload lives 24 hours. Recipe: mcp/guides/import. */
 	upload_start: {
 		input: {
 			/** New upload: name with its extension, without folder. Goes with content_type and size_bytes. */
@@ -1530,7 +1645,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Open the page of the site that creates a model, a texture, a sky, an animation, a HUD, a HUD theme or a visual effect, with its settings already chosen. Nothing starts nor is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. To start it yourself, use generation_start. */
+	/** Open the page of the site that creates a model, a texture, a sky, an animation, a HUD, a HUD theme or a visual effect, with its settings already chosen. Nothing starts nor is charged: the user checks, then starts it there. A text is never put in the address: a warning names what is left to enter. Yourself: generation_start. */
 	generation_open: {
 		input: {
 			/** Generator whose page is opened. */
@@ -1551,7 +1666,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Start a generation or an asset process of generator_list. It starts at once when it costs nothing or when the weekly usage of the subscription pays: do not ask. If credits or an included creation would pay, nothing starts: say the cost of confirmation, get a clear yes from the user, then call again with confirm. Recipe: doc_get mcp/guides/generate. */
+	/** Start a generation or an asset process of generator_list. It starts at once when it costs nothing or when the weekly usage of the subscription pays: do not ask. If credits or an included creation would pay, nothing starts: say the cost of confirmation, get a clear yes from the user, then call again with confirm. Recipe: mcp/guides/generate. */
 	generation_start: {
 		input: {
 			/** Generator id from generator_list. Example: model3d.generate. */
@@ -1596,7 +1711,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Read this before saying that something cannot be made. New asset: 3D model, texture, sky, animation, image, HUD, visual effect. New version of an asset: skeleton, real size and orientation, edit by a sentence, LOD, finish, weapon grip, face. No sound, no game. Pages: follow next_cursor. With asset_id: what applies to this asset and kind. Then generator_get. Recipe: doc_get mcp/guides/generate. */
+	/** Read this before saying that something cannot be made. New asset: 3D model, texture, sky, animation, image, HUD, visual effect. New version of an asset: skeleton, real size and orientation, edit by a sentence, LOD, finish, weapon grip, face. No sound, no game. Pages: follow next_cursor. With asset_id: what applies to this asset and kind. Then generator_get. Recipe: mcp/guides/generate. */
 	generator_list: {
 		input: {
 			/** Only the generators that can start from this asset. */
@@ -1638,7 +1753,7 @@ export interface Tools {
 		}
 		output: Shapes['job/jobResult']
 	}
-	/** Jobs of the account of this key, in its space, latest first: generations, imports and studio sessions. Finds a job_id again. Generations stay listed. An import is sure to be listed only during its conversion and 15 minutes after: otherwise, find its asset with asset_search. Studio sessions are kept about 90 days. */
+	/** Jobs of the account of this key, in its space, latest first: generations, imports and studio sessions. Finds a job_id again. An import is sure to be listed only during its conversion and 15 minutes after: then, asset_search finds its asset. Studio sessions are kept about 90 days. */
 	job_list: {
 		input: {
 			/** active: queued, running or waiting for the user. Left out: all. */
@@ -1656,7 +1771,27 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Plan a game before making it: suggests templates and kits, then composes the plan and its steps from your choices. Then job_get. Questions and calculated plans are free. If credits or an included creation would pay, nothing starts: say the cost, get a clear yes from the user, then call again with confirm. Recipe: doc_get mcp/guides/game. */
+	/** Games that the user keeps on GripForge. With game_id: that game in full, its branches, versions, publication and the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game. */
+	game_list: {
+		input: {
+			/** The game to read in full. Left out: the list. */
+			game_id?: string
+			/** true: those in the trash, kept 30 days. */
+			trashed?: boolean
+			/** next_cursor of the previous page. Leave out for the first one. */
+			cursor?: string
+		}
+		output: {
+			games: Shapes['game/game'][]
+			/** Null for the list. */
+			details: Shapes['game/details'] | null
+			/** Pass it as cursor to read on. Null on the last page. */
+			next_cursor: string | null
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Plan a game before making it: suggests templates and kits, then composes the plan and its steps from your choices. Then job_get. Questions and calculated plans are free. A cost to confirm needs a clear yes from the user, as in generation_start. Recipe: mcp/guides/game. */
 	game_plan: {
 		input: {
 			/** The game in the words of the user. With scope docs: the subject. */
@@ -1676,6 +1811,8 @@ export interface Tools {
 			plan?: string
 			/** What the user allows beyond official assets. Left out: nothing. A plan makes and adds none. */
 			assets?: ("generation" | "community")[]
+			/** What the user allows to draw from. Never changed. */
+			sources?: Shapes['game/sources']
 			/** As in sdk_list; of a branch, its current build. The current version by default. */
 			sdk_version?: string
 			/** Language of the plan: two letters, en by default. */
@@ -1688,6 +1825,66 @@ export interface Tools {
 			idempotency_key: string
 		}
 		output: Shapes['spend/spendResult']
+	}
+	/** Publish a game as it is now: one numbered version, one archive with the targets asked for; with web, a link to play. Always in credits: tell the cost, given per target, get a clear yes from the user, then call again with confirm. Then job_get. Recipe: mcp/guides/game. */
+	game_publish: {
+		input: {
+			/** From game_list. */
+			game_id: string
+			/** Only those the user asks for, among the available ones of game_list. apk, aab: Android. */
+			targets: ("web" | "windows" | "macos" | "linux" | "apk" | "aab")[]
+			/** As in generation_start, for 15 minutes: only after a clear yes of the user to the cost. */
+			confirm?: string
+		}
+		output: Shapes['spend/spendResult']
+	}
+	/** Create a game on GripForge, rename it, put it in the trash or take it out, accept a branch that GripForge proposes, go back to a version. Before trash, accept and roll_back: show what changes, get a clear yes from the user. Nothing is lost: each adds a version, the trash keeps 30 days. */
+	game_save: {
+		input: {
+			/** What to do. restore takes it out of the trash. */
+			command: "create" | "rename" | "trash" | "restore" | "accept" | "roll_back"
+			/** From game_list. All but create. */
+			game_id?: string
+			/** create, rename. */
+			name?: string
+			/** accept: the branch to merge into the game. */
+			branch?: string
+			/** roll_back: from game_list. */
+			version_id?: string
+			/** Needed by accept and roll_back: head of the game that the user saw. Changed since: refused. */
+			base?: string
+		}
+		output: {
+			game: Shapes['game/game']
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Take a game of GripForge on this computer and send the changes back, with Git: clone in a new folder, pull, push. For subscribers, free. Never replaces a change of either side. Recipe: mcp/guides/game. */
+	game_sync: {
+		input: {
+			/** What to do. */
+			command: "clone" | "pull" | "push"
+			/** Absolute path. clone: a folder that does not exist yet, or empty. pull, push: that clone. */
+			folder: string
+			/** clone: from game_list. */
+			game_id?: string
+			/** clone, pull: the one to work on. push: the one that receives. Left out: the current one. */
+			branch?: string
+			/** push: first makes a commit of every change in the folder, but what .gitignore leaves out. */
+			message?: string
+			/** clone, pull. false: without the models, images and sounds. */
+			big_files?: boolean
+		}
+		output: {
+			game_id: string
+			folder: string
+			branch: string
+			/** What the folder holds now. Null: an empty game. */
+			commit: string | null
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
 	}
 	/** Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side; none changes by itself. While status is downloading, call again after poll_after_s seconds. */
 	sdk_download: {
@@ -1706,7 +1903,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** The GripForge SDK, to make games on this computer: versions to download, with their size, those installed, the folder, the games being played. Downloads nothing. supported is false when no version exists for this system. Recipe: doc_get mcp/guides/game. */
+	/** The GripForge SDK, to make games on this computer: versions to download, with their size, those installed, the folder, the games being played. supported is false when no version exists for this system. Recipe: mcp/guides/game. */
 	sdk_list: {
 		input: Record<string, never>
 		output: {
@@ -1734,7 +1931,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Run a command of the installed SDK. list: its templates and kits. new: write the base project of a game in project. check: is the project right? demo: serve it; give the url to the user; it plays until stop, or until this program ends. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version. */
+	/** Run a command of the installed SDK. list: its templates and kits. new: write the base project of a game. check: is the project right? demo: serve it; give the url to the user; it plays until stop, or until this program ends. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version. */
 	sdk_run: {
 		input: {
 			/** stop ends the demo of project, or every demo without it. */
@@ -1783,7 +1980,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Search the GripForge documentation and guides: tools, generations, credits, studios, errors, and the categories, tags and licenses an asset may have ("asset labels"). Returns one line per page; read one with doc_get. */
+	/** Search the GripForge documentation and guides, with the categories, tags and licenses an asset may have ("asset labels"). Returns one line per page; read one with doc_get. */
 	doc_search: {
 		input: {
 			/** A few words. Example: cost of a generation. */

@@ -29,9 +29,11 @@
         "whole_in": "job_get",
         "schema": {
           "type": "array",
-          "items": { "type": "object" },
-          "description": "Never blocks: code, message, how_to_fix (job_get).",
-          "x-fr": "Ne bloque jamais : code, message, how_to_fix (job_get)."
+          "items": {
+            "type": "object"
+          },
+          "description": "Never blocks: see job_get.",
+          "x-fr": "Ne bloque jamais : voir job_get."
         }
       }
     }

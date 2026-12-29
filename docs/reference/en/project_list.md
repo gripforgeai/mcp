@@ -4,7 +4,7 @@
 
 **List the projects of My assets**
 
-List the projects of "My assets": folders where the user sorts assets. They are not games. A pack only holds assets of one project: read this before pack_save. asset_search with project_id lists the assets of a project; project_save creates one or moves assets. Recipe: doc_get mcp/guides/packs.
+List the projects of "My assets": folders where the user sorts assets. They are not games. A pack only holds assets of one project: read this before pack_save. asset_search with project_id lists the assets of a project. Recipe: mcp/guides/packs.
 
 |  |  |
 | --- | --- |

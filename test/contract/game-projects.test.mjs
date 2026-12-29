@@ -1,0 +1,141 @@
+// A game kept on GripForge: declared before any server gives it, so the contract alone holds these rules.
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { createValidator, loadContract, problemsOf } from '@gripforgeai/mcp-contract'
+import { CONTRACT } from '#support/contract.mjs'
+
+const contract = loadContract(CONTRACT)
+const tool = (name) => contract.tools.find((item) => item.name === name)
+const validator = createValidator()
+const asks = (name) => {
+	const validate = validator.compile(tool(name).input)
+	return (input) => problemsOf(validate, input)
+}
+const NAMES = ['game_list', 'game_save', 'game_publish', 'game_sync']
+const HEAD = 'a'.repeat(40)
+const recipe = contract.guides.find(({ id }) => id === 'game')
+const section = (id) => recipe.sections.find((item) => item.id === id).text
+
+test('four tools, all planned, and none that deletes: a trash and a version can be undone', () => {
+	for (const name of NAMES) {
+		const { availability, annotations } = tool(name)
+		assert.equal(availability, 'planned', name)
+		assert.equal(annotations.destructiveHint, false, name)
+	}
+	assert.equal(tool('game_sync').runs, 'local')
+	assert.equal(tool('game_sync').cost, 'free')
+	assert.ok(!tool('game_save').input.properties.command.enum.includes('delete'))
+})
+
+test('every command of a game has an argument to say it, and nothing else is taken', () => {
+	const save = asks('game_save')
+	const id = { game_id: 'g1' }
+	for (const input of [
+		{ command: 'create', name: 'Castle' },
+		{ command: 'rename', ...id, name: 'Old castle' },
+		{ command: 'trash', ...id },
+		{ command: 'restore', ...id },
+		{ command: 'accept', ...id, branch: 'ia/moat', base: HEAD },
+		{ command: 'roll_back', ...id, version_id: 'v1', base: HEAD }
+	])
+		assert.deepEqual(save(input), [], input.command)
+	for (const input of [
+		{},
+		{ command: 'delete', ...id },
+		{ command: 'accept', ...id, branch: '--force', base: HEAD },
+		{ command: 'accept', ...id, branch: 'ia/moat', base: 'main' }
+	])
+		assert.notDeepEqual(save(input), [], JSON.stringify(input))
+	const sync = asks('game_sync')
+	for (const wrong of [{ branch: '-u' }, { token: 'x' }, { git_url: 'x' }, { force: true }])
+		assert.notDeepEqual(sync({ command: 'push', folder: '/projects/castle', ...wrong }), [])
+})
+
+test('one publication takes several targets, and its cost gives the price of each', () => {
+	const publish = asks('game_publish')
+	const base = { game_id: 'g1' }
+	const targets = ['web', 'windows', 'macos', 'linux', 'apk', 'aab']
+	assert.deepEqual(publish({ ...base, targets }), [])
+	assert.deepEqual(contract.shapes['game/target'].properties.target.enum, targets)
+	// The server freezes the game as it is and numbers the version: nobody chooses either.
+	for (const more of [{ version: 1 }, { commit: HEAD }])
+		assert.notDeepEqual(publish({ ...base, targets, ...more }), [])
+	for (const wrong of [[], ['web', 'web'], ['console'], ['android'], ['linux-x86_64']])
+		assert.notDeepEqual(publish({ ...base, targets: wrong }), [])
+	const { cost, examples, errors } = tool('game_publish')
+	assert.equal(cost, 'confirmed')
+	const { input, output } = examples.find(({ id }) => id === 'cost')
+	assert.equal(output.job, null)
+	assert.deepEqual(
+		output.confirmation.parts.map(({ part }) => part),
+		input.targets
+	)
+	// Always in credits: an included creation never pays a publication here.
+	assert.equal(output.confirmation.pays, 'credits')
+	assert.ok(errors.includes('game.export_soon'))
+})
+
+test('a target without a price is unavailable, and every way to fail has its text', () => {
+	const target = validator.compile(contract.shapes['game/target'])
+	const soon = { target: 'apk', state: 'unavailable', credits: null, note: 'Coming soon.' }
+	assert.deepEqual(problemsOf(target, { ...soon, reason: 'game.export_soon' }), [])
+	const reasons = contract.errors.filter(({ code }) => code.startsWith('game.export_'))
+	assert.equal(reasons.length, 10)
+	for (const { code, how_to_fix: fix } of reasons.filter(({ code }) => !code.endsWith('_soon'))) {
+		assert.match(fix.en, /credits are given back/, code)
+		assert.match(fix.fr, /crédits sont rendus/, code)
+	}
+})
+
+test('what is simplified, postponed or assumed is told before the yes', () => {
+	const { notes } = contract.shapes['spend/confirmation'].properties
+	assert.deepEqual(notes, contract.shapes['game/notes'])
+	assert.deepEqual(notes.required, ['simplified', 'postponed', 'assumed'])
+	for (const text of Object.values(section('on-gripforge')))
+		for (const word of ['notes', 'confirmation', 'decisions.settled', 'codeReason'])
+			assert.ok(text.includes(`\`${word}\``), word)
+})
+
+test('the free publication of the site is told with its link, never made here', () => {
+	const { how_to_fix: fix } = contract.errors.find(({ code }) => code === 'game.first_free')
+	assert.match(fix.en, /only from the page of the game on the site: \{url\}/)
+	assert.match(fix.fr, /seulement depuis la page du jeu sur le site : \{url\}/)
+	for (const text of Object.values(section('publish-the-game')))
+		assert.match(text, /game\.first_free/)
+})
+
+test('game.build: the example of the recipe is what the shape takes, in both languages', () => {
+	const params = validator.compile(contract.shapes['game/buildParams'])
+	for (const [language, text] of Object.entries(section('on-gripforge'))) {
+		const [, example] = /```json\n([^`]+)```/.exec(text)
+		assert.deepEqual(problemsOf(params, JSON.parse(example)), [], language)
+	}
+	const base = { projectId: 'g1' }
+	const agreed = 'a'.repeat(24)
+	assert.deepEqual(problemsOf(params, { ...base, planJobId: 'gen_1', quality: 'high' }), [])
+	assert.deepEqual(problemsOf(params, { ...base, change: 'Dig a moat.', agreed }), [])
+	for (const wrong of [
+		{ planJobId: 'gen_1', change: 'Dig a moat.' },
+		{ change: 'Dig a moat.', agreed: 'yes' },
+		{ change: 'x'.repeat(8001) },
+		{ gameId: 'g1' }
+	])
+		assert.notDeepEqual(problemsOf(params, { ...base, ...wrong }), [], JSON.stringify(wrong))
+})
+
+test('a build says what is left undone, and a large change waits for a yes', () => {
+	const built = validator.compile(contract.shapes['game/built'])
+	const base = { branch: 'ia/0a1b2c3d', commit: null, reason: null, steps: [], remaining: 2 }
+	const proposal = { id: 'a'.repeat(24), change: 'Dig a moat.', steps: ['Dig', 'Fill'] }
+	assert.deepEqual(problemsOf(built, { ...base, state: 'proposed', proposal }), [])
+	assert.notDeepEqual(problemsOf(built, { ...base, state: 'proposed' }), [])
+	for (const text of Object.values(section('on-gripforge')))
+		for (const state of contract.shapes['game/built'].properties.state.enum)
+			assert.ok(text.includes(`\`${state}\``), state)
+})
+
+test('no result of a tool holds the right to use Git', () => {
+	assert.ok(contract.shapes['game/gitAccess'].properties.token)
+	for (const { name, output } of contract.tools)
+		assert.doesNotMatch(JSON.stringify(output), /"(?:token|git_url)"/, name)
+})

@@ -19,14 +19,23 @@ test('the closed lists hold what the documentation says', () => {
 		contract.categories.map(({ id }) => id),
 		['space', 'assets', 'create', 'studios', 'jobs', 'game', 'docs']
 	)
-	assert.equal(contract.verbs.length, 18)
-	assert.equal(contract.needs.length, 13)
+	assert.equal(contract.verbs.length, 19)
+	assert.equal(contract.needs.length, 14)
 	assert.deepEqual(Object.keys(contract.shapes).sort(), [
 		'asset/asset',
 		'error/error',
 		'error/errorResult',
+		'game/buildParams',
+		'game/built',
+		'game/details',
+		'game/game',
+		'game/gitAccess',
+		'game/notes',
 		'game/plan',
 		'game/planned',
+		'game/publication',
+		'game/sources',
+		'game/target',
 		'generator/generator',
 		'generator/id',
 		'generator/params',
@@ -79,6 +88,13 @@ test('a message is written here only for the codes that the local package gives 
 			'transfer.failed',
 			'file.exists',
 			'file.write_failed',
+			'game.git_missing',
+			'game.not_a_clone',
+			'game.behind',
+			'game.changes_left',
+			'game.big_files_missing',
+			'game_project.push_refused',
+			'game.git_failed',
 			'sdk.system_unsupported',
 			'sdk.channel_unavailable',
 			'sdk.version_unknown',

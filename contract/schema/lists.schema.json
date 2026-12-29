@@ -577,7 +577,7 @@
             "properties": {
               "code": {
                 "type": "string",
-                "pattern": "^[a-z_]+\\.[a-z_]+$"
+                "pattern": "^[a-z_]+(?:\\.[a-z_]+)?$"
               },
               "how_to_fix": {
                 "$ref": "tool.schema.json#/$defs/texts"

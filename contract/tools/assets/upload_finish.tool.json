@@ -33,8 +33,8 @@
     "fr": "Terminer un envoi"
   },
   "description": {
-    "en": "Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the others. analyze only looks at them and advises. To replace one map only: studio_open. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/import.",
-    "fr": "Importe les fichiers envoyés : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. upload_id est le fichier principal ; files ajoute les autres. analyze les regarde seulement, et conseille. Remplacer une seule carte : studio_open. Rend un travail import, à lire avec job_get. Recette : doc_get mcp/guides/import."
+    "en": "Import the files sent: a new asset (give category and name) or a new version (give asset_id), which does not become the current one. upload_id is the main file; files adds the others. analyze only looks at them and advises. To replace one map only: studio_open. Returns an import job. Recipe: mcp/guides/import.",
+    "fr": "Importe les fichiers envoyés : nouvel asset (donner category et name) ou nouvelle version (donner asset_id), qui ne devient pas la courante. upload_id est le fichier principal ; files ajoute les autres. analyze les regarde seulement, et conseille. Remplacer une seule carte : studio_open. Rend un travail import, à lire avec job_get. Recette : mcp/guides/import."
   },
   "input": {
     "type": "object",
@@ -164,7 +164,12 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
         },
         "warnings": []
       }
@@ -194,7 +199,12 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
         },
         "warnings": []
       }
@@ -228,7 +238,12 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
         },
         "warnings": []
       }
@@ -275,7 +290,12 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
         },
         "warnings": []
       }
@@ -315,7 +335,12 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
         },
         "warnings": []
       }
@@ -367,7 +392,12 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
         },
         "warnings": []
       }
@@ -403,7 +433,12 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
         },
         "warnings": []
       }
@@ -434,7 +469,12 @@
           "result": null,
           "error": null,
           "studio_url": null,
-          "next": { "tool": "job_get", "args": { "job_id": "$any" } }
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
         },
         "warnings": []
       }

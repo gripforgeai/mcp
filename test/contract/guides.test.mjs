@@ -443,7 +443,10 @@ const RECIPE_OF = {
 	clip_add: 'elements',
 	clip_extract: 'elements',
 	element_list: 'elements',
+	game_list: 'game',
 	game_plan: 'game',
+	game_publish: 'game',
+	game_sync: 'game',
 	generation_start: 'generate',
 	generator_list: 'generate',
 	material_extract: 'elements',
@@ -463,8 +466,8 @@ const RECIPE_OF = {
 test('a description sends to the recipe of its task, and stays short', () => {
 	for (const [name, id] of Object.entries(RECIPE_OF)) {
 		const { description } = tools.find((tool) => tool.name === name)
-		assert.match(description.en, new RegExp(`Recipe: doc_get mcp/guides/${id}\\.$`), name)
-		assert.match(description.fr, new RegExp(`Recette : doc_get mcp/guides/${id}\\.$`), name)
+		assert.match(description.en, new RegExp(`Recipe: mcp/guides/${id}\\.$`), name)
+		assert.match(description.fr, new RegExp(`Recette : mcp/guides/${id}\\.$`), name)
 	}
 	// The recipes that no description names are those that the instructions list: studio_open and job_get keep their
 	// whole text, which says what a tab asks for.

@@ -31,8 +31,8 @@
     "fr": "Préparer le plan d'un jeu"
   },
   "description": {
-    "en": "Plan a game before making it: suggests templates and kits, then composes the plan and its steps from your choices. Then job_get. Questions and calculated plans are free. If credits or an included creation would pay, nothing starts: say the cost, get a clear yes from the user, then call again with confirm. Recipe: doc_get mcp/guides/game.",
-    "fr": "Prépare un jeu avant de le faire : propose des templates et des kits, puis compose le plan et ses étapes avec vos choix. Rend un travail : job_get. Questions et plans calculés sont gratuits. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : doc_get mcp/guides/game."
+    "en": "Plan a game before making it: suggests templates and kits, then composes the plan and its steps from your choices. Then job_get. Questions and calculated plans are free. A cost to confirm needs a clear yes from the user, as in generation_start. Recipe: mcp/guides/game.",
+    "fr": "Prépare un jeu avant de le faire : propose des templates et des kits, puis compose le plan et ses étapes avec vos choix. Rend un travail : job_get. Questions et plans calculés sont gratuits. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : mcp/guides/game."
   },
   "input": {
     "type": "object",
@@ -100,6 +100,9 @@
         },
         "description": "What the user allows beyond official assets. Left out: nothing. A plan makes and adds none.",
         "x-fr": "Ce que l'utilisateur permet en plus des assets officiels. Absent : rien. Un plan n'en crée ni n'en ajoute aucun."
+      },
+      "sources": {
+        "$ref": "../../shapes/game.schema.json#/$defs/sources"
       },
       "sdk_version": {
         "type": "string",
@@ -593,7 +596,11 @@
             "choice": "game.inventory"
           }
         ],
-        "idempotency_key": "doc-castle-2"
+        "idempotency_key": "doc-castle-2",
+        "sources": {
+          "games": ["$fixture.game"],
+          "assets": ["$fixture.asset3d"]
+        }
       },
       "output": {
         "job": null,
@@ -634,7 +641,11 @@
           }
         ],
         "confirm": "$fixture.confirmPlan",
-        "idempotency_key": "doc-castle-2"
+        "idempotency_key": "doc-castle-2",
+        "sources": {
+          "games": ["$fixture.game"],
+          "assets": ["$fixture.asset3d"]
+        }
       },
       "output": {
         "job": {
@@ -688,7 +699,11 @@
             "choice": "web+desktop"
           }
         ],
-        "idempotency_key": "doc-harbour-1"
+        "idempotency_key": "doc-harbour-1",
+        "sources": {
+          "games": ["$fixture.game"],
+          "assets": ["$fixture.asset3d"]
+        }
       },
       "output": {
         "job": {

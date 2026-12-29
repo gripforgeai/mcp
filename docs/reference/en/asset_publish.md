@@ -4,7 +4,7 @@
 
 **Publish or withdraw an asset**
 
-Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. First the user chooses its licenses; then get a clear yes from the user for this asset and version. Imported file: have them confirm the right to share it. Pack: tell them the items nobody else will see. Copies stay after withdrawal. Recipe: doc_get mcp/guides/publish.
+Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. First the user chooses its licenses; then get a clear yes from the user for this asset and version. Imported file: have them confirm the right to share it. Pack: tell them the items nobody else will see. Copies stay after withdrawal. Recipe: mcp/guides/publish.
 
 |  |  |
 | --- | --- |
@@ -30,7 +30,7 @@ Publish one version of an asset to the community, where anyone may see and add i
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `asset` | `object` | yes | The asset, with the version published or withdrawn. |
+| `asset` | `object` | yes |  |
 | `asset.asset_id` | `string` | yes |  |
 | `asset.version` | `integer \| null` | no |  |
 | `asset.name` | `string` | yes |  |
@@ -63,7 +63,7 @@ Publish one version of an asset to the community, where anyone may see and add i
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
-| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
+| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, changed a pack, a project, a game or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, game_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
 
 ## Examples
 

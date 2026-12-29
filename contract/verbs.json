@@ -128,6 +128,15 @@
       "destructiveHint": false
     },
     {
+      "id": "sync",
+      "meaning": {
+        "en": "Bring a folder of the computer and GripForge to the same state, one way at a time.",
+        "fr": "Mettre un dossier du poste et GripForge dans le même état, un sens à la fois."
+      },
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    {
       "id": "run",
       "meaning": {
         "en": "Run a command of a program installed on the computer.",

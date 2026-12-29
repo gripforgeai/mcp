@@ -17,21 +17,21 @@ function many(count, changes = {}) {
 }
 const messages = (options, state) => findingsOf(options, state).map(({ message }) => message)
 
-test('budget: 32 hosted tools pass, 33 do not', () => {
+test('budget: 35 hosted tools pass, 36 do not', () => {
 	assert.deepEqual(messages(many(LIMITS.hosted)), [])
-	assert.deepEqual(messages(many(LIMITS.hosted + 1)), ['33 hosted tools, 32 at most'])
+	assert.deepEqual(messages(many(LIMITS.hosted + 1)), ['36 hosted tools, 35 at most'])
 })
 
-test('budget: 6 local tools pass, 7 do not', () => {
+test('budget: 7 local tools pass, 8 do not', () => {
 	assert.deepEqual(messages(many(LIMITS.local, { runs: 'local' })), [])
 	assert.deepEqual(messages(many(LIMITS.local + 1, { runs: 'local' })), [
-		'7 local tools, 6 at most'
+		'8 local tools, 7 at most'
 	])
 })
 
-test('budget: 38 tools at most, planned ones included', () => {
+test('budget: 42 tools at most, planned ones included', () => {
 	const options = many(LIMITS.tools + 1, { availability: 'planned' })
-	assert.ok(messages(options).includes('39 tools, 38 at most'))
+	assert.ok(messages(options).includes('43 tools, 42 at most'))
 })
 
 test('budget: 3 tools always loaded pass, 4 do not', () => {
