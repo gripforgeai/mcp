@@ -67,6 +67,8 @@
   "packages": ["mcp", "mcp-contract", "mcp-core"],
   "environment": [
     "GRIPFORGE_API_KEY",
+    "CLAUDE_CONFIG_DIR",
+    "CODEX_HOME",
     "GRIPFORGE_API_URL",
     "GRIPFORGE_BROWSERS_DIR",
     "GRIPFORGE_SDK_DIR",
