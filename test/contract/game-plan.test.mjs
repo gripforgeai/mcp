@@ -179,7 +179,7 @@ test('what the plan assumed, and what comes later, is told with the plan, free, 
 	values.plan.request = { prompt: 'A castle', user: 'u1' }
 	assert.notDeepEqual(problemsOf(planned, values), [])
 	const { sections } = contract.guides.find(({ id }) => id === 'game')
-	for (const id of ['the-plan', 'on-gripforge'])
+	for (const id of ['the-plan', 'make-and-change-a-game-on-gripforge'])
 		for (const text of Object.values(sections.find((section) => section.id === id).text))
 			for (const word of ['`assumptions`', '`later`']) assert.ok(text.includes(word), id)
 })

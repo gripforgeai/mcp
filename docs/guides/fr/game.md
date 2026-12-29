@@ -187,13 +187,11 @@ Coder un jeu avec GripForge en Godot, Unreal ou Unity arrive très prochainement
 - Le même jeu avec les gamekits de GripForge, par les étapes de cette recette.
 - Ses assets, pour s'en servir dans son moteur : `mcp/guides/export`, avec une clé. Un modèle 3D ou une animation est un fichier GLB ; une texture, un ciel ou une image vient avec ses fichiers d'image, que liste `asset_get`. Laisser `textures` sur `normal` : la copie allégée est en KTX2, qu'un moteur peut ne pas lire. Un HUD et un effet visuel sont faits pour un jeu GripForge. Rien n'est converti en FBX ni dans le format propre à un moteur : l'utilisateur vérifie que le sien importe le GLB.
 
-## Sur GripForge
+## Faire et modifier un jeu sur GripForge
 
 Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, avec ses versions, et se travailler là ou sur ce poste. C'est le même jeu : ce qu'un côté envoie, l'autre le reçoit.
 
 - **Créer, renommer, mettre à la corbeille, en sortir :** `game_save`. La suppression définitive se fait seulement sur le site.
-- **Revenir en arrière :** `roll_back` avec un `version_id` de `game_list`. Cela ajoute une version, et n'en efface aucune.
-- **`base`** est le `head` que l'utilisateur a vu. Si le jeu a changé depuis, rien n'est fait : `revision_stale`. Montrer ce qui est nouveau, et redemander. `accept` demande aussi `commit`, celui de la branche dans `details.branches` que l'utilisateur a regardé : c'est lui qui est fusionné, rien de plus récent.
 
 **Le faire ou le modifier par une phrase.** Le générateur est `game.build`, lancé par `generation_start` dès que `generator_get` le connaît : lire d'abord son schéma. Pour faire un jeu : `game_plan`, puis `projectId` et `planJobId`, l'id de son travail. Pour en modifier un, `change` à la place du plan :
 
@@ -209,16 +207,23 @@ Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, ave
 
 - `built` : fini.
 - `partial` : le jeu se joue, mais des parties attendent : les étapes `aside`, dites dans `later`. Dire lesquelles.
-- `blocked`, `limit` : `steps` et `reason` disent ce qui ne l'est pas, `remaining` combien il en reste. Le dire, et continuer par une nouvelle demande.
+- `blocked`, `limit` : `steps` et `reason` disent ce qui ne l'est pas, `remaining` combien il en reste. Le dire, et continuer par une nouvelle demande. Pour une modification, renvoyer le même `change`, et `agreed` aussi s'il y en avait un, mot pour mot : ce qui est fait est gardé, et n'est pas repayé. D'autres mots, même « continue », sont une autre modification, faite et payée depuis le début.
 - `proposed` : une grande modification, et rien n'est encore fait. Dire `proposal.steps`, et `proposal.later`, ce qu'elle laisse de côté, puis relancer avec `change` et `agreed` : `change` et `id` de la proposition, mot pour mot. Avec l'abonnement, ne pas attendre d'accord.
 
-`unverified` est ce qu'il faut essayer en jouant. Quand `branch` n'est pas `main`, rien n'a encore changé dans le jeu : dire le résumé, laisser l'utilisateur regarder par `pull` avec cette `branch`, puis `accept` seulement après un oui clair. Si les deux côtés ont changé au même endroit, `game_project.conflict` dit quels fichiers.
+`unverified` est ce qu'il faut essayer en jouant. Quand `branch` n'est pas `main`, rien n'a encore changé dans le jeu : dire le résumé, laisser l'utilisateur regarder par `game_sync` `pull` avec cette `branch`, puis `game_save` `accept` seulement après un oui clair : la section sur la fusion dit ce qu'il demande. Si les deux côtés ont changé au même endroit, `game_project.conflict` dit quels fichiers.
 
 **L'arrêter.** `game_save` avec `stop` et le `game_id` met fin à la construction en cours, lancée d'ici ou du site. Seulement si l'utilisateur le demande. Les étapes déjà faites restent. `studio.nothing_to_stop` : c'était fini. Un travail `cancelled` avec `job.stopped` a été arrêté par quelqu'un : ne pas le relancer avant que l'utilisateur le demande.
 
 `details.playtest` de `game_list` est le dernier essai automatique, null s'il n'y en a pas ; `branch` et `commit` disent ce qui a été essayé. `passed` : le jeu démarre et le héros bouge, rien de plus. `failed` : dire son `message`, et proposer un `change`. `not_played` : l'essai n'a pas eu lieu. Ce n'est pas un défaut du jeu : ne rien corriger.
 
 **Puiser dans d'autres jeux et assets.** `sources`, dans `game_plan` et dans les params de `game.build`, nomme ceux que l'utilisateur permet. `not_found` : pas dans cet espace. `empty` : un jeu sans rien dedans. Ils sont lus, jamais modifiés.
+
+## Récupérer, envoyer et fusionner un jeu, ou revenir en arrière
+
+Quand `game_list` est dans votre liste, un jeu gardé sur GripForge peut aussi se travailler dans un dossier de ce poste. C'est le même jeu : ce qu'un côté envoie, l'autre le reçoit.
+
+- **Revenir en arrière :** `game_save` `roll_back` avec un `version_id` de `game_list`. Cela ajoute une version, et n'en efface aucune.
+- **`base`**, pour `roll_back` et `accept` de `game_save`, est le `head` que l'utilisateur a vu. Si le jeu a changé depuis, rien n'est fait : `revision_stale`. Montrer ce qui est nouveau, et redemander. `accept` demande aussi `commit`, celui de la branche dans `details.branches` que l'utilisateur a regardé : c'est lui qui est fusionné, rien de plus récent.
 
 **Sur ce poste.** `game_sync` demande le programme local, Git, et Git LFS pour les modèles, images et sons. La clé doit avoir `project_read` (« Récupérer mes jeux » sur le site), et `project_write` en plus pour `push` (« Envoyer mes jeux »). Avoir le projet sur ce poste demande l'abonnement, ou le déblocage de ce jeu en crédits, sur le site. Un jeu fait gratuitement ne se clone pas. `details.clone` de `game_list` le dit d'avance : `allowed`, `can_push`, sinon la `reason` et l'`url`. Transmettre les deux à l'utilisateur. **Ne jamais payer ce déblocage de soi-même.** `clone` une fois, puis `pull` avant de travailler et `push` après. `push` envoie sur `main` autant de fois que nécessaire : ni branche ni `accept` obligatoires. Si `main` a bougé, l'envoi est refusé : `pull`, puis `push` de nouveau, jamais en force. Une branche, comme `moat`, ne sert que pour un travail que l'utilisateur veut regarder avant de l'accepter. Ne jamais mettre une clé ni un jeton dans l'adresse du dépôt : l'outil demande un droit court à chaque fois, et n'en garde aucun. `push` avec un `message` fait un commit de tous les changements du dossier : en montrer d'abord la liste à l'utilisateur quand il peut contenir quelque chose de privé. Dans le dossier, `sdk_run` vérifie et fait jouer.
 
@@ -261,16 +266,14 @@ Une cible qui échoue a une `reason`, et ses crédits sont rendus ; les autres s
 
 **Chez soi.** Pour un projet sur ce poste, `sdk_run` avec `export` fait aussi une archive web, gratuite, à poser sur n'importe quel hébergement de fichiers : `result.archives` donne son chemin. Un jeu qui a son propre Rust se compile d'abord, par `sdk compile` du SDK. Une version sans `export` le refuse : en proposer une plus récente. `game_publish` ne prend pas cette archive.
 
-## Versions
+## Versions et limites du SDK
 
 Les versions s'installent côte à côte, chacune dans son dossier. Un projet garde celle avec laquelle il a d'abord servi, sur ce poste ; pour l'en changer, donner `version` une fois à `sdk_run`, puis le vérifier. Rien ne se met à jour tout seul : quand `sdk_list` montre une version courante plus récente, le dire, et laisser l'utilisateur décider. Pour retirer une version, l'utilisateur supprime son dossier.
+
+`check` lit le format, les kits et leurs réglages ; une règle du jeu fausse ne se voit qu'en jouant. `demo` ne sert le jeu que sur ce poste : personne d'autre ne peut ouvrir son adresse.
 
 ## Les assets du jeu
 
 Pour faire ou modifier un jeu, prendre les assets de l'utilisateur, les gratuits de la communauté dont la licence convient (`asset_search`), ou une forme simple, sans demander. Ne jamais en acheter. **Ne jamais lancer une génération 3D de soi-même :** seulement quand l'utilisateur en demande une explicitement, par `mcp/guides/generate`. Son coût n'est annoncé et confirmé que si la réponse porte `confirmation` ; sinon, ne rien demander.
 
 Pour mettre un asset dans le dossier du jeu : `mcp/guides/export`. Les deux demandent une clé.
-
-## Ce qu'elle ne fait pas
-
-`check` lit le format, les kits et leurs réglages ; une règle du jeu fausse ne se voit qu'en jouant. `demo` ne sert le jeu que sur ce poste : personne d'autre ne peut ouvrir son adresse.

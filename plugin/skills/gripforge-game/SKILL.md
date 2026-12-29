@@ -186,13 +186,11 @@ Coding a game with GripForge in Godot, Unreal or Unity is coming soon, not avail
 - The same game with the gamekits of GripForge, by the steps of this recipe.
 - Their assets, to use in their own engine: `mcp/guides/export`, with a key. A 3D model or an animation is a GLB file; a texture, a sky or an image comes as its image files, which `asset_get` lists. Keep `textures` on `normal`: the lighter copy is in KTX2, which an engine may not read. A HUD and a visual effect are made for a GripForge game. Nothing is converted to FBX nor to the own format of an engine: the user checks that theirs imports GLB.
 
-## On GripForge
+## Make and change a game on GripForge
 
 When `game_list` is in your list, a game can be kept on GripForge, with its versions, and worked on there or on this computer. It is the same game: what one side sends, the other one receives.
 
 - **Create, rename, trash, take out:** `game_save`. Permanent deletion is on the site only.
-- **Go back:** `roll_back` with a `version_id` of `game_list`. It adds a version, and erases none.
-- **`base`** is the `head` that the user saw. If the game has changed since, nothing is done: `revision_stale`. Show what is new, and ask again. `accept` also needs `commit`, the one of the branch in `details.branches` that the user looked at: that one is merged, nothing later.
 
 **Make or change it by a sentence.** The generator is `game.build`, started by `generation_start` once `generator_get` knows it: read its schema first. To make a game: `game_plan`, then `projectId` and `planJobId`, the id of its job. To change one, `change` in place of the plan:
 
@@ -208,16 +206,23 @@ When `game_list` is in your list, a game can be kept on GripForge, with its vers
 
 - `built`: done.
 - `partial`: the game plays, but parts of it wait: steps `aside`, told in `later`. Say which.
-- `blocked`, `limit`: `steps` and `reason` say what is not, `remaining` how much is left. Tell it, and go on with a new request.
+- `blocked`, `limit`: `steps` and `reason` say what is not, `remaining` how much is left. Tell it, and go on with a new request. For a change, send the same `change` again, and `agreed` too when there was one, word for word: what is done is kept and not paid again. Other words, even "go on", are another change, made and paid from its start.
 - `proposed`: a large change, and nothing is done yet. Tell `proposal.steps`, and `proposal.later`, what it leaves out, then start again with `change` and `agreed`: `change` and `id` of the proposal, word for word. With the subscription, do not wait for an agreement.
 
-`unverified` is what to try by playing. When `branch` is not `main`, nothing in the game has changed yet: tell the summary, let the user look with `pull` and that `branch`, then `accept` only after a clear yes. If both sides changed the same place, `game_project.conflict` says which files.
+`unverified` is what to try by playing. When `branch` is not `main`, nothing in the game has changed yet: tell the summary, let the user look with `game_sync` `pull` and that `branch`, then `game_save` `accept` only after a clear yes: the section on merging says what it needs. If both sides changed the same place, `game_project.conflict` says which files.
 
 **Stop it.** `game_save` with `stop` and the `game_id` ends the build under way, started here or on the site. Only when the user asks. The steps already done stay. `studio.nothing_to_stop`: it was over. A job `cancelled` with `job.stopped` was stopped by somebody: do not start it again before the user asks.
 
 `details.playtest` of `game_list` is the last automatic try, null without one; `branch` and `commit` say what was tried. `passed`: the game starts and the hero moves, no more. `failed`: tell its `message`, and offer a `change`. `not_played`: the try did not take place. It is no fault of the game: correct nothing.
 
 **Drawing from other games and assets.** `sources`, in `game_plan` and in the params of `game.build`, names those that the user allows. `not_found`: not in this space. `empty`: a game with nothing in it. They are read, never changed.
+
+## Get, send and merge a game, or go back
+
+When `game_list` is in your list, a game kept on GripForge can also be worked on in a folder of this computer. It is the same game: what one side sends, the other one receives.
+
+- **Go back:** `game_save` `roll_back` with a `version_id` of `game_list`. It adds a version, and erases none.
+- **`base`**, for `roll_back` and `accept` of `game_save`, is the `head` that the user saw. If the game has changed since, nothing is done: `revision_stale`. Show what is new, and ask again. `accept` also needs `commit`, the one of the branch in `details.branches` that the user looked at: that one is merged, nothing later.
 
 **On this computer.** `game_sync` needs the local program, Git, and Git LFS for the models, images and sounds. The key needs `project_read` ("Get my games" on the site), and `project_write` too for `push` ("Send my games"). Having the project on this computer takes the subscription, or that game unlocked with credits, on the site. A game made for free is not cloned. `details.clone` of `game_list` says it beforehand: `allowed`, `can_push`, else the `reason` and the `url`. Give both to the user. **Never pay for the unlocking yourself.** `clone` once, then `pull` before working and `push` after. `push` sends to `main` as often as needed: no branch nor `accept` is required. If `main` has moved, the push is refused: `pull`, then `push` again, never by force. A branch, such as `moat`, is only for work the user wants to look at before accepting it. Never put a key nor a token in the address of the repository: the tool asks for a short right each time, and keeps none. `push` with a `message` commits every change of the folder: show the list to the user first when it may hold something private. In the folder, `sdk_run` checks and plays.
 
@@ -260,18 +265,16 @@ A target that fails has a `reason`, and its credits are given back; the others a
 
 **At home.** For a project on this computer, `sdk_run` with `export` makes a web archive too, free, to put on any host of files: `result.archives` gives its path. A game with its own Rust is compiled first, by the `sdk compile` of the SDK. A version without `export` refuses it: offer a newer one. This archive is not taken by `game_publish`.
 
-## Versions
+## Versions and limits of the SDK
 
 Versions are installed side by side, each in its own folder. A project keeps the one it was first used with, on this computer; to move it, give `version` once to `sdk_run`, then check it. Nothing is updated by itself: when `sdk_list` shows a newer current version, say so, and let the user decide. To remove a version, the user deletes its folder.
+
+`check` reads the format, the kits and their settings; a rule of the game that is wrong only shows when playing. `demo` serves the game on this computer only: nobody else can open its address.
 
 ## The assets of the game
 
 While making or changing a game, use the assets of the user, the free ones of the community whose license fits (`asset_search`), or a simple shape: no need to ask. Never buy one. **Never start a 3D generation by yourself:** only when the user explicitly asks for one, by `mcp/guides/generate`. Its cost is told and confirmed only when the answer has `confirmation`; otherwise, ask nothing.
 
 To put an asset in the folder of the game: `mcp/guides/export`. Both need a key.
-
-## What it does not do
-
-`check` reads the format, the kits and their settings; a rule of the game that is wrong only shows when playing. `demo` serves the game on this computer only: nobody else can open its address.
 
 The server holds the latest version of this text: read it with `doc_get`, `doc_id` `mcp/guides/game`, when a tool answers something this text does not expect. No price is written here: the answers tell what a start costs.
