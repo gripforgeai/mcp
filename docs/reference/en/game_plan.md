@@ -30,7 +30,7 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | `answers[].question_id` | `"engine" \| "view" \| "template" \| "kits" \| "platforms"` | yes | A question, or your own choice. engine: only gripforge is open; godot, unreal, unity: coming soon, free. |
 | `answers[].choice` | `string` | yes | choice of an option, id of a suggestion, or none. |
 | `plan` | `string` | no | A plan already written, to complete: kept word for word. |
-| `assets` | `("generation" \| "community")[]` | no | What the user allows beyond official assets. Left out: nothing. A plan makes and adds none. |
+| `assets` | `("generation" \| "community")[]` | no | Left out: theirs and free community ones. \[\]: official only. generation: only if asked. |
 | `sources` | `object` | no | What the user allows to draw from. Never changed. |
 | `sources.games` | `string[]` | no | game_id of their games. |
 | `sources.assets` | `string[]` | no | asset_id of their assets. |

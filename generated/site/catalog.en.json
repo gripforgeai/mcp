@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:fadb63faf7d54fb8c44deb47541caa80710bc4d19baffd0628e24d460a72b537",
+  "fingerprint": "sha256:616f95b6fb257d1ddd87c91f91062e05366bacad78bd22174a3dda76d130f70e",
   "language": "en",
   "categories": [
     {
@@ -12259,7 +12259,7 @@
               "name": "assets",
               "type": "(\"generation\" | \"community\")[]",
               "required": false,
-              "description": "What the user allows beyond official assets. Left out: nothing. A plan makes and adds none."
+              "description": "Left out: theirs and free community ones. []: official only. generation: only if asked."
             },
             {
               "name": "sources",

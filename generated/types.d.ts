@@ -1850,7 +1850,7 @@ export interface Tools {
 			})[]
 			/** A plan already written, to complete: kept word for word. */
 			plan?: string
-			/** What the user allows beyond official assets. Left out: nothing. A plan makes and adds none. */
+			/** Left out: theirs and free community ones. []: official only. generation: only if asked. */
 			assets?: ("generation" | "community")[]
 			/** What the user allows to draw from. Never changed. */
 			sources?: Shapes['game/sources']

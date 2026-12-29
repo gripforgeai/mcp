@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:fadb63faf7d54fb8c44deb47541caa80710bc4d19baffd0628e24d460a72b537",
+  "fingerprint": "sha256:616f95b6fb257d1ddd87c91f91062e05366bacad78bd22174a3dda76d130f70e",
   "language": "fr",
   "categories": [
     {
@@ -12259,7 +12259,7 @@
               "name": "assets",
               "type": "(\"generation\" | \"community\")[]",
               "required": false,
-              "description": "Ce que l'utilisateur permet en plus des assets officiels. Absent : rien. Un plan n'en crée ni n'en ajoute aucun."
+              "description": "Absent : les siens et les gratuits de la communauté. [] : les officiels seuls. generation : seulement s'il le demande."
             },
             {
               "name": "sources",

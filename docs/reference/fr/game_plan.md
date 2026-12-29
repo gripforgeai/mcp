@@ -30,7 +30,7 @@ Prépare un jeu avant de le faire : propose des templates et des kits, puis comp
 | `answers[].question_id` | `"engine" \| "view" \| "template" \| "kits" \| "platforms"` | oui | Une question, ou votre propre choix. engine : seul gripforge est ouvert ; godot, unreal, unity : très prochainement, gratuit. |
 | `answers[].choice` | `string` | oui | choice d'une option, id d'une suggestion, ou none. |
 | `plan` | `string` | non | Un plan déjà écrit, à compléter : gardé mot pour mot. |
-| `assets` | `("generation" \| "community")[]` | non | Ce que l'utilisateur permet en plus des assets officiels. Absent : rien. Un plan n'en crée ni n'en ajoute aucun. |
+| `assets` | `("generation" \| "community")[]` | non | Absent : les siens et les gratuits de la communauté. \[\] : les officiels seuls. generation : seulement s'il le demande. |
 | `sources` | `object` | non | Ce où l'utilisateur permet de puiser. Jamais modifié. |
 | `sources.games` | `string[]` | non | game_id de ses jeux. |
 | `sources.assets` | `string[]` | non | asset_id de ses assets. |

@@ -274,3 +274,19 @@ test('a game on the computer: the subscription or the game unlocked, never a gam
 	for (const text of [en, fr])
 		assert.doesNotMatch(text, /reserved to subscribers|réservé aux abonnés/)
 })
+
+test('without assets, a plan uses those of the user and the free ones of the community; never a purchase', () => {
+	const { assets } = tool('game_plan').input.properties
+	assert.match(
+		assets.description,
+		/Left out: theirs and free community ones.*generation: only if asked/
+	)
+	assert.match(assets['x-fr'], /Absent : les siens et les gratuits de la communauté/)
+	assert.match(
+		section('the-assets-of-the-game').en,
+		/free ones of the community whose license fits.*Never buy one/
+	)
+	assert.match(section('the-assets-of-the-game').fr, /licence convient.*Ne jamais en acheter/)
+	for (const text of Object.values(recipe.steps[0].text))
+		assert.doesNotMatch(text, /only what they allow|seulement ce qu'il permet/)
+})

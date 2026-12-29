@@ -234,6 +234,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: `sources`, in `game_plan`: the other games and the assets of the user to draw from. `parts`, in a cost to confirm: the price of each
   thing when several are paid at once. `notes`, there too: what a game will have simplified, postponed or assumed. The
   free plan says it first, in `assumptions` and `later`.
+- Changed: without `assets`, `game_plan` uses the assets of the user and the free ones of the community. Never a purchase, nor a
+  generation that was not asked for.
 - Changed: `game_sync` takes the subscription, or the game unlocked with credits on the site; a game made for free is not cloned
   (`game.free_not_cloned`). An agent never pays for the unlocking.
 - Changed: with the subscription, planning, making and changing a game say no price and ask for no agreement, at any step; an agent never

@@ -18,7 +18,7 @@ Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et 
 
 ## Étapes
 
-1. Le plan d'abord, pour créer un jeu ou lui ajouter une grosse partie ; pas pour installer le SDK, reprendre un jeu ou corriger un détail. Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter ici : cela arrive très prochainement, lire `other-engines`. Sinon, envoyer le jeu avec ses mots, ou son propre plan dans `plan`. Dans `assets`, seulement ce qu'il permet. Cette première réponse est gratuite : `suggestions`, dans le plan, liste des templates et des kits, avec leur raison, et `question` peut dire quoi demander. Aucune suggestion est un résultat normal : chercher dans le catalogue, voir `the-plan`. Sans clé ou sans `game_plan`, continuer sans plan.
+1. Le plan d'abord, pour créer un jeu ou lui ajouter une grosse partie ; pas pour installer le SDK, reprendre un jeu ou corriger un détail. Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter ici : cela arrive très prochainement, lire `other-engines`. Sinon, envoyer le jeu avec ses mots, ou son propre plan dans `plan`. Omettre `assets`, sauf s'il veut moins : les siens et les gratuits servent. Cette première réponse est gratuite : `suggestions`, dans le plan, liste des templates et des kits, avec leur raison, et `question` peut dire quoi demander. Aucune suggestion est un résultat normal : chercher dans le catalogue, voir `the-plan`. Sans clé ou sans `game_plan`, continuer sans plan.
 
    ```json
    {
@@ -253,7 +253,7 @@ Les versions s'installent côte à côte, chacune dans son dossier. Un projet ga
 
 ## Les assets du jeu
 
-Pour faire ou modifier un jeu, prendre les assets de la communauté (`asset_search`), ceux de l'utilisateur, ou une forme simple. **Ne jamais lancer une génération 3D de soi-même :** seulement quand l'utilisateur en demande une explicitement, par `mcp/guides/generate`. Son coût n'est annoncé et confirmé que si la réponse porte `confirmation` ; sinon, ne rien demander.
+Pour faire ou modifier un jeu, prendre les assets de l'utilisateur, les gratuits de la communauté dont la licence convient (`asset_search`), ou une forme simple, sans demander. Ne jamais en acheter. **Ne jamais lancer une génération 3D de soi-même :** seulement quand l'utilisateur en demande une explicitement, par `mcp/guides/generate`. Son coût n'est annoncé et confirmé que si la réponse porte `confirmation` ; sinon, ne rien demander.
 
 Pour mettre un asset dans le dossier du jeu : `mcp/guides/export`. Les deux demandent une clé.
 
