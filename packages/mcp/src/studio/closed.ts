@@ -23,7 +23,9 @@ export function createClosedWindows(grace = GRACE): ClosedWindows {
 		const since = closedAt.get(id)
 		const isOver =
 			status === 'waiting_user' && since !== undefined && performance.now() - since >= grace
-		return isOver ? { ...Object(job), status: 'cancelled', poll_after_s: null } : job
+		return isOver
+			? { ...Object(job), status: 'cancelled', poll_after_s: null, next: null }
+			: job
 	}
 	return {
 		follow(job, ended) {

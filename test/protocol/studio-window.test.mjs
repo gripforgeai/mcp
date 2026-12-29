@@ -134,7 +134,8 @@ test('a window closed by the system ends the work, as its own button does', asyn
 	const window = fakeStudioWindow(t, {
 		lines: [OPENED, loaded(), { type: 'closed', by: 'user' }]
 	})
-	const waiting = { ...ANSWER.job, poll_after_s: 5 }
+	const next = { tool: 'job_get', args: { job_id: 'stu_1' } }
+	const waiting = { ...ANSWER.job, poll_after_s: 5, next }
 	const other = { ...waiting, id: 'stu_2' }
 	const { client } = await openWith(
 		t,
@@ -155,7 +156,7 @@ test('a window closed by the system ends the work, as its own button does', asyn
 	// Maybe something is still being saved.
 	assert.deepEqual((await read('job_get', { job_id: 'stu_1' })).job, waiting)
 	await setTimeout(10_500)
-	const over = { ...waiting, status: 'cancelled', poll_after_s: null }
+	const over = { ...waiting, status: 'cancelled', poll_after_s: null, next: null }
 	assert.deepEqual((await read('job_get', { job_id: 'stu_1' })).job, over)
 	assert.deepEqual((await read('job_list')).jobs, [over, other])
 })
