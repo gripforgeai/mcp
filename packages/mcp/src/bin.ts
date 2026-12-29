@@ -24,6 +24,9 @@ try {
 		readFileSync(new URL('manifest.json', import.meta.url), 'utf8')
 	)
 	const settings = readSettings(process.env)
+	// The headers of another server are secrets: the window finds them there, and no other program started from here.
+	const forWindow = { ...process.env }
+	delete process.env.GRIPFORGE_STUDIO_HEADERS
 	const http = createHttpClient(settings, `gripforge-mcp/${manifest.version}`)
 	const hosted = createHosted({ address: settings.address, version: manifest.version, http })
 	const { studioWindow, studioWindowChosen, studioGpu: gpu } = settings
@@ -38,7 +41,7 @@ try {
 		? createStudioWindow({
 				program,
 				gpu,
-				env: process.env,
+				env: forWindow,
 				allowLocal,
 				origin: settings.studioOrigin,
 				downloads:
