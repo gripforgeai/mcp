@@ -96,7 +96,7 @@ export interface Shapes {
 			/** Questions left, this one included. They come one at a time. */
 			remaining: number
 		} | null
-		/** With status planned: what may still be said. The plan holds without it. Empty otherwise. */
+		/** With status planned: what may still be said. The plan holds without it. Always empty when a model wrote the plan. */
 		questions: {
 			/** Give it back in answers. */
 			question_id: string

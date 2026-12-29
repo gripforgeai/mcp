@@ -33,7 +33,10 @@ steps. A plan written by a model is an option, mostly for the site.
 | `mode: full` with the choice `view`, without `calculated_only`                      | the weekly usage, or a cost to confirm before it starts |
 
 **A question always comes before a cost.** Without `view`, the server answers with the free plan, whatever was asked: suggestions and
-the question. With it, the written plan is made for GripForge and has nothing left to ask. Nobody pays, then receives a question.
+the question. With it, a free answer may
+still ask for an engine that the words leave unclear; the written plan never asks. It is made for GripForge, and for the web when no
+platform was said: `game.platform_web` says so with the cost, and changing it is free. Nobody pays, then receives a question. While the
+written plan is not open, asking for it answers `validation.failed` on `/calculated_only`.
 
 - **Size.** Up to 20,000 characters of JSON, `plan` is whole. Beyond, it is null and `summary` gives the steps, decisions,
   templates, kits, optional kits, suggestions and warnings; the questions stay beside it. `file` always has the whole plan. It is the limit that the contract sets on an answer in an example.
@@ -70,7 +73,10 @@ raison), et `question` dit ce qu'on ne sait pas. Le serveur ne devine rien dans 
 l'utilisateur, et rappelle avec les choix dans `answers` (`engine`, `view`, `template`, `kits`, une entrée par kit, `platforms` ; 40 au
 plus). Le serveur ajoute ce que ces kits exigent, le socle jouable et les étapes. Un plan rédigé par un modèle reste une option, utile
 surtout au site : seul `mode: full` avec le choix `view`, sans `calculated_only`, peut coûter. Une question vient
-toujours avant un coût : sans `view`, la réponse est la gratuite, quoi qu'on ait demandé ; avec, il ne reste rien à demander. Sont gratuits, sans rien à confirmer : `calculated_only`, une
+toujours avant un coût : sans `view`, la réponse est la gratuite, quoi qu'on ait demandé ; avec, une réponse
+gratuite peut encore demander un moteur resté incertain, le plan rédigé jamais. Il est fait pour GripForge, et pour le web si aucune
+plateforme n'a été dite : `game.platform_web` le dit avec le coût, et en changer est gratuit. Tant que le plan rédigé n'est pas ouvert, le
+demander rend `validation.failed` sur `/calculated_only`. Sont gratuits, sans rien à confirmer : `calculated_only`, une
 portée autre que `all`, `mode: step`, une question, un autre moteur, une demande qui n'est pas un jeu, un plan qui échoue. Une
 question vient avec un plan sans étapes, à ne pas suivre. Un choix inconnu finit le travail avec `game.unknown_choice`, deux vues qui
 s'excluent avec `game.choice_conflict`. Ce que rien ne couvre se dit à l'utilisateur et ne s'invente pas.

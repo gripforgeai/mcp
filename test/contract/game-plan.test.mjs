@@ -205,9 +205,26 @@ test('a question, a calculated plan, a part alone and another engine are free, w
 			input.answers.some(({ question_id: asked }) => asked === 'view'),
 			id
 		)
+	// No platform was said: the web, told with the cost, before anything is paid.
+	for (const { input, output } of [announced, example('credits-confirmed')]) {
+		assert.ok(input.answers.every(({ question_id: asked }) => asked !== 'platforms'))
+		assert.deepEqual(
+			output.warnings.map(({ code }) => code),
+			['game.platform_web']
+		)
+	}
+	const web = contract.errors.find(({ code }) => code === 'game.platform_web').how_to_fix
+	assert.match(web.en, /for the web\. Tell the user with the cost\. Another platform is free/)
+	assert.match(
+		web.fr,
+		/pour le web\. Le dire à l'utilisateur avec le coût\. En essayer une autre est gratuit/
+	)
+	assert.match(shape.properties.questions.description, /Always empty when a model wrote the plan/)
 	const { text } = contract.guides
 		.find(({ id }) => id === 'game')
 		.sections.find(({ id }) => id === 'the-plan')
+	assert.match(text.en, /still ask for the engine.*even with `view`.*its `questions` is empty/)
+	assert.match(text.fr, /encore demander le moteur.*même avec `view`.*ses `questions` sont vides/)
 	assert.match(text.en, /A question always comes before a cost\..*Without the choice `view`/)
 	assert.match(text.fr, /Une question vient toujours avant un coût\..*Sans le choix `view`/)
 	assert.deepEqual([job.cost, confirmation], [null, null])
@@ -308,6 +325,11 @@ test('the local program gives this recipe by itself, with the step of the plan o
 		assert.equal(localRecipe(manifest, { doc_id }), null, doc_id)
 })
 
+test('remaining counts every question left: engine, view, platforms', () => {
+	const left = (id) => valuesOf(example(id)).question.remaining
+	assert.deepEqual([left('which-engine'), left('suggestions')], [3, 2])
+})
+
 test('a step shows what to install and what to write, and each content is in the plan', () => {
 	const { steps, content } = valuesOf(example('calculated')).plan
 	const chosen = example('calculated').input.answers.map(({ choice }) => choice)
@@ -318,7 +340,12 @@ test('a step shows what to install and what to write, and each content is in the
 		written,
 		content.map(({ id }) => id)
 	)
-	assert.ok(content.every(({ at }) => at))
+	assert.ok(content.every(({ at, name }) => at && name))
+	const { text } = contract.guides
+		.find(({ id }) => id === 'game')
+		.sections.find(({ id }) => id === 'the-plan')
+	for (const said of [text.en, text.fr])
+		for (const word of ['`paths`', '`at`', '`skipped`']) assert.ok(said.includes(word), word)
 	// Finished, a part alone has no steps, and the form says so.
 	assert.deepEqual(valuesOf(example('kits-only')).summary.steps, [])
 	assert.match(shape.properties.status.description, /steps, except for a part alone \(scope\)/)

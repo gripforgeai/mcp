@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:7e7fdc6f5e2219bfde1b904a7c7a84e58de251787cd6da691b37906ac52e7e49",
+  "fingerprint": "sha256:dbe4eac6e7b577f4d616907c7616483d7f6552112bb869db53387193f767d1da",
   "language": "fr",
   "categories": [
     {
@@ -12247,7 +12247,7 @@
                             "recommended": false
                           }
                         ],
-                        "remaining": 1
+                        "remaining": 2
                       },
                       "questions": [],
                       "coming_soon": null
@@ -12315,7 +12315,7 @@
                         "content": [
                           {
                             "id": "key",
-                            "title": "$any",
+                            "name": "$any",
                             "at": "game.items"
                           }
                         ],
@@ -12448,7 +12448,7 @@
                             "recommended": false
                           }
                         ],
-                        "remaining": 2
+                        "remaining": 3
                       },
                       "questions": [],
                       "coming_soon": null
@@ -12590,7 +12590,13 @@
                   "out_of_pack": [],
                   "confirm": "$any"
                 },
-                "warnings": "$any"
+                "warnings": [
+                  {
+                    "code": "game.platform_web",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  }
+                ]
               }
             },
             {
@@ -12635,7 +12641,13 @@
                   }
                 },
                 "confirmation": null,
-                "warnings": "$any"
+                "warnings": [
+                  {
+                    "code": "game.platform_web",
+                    "message": "$any",
+                    "how_to_fix": "$any"
+                  }
+                ]
               }
             },
             {

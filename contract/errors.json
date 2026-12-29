@@ -809,6 +809,13 @@
       }
     },
     {
+      "code": "game.platform_web",
+      "how_to_fix": {
+        "en": "No platform was said, so this plan is for the web. Tell the user with the cost. Another platform is free to try: the same request with the choice platforms and calculated_only, and a new idempotency_key.",
+        "fr": "Aucune plateforme n'a été dite, donc ce plan est pour le web. Le dire à l'utilisateur avec le coût. En essayer une autre est gratuit : la même demande avec le choix platforms et calculated_only, et une nouvelle idempotency_key."
+      }
+    },
+    {
       "code": "game.plan_failed",
       "how_to_fix": {
         "en": "Tell the user that this plan could not be written and that they pay nothing for it. Do not start it again by yourself: offer a calculated plan, free (calculated_only), or another attempt, a new request with a new idempotency_key.",

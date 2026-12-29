@@ -280,8 +280,8 @@
         },
         "questions": {
           "type": "array",
-          "description": "With status planned: what may still be said. The plan holds without it. Empty otherwise.",
-          "x-fr": "Avec le statut planned : ce qui peut encore être dit. Le plan tient sans. Vide sinon.",
+          "description": "With status planned: what may still be said. The plan holds without it. Always empty when a model wrote the plan.",
+          "x-fr": "Avec le statut planned : ce qui peut encore être dit. Le plan tient sans. Toujours vide quand un modèle a rédigé le plan.",
           "items": {
             "type": "object",
             "additionalProperties": false,

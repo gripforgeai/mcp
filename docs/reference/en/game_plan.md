@@ -214,7 +214,7 @@ Result:
               "recommended": false
             }
           ],
-          "remaining": 1
+          "remaining": 2
         },
         "questions": [],
         "coming_soon": null
@@ -295,7 +295,7 @@ Result:
           "content": [
             {
               "id": "key",
-              "title": "$any",
+              "name": "$any",
               "at": "game.items"
             }
           ],
@@ -441,7 +441,7 @@ Result:
               "recommended": false
             }
           ],
-          "remaining": 2
+          "remaining": 3
         },
         "questions": [],
         "coming_soon": null
@@ -609,7 +609,13 @@ Result:
     "out_of_pack": [],
     "confirm": "$any"
   },
-  "warnings": "$any"
+  "warnings": [
+    {
+      "code": "game.platform_web",
+      "message": "$any",
+      "how_to_fix": "$any"
+    }
+  ]
 }
 ```
 
@@ -667,7 +673,13 @@ Result:
     }
   },
   "confirmation": null,
-  "warnings": "$any"
+  "warnings": [
+    {
+      "code": "game.platform_web",
+      "message": "$any",
+      "how_to_fix": "$any"
+    }
+  ]
 }
 ```
 
