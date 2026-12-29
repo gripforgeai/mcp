@@ -63,6 +63,14 @@ The tools of version 1.0.0-dev.0 of the contract, by category.
 | [job_get](job_get.md) | Read a job | Available |
 | [job_list](job_list.md) | List jobs | Available |
 
+## [Game (advanced users)](game.md)
+
+| Tool | Use | State |
+| --- | --- | --- |
+| [sdk_download](sdk_download.md) | Install the SDK of games | Available |
+| [sdk_list](sdk_list.md) | SDK of games: versions | Available |
+| [sdk_run](sdk_run.md) | Run the SDK of games | Available |
+
 ## [Documentation](docs.md)
 
 | Tool | Use | State |

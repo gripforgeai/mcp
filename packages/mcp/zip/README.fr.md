@@ -52,6 +52,10 @@ jamais à jour tout seul.
   `off`. Sans elle, `GripForge` dans vos téléchargements.
 - `GRIPFORGE_STUDIO_ORIGIN`, `GRIPFORGE_STUDIO_HEADERS` : un autre serveur dont cette fenêtre peut aussi montrer les pages
   intégrées, et les en-têtes qu'il demande, un `Nom: valeur` par ligne. N'y mettre qu'un serveur de confiance.
+- `GRIPFORGE_SDK_DIR` : le chemin complet du dossier où s'installe le SDK de jeux, à la place du dossier habituel. Les outils
+  `sdk_…` ne demandent pas de clé ; Linux x64 seulement aujourd'hui.
+- `GRIPFORGE_SDK_URL` : un autre endroit où lire les versions du SDK. Ce qu'il donne est lancé sur votre ordinateur : n'y mettre
+  qu'une adresse de confiance.
 
 ## Ce que contient le dossier
 

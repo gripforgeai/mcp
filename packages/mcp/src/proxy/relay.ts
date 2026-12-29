@@ -11,6 +11,7 @@ import {
 	type Tool
 } from '@modelcontextprotocol/server'
 import { LocalFailure, type LocalTools } from '../local/index.js'
+import { localRecipe } from '../local/recipe.js'
 import { isStudioTool, type ClosedWindows, type OpenStudio } from '../studio/index.js'
 import { failureOf } from './failure.js'
 import type { Hosted } from './hosted.js'
@@ -48,6 +49,10 @@ export function createRelay({
 	const own = manifest.tools.filter(({ name }) => local.has(name))
 	/** Listed by the hosted server, but replaced here by something simpler. They can still be called. */
 	const hidden = hiddenBy(own)
+	/** Tools that never call the server: they work without a key. */
+	const free = new Set(
+		own.filter(({ access }) => access.scope === 'none').map(({ name }) => name)
+	)
 	const isAbsent = (name: string) => !studios && isStudioTool(name)
 	const withOwn = (hostedTools: Tool[]) => [
 		...hostedTools.filter(({ name }) => !hidden.has(name) && !isAbsent(name)),
@@ -78,12 +83,22 @@ export function createRelay({
 		}
 	}
 
-	async function callTool(name: string, input: ToolInput, signal: AbortSignal) {
+	async function callTool(
+		name: string,
+		input: ToolInput,
+		signal: AbortSignal
+	): Promise<CallToolResult> {
 		const isListed = () => embedded.some((tool) => tool.name === name)
 		if (isAbsent(name) || (refusal && !isListed()))
 			throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown tool: ${name}`)
-		if (refusal) return failed(name, { code: refusal })
 		try {
+			const recipe = name === 'doc_get' ? localRecipe(manifest, input) : null
+			if (recipe)
+				return {
+					content: [{ type: 'text', text: JSON.stringify(recipe) }],
+					structuredContent: { ...recipe }
+				}
+			if (refusal && !free.has(name)) return failed(name, { code: refusal })
 			const run = local.get(name)
 			if (run) return hideKey(await run(input ?? {}, signal))
 			const ask = (args: ToolInput) => hosted.callTool({ name, arguments: args }, signal)

@@ -4,7 +4,7 @@ import { createHttpClient, isPlainLocal, readSettings, SettingsError } from '@gr
 import type { Manifest } from '@gripforgeai/mcp-contract'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import { deliveredWindow } from './delivered-window.js'
-import { createLocalTools } from './local/index.js'
+import { createLocalTools, createSdk } from './local/index.js'
 import { createHosted } from './proxy/hosted.js'
 import { createRelay } from './proxy/relay.js'
 import {
@@ -55,11 +55,12 @@ try {
 		log(
 			'no graphical session here: the studio tools are not listed. If there is a screen, pass on DISPLAY, or WAYLAND_DISPLAY and XDG_RUNTIME_DIR (Linux)'
 		)
+	const sdk = createSdk({ http, address: settings.sdkAddress, folder: settings.sdkFolder })
 	const relay = createRelay({
 		manifest,
 		refusal: settings.refusal,
 		hosted,
-		local: createLocalTools({ manifest, hosted, http }),
+		local: createLocalTools({ manifest, hosted, http, sdk }),
 		studios,
 		openStudio: createOpenStudio({ manifest, program, window, closed }),
 		closed,
@@ -70,6 +71,7 @@ try {
 	process.stdin.once('end', () => {
 		void hosted.close()
 		window?.close()
+		sdk.close()
 	})
 	serveStdio(relay, { onerror: () => log('a message of the client could not be handled') })
 } catch (error) {

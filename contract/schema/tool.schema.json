@@ -100,7 +100,8 @@
       "properties": {
         "scope": {
           "type": "string",
-          "enum": ["read", "write", "spend", "publish", "delete", "team"]
+          "enum": ["read", "write", "spend", "publish", "delete", "team", "none"],
+          "description": "none: a local tool that never calls the server, and works without a key."
         }
       }
     },
@@ -347,6 +348,27 @@
             "required": ["relay"]
           }
         ]
+      },
+      "then": {
+        "properties": {
+          "runs": {
+            "const": "local"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["access"],
+        "properties": {
+          "access": {
+            "properties": {
+              "scope": {
+                "const": "none"
+              }
+            }
+          }
+        }
       },
       "then": {
         "properties": {

@@ -96,4 +96,4 @@ Squelette, taille réelle et sens, LOD, finition, prise d'arme, visage, retouche
 
 ## Laisser l'utilisateur lancer
 
-`generation_open` ouvre la page du site qui crée, avec ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance là-bas. GripForge ne génère aucun son, et ne construit ni ne publie un jeu : le dire, et proposer les assets.
+`generation_open` ouvre la page du site qui crée, avec ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance là-bas. GripForge ne génère aucun son, et ne publie pas de jeu : le dire, et proposer les assets.

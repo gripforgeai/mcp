@@ -37,7 +37,7 @@ Exporte un matériau d'un modèle 3D en un nouvel asset texture, ses cartes en f
 | `job.kind` | `"generation" \| "import" \| "studio"` | oui |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | oui |  |
 | `job.progress` | `number \| null` | oui |  |
-| `job.title` | `string \| null` | non | Nom pour l'utilisateur, dans la langue de la requête. |
+| `job.title` | `string \| null` | non | Nom pour l'utilisateur. |
 | `job.cost` | `number \| null` | non | Coût en crédits. Null quand le compte ne voit pas de coût. |
 | `job.charged` | `number \| null` | non | Crédits réellement débités, rien pour un échec. Null quand l'abonnement paie. |
 | `job.poll_after_s` | `number \| null` | non | Secondes à attendre avant job_get. Null quand le travail est fini. |

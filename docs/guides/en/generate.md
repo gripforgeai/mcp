@@ -96,4 +96,4 @@ Skeleton, real size and orientation, LOD, finish, weapon grip, face, edit by a s
 
 ## Let the user start it
 
-`generation_open` opens the page of the site that creates, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. GripForge generates no sound, and does not build or publish a game: say so, and offer the assets.
+`generation_open` opens the page of the site that creates, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. GripForge generates no sound, and does not publish a game: say so, and offer the assets.

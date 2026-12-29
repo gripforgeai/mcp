@@ -1,0 +1,190 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "sdk_run",
+  "category": "game",
+  "since": "1.0.0",
+  "availability": "stable",
+  "runs": "local",
+  "reflects": [
+    {
+      "need": "sdk"
+    }
+  ],
+  "access": {
+    "scope": "none"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "relay": "sdk list|new|check|demo",
+  "title": {
+    "en": "Run the SDK of games",
+    "fr": "Lancer le SDK de jeux"
+  },
+  "description": {
+    "en": "Run a command of the installed SDK. list: its templates and kits. new: write the base project of a game in project. check: is the project right? demo: serve it; give the url to the user; it plays until stop, or until this program ends. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version.",
+    "fr": "Lance une commande du SDK installé. list : ses templates et kits. new : écrit le projet de base d'un jeu dans project. check : le projet est-il juste ? demo : le sert ; donner l'url à l'utilisateur ; il se joue jusqu'à stop, ou la fin de ce programme. result est la réponse du SDK telle quelle : si ok est faux, code et error disent pourquoi. Un projet garde sa version."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["command"],
+    "properties": {
+      "command": {
+        "type": "string",
+        "enum": ["list", "new", "check", "demo", "stop"],
+        "description": "stop ends the demo of project, or every demo without it.",
+        "x-fr": "stop arrête la démo de project, ou toutes sans lui."
+      },
+      "project": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Absolute path of the folder of the game. Needed by new, check and demo.",
+        "x-fr": "Chemin absolu du dossier du jeu. Nécessaire à new, check et demo."
+      },
+      "version": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Installed version. Left out: the one of the project, else the latest. Given: the project moves to it.",
+        "x-fr": "Version installée. Absent : celle du projet, sinon la dernière. Donnée : le projet y passe."
+      },
+      "mode": {
+        "type": "string",
+        "enum": ["dev", "web"],
+        "default": "dev",
+        "description": "demo. dev: with the debugger, F9. web: as in production.",
+        "x-fr": "demo. dev : avec le débogueur, F9. web : comme en production."
+      },
+      "virtual_input": {
+        "type": "boolean",
+        "description": "new: adds the touch joypad.",
+        "x-fr": "new : ajoute la manette tactile."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["version", "result", "warnings"],
+    "properties": {
+      "version": {
+        "type": ["string", "null"]
+      },
+      "result": {
+        "type": "object",
+        "required": ["ok"]
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "sdk.system_unsupported",
+    "sdk.not_installed",
+    "sdk.command_failed",
+    "file.write_failed"
+  ],
+  "examples": [
+    {
+      "id": "new",
+      "given": "minimal",
+      "title": {
+        "en": "Create a game",
+        "fr": "Créer un jeu"
+      },
+      "input": {
+        "command": "new",
+        "project": "/projects/castle"
+      },
+      "output": {
+        "version": "v1.2.0",
+        "result": {
+          "schema": "gripforge.sdk-new/1",
+          "command": "new",
+          "ok": true,
+          "project": "/projects/castle/project.gripforge",
+          "id": "castle",
+          "kits": "$any",
+          "options": []
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "refused",
+      "given": "minimal",
+      "title": {
+        "en": "A project that is refused",
+        "fr": "Un projet refusé"
+      },
+      "input": {
+        "command": "check",
+        "project": "/projects/castle"
+      },
+      "output": {
+        "version": "v1.2.0",
+        "result": {
+          "schema": "gripforge.sdk-check/1",
+          "command": "check",
+          "ok": false,
+          "code": "project_refused",
+          "error": "$any",
+          "report": {
+            "schema": "gripforge.build-report/1",
+            "ok": false,
+            "errors": 1,
+            "warnings": 0,
+            "issues": [
+              {
+                "level": "error",
+                "code": "$any",
+                "message": "$any"
+              }
+            ]
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "play",
+      "given": "minimal",
+      "title": {
+        "en": "Play it",
+        "fr": "Le jouer"
+      },
+      "input": {
+        "command": "demo",
+        "project": "/projects/castle"
+      },
+      "output": {
+        "version": "v1.2.0",
+        "result": {
+          "schema": "gripforge.sdk-play/1",
+          "command": "demo",
+          "ok": true,
+          "project": "/projects/castle",
+          "file": "project.gripforge",
+          "outside": true,
+          "mode": "dev",
+          "script": "$any",
+          "args": "$any",
+          "url": "$any",
+          "pid": "$any",
+          "opened": null
+        },
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -22,16 +22,16 @@ test('budget: 31 hosted tools pass, 32 do not', () => {
 	assert.deepEqual(messages(many(LIMITS.hosted + 1)), ['32 hosted tools, 31 at most'])
 })
 
-test('budget: 4 local tools pass, 5 do not', () => {
+test('budget: 6 local tools pass, 7 do not', () => {
 	assert.deepEqual(messages(many(LIMITS.local, { runs: 'local' })), [])
 	assert.deepEqual(messages(many(LIMITS.local + 1, { runs: 'local' })), [
-		'5 local tools, 4 at most'
+		'7 local tools, 6 at most'
 	])
 })
 
-test('budget: 34 tools at most, planned ones included', () => {
+test('budget: 37 tools at most, planned ones included', () => {
 	const options = many(LIMITS.tools + 1, { availability: 'planned' })
-	assert.ok(messages(options).includes('35 tools, 34 at most'))
+	assert.ok(messages(options).includes('38 tools, 37 at most'))
 })
 
 test('budget: 3 tools always loaded pass, 4 do not', () => {

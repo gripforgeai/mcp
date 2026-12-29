@@ -128,7 +128,7 @@ function factTable(tool, { language, t, manifest }) {
 		['', ''],
 		[
 			[t.runs, t.runsOn[tool.runs]],
-			[t.scope, `\`${tool.access.scope}\``],
+			[t.scope, tool.access.scope === 'none' ? t.noScope : `\`${tool.access.scope}\``],
 			[t.cost, t.costs[tool.cost]],
 			[t.answer, t.answers[tool.cost === 'confirmed' ? 'confirmed' : tool.long]],
 			[t.effect, t.effects[effect]],

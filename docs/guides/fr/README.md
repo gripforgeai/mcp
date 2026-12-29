@@ -11,6 +11,7 @@ Une recette par tâche qui demande plusieurs outils : les appels dans l'ordre, q
 | [Lire et gérer ce qui paie une génération](credits.md) | `mcp/guides/credits` | Dire ce qui paie, prévenir quand l'usage de la semaine s'épuise, changer ce qui paie d'abord sur demande seulement. |
 | [Importer et exporter les animations et textures d'un modèle 3D](elements.md) | `mcp/guides/elements` | Lire ce que contient un modèle 3D, exporter des clips ou un matériau, y ajouter une animation ou une texture. |
 | [Exporter les fichiers d'un asset](export.md) | `mcp/guides/export` | Enregistrer les fichiers d'une version ou obtenir leurs adresses ; textures allégées ; éléments d'un pack. |
+| [Créer un jeu en local](game.md) | `mcp/guides/game` | Installer le SDK, puis créer le projet de base d'un jeu, le vérifier et le jouer sur ce poste. |
 | [Générer un asset](generate.md) | `mcp/guides/generate` | Choisir un générateur, lire ses paramètres, le lancer ; confirmer un coût si l'usage de la semaine ne paie pas. |
 | [Importer un fichier](import.md) | `mcp/guides/import` | Analyser les fichiers, demander d'où ils viennent, puis les importer en nouvel asset ou en nouvelle version. |
 | [Ranger des assets en projets et en packs](packs.md) | `mcp/guides/packs` | Lister les projets, y ranger des assets, puis créer ou modifier un pack depuis des assets d'un même projet. |
@@ -23,7 +24,7 @@ Une recette par tâche qui demande plusieurs outils : les appels dans l'ordre, q
 
 ## Ce qu'un agent ne peut pas faire
 
-- Aucun son n'est généré, et aucun jeu n'est construit ni publié : le dire, et proposer les assets.
+- Aucun son n'est généré, et aucun jeu n'est publié : le dire, et proposer les assets. Un jeu se fait sur le poste de l'utilisateur, avec le programme local et les gamekits de GripForge : `mcp/guides/game`. En coder un en Godot, Unreal ou Unity arrive très prochainement : le dire avant de commencer.
 - Abonnement, paiement et achat de crédits : sur le site, par l'utilisateur. `account_get` donne le lien dans `buy_url`.
 - Connexion, mot de passe, clés API et leurs portées : sur le site, par l'utilisateur.
 - Donner un espace à quelqu'un d'autre, ou le quitter : sur le site, par l'utilisateur.

@@ -34,7 +34,7 @@ Jobs of the account of this key, in its space, latest first: generations, import
 | `jobs[].kind` | `"generation" \| "import" \| "studio"` | yes |  |
 | `jobs[].status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | yes |  |
 | `jobs[].progress` | `number \| null` | yes |  |
-| `jobs[].title` | `string \| null` | no | Name for the user, in the language of the request. |
+| `jobs[].title` | `string \| null` | no | Name for the user. |
 | `jobs[].cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
 | `jobs[].charged` | `number \| null` | no | Credits really charged, nothing for a failure. Null when the subscription pays. |
 | `jobs[].poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |

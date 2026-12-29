@@ -10,8 +10,10 @@ import type { CallToolResult } from '@modelcontextprotocol/client'
 import { createAssetDownload } from './asset-download.js'
 import { createAssetUpload } from './asset-upload.js'
 import { createMediaUpload } from './media-upload.js'
+import { createSdkTools } from './sdk/index.js'
 import { HostedRefusal, LocalFailure, type LocalContext } from './tool.js'
 
+export { createSdk } from './sdk/index.js'
 export { LocalFailure } from './tool.js'
 
 /** By name. A call gives the result of the tool, a refusal of the hosted server, or throws. */
@@ -36,7 +38,8 @@ export function createLocalTools({ manifest, ...context }: LocalOptions): LocalT
 	const run = {
 		asset_upload: createAssetUpload(shared),
 		asset_download: createAssetDownload(shared),
-		media_upload: createMediaUpload(shared)
+		media_upload: createMediaUpload(shared),
+		...createSdkTools(shared)
 	} as Record<string, (input: unknown, signal: AbortSignal) => Promise<Record<string, unknown>>>
 
 	const validator = createValidator()

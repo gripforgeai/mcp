@@ -49,6 +49,10 @@ To change version, delete the folder and unzip the new archive in the same place
   `GripForge` in your downloads.
 - `GRIPFORGE_STUDIO_ORIGIN`, `GRIPFORGE_STUDIO_HEADERS`: another server whose embedded pages that window may also show, and the
   headers it asks for, one `Name: value` per line. Only set a server you trust.
+- `GRIPFORGE_SDK_DIR`: the complete path of the folder where the SDK of games is installed, instead of the usual one. The tools
+  `sdk_…` need no key; Linux x64 only today.
+- `GRIPFORGE_SDK_URL`: another place to read the versions of the SDK from. What it gives is run on your computer: only set an
+  address you trust.
 
 ## What is in the folder
 

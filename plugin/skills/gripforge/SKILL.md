@@ -1,11 +1,11 @@
 ---
 name: gripforge
-description: "What GripForge can make and which tool to use for what: 3D models, textures, skies, animations, images, HUD, visual effects, imports, versions, exports, packs, credits, team. Use before any work with the GripForge tools, or when the user asks what GripForge can do."
+description: "What GripForge can make and which tool to use for what: 3D models, textures, skies, animations, images, HUD, visual effects, imports, versions, exports, packs, credits, team, games on this computer. Use before any work with the GripForge tools, or when the user asks what GripForge can do."
 ---
 
 # GripForge
 
-GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.
+GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor publish a game: say so, and offer the assets.
 Start with account_get. Find assets with asset_search. Before saying "not possible", read generator_list, every page.
 
 Which tool:
@@ -23,7 +23,7 @@ Rules:
 4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.
 5. Never guess parameters: generator_get gives the schema.
 6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.
-Recipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team. All: mcp/guides. More: doc_search.
+Recipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team, game. All: mcp/guides. More: doc_search.
 
 ## Recipes
 
@@ -32,6 +32,7 @@ One recipe per task that takes several tools: the calls in order, what to ask th
 - Read and manage what pays a generation (`mcp/guides/credits`, skill `gripforge-credits`): Say what pays, warn when the weekly usage runs low, change what pays first only when the user asks.
 - Import and export the animations and textures of a 3D model (`mcp/guides/elements`, skill `gripforge-model-elements`): Read what a 3D model holds, export clips or a material, add an animation or a texture to it.
 - Export the files of an asset (`mcp/guides/export`, skill `gripforge-export`): Save the files of a version or get their addresses; lighter textures; the items of a pack.
+- Make a game on this computer (`mcp/guides/game`, skill `gripforge-game`): Install the SDK, then create the base project of a game, check it and play it on this computer.
 - Generate an asset (`mcp/guides/generate`, skill `gripforge-generate`): Choose a generator, read its parameters, start it; confirm a cost only when the weekly usage does not pay.
 - Import a file (`mcp/guides/import`, skill `gripforge-import`): Analyze the files, ask where they come from, then import them as a new asset or a new version.
 - Sort assets into projects and packs (`mcp/guides/packs`, skill `gripforge-projects-packs`): List the projects, move assets into one, then create or change a pack from assets of one same project.
@@ -44,7 +45,7 @@ One recipe per task that takes several tools: the calls in order, what to ask th
 
 ## What an agent cannot do
 
-- No sound is generated, and no game is built or published: say so, and offer the assets.
+- No sound is generated, and no game is published: say so, and offer the assets. A game is made on the computer of the user, with the local program and the gamekits of GripForge: `mcp/guides/game`. Coding one in Godot, Unreal or Unity is coming soon: say so before starting.
 - Subscription, payment and buying credits: on the site, by the user. `account_get` gives the link in `buy_url`.
 - Signing in, the password, the API keys and their scopes: on the site, by the user.
 - Giving a space to someone else, or leaving it: on the site, by the user.

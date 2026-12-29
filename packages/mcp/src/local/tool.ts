@@ -3,12 +3,15 @@ import type { ToolInput, ToolName, ToolOutput } from '#generated/types.js'
 import type { Failure, HttpClient } from '@gripforgeai/mcp-core'
 import type { CallToolResult } from '@modelcontextprotocol/client'
 import type { Hosted } from '../proxy/hosted.js'
+import type { Sdk } from './sdk/index.js'
 import type { TransferLimits } from './transfer.js'
 
 export interface LocalContext {
 	hosted: Hosted
 	http: HttpClient
 	limits?: TransferLimits
+	/** The SDK of games on this computer. */
+	sdk: Sdk
 	/** Advice made from the texts of an error of the contract. */
 	warningOf(code: string, detail: string): ToolOutput<'asset_get'>['warnings'][number]
 }

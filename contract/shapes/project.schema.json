@@ -18,6 +18,14 @@
           "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space.",
           "x-fr": "Thème de HUD des aperçus des HUD du projet. Null : aucun, ou celui d'un autre espace."
         }
+      },
+      "x-short": {
+        "whole_in": "project_list",
+        "schema": {
+          "type": "object",
+          "description": "project_id, name, theme_asset_id, as in project_list.",
+          "x-fr": "project_id, name, theme_asset_id, comme dans project_list."
+        }
       }
     }
   }

@@ -22,6 +22,9 @@ short form, so a client that checks the list alone would miss a mistake there. T
 disturbed; its `answers` make the fake backend give these addresses. It goes on with an upload (`upload_start` with
 `upload_id`), imports several uploads at once, and leaves them as they are after an analysis.
 
+`fake-sdk.mjs` is the place where the versions of the SDK are published, with tiny versions that really run. It writes an archive
+entry by entry, so that a test can publish one that must be refused, and can be disturbed.
+
 `fake-studio-window.mjs` writes a small program that plays the part of `apps/studio-window`: it says the lines it was
 given, checked against the schema of the real one, and writes down what it received. It needs a system that runs scripts.
 
@@ -30,7 +33,8 @@ installé dans un dossier temporaire comme le ferait npm, ou à un autre program
 en face ; `answers.mjs` compare une réponse à la forme complète du contrat, car `tools/list` décrit un travail et les
 avertissements en forme courte : le faux backend s'en sert pour ce qu'il sert, et `connectProgram` pour chaque résultat qui n'est
 pas une erreur ; `fake-storage.mjs` est ce que visent les adresses signées : il garde les parties reçues, rend des fichiers, et
-peut être perturbé ; il reprend un envoi, importe plusieurs envois à la fois, et les laisse en l'état après une analyse. `fake-studio-window.mjs` écrit un petit programme qui joue le rôle
+peut être perturbé ; il reprend un envoi, importe plusieurs envois à la fois, et les laisse en l'état après une analyse. `fake-sdk.mjs` est l'endroit où sont publiées les versions du SDK, avec de toutes petites versions qui tournent vraiment, et des
+archives écrites entrée par entrée, pour en publier une qui doit être refusée. `fake-studio-window.mjs` écrit un petit programme qui joue le rôle
 d'`apps/studio-window` : il dit les lignes données, vérifiées par le schéma du vrai, et note ce qu'il a reçu.
 `contract.mjs` construit un petit contrat pour les tests de [contract/](../contract/README.md)
 et de [gen/](../gen/README.md). `guide()` donne une recette valide, et `naming()` les consignes qui la nomment.

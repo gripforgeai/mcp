@@ -32,7 +32,7 @@ State of a long job: generation, import or studio session. Gives progress, then 
 | `job.kind` | `"generation" \| "import" \| "studio"` | yes |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | yes |  |
 | `job.progress` | `number \| null` | yes |  |
-| `job.title` | `string \| null` | no | Name for the user, in the language of the request. |
+| `job.title` | `string \| null` | no | Name for the user. |
 | `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
 | `job.charged` | `number \| null` | no | Credits really charged, nothing for a failure. Null when the subscription pays. |
 | `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |

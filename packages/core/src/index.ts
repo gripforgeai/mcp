@@ -2,6 +2,7 @@ export { contractFailure, contractWarning, type Failure, type FailureResult } fr
 export { createHttpClient, UnsafeAddressError, type HttpClient } from './http.js'
 export {
 	DEFAULT_ADDRESS,
+	DEFAULT_SDK_ADDRESS,
 	isLocalPage,
 	isPlainLocal,
 	readSettings,

@@ -131,8 +131,8 @@
         "fr": "Laisser l'utilisateur lancer"
       },
       "text": {
-        "en": "`generation_open` opens the page of the site that creates, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. GripForge generates no sound, and does not build or publish a game: say so, and offer the assets.",
-        "fr": "`generation_open` ouvre la page du site qui crée, avec ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance là-bas. GripForge ne génère aucun son, et ne construit ni ne publie un jeu : le dire, et proposer les assets."
+        "en": "`generation_open` opens the page of the site that creates, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. GripForge generates no sound, and does not publish a game: say so, and offer the assets.",
+        "fr": "`generation_open` ouvre la page du site qui crée, avec ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance là-bas. GripForge ne génère aucun son, et ne publie pas de jeu : le dire, et proposer les assets."
       }
     }
   ]

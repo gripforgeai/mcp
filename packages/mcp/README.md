@@ -3,7 +3,7 @@
 The program that connects an AI agent to [GripForge](https://gripforge.ai) over the Model Context Protocol
 (MCP). The agent starts it on your computer and talks to it through its standard input and output; the program
 passes the calls on to the server of GripForge. It also sends files or saves an asset when the agent asks for it:
-see [your files](#your-files). It can show a studio in a window: see [studio window](#studio-window).
+see [your files](#your-files). It installs the SDK of games and runs it: see [games on this computer](#games-on-this-computer). It can show a studio in a window: see [studio window](#studio-window).
 
 > **Not published, and not useful yet.** The version on npm (0.1.x) is the previous client: this page does not
 > describe it. This program works and knows the tools of version 1.0.0, but the server that answers them
@@ -44,15 +44,17 @@ Once this version is published, `npx -y @gripforgeai/mcp` will replace that comm
 
 Environment variables, and nothing else: no settings file is read, and there is no option on the command line.
 
-| Variable                     | Role                                                                                                                                                                                                                                            |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GRIPFORGE_API_KEY`          | Your key. Without it, the tools are listed, and each call answers `auth.missing` with what to do.                                                                                                                                               |
-| `GRIPFORGE_API_URL`          | Another server than `https://gripforge.ai/mcp`. The address must start with `https://`, except on your own computer, and hold no user name, `?` or `#`. Without a path, `/mcp` is added. Your key is sent there: only set an address you trust. |
-| `GRIPFORGE_STUDIO_WINDOW`    | `off`: a studio is only given as a link. Otherwise, the complete path of the [studio window](#studio-window), when it is not in its usual place.                                                                                                |
-| `GRIPFORGE_STUDIO_GPU`       | The graphics card that computes the studio window: `nvidia`, `integrated`, `default` or `auto`. Without it, nothing is asked: see [two graphics cards](#studio-window).                                                                         |
-| `GRIPFORGE_STUDIO_DOWNLOADS` | Where the studio window saves the files you ask for: the complete path of a folder, or `off`. Without it, `GripForge` in your downloads.                                                                                                        |
-| `GRIPFORGE_STUDIO_ORIGIN`    | The embedded pages of another server than GripForge, such as `https://embed.example.com`, that the window may also show. HTTPS only, except on your own computer. Only set a server you trust.                                                  |
-| `GRIPFORGE_STUDIO_HEADERS`   | Headers that this other server asks for, one `Name: value` per line. They are sent to it only.                                                                                                                                                  |
+| Variable                     | Role                                                                                                                                                                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GRIPFORGE_API_KEY`          | Your key. Without it, the tools are listed, and each call answers `auth.missing` with what to do.                                                                                                                                                       |
+| `GRIPFORGE_API_URL`          | Another server than `https://gripforge.ai/mcp`. The address must start with `https://`, except on your own computer, and hold no user name, `?` or `#`. Without a path, `/mcp` is added. Your key is sent there: only set an address you trust.         |
+| `GRIPFORGE_STUDIO_WINDOW`    | `off`: a studio is only given as a link. Otherwise, the complete path of the [studio window](#studio-window), when it is not in its usual place.                                                                                                        |
+| `GRIPFORGE_STUDIO_GPU`       | The graphics card that computes the studio window: `nvidia`, `integrated`, `default` or `auto`. Without it, nothing is asked: see [two graphics cards](#studio-window).                                                                                 |
+| `GRIPFORGE_STUDIO_DOWNLOADS` | Where the studio window saves the files you ask for: the complete path of a folder, or `off`. Without it, `GripForge` in your downloads.                                                                                                                |
+| `GRIPFORGE_STUDIO_ORIGIN`    | The embedded pages of another server than GripForge, such as `https://embed.example.com`, that the window may also show. HTTPS only, except on your own computer. Only set a server you trust.                                                          |
+| `GRIPFORGE_STUDIO_HEADERS`   | Headers that this other server asks for, one `Name: value` per line. They are sent to it only.                                                                                                                                                          |
+| `GRIPFORGE_SDK_DIR`          | The complete path of the folder where the versions of the [SDK](#games-on-this-computer) are installed, instead of the usual one.                                                                                                                       |
+| `GRIPFORGE_SDK_URL`          | Another place than `https://media.gripforge.ai/sdk/` to read the versions of the SDK from, for tests and development. It must start with `https://`, except on your own computer. What it gives is run on your computer: only set an address you trust. |
 
 ## Your key
 
@@ -72,6 +74,35 @@ Two tools work on your computer.
   compressed textures.
 
 The bytes go straight to the storage, at the temporary addresses that GripForge gives. Your key is not sent there.
+
+## Games on this computer
+
+Three tools make a game on your computer with the GripForge SDK: the kits, the templates, the compiler and the player for the
+browser. They need no key and send nothing. Ask your agent to "install the GripForge SDK", then to create a game.
+
+- `sdk_list` says which versions exist, their size, which ones are installed and where.
+- `sdk_download` installs one: the current one, or the one you name. It is only received when you ask for it, about 95 MB, four
+  times more once installed. The archive is checked (size, SHA-256) before it is opened, and a download that is cut goes on from
+  where it was.
+- `sdk_run` creates the base project of a game, checks it, and serves it on your computer only, for you to play in your browser.
+  No window is opened, so it also works on a server. The game stops when you ask, or with the program. If the program is killed
+  at once while the SDK is busy computing, the SDK only stops at its next pause.
+
+The SDK runs with the rights of your account, like any program that you install. Your key is not given to it, but a program of the
+same account can read it where your client keeps it; the other environment variables are passed on. A long answer is cut for the
+agent, and kept whole in `.answers`, in the folder of the SDK: for your account only, the 20 latest.
+
+**Your engine.** A game is coded with GripForge and its gamekits. Godot, Unreal and Unity are coming soon. Until then, you can use
+your assets in your own engine: models and animations are saved as GLB, textures, skies and images as image files. Check that your
+engine imports GLB: nothing is converted to another format.
+
+**Linux x64 only today.** On another system, the tools say so and download nothing.
+
+Versions are installed side by side, in `gripforge/sdk/`: in `$XDG_DATA_HOME` or `~/.local/share` on Linux, in
+`Library/Application Support` on macOS, in `%LOCALAPPDATA%` on Windows. A project keeps its version until you ask for another:
+nothing is updated by itself. To remove a version, delete its folder.
+
+With `GRIPFORGE_SDK_URL`, the channel may also publish branches. One is only installed when you name it.
 
 ## Studio window
 
@@ -192,6 +223,10 @@ commande.
   fenêtre peut aussi montrer. En HTTPS seulement, sauf sur votre propre ordinateur. N'y mettre qu'un serveur de confiance.
 - `GRIPFORGE_STUDIO_HEADERS` : les en-têtes que demande cet autre serveur, un `Nom: valeur` par ligne. Ils ne sont envoyés
   qu'à lui.
+- `GRIPFORGE_SDK_DIR` : le chemin complet du dossier où s'installent les versions du SDK, à la place du dossier habituel.
+- `GRIPFORGE_SDK_URL` : un autre endroit que `https://media.gripforge.ai/sdk/` où lire les versions du SDK, pour les tests et le
+  développement. L'adresse commence par `https://`, sauf sur votre propre ordinateur. Ce qu'elle donne est lancé sur votre
+  ordinateur : n'y mettre qu'une adresse de confiance.
 
 **Votre clé.** Elle part dans l'en-tête `Authorization`, vers ce serveur et rien d'autre : une redirection vers
 un autre serveur n'est pas suivie. Elle n'est jamais écrite dans un message du programme, et elle est remplacée
@@ -207,6 +242,33 @@ par `[key]` si le serveur la cite.
   modèle aux textures compressées.
 
 Les octets vont droit au stockage, aux adresses temporaires que donne GripForge. Votre clé n'y est pas envoyée.
+
+**Des jeux sur ce poste.** Trois outils font un jeu sur votre ordinateur avec le SDK GripForge : les kits, les templates, le
+compilateur et le lecteur pour le navigateur. Ils ne demandent pas de clé et n'envoient rien. Demander à l'agent « installe le SDK
+GripForge », puis de créer un jeu.
+
+- `sdk_list` dit quelles versions existent, leur taille, lesquelles sont installées et où.
+- `sdk_download` en installe une : la courante, ou celle que vous nommez. Elle n'est reçue que si vous le demandez, environ
+  95 Mo, quatre fois plus une fois installée. L'archive est vérifiée (taille, SHA-256) avant d'être ouverte, et un téléchargement
+  coupé reprend où il en était.
+- `sdk_run` crée le projet de base d'un jeu, le vérifie, et le sert sur votre ordinateur seulement, pour le jouer dans votre
+  navigateur. Aucune fenêtre n'est ouverte : cela marche aussi sur un serveur. Le jeu s'arrête quand vous le demandez, ou avec le
+  programme.
+
+Le SDK tourne avec les droits de votre compte, comme tout programme que vous installez. Votre clé ne lui est pas donnée, mais un
+programme du même compte peut la lire là où votre client la garde ; les autres variables d'environnement passent. Une longue
+réponse est coupée pour l'agent, et gardée entière dans `.answers`, dans le dossier du SDK : pour votre compte seulement, les 20 dernières.
+
+**Votre moteur.** Un jeu se code avec GripForge et ses gamekits. Godot, Unreal et Unity arrivent très prochainement. En attendant,
+vos assets peuvent servir dans votre moteur : les modèles et les animations s'enregistrent en GLB, les textures, les ciels et les
+images en fichiers d'image. Vérifiez que votre moteur importe le GLB : rien n'est converti dans un autre format.
+
+**Linux x64 seulement aujourd'hui.** Sur un autre système, les outils le disent et ne téléchargent rien.
+
+Les versions s'installent côte à côte, dans `gripforge/sdk/` : dans `$XDG_DATA_HOME` ou `~/.local/share` sous Linux, dans
+`Library/Application Support` sous macOS, dans `%LOCALAPPDATA%` sous Windows. Un projet garde sa version jusqu'à ce que vous en
+demandiez une autre : rien ne se met à jour tout seul. Pour retirer une version, supprimer son dossier. Avec
+`GRIPFORGE_SDK_URL`, le canal peut aussi publier des branches : une branche n'est installée que si vous la nommez.
 
 **Fenêtre de studio.** `studio_open` donne la page d'un studio, pour un travail à la main. Si le
 [programme de la fenêtre](../../apps/studio-window/README.md) est sur votre ordinateur, la page s'ouvre dans sa propre

@@ -349,11 +349,39 @@ const { guides, instructions, tools } = contract
 const recipe = (searched) => guides.find(({ id }) => id === searched)
 const everyText = (item) => textsOfGuide(item).flatMap(([, { en, fr }]) => [en, fr])
 
+test('the recipe of a game names no page of the SDK: another version may not have it', () => {
+	const text = everyText(recipe('game')).join('\n')
+	assert.doesNotMatch(text, /[\w-]{3,}\.(?:en\.)?md\b/)
+	assert.match(text, /docs\//)
+})
+
+test('a game in another engine is said to come soon, before anything starts, with what can be done today', () => {
+	const { skill, intro, steps, sections } = recipe('game')
+	const { limits } = contract.guideIndex
+	const section = sections.find(({ id }) => id === 'other-engines')
+	for (const engine of ['Godot', 'Unreal', 'Unity']) {
+		assert.match(skill.description, new RegExp(engine))
+		for (const { en, fr } of [intro, steps[0].text, section.text, limits[0]]) {
+			assert.match(en, new RegExp(`${engine}.*coming soon`), engine)
+			assert.match(fr, new RegExp(`${engine}.*très prochainement`), engine)
+		}
+	}
+	assert.match(
+		section.text.en,
+		/give no date.*Write no code for them.*gamekits.*mcp\/guides\/export.*GLB/s
+	)
+	assert.match(
+		section.text.fr,
+		/sans donner de date.*aucun code pour eux.*gamekits.*mcp\/guides\/export.*GLB/s
+	)
+})
+
 test('one recipe per task asked for, each named in the instructions', () => {
 	assert.deepEqual(guides.map(({ id }) => id).sort(), [
 		'credits',
 		'elements',
 		'export',
+		'game',
 		'generate',
 		'import',
 		'packs',
@@ -424,6 +452,7 @@ const RECIPE_OF = {
 	project_delete: 'packs',
 	project_list: 'packs',
 	project_save: 'packs',
+	sdk_list: 'game',
 	upload_finish: 'import',
 	upload_start: 'import'
 }

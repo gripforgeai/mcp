@@ -27,7 +27,14 @@ const manifest = readManifest()
 const REAL = manifest
 const entry = (name) => toolListEntry(manifest.tools.find((tool) => tool.name === name))
 /** The tools that run on the computer. */
-const ON_DISK = ['asset_download', 'asset_upload', 'media_upload']
+const ON_DISK = [
+	'asset_download',
+	'asset_upload',
+	'media_upload',
+	'sdk_download',
+	'sdk_list',
+	'sdk_run'
+]
 const checkError = createValidator().compile(manifest.shapes['error/errorResult'])
 const env = (url) => ({ GRIPFORGE_API_URL: url, GRIPFORGE_API_KEY: KEY })
 const NEW_ASSET = { category: '3d', name: 'Stone well' }

@@ -64,6 +64,14 @@
           "description": "Only in generator_list, with detailed.",
           "x-fr": "Seulement dans generator_list, avec detailed."
         }
+      },
+      "x-short": {
+        "whole_in": "generator_get",
+        "schema": {
+          "type": "object",
+          "description": "generator, title, studio, needs_asset, result, from_cost, duration_s, use, param_names, as in generator_get.",
+          "x-fr": "generator, title, studio, needs_asset, result, from_cost, duration_s, use, param_names, comme dans generator_get."
+        }
       }
     },
     "id": {
