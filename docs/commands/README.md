@@ -33,13 +33,14 @@ needs it when it starts.
 
 ## Agents
 
-`connect` shows what it is going to write, asks, and keeps what is already there. `disconnect` only takes back what
+`connect` knows `claude`, `codex`, `gemini` and `cursor`. It shows what it is going to write, asks, and keeps what is already there;
+`--replace` takes the place of an entry `gripforge` that it did not write. `disconnect` only takes back what
 `connect` wrote. In a script, `--yes` answers.
 
 `gripforge claude` and `gripforge codex` start the agent that is already on your computer. Every argument goes to it, `--help`
 included, and nothing is written in its settings. A short text about GripForge, made from the
 [instructions of the tools](../../contract/README.md), is added to its instructions; `--no-prompt`, right after the name of the
-agent, leaves it out. When the agent is not installed, the command says so and downloads nothing.
+agent, leaves it out. Codex holds one such text only: if your settings have one, yours is kept. When the agent is not installed, the command says so and downloads nothing.
 
 ## SDK
 
@@ -98,11 +99,12 @@ poste l'est, sinon en anglais. Les erreurs des outils sont en anglais.
 utilisateurs de l'ordinateur peuvent voir. Elle n'est jamais affichée ni rangée. Le SDK ne la reçoit pas. Les réglages écrits par
 `connect` ne font que nommer la variable : l'agent en a besoin quand il démarre.
 
-**Agents.** `connect` montre ce qu'il va écrire, demande, et garde ce qui est déjà là. `disconnect` ne reprend que ce que
+**Agents.** `connect` connaît `claude`, `codex`, `gemini` et `cursor`. Il montre ce qu'il va écrire, demande, et garde ce qui est
+déjà là ; `--replace` prend la place d'une entrée `gripforge` qu'il n'a pas écrite. `disconnect` ne reprend que ce que
 `connect` a écrit. Dans un script, `--yes` répond. `gripforge claude` et `gripforge codex` lancent l'agent déjà présent sur le
 poste : tous les arguments lui sont transmis, `--help` compris, et rien n'est écrit dans ses réglages. Un court texte sur
 GripForge, tiré des [instructions des outils](../../contract/README.md), s'ajoute à ses consignes ; `--no-prompt`, juste après le nom
-de l'agent, s'en passe. Si l'agent n'est pas installé, la commande le dit et ne télécharge rien.
+de l'agent, s'en passe. Codex n'a de place que pour un seul texte de ce genre : si vos réglages en ont un, le vôtre est gardé. Si l'agent n'est pas installé, la commande le dit et ne télécharge rien.
 
 **SDK.** Linux x64 seulement aujourd'hui : ailleurs, la commande le dit et ne télécharge rien. `install`, `versions` et `use` sont à
 `gripforge`. Tout autre mot part au SDK, avec ses arguments, ses sorties et son code de sortie intacts : `new`, `list`, `check`,

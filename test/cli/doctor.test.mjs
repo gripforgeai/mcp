@@ -28,6 +28,18 @@ test('doctor says that the server did not answer, and never the key', async (t) 
 	assert.doesNotMatch(out + err, new RegExp(KEY))
 })
 
+test('doctor names another gripforge of the PATH, and the agents that are there', async (t) => {
+	if (process.platform === 'win32') return t.skip('the names of the programs differ')
+	const { home, run } = await computer(t)
+	for (const name of ['gripforge', 'codex'])
+		writeFileSync(join(home, name), '#!/bin/sh\nexit 9\n', { mode: 0o755 })
+	const { out } = await run(['doctor', '--json'], { more: { PATH: home, CODEX_HOME: home } })
+	const { command, agent } = byName(JSON.parse(out))
+	assert.match(command.found, new RegExp(`${home}/gripforge$`))
+	assert.equal(agent.found, 'Codex: not connected')
+	assert.equal(agent.fix, 'gripforge connect codex')
+})
+
 test('doctor shows the rights of the key, and ends well when all is there', ONLY, async (t) => {
 	const backend = await startFakeBackend({ keys: { [KEY]: ['read', 'write'] } })
 	t.after(() => backend.close())

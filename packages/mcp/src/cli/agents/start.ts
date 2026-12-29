@@ -14,11 +14,11 @@ export function start(
 			env,
 			stdio: quiet ? 'ignore' : 'inherit'
 		})
-		// The terminal sends Ctrl+C to both: the agent decides what it does with it.
-		const ignore = () => {}
 		const pass = (signal: NodeJS.Signals) => child.kill(signal)
+		// A terminal sends Ctrl+C to both: the agent decides what it does with it.
+		const interrupt = process.stdin.isTTY ? () => {} : pass
 		const watch = (method: 'on' | 'off') => {
-			process[method]('SIGINT', ignore)
+			process[method]('SIGINT', interrupt)
 			process[method]('SIGTERM', pass)
 			process[method]('SIGHUP', pass)
 		}

@@ -3,6 +3,7 @@ import type { Command } from '../cli.js'
 import { AGENT_NAMES, connect, disconnect } from './connect.js'
 import { launch, NO_PROMPT } from './launch.js'
 
+export { findProgram } from './find.js'
 export { agentStates, type AgentState } from './state.js'
 
 export const agentCommands: Command[] = [

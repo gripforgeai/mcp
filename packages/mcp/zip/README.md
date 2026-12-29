@@ -10,11 +10,11 @@ The program that connects an AI agent to [GripForge](https://gripforge.ai) over 
 
 ## Use it
 
-Unzip the archive where it can stay: it gives a folder named `gripforge-mcp`. Then give your agent the full path
-of `gripforge-mcp.mjs`. With Claude Code:
+Unzip the archive where it can stay: it gives a folder named `gripforge-mcp`. Then set `GRIPFORGE_API_KEY`, and connect Claude
+Code, or `codex`, `gemini`, `cursor`:
 
 ```sh
-claude mcp add gripforge -e GRIPFORGE_API_KEY=<your key> -- node <folder>/gripforge-mcp/gripforge-mcp.mjs
+node <folder>/gripforge-mcp/gripforge-mcp.mjs connect claude
 ```
 
 With a client that reads a JSON file:

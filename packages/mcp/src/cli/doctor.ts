@@ -1,14 +1,16 @@
 // Says what is ready on this computer, and what to do about the rest: the key and what it may do, the version of this
 // program, the system and the SDK. The key is never shown, nor anything about the account but the rights of the key.
+import { realpathSync } from 'node:fs'
 import { contractFailure, type Failure } from '@gripforgeai/mcp-core'
 import { LocalFailure } from '../local/index.js'
 import type { Program } from '../program.js'
 import { failureOf } from '../proxy/failure.js'
+import { agentStates, findProgram } from './agents/index.js'
 import { CliError, EXIT, type Cli, type Command, type Text } from './cli.js'
 import { gameFolder } from './sdk.js'
 
 interface Check {
-	name: 'program' | 'system' | 'key' | 'rights' | 'sdk' | 'game'
+	name: 'program' | 'system' | 'key' | 'rights' | 'sdk' | 'game' | 'agent' | 'command'
 	/** False when there is something to do. */
 	ok: boolean
 	found: string
@@ -42,7 +44,9 @@ export const doctorCommand: Command = {
 				found: `${process.platform}-${process.arch}, Node ${process.versions.node}`
 			},
 			...(await access(program, cli)),
-			...(await games(program, cli))
+			...(await games(program, cli)),
+			...agents(cli),
+			...otherCommand(cli)
 		]
 		const ok = checks.every((check) => check.ok)
 		const lines = checks.map(({ name, ok, found, fix }) => {
@@ -115,4 +119,48 @@ async function games({ sdk, settings, manifest }: Program, cli: Cli): Promise<Ch
 		checks.push({ name: 'game', ok: false, found: String(said.message), fix })
 	}
 	return checks
+}
+
+/** The agents that are there. Not being connected is a choice: it is only said. */
+function agents(cli: Cli): Check[] {
+	return agentStates(cli)
+		.filter(({ installed }) => installed)
+		.map(({ id, name, connected }) => {
+			if (connected === null) {
+				const text = { en: 'its settings cannot be read', fr: 'réglages illisibles' }
+				return { name: 'agent', ok: false, found: `${name}: ${cli.t(text)}` }
+			}
+			const text = connected
+				? { en: 'connected', fr: 'relié' }
+				: { en: 'not connected', fr: 'pas relié' }
+			const fix = connected ? {} : { fix: `gripforge connect ${id}` }
+			return { name: 'agent', ok: true, found: `${name}: ${cli.t(text)}`, ...fix }
+		})
+}
+
+/** Another program may have the same name, and come first in the PATH: a former version, for example. */
+function otherCommand(cli: Cli): Check[] {
+	try {
+		const first = findProgram('gripforge', { env: cli.env, platform: process.platform })
+		if (!first) return []
+		const path = first.before[0] ?? first.command
+		if (realpathSync(path) === realpathSync(cli.server)) return []
+		return [
+			{
+				name: 'command',
+				ok: true,
+				found: cli.t({
+					en: `"gripforge" starts another program here: ${path}`,
+					fr: `« gripforge » lance ici un autre programme : ${path}`
+				}),
+				fix: cli.t({
+					en: 'To use this one, remove the other, or put this one before it in the PATH.',
+					fr: "Pour prendre celui-ci, retirez l'autre, ou placez celui-ci avant dans le PATH."
+				})
+			}
+		]
+	} catch {
+		// It cannot be read: nothing is known about it.
+		return []
+	}
 }
