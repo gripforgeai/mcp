@@ -167,7 +167,7 @@ export function createSdk({
 			const short = shortened(answer)
 			if (!short) return { version, result: answer, warnings: [] }
 			const place = await store
-				.keepAnswer(input.command, input.project ?? '', answer)
+				.keepAnswer(input.command, input.project ?? '', http.hideKey(answer))
 				.catch(() => 'it could not be written')
 			return { version, result: short, warnings: [warningOf('sdk.answer_cut', place)] }
 		}
@@ -223,7 +223,11 @@ export function createSdk({
 		const isProject = command === 'new' ? answer.ok : answer.code !== 'project_missing'
 		if (isProject && kept !== version.id)
 			await store.keepVersion(project, version.id).catch((error: unknown) => {
-				throw new LocalFailure({ code: 'file.write_failed', detail: systemCode(error) })
+				const place = error instanceof LocalFailure ? error.failure.detail : undefined
+				throw new LocalFailure({
+					code: 'file.write_failed',
+					detail: place ?? systemCode(error)
+				})
 			})
 		return answered(version.id, answer)
 	}

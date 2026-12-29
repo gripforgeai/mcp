@@ -22,6 +22,8 @@ const LONGEST = { command: 10 * 60_000, demo: 60_000 }
 const GRACE = 3000
 /** The same, when this program is gone. */
 const GRACE_ALONE = 1500
+/** After the end of a command, to read what it had written. */
+const REST = 1000
 const LARGEST_ANSWER = 16 * 1024 * 1024
 
 /** A command and all that it starts are one group, stopped together. Windows has no such thing. */
@@ -64,7 +66,15 @@ export function createRunner(env: NodeJS.ProcessEnv) {
 		)
 		children.add(child)
 		// Also when it was killed by something else: what it had started does not stay.
-		child.once('exit', () => signalAll(child, 'SIGKILL'))
+		child.once('exit', () => {
+			signalAll(child, 'SIGKILL')
+			// A process that left the group may keep the output open: its end is not waited for.
+			const late = setTimeout(() => {
+				child.stdout?.destroy()
+				child.stderr?.destroy()
+			}, REST)
+			child.once('close', () => clearTimeout(late))
+		})
 		child.once('close', () => children.delete(child))
 		return child
 	}

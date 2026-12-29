@@ -63,13 +63,24 @@ else if (command === 'new') {
 else if (command === 'check') {
 	const text = readFileSync(file, 'utf8')
 	if (text === 'silent') { console.error('it broke'); process.exit(3) }
-	if (text === 'slow') setInterval(() => {}, 1000)
+	if (text === 'leaves') {
+		// Another group, which keeps the output open.
+		const code = 'setTimeout(() => {}, 20000)'
+		const other = spawn(process.execPath, ['-e', code], { detached: true, stdio: ['ignore', 'inherit', 'inherit'] })
+		other.unref()
+		end({ ok: true, project, other: other.pid })
+	} else if (text === 'secret') end({ ok: false, code: 'project_refused', text: Array(9000).fill(readFileSync(join(project, 'secret'), 'utf8')) })
+	else if (text === 'slow') setInterval(() => {}, 1000)
 	else if (text === 'long') end({ ok: false, code: 'project_refused', report: { issues: Array.from({ length: 5000 }, (_, i) => ({ code: 'x' + i, message: 'm'.repeat(100) })) } })
 	else if (text === '{}') end({ ok: true, project, report: { ok: true, issues: [] } })
 	else end({ ok: false, code: 'project_refused', error: 'One error.', report: { ok: false, issues: [{ code: 'x' }] } })
 } else if (readFileSync(file, 'utf8') === 'stays') {
 	setInterval(() => {}, 1000)
 	process.stdout.write(JSON.stringify(answer({ ok: false, code: 'no_player', pid: process.pid })) + '\\n')
+} else if (readFileSync(file, 'utf8') === 'leaves') {
+	const other = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)'], { detached: true, stdio: ['ignore', 'inherit', 'inherit'] })
+	setInterval(() => {}, 1000)
+	process.stdout.write(JSON.stringify(answer({ ok: true, project, url: 'http://127.0.0.1:9/', other: other.pid })) + '\\n')
 } else if (readFileSync(file, 'utf8') === 'child') {
 	// The server is another process, which does not stop when it is asked to.
 	const code = "process.on('SIGTERM',()=>{});const s=require('http').createServer((q,r)=>r.end('playing'));s.listen(0,'127.0.0.1',()=>console.log(s.address().port))"

@@ -2,6 +2,7 @@
 // them, `.work` holds what is being downloaded or opened, and `.projects` which version each project uses.
 import { createHash, randomUUID } from 'node:crypto'
 import {
+	chmod,
 	link,
 	lstat,
 	lutimes,
@@ -32,6 +33,9 @@ export interface Installed {
 export const RECORD = 'gripforge-install.json'
 /** A version that is installed: never a path, nor one of the folders that start with a dot. */
 const ID = /^(?!\.)[\w.@+-]{1,210}$/
+/** An answer that is kept, or its draft. */
+const ANSWER = /^[a-z]+-[0-9a-f]{16}\.json(?:\.[0-9a-f-]{36})?$/
+const ANSWERS = 20
 const DATE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/
 /**
  * A lock is touched by its owner. When this computer cannot see that program, because it runs on another one or in a
@@ -76,11 +80,15 @@ export function createStore(folder: string) {
 		return isWhole ? { id, kind, tag, path, installedAt, size: size as number } : null
 	}
 
-	/** Makes one of the folders that start with a dot. They are ours: anything else in their place, a link too, goes. */
+	/**
+	 * Makes one of the folders that start with a dot. A link in its place goes, without what it points to; anything else is
+	 * not ours, and stays.
+	 */
 	async function ownFolder(path: string) {
 		await mkdir(folder, { recursive: true })
 		const entry = await lstat(path).catch(() => null)
-		if (entry && !entry.isDirectory()) await rm(path, { force: true })
+		if (entry?.isSymbolicLink()) await rm(path, { force: true })
+		else if (entry && !entry.isDirectory()) throw taken(path)
 		await mkdir(path, { recursive: true })
 	}
 
@@ -93,11 +101,14 @@ export function createStore(folder: string) {
 		/** What is already in the place of a version without being one that was completed: not ours to delete. */
 		async assertFree(id: string) {
 			const path = join(folder, id)
-			const names = await readdir(path).catch((error: unknown) =>
-				systemCode(error) === 'ENOENT' ? [] : null
+			const isAbsent = await lstat(path).then(
+				() => false,
+				(error: unknown) => systemCode(error) === 'ENOENT'
 			)
-			if (names?.length === 0) return
-			throw new LocalFailure({ code: 'sdk.folder_taken', detail: path })
+			if (isAbsent) return
+			// A link, even to nothing or to an empty folder, is something too.
+			const isFolder = await lstat(path).then((entry) => entry.isDirectory())
+			if (!isFolder || (await readdir(path)).length > 0) throw taken(path)
 		},
 
 		/** An empty folder to open an archive into, for this program alone. Under the lock: those left before go. */
@@ -145,14 +156,20 @@ export function createStore(folder: string) {
 			await rename(draft, place)
 		},
 
-		/** Keeps a whole answer for the agent to read, one for each command and project. Gives its path. */
+		/**
+		 * Keeps a whole answer for the agent to read, one for each command and project, for this user alone. The oldest ones
+		 * go. Gives its path.
+		 */
 		async keepAnswer(command: string, project: string, answer: unknown): Promise<string> {
 			await ownFolder(answers)
+			await chmod(answers, 0o700)
 			const name = createHash('sha256').update(project).digest('hex').slice(0, 16)
 			const place = join(answers, `${command}-${name}.json`)
 			const draft = `${place}.${randomUUID()}`
-			await writeFile(draft, `${JSON.stringify(answer, null, 2)}\n`)
+			const text = `${JSON.stringify(answer, null, 2)}\n`
+			await writeFile(draft, text, { flag: 'wx', mode: 0o600 })
 			await rename(draft, place)
+			await removeOldest(answers)
 			return place
 		},
 
@@ -232,7 +249,7 @@ async function holderOf(path: string) {
 		const isHere = typeof pid === 'number' && place === (await placeOfPrograms())
 		// A program that is here holds its lock as long as it runs, also when the computer sleeps.
 		const isAbandoned = isHere
-			? !isRunning(pid) || (await startOf(pid)) !== started
+			? !isRunning(pid) || (await isDead(pid)) || (await startOf(pid)) !== started
 			: Date.now() - mtimeMs > ABANDONED
 		return { owner, isAbandoned }
 	} catch {
@@ -250,10 +267,36 @@ async function placeOfPrograms(): Promise<string> {
 }
 
 /** When a program was started, in ticks: its number may be given again to another one. Null when the system does not say. */
-async function startOf(pid: number): Promise<string | null> {
+const startOf = async (pid: number) => (await statOf(pid))[19] ?? null
+
+/** Ended, but still listed because the program that started it has not looked at its end. */
+const isDead = async (pid: number) => ['Z', 'X'].includes((await statOf(pid))[0] ?? '')
+
+/** What Linux says of a program, from its state. Its name comes before, between brackets, and may hold spaces. */
+async function statOf(pid: number): Promise<string[]> {
 	const text = await readFile(`/proc/${pid}/stat`, 'utf8').catch(() => '')
-	// The name of the program comes before, between brackets, and may hold spaces.
-	return text.slice(text.lastIndexOf(')') + 2).split(' ')[19] ?? null
+	return text.slice(text.lastIndexOf(')') + 2).split(' ')
+}
+
+const taken = (path: string) => new LocalFailure({ code: 'sdk.folder_taken', detail: path })
+
+/** Leaves the latest answers. Only files that this program names so are looked at. */
+async function removeOldest(answers: string) {
+	const names = (await readdir(answers)).filter((name) => ANSWER.test(name))
+	const dated = await Promise.all(
+		names.map(async (name) => {
+			const path = join(answers, name)
+			return {
+				path,
+				age: await lstat(path).then(
+					({ mtimeMs }) => mtimeMs,
+					() => 0
+				)
+			}
+		})
+	)
+	const oldest = dated.sort((a, b) => b.age - a.age).slice(ANSWERS)
+	await Promise.all(oldest.map(({ path }) => rm(path, { force: true })))
 }
 
 function isRunning(pid: number): boolean {

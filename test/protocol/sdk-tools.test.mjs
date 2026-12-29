@@ -477,6 +477,56 @@ test(
 	}
 )
 
+test(
+	'a link in the place of a version, to nothing or to an empty folder, is told and stays',
+	NO_LINKS,
+	async (t) => {
+		const { channel, call, folder } = await setUp(t)
+		channel.publish('v1.2.0')
+		mkdirSync(folder)
+		const place = join(folder, 'v1.2.0')
+		for (const target of [join(folder, 'nothing'), temporary(t)]) {
+			symlinkSync(target, place)
+			await assert.rejects(call('sdk_download'), (error) => {
+				assert.deepEqual(error.failure, { code: 'sdk.folder_taken', detail: place })
+				return true
+			})
+			assert.ok(lstatSync(place).isSymbolicLink())
+			rmSync(place)
+		}
+		assert.ok(!channel.journal().some((path) => path.endsWith('.gz')))
+	}
+)
+
+test('a file of the user that has the name of one of our folders is told and stays', async (t) => {
+	const { channel, call, folder } = await setUp(t)
+	channel.publish('v1.2.0')
+	mkdirSync(folder)
+	const put = (name) => writeFileSync(join(folder, name), 'mine')
+	const isThere = (name) => assert.equal(readFileSync(join(folder, name), 'utf8'), 'mine')
+	put('.work')
+	await assert.rejects(call('sdk_download'), (error) => {
+		assert.deepEqual(error.failure, { code: 'sdk.folder_taken', detail: join(folder, '.work') })
+		return true
+	})
+	isThere('.work')
+	rmSync(join(folder, '.work'))
+	await call('sdk_download')
+	const project = join(temporary(t), 'castle')
+	put('.projects')
+	await assert.rejects(
+		call('sdk_run', { command: 'new', project }),
+		refused('file.write_failed', /\.projects$/)
+	)
+	isThere('.projects')
+	rmSync(join(folder, '.projects'))
+	put('.answers')
+	writeFileSync(join(project, 'project.gripforge'), 'long')
+	const { warnings } = await call('sdk_run', { command: 'check', project })
+	assert.match(warnings[0].message, /could not be written/)
+	isThere('.answers')
+})
+
 /** A channel whose archive waits for `open()`. */
 function gate() {
 	let open
@@ -618,6 +668,27 @@ test(
 	}
 )
 
+test('a program that has ended, and that nobody has looked at, holds no lock', LINUX, async (t) => {
+	const { channel, call, folder } = await setUp(t, { patience: 5000 })
+	channel.publish('v1.2.0')
+	// A shell that becomes another program never looks at the end of what it had started.
+	const parent = spawn('sh', ['-c', 'sh -c "echo \\$\\$; read go" <&3 & exec sleep 60'], {
+		stdio: ['ignore', 'pipe', 'inherit', 'pipe']
+	})
+	t.after(() => parent.kill('SIGKILL'))
+	const pid = Number(String((await once(parent.stdout, 'data'))[0]))
+	const lock = join(folder, '.work/v1.2.0.lock')
+	const holder = await holding(t, folder, 'v1.2.0')
+	const owner = JSON.parse(readFileSync(lock, 'utf8'))
+	holder.kill('SIGKILL')
+	const fields = () => readFileSync(`/proc/${pid}/stat`, 'utf8').split(') ')[1].split(' ')
+	const started = fields()[19]
+	parent.stdio[3].write('go\n')
+	while (fields()[0] !== 'Z') await setTimeout(20)
+	writeFileSync(lock, JSON.stringify({ ...owner, pid, started }))
+	assert.equal((await call('sdk_download')).status, 'installed')
+})
+
 test('a lock taken by another program in the meantime: nothing is put in place without it', async (t) => {
 	const door = gate()
 	const { channel, call, folder } = await setUp(t, { disturb: door.disturb })
@@ -721,6 +792,50 @@ test('a long answer is cut, in the same form, and is whole in a file', async (t)
 	assert.equal(JSON.parse(readFileSync(place, 'utf8')).report.issues.length, 5000)
 	assert.deepEqual((await run('list')).warnings, [])
 })
+
+test('the whole answer is for this user alone, without the key, and the oldest ones go', async (t) => {
+	const { run, project, folder } = await installed(t)
+	const answers = join(folder, '.answers')
+	mkdirSync(answers, { mode: 0o755 })
+	const old = new Date(Date.now() - 3_600_000)
+	for (let i = 0; i < 30; i++) {
+		const path = join(answers, `check-${String(i).padStart(16, '0')}.json`)
+		writeFileSync(path, '{}')
+		utimesSync(path, old, old)
+	}
+	writeFileSync(join(answers, 'mine.txt'), 'mine')
+	await run('new', { project })
+	writeFileSync(join(project, 'project.gripforge'), 'secret')
+	writeFileSync(join(project, 'secret'), `before ${KEY} after`)
+	const { warnings } = await run('check', { project })
+	const [, place] = /\((.+)\)$/.exec(warnings[0].message)
+	const text = readFileSync(place, 'utf8')
+	assert.match(text, /before .* after/)
+	assert.ok(!text.includes(KEY))
+	assert.equal(readdirSync(answers).length, 21)
+	assert.ok(existsSync(join(answers, 'mine.txt')))
+	if (process.platform === 'win32') return
+	assert.equal(statSync(place).mode & 0o777, 0o600)
+	assert.equal(statSync(answers).mode & 0o777, 0o700)
+})
+
+test(
+	'a process that left the group and keeps the output open is not waited for',
+	NO_LINKS,
+	async (t) => {
+		const { run, project } = await installed(t)
+		await run('new', { project })
+		writeFileSync(join(project, 'project.gripforge'), 'leaves')
+		const start = Date.now()
+		for (const command of ['check', 'demo']) {
+			const { result } = await run(command, { project })
+			t.after(() => process.kill(result.other, 'SIGKILL'))
+			assert.equal(result.ok, true)
+			if (command === 'demo') await run('stop', { project })
+		}
+		assert.ok(Date.now() - start < 10_000, `${Date.now() - start} ms`)
+	}
+)
 
 test('a command that gives no answer fails, with what it said last', async (t) => {
 	const { run, project } = await installed(t)
