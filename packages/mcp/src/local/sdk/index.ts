@@ -221,15 +221,35 @@ export function createSdk({
 					)
 		// A path without a project has no version to keep.
 		const isProject = command === 'new' ? answer.ok : answer.code !== 'project_missing'
-		if (isProject && kept !== version.id)
-			await store.keepVersion(project, version.id).catch((error: unknown) => {
-				const place = error instanceof LocalFailure ? error.failure.detail : undefined
-				throw new LocalFailure({
-					code: 'file.write_failed',
-					detail: place ?? systemCode(error)
-				})
-			})
+		if (isProject && kept !== version.id) await keep(project, version.id)
 		return answered(version.id, answer)
+	}
+
+	/** The version that runs the project of a folder: the one it keeps, else the latest release. Nothing is written. */
+	async function projectVersion(folder: string) {
+		if (!variant) throw unsupported()
+		const project = await projectAt(folder)
+		const kept = await store.versionOf(project)
+		return { project, kept, version: await versionFor(undefined, kept ?? undefined) }
+	}
+
+	/** Moves the project of a folder to an installed version. */
+	async function use(asked: string, folder: string) {
+		if (!variant) throw unsupported()
+		const project = await projectAt(folder)
+		const version = await versionFor(asked)
+		await keep(project, version.id)
+		return { project, version }
+	}
+
+	async function keep(project: string, version: string) {
+		await store.keepVersion(project, version).catch((error: unknown) => {
+			const place = error instanceof LocalFailure ? error.failure.detail : undefined
+			throw new LocalFailure({
+				code: 'file.write_failed',
+				detail: place ?? systemCode(error)
+			})
+		})
 	}
 
 	/** @param kept version of the project: another one is never taken in its place without being asked. */
@@ -256,6 +276,12 @@ export function createSdk({
 		list,
 		download,
 		run,
+		projectVersion,
+		use,
+		keep,
+		/** Versions on this computer, from the last installed to the first. */
+		installed: store.list,
+		supported: variant !== null,
 		/** Nothing goes on without this program: no download, no game served. */
 		close() {
 			installer.close()
