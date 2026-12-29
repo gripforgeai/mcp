@@ -273,6 +273,9 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: the command `gripforge`, the same program as `gripforge-mcp`, for a person or a script. `connect` and `disconnect` an agent,
   start `claude` or `codex` connected, install the SDK of games and run its commands with `sdk`, list the `tools` and `call` one with the
   same confirmations as an agent, and `doctor`. Help in English and in French, `--json`, exit codes.
+- Changed: `gripforge call` and the recipes ask for a clear yes before `share`, `unshare`, `trash`, `roll_back` and `accept` of `game_save`,
+  before `asset_update` changes the licenses, and before either takes an image off a page, as their descriptions already said.
+- Fixed: Ctrl+C reached twice the program started by `gripforge sdk`, `claude` or `codex` when their input was a file or a pipe.
 - Changed: `gripforge-mcp` with an argument, or typed in a terminal, runs as `gripforge` instead of waiting for an agent.
 
 ## 0.1.168

@@ -27,8 +27,9 @@ What the check refuses:
 - a `call` to a tool that does not exist, or whose `arguments` its schema refuses. A value read in an answer before, or given
   by the user, is written `$fixture.name`, as in the examples of a tool;
 - in a step without `needs_yes`: a call to a tool that writes with the scope `publish`, `delete`, `team` or `spend`, a call
-  with `confirm`, and a call that gives `current_version` or `overwrite`, whatever its tool. A tool in two steps is apart: its
-  call without `confirm` only announces. Reading needs no yes, whatever the scope it takes;
+  with `confirm`, and a call that gives `current_version` or `overwrite`, whatever its tool. The same for `share`, `unshare`,
+  `trash`, `roll_back` and `accept` in `game_save`, `licenses` in `asset_update`, and an image that either takes off a page.
+  A tool in two steps is apart: its call without `confirm` only announces. Reading needs no yes, whatever the scope it takes;
 - a call with `confirm` that no step before makes without it: the first call announces, the second one acts;
 - a text that names a tool or a recipe (`mcp/guides/<id>`) that does not exist, or in one language only;
 - a number of credits or an amount of money: only an answer of the server knows a price;
@@ -60,8 +61,9 @@ paragraphe de la page : c'est ce que montre `doc_search`.
 Le contrôle refuse : un appel à un outil qui n'existe pas ou dont le schéma refuse les arguments (une valeur lue dans une
 réponse d'avant, ou donnée par l'utilisateur, s'écrit `$fixture.nom`) ; dans une étape sans `needs_yes`, un appel à un outil
 qui écrit avec la portée `publish`, `delete`, `team` ou `spend`, un appel avec `confirm`, et un appel qui donne
-`current_version` ou `overwrite`, quel que soit l'outil (un outil en deux temps est à part : son appel sans `confirm` ne fait
-qu'annoncer, et lire ne demande aucun oui) ; un appel avec `confirm` qu'aucune étape d'avant ne fait sans lui ; un texte qui
+`current_version` ou `overwrite`, quel que soit l'outil, de même que `share`, `unshare`, `trash`, `roll_back` et
+`accept` dans `game_save`, `licenses` dans `asset_update` et une image que l'un des deux retire d'une page
+(un outil en deux temps est à part : son appel sans `confirm` ne fait qu'annoncer, et lire ne demande aucun oui) ; un appel avec `confirm` qu'aucune étape d'avant ne fait sans lui ; un texte qui
 nomme un outil ou une recette qui n'existe pas, ou dans une seule langue ; un nombre de crédits ou une somme d'argent ; une
 section dont l'`id` n'est pas le nom que le serveur lui donne, ou un titre dans un texte ; une recette que ni les consignes ni
 la description d'un outil ne nomment.

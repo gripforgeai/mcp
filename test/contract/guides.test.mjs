@@ -10,6 +10,7 @@ import {
 	GUIDES_DOC_ID,
 	LIMITS,
 	loadContract,
+	needsYes,
 	sectionIdOf,
 	STEPS_SECTION,
 	textsOfGuide
@@ -26,6 +27,7 @@ import {
 	spendingTool,
 	startTool
 } from '#support/contract.mjs'
+import { readManifest } from '#support/fake-backend/index.mjs'
 
 const texts = (en) => ({ en, fr: `${en} (fr)` })
 const step = (tool, given, changes = {}) => ({
@@ -226,6 +228,32 @@ test('a call that makes a version current or replaces a file waits for a yes, wh
 	assert.deepEqual(of({ asset_id: 'a', current_version: 3 }), refused)
 	assert.deepEqual(of({ asset_id: 'a', overwrite: true }), refused)
 	assert.deepEqual(of({ asset_id: 'a', current_version: 3 }, { needs_yes: true }), [])
+})
+
+test('the calls of a game and of an asset that decide for the user wait for a yes, and no other', () => {
+	const { tools } = readManifest()
+	const asks = (name, given) =>
+		needsYes(
+			tools.find((tool) => tool.name === name),
+			given
+		)
+	const { command } = tools.find(({ name }) => name === 'game_save').input.properties
+	assert.deepEqual(
+		command.enum.filter((one) => asks('game_save', { command: one })),
+		['trash', 'accept', 'roll_back', 'share', 'unshare']
+	)
+	const add = [{ upload_id: 'a' }, { media_id: 'b', caption: null }]
+	const remove = [...add, { media_id: 'c', remove: true }]
+	assert.equal(asks('game_save', { command: 'present', page: { media: add } }), false)
+	assert.equal(asks('game_save', { command: 'present', page: { media: remove } }), true)
+	assert.equal(asks('asset_update', { asset_id: 'a', media: add }), false)
+	assert.equal(asks('asset_update', { asset_id: 'a', media: remove }), true)
+	assert.equal(asks('asset_update', { asset_id: 'a', licenses: ['cc0'] }), true)
+	// A new asset has no license yet: nothing is replaced.
+	assert.equal(asks('upload_finish', { upload_id: 'a', licenses: ['cc0'] }), false)
+	// The command does not check the arguments before: the server refuses them.
+	for (const given of [{}, { page: null }, { page: { media: {} } }, { media: [null] }])
+		for (const name of ['game_save', 'asset_update']) assert.equal(asks(name, given), false)
 })
 
 test('a tool in two steps announces first: the call with confirm comes after the same call without it', () => {

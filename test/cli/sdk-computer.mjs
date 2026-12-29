@@ -43,5 +43,5 @@ export async function computer(t) {
 		const [code] = await once(child, 'close')
 		return { code, out, err }
 	}
-	return { channel, home, game, run }
+	return { channel, home, game, env, run }
 }
