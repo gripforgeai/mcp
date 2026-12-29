@@ -10,6 +10,8 @@ Plan a game, install the SDK, then create the base project, follow the plan, che
 
 > **Planned.** Not available yet: `game_plan`. A step that calls one of them can only be done once the tool is in your list.
 
+> Not available yet, and only named on this page: `game_list`, `game_publish`, `game_save`, `game_sync`. No step calls them.
+
 **Which engine?** Today, a game is coded with GripForge and its gamekits only. Godot, Unreal and Unity are coming soon. If the user wants one of them, say so before starting anything: see the section on other engines.
 
 The SDK holds the kits, the templates to read, the compiler that checks, and the player for the browser. Its tools need the local program: the hosted server alone has none of them. Only the plan needs a key; the rest needs none, and sends nothing. Today the SDK exists for Linux x64 only: when `supported` is false, say so and stop.
@@ -185,6 +187,37 @@ Coding a game with GripForge in Godot, Unreal or Unity is coming soon, not avail
 - The same game with the gamekits of GripForge, by the steps of this recipe.
 - Their assets, to use in their own engine: `mcp/guides/export`, with a key. A 3D model or an animation is a GLB file; a texture, a sky or an image comes as its image files, which `asset_get` lists. Keep `textures` on `normal`: the lighter copy is in KTX2, which an engine may not read. A HUD and a visual effect are made for a GripForge game. Nothing is converted to FBX nor to the own format of an engine: the user checks that theirs imports GLB.
 
+## On GripForge
+
+When `game_list` is in your list, a game can be kept on GripForge, with its versions, and worked on there or on this computer. It is the same game: what one side sends, the other one receives.
+
+- **Create, rename, trash, take out:** `game_save`. Permanent deletion is on the site only.
+- **Go back:** `roll_back` with a `version_id` of `game_list`. It adds a version, and erases none.
+- **`base`** is the `head` that the user saw. If the game has changed since, nothing is done: `game.changed`. Show what is new, and ask again.
+
+**Make or change it by a sentence.** The generator is `game.build`, started by `generation_start` once `generator_get` knows it: read its schema first. Example of `params`:
+
+```json
+{ "gameId": "<game_id>", "prompt": "Dig a moat around the castle.", "sources": { "games": ["<game_id>"], "assets": ["<asset_id>"] } }
+```
+
+To make a game, first `game_plan`, then its job in `planJobId`. To change one, `prompt` is enough. `sources`, also in `game_plan`, names what to draw from: other games and assets of the user, only those they agree to. They are read, never changed. The cost follows the same rules as any start. The job gives a `branch` and a `summary` in `result.values`. When the branch is not `main`, nothing in the game has changed yet: tell the summary, let the user look, by the `url` or by `pull` with that `branch`, then `accept` only after a clear yes. If both sides changed the same place, `game.merge_conflict` says which files.
+
+**On this computer.** `game_sync` needs the local program, Git, and Git LFS for the models, images and sounds. It is reserved to subscribers and costs nothing. `clone` once, then `pull` before working and `push` after. Send your own work to a branch, such as `moat`, rather than to `main`: the user accepts it like any other. Never put a key nor a token in the address of the repository: the tool asks for a short right each time, and keeps none. `push` with a `message` commits every change of the folder: show the list to the user first when it may hold something private. In the folder, `sdk_run` checks and plays.
+
+## Publish the game
+
+When `game_publish` is in your list. One publication is one version, frozen from one commit: one archive, always in the same form, with one target or several (`web`, Windows, macOS, Linux, Android, a server). It is built again from the commit: an archive made on this computer is not taken.
+
+1. Ask which targets the user wants: each one has its price. Do not add any.
+2. Call without `confirm`: nothing starts. `confirmation.parts` gives the price of each target, `credits` the whole. Tell both.
+3. If the warning `game.first_free` is there, say it before the cost: the first game for the web can be published without paying, only from its page on the site. Give the link.
+4. After a clear yes, call again with `confirm`, then `job_get`. `game_list` with `game_id` gives the archive, its SHA-256, and `play_url` for the web.
+
+Adding a target later: the same `version`, with the new target only. It completes the same publication, and only that target is paid. A target that is not open answers `game.target_unavailable`. A published version never changes: for a game that has changed, a new version.
+
+The SDK makes the same archive on the computer of a subscriber, without any cost, when the installed version has that command: `sdk_run` tells which ones it has.
+
 ## Versions
 
 Versions are installed side by side, each in its own folder. A project keeps the one it was first used with, on this computer; to move it, give `version` once to `sdk_run`, then check it. Nothing is updated by itself: when `sdk_list` shows a newer current version, say so, and let the user decide. To remove a version, the user deletes its folder.
@@ -195,4 +228,4 @@ To put an asset of GripForge in the folder of the game: `mcp/guides/export`. Mak
 
 ## What it does not do
 
-`check` reads the format, the kits and their settings; a rule of the game that is wrong only shows when playing. The game is served on this computer only: it is not published, and nobody else can open its address.
+`check` reads the format, the kits and their settings; a rule of the game that is wrong only shows when playing. `demo` serves the game on this computer only: nobody else can open its address.

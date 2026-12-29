@@ -4,7 +4,7 @@
 
 **Start a generation**
 
-Start a generation or an asset process of generator_list. It starts at once when it costs nothing or when the weekly usage of the subscription pays: do not ask. If credits or an included creation would pay, nothing starts: say the cost of confirmation, get a clear yes from the user, then call again with confirm. Recipe: doc_get mcp/guides/generate.
+Start a generation or an asset process of generator_list. It starts at once when it costs nothing or when the weekly usage of the subscription pays: do not ask. If credits or an included creation would pay, nothing starts: say the cost of confirmation, get a clear yes from the user, then call again with confirm. Recipe: mcp/guides/generate.
 
 |  |  |
 | --- | --- |
@@ -72,6 +72,9 @@ Start a generation or an asset process of generator_list. It starts at once when
 | `confirmation.units.total` | `integer` | yes | Out of how many. |
 | `confirmation.out_of_pack` | `string[]` | yes | Options asked for that stop an included creation from paying. |
 | `confirmation.confirm` | `string` | yes | After a clear yes of the user to this cost, call again with the same arguments and this value. |
+| `confirmation.parts` | `object[]` | no | When several things are paid at once, such as the targets of a game: the price of each. |
+| `confirmation.parts[].part` | `string` | yes |  |
+| `confirmation.parts[].credits` | `number` | yes |  |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
@@ -93,7 +96,7 @@ Start a generation or an asset process of generator_list. It starts at once when
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
-| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
+| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, changed a pack, a project, a game or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, game_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
 
 ## Examples
 

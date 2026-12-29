@@ -4,7 +4,7 @@
 
 **SDK of games: versions**
 
-The GripForge SDK, to make games on this computer: versions to download, with their size, those installed, the folder, the games being played. Downloads nothing. supported is false when no version exists for this system. Recipe: doc_get mcp/guides/game.
+The GripForge SDK, to make games on this computer: versions to download, with their size, those installed, the folder, the games being played. supported is false when no version exists for this system. Recipe: mcp/guides/game.
 
 |  |  |
 | --- | --- |

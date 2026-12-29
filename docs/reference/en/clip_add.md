@@ -4,7 +4,7 @@
 
 **Put an animation on a model**
 
-Add clips of an animation asset of the user, body or face, to a 3D model, bones matched by name. Makes a new version, which does not become the current one. Bones that the model lacks are left out. Returns an import job: read it with job_get. Recipe: doc_get mcp/guides/elements.
+Add clips of an animation asset of the user, body or face, to a 3D model, bones matched by name. Makes a new version, which does not become the current one. Bones that the model lacks are left out. Returns an import job. Recipe: mcp/guides/elements.
 
 |  |  |
 | --- | --- |
@@ -88,7 +88,7 @@ Add clips of an animation asset of the user, body or face, to a 3D model, bones 
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
 | `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
-| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, changed a pack, a project or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
+| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, changed a pack, a project, a game or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, game_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
 
 ## Examples
 

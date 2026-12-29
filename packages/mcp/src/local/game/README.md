@@ -1,0 +1,44 @@
+# game
+
+`game_sync`: a game of GripForge in a folder of this computer, with the Git that the user has. Planned: it is not listed until the hosted
+server answers.
+
+| File        | Role                                                                                          |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| `sync.ts`   | The three commands: clone, pull, push. What is refused, and what is only told.                |
+| `access.ts` | The right to read or write one game: asked of the hosted server, checked, never kept.         |
+| `git.ts`    | Runs Git: its settings and its environment, how it is stopped, what it said without a secret. |
+
+**The token.** One for each command, for one game, and for one branch when it writes. It goes to Git by the environment of that
+process, as a setting that only holds for the address of the game: not in the address of the repository, not in an argument, which
+every user of the computer can read, not in a file. The variables that make Git write what goes through (`GIT_TRACE…`) are taken out, and
+the token is taken out of what Git says. The key of the user never goes to Git. The hooks of the clone run during a push, as they
+do with Git alone: they are not in what GripForge sends, only this computer can add one.
+
+**Where Git goes.** To the address that the server gives, encrypted, without following a redirect, and by no other protocol. Before `pull` and
+`push`, the address of the clone must still be that one: otherwise nothing is sent. The big files too: a `.lfsconfig` in the game
+changes nothing.
+
+**Nothing is replaced.** A clone is made beside its place and moved there once complete. `pull` only goes forward (`--ff-only`), and Git refuses
+to write over a change that is in no commit. `push` never forces. When both sides changed, the tool stops there: merging is for the
+user and the agent, with Git.
+
+**Big files.** Models, images and sounds are kept by Git LFS. They are downloaded once the folder is in place: if that fails, the game is
+there, the answer says what is missing, and `pull` asks for it again. Without Git LFS, `push` is refused, since a model would go into
+the history.
+
+**Français.** `game_sync` : un jeu de GripForge dans un dossier du poste, avec le Git de l'utilisateur. Prévu : il n'est pas listé tant que le
+serveur ne répond pas. `sync.ts` porte les trois commandes, `access.ts` le droit de lire ou d'écrire un jeu, `git.ts` lance Git.
+
+- **Le jeton.** Un par commande, pour un jeu, et pour une branche quand il écrit. Il va à Git par l'environnement de ce processus, comme un
+  réglage qui ne vaut que pour l'adresse du jeu : ni dans l'adresse du dépôt, ni dans un argument, que tout utilisateur du poste peut
+  lire, ni dans un fichier. Les variables qui font écrire à Git ce qui passe (`GIT_TRACE…`) sont retirées, et le jeton est retiré de ce que
+  dit Git. La clé de l'utilisateur ne va jamais à Git. Les hooks du clone tournent pendant un push, comme avec Git seul : GripForge
+  n'en envoie pas, seul ce poste peut en ajouter.
+- **Où va Git.** À l'adresse que donne le serveur, chiffrée, sans suivre de redirection, par aucun autre protocole. Avant `pull` et `push`,
+  l'adresse du clone doit être restée la même : sinon rien ne part. Les gros fichiers aussi : un `.lfsconfig` dans le jeu n'y change rien.
+- **Rien n'est remplacé.** Un clone se fait à côté de sa place, puis y est mis une fois complet. `pull` ne fait qu'avancer, et Git refuse
+  d'écrire sur un changement qui n'est dans aucun commit. `push` ne force jamais. Si les deux côtés ont changé, l'outil s'arrête :
+  fusionner revient à l'utilisateur et à l'agent, avec Git.
+- **Gros fichiers.** Les modèles, images et sons sont gardés par Git LFS, et téléchargés une fois le dossier en place : en cas d'échec, le jeu
+  est là, la réponse dit ce qui manque, et `pull` le redemande. Sans Git LFS, `push` est refusé : un modèle irait dans l'historique.

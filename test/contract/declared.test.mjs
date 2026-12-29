@@ -41,11 +41,11 @@ const HOSTED = {
 	create: ['generation_open', 'generation_start', 'generator_get', 'generator_list'],
 	studios: ['studio_open'],
 	jobs: ['job_get', 'job_list'],
-	game: ['game_plan'],
+	game: ['game_list', 'game_plan', 'game_publish', 'game_save'],
 	docs: ['doc_get', 'doc_search']
 }
 
-test('the tools are declared in their category, and every one but the plan of a game is served', () => {
+test('the tools are declared in their category, and every one but those of a game on GripForge is served', () => {
 	for (const [id, names] of Object.entries(HOSTED))
 		assert.deepEqual(
 			namesWhere(({ category, runs }) => category === id && runs === 'hosted'),
@@ -58,18 +58,19 @@ test('the tools are declared in their category, and every one but the plan of a 
 	const sdk = ['sdk_download', 'sdk_list', 'sdk_run']
 	assert.deepEqual(
 		namesWhere(({ category, runs }) => category === 'game' && runs === 'local'),
-		sdk
+		['game_sync', ...sdk]
 	)
 	// They never call the server, so no key is needed: only a local tool may say so.
 	assert.deepEqual(
 		namesWhere(({ access }) => access.scope === 'none'),
 		sdk
 	)
-	assert.equal(tools.length, Object.values(HOSTED).flat().length + LOCAL.length + sdk.length)
-	// Each one has its code and its tests on the hosted server, or in the local program. No server plans a game yet.
+	assert.equal(tools.length, Object.values(HOSTED).flat().length + LOCAL.length + sdk.length + 1)
+	// Each one has its code and its tests on the hosted server, or in the local program. No server keeps, plans nor
+	// publishes a game yet.
 	assert.deepEqual(
 		namesWhere(({ availability }) => availability !== 'stable'),
-		['game_plan']
+		['game_list', 'game_plan', 'game_publish', 'game_save', 'game_sync']
 	)
 })
 
@@ -82,7 +83,12 @@ test('three doors are always loaded: assets, generators and documentation', () =
 
 test('a key needs more than reading only for what writes, publishes, spends or deletes', () => {
 	const withScope = (scope) => namesWhere(({ access }) => access.scope === scope)
-	assert.deepEqual(withScope('spend'), ['account_update', 'game_plan', 'generation_start'])
+	assert.deepEqual(withScope('spend'), [
+		'account_update',
+		'game_plan',
+		'game_publish',
+		'generation_start'
+	])
 	assert.deepEqual(withScope('publish'), ['asset_publish'])
 	assert.deepEqual(withScope('delete'), ['asset_delete', 'project_delete'])
 	// The team has its own scope, even to read it: it gives the addresses of other people.
@@ -93,6 +99,8 @@ test('a key needs more than reading only for what writes, publishes, spends or d
 		'asset_upload',
 		'clip_add',
 		'clip_extract',
+		'game_save',
+		'game_sync',
 		'material_extract',
 		'material_update',
 		'media_upload',
@@ -242,6 +250,8 @@ test('a storage over its limit also stops a change of an asset and its download 
 			'asset_upload',
 			'clip_add',
 			'clip_extract',
+			'game_save',
+			'game_sync',
 			'generation_start',
 			'material_extract',
 			'material_update',
@@ -345,7 +355,7 @@ test('a file that has not the shape of a sky says which shapes do, and where a p
 test('when what pays has changed, nothing was charged and the same key starts again without the old agreement', () => {
 	assert.deepEqual(
 		namesWhere(({ errors }) => errors.includes('credits.payment_changed')),
-		['game_plan', 'generation_start']
+		['game_plan', 'game_publish', 'generation_start']
 	)
 	const { en, fr } = fix('credits.payment_changed')
 	assert.match(en, /^Nothing was started nor charged.*same idempotency_key.*without confirm/s)
@@ -384,7 +394,7 @@ test('there is no quote: no tool prices a start beforehand, and none takes a hig
 	// The only tools that spend: the other one of this scope changes a setting.
 	assert.deepEqual(
 		namesWhere(({ cost }) => cost !== 'free'),
-		['game_plan', 'generation_start']
+		['game_plan', 'game_publish', 'generation_start']
 	)
 })
 

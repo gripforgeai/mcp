@@ -28,8 +28,8 @@
     "fr": "SDK de jeux : versions"
   },
   "description": {
-    "en": "The GripForge SDK, to make games on this computer: versions to download, with their size, those installed, the folder, the games being played. Downloads nothing. supported is false when no version exists for this system. Recipe: doc_get mcp/guides/game.",
-    "fr": "Le SDK GripForge, pour faire des jeux sur ce poste : versions à télécharger, avec leur taille, celles installées, le dossier, les jeux en cours. Ne télécharge rien. supported est faux quand aucune version n'existe pour ce système. Recette : doc_get mcp/guides/game."
+    "en": "The GripForge SDK, to make games on this computer: versions to download, with their size, those installed, the folder, the games being played. supported is false when no version exists for this system. Recipe: mcp/guides/game.",
+    "fr": "Le SDK GripForge, pour faire des jeux sur ce poste : versions à télécharger, avec leur taille, celles installées, le dossier, les jeux en cours. Ne télécharge rien. supported est faux quand aucune version n'existe pour ce système. Recette : mcp/guides/game."
   },
   "input": {
     "type": "object",

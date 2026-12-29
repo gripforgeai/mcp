@@ -10,6 +10,8 @@ Préparer le plan d'un jeu, installer le SDK, créer le projet de base, suivre l
 
 > **Prévu.** Pas encore disponible : `game_plan`. Une étape qui en appelle un ne se fait qu'une fois l'outil dans votre liste.
 
+> Pas encore disponibles, et seulement nommés dans cette page : `game_list`, `game_publish`, `game_save`, `game_sync`. Aucune étape ne les appelle.
+
 **Quel moteur ?** Aujourd'hui, un jeu se code seulement avec GripForge et ses gamekits. Godot, Unreal et Unity arrivent très prochainement. Si l'utilisateur veut l'un d'eux, le dire avant de commencer quoi que ce soit : voir la section sur les autres moteurs.
 
 Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et le lecteur pour le navigateur. Ses outils demandent le programme local : le serveur hébergé seul n'en a aucun. Seul le plan demande une clé ; le reste n'en demande pas et n'envoie rien. Le SDK n'existe aujourd'hui que pour Linux x64 : quand `supported` est faux, le dire et s'arrêter.
@@ -185,6 +187,37 @@ Coder un jeu avec GripForge en Godot, Unreal ou Unity arrive très prochainement
 - Le même jeu avec les gamekits de GripForge, par les étapes de cette recette.
 - Ses assets, pour s'en servir dans son moteur : `mcp/guides/export`, avec une clé. Un modèle 3D ou une animation est un fichier GLB ; une texture, un ciel ou une image vient avec ses fichiers d'image, que liste `asset_get`. Laisser `textures` sur `normal` : la copie allégée est en KTX2, qu'un moteur peut ne pas lire. Un HUD et un effet visuel sont faits pour un jeu GripForge. Rien n'est converti en FBX ni dans le format propre à un moteur : l'utilisateur vérifie que le sien importe le GLB.
 
+## Sur GripForge
+
+Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, avec ses versions, et se travailler là ou sur ce poste. C'est le même jeu : ce qu'un côté envoie, l'autre le reçoit.
+
+- **Créer, renommer, mettre à la corbeille, en sortir :** `game_save`. La suppression définitive se fait seulement sur le site.
+- **Revenir en arrière :** `roll_back` avec un `version_id` de `game_list`. Cela ajoute une version, et n'en efface aucune.
+- **`base`** est le `head` que l'utilisateur a vu. Si le jeu a changé depuis, rien n'est fait : `game.changed`. Montrer ce qui est nouveau, et redemander.
+
+**Le faire ou le modifier par une phrase.** Le générateur est `game.build`, lancé par `generation_start` dès que `generator_get` le connaît : lire d'abord son schéma. Exemple de `params` :
+
+```json
+{ "gameId": "<game_id>", "prompt": "Creuse des douves autour du château.", "sources": { "games": ["<game_id>"], "assets": ["<asset_id>"] } }
+```
+
+Pour faire un jeu, d'abord `game_plan`, puis son travail dans `planJobId`. Pour en modifier un, `prompt` suffit. `sources`, aussi dans `game_plan`, nomme où puiser : d'autres jeux et des assets de l'utilisateur, seulement ceux qu'il accepte. Ils sont lus, jamais modifiés. Le coût suit les mêmes règles que tout lancement. Le travail donne une `branch` et un `summary` dans `result.values`. Quand la branche n'est pas `main`, rien n'a encore changé dans le jeu : dire le résumé, laisser l'utilisateur regarder, par l'`url` ou par `pull` avec cette `branch`, puis `accept` seulement après un oui clair. Si les deux côtés ont changé au même endroit, `game.merge_conflict` dit quels fichiers.
+
+**Sur ce poste.** `game_sync` demande le programme local, Git, et Git LFS pour les modèles, images et sons. Il est réservé aux abonnés et ne coûte rien. `clone` une fois, puis `pull` avant de travailler et `push` après. Envoyer votre propre travail sur une branche, comme `moat`, plutôt que sur `main` : l'utilisateur l'accepte comme une autre. Ne jamais mettre une clé ni un jeton dans l'adresse du dépôt : l'outil demande un droit court à chaque fois, et n'en garde aucun. `push` avec un `message` fait un commit de tous les changements du dossier : en montrer d'abord la liste à l'utilisateur quand il peut contenir quelque chose de privé. Dans le dossier, `sdk_run` vérifie et fait jouer.
+
+## Publier le jeu
+
+Quand `game_publish` est dans votre liste. Une publication est une version, figée depuis un commit : une seule archive, toujours à la même forme, avec une ou plusieurs cibles (`web`, Windows, macOS, Linux, Android, un serveur). Elle est reconstruite depuis le commit : une archive faite sur ce poste n'est pas prise.
+
+1. Demander quelles cibles l'utilisateur veut : chacune a son prix. N'en ajouter aucune.
+2. Appeler sans `confirm` : rien ne part. `confirmation.parts` donne le prix de chaque cible, `credits` le tout. Dire les deux.
+3. Si l'avertissement `game.first_free` est là, le dire avant le coût : le premier jeu pour le web peut être publié sans payer, seulement depuis sa page sur le site. Donner le lien.
+4. Après un oui clair, rappeler avec `confirm`, puis `job_get`. `game_list` avec `game_id` donne l'archive, son SHA-256, et `play_url` pour le web.
+
+Ajouter une cible plus tard : la même `version`, avec la nouvelle cible seulement. Elle complète la même publication, et seule cette cible est payée. Une cible qui n'est pas ouverte répond `game.target_unavailable`. Une version publiée ne change jamais : pour un jeu qui a changé, une nouvelle version.
+
+Le SDK fait la même archive sur le poste d'un abonné, sans aucun coût, quand la version installée a cette commande : `sdk_run` dit lesquelles elle a.
+
 ## Versions
 
 Les versions s'installent côte à côte, chacune dans son dossier. Un projet garde celle avec laquelle il a d'abord servi, sur ce poste ; pour l'en changer, donner `version` une fois à `sdk_run`, puis le vérifier. Rien ne se met à jour tout seul : quand `sdk_list` montre une version courante plus récente, le dire, et laisser l'utilisateur décider. Pour retirer une version, l'utilisateur supprime son dossier.
@@ -195,4 +228,4 @@ Pour mettre un asset de GripForge dans le dossier du jeu : `mcp/guides/export`. 
 
 ## Ce qu'elle ne fait pas
 
-`check` lit le format, les kits et leurs réglages ; une règle du jeu fausse ne se voit qu'en jouant. Le jeu n'est servi que sur ce poste : il n'est pas publié, et personne d'autre ne peut ouvrir son adresse.
+`check` lit le format, les kits et leurs réglages ; une règle du jeu fausse ne se voit qu'en jouant. `demo` ne sert le jeu que sur ce poste : personne d'autre ne peut ouvrir son adresse.

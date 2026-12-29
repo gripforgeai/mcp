@@ -9,6 +9,8 @@ import type { TransferLimits } from './transfer.js'
 export interface LocalContext {
 	hosted: Hosted
 	http: HttpClient
+	/** Of the hosted server. */
+	address: URL
 	limits?: TransferLimits
 	/** The SDK of games on this computer. */
 	sdk: Sdk

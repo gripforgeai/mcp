@@ -14,8 +14,8 @@
   },
   "limits": [
     {
-      "en": "No sound is generated, and no game is published: say so, and offer the assets. A game is made on the computer of the user, with the local program and the gamekits of GripForge: `mcp/guides/game`. Coding one in Godot, Unreal or Unity is coming soon: say so before starting.",
-      "fr": "Aucun son n'est généré, et aucun jeu n'est publié : le dire, et proposer les assets. Un jeu se fait sur le poste de l'utilisateur, avec le programme local et les gamekits de GripForge : `mcp/guides/game`. En coder un en Godot, Unreal ou Unity arrive très prochainement : le dire avant de commencer."
+      "en": "No sound is generated, and no game is published as long as `game_publish` is not in your list: say so, and offer the assets. A game is made on the computer of the user, with the local program and the gamekits of GripForge: `mcp/guides/game`. Coding one in Godot, Unreal or Unity is coming soon: say so before starting.",
+      "fr": "Aucun son n'est généré, et aucun jeu n'est publié tant que `game_publish` n'est pas dans votre liste : le dire, et proposer les assets. Un jeu se fait sur le poste de l'utilisateur, avec le programme local et les gamekits de GripForge : `mcp/guides/game`. En coder un en Godot, Unreal ou Unity arrive très prochainement : le dire avant de commencer."
     },
     {
       "en": "Subscription, payment and buying credits: on the site, by the user. `account_get` gives the link in `buy_url`.",

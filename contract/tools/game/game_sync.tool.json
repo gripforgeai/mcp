@@ -1,0 +1,188 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "game_sync",
+  "category": "game",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "local",
+  "reflects": [
+    {
+      "need": "keep"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Take a game on this computer, send it back",
+    "fr": "Prendre un jeu sur ce poste, le renvoyer"
+  },
+  "description": {
+    "en": "Take a game of GripForge on this computer and send the changes back, with Git: clone in a new folder, pull, push. For subscribers, free. Never replaces a change of either side. Recipe: mcp/guides/game.",
+    "fr": "Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : clone dans un nouveau dossier, pull, push. Pour les abonnés, gratuit. Ne remplace jamais un changement fait d'un côté ou de l'autre. Recette : mcp/guides/game."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["command", "folder"],
+    "properties": {
+      "command": {
+        "type": "string",
+        "enum": ["clone", "pull", "push"],
+        "description": "What to do.",
+        "x-fr": "Quoi faire."
+      },
+      "folder": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Absolute path. clone: a folder that does not exist yet, or empty. pull, push: that clone.",
+        "x-fr": "Chemin absolu. clone : un dossier qui n'existe pas encore, ou vide. pull, push : ce clone."
+      },
+      "game_id": {
+        "type": "string",
+        "pattern": "^[\\w-]+$",
+        "maxLength": 64,
+        "description": "clone: from game_list.",
+        "x-fr": "clone : lu dans game_list."
+      },
+      "branch": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$",
+        "description": "clone, pull: the one to work on. push: the one that receives. Left out: the current one.",
+        "x-fr": "clone, pull : celle où travailler. push : celle qui reçoit. Absent : la branche courante."
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000,
+        "description": "push: first makes a commit of every change in the folder, but what .gitignore leaves out.",
+        "x-fr": "push : fait d'abord un commit de tous les changements du dossier, sauf ce qu'écarte .gitignore."
+      },
+      "big_files": {
+        "type": "boolean",
+        "default": true,
+        "description": "clone, pull. false: without the models, images and sounds.",
+        "x-fr": "clone, pull. false : sans les modèles, images et sons."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["game_id", "folder", "branch", "commit", "warnings"],
+    "properties": {
+      "game_id": {
+        "type": "string"
+      },
+      "folder": {
+        "type": "string"
+      },
+      "branch": {
+        "type": "string"
+      },
+      "commit": {
+        "type": ["string", "null"],
+        "description": "What the folder holds now. Null: an empty game.",
+        "x-fr": "Ce que contient le dossier maintenant. Null : un jeu vide."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "game.git_missing",
+    "game.not_a_clone",
+    "game.behind",
+    "game.changes_left",
+    "game.push_refused",
+    "game.git_failed",
+    "game.not_found",
+    "game.trashed",
+    "game.branch_not_found",
+    "game.subscriber_only",
+    "disk_usage.over",
+    "file.write_failed",
+    "service.no_answer",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "clone",
+      "given": "games",
+      "title": {
+        "en": "Take a game on this computer",
+        "fr": "Prendre un jeu sur ce poste"
+      },
+      "input": {
+        "command": "clone",
+        "game_id": "$fixture.game",
+        "folder": "/projects/castle"
+      },
+      "output": {
+        "game_id": "$any",
+        "folder": "/projects/castle",
+        "branch": "main",
+        "commit": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+        "warnings": []
+      }
+    },
+    {
+      "id": "push",
+      "given": "games",
+      "title": {
+        "en": "Send the changes to a branch",
+        "fr": "Envoyer les changements sur une branche"
+      },
+      "input": {
+        "command": "push",
+        "folder": "/projects/castle",
+        "branch": "moat",
+        "message": "Dig a moat"
+      },
+      "output": {
+        "game_id": "$any",
+        "folder": "/projects/castle",
+        "branch": "moat",
+        "commit": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "pull",
+      "given": "games",
+      "title": {
+        "en": "Bring what changed",
+        "fr": "Apporter ce qui a changé"
+      },
+      "input": {
+        "command": "pull",
+        "folder": "/projects/castle"
+      },
+      "output": {
+        "game_id": "$any",
+        "folder": "/projects/castle",
+        "branch": "main",
+        "commit": "$any",
+        "warnings": []
+      }
+    }
+  ]
+}

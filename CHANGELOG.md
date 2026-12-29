@@ -226,6 +226,15 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Changed: a job and a cost to confirm are described in short in `tools/list`, whole in `job_get` and `generation_start`, and 20
   descriptions are shorter. A tool that may spend still says that costs are in credits and that a failure is not charged. The
   answers are the same.
+- Added: four planned tools for a game kept on GripForge. `game_list` reads the games, their branches, versions and publications.
+  `game_save` creates, renames, puts in the trash or takes out, accepts a branch, goes back to a version. `game_publish` publishes one
+  version as one archive with several targets, and gives the price of each before anything starts. `game_sync` takes a game on the
+  computer with Git and sends the changes back: the right it uses is short, for that game alone, and written nowhere. No server
+  gives them yet.
+- Added: `sources`, in `game_plan`: the other games and the assets of the user to draw from. `parts`, in a cost to confirm: the price of each
+  thing when several are paid at once.
+- Changed: a job, an asset and the warnings are described in fewer words in `tools/list`, whole in `job_get`, and some descriptions are
+  shorter. The answers are the same.
 
 ## 0.1.168
 

@@ -63,7 +63,7 @@ try {
 		manifest,
 		refusal: settings.refusal,
 		hosted,
-		local: createLocalTools({ manifest, hosted, http, sdk }),
+		local: createLocalTools({ manifest, hosted, http, address: settings.address, sdk }),
 		studios,
 		openStudio: createOpenStudio({ manifest, program, window, closed }),
 		closed,

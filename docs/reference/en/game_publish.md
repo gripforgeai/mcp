@@ -1,0 +1,198 @@
+# game_publish
+
+[Tools reference](README.md) / [Game (advanced users)](game.md)
+
+**Publish a game**
+
+> **Planned.** This tool is not available yet.
+
+Publish a version of a game, frozen from one commit: one archive with the targets asked for; with web, a link to play. Always in credits: tell the cost, given per target, get a clear yes from the user, then call again with confirm. Then job_get. Recipe: mcp/guides/game.
+
+|  |  |
+| --- | --- |
+| Runs | On GripForge |
+| Scope of the key | `spend` |
+| Cost | Nothing to confirm while the weekly usage of the subscription pays. When credits or an included creation would pay, the cost is announced and nothing starts before `confirm` |
+| Answer | A job, at once: the work goes on after the answer. Or a cost to confirm: nothing was started. |
+| Effect | Writes |
+| Called twice with the same arguments | Acts twice |
+| Since version | 1.0.0 |
+| Need it answers | Publish the game and get a link. |
+
+## Arguments
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `game_id` | `string` | yes | From game_list. |
+| `targets` | `("web" \| "windows-x86_64" \| "macos-arm64" \| "macos-x86_64" \| "linux-x86_64" \| "android" \| "server-linux-x86_64")[]` | yes | Only those the user asks for: each one has its price. |
+| `version` | `string` | no | Like 1.2.0; left out: the next one. One already published: the targets are added to it. |
+| `commit` | `string` | no | Left out: head of the game, or the commit of that version. |
+| `confirm` | `string` | no | As in generation_start: only after a clear yes of the user to the cost of confirmation. |
+| `idempotency_key` | `string` | yes | Any unique string, the same in the call that confirms. Same key = same job, never charged twice. |
+
+## Result
+
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| `job` | `object \| null` | yes | Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. |
+| `job.id` | `string` | yes | Pass it as job_id. |
+| `job.kind` | `"generation" \| "import" \| "studio"` | yes |  |
+| `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | yes |  |
+| `job.progress` | `number \| null` | yes |  |
+| `job.title` | `string \| null` | no | Name for the user. |
+| `job.cost` | `number \| null` | no | Cost in credits. Null when the account sees no cost. |
+| `job.charged` | `number \| null` | no | Credits really charged, nothing for a failure. Null when the subscription pays. |
+| `job.poll_after_s` | `number \| null` | no | Seconds to wait before job_get. Null when the job is over. |
+| `job.created_at` | `string` | no | When it was asked for: ISO 8601, UTC. |
+| `job.result` | `object \| null` | no |  |
+| `job.result.assets` | `object[]` | yes |  |
+| `job.result.assets[].asset_id` | `string` | yes |  |
+| `job.result.assets[].version` | `integer \| null` | no |  |
+| `job.result.assets[].name` | `string` | yes |  |
+| `job.result.assets[].category` | `string` | yes | 3d, texture, sky, hud, animation… |
+| `job.result.assets[].studio_url` | `string \| null` | no |  |
+| `job.result.assets[].proposal` | `boolean` | no | True for a generated image that is not kept yet. |
+| `job.result.values` | `object` | no | What was made or found instead of an asset, or shown by the user. Example: a HUD theme, the advice of an analysis before an import, a place shown. |
+| `job.error` | `object \| null` | no |  |
+| `job.error.code` | `string` | yes |  |
+| `job.error.message` | `string` | yes |  |
+| `job.error.how_to_fix` | `string` | yes |  |
+| `job.error.url` | `string \| null` | no | Page to give to the user. |
+| `job.error.fields` | `object \| null` | no | Messages by path of the faulty argument. Example of a path: /params/type. |
+| `job.error.fields.*` | `string[]` | no |  |
+| `job.error.retry_after_s` | `number \| null` | no | Seconds to wait before calling again. |
+| `job.studio_url` | `string \| null` | no |  |
+| `job.next` | `object \| null` | no | The next call, ready to send. |
+| `job.next.tool` | `string` | yes |  |
+| `job.next.args` | `object` | yes |  |
+| `confirmation` | `object \| null` | yes | A cost to announce to the user before anything starts. Null when the job was started. |
+| `confirmation.pays` | `"credits" \| "included"` | yes | credits: purchased credits. included: a creation given by the subscription or bought in a pack. |
+| `confirmation.credits` | `number \| null` | yes | Purchased credits it costs, never charged above: say "N credits". Null when an included creation pays. |
+| `confirmation.units` | `object \| null` | yes | Included creations it costs: say "1 model, 4 of 5 left". Null when credits pay. |
+| `confirmation.units.kind` | `string` | yes | models, concepts (one per image), textures, animations, vfx, huds… |
+| `confirmation.units.count` | `integer` | yes | How many it takes. |
+| `confirmation.units.left` | `integer` | yes | Left now, before this start. |
+| `confirmation.units.total` | `integer` | yes | Out of how many. |
+| `confirmation.out_of_pack` | `string[]` | yes | Options asked for that stop an included creation from paying. |
+| `confirmation.confirm` | `string` | yes | After a clear yes of the user to this cost, call again with the same arguments and this value. |
+| `confirmation.parts` | `object[]` | no | When several things are paid at once, such as the targets of a game: the price of each. |
+| `confirmation.parts[].part` | `string` | yes |  |
+| `confirmation.parts[].credits` | `number` | yes |  |
+| `warnings` | `object[]` | yes | Advice. Never blocks. |
+| `warnings[].code` | `string` | yes |  |
+| `warnings[].message` | `string` | yes |  |
+| `warnings[].how_to_fix` | `string` | yes |  |
+
+## Errors
+
+| Code | What to do |
+| --- | --- |
+| `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
+| `game.not_found` | No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean. |
+| `game.trashed` | This game is in the trash. Ask the user whether to take it out: game_save, command restore. |
+| `game.target_unavailable` | Nothing was started: a target cannot be published yet, message says which one. Tell the user, and offer the others. |
+| `game.version_taken` | Nothing was started: this version is already published from another commit, and a published version never changes. Give another version, or leave it out for the next one. |
+| `credits.cannot_pay` | Nothing was started. Give the user the message and the link in "url" to unblock the account, then call again with the same arguments. |
+| `credits.payment_changed` | Nothing was started nor charged: what would pay changed while it was being started. Call again with the same arguments and the same idempotency_key, without confirm. If it has a cost to confirm, the answer announces it: tell the user, and confirm only once they agree. |
+| `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it in https://gripforge.ai/account/api-keys/. |
+| `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
+| `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
+| `tool.unavailable` | Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key. |
+| `tool.outcome_unknown` | The action may have taken place: charged, made an asset, changed a pack, a project, a game or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, game_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice. |
+
+## Examples
+
+### The cost of two targets: nothing has started
+
+Call:
+
+```json
+{
+  "name": "game_publish",
+  "arguments": {
+    "game_id": "$fixture.game",
+    "targets": [
+      "web",
+      "windows-x86_64"
+    ],
+    "idempotency_key": "doc-publish-1"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": null,
+  "confirmation": {
+    "pays": "credits",
+    "credits": "$any",
+    "units": null,
+    "out_of_pack": [],
+    "parts": [
+      {
+        "part": "web",
+        "credits": "$any"
+      },
+      {
+        "part": "windows-x86_64",
+        "credits": "$any"
+      }
+    ],
+    "confirm": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### The user said yes
+
+Call:
+
+```json
+{
+  "name": "game_publish",
+  "arguments": {
+    "game_id": "$fixture.game",
+    "targets": [
+      "web",
+      "windows-x86_64"
+    ],
+    "idempotency_key": "doc-publish-1",
+    "confirm": "$fixture.confirm"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "job": {
+    "id": "$any",
+    "kind": "generation",
+    "status": "queued",
+    "progress": 0,
+    "title": "$any",
+    "cost": "$any",
+    "charged": 0,
+    "poll_after_s": 10,
+    "result": null,
+    "error": null,
+    "studio_url": null,
+    "next": {
+      "tool": "job_get",
+      "args": {
+        "job_id": "$any"
+      }
+    }
+  },
+  "confirmation": null,
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.

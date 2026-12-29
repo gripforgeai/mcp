@@ -91,6 +91,13 @@
         "en": "Turn an idea of a game into a plan that can be followed step by step.",
         "fr": "Faire d'une idée de jeu un plan qui se suit étape par étape."
       }
+    },
+    {
+      "id": "keep",
+      "title": {
+        "en": "Keep a game on GripForge: name it, go back to a version, accept a change, take it on a computer and send it back.",
+        "fr": "Garder un jeu sur GripForge : le nommer, revenir à une version, accepter une modification, le prendre sur un poste et le renvoyer."
+      }
     }
   ]
 }

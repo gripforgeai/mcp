@@ -63,14 +63,33 @@
           "type": "string",
           "description": "After a clear yes of the user to this cost, call again with the same arguments and this value.",
           "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["part", "credits"],
+            "properties": {
+              "part": {
+                "type": "string"
+              },
+              "credits": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "description": "When several things are paid at once, such as the targets of a game: the price of each.",
+          "x-fr": "Quand plusieurs choses se paient à la fois, comme les cibles d'un jeu : le prix de chacune."
         }
       },
       "x-short": {
         "whole_in": "generation_start",
         "schema": {
           "type": "object",
-          "description": "pays, credits (never charged above) or units to say to the user, out_of_pack, and confirm to send after their yes: as in generation_start.",
-          "x-fr": "pays, credits (jamais débité au-delà) ou units à dire à l'utilisateur, out_of_pack, et confirm à envoyer après son oui : comme dans generation_start."
+          "description": "pays, credits (never charged above) or units to say to the user, out_of_pack, parts, and confirm to send after their yes: as in generation_start.",
+          "x-fr": "pays, credits (jamais débité au-delà) ou units à dire à l'utilisateur, out_of_pack, parts, et confirm à envoyer après son oui : comme dans generation_start."
         }
       }
     },

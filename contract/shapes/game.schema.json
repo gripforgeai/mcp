@@ -1317,6 +1317,260 @@
       },
       "description": "A plan, whole. Closed: a field that is not here is never given.",
       "x-fr": "Un plan entier. Fermé : un champ absent d'ici n'est jamais donné."
+    },
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["game_id", "name", "head", "size_bytes", "updated_at", "trashed_at", "url"],
+      "properties": {
+        "game_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "head": {
+          "type": ["string", "null"],
+          "description": "Commit at the top of main: what the game is now. Null: nothing in it yet.",
+          "x-fr": "Commit en tête de main : ce qu'est le jeu maintenant. Null : encore rien dedans."
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "trashed_at": {
+          "type": ["string", "null"],
+          "description": "When it was put in the trash. Null: it is not there.",
+          "x-fr": "Quand il a été mis à la corbeille. Null : il n'y est pas."
+        },
+        "url": {
+          "type": ["string", "null"],
+          "description": "Its page on the site, for the user.",
+          "x-fr": "Sa page sur le site, pour l'utilisateur."
+        }
+      },
+      "x-short": {
+        "whole_in": "game_list",
+        "schema": {
+          "type": "object",
+          "description": "game_id, name, head, size_bytes, updated_at, trashed_at, url, as in game_list.",
+          "x-fr": "game_id, name, head, size_bytes, updated_at, trashed_at, url, comme dans game_list."
+        }
+      }
+    },
+    "publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "commit", "targets", "zip", "play_url"],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "zip": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["url", "size_bytes", "sha256"],
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sha256": {
+              "type": "string"
+            }
+          },
+          "description": "One archive with every target. Null while it is being built.",
+          "x-fr": "Une seule archive avec toutes les cibles. Null tant qu'elle se construit."
+        },
+        "play_url": {
+          "type": ["string", "null"],
+          "description": "Where the web target is played.",
+          "x-fr": "Où se joue la cible web."
+        }
+      }
+    },
+    "details": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["branches", "versions", "publications"],
+      "properties": {
+        "branches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "commit"],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "commit": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Other than main: ia/… holds what GripForge proposes, to accept with game_save.",
+          "x-fr": "Autres que main : ia/… porte ce que GripForge propose, à accepter avec game_save."
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["version_id", "title", "saved_at"],
+            "properties": {
+              "version_id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "saved_at": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Latest first, 30 at most.",
+          "x-fr": "La plus récente d'abord, 30 au plus."
+        },
+        "publications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/publication"
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "games": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 10,
+          "items": {
+            "type": "string"
+          },
+          "description": "game_id of other games of the user.",
+          "x-fr": "game_id d'autres jeux de l'utilisateur."
+        },
+        "assets": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string"
+          },
+          "description": "asset_id of assets of the user.",
+          "x-fr": "asset_id d'assets de l'utilisateur."
+        }
+      },
+      "description": "What the user allows to draw from: their own games and assets. Never changed.",
+      "x-fr": "Ce où l'utilisateur permet de puiser : ses propres jeux et assets. Jamais modifiés."
+    },
+    "buildParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gameId", "prompt"],
+      "properties": {
+        "gameId": {
+          "type": "string",
+          "description": "The game to make or change, from game_list.",
+          "x-fr": "Le jeu à faire ou à modifier, lu dans game_list."
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20000,
+          "description": "What to make or change, in the words of the user.",
+          "x-fr": "Ce qu'il faut faire ou modifier, avec les mots de l'utilisateur."
+        },
+        "planJobId": {
+          "type": "string",
+          "description": "Job of game_plan whose plan is followed. Left out: a change by a sentence.",
+          "x-fr": "Travail de game_plan dont le plan est suivi. Absent : une modification par une phrase."
+        },
+        "base": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$",
+          "description": "head of the game that the user saw. Changed since: game.changed.",
+          "x-fr": "head du jeu vu par l'utilisateur. Changé depuis : game.changed."
+        },
+        "sources": {
+          "$ref": "#/$defs/sources"
+        }
+      }
+    },
+    "built": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["game_id", "branch", "commit", "summary", "url"],
+      "properties": {
+        "game_id": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string",
+          "description": "main for the first build of an empty game, else ia/…: the user looks at it, then accepts it.",
+          "x-fr": "main pour la première construction d'un jeu vide, sinon ia/… : l'utilisateur la regarde, puis l'accepte."
+        },
+        "commit": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string",
+          "description": "What was made, to tell the user.",
+          "x-fr": "Ce qui a été fait, à dire à l'utilisateur."
+        },
+        "url": {
+          "type": ["string", "null"]
+        }
+      },
+      "description": "result.values of a build.",
+      "x-fr": "result.values d'une construction."
+    },
+    "gitAccess": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["git_url", "token", "expires_at", "branch"],
+      "properties": {
+        "git_url": {
+          "type": "string",
+          "description": "Address of the repository, without any secret.",
+          "x-fr": "Adresse du dépôt, sans aucun secret."
+        },
+        "token": {
+          "type": "string",
+          "description": "For this game alone, 30 minutes at most. Never shown, written nor logged.",
+          "x-fr": "Pour ce jeu seul, 30 minutes au plus. Jamais montré, écrit ni journalisé."
+        },
+        "expires_at": {
+          "type": "string"
+        },
+        "branch": {
+          "type": ["string", "null"],
+          "description": "The only branch it may write. Null: it only reads.",
+          "x-fr": "La seule branche qu'il peut écrire. Null : il ne fait que lire."
+        }
+      },
+      "description": "What the local program receives to clone or send a game. No tool returns it.",
+      "x-fr": "Ce que reçoit le programme local pour cloner ou envoyer un jeu. Aucun outil ne le rend."
     }
   }
 }

@@ -3,6 +3,7 @@ export { createHttpClient, UnsafeAddressError, type HttpClient } from './http.js
 export {
 	DEFAULT_ADDRESS,
 	DEFAULT_SDK_ADDRESS,
+	isEncrypted,
 	isLocalPage,
 	isPlainLocal,
 	readSettings,

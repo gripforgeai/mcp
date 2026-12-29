@@ -4,7 +4,7 @@
 
 **Download an asset**
 
-Save the files of an asset in a folder of this computer. asset_id: an asset of the user; community_id: a published one. Each file is checked before it takes its place. A file already there is never replaced, unless overwrite is true. Recipe: doc_get mcp/guides/export.
+Save the files of an asset in a folder of this computer. Each file is checked before it takes its place. A file already there is never replaced, unless overwrite is true. Recipe: mcp/guides/export.
 
 |  |  |
 | --- | --- |

@@ -1,9 +1,13 @@
 # game
 
-Making a game: its plan, then the GripForge SDK on the computer of the user. The three tools of the SDK are local: the hosted
+Making a game: its plan, the game kept on GripForge, its publication, and the GripForge SDK on the computer of the user. The three tools of the SDK are local: the hosted
 server lists none of them. They need no key and send nothing. The plan is made by the hosted server, with a key.
 
 - [game_plan](game_plan.tool.json): plans a game from a few words, many, or a plan to complete. Planned: no server gives it yet.
+- [game_list](game_list.tool.json), [game_save](game_save.tool.json), [game_publish](game_publish.tool.json): a game kept on
+  GripForge, see below. Planned too.
+- [game_sync](game_sync.tool.json): the same game in a folder of the computer, with Git. Local, with a key. Planned: it is written,
+  and waits for the server.
 
 - [sdk_list](sdk_list.tool.json): the versions that exist, those installed, the games being played. Reads only.
 - [sdk_download](sdk_download.tool.json): downloads a version, checks it, installs it. Only when the user asks.
@@ -63,7 +67,30 @@ written plan is not open, asking for it answers `validation.failed` on `/calcula
 - **A failure** ends the job with the error `game.plan_failed`: `charged` is 0.
 - **Limit.** The tool has the scope `spend`, even for what is free: a key that only reads cannot have a plan in this version.
 
-**Français.** Faire un jeu : son plan, puis le SDK GripForge sur le poste de l'utilisateur. Les trois outils du SDK sont locaux : le
+## A game on GripForge
+
+Four tools, and no more: reading, changing, publishing, and the folder of the computer. `command` chooses what `game_save` and
+`game_sync` do, as in `sdk_run`: seven tools of one action each would only weigh on the list that every agent loads.
+
+- **Not a project.** `project_list` and `project_save` are about "My assets", folders that sort assets. A game is a `game_id`.
+- **`base`.** Accepting a branch and going back both change what the user looked at: they carry the `head` that was seen, and the
+  server refuses them when it is no longer that one. Neither erases anything, which is why no tool here is destructive.
+- **Building and changing** have no tool: `game.build` is a generator like any other, with `generation_start`, its cost and its job.
+  `buildParams` and `built` of [game.schema.json](../../shapes/game.schema.json) are its `params` and its `result.values`. Except for
+  the first build of an empty game, the result is a branch that the user accepts.
+- **`sources`**, in `game_plan` and in `game.build`: other games and assets of the user. Read, never changed; one that the key may not
+  read answers `game.not_found` or `asset.not_found`.
+- **Publishing.** One version, one commit, one archive, several targets. The price of each target is in `confirmation.parts`, and their
+  sum in `credits`. A target without a price is unavailable, never free. Adding a target to a version pays that target only. Always
+  in credits here: `game.first_free` says that the first game for the web is free on the site, and gives the link.
+- **Who may.** `game_sync` is for subscribers, without any cost: the server decides, and answers `game.subscriber_only`.
+
+**The right to use Git.** `game_sync` asks `POST <address of the server>/games/<game_id>/git`, with the key, for `{ "access": "read" }`
+or `{ "access": "write", "branch": "moat" }`. The answer is `gitAccess` of [game.schema.json](../../shapes/game.schema.json), a refusal is
+`errorResult` of [error.schema.json](../../shapes/error.schema.json) with an HTTP status that is not 200. It is not a tool, because an
+agent reads the result of a tool, and so does the journal of its client. Git sends the token as the password of `Basic`, with any name.
+
+**Français.** Faire un jeu : son plan, le jeu gardé sur GripForge, sa publication, puis le SDK GripForge sur le poste de l'utilisateur. Les trois outils du SDK sont locaux : le
 serveur hébergé n'en liste aucun. Ils ne demandent pas de clé et n'envoient rien. Le plan est fait par le serveur hébergé, avec
 une clé.
 
@@ -94,6 +121,21 @@ les réponses, avec une nouvelle `idempotency_key`. Un refus rendu avant qu'un t
 échec la consomme ; la même clé avec d'autres arguments rend `validation.failed`, comme `mode: step` avec une portée autre que `all`.
 `develop@<build>` est lu comme sa branche, et un avertissement dit que le plan est fait sur le build courant. Sans le choix `engine`, le moteur est lu dans la demande : une demande claire de Godot, Unreal ou Unity rend `coming_soon`, une simple mention jamais. Ce que le compte permet est lu par le serveur : aucun argument ne le dit, et un argument inconnu est refusé.
 Limite : l'outil a la portée `spend`, même pour ce qui est gratuit ; une clé qui ne fait que lire n'a pas de plan dans cette version.
+
+**Un jeu sur GripForge.** Quatre outils, pas plus : lire (`game_list`), modifier (`game_save`), publier (`game_publish`), et le dossier du
+poste (`game_sync`, local, avec une clé). `command` choisit ce que font `game_save` et `game_sync`, comme dans `sdk_run`. Tous sont
+prévus : le serveur ne les donne pas encore. Un jeu n'est pas un projet de « Mes assets ». `base` porte le `head` que l'utilisateur a vu,
+et le serveur refuse si ce n'est plus celui-là ; rien n'est jamais effacé. Construire et modifier n'ont pas d'outil : `game.build` est un
+générateur, avec `generation_start` ; `buildParams` et `built` de [game.schema.json](../../shapes/game.schema.json) sont ses `params` et ses
+`result.values`, et sauf pour la première construction d'un jeu vide, le résultat est une branche à accepter. `sources` nomme les autres
+jeux et les assets où puiser : lus, jamais modifiés. Une publication est une version, un commit, une archive, plusieurs cibles : le prix de
+chacune est dans `confirmation.parts`, une cible sans prix est indisponible, jamais gratuite, et en ajouter une ne paie qu'elle. Toujours en
+crédits ici : `game.first_free` dit que le premier jeu pour le web est gratuit sur le site, avec le lien.
+
+`game_sync` demande le droit d'utiliser Git par `POST <adresse du serveur>/games/<game_id>/git`, avec la clé : `{ "access": "read" }` ou
+`{ "access": "write", "branch": "moat" }`. La réponse est `gitAccess`, un refus est `errorResult` avec un statut HTTP autre que 200. Ce
+n'est pas un outil : un agent lit le résultat d'un outil, et le journal de son client aussi. Git envoie le jeton comme mot de passe
+`Basic`, avec n'importe quel nom. Réservé aux abonnés, sans aucun coût.
 
 **Le SDK.** `sdk_list` lit les versions qui existent, celles
 installées et les jeux en cours ; `sdk_download` télécharge une version, la vérifie et l'installe, seulement quand

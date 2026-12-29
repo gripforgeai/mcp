@@ -33,8 +33,8 @@
     "fr": "Extraire des clips en animation"
   },
   "description": {
-    "en": "Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns an import job; then asset_download saves the file. Recipe: doc_get mcp/guides/elements.",
-    "fr": "Exporte des clips d'un modèle 3D ou d'une animation en un nouvel asset animation : os, mouvements et expressions du visage, sans le modèle. Donner leurs noms, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite le fichier. Recette : doc_get mcp/guides/elements."
+    "en": "Export clips of a 3D model or of an animation as a new animation asset: bones, movements and face expressions, without the model. Give their names, from element_list. The model does not change. Returns an import job; then asset_download saves the file. Recipe: mcp/guides/elements.",
+    "fr": "Exporte des clips d'un modèle 3D ou d'une animation en un nouvel asset animation : os, mouvements et expressions du visage, sans le modèle. Donner leurs noms, lus dans element_list. Le modèle ne change pas. Rend un travail de type import ; asset_download enregistre ensuite le fichier. Recette : mcp/guides/elements."
   },
   "input": {
     "type": "object",

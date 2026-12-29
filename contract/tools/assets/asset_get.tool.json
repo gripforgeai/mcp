@@ -39,7 +39,7 @@
     "fr": "Lire un asset"
   },
   "description": {
-    "en": "Asset details: description, tags, kind, licenses, versions, files, images, link of its studio, items of a pack. asset_id: an asset of the user; community_id: a published one. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id.",
+    "en": "Asset details: description, tags, kind, licenses, versions, files, images, link of its studio, items of a pack. The files are those of the current version. A process adds a version that is not current: give its number to read it. The next process starts from the latest ready version, unless it gets a version_id.",
     "fr": "Fiche d'un asset : description, étiquettes, type, licences, versions, fichiers, images, lien du studio, contenu d'un pack. Donner asset_id (asset de l'utilisateur) ou community_id (asset publié). Fichiers de la version courante. Un traitement ajoute une version non courante : donner son numéro pour la lire. Le traitement suivant part de la dernière version prête, sauf s'il reçoit un version_id."
   },
   "input": {

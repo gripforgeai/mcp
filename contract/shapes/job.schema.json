@@ -7,57 +7,8 @@
         "whole_in": "job_get",
         "schema": {
           "type": "object",
-          "description": "What each field means: see job_get.",
-          "x-fr": "Le sens de chaque champ : voir job_get.",
-          "additionalProperties": false,
-          "required": ["id", "kind", "status", "progress"],
-          "properties": {
-            "id": {
-              "type": "string",
-              "description": "Pass it as job_id.",
-              "x-fr": "À passer dans job_id."
-            },
-            "kind": {
-              "type": "string",
-              "enum": ["generation", "import", "studio"]
-            },
-            "status": {
-              "type": "string",
-              "enum": ["queued", "running", "waiting_user", "succeeded", "failed", "cancelled"]
-            },
-            "progress": {
-              "type": ["number", "null"]
-            },
-            "title": {
-              "type": ["string", "null"]
-            },
-            "cost": {
-              "type": ["number", "null"]
-            },
-            "charged": {
-              "type": ["number", "null"]
-            },
-            "poll_after_s": {
-              "type": ["number", "null"],
-              "description": "Seconds to wait before job_get. Null when the job is over.",
-              "x-fr": "Secondes à attendre avant job_get. Null quand le travail est fini."
-            },
-            "created_at": {
-              "type": "string"
-            },
-            "result": {
-              "type": ["object", "null"]
-            },
-            "error": {
-              "type": ["object", "null"]
-            },
-            "studio_url": {
-              "type": ["string", "null"]
-            },
-            "next": {
-              "type": ["object", "null"]
-            }
-          }
+          "description": "id: pass it as job_id. poll_after_s: seconds to wait before job_get. status, progress, title, cost, charged, result, error, next: as there.",
+          "x-fr": "id : à passer dans job_id. poll_after_s : secondes à attendre avant job_get. status, progress, title, cost, charged, result, error, next : comme là."
         }
       },
       "type": "object",

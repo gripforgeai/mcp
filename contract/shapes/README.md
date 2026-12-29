@@ -4,22 +4,23 @@ Results that several tools share, as JSON Schema. A tool uses one with
 `{ "$ref": "../../shapes/job.schema.json#/$defs/jobResult" }`; the reference is replaced by the shape before
 the tool is served.
 
-| File                               | Definitions                                                                                                  |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| [job](job.schema.json)             | `jobResult`: what every long tool returns at once. `job`: its state, read again with `job_id`                |
-| [error](error.schema.json)         | `errorResult`: a tool that fails returns it as a normal result marked as an error                            |
-| [warning](warning.schema.json)     | `warnings`: advice in a result that succeeded. It never blocks                                               |
-| [spend](spend.schema.json)         | `spendResult`: the job started, or `confirmation`: a cost to announce first, and nothing started             |
-| [asset](asset.schema.json)         | `asset`: an asset, named the same way everywhere                                                             |
-| [open](open.schema.json)           | `openResult`: a page to open for the user, and a job when GripForge can follow what they do there            |
-| [generator](generator.schema.json) | `generator`: what a list and a page say of a generator. `id` and `params`: the arguments that ask for one    |
-| [upload](upload.schema.json)       | The arguments that say what uploaded files become, and what each one is, the same in the two packages        |
-| [page](page.schema.json)           | `cursor` and `nextCursor`: reading a long list page by page                                                  |
-| [project](project.schema.json)     | `project`: a project of "My assets", a folder that sorts assets. Not a game                                  |
-| [member](member.schema.json)       | `member`, `invitation`: the team of a space. `invitationPreview`: one that `member_save` shows, made or not  |
-| [media](media.schema.json)         | `media`: an image or a video of an asset page                                                                |
-| [game](game.schema.json)           | `planned`: what a job of `game_plan` gives, `gripforge.game-planned/1`, read in `result.values` of a job     |
-| [place](place.schema.json)         | `shown`: what a user showed on an image or a 3D model, `gripforge.place/1`, read in `result.values` of a job |
+| File                               | Definitions                                                                                                                                                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [job](job.schema.json)             | `jobResult`: what every long tool returns at once. `job`: its state, read again with `job_id`                                                                                                           |
+| [error](error.schema.json)         | `errorResult`: a tool that fails returns it as a normal result marked as an error                                                                                                                       |
+| [warning](warning.schema.json)     | `warnings`: advice in a result that succeeded. It never blocks                                                                                                                                          |
+| [spend](spend.schema.json)         | `spendResult`: the job started, or `confirmation`: a cost to announce first, and nothing started                                                                                                        |
+| [asset](asset.schema.json)         | `asset`: an asset, named the same way everywhere                                                                                                                                                        |
+| [open](open.schema.json)           | `openResult`: a page to open for the user, and a job when GripForge can follow what they do there                                                                                                       |
+| [generator](generator.schema.json) | `generator`: what a list and a page say of a generator. `id` and `params`: the arguments that ask for one                                                                                               |
+| [upload](upload.schema.json)       | The arguments that say what uploaded files become, and what each one is, the same in the two packages                                                                                                   |
+| [page](page.schema.json)           | `cursor` and `nextCursor`: reading a long list page by page                                                                                                                                             |
+| [project](project.schema.json)     | `project`: a project of "My assets", a folder that sorts assets. Not a game                                                                                                                             |
+| [member](member.schema.json)       | `member`, `invitation`: the team of a space. `invitationPreview`: one that `member_save` shows, made or not                                                                                             |
+| [media](media.schema.json)         | `media`: an image or a video of an asset page                                                                                                                                                           |
+| [game](game.schema.json)           | `planned`: what a job of `game_plan` gives, `gripforge.game-planned/1`, read in `result.values` of a job                                                                                                |
+|                                    | `game`, `details`, `publication`: a game kept on GripForge. `buildParams`, `built`: what `game.build` takes and gives. `sources`: what to draw from. `gitAccess`: what the local program alone receives |
+| [place](place.schema.json)         | `shown`: what a user showed on an image or a 3D model, `gripforge.place/1`, read in `result.values` of a job                                                                                            |
 
 In an error, `fields` goes from the path of a value in the arguments (`/params/type`) to its messages.
 `openResult` always has `job`: null for a normal page of the site, that nothing can follow.
@@ -37,7 +38,8 @@ examples of `job_get` are held against it.
 `game_plan` are held against it: see [game](../tools/game/README.md).
 
 In `tools/list`, only `job_get` says what each field of a job and of a warning holds, and only `generation_start` what each field of
-a `confirmation` holds. The other tools send a short form that refers to them: see `x-short` in [schema/](../schema/README.md). The answers are the same.
+a `confirmation` holds. An asset too is described by `job_get` alone. `parts` of a `confirmation` gives the price of each thing when several
+are paid at once, such as the targets of a game. The other tools send a short form that refers to them: see `x-short` in [schema/](../schema/README.md). The answers are the same.
 
 **Français.** Les résultats que plusieurs outils partagent, en JSON Schema. Un outil en utilise un par
 `$ref` ; la référence est remplacée par la forme avant que l'outil soit servi. `jobResult` est rendu tout de
@@ -56,5 +58,5 @@ en trois formes fermées : sur une image, sur un modèle 3D, ou rien de montré 
 `job_get` lui sont comparés. `planned` de [game](game.schema.json) en est un autre : un plan, une
 question, ou un moteur qui n'est pas encore ouvert ; les exemples de `game_plan` lui sont comparés. Dans `tools/list`, seul
 `job_get` dit ce que contient chaque champ d'un travail et d'un avertissement, et seul `generation_start` chaque champ d'une
-`confirmation` ; les autres outils envoient une forme courte qui y renvoie, voir
+`confirmation`, dont `parts` donne le prix de chaque chose quand plusieurs se paient à la fois, comme les cibles d'un jeu ; les autres outils envoient une forme courte qui y renvoie, voir
 `x-short` dans [schema/](../schema/README.md). Les réponses ne changent pas.

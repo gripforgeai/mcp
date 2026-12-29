@@ -29,7 +29,7 @@
     "fr": "Lancer le SDK de jeux"
   },
   "description": {
-    "en": "Run a command of the installed SDK. list: its templates and kits. new: write the base project of a game in project. check: is the project right? demo: serve it; give the url to the user; it plays until stop, or until this program ends. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version.",
+    "en": "Run a command of the installed SDK. list: its templates and kits. new: write the base project of a game. check: is the project right? demo: serve it; give the url to the user; it plays until stop, or until this program ends. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version.",
     "fr": "Lance une commande du SDK installé. list : ses templates et kits. new : écrit le projet de base d'un jeu dans project. check : le projet est-il juste ? demo : le sert ; donner l'url à l'utilisateur ; il se joue jusqu'à stop, ou la fin de ce programme. result est la réponse du SDK telle quelle : si ok est faux, code et error disent pourquoi. Un projet garde sa version."
   },
   "input": {

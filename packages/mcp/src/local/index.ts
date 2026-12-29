@@ -9,6 +9,7 @@ import { contractWarning } from '@gripforgeai/mcp-core'
 import type { CallToolResult } from '@modelcontextprotocol/client'
 import { createAssetDownload } from './asset-download.js'
 import { createAssetUpload } from './asset-upload.js'
+import { createGameSync } from './game/sync.js'
 import { createMediaUpload } from './media-upload.js'
 import { createSdkTools } from './sdk/index.js'
 import { HostedRefusal, LocalFailure, type LocalContext } from './tool.js'
@@ -39,6 +40,7 @@ export function createLocalTools({ manifest, ...context }: LocalOptions): LocalT
 		asset_upload: createAssetUpload(shared),
 		asset_download: createAssetDownload(shared),
 		media_upload: createMediaUpload(shared),
+		game_sync: createGameSync(shared),
 		...createSdkTools(shared)
 	} as Record<string, (input: unknown, signal: AbortSignal) => Promise<Record<string, unknown>>>
 

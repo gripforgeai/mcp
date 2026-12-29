@@ -25,6 +25,9 @@ disturbed; its `answers` make the fake backend give these addresses. It goes on 
 `fake-sdk.mjs` is the place where the versions of the SDK are published, with tiny versions that really run. It writes an archive
 entry by entry, so that a test can publish one that must be refused, and can be disturbed.
 
+`fake-git.mjs` is GripForge for `game_sync`: it gives a token for one game, and serves its repository with the real `git http-backend`,
+which refuses a request without the right token. `fakeLfs` is a small `git-lfs` that writes down what it was asked.
+
 `fake-studio-window.mjs` writes a small program that plays the part of `apps/studio-window`: it says the lines it was
 given, checked against the schema of the real one, and writes down what it received. It needs a system that runs scripts.
 
@@ -34,7 +37,8 @@ en face ; `answers.mjs` compare une réponse à la forme complète du contrat, c
 avertissements en forme courte : le faux backend s'en sert pour ce qu'il sert, et `connectProgram` pour chaque résultat qui n'est
 pas une erreur ; `fake-storage.mjs` est ce que visent les adresses signées : il garde les parties reçues, rend des fichiers, et
 peut être perturbé ; il reprend un envoi, importe plusieurs envois à la fois, et les laisse en l'état après une analyse. `fake-sdk.mjs` est l'endroit où sont publiées les versions du SDK, avec de toutes petites versions qui tournent vraiment, et des
-archives écrites entrée par entrée, pour en publier une qui doit être refusée. `fake-studio-window.mjs` écrit un petit programme qui joue le rôle
+archives écrites entrée par entrée, pour en publier une qui doit être refusée. `fake-git.mjs` joue GripForge pour `game_sync` : il donne un jeton pour un jeu et sert son dépôt avec le vrai `git http-backend` ; `fakeLfs` est un petit
+`git-lfs` qui note ce qu'on lui demande. `fake-studio-window.mjs` écrit un petit programme qui joue le rôle
 d'`apps/studio-window` : il dit les lignes données, vérifiées par le schéma du vrai, et note ce qu'il a reçu.
 `contract.mjs` construit un petit contrat pour les tests de [contract/](../contract/README.md)
 et de [gen/](../gen/README.md). `guide()` donne une recette valide, et `naming()` les consignes qui la nomment.
