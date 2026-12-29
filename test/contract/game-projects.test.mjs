@@ -161,7 +161,7 @@ test('what is simplified, postponed or assumed is told before the yes', () => {
 	const { notes } = contract.shapes['spend/confirmation'].properties
 	assert.deepEqual(notes, contract.shapes['game/notes'])
 	assert.deepEqual(notes.required, ['simplified', 'postponed', 'assumed'])
-	for (const text of Object.values(section('on-gripforge')))
+	for (const text of Object.values(section('make-and-change-a-game-on-gripforge')))
 		for (const word of ['notes', 'confirmation', 'assumptions', 'later'])
 			assert.ok(text.includes(`\`${word}\``), word)
 })
@@ -176,7 +176,7 @@ test('the free publication of the site is told with its link, never made here', 
 
 test('game.build: the example of the recipe is what the shape takes, in both languages', () => {
 	const params = validator.compile(contract.shapes['game/buildParams'])
-	for (const [language, text] of Object.entries(section('on-gripforge'))) {
+	for (const [language, text] of Object.entries(section('make-and-change-a-game-on-gripforge'))) {
 		const [, example] = /```json\n([^`]+)```/.exec(text)
 		assert.deepEqual(problemsOf(params, JSON.parse(example)), [], language)
 	}
@@ -193,6 +193,40 @@ test('game.build: the example of the recipe is what the shape takes, in both lan
 		{ gameId: 'g1' }
 	])
 		assert.notDeepEqual(problemsOf(params, { ...base, ...wrong }), [], JSON.stringify(wrong))
+})
+
+test('a change that stopped goes on with the same change and the same agreed, word for word', () => {
+	const { en, fr } = section('make-and-change-a-game-on-gripforge')
+	assert.match(
+		en,
+		/- `blocked`, `limit`: .*same `change` again, and `agreed` too .*word for word: .*not paid again/
+	)
+	assert.match(
+		fr,
+		/- `blocked`, `limit` : .*même `change`, et `agreed` aussi .*mot pour mot : .*pas repayé/
+	)
+	assert.match(en, /`limit`: .*"go on", are another change/)
+	assert.match(fr, /`limit` : .*« continue », sont une autre modification/)
+})
+
+test('an agent reads one section at a time: each half of the work on GripForge says when it applies, and accept is whole in one', () => {
+	const make = section('make-and-change-a-game-on-gripforge')
+	const get = section('get-send-and-merge-a-game-or-go-back')
+	for (const { en, fr } of [make, get]) {
+		assert.match(en, /^When `game_list` is in your list/)
+		assert.match(fr, /^Quand `game_list` est dans votre liste/)
+	}
+	for (const word of [
+		'`base`',
+		'`commit`',
+		'`roll_back`',
+		'`game_sync`',
+		'`game.behind`',
+		'`accept`'
+	])
+		for (const text of Object.values(get)) assert.ok(text.includes(word), word)
+	assert.match(make.en, /`accept` only after a clear yes: the section on merging/)
+	assert.match(make.fr, /`accept` seulement après un oui clair : la section sur la fusion/)
 })
 
 test('a build says what is left undone, and a large change waits for a yes', () => {
@@ -219,7 +253,7 @@ test('a build says what is left undone, and a large change waits for a yes', () 
 	const partial = { ...base, state: 'partial', steps, later, proposal: null }
 	assert.deepEqual(problemsOf(built, partial), [])
 	assert.notDeepEqual(problemsOf(built, { ...partial, later: undefined }), [])
-	for (const text of Object.values(section('on-gripforge')))
+	for (const text of Object.values(section('make-and-change-a-game-on-gripforge')))
 		for (const state of contract.shapes['game/built'].properties.state.enum)
 			assert.ok(text.includes(`\`${state}\``), state)
 })
@@ -235,7 +269,7 @@ test('with the subscription, a game is planned, made and changed without a price
 	const choose = steps.find(({ text }) => /`answers`/.test(text.en)).text
 	assert.match(choose.en, /With the subscription it starts at once: say no price, ask nothing/)
 	assert.match(choose.fr, /ne dire aucun prix, ne rien demander/)
-	const { en, fr } = section('on-gripforge')
+	const { en, fr } = section('make-and-change-a-game-on-gripforge')
 	assert.match(en, /With the subscription, no price and no agreement/)
 	assert.match(fr, /Avec l'abonnement, ni prix ni accord/)
 	const all = [steps, sections].flat().map(({ text }) => text)
@@ -262,7 +296,7 @@ test('a game on the computer: the subscription or the game unlocked, never a gam
 		assert.match(en, /"url".*Never pay/, code)
 		assert.match(fr, /« url ».*Ne jamais (?:rien )?payer/, code)
 	}
-	const { en, fr } = section('on-gripforge')
+	const { en, fr } = section('get-send-and-merge-a-game-or-go-back')
 	assert.match(
 		en,
 		/unlocked with credits.*made for free is not cloned.*Never pay for the unlocking yourself/

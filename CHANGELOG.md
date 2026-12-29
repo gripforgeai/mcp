@@ -252,6 +252,10 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   (`game.free_not_cloned`). An agent never pays for the unlocking.
 - Changed: with the subscription, planning, making and changing a game say no price and ask for no agreement, at any step; an agent never
   starts a 3D generation by itself for a game. Publishing keeps its price.
+- Changed: the recipe of a game says how to go on with a change that stopped at `limit` or `blocked`: the same `change` and the same
+  `agreed`, word for word. Other words start another change, paid from its start.
+- Changed: in that recipe, the section "On GripForge" is now two, to read one at a time: make and change a game, then get, send and merge it.
+  What the SDK does not do is now with its versions.
 - Added: `commit` in `game_save`, for `accept`: the commit of the branch that the user looked at is the one that is merged.
 - Changed: the recipe of a game kept on GripForge says that `push` goes to `main` as often as needed; a branch is only for work to be
   looked at first.
