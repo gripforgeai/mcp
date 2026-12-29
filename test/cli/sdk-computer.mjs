@@ -29,12 +29,16 @@ export async function computer(t) {
 		// Nothing answers there: a test never calls the hosted server.
 		GRIPFORGE_API_URL: 'http://127.0.0.1:9/mcp'
 	}
-	const run = async (args, { cwd = home, more = {}, input } = {}) => {
+	const run = async (args, { cwd = home, more = {}, input, interrupt = false } = {}) => {
 		const child = spawn(process.execPath, [program, ...args], { cwd, env: { ...env, ...more } })
 		child.stdin.end(input)
 		let out = ''
 		let err = ''
-		child.stdout.setEncoding('utf8').on('data', (text) => (out += text))
+		child.stdout.setEncoding('utf8').on('data', (text) => {
+			out += text
+			// To this process alone, as a script or a service manager does.
+			if (interrupt) child.kill('SIGINT')
+		})
 		child.stderr.setEncoding('utf8').on('data', (text) => (err += text))
 		const [code] = await once(child, 'close')
 		return { code, out, err }

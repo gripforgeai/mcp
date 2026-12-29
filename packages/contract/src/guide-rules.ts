@@ -196,7 +196,11 @@ function checkStep(
  * With `confirm`, a tool acts. Without it, a tool in two steps only says what it would do. A tool in one step acts at
  * once: by its scope, or by an argument that decides for the user.
  */
-function needsYes(tool: Tool, given: Record<string, unknown>): boolean {
+/** Whether an agent must have a clear yes of the user before this call. The command `gripforge call` asks for it. */
+export function needsYes(
+	tool: Pick<Tool, 'access' | 'input' | 'annotations'>,
+	given: Record<string, unknown>
+): boolean {
 	const { access, input, annotations } = tool
 	const twoSteps = isObject(input.properties) && 'confirm' in input.properties
 	if ('confirm' in given) return true

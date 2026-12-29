@@ -36,6 +36,8 @@ export interface SdkOptions {
 export type Sdk = ReturnType<typeof createSdk>
 
 const LOOK_AGAIN_S = 5
+/** Between two words about a download that is followed, in milliseconds. */
+const FOLLOW_EVERY = 3000
 const LONGEST_URL = 2000
 /** Versions whose size is read: each one is a request. */
 const SIZES = 10
@@ -113,7 +115,12 @@ export function createSdk({
 		}
 	}
 
-	async function download({ version: asked }: ToolInput<'sdk_download'>, signal: AbortSignal) {
+	/** @param follow told from time to time how far the download is, while the call waits for it */
+	async function download(
+		{ version: asked }: ToolInput<'sdk_download'>,
+		signal: AbortSignal,
+		follow?: (version: string, received: number, size: number) => void
+	) {
 		// Before any request.
 		if (!variant) throw unsupported()
 		const name = asked?.trim()
@@ -131,6 +138,15 @@ export function createSdk({
 		}
 		const installation = installer.start(archive)
 		signal.addEventListener('abort', installation.cancel, { once: true })
+		const received = async () => Math.min(size, await installation.received())
+		const told =
+			follow &&
+			setInterval(() => {
+				received().then(
+					(bytes) => follow(id, bytes, size),
+					() => {}
+				)
+			}, FOLLOW_EVERY)
 		try {
 			const late = new Promise<'late'>((done) => {
 				setTimeout(done, patience, 'late').unref()
@@ -141,7 +157,7 @@ export function createSdk({
 					status: 'downloading' as const,
 					path: store.pathOf(id),
 					size_bytes: size,
-					received_bytes: Math.min(size, await installation.received()),
+					received_bytes: await received(),
 					poll_after_s: LOOK_AGAIN_S,
 					warnings: []
 				}
@@ -149,6 +165,7 @@ export function createSdk({
 			installer.forget(id)
 			throw error
 		} finally {
+			clearInterval(told)
 			signal.removeEventListener('abort', installation.cancel)
 		}
 		installer.forget(id)
@@ -225,11 +242,14 @@ export function createSdk({
 		return answered(version.id, answer)
 	}
 
-	/** The version that runs the project of a folder: the one it keeps, else the latest release. Nothing is written. */
-	async function projectVersion(folder: string) {
+	/**
+	 * The version that runs the project of a folder: the one it keeps, else the latest release. Nothing is written.
+	 * @param isNew the project is about to be made: what a former one of the same folder kept does not count
+	 */
+	async function projectVersion(folder: string, isNew = false) {
 		if (!variant) throw unsupported()
 		const project = await projectAt(folder)
-		const kept = await store.versionOf(project)
+		const kept = isNew ? null : await store.versionOf(project)
 		return { project, kept, version: await versionFor(undefined, kept ?? undefined) }
 	}
 

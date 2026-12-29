@@ -91,6 +91,41 @@ test('a game keeps the version that made it', ONLY, async (t) => {
 	assert.equal(JSON.parse(checked.out).seen.version, '1.1.0')
 })
 
+test('an interruption sent to the command alone stops the one of the SDK', ONLY, async (t) => {
+	const { channel, run } = await computer(t)
+	const entries = sdkEntries().map((entry) =>
+		entry.name === './bin/sdk'
+			? { ...entry, content: "console.log('ready'); setTimeout(() => {}, 20_000)" }
+			: entry
+	)
+	channel.publish('v1.2.0', { entries })
+	await run(['sdk', 'install'])
+	assert.equal((await run(['sdk', 'demo'], { interrupt: true })).code, 130)
+})
+
+test('a new game takes the latest version, and a refused one keeps nothing', ONLY, async (t) => {
+	const { channel, home, game, run } = await computer(t)
+	const says = (code) => `console.log(import.meta.url); process.exitCode = ${code}`
+	const entries = (code) =>
+		sdkEntries().map((entry) =>
+			entry.name === './bin/sdk' ? { ...entry, content: says(code) } : entry
+		)
+	const versionOf = ({ out }) => /v1\.\d\.0/.exec(out)?.[0]
+	const seenHere = async () => versionOf(await run(['sdk', 'template', 'x'], { cwd: game }))
+	channel.publish('v1.1.0', { entries: entries(1) })
+	await run(['sdk', 'install'])
+	writeFileSync(join(game, 'project.gripforge'), '{}')
+	assert.equal((await run(['sdk', 'new', 'game'], { cwd: home })).code, 1)
+	channel.publish('v1.2.0', { entries: entries(0) })
+	await run(['sdk', 'install'])
+	assert.equal(await seenHere(), 'v1.2.0')
+
+	await run(['sdk', 'use', 'v1.1.0'], { cwd: game })
+	assert.equal(await seenHere(), 'v1.1.0')
+	assert.equal(versionOf(await run(['sdk', 'new', 'game'], { cwd: home })), 'v1.2.0')
+	assert.equal(await seenHere(), 'v1.2.0')
+})
+
 test('without a version installed, a command says what to do', ONLY, async (t) => {
 	const { run } = await computer(t)
 	const { code, out, err } = await run(['sdk', 'check', '.'])

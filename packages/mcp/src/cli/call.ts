@@ -1,5 +1,6 @@
 // The tools of the MCP server, typed by hand or by a script. A call goes through the same relay as the one of an agent, so
 // it meets the same checks, the same refusals and the same announced costs.
+import { needsYes } from '@gripforgeai/mcp-contract'
 import { readFile } from 'node:fs/promises'
 import { text as readAll } from 'node:stream/consumers'
 import {
@@ -152,14 +153,13 @@ function waitingFor(output: Json | undefined): string | null {
 }
 
 /**
- * A tool that publishes, replaces or deletes without announcing it first: an agent is told to ask before it calls, and so
- * does this command. A tool that this version does not know counts as one, unless it says that it only reads.
+ * The rule of the contract for an agent, no more and no less. A tool that this version does not know counts as one that
+ * needs a yes, unless it says that it only reads. A `confirm` is the yes itself, to what was announced.
  */
-function mustAskBefore(cli: Cli, { name, annotations, inputSchema }: Tool): boolean {
-	if (annotations?.readOnlyHint) return false
-	if (inputSchema.properties && 'confirm' in inputSchema.properties) return false
+function mustAskBefore(cli: Cli, { name, annotations }: Tool, input: Json): boolean {
+	if ('confirm' in input) return false
 	const known = cli.manifest().tools.find((tool) => tool.name === name)
-	return !known || known.access.scope === 'publish' || annotations?.destructiveHint === true
+	return known ? needsYes(known, input) : !annotations?.readOnlyHint
 }
 
 async function call(args: string[], cli: Cli): Promise<number> {
@@ -183,7 +183,7 @@ async function call(args: string[], cli: Cli): Promise<number> {
 		}
 	}
 
-	if (mustAskBefore(cli, tool) && !yes) {
+	if (mustAskBefore(cli, tool, input) && !yes) {
 		const question = {
 			en: `${name}: ${title}. Do it?`,
 			fr: `${name} : ${title}. Le faire ?`
@@ -203,16 +203,20 @@ async function call(args: string[], cli: Cli): Promise<number> {
 			)
 	}
 
-	const first = await send(input)
-	const token = first.isError ? null : waitingFor(first.structuredContent as Json | undefined)
-	if (token === null || input.confirm !== undefined) return finish(cli, first)
-
-	print(cli, first)
-	const accepted = await cli.confirm({
-		en: `${name}: nothing is done yet. Accept what is announced above?`,
-		fr: `${name} : rien n'est encore fait. Accepter ce qui est annoncé ci-dessus ?`
-	})
-	if (accepted) return finish(cli, await send({ ...input, confirm: token }))
+	// The server may announce again after a yes: the price has changed, or the yes came too late.
+	for (let given = input; ;) {
+		const result = await send(given)
+		const output = result.structuredContent as Json | undefined
+		const token = result.isError ? null : waitingFor(output)
+		if (token === null) return finish(cli, result)
+		print(cli, result)
+		const accepted = await cli.confirm({
+			en: `${name}: nothing is done yet. Accept what is announced above?`,
+			fr: `${name} : rien n'est encore fait. Accepter ce qui est annoncé ci-dessus ?`
+		})
+		if (!accepted) break
+		given = { ...input, confirm: token }
+	}
 	cli.note(
 		cli.t({
 			en: 'Nothing was done. To accept, call it again with the same arguments and "confirm", from the answer.',
@@ -286,7 +290,7 @@ standard input (-).
 
 What costs, invites or deletes is announced first, and nothing is done. In a terminal, you are asked for your yes. In a
 script, the exit code is 3: call again with the same arguments and the "confirm" of the answer. --yes does not replace it.
-A tool that publishes or replaces without announcing it asks before; --yes answers it in a script.
+A tool that publishes, changes what pays, the current version or a file of yours asks before; --yes answers in a script.
 
 When a game is served or a studio window is open, the command stays until it is stopped or closed.
 
@@ -300,7 +304,7 @@ Exit codes: 0 done, 1 refused or failed, 2 badly written, 3 waits for your yes, 
 
 Ce qui coûte, invite ou supprime est d'abord annoncé, et rien n'est fait. Dans un terminal, votre oui est demandé. Dans un
 script, le code de sortie est 3 : relancer avec les mêmes arguments et le « confirm » de la réponse. --yes ne le remplace pas.
-Un outil qui publie ou remplace sans l'annoncer demande avant ; --yes y répond dans un script.
+Un outil qui publie, change ce qui paie, la version courante ou un fichier à vous demande avant ; --yes répond dans un script.
 
 Quand un jeu est servi ou qu'une fenêtre de studio est ouverte, la commande reste jusqu'à leur arrêt.
 

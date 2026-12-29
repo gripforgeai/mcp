@@ -5,14 +5,11 @@ import { existsSync, statSync } from 'node:fs'
 import { constants } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { contractWarning } from '@gripforgeai/mcp-core'
-import { createSdk, LocalFailure } from '../local/index.js'
+import { LocalFailure } from '../local/index.js'
 import type { Program } from '../program.js'
 import { CliError, EXIT, type Cli, type Command, type Text } from './cli.js'
 
 type Sdk = Program['sdk']
-
-/** Between two lines that say how far a download is, in milliseconds. */
-const PROGRESS = 3000
 
 const USAGE: Text = {
 	en: [
@@ -112,37 +109,21 @@ function read(args: string[], most: number) {
 const megabytes = (bytes: number, cli: Cli) =>
 	`${Math.ceil(bytes / 1e6)} ${cli.t({ en: 'MB', fr: 'Mo' })}`
 
-async function install({ http, settings }: Program, args: string[], cli: Cli) {
+async function install({ sdk }: Program, args: string[], cli: Cli) {
 	const word = read(args, 1)
-	// Its own, to say how far the download is: a call gives back the hand after a while.
-	const sdk = createSdk({
-		http,
-		address: settings.sdkAddress,
-		folder: settings.sdkFolder,
-		env: cli.env,
-		patience: PROGRESS
-	})
-	try {
-		const never = new AbortController().signal
-		for (;;) {
-			const state = await sdk.download(word === undefined ? {} : { version: word }, never)
-			if (state.status === 'installed') {
-				const { version, path } = state
-				cli.answer(
-					{ version, path },
-					cli.t({
-						en: `SDK ${version} is installed in ${path}`,
-						fr: `Le SDK ${version} est installé dans ${path}`
-					})
-				)
-				return EXIT.ok
-			}
-			const done = `${megabytes(state.received_bytes, cli)} / ${megabytes(state.size_bytes, cli)}`
-			cli.note(`SDK ${state.version}: ${done}`)
-		}
-	} finally {
-		sdk.close()
-	}
+	const never = new AbortController().signal
+	const asked = word === undefined ? {} : { version: word }
+	const { version, path } = await sdk.download(asked, never, (id, received, size) =>
+		cli.note(`SDK ${id}: ${megabytes(received, cli)} / ${megabytes(size, cli)}`)
+	)
+	cli.answer(
+		{ version, path },
+		cli.t({
+			en: `SDK ${version} is installed in ${path}`,
+			fr: `Le SDK ${version} est installé dans ${path}`
+		})
+	)
+	return EXIT.ok
 }
 
 async function versions({ sdk, manifest, http }: Program, args: string[], cli: Cli) {
@@ -216,13 +197,13 @@ function gameOf([command, ...args]: string[]): string {
 }
 
 async function relay(sdk: Sdk, args: string[], cli: Cli) {
-	const { project, kept, version } = await sdk.projectVersion(gameOf(args))
-	const code = await handOver(join(version.path, 'bin', 'sdk'), args, cli.env)
-	// As for `sdk_run`: a game that is made or checked keeps the version that did it.
 	const [command] = args
-	const makes = command === 'new' || command === 'check'
-	if (kept === null && makes && existsSync(join(project, 'project.gripforge')))
-		await sdk.keep(project, version.id)
+	const isNew = command === 'new'
+	const { project, kept, version } = await sdk.projectVersion(gameOf(args), isNew)
+	const code = await handOver(join(version.path, 'bin', 'sdk'), args, cli.env)
+	// As for `sdk_run`: a game that is made or checked keeps the version that did it. One that `new` refused is not its own.
+	const did = isNew ? code === 0 : command === 'check' && kept === null
+	if (did && existsSync(join(project, 'project.gripforge'))) await sdk.keep(project, version.id)
 	return code
 }
 
@@ -234,9 +215,9 @@ function handOver(program: string, args: string[], env: NodeJS.ProcessEnv): Prom
 			env: { ...env, GRIPFORGE_API_KEY: undefined },
 			stdio: 'inherit'
 		})
-		// The terminal gives Ctrl+C to both: the command decides, this program waits for it.
-		const wait = () => {}
 		const pass = (signal: NodeJS.Signals) => child.kill(signal)
+		// A terminal gives Ctrl+C to both: the command decides, this program waits for it.
+		const wait = process.stdin.isTTY ? () => {} : pass
 		process.on('SIGINT', wait).on('SIGTERM', pass).on('SIGHUP', pass)
 		const over = () => {
 			process.off('SIGINT', wait).off('SIGTERM', pass).off('SIGHUP', pass)

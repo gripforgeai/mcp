@@ -122,6 +122,32 @@ test('what is announced is not done without its confirm, even with --yes', async
 	assert.equal(JSON.parse(out).deleted, true)
 })
 
+test('a yes that is no longer worth anything does not pass for done', async (t) => {
+	const { env, calls } = await server(t, {
+		project_delete: ({ project_id }) => preview({ project_id })
+	})
+	const late = JSON.stringify({ ...JSON.parse(PROJECT), confirm: 'too-old' })
+	const { code, out } = await gripforge(t, ['call', 'project_delete', late, '--json'], { env })
+	assert.equal(code, 3)
+	assert.equal(JSON.parse(out).deleted, false)
+	assert.equal(calls.length, 1)
+})
+
+test('the yes that the contract asks of an agent is asked, and no other', async (t) => {
+	const error = () => ({ error: { code: 'asset.not_found' } })
+	const { env, calls } = await server(t, { account_update: error, asset_update: error })
+	const id = '0b8f2c1e-5a5d-4a57-9a52-7a3b1c9d2e4f'
+	for (const [name, input, exit] of [
+		['account_update', { spend_first: 'credits' }, 3],
+		['asset_update', { asset_id: id, current_version: 2 }, 3],
+		['asset_update', { asset_id: id, notes: 'Sword' }, 1]
+	]) {
+		const { code } = await gripforge(t, ['call', name, JSON.stringify(input)], { env })
+		assert.equal(code, exit, JSON.stringify(input))
+	}
+	assert.equal(calls.length, 1)
+})
+
 test('a cost is announced, and nothing starts', async (t) => {
 	const { env, calls } = await server(t, {
 		generation_start: () => ({
