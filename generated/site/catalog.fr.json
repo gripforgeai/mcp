@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:433cbf0f671a5c292eb924ce716f77ba6630d4a3b2dad694fcd44a317a332841",
+  "fingerprint": "sha256:a1f9a792e1a2f963d5e4d5ddf05273899244a27c443ab0c90b44731fd8b0a15c",
   "language": "fr",
   "categories": [
     {
@@ -4227,7 +4227,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Nom pour l'utilisateur, dans la langue de la requête."
+              "description": "Nom pour l'utilisateur."
             },
             {
               "name": "job.cost",
@@ -4922,7 +4922,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Nom pour l'utilisateur, dans la langue de la requête."
+              "description": "Nom pour l'utilisateur."
             },
             {
               "name": "job.cost",
@@ -5307,7 +5307,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Nom pour l'utilisateur, dans la langue de la requête."
+              "description": "Nom pour l'utilisateur."
             },
             {
               "name": "job.cost",
@@ -6021,7 +6021,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Nom pour l'utilisateur, dans la langue de la requête."
+              "description": "Nom pour l'utilisateur."
             },
             {
               "name": "job.cost",
@@ -6451,7 +6451,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Nom pour l'utilisateur, dans la langue de la requête."
+              "description": "Nom pour l'utilisateur."
             },
             {
               "name": "job.cost",
@@ -8067,7 +8067,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Nom pour l'utilisateur, dans la langue de la requête."
+              "description": "Nom pour l'utilisateur."
             },
             {
               "name": "job.cost",
@@ -9205,7 +9205,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Nom pour l'utilisateur, dans la langue de la requête."
+              "description": "Nom pour l'utilisateur."
             },
             {
               "name": "job.cost",
@@ -10310,7 +10310,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Nom pour l'utilisateur, dans la langue de la requête."
+              "description": "Nom pour l'utilisateur."
             },
             {
               "name": "job.cost",
@@ -10712,7 +10712,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Nom pour l'utilisateur, dans la langue de la requête."
+              "description": "Nom pour l'utilisateur."
             },
             {
               "name": "job.cost",
@@ -11463,7 +11463,7 @@
               "name": "jobs[].title",
               "type": "string | null",
               "required": false,
-              "description": "Nom pour l'utilisateur, dans la langue de la requête."
+              "description": "Nom pour l'utilisateur."
             },
             {
               "name": "jobs[].cost",
@@ -11716,6 +11716,507 @@
               "output": {
                 "jobs": [],
                 "next_cursor": null,
+                "warnings": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game",
+      "title": "Jeu (utilisateurs avancés)",
+      "tools": [
+        {
+          "name": "sdk_download",
+          "title": "Installer le SDK de jeux",
+          "description": "Télécharge une version du SDK GripForge, la vérifie et l'installe sur ce poste. Seulement quand l'utilisateur le demande : lui dire la taille et le dossier, lus dans sdk_list. Sans version : la courante. Les versions restent côte à côte, et aucune ne change seule. Tant que status vaut downloading, rappeler après poll_after_s secondes.",
+          "availability": "stable",
+          "since": "1.0.0",
+          "runs": "local",
+          "scope": "none",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "version",
+              "type": "string",
+              "required": false,
+              "description": "Une version de sdk_list, comme v1.2.0. Une branche, seulement si l'utilisateur la nomme."
+            }
+          ],
+          "result": [
+            {
+              "name": "version",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "status",
+              "type": "\"downloading\" | \"installed\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "path",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "size_bytes",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "received_bytes",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "poll_after_s",
+              "type": "integer | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Conseils. Ne bloquent jamais."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+            },
+            {
+              "code": "sdk.system_unsupported",
+              "how_to_fix": "Dire à l'utilisateur qu'aucune version n'existe encore pour ce système. Ne pas chercher un autre moyen : il n'y en a pas."
+            },
+            {
+              "code": "sdk.channel_unavailable",
+              "how_to_fix": "Vérifier la connexion de ce poste, puis rappeler plus tard. Les versions déjà installées marchent toujours."
+            },
+            {
+              "code": "sdk.version_unknown",
+              "how_to_fix": "Lire les versions avec sdk_list, et laisser l'utilisateur en choisir une."
+            },
+            {
+              "code": "sdk.disk_space",
+              "how_to_fix": "Dire à l'utilisateur combien il faut. Il peut libérer de la place, ou régler GRIPFORGE_SDK_DIR sur un dossier d'un autre disque."
+            },
+            {
+              "code": "sdk.archive_refused",
+              "how_to_fix": "Rappeler sdk_download, une seule fois : il repart du début. En cas de nouveau refus, le dire à l'utilisateur et s'arrêter."
+            },
+            {
+              "code": "transfer.failed",
+              "how_to_fix": "Le fichier n'a pas servi : aucun asset n'a été créé, et rien n'a été écrit sur le poste. Vérifier la connexion à internet, puis rappeler avec les mêmes arguments."
+            },
+            {
+              "code": "file.write_failed",
+              "how_to_fix": "Vérifier qu'il reste de la place sur le disque et que ce dossier est accessible en écriture, ou choisir un autre dossier, puis rappeler."
+            }
+          ],
+          "examples": [
+            {
+              "id": "current",
+              "title": "Installer la version courante",
+              "input": {},
+              "output": {
+                "version": "v1.2.0",
+                "status": "downloading",
+                "path": "/data/gripforge/sdk/v1.2.0",
+                "size_bytes": 170000000,
+                "received_bytes": 92000000,
+                "poll_after_s": 5,
+                "warnings": []
+              }
+            },
+            {
+              "id": "one-version",
+              "title": "Installer une version précise",
+              "input": {
+                "version": "v1.1.0"
+              },
+              "output": {
+                "version": "v1.1.0",
+                "status": "installed",
+                "path": "/data/gripforge/sdk/v1.1.0",
+                "size_bytes": 168000000,
+                "received_bytes": 168000000,
+                "poll_after_s": null,
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "sdk_list",
+          "title": "SDK de jeux : versions",
+          "description": "Le SDK GripForge, pour faire des jeux sur ce poste : versions à télécharger, avec leur taille, celles installées, le dossier, les jeux en cours. Ne télécharge rien. supported est faux quand aucune version n'existe pour ce système. Recette : doc_get mcp/guides/game.",
+          "availability": "stable",
+          "since": "1.0.0",
+          "runs": "local",
+          "scope": "none",
+          "cost": "free",
+          "long": "none",
+          "arguments": [],
+          "result": [
+            {
+              "name": "supported",
+              "type": "boolean",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "folder",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "available",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "available[].version",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "available[].kind",
+              "type": "\"version\" | \"branch\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "available[].current",
+              "type": "boolean",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "available[].built_at",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "available[].size_bytes",
+              "type": "integer | null",
+              "required": true,
+              "description": "Environ 3 fois plus une fois installé."
+            },
+            {
+              "name": "available[].installed",
+              "type": "boolean",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "installed",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "installed[].version",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "installed[].path",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "installed[].installed_at",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "running",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "running[].project",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "running[].url",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Conseils. Ne bloquent jamais."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+            }
+          ],
+          "examples": [
+            {
+              "id": "nothing-installed",
+              "title": "Avant la première installation",
+              "input": {},
+              "output": {
+                "supported": true,
+                "folder": "/data/gripforge/sdk",
+                "available": [
+                  {
+                    "version": "v1.2.0",
+                    "kind": "version",
+                    "current": true,
+                    "built_at": "2027-01-15T10:00:00Z",
+                    "size_bytes": 170000000,
+                    "installed": false
+                  }
+                ],
+                "installed": [],
+                "running": [],
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "sdk_run",
+          "title": "Lancer le SDK de jeux",
+          "description": "Lance une commande du SDK installé. list : ses templates et kits. new : écrit le projet de base d'un jeu dans project. check : le projet est-il juste ? demo : le sert ; donner l'url à l'utilisateur ; il se joue jusqu'à stop, ou la fin de ce programme. result est la réponse du SDK telle quelle : si ok est faux, code et error disent pourquoi. Un projet garde sa version.",
+          "availability": "stable",
+          "since": "1.0.0",
+          "runs": "local",
+          "scope": "none",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "command",
+              "type": "\"list\" | \"new\" | \"check\" | \"demo\" | \"stop\"",
+              "required": true,
+              "description": "stop arrête la démo de project, ou toutes sans lui."
+            },
+            {
+              "name": "project",
+              "type": "string",
+              "required": false,
+              "description": "Chemin absolu du dossier du jeu. Nécessaire à new, check et demo."
+            },
+            {
+              "name": "version",
+              "type": "string",
+              "required": false,
+              "description": "Version installée. Absent : celle du projet, sinon la dernière. Donnée : le projet y passe."
+            },
+            {
+              "name": "mode",
+              "type": "\"dev\" | \"web\"",
+              "required": false,
+              "description": "demo. dev : avec le débogueur, F9. web : comme en production."
+            },
+            {
+              "name": "virtual_input",
+              "type": "boolean",
+              "required": false,
+              "description": "new : ajoute la manette tactile."
+            }
+          ],
+          "result": [
+            {
+              "name": "version",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "result",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Conseils. Ne bloquent jamais."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+            },
+            {
+              "code": "sdk.system_unsupported",
+              "how_to_fix": "Dire à l'utilisateur qu'aucune version n'existe encore pour ce système. Ne pas chercher un autre moyen : il n'y en a pas."
+            },
+            {
+              "code": "sdk.not_installed",
+              "how_to_fix": "Demander à l'utilisateur s'il faut l'installer, avec sa taille et son dossier lus dans sdk_list, puis appeler sdk_download."
+            },
+            {
+              "code": "sdk.command_failed",
+              "how_to_fix": "Réessayer une fois. En cas de nouvel échec, dire à l'utilisateur ce que dit le message, et essayer une autre version du SDK s'il est d'accord."
+            },
+            {
+              "code": "file.write_failed",
+              "how_to_fix": "Vérifier qu'il reste de la place sur le disque et que ce dossier est accessible en écriture, ou choisir un autre dossier, puis rappeler."
+            }
+          ],
+          "examples": [
+            {
+              "id": "new",
+              "title": "Créer un jeu",
+              "input": {
+                "command": "new",
+                "project": "/projects/castle"
+              },
+              "output": {
+                "version": "v1.2.0",
+                "result": {
+                  "schema": "gripforge.sdk-new/1",
+                  "command": "new",
+                  "ok": true,
+                  "project": "/projects/castle/project.gripforge",
+                  "id": "castle",
+                  "kits": "$any",
+                  "options": []
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "refused",
+              "title": "Un projet refusé",
+              "input": {
+                "command": "check",
+                "project": "/projects/castle"
+              },
+              "output": {
+                "version": "v1.2.0",
+                "result": {
+                  "schema": "gripforge.sdk-check/1",
+                  "command": "check",
+                  "ok": false,
+                  "code": "project_refused",
+                  "error": "$any",
+                  "report": {
+                    "schema": "gripforge.build-report/1",
+                    "ok": false,
+                    "errors": 1,
+                    "warnings": 0,
+                    "issues": [
+                      {
+                        "level": "error",
+                        "code": "$any",
+                        "message": "$any"
+                      }
+                    ]
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "play",
+              "title": "Le jouer",
+              "input": {
+                "command": "demo",
+                "project": "/projects/castle"
+              },
+              "output": {
+                "version": "v1.2.0",
+                "result": {
+                  "schema": "gripforge.sdk-play/1",
+                  "command": "demo",
+                  "ok": true,
+                  "project": "/projects/castle",
+                  "file": "project.gripforge",
+                  "outside": true,
+                  "mode": "dev",
+                  "script": "$any",
+                  "args": "$any",
+                  "url": "$any",
+                  "pid": "$any",
+                  "opened": null
+                },
                 "warnings": []
               }
             }

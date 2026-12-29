@@ -77,6 +77,13 @@
         "en": "Read the account, its space, what pays and what is left.",
         "fr": "Lire le compte, son espace, ce qui paie et ce qui reste."
       }
+    },
+    {
+      "id": "sdk",
+      "title": {
+        "en": "Install the SDK, then create, check and play a game on this computer.",
+        "fr": "Installer le SDK, puis créer, vérifier et jouer un jeu sur ce poste."
+      }
     }
   ]
 }

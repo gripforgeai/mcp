@@ -6,7 +6,7 @@
   },
   "skill": {
     "name": "gripforge",
-    "description": "What GripForge can make and which tool to use for what: 3D models, textures, skies, animations, images, HUD, visual effects, imports, versions, exports, packs, credits, team. Use before any work with the GripForge tools, or when the user asks what GripForge can do."
+    "description": "What GripForge can make and which tool to use for what: 3D models, textures, skies, animations, images, HUD, visual effects, imports, versions, exports, packs, credits, team, games on this computer. Use before any work with the GripForge tools, or when the user asks what GripForge can do."
   },
   "intro": {
     "en": "One recipe per task that takes several tools: the calls in order, what to ask the user and when. Read the one of the task before the first call, with `doc_get`: its `doc_id` is `mcp/guides/<id>`, and its steps are the section `steps`. A description of a tool says what the tool does; a recipe says how the tools go together.",
@@ -14,8 +14,8 @@
   },
   "limits": [
     {
-      "en": "No sound is generated, and no game is built or published: say so, and offer the assets.",
-      "fr": "Aucun son n'est généré, et aucun jeu n'est construit ni publié : le dire, et proposer les assets."
+      "en": "No sound is generated, and no game is published: say so, and offer the assets. A game is made on the computer of the user, with the local program: `mcp/guides/game`.",
+      "fr": "Aucun son n'est généré, et aucun jeu n'est publié : le dire, et proposer les assets. Un jeu se fait sur le poste de l'utilisateur, avec le programme local : `mcp/guides/game`."
     },
     {
       "en": "Subscription, payment and buying credits: on the site, by the user. `account_get` gives the link in `buy_url`.",

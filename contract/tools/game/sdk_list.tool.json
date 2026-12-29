@@ -1,0 +1,151 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "sdk_list",
+  "category": "game",
+  "since": "1.0.0",
+  "availability": "stable",
+  "runs": "local",
+  "reflects": [
+    {
+      "need": "sdk"
+    }
+  ],
+  "access": {
+    "scope": "none"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "title": {
+    "en": "SDK of games: versions",
+    "fr": "SDK de jeux : versions"
+  },
+  "description": {
+    "en": "The GripForge SDK, to make games on this computer: versions to download, with their size, those installed, the folder, the games being played. Downloads nothing. supported is false when no version exists for this system. Recipe: doc_get mcp/guides/game.",
+    "fr": "Le SDK GripForge, pour faire des jeux sur ce poste : versions à télécharger, avec leur taille, celles installées, le dossier, les jeux en cours. Ne télécharge rien. supported est faux quand aucune version n'existe pour ce système. Recette : doc_get mcp/guides/game."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {}
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["supported", "folder", "available", "installed", "running", "warnings"],
+    "properties": {
+      "supported": {
+        "type": "boolean"
+      },
+      "folder": {
+        "type": "string"
+      },
+      "available": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["version", "kind", "current", "built_at", "size_bytes", "installed"],
+          "properties": {
+            "version": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": ["version", "branch"]
+            },
+            "current": {
+              "type": "boolean"
+            },
+            "built_at": {
+              "type": ["string", "null"]
+            },
+            "size_bytes": {
+              "type": ["integer", "null"],
+              "description": "About 3 times more once installed.",
+              "x-fr": "Environ 3 fois plus une fois installé."
+            },
+            "installed": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "installed": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["version", "path", "installed_at"],
+          "properties": {
+            "version": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "installed_at": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "running": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["project", "url"],
+          "properties": {
+            "project": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": ["validation.failed"],
+  "examples": [
+    {
+      "id": "nothing-installed",
+      "given": "minimal",
+      "title": {
+        "en": "Before the first installation",
+        "fr": "Avant la première installation"
+      },
+      "input": {},
+      "output": {
+        "supported": true,
+        "folder": "/data/gripforge/sdk",
+        "available": [
+          {
+            "version": "v1.2.0",
+            "kind": "version",
+            "current": true,
+            "built_at": "2027-01-15T10:00:00Z",
+            "size_bytes": 170000000,
+            "installed": false
+          }
+        ],
+        "installed": [],
+        "running": [],
+        "warnings": []
+      }
+    }
+  ]
+}

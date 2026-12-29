@@ -11,6 +11,11 @@ export interface HttpClient {
 	 * not encrypted, unless the configured server is itself a plain one on this computer.
 	 */
 	fetchSigned(address: string, init?: RequestInit): Promise<Response>
+	/**
+	 * For a public file, such as an archive of the SDK: the key is never added. Throws an `UnsafeAddressError` for an
+	 * address that is neither encrypted nor on this computer.
+	 */
+	fetchPublic(address: URL, init?: RequestInit): Promise<Response>
 	/** The same value, where the key is replaced if it is there. */
 	hideKey<T>(value: T): T
 }
@@ -41,6 +46,11 @@ export function createHttpClient(
 			if (!accepted || target.username || target.password)
 				throw new UnsafeAddressError('A signed address cannot be used')
 			return send(target, init, false)
+		},
+		async fetchPublic(address, init = {}) {
+			if (!(isEncrypted(address) || isPlainLocal(address)))
+				throw new UnsafeAddressError('A public address cannot be used')
+			return send(address, init, false)
 		},
 		hideKey(value) {
 			const text = JSON.stringify(value)

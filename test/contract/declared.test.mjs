@@ -55,7 +55,17 @@ test('the tools are declared in their category, and every one of them is served'
 		namesWhere(({ category, runs }) => category === 'assets' && runs === 'local'),
 		LOCAL
 	)
-	assert.equal(tools.length, Object.values(HOSTED).flat().length + LOCAL.length)
+	const sdk = ['sdk_download', 'sdk_list', 'sdk_run']
+	assert.deepEqual(
+		namesWhere(({ category }) => category === 'game'),
+		sdk
+	)
+	// They never call the server, so no key is needed: only a local tool may say so.
+	assert.deepEqual(
+		namesWhere(({ access }) => access.scope === 'none'),
+		sdk
+	)
+	assert.equal(tools.length, Object.values(HOSTED).flat().length + LOCAL.length + sdk.length)
 	// Each one has its code and its tests on the hosted server, or in the local program: none is announced as coming.
 	assert.deepEqual(
 		namesWhere(({ availability }) => availability !== 'stable'),
@@ -98,7 +108,8 @@ test('a key needs more than reading only for what writes, publishes, spends or d
 		withScope('read'),
 		namesWhere(
 			({ name, access, annotations }) =>
-				(annotations.readOnlyHint && access.scope !== 'team') || readers.includes(name)
+				(annotations.readOnlyHint && !['team', 'none'].includes(access.scope)) ||
+				readers.includes(name)
 		)
 	)
 })
@@ -561,6 +572,8 @@ test('a failed job is shown with its code and what to do', () => {
 
 test('a tool that writes, spends or publishes says when its result is not known', () => {
 	for (const { name, access, annotations, runs, errors } of tools) {
+		// Never calls the server.
+		if (access.scope === 'none') continue
 		assert.ok(errors.includes('http.forbidden'), name)
 		// member_list only reads, with the scope of the team.
 		const reads = access.scope === 'read' || annotations.readOnlyHint

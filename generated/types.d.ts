@@ -58,7 +58,7 @@ export interface Shapes {
 		kind: "generation" | "import" | "studio"
 		status: "queued" | "running" | "waiting_user" | "succeeded" | "failed" | "cancelled"
 		progress: number | null
-		/** Name for the user, in the language of the request. */
+		/** Name for the user. */
 		title?: string | null
 		/** Cost in credits. Null when the account sees no cost. */
 		cost?: number | null
@@ -1338,6 +1338,75 @@ export interface Tools {
 			jobs: Shapes['job/job'][]
 			/** Pass it as cursor to read on. Null on the last page. */
 			next_cursor: string | null
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side, and none is ever updated by itself. While status is downloading, call again after poll_after_s seconds. */
+	sdk_download: {
+		input: {
+			/** A version of sdk_list, such as v1.2.0. A branch, only when the user names it. */
+			version?: string
+		}
+		output: {
+			version: string
+			status: "downloading" | "installed"
+			path: string
+			size_bytes: number
+			received_bytes: number
+			poll_after_s: number | null
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** The GripForge SDK, to make games on this computer: versions to download, with their size, those installed, the folder, the games being played. Downloads nothing. supported is false when no version exists for this system. Recipe: doc_get mcp/guides/game. */
+	sdk_list: {
+		input: Record<string, never>
+		output: {
+			supported: boolean
+			folder: string
+			available: ({
+				version: string
+				kind: "version" | "branch"
+				current: boolean
+				built_at: string | null
+				/** About 3 times more once installed. */
+				size_bytes: number | null
+				installed: boolean
+			})[]
+			installed: {
+				version: string
+				path: string
+				installed_at: string
+			}[]
+			running: {
+				project: string
+				url: string
+			}[]
+			/** Advice. Never blocks. */
+			warnings: Shapes['warning/warnings']
+		}
+	}
+	/** Run a command of the installed SDK. list: its templates and kits. new: write the base project of a game in project. check: is the project right? demo: serve it; give the url to the user; it plays until stop, or until this program ends. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version. */
+	sdk_run: {
+		input: {
+			/** stop ends the demo of project, or every demo without it. */
+			command: "list" | "new" | "check" | "demo" | "stop"
+			/** Absolute path of the folder of the game. Needed by new, check and demo. */
+			project?: string
+			/** Installed version. Left out: the one of the project, else the latest. Given: the project moves to it. */
+			version?: string
+			/** demo. dev: with the debugger, F9. web: as in production. */
+			mode?: "dev" | "web"
+			/** new: adds the touch joypad. */
+			virtual_input?: boolean
+		}
+		output: {
+			version: string | null
+			result: {
+				ok: unknown
+				[name: string]: unknown
+			}
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
 		}

@@ -8,6 +8,8 @@ Tests that speak MCP, with the real client of the official SDK, in the revisions
   front of the fake backend: list, calls, refusals, scopes, cuts, delays, and the key that does not get out.
 - `local-tools.test.mjs`: the tools of the computer, with a [storage](../support/README.md) that really receives and gives the
   files: parts, failures, files and folders that are refused, and where the key goes.
+- `sdk-tools.test.mjs`: the tools of the SDK of games, with a [place that publishes versions](../support/README.md): what is refused
+  before an archive is opened, downloads that are cut or shared, versions side by side, commands, and games that stop with the program.
 - `studio-window.test.mjs`: `studio_open` with a [fake window](../support/README.md): opened, absent, without a browser, without a graphical session,
   turned off, where the address goes, and the window that closes with the client.
 - `zip.test.mjs`: the program of the ZIP, unzipped in an empty folder, without `node_modules`.
@@ -21,6 +23,8 @@ manifeste, répond à `account_get` et à tous les autres exemples, et rend ses 
 au faux backend : liste, appels, refus, portées, coupures, délais, et la clé qui ne sort pas.
 `local-tools.test.mjs` : les outils du poste, avec un [stockage](../support/README.md) qui reçoit et rend vraiment les fichiers :
 parties, échecs, fichiers et dossiers refusés, et où va la clé.
+`sdk-tools.test.mjs` : les outils du SDK de jeux, avec un [endroit qui publie des versions](../support/README.md) : ce qui est
+refusé avant d'ouvrir une archive, téléchargements coupés ou partagés, versions côte à côte, commandes, jeux arrêtés avec le programme.
 `studio-window.test.mjs` : `studio_open` avec une [fausse fenêtre](../support/README.md) : ouverte, absente, sans session graphique, sans
 navigateur, coupée, où va l'adresse, et la fenêtre qui se ferme avec le client.
 `zip.test.mjs` : le programme du ZIP, dézippé dans un dossier vide, sans `node_modules`.

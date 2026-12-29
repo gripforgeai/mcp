@@ -27,6 +27,14 @@
           "description": "True for the image shown on the card of the asset. One at most; without one, the first image.",
           "x-fr": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
         }
+      },
+      "x-short": {
+        "whole_in": "asset_get",
+        "schema": {
+          "type": "object",
+          "description": "media_id, kind, url, caption, cover, as in asset_get.",
+          "x-fr": "media_id, kind, url, caption, cover, comme dans asset_get."
+        }
       }
     }
   }

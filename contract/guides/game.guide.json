@@ -1,0 +1,142 @@
+{
+  "$schema": "../schema/guide.schema.json",
+  "schema": "gripforge.mcp-guide/1",
+  "id": "game",
+  "title": {
+    "en": "Make a game on this computer",
+    "fr": "Créer un jeu en local"
+  },
+  "summary": {
+    "en": "Install the SDK, then create the base project of a game, check it and play it on this computer.",
+    "fr": "Installer le SDK, puis créer le projet de base d'un jeu, le vérifier et le jouer sur ce poste."
+  },
+  "skill": {
+    "name": "gripforge-game",
+    "description": "Make a game with GripForge on this computer: install the SDK or another version of it, create the base project, check it, play it in the browser, stop it. Use when the user asks to install the GripForge SDK, or to create, check, run or play a game locally."
+  },
+  "intro": {
+    "en": "The SDK holds what a game needs to be made on this computer: the kits, the templates to read, the compiler that checks, and the player for the browser. This recipe needs the local program: the hosted server alone has none of these tools. No key is needed, and nothing is sent. Today the SDK exists for Linux x64 only: when `supported` is false, say so and stop.",
+    "fr": "Le SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les templates à lire, le compilateur qui vérifie, et le lecteur pour le navigateur. Cette recette demande le programme local : le serveur hébergé seul n'a aucun de ces outils. Aucune clé n'est nécessaire, et rien n'est envoyé. Le SDK n'existe aujourd'hui que pour Linux x64 : quand `supported` est faux, le dire et s'arrêter."
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "See what is installed and what can be. If a version is installed, go to step 3, unless the user wants another one.",
+        "fr": "Voir ce qui est installé et ce qui peut l'être. Si une version est installée, aller à l'étape 3, sauf si l'utilisateur en veut une autre."
+      },
+      "call": {
+        "tool": "sdk_list",
+        "arguments": {}
+      }
+    },
+    {
+      "text": {
+        "en": "When the user asks for the SDK, tell them the size and the folder, then install the current version: their request is enough, do not ask which version. While `status` is `downloading`, tell the progress and call again after `poll_after_s` seconds.",
+        "fr": "Quand l'utilisateur demande le SDK, lui dire la taille et le dossier, puis installer la version courante : sa demande suffit, ne pas demander quelle version. Tant que `status` vaut `downloading`, dire où cela en est et rappeler après `poll_after_s` secondes."
+      },
+      "call": {
+        "tool": "sdk_download",
+        "arguments": {}
+      }
+    },
+    {
+      "text": {
+        "en": "Create the base project in a new folder, chosen with the user: it writes `project.gripforge`, commented. A project that is already there is never replaced.",
+        "fr": "Créer le projet de base dans un nouveau dossier, choisi avec l'utilisateur : il écrit `project.gripforge`, commenté. Un projet déjà là n'est jamais remplacé."
+      },
+      "call": {
+        "tool": "sdk_run",
+        "arguments": {
+          "command": "new",
+          "project": "/projects/castle"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Before changing it, read the documentation that comes with the SDK, in `docs/` of its `path`: `ecrire-un-jeu-avec-une-ia.en.md` first, then `packs-et-templates.en.md`. The templates and the kits of this version are listed here. A template is read, never copied.",
+        "fr": "Avant de le modifier, lire la documentation livrée avec le SDK, dans `docs/` de son `path` : `ecrire-un-jeu-avec-une-ia.md` d'abord, puis `packs-et-templates.md`. Les templates et les kits de cette version sont listés ici. Un template se lit, il ne se copie pas."
+      },
+      "call": {
+        "tool": "sdk_run",
+        "arguments": {
+          "command": "list"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Check after each change. When `ok` is false and there is a `report`, each entry of `report.issues` says what is wrong and often how to correct it: correct, then check again.",
+        "fr": "Vérifier après chaque changement. Quand `ok` est faux et qu'il y a un `report`, chaque entrée de `report.issues` dit ce qui ne va pas et souvent comment le corriger : corriger, puis revérifier."
+      },
+      "call": {
+        "tool": "sdk_run",
+        "arguments": {
+          "command": "check",
+          "project": "/projects/castle"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Play it: give `url` of the result to the user. The page reads the project live: after a change, reload it. An address that answers does not prove that the game plays well: ask the user what they see.",
+        "fr": "Le jouer : donner à l'utilisateur l'`url` du résultat. La page lit le projet en direct : après un changement, la recharger. Une adresse qui répond ne prouve pas que le jeu se joue bien : demander à l'utilisateur ce qu'il voit."
+      },
+      "call": {
+        "tool": "sdk_run",
+        "arguments": {
+          "command": "demo",
+          "project": "/projects/castle"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Stop it when the user has finished. It also stops with this program.",
+        "fr": "L'arrêter quand l'utilisateur a fini. Il s'arrête aussi avec ce programme."
+      },
+      "call": {
+        "tool": "sdk_run",
+        "arguments": {
+          "command": "stop",
+          "project": "/projects/castle"
+        }
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "versions",
+      "title": {
+        "en": "Versions",
+        "fr": "Versions"
+      },
+      "text": {
+        "en": "Versions are installed side by side, each in its own folder. A project keeps the one it was first used with, on this computer; to move it, give `version` once to `sdk_run`, then check it. Nothing is updated by itself: when `sdk_list` shows a newer current version, say so, and let the user decide. To remove a version, the user deletes its folder.",
+        "fr": "Les versions s'installent côte à côte, chacune dans son dossier. Un projet garde celle avec laquelle il a d'abord servi, sur ce poste ; pour l'en changer, donner `version` une fois à `sdk_run`, puis le vérifier. Rien ne se met à jour tout seul : quand `sdk_list` montre une version courante plus récente, le dire, et laisser l'utilisateur décider. Pour retirer une version, l'utilisateur supprime son dossier."
+      }
+    },
+    {
+      "id": "the-assets-of-the-game",
+      "title": {
+        "en": "The assets of the game",
+        "fr": "Les assets du jeu"
+      },
+      "text": {
+        "en": "To put an asset of GripForge in the folder of the game: `mcp/guides/export`. Making one: `mcp/guides/generate`. Both need a key.",
+        "fr": "Pour mettre un asset de GripForge dans le dossier du jeu : `mcp/guides/export`. En faire un : `mcp/guides/generate`. Les deux demandent une clé."
+      }
+    },
+    {
+      "id": "what-it-does-not-do",
+      "title": {
+        "en": "What it does not do",
+        "fr": "Ce qu'elle ne fait pas"
+      },
+      "text": {
+        "en": "`check` reads the format, the kits and their settings; a rule of the game that is wrong only shows when playing. The game is served on this computer only: it is not published, and nobody else can open its address.",
+        "fr": "`check` lit le format, les kits et leurs réglages ; une règle du jeu fausse ne se voit qu'en jouant. Le jeu n'est servi que sur ce poste : il n'est pas publié, et personne d'autre ne peut ouvrir son adresse."
+      }
+    }
+  ]
+}

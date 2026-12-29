@@ -48,6 +48,10 @@ jamais à jour tout seul.
   studio ne sont pas listés.
 - `GRIPFORGE_STUDIO_GPU` : `nvidia` demande la carte NVIDIA pour cette fenêtre, sous Linux. Jamais prise sans être demandée. Pas
   encore essayé sur un vrai écran.
+- `GRIPFORGE_SDK_DIR` : le chemin complet du dossier où s'installe le SDK de jeux, à la place du dossier habituel. Les outils
+  `sdk_…` ne demandent pas de clé ; Linux x64 seulement aujourd'hui.
+- `GRIPFORGE_SDK_URL` : un autre endroit où lire les versions du SDK. Ce qu'il donne est lancé sur votre ordinateur : n'y mettre
+  qu'une adresse de confiance.
 
 ## Ce que contient le dossier
 

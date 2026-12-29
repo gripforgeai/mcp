@@ -760,6 +760,83 @@
       }
     },
     {
+      "code": "sdk.system_unsupported",
+      "how_to_fix": {
+        "en": "Tell the user that no version exists for this system yet. Do not look for another way: there is none.",
+        "fr": "Dire à l'utilisateur qu'aucune version n'existe encore pour ce système. Ne pas chercher un autre moyen : il n'y en a pas."
+      },
+      "message": {
+        "en": "The GripForge SDK is only available for Linux on a 64-bit Intel or AMD processor (x64) today. Nothing was downloaded.",
+        "fr": "Le SDK GripForge n'est disponible aujourd'hui que pour Linux, sur un processeur Intel ou AMD 64 bits (x64). Rien n'a été téléchargé."
+      }
+    },
+    {
+      "code": "sdk.channel_unavailable",
+      "how_to_fix": {
+        "en": "Check the connection of this computer, then call again later. The versions already installed still work.",
+        "fr": "Vérifier la connexion de ce poste, puis rappeler plus tard. Les versions déjà installées marchent toujours."
+      },
+      "message": {
+        "en": "The list of the versions of the SDK could not be read.",
+        "fr": "La liste des versions du SDK n'a pas pu être lue."
+      }
+    },
+    {
+      "code": "sdk.version_unknown",
+      "how_to_fix": {
+        "en": "Read the versions with sdk_list, and let the user choose one.",
+        "fr": "Lire les versions avec sdk_list, et laisser l'utilisateur en choisir une."
+      },
+      "message": {
+        "en": "This version of the SDK cannot be downloaded.",
+        "fr": "Cette version du SDK ne peut pas être téléchargée."
+      }
+    },
+    {
+      "code": "sdk.archive_refused",
+      "how_to_fix": {
+        "en": "Call sdk_download again, once: it starts from the beginning. If it is refused again, tell the user and stop.",
+        "fr": "Rappeler sdk_download, une seule fois : il repart du début. En cas de nouveau refus, le dire à l'utilisateur et s'arrêter."
+      },
+      "message": {
+        "en": "The archive of the SDK is not the one that was announced, or is not safe to open. Nothing was installed.",
+        "fr": "L'archive du SDK n'est pas celle annoncée, ou n'est pas sûre à ouvrir. Rien n'a été installé."
+      }
+    },
+    {
+      "code": "sdk.disk_space",
+      "how_to_fix": {
+        "en": "Tell the user how much is needed. They can free some room, or set GRIPFORGE_SDK_DIR to a folder of another disk.",
+        "fr": "Dire à l'utilisateur combien il faut. Il peut libérer de la place, ou régler GRIPFORGE_SDK_DIR sur un dossier d'un autre disque."
+      },
+      "message": {
+        "en": "There is not enough room on the disk for the SDK. Nothing was downloaded.",
+        "fr": "Il n'y a pas assez de place sur le disque pour le SDK. Rien n'a été téléchargé."
+      }
+    },
+    {
+      "code": "sdk.not_installed",
+      "how_to_fix": {
+        "en": "Ask the user whether to install it, with its size and its folder from sdk_list, then call sdk_download.",
+        "fr": "Demander à l'utilisateur s'il faut l'installer, avec sa taille et son dossier lus dans sdk_list, puis appeler sdk_download."
+      },
+      "message": {
+        "en": "This version of the SDK is not installed on this computer.",
+        "fr": "Cette version du SDK n'est pas installée sur ce poste."
+      }
+    },
+    {
+      "code": "sdk.command_failed",
+      "how_to_fix": {
+        "en": "Try once more. If it fails again, tell the user what the message says, and try another version of the SDK if they agree.",
+        "fr": "Réessayer une fois. En cas de nouvel échec, dire à l'utilisateur ce que dit le message, et essayer une autre version du SDK s'il est d'accord."
+      },
+      "message": {
+        "en": "The command of the SDK gave no usable answer.",
+        "fr": "La commande du SDK n'a pas donné de réponse utilisable."
+      }
+    },
+    {
       "code": "disk_usage.quota_exceeded",
       "how_to_fix": {
         "en": "There is not enough storage left for this file. Ask the user to free space or to get more, then call again.",

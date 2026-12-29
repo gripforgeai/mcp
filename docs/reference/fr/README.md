@@ -63,6 +63,14 @@ Les outils de la version 1.0.0-dev.0 du contrat, par catégorie.
 | [job_get](job_get.md) | Lire un travail | Disponible |
 | [job_list](job_list.md) | Lister les travaux | Disponible |
 
+## [Jeu (utilisateurs avancés)](game.md)
+
+| Outil | Usage | État |
+| --- | --- | --- |
+| [sdk_download](sdk_download.md) | Installer le SDK de jeux | Disponible |
+| [sdk_list](sdk_list.md) | SDK de jeux : versions | Disponible |
+| [sdk_run](sdk_run.md) | Lancer le SDK de jeux | Disponible |
+
 ## [Documentation](docs.md)
 
 | Outil | Usage | État |

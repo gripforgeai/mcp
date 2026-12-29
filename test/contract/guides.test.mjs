@@ -354,6 +354,7 @@ test('one recipe per task asked for, each named in the instructions', () => {
 		'credits',
 		'elements',
 		'export',
+		'game',
 		'generate',
 		'import',
 		'packs',
@@ -424,6 +425,7 @@ const RECIPE_OF = {
 	project_delete: 'packs',
 	project_list: 'packs',
 	project_save: 'packs',
+	sdk_list: 'game',
 	upload_finish: 'import',
 	upload_start: 'import'
 }

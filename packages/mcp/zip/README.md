@@ -45,6 +45,10 @@ To change version, delete the folder and unzip the new archive in the same place
   choose, which is then not checked. On a computer without a graphical session, the studio tools are not listed.
 - `GRIPFORGE_STUDIO_GPU`: `nvidia` asks for the NVIDIA card for that window, on Linux. Never taken without being asked. Not tried
   on a real screen yet.
+- `GRIPFORGE_SDK_DIR`: the complete path of the folder where the SDK of games is installed, instead of the usual one. The tools
+  `sdk_…` need no key; Linux x64 only today.
+- `GRIPFORGE_SDK_URL`: another place to read the versions of the SDK from. What it gives is run on your computer: only set an
+  address you trust.
 
 ## What is in the folder
 

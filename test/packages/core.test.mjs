@@ -7,6 +7,7 @@ import {
 	contractFailure,
 	createHttpClient,
 	DEFAULT_ADDRESS,
+	DEFAULT_SDK_ADDRESS,
 	readSettings,
 	SettingsError,
 	UnsafeAddressError
@@ -65,6 +66,19 @@ test('settings: the studio window has a default place, another one, or is turned
 	assert.equal(readSettings({ GRIPFORGE_STUDIO_GPU: ' NVIDIA ' }).studioGpu, 'nvidia')
 })
 
+test('settings: the SDK has a usual place and channel, or the ones that are given', () => {
+	const usual = readSettings({})
+	assert.equal(usual.sdkAddress.href, DEFAULT_SDK_ADDRESS)
+	assert.match(usual.sdkFolder, /gripforge.sdk$/)
+	assert.ok(isAbsolute(usual.sdkFolder))
+	const read = (value) => readSettings({ GRIPFORGE_SDK_URL: value }).sdkAddress.href
+	assert.equal(read('http://localhost:3000/sdk'), 'http://localhost:3000/sdk/')
+	for (const value of ['http://gripforge.ai/sdk/', 'data:,sdk', 'https://gripforge.ai/sdk/?a'])
+		assert.throws(() => read(value), SettingsError, value)
+	assert.equal(readSettings({ GRIPFORGE_SDK_DIR: usual.sdkFolder }).sdkFolder, usual.sdkFolder)
+	assert.throws(() => readSettings({ GRIPFORGE_SDK_DIR: 'sdk' }), SettingsError)
+})
+
 test('the key is sent to the configured origin, and to no other one', async (t) => {
 	const seen = []
 	const http = createServer((request, response) => {
@@ -111,6 +125,12 @@ test('a signed address never gets the key, and must be encrypted or on this comp
 			wrong
 		)
 	assert.equal(seen.length, 1)
+
+	// A public file, such as an archive of the SDK: the same rule for the key.
+	assert.equal((await hosted.fetchPublic(address)).status, 200)
+	assert.deepEqual(seen, [undefined, undefined])
+	for (const wrong of ['http://media.gripforge.ai/file', 'data:,file'])
+		await assert.rejects(hosted.fetchPublic(new URL(wrong)), UnsafeAddressError, wrong)
 })
 
 test('an error that cannot be explained becomes service.no_answer', () => {

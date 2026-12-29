@@ -20,7 +20,7 @@
     { "id": "jobs", "objects": ["job"], "title": { "en": "Generations", "fr": "Générations" } },
     {
       "id": "game",
-      "objects": ["kit", "game"],
+      "objects": ["kit", "game", "sdk"],
       "title": { "en": "Game (advanced users)", "fr": "Jeu (utilisateurs avancés)" }
     },
     { "id": "docs", "objects": ["doc"], "title": { "en": "Documentation", "fr": "Documentation" } }

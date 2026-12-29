@@ -1,8 +1,8 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:433cbf0f671a5c292eb924ce716f77ba6630d4a3b2dad694fcd44a317a332841",
+  "fingerprint": "sha256:a1f9a792e1a2f963d5e4d5ddf05273899244a27c443ab0c90b44731fd8b0a15c",
   "version": "1.0.0-dev.0",
-  "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor build or publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job: job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team. All: mcp/guides. More: doc_search.",
+  "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job: job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team, game. All: mcp/guides. More: doc_search.",
   "categories": [
     {
       "id": "space",
@@ -67,7 +67,8 @@
       "id": "game",
       "objects": [
         "kit",
-        "game"
+        "game",
+        "sdk"
       ],
       "title": {
         "en": "Game (advanced users)",
@@ -4025,6 +4026,13 @@
         "en": "Read the account, its space, what pays and what is left.",
         "fr": "Lire le compte, son espace, ce qui paie et ce qui reste."
       }
+    },
+    {
+      "id": "sdk",
+      "title": {
+        "en": "Install the SDK, then create, check and play a game on this computer.",
+        "fr": "Installer le SDK, puis créer, vérifier et jouer un jeu sur ce poste."
+      }
     }
   ],
   "errors": [
@@ -4787,6 +4795,83 @@
       }
     },
     {
+      "code": "sdk.system_unsupported",
+      "how_to_fix": {
+        "en": "Tell the user that no version exists for this system yet. Do not look for another way: there is none.",
+        "fr": "Dire à l'utilisateur qu'aucune version n'existe encore pour ce système. Ne pas chercher un autre moyen : il n'y en a pas."
+      },
+      "message": {
+        "en": "The GripForge SDK is only available for Linux on a 64-bit Intel or AMD processor (x64) today. Nothing was downloaded.",
+        "fr": "Le SDK GripForge n'est disponible aujourd'hui que pour Linux, sur un processeur Intel ou AMD 64 bits (x64). Rien n'a été téléchargé."
+      }
+    },
+    {
+      "code": "sdk.channel_unavailable",
+      "how_to_fix": {
+        "en": "Check the connection of this computer, then call again later. The versions already installed still work.",
+        "fr": "Vérifier la connexion de ce poste, puis rappeler plus tard. Les versions déjà installées marchent toujours."
+      },
+      "message": {
+        "en": "The list of the versions of the SDK could not be read.",
+        "fr": "La liste des versions du SDK n'a pas pu être lue."
+      }
+    },
+    {
+      "code": "sdk.version_unknown",
+      "how_to_fix": {
+        "en": "Read the versions with sdk_list, and let the user choose one.",
+        "fr": "Lire les versions avec sdk_list, et laisser l'utilisateur en choisir une."
+      },
+      "message": {
+        "en": "This version of the SDK cannot be downloaded.",
+        "fr": "Cette version du SDK ne peut pas être téléchargée."
+      }
+    },
+    {
+      "code": "sdk.archive_refused",
+      "how_to_fix": {
+        "en": "Call sdk_download again, once: it starts from the beginning. If it is refused again, tell the user and stop.",
+        "fr": "Rappeler sdk_download, une seule fois : il repart du début. En cas de nouveau refus, le dire à l'utilisateur et s'arrêter."
+      },
+      "message": {
+        "en": "The archive of the SDK is not the one that was announced, or is not safe to open. Nothing was installed.",
+        "fr": "L'archive du SDK n'est pas celle annoncée, ou n'est pas sûre à ouvrir. Rien n'a été installé."
+      }
+    },
+    {
+      "code": "sdk.disk_space",
+      "how_to_fix": {
+        "en": "Tell the user how much is needed. They can free some room, or set GRIPFORGE_SDK_DIR to a folder of another disk.",
+        "fr": "Dire à l'utilisateur combien il faut. Il peut libérer de la place, ou régler GRIPFORGE_SDK_DIR sur un dossier d'un autre disque."
+      },
+      "message": {
+        "en": "There is not enough room on the disk for the SDK. Nothing was downloaded.",
+        "fr": "Il n'y a pas assez de place sur le disque pour le SDK. Rien n'a été téléchargé."
+      }
+    },
+    {
+      "code": "sdk.not_installed",
+      "how_to_fix": {
+        "en": "Ask the user whether to install it, with its size and its folder from sdk_list, then call sdk_download.",
+        "fr": "Demander à l'utilisateur s'il faut l'installer, avec sa taille et son dossier lus dans sdk_list, puis appeler sdk_download."
+      },
+      "message": {
+        "en": "This version of the SDK is not installed on this computer.",
+        "fr": "Cette version du SDK n'est pas installée sur ce poste."
+      }
+    },
+    {
+      "code": "sdk.command_failed",
+      "how_to_fix": {
+        "en": "Try once more. If it fails again, tell the user what the message says, and try another version of the SDK if they agree.",
+        "fr": "Réessayer une fois. En cas de nouvel échec, dire à l'utilisateur ce que dit le message, et essayer une autre version du SDK s'il est d'accord."
+      },
+      "message": {
+        "en": "The command of the SDK gave no usable answer.",
+        "fr": "La commande du SDK n'a pas donné de réponse utilisable."
+      }
+    },
+    {
       "code": "disk_usage.quota_exceeded",
       "how_to_fix": {
         "en": "There is not enough storage left for this file. Ask the user to free space or to get more, then call again.",
@@ -5114,6 +5199,14 @@
           "description": "Only in generator_list, with detailed.",
           "x-fr": "Seulement dans generator_list, avec detailed."
         }
+      },
+      "x-short": {
+        "whole_in": "generator_get",
+        "schema": {
+          "type": "object",
+          "description": "generator, title, studio, needs_asset, result, from_cost, duration_s, use, param_names, as in generator_get.",
+          "x-fr": "generator, title, studio, needs_asset, result, from_cost, duration_s, use, param_names, comme dans generator_get."
+        }
       }
     },
     "generator/id": {
@@ -5175,8 +5268,8 @@
             "string",
             "null"
           ],
-          "description": "Name for the user, in the language of the request.",
-          "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+          "description": "Name for the user.",
+          "x-fr": "Nom pour l'utilisateur."
         },
         "cost": {
           "type": [
@@ -5218,8 +5311,8 @@
                 "object",
                 "null"
               ],
-              "description": "The assets created, or the values made. Fields: see job_get.",
-              "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+              "description": "Assets created, or values made: see job_get.",
+              "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
             }
           },
           "anyOf": [
@@ -5293,8 +5386,8 @@
                 "object",
                 "null"
               ],
-              "description": "code, message, how_to_fix. All the fields: see job_get.",
-              "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+              "description": "code, message, how_to_fix: see job_get.",
+              "x-fr": "code, message, how_to_fix : voir job_get."
             }
           },
           "anyOf": [
@@ -5371,8 +5464,8 @@
                 "object",
                 "null"
               ],
-              "description": "The next call, ready to send: tool and args, as in job_get.",
-              "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+              "description": "The next call: tool, args, as in job_get.",
+              "x-fr": "L'appel suivant : tool, args, comme dans job_get."
             }
           },
           "description": "The next call, ready to send.",
@@ -5457,8 +5550,8 @@
                 "string",
                 "null"
               ],
-              "description": "Name for the user, in the language of the request.",
-              "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+              "description": "Name for the user.",
+              "x-fr": "Nom pour l'utilisateur."
             },
             "cost": {
               "type": [
@@ -5500,8 +5593,8 @@
                     "object",
                     "null"
                   ],
-                  "description": "The assets created, or the values made. Fields: see job_get.",
-                  "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+                  "description": "Assets created, or values made: see job_get.",
+                  "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
                 }
               },
               "anyOf": [
@@ -5575,8 +5668,8 @@
                     "object",
                     "null"
                   ],
-                  "description": "code, message, how_to_fix. All the fields: see job_get.",
-                  "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+                  "description": "code, message, how_to_fix: see job_get.",
+                  "x-fr": "code, message, how_to_fix : voir job_get."
                 }
               },
               "anyOf": [
@@ -5653,8 +5746,8 @@
                     "object",
                     "null"
                   ],
-                  "description": "The next call, ready to send: tool and args, as in job_get.",
-                  "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+                  "description": "The next call: tool, args, as in job_get.",
+                  "x-fr": "L'appel suivant : tool, args, comme dans job_get."
                 }
               },
               "description": "The next call, ready to send.",
@@ -5758,6 +5851,14 @@
           "description": "True for the image shown on the card of the asset. One at most; without one, the first image.",
           "x-fr": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
         }
+      },
+      "x-short": {
+        "whole_in": "asset_get",
+        "schema": {
+          "type": "object",
+          "description": "media_id, kind, url, caption, cover, as in asset_get.",
+          "x-fr": "media_id, kind, url, caption, cover, comme dans asset_get."
+        }
       }
     },
     "member/invitation": {
@@ -5799,6 +5900,14 @@
           "type": "string",
           "description": "When its link stops working (ISO 8601): 7 days after it was sent.",
           "x-fr": "Quand son lien cesse de marcher (ISO 8601) : 7 jours après son envoi."
+        }
+      },
+      "x-short": {
+        "whole_in": "member_list",
+        "schema": {
+          "type": "object",
+          "description": "invitation_id, email, role, status, expires_at, as in member_list.",
+          "x-fr": "invitation_id, email, role, status, expires_at, comme dans member_list."
         }
       }
     },
@@ -5884,6 +5993,14 @@
           "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space.",
           "x-fr": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
         }
+      },
+      "x-short": {
+        "whole_in": "member_list",
+        "schema": {
+          "type": "object",
+          "description": "member_id, email, name, role, as in member_list.",
+          "x-fr": "member_id, email, name, role, comme dans member_list."
+        }
       }
     },
     "open/openResult": {
@@ -5947,8 +6064,8 @@
                     "string",
                     "null"
                   ],
-                  "description": "Name for the user, in the language of the request.",
-                  "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+                  "description": "Name for the user.",
+                  "x-fr": "Nom pour l'utilisateur."
                 },
                 "cost": {
                   "type": [
@@ -5990,8 +6107,8 @@
                         "object",
                         "null"
                       ],
-                      "description": "The assets created, or the values made. Fields: see job_get.",
-                      "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+                      "description": "Assets created, or values made: see job_get.",
+                      "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
                     }
                   },
                   "anyOf": [
@@ -6065,8 +6182,8 @@
                         "object",
                         "null"
                       ],
-                      "description": "code, message, how_to_fix. All the fields: see job_get.",
-                      "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+                      "description": "code, message, how_to_fix: see job_get.",
+                      "x-fr": "code, message, how_to_fix : voir job_get."
                     }
                   },
                   "anyOf": [
@@ -6143,8 +6260,8 @@
                         "object",
                         "null"
                       ],
-                      "description": "The next call, ready to send: tool and args, as in job_get.",
-                      "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+                      "description": "The next call: tool, args, as in job_get.",
+                      "x-fr": "L'appel suivant : tool, args, comme dans job_get."
                     }
                   },
                   "description": "The next call, ready to send.",
@@ -6958,6 +7075,14 @@
           "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space.",
           "x-fr": "Thème de HUD des aperçus des HUD du projet. Null : aucun, ou celui d'un autre espace."
         }
+      },
+      "x-short": {
+        "whole_in": "project_list",
+        "schema": {
+          "type": "object",
+          "description": "project_id, name, theme_asset_id, as in project_list.",
+          "x-fr": "project_id, name, theme_asset_id, comme dans project_list."
+        }
       }
     },
     "spend/confirmation": {
@@ -7105,8 +7230,8 @@
                     "string",
                     "null"
                   ],
-                  "description": "Name for the user, in the language of the request.",
-                  "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+                  "description": "Name for the user.",
+                  "x-fr": "Nom pour l'utilisateur."
                 },
                 "cost": {
                   "type": [
@@ -7148,8 +7273,8 @@
                         "object",
                         "null"
                       ],
-                      "description": "The assets created, or the values made. Fields: see job_get.",
-                      "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+                      "description": "Assets created, or values made: see job_get.",
+                      "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
                     }
                   },
                   "anyOf": [
@@ -7223,8 +7348,8 @@
                         "object",
                         "null"
                       ],
-                      "description": "code, message, how_to_fix. All the fields: see job_get.",
-                      "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+                      "description": "code, message, how_to_fix: see job_get.",
+                      "x-fr": "code, message, how_to_fix : voir job_get."
                     }
                   },
                   "anyOf": [
@@ -7301,8 +7426,8 @@
                         "object",
                         "null"
                       ],
-                      "description": "The next call, ready to send: tool and args, as in job_get.",
-                      "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+                      "description": "The next call: tool, args, as in job_get.",
+                      "x-fr": "L'appel suivant : tool, args, comme dans job_get."
                     }
                   },
                   "description": "The next call, ready to send.",
@@ -8568,6 +8693,14 @@
                     "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space.",
                     "x-fr": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
                   }
+                },
+                "x-short": {
+                  "whole_in": "member_list",
+                  "schema": {
+                    "type": "object",
+                    "description": "member_id, email, name, role, as in member_list.",
+                    "x-fr": "member_id, email, name, role, comme dans member_list."
+                  }
                 }
               },
               {
@@ -8618,6 +8751,14 @@
                     "type": "string",
                     "description": "When its link stops working (ISO 8601): 7 days after it was sent.",
                     "x-fr": "Quand son lien cesse de marcher (ISO 8601) : 7 jours après son envoi."
+                  }
+                },
+                "x-short": {
+                  "whole_in": "member_list",
+                  "schema": {
+                    "type": "object",
+                    "description": "invitation_id, email, role, status, expires_at, as in member_list.",
+                    "x-fr": "invitation_id, email, role, status, expires_at, comme dans member_list."
                   }
                 }
               },
@@ -8852,6 +8993,14 @@
                   "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space.",
                   "x-fr": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
                 }
+              },
+              "x-short": {
+                "whole_in": "member_list",
+                "schema": {
+                  "type": "object",
+                  "description": "member_id, email, name, role, as in member_list.",
+                  "x-fr": "member_id, email, name, role, comme dans member_list."
+                }
               }
             },
             "description": "Members of the space, the owner first. A long team comes page by page.",
@@ -8898,6 +9047,14 @@
                   "type": "string",
                   "description": "When its link stops working (ISO 8601): 7 days after it was sent.",
                   "x-fr": "Quand son lien cesse de marcher (ISO 8601) : 7 jours après son envoi."
+                }
+              },
+              "x-short": {
+                "whole_in": "member_list",
+                "schema": {
+                  "type": "object",
+                  "description": "invitation_id, email, role, status, expires_at, as in member_list.",
+                  "x-fr": "invitation_id, email, role, status, expires_at, comme dans member_list."
                 }
               }
             },
@@ -9112,6 +9269,14 @@
                     ],
                     "description": "owner: one per space, it pays for it. admin: manages the name, the members and the invitations. member: uses the space.",
                     "x-fr": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
+                  }
+                },
+                "x-short": {
+                  "whole_in": "member_list",
+                  "schema": {
+                    "type": "object",
+                    "description": "member_id, email, name, role, as in member_list.",
+                    "x-fr": "member_id, email, name, role, comme dans member_list."
                   }
                 }
               },
@@ -10815,6 +10980,14 @@
                   "description": "True for the image shown on the card of the asset. One at most; without one, the first image.",
                   "x-fr": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
                 }
+              },
+              "x-short": {
+                "whole_in": "asset_get",
+                "schema": {
+                  "type": "object",
+                  "description": "media_id, kind, url, caption, cover, as in asset_get.",
+                  "x-fr": "media_id, kind, url, caption, cover, comme dans asset_get."
+                }
               }
             },
             "description": "Images and videos of its page, in their order. asset_update (media) changes them.",
@@ -12167,6 +12340,14 @@
                   "description": "True for the image shown on the card of the asset. One at most; without one, the first image.",
                   "x-fr": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
                 }
+              },
+              "x-short": {
+                "whole_in": "asset_get",
+                "schema": {
+                  "type": "object",
+                  "description": "media_id, kind, url, caption, cover, as in asset_get.",
+                  "x-fr": "media_id, kind, url, caption, cover, comme dans asset_get."
+                }
               }
             },
             "description": "With media: every image and video of the page afterwards, in its order.",
@@ -12753,8 +12934,8 @@
                   "string",
                   "null"
                 ],
-                "description": "Name for the user, in the language of the request.",
-                "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+                "description": "Name for the user.",
+                "x-fr": "Nom pour l'utilisateur."
               },
               "cost": {
                 "type": [
@@ -12796,8 +12977,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "The assets created, or the values made. Fields: see job_get.",
-                    "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+                    "description": "Assets created, or values made: see job_get.",
+                    "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
                   }
                 },
                 "anyOf": [
@@ -12871,8 +13052,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "code, message, how_to_fix. All the fields: see job_get.",
-                    "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+                    "description": "code, message, how_to_fix: see job_get.",
+                    "x-fr": "code, message, how_to_fix : voir job_get."
                   }
                 },
                 "anyOf": [
@@ -12949,8 +13130,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "The next call, ready to send: tool and args, as in job_get.",
-                    "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+                    "description": "The next call: tool, args, as in job_get.",
+                    "x-fr": "L'appel suivant : tool, args, comme dans job_get."
                   }
                 },
                 "description": "The next call, ready to send.",
@@ -13544,8 +13725,8 @@
                   "string",
                   "null"
                 ],
-                "description": "Name for the user, in the language of the request.",
-                "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+                "description": "Name for the user.",
+                "x-fr": "Nom pour l'utilisateur."
               },
               "cost": {
                 "type": [
@@ -13587,8 +13768,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "The assets created, or the values made. Fields: see job_get.",
-                    "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+                    "description": "Assets created, or values made: see job_get.",
+                    "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
                   }
                 },
                 "anyOf": [
@@ -13662,8 +13843,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "code, message, how_to_fix. All the fields: see job_get.",
-                    "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+                    "description": "code, message, how_to_fix: see job_get.",
+                    "x-fr": "code, message, how_to_fix : voir job_get."
                   }
                 },
                 "anyOf": [
@@ -13740,8 +13921,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "The next call, ready to send: tool and args, as in job_get.",
-                    "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+                    "description": "The next call: tool, args, as in job_get.",
+                    "x-fr": "L'appel suivant : tool, args, comme dans job_get."
                   }
                 },
                 "description": "The next call, ready to send.",
@@ -14035,8 +14216,8 @@
                   "string",
                   "null"
                 ],
-                "description": "Name for the user, in the language of the request.",
-                "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+                "description": "Name for the user.",
+                "x-fr": "Nom pour l'utilisateur."
               },
               "cost": {
                 "type": [
@@ -14078,8 +14259,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "The assets created, or the values made. Fields: see job_get.",
-                    "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+                    "description": "Assets created, or values made: see job_get.",
+                    "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
                   }
                 },
                 "anyOf": [
@@ -14153,8 +14334,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "code, message, how_to_fix. All the fields: see job_get.",
-                    "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+                    "description": "code, message, how_to_fix: see job_get.",
+                    "x-fr": "code, message, how_to_fix : voir job_get."
                   }
                 },
                 "anyOf": [
@@ -14231,8 +14412,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "The next call, ready to send: tool and args, as in job_get.",
-                    "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+                    "description": "The next call: tool, args, as in job_get.",
+                    "x-fr": "L'appel suivant : tool, args, comme dans job_get."
                   }
                 },
                 "description": "The next call, ready to send.",
@@ -14914,8 +15095,8 @@
                   "string",
                   "null"
                 ],
-                "description": "Name for the user, in the language of the request.",
-                "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+                "description": "Name for the user.",
+                "x-fr": "Nom pour l'utilisateur."
               },
               "cost": {
                 "type": [
@@ -14957,8 +15138,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "The assets created, or the values made. Fields: see job_get.",
-                    "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+                    "description": "Assets created, or values made: see job_get.",
+                    "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
                   }
                 },
                 "anyOf": [
@@ -15032,8 +15213,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "code, message, how_to_fix. All the fields: see job_get.",
-                    "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+                    "description": "code, message, how_to_fix: see job_get.",
+                    "x-fr": "code, message, how_to_fix : voir job_get."
                   }
                 },
                 "anyOf": [
@@ -15110,8 +15291,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "The next call, ready to send: tool and args, as in job_get.",
-                    "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+                    "description": "The next call: tool, args, as in job_get.",
+                    "x-fr": "L'appel suivant : tool, args, comme dans job_get."
                   }
                 },
                 "description": "The next call, ready to send.",
@@ -15444,8 +15625,8 @@
                   "string",
                   "null"
                 ],
-                "description": "Name for the user, in the language of the request.",
-                "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+                "description": "Name for the user.",
+                "x-fr": "Nom pour l'utilisateur."
               },
               "cost": {
                 "type": [
@@ -15487,8 +15668,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "The assets created, or the values made. Fields: see job_get.",
-                    "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+                    "description": "Assets created, or values made: see job_get.",
+                    "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
                   }
                 },
                 "anyOf": [
@@ -15562,8 +15743,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "code, message, how_to_fix. All the fields: see job_get.",
-                    "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+                    "description": "code, message, how_to_fix: see job_get.",
+                    "x-fr": "code, message, how_to_fix : voir job_get."
                   }
                 },
                 "anyOf": [
@@ -15640,8 +15821,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "The next call, ready to send: tool and args, as in job_get.",
-                    "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+                    "description": "The next call: tool, args, as in job_get.",
+                    "x-fr": "L'appel suivant : tool, args, comme dans job_get."
                   }
                 },
                 "description": "The next call, ready to send.",
@@ -15958,6 +16139,14 @@
                   "type": "boolean",
                   "description": "True for the image shown on the card of the asset. One at most; without one, the first image.",
                   "x-fr": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
+                }
+              },
+              "x-short": {
+                "whole_in": "asset_get",
+                "schema": {
+                  "type": "object",
+                  "description": "media_id, kind, url, caption, cover, as in asset_get.",
+                  "x-fr": "media_id, kind, url, caption, cover, comme dans asset_get."
                 }
               }
             },
@@ -16458,6 +16647,14 @@
                 "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space.",
                 "x-fr": "Thème de HUD des aperçus des HUD du projet. Null : aucun, ou celui d'un autre espace."
               }
+            },
+            "x-short": {
+              "whole_in": "project_list",
+              "schema": {
+                "type": "object",
+                "description": "project_id, name, theme_asset_id, as in project_list.",
+                "x-fr": "project_id, name, theme_asset_id, comme dans project_list."
+              }
             }
           },
           "released": {
@@ -16694,6 +16891,14 @@
                   "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space.",
                   "x-fr": "Thème de HUD des aperçus des HUD du projet. Null : aucun, ou celui d'un autre espace."
                 }
+              },
+              "x-short": {
+                "whole_in": "project_list",
+                "schema": {
+                  "type": "object",
+                  "description": "project_id, name, theme_asset_id, as in project_list.",
+                  "x-fr": "project_id, name, theme_asset_id, comme dans project_list."
+                }
               }
             },
             "maxItems": 50,
@@ -16883,6 +17088,14 @@
                     ],
                     "description": "HUD theme that previews the HUDs of the project. Null: none, or one of another space.",
                     "x-fr": "Thème de HUD des aperçus des HUD du projet. Null : aucun, ou celui d'un autre espace."
+                  }
+                },
+                "x-short": {
+                  "whole_in": "project_list",
+                  "schema": {
+                    "type": "object",
+                    "description": "project_id, name, theme_asset_id, as in project_list.",
+                    "x-fr": "project_id, name, theme_asset_id, comme dans project_list."
                   }
                 }
               },
@@ -17409,8 +17622,8 @@
                   "string",
                   "null"
                 ],
-                "description": "Name for the user, in the language of the request.",
-                "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+                "description": "Name for the user.",
+                "x-fr": "Nom pour l'utilisateur."
               },
               "cost": {
                 "type": [
@@ -17452,8 +17665,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "The assets created, or the values made. Fields: see job_get.",
-                    "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+                    "description": "Assets created, or values made: see job_get.",
+                    "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
                   }
                 },
                 "anyOf": [
@@ -17527,8 +17740,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "code, message, how_to_fix. All the fields: see job_get.",
-                    "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+                    "description": "code, message, how_to_fix: see job_get.",
+                    "x-fr": "code, message, how_to_fix : voir job_get."
                   }
                 },
                 "anyOf": [
@@ -17605,8 +17818,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "The next call, ready to send: tool and args, as in job_get.",
-                    "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+                    "description": "The next call: tool, args, as in job_get.",
+                    "x-fr": "L'appel suivant : tool, args, comme dans job_get."
                   }
                 },
                 "description": "The next call, ready to send.",
@@ -18792,8 +19005,8 @@
                       "string",
                       "null"
                     ],
-                    "description": "Name for the user, in the language of the request.",
-                    "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+                    "description": "Name for the user.",
+                    "x-fr": "Nom pour l'utilisateur."
                   },
                   "cost": {
                     "type": [
@@ -18835,8 +19048,8 @@
                           "object",
                           "null"
                         ],
-                        "description": "The assets created, or the values made. Fields: see job_get.",
-                        "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+                        "description": "Assets created, or values made: see job_get.",
+                        "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
                       }
                     },
                     "anyOf": [
@@ -18910,8 +19123,8 @@
                           "object",
                           "null"
                         ],
-                        "description": "code, message, how_to_fix. All the fields: see job_get.",
-                        "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+                        "description": "code, message, how_to_fix: see job_get.",
+                        "x-fr": "code, message, how_to_fix : voir job_get."
                       }
                     },
                     "anyOf": [
@@ -18988,8 +19201,8 @@
                           "object",
                           "null"
                         ],
-                        "description": "The next call, ready to send: tool and args, as in job_get.",
-                        "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+                        "description": "The next call: tool, args, as in job_get.",
+                        "x-fr": "L'appel suivant : tool, args, comme dans job_get."
                       }
                     },
                     "description": "The next call, ready to send.",
@@ -19564,6 +19777,14 @@
                 "description": "Only in generator_list, with detailed.",
                 "x-fr": "Seulement dans generator_list, avec detailed."
               }
+            },
+            "x-short": {
+              "whole_in": "generator_get",
+              "schema": {
+                "type": "object",
+                "description": "generator, title, studio, needs_asset, result, from_cost, duration_s, use, param_names, as in generator_get.",
+                "x-fr": "generator, title, studio, needs_asset, result, from_cost, duration_s, use, param_names, comme dans generator_get."
+              }
             }
           },
           "params_schema": {
@@ -19934,6 +20155,14 @@
                   },
                   "description": "Only in generator_list, with detailed.",
                   "x-fr": "Seulement dans generator_list, avec detailed."
+                }
+              },
+              "x-short": {
+                "whole_in": "generator_get",
+                "schema": {
+                  "type": "object",
+                  "description": "generator, title, studio, needs_asset, result, from_cost, duration_s, use, param_names, as in generator_get.",
+                  "x-fr": "generator, title, studio, needs_asset, result, from_cost, duration_s, use, param_names, comme dans generator_get."
                 }
               }
             },
@@ -20372,8 +20601,8 @@
                       "string",
                       "null"
                     ],
-                    "description": "Name for the user, in the language of the request.",
-                    "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+                    "description": "Name for the user.",
+                    "x-fr": "Nom pour l'utilisateur."
                   },
                   "cost": {
                     "type": [
@@ -20415,8 +20644,8 @@
                           "object",
                           "null"
                         ],
-                        "description": "The assets created, or the values made. Fields: see job_get.",
-                        "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+                        "description": "Assets created, or values made: see job_get.",
+                        "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
                       }
                     },
                     "anyOf": [
@@ -20490,8 +20719,8 @@
                           "object",
                           "null"
                         ],
-                        "description": "code, message, how_to_fix. All the fields: see job_get.",
-                        "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+                        "description": "code, message, how_to_fix: see job_get.",
+                        "x-fr": "code, message, how_to_fix : voir job_get."
                       }
                     },
                     "anyOf": [
@@ -20568,8 +20797,8 @@
                           "object",
                           "null"
                         ],
-                        "description": "The next call, ready to send: tool and args, as in job_get.",
-                        "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+                        "description": "The next call: tool, args, as in job_get.",
+                        "x-fr": "L'appel suivant : tool, args, comme dans job_get."
                       }
                     },
                     "description": "The next call, ready to send.",
@@ -20922,8 +21151,8 @@
                   "string",
                   "null"
                 ],
-                "description": "Name for the user, in the language of the request.",
-                "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+                "description": "Name for the user.",
+                "x-fr": "Nom pour l'utilisateur."
               },
               "cost": {
                 "type": [
@@ -20965,8 +21194,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "The assets created, or the values made. Fields: see job_get.",
-                    "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+                    "description": "Assets created, or values made: see job_get.",
+                    "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
                   }
                 },
                 "anyOf": [
@@ -21040,8 +21269,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "code, message, how_to_fix. All the fields: see job_get.",
-                    "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+                    "description": "code, message, how_to_fix: see job_get.",
+                    "x-fr": "code, message, how_to_fix : voir job_get."
                   }
                 },
                 "anyOf": [
@@ -21118,8 +21347,8 @@
                       "object",
                       "null"
                     ],
-                    "description": "The next call, ready to send: tool and args, as in job_get.",
-                    "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+                    "description": "The next call: tool, args, as in job_get.",
+                    "x-fr": "L'appel suivant : tool, args, comme dans job_get."
                   }
                 },
                 "description": "The next call, ready to send.",
@@ -21846,8 +22075,8 @@
                     "string",
                     "null"
                   ],
-                  "description": "Name for the user, in the language of the request.",
-                  "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+                  "description": "Name for the user.",
+                  "x-fr": "Nom pour l'utilisateur."
                 },
                 "cost": {
                   "type": [
@@ -21889,8 +22118,8 @@
                         "object",
                         "null"
                       ],
-                      "description": "The assets created, or the values made. Fields: see job_get.",
-                      "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+                      "description": "Assets created, or values made: see job_get.",
+                      "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
                     }
                   },
                   "anyOf": [
@@ -21964,8 +22193,8 @@
                         "object",
                         "null"
                       ],
-                      "description": "code, message, how_to_fix. All the fields: see job_get.",
-                      "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+                      "description": "code, message, how_to_fix: see job_get.",
+                      "x-fr": "code, message, how_to_fix : voir job_get."
                     }
                   },
                   "anyOf": [
@@ -22042,8 +22271,8 @@
                         "object",
                         "null"
                       ],
-                      "description": "The next call, ready to send: tool and args, as in job_get.",
-                      "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+                      "description": "The next call: tool, args, as in job_get.",
+                      "x-fr": "L'appel suivant : tool, args, comme dans job_get."
                     }
                   },
                   "description": "The next call, ready to send.",
@@ -22183,6 +22412,633 @@
           "output": {
             "jobs": [],
             "next_cursor": null,
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "sdk_download",
+      "category": "game",
+      "since": "1.0.0",
+      "availability": "stable",
+      "runs": "local",
+      "reflects": [
+        {
+          "need": "sdk"
+        }
+      ],
+      "access": {
+        "scope": "none"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "title": {
+        "en": "Install the SDK of games",
+        "fr": "Installer le SDK de jeux"
+      },
+      "description": {
+        "en": "Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side, and none is ever updated by itself. While status is downloading, call again after poll_after_s seconds.",
+        "fr": "Télécharge une version du SDK GripForge, la vérifie et l'installe sur ce poste. Seulement quand l'utilisateur le demande : lui dire la taille et le dossier, lus dans sdk_list. Sans version : la courante. Les versions restent côte à côte, et aucune ne change seule. Tant que status vaut downloading, rappeler après poll_after_s secondes."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "A version of sdk_list, such as v1.2.0. A branch, only when the user names it.",
+            "x-fr": "Une version de sdk_list, comme v1.2.0. Une branche, seulement si l'utilisateur la nomme."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "status",
+          "path",
+          "size_bytes",
+          "received_bytes",
+          "poll_after_s",
+          "warnings"
+        ],
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "downloading",
+              "installed"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer"
+          },
+          "received_bytes": {
+            "type": "integer"
+          },
+          "poll_after_s": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais.",
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+              }
+            }
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "sdk.system_unsupported",
+        "sdk.channel_unavailable",
+        "sdk.version_unknown",
+        "sdk.disk_space",
+        "sdk.archive_refused",
+        "transfer.failed",
+        "file.write_failed"
+      ],
+      "examples": [
+        {
+          "id": "current",
+          "given": "minimal",
+          "title": {
+            "en": "Install the current version",
+            "fr": "Installer la version courante"
+          },
+          "input": {},
+          "output": {
+            "version": "v1.2.0",
+            "status": "downloading",
+            "path": "/data/gripforge/sdk/v1.2.0",
+            "size_bytes": 170000000,
+            "received_bytes": 92000000,
+            "poll_after_s": 5,
+            "warnings": []
+          }
+        },
+        {
+          "id": "one-version",
+          "given": "minimal",
+          "title": {
+            "en": "Install a given version",
+            "fr": "Installer une version précise"
+          },
+          "input": {
+            "version": "v1.1.0"
+          },
+          "output": {
+            "version": "v1.1.0",
+            "status": "installed",
+            "path": "/data/gripforge/sdk/v1.1.0",
+            "size_bytes": 168000000,
+            "received_bytes": 168000000,
+            "poll_after_s": null,
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "sdk_list",
+      "category": "game",
+      "since": "1.0.0",
+      "availability": "stable",
+      "runs": "local",
+      "reflects": [
+        {
+          "need": "sdk"
+        }
+      ],
+      "access": {
+        "scope": "none"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "title": {
+        "en": "SDK of games: versions",
+        "fr": "SDK de jeux : versions"
+      },
+      "description": {
+        "en": "The GripForge SDK, to make games on this computer: versions to download, with their size, those installed, the folder, the games being played. Downloads nothing. supported is false when no version exists for this system. Recipe: doc_get mcp/guides/game.",
+        "fr": "Le SDK GripForge, pour faire des jeux sur ce poste : versions à télécharger, avec leur taille, celles installées, le dossier, les jeux en cours. Ne télécharge rien. supported est faux quand aucune version n'existe pour ce système. Recette : doc_get mcp/guides/game."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "supported",
+          "folder",
+          "available",
+          "installed",
+          "running",
+          "warnings"
+        ],
+        "properties": {
+          "supported": {
+            "type": "boolean"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "available": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "version",
+                "kind",
+                "current",
+                "built_at",
+                "size_bytes",
+                "installed"
+              ],
+              "properties": {
+                "version": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "version",
+                    "branch"
+                  ]
+                },
+                "current": {
+                  "type": "boolean"
+                },
+                "built_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "size_bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "About 3 times more once installed.",
+                  "x-fr": "Environ 3 fois plus une fois installé."
+                },
+                "installed": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "installed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "version",
+                "path",
+                "installed_at"
+              ],
+              "properties": {
+                "version": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "installed_at": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "running": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "project",
+                "url"
+              ],
+              "properties": {
+                "project": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais.",
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+              }
+            }
+          }
+        }
+      },
+      "errors": [
+        "validation.failed"
+      ],
+      "examples": [
+        {
+          "id": "nothing-installed",
+          "given": "minimal",
+          "title": {
+            "en": "Before the first installation",
+            "fr": "Avant la première installation"
+          },
+          "input": {},
+          "output": {
+            "supported": true,
+            "folder": "/data/gripforge/sdk",
+            "available": [
+              {
+                "version": "v1.2.0",
+                "kind": "version",
+                "current": true,
+                "built_at": "2027-01-15T10:00:00Z",
+                "size_bytes": 170000000,
+                "installed": false
+              }
+            ],
+            "installed": [],
+            "running": [],
+            "warnings": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "sdk_run",
+      "category": "game",
+      "since": "1.0.0",
+      "availability": "stable",
+      "runs": "local",
+      "reflects": [
+        {
+          "need": "sdk"
+        }
+      ],
+      "access": {
+        "scope": "none"
+      },
+      "cost": "free",
+      "long": "none",
+      "always_load": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "relay": "sdk list|new|check|demo",
+      "title": {
+        "en": "Run the SDK of games",
+        "fr": "Lancer le SDK de jeux"
+      },
+      "description": {
+        "en": "Run a command of the installed SDK. list: its templates and kits. new: write the base project of a game in project. check: is the project right? demo: serve it; give the url to the user; it plays until stop, or until this program ends. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version.",
+        "fr": "Lance une commande du SDK installé. list : ses templates et kits. new : écrit le projet de base d'un jeu dans project. check : le projet est-il juste ? demo : le sert ; donner l'url à l'utilisateur ; il se joue jusqu'à stop, ou la fin de ce programme. result est la réponse du SDK telle quelle : si ok est faux, code et error disent pourquoi. Un projet garde sa version."
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "enum": [
+              "list",
+              "new",
+              "check",
+              "demo",
+              "stop"
+            ],
+            "description": "stop ends the demo of project, or every demo without it.",
+            "x-fr": "stop arrête la démo de project, ou toutes sans lui."
+          },
+          "project": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Absolute path of the folder of the game. Needed by new, check and demo.",
+            "x-fr": "Chemin absolu du dossier du jeu. Nécessaire à new, check et demo."
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Installed version. Left out: the one of the project, else the latest. Given: the project moves to it.",
+            "x-fr": "Version installée. Absent : celle du projet, sinon la dernière. Donnée : le projet y passe."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "web"
+            ],
+            "default": "dev",
+            "description": "demo. dev: with the debugger, F9. web: as in production.",
+            "x-fr": "demo. dev : avec le débogueur, F9. web : comme en production."
+          },
+          "virtual_input": {
+            "type": "boolean",
+            "description": "new: adds the touch joypad.",
+            "x-fr": "new : ajoute la manette tactile."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "result",
+          "warnings"
+        ],
+        "properties": {
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "result": {
+            "type": "object",
+            "required": [
+              "ok"
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message",
+                "how_to_fix"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "how_to_fix": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Advice. Never blocks.",
+            "x-fr": "Conseils. Ne bloquent jamais.",
+            "x-short": {
+              "whole_in": "job_get",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Advice, never blocks: code, message, how_to_fix, as in job_get.",
+                "x-fr": "Conseils, jamais bloquants : code, message, how_to_fix, comme dans job_get."
+              }
+            }
+          }
+        }
+      },
+      "errors": [
+        "validation.failed",
+        "sdk.system_unsupported",
+        "sdk.not_installed",
+        "sdk.command_failed",
+        "file.write_failed"
+      ],
+      "examples": [
+        {
+          "id": "new",
+          "given": "minimal",
+          "title": {
+            "en": "Create a game",
+            "fr": "Créer un jeu"
+          },
+          "input": {
+            "command": "new",
+            "project": "/projects/castle"
+          },
+          "output": {
+            "version": "v1.2.0",
+            "result": {
+              "schema": "gripforge.sdk-new/1",
+              "command": "new",
+              "ok": true,
+              "project": "/projects/castle/project.gripforge",
+              "id": "castle",
+              "kits": "$any",
+              "options": []
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "refused",
+          "given": "minimal",
+          "title": {
+            "en": "A project that is refused",
+            "fr": "Un projet refusé"
+          },
+          "input": {
+            "command": "check",
+            "project": "/projects/castle"
+          },
+          "output": {
+            "version": "v1.2.0",
+            "result": {
+              "schema": "gripforge.sdk-check/1",
+              "command": "check",
+              "ok": false,
+              "code": "project_refused",
+              "error": "$any",
+              "report": {
+                "schema": "gripforge.build-report/1",
+                "ok": false,
+                "errors": 1,
+                "warnings": 0,
+                "issues": [
+                  {
+                    "level": "error",
+                    "code": "$any",
+                    "message": "$any"
+                  }
+                ]
+              }
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "play",
+          "given": "minimal",
+          "title": {
+            "en": "Play it",
+            "fr": "Le jouer"
+          },
+          "input": {
+            "command": "demo",
+            "project": "/projects/castle"
+          },
+          "output": {
+            "version": "v1.2.0",
+            "result": {
+              "schema": "gripforge.sdk-play/1",
+              "command": "demo",
+              "ok": true,
+              "project": "/projects/castle",
+              "file": "project.gripforge",
+              "outside": true,
+              "mode": "dev",
+              "script": "$any",
+              "args": "$any",
+              "url": "$any",
+              "pid": "$any",
+              "opened": null
+            },
             "warnings": []
           }
         }
@@ -22692,7 +23548,7 @@
     },
     "skill": {
       "name": "gripforge",
-      "description": "What GripForge can make and which tool to use for what: 3D models, textures, skies, animations, images, HUD, visual effects, imports, versions, exports, packs, credits, team. Use before any work with the GripForge tools, or when the user asks what GripForge can do."
+      "description": "What GripForge can make and which tool to use for what: 3D models, textures, skies, animations, images, HUD, visual effects, imports, versions, exports, packs, credits, team, games on this computer. Use before any work with the GripForge tools, or when the user asks what GripForge can do."
     },
     "intro": {
       "en": "One recipe per task that takes several tools: the calls in order, what to ask the user and when. Read the one of the task before the first call, with `doc_get`: its `doc_id` is `mcp/guides/<id>`, and its steps are the section `steps`. A description of a tool says what the tool does; a recipe says how the tools go together.",
@@ -22700,8 +23556,8 @@
     },
     "limits": [
       {
-        "en": "No sound is generated, and no game is built or published: say so, and offer the assets.",
-        "fr": "Aucun son n'est généré, et aucun jeu n'est construit ni publié : le dire, et proposer les assets."
+        "en": "No sound is generated, and no game is published: say so, and offer the assets. A game is made on the computer of the user, with the local program: `mcp/guides/game`.",
+        "fr": "Aucun son n'est généré, et aucun jeu n'est publié : le dire, et proposer les assets. Un jeu se fait sur le poste de l'utilisateur, avec le programme local : `mcp/guides/game`."
       },
       {
         "en": "Subscription, payment and buying credits: on the site, by the user. `account_get` gives the link in `buy_url`.",
@@ -23115,6 +23971,153 @@
       ]
     },
     {
+      "id": "game",
+      "doc_id": "mcp/guides/game",
+      "title": {
+        "en": "Make a game on this computer",
+        "fr": "Créer un jeu en local"
+      },
+      "summary": {
+        "en": "Install the SDK, then create the base project of a game, check it and play it on this computer.",
+        "fr": "Installer le SDK, puis créer le projet de base d'un jeu, le vérifier et le jouer sur ce poste."
+      },
+      "skill": {
+        "name": "gripforge-game",
+        "description": "Make a game with GripForge on this computer: install the SDK or another version of it, create the base project, check it, play it in the browser, stop it. Use when the user asks to install the GripForge SDK, or to create, check, run or play a game locally."
+      },
+      "tools": [
+        "sdk_download",
+        "sdk_list",
+        "sdk_run"
+      ],
+      "named": [],
+      "intro": {
+        "en": "The SDK holds what a game needs to be made on this computer: the kits, the templates to read, the compiler that checks, and the player for the browser. This recipe needs the local program: the hosted server alone has none of these tools. No key is needed, and nothing is sent. Today the SDK exists for Linux x64 only: when `supported` is false, say so and stop.",
+        "fr": "Le SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les templates à lire, le compilateur qui vérifie, et le lecteur pour le navigateur. Cette recette demande le programme local : le serveur hébergé seul n'a aucun de ces outils. Aucune clé n'est nécessaire, et rien n'est envoyé. Le SDK n'existe aujourd'hui que pour Linux x64 : quand `supported` est faux, le dire et s'arrêter."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "See what is installed and what can be. If a version is installed, go to step 3, unless the user wants another one.",
+            "fr": "Voir ce qui est installé et ce qui peut l'être. Si une version est installée, aller à l'étape 3, sauf si l'utilisateur en veut une autre."
+          },
+          "call": {
+            "tool": "sdk_list",
+            "arguments": {}
+          }
+        },
+        {
+          "text": {
+            "en": "When the user asks for the SDK, tell them the size and the folder, then install the current version: their request is enough, do not ask which version. While `status` is `downloading`, tell the progress and call again after `poll_after_s` seconds.",
+            "fr": "Quand l'utilisateur demande le SDK, lui dire la taille et le dossier, puis installer la version courante : sa demande suffit, ne pas demander quelle version. Tant que `status` vaut `downloading`, dire où cela en est et rappeler après `poll_after_s` secondes."
+          },
+          "call": {
+            "tool": "sdk_download",
+            "arguments": {}
+          }
+        },
+        {
+          "text": {
+            "en": "Create the base project in a new folder, chosen with the user: it writes `project.gripforge`, commented. A project that is already there is never replaced.",
+            "fr": "Créer le projet de base dans un nouveau dossier, choisi avec l'utilisateur : il écrit `project.gripforge`, commenté. Un projet déjà là n'est jamais remplacé."
+          },
+          "call": {
+            "tool": "sdk_run",
+            "arguments": {
+              "command": "new",
+              "project": "/projects/castle"
+            }
+          }
+        },
+        {
+          "text": {
+            "en": "Before changing it, read the documentation that comes with the SDK, in `docs/` of its `path`: `ecrire-un-jeu-avec-une-ia.en.md` first, then `packs-et-templates.en.md`. The templates and the kits of this version are listed here. A template is read, never copied.",
+            "fr": "Avant de le modifier, lire la documentation livrée avec le SDK, dans `docs/` de son `path` : `ecrire-un-jeu-avec-une-ia.md` d'abord, puis `packs-et-templates.md`. Les templates et les kits de cette version sont listés ici. Un template se lit, il ne se copie pas."
+          },
+          "call": {
+            "tool": "sdk_run",
+            "arguments": {
+              "command": "list"
+            }
+          }
+        },
+        {
+          "text": {
+            "en": "Check after each change. When `ok` is false and there is a `report`, each entry of `report.issues` says what is wrong and often how to correct it: correct, then check again.",
+            "fr": "Vérifier après chaque changement. Quand `ok` est faux et qu'il y a un `report`, chaque entrée de `report.issues` dit ce qui ne va pas et souvent comment le corriger : corriger, puis revérifier."
+          },
+          "call": {
+            "tool": "sdk_run",
+            "arguments": {
+              "command": "check",
+              "project": "/projects/castle"
+            }
+          }
+        },
+        {
+          "text": {
+            "en": "Play it: give `url` of the result to the user. The page reads the project live: after a change, reload it. An address that answers does not prove that the game plays well: ask the user what they see.",
+            "fr": "Le jouer : donner à l'utilisateur l'`url` du résultat. La page lit le projet en direct : après un changement, la recharger. Une adresse qui répond ne prouve pas que le jeu se joue bien : demander à l'utilisateur ce qu'il voit."
+          },
+          "call": {
+            "tool": "sdk_run",
+            "arguments": {
+              "command": "demo",
+              "project": "/projects/castle"
+            }
+          }
+        },
+        {
+          "text": {
+            "en": "Stop it when the user has finished. It also stops with this program.",
+            "fr": "L'arrêter quand l'utilisateur a fini. Il s'arrête aussi avec ce programme."
+          },
+          "call": {
+            "tool": "sdk_run",
+            "arguments": {
+              "command": "stop",
+              "project": "/projects/castle"
+            }
+          }
+        }
+      ],
+      "sections": [
+        {
+          "id": "versions",
+          "title": {
+            "en": "Versions",
+            "fr": "Versions"
+          },
+          "text": {
+            "en": "Versions are installed side by side, each in its own folder. A project keeps the one it was first used with, on this computer; to move it, give `version` once to `sdk_run`, then check it. Nothing is updated by itself: when `sdk_list` shows a newer current version, say so, and let the user decide. To remove a version, the user deletes its folder.",
+            "fr": "Les versions s'installent côte à côte, chacune dans son dossier. Un projet garde celle avec laquelle il a d'abord servi, sur ce poste ; pour l'en changer, donner `version` une fois à `sdk_run`, puis le vérifier. Rien ne se met à jour tout seul : quand `sdk_list` montre une version courante plus récente, le dire, et laisser l'utilisateur décider. Pour retirer une version, l'utilisateur supprime son dossier."
+          }
+        },
+        {
+          "id": "the-assets-of-the-game",
+          "title": {
+            "en": "The assets of the game",
+            "fr": "Les assets du jeu"
+          },
+          "text": {
+            "en": "To put an asset of GripForge in the folder of the game: `mcp/guides/export`. Making one: `mcp/guides/generate`. Both need a key.",
+            "fr": "Pour mettre un asset de GripForge dans le dossier du jeu : `mcp/guides/export`. En faire un : `mcp/guides/generate`. Les deux demandent une clé."
+          }
+        },
+        {
+          "id": "what-it-does-not-do",
+          "title": {
+            "en": "What it does not do",
+            "fr": "Ce qu'elle ne fait pas"
+          },
+          "text": {
+            "en": "`check` reads the format, the kits and their settings; a rule of the game that is wrong only shows when playing. The game is served on this computer only: it is not published, and nobody else can open its address.",
+            "fr": "`check` lit le format, les kits et leurs réglages ; une règle du jeu fausse ne se voit qu'en jouant. Le jeu n'est servi que sur ce poste : il n'est pas publié, et personne d'autre ne peut ouvrir son adresse."
+          }
+        }
+      ]
+    },
+    {
       "id": "generate",
       "doc_id": "mcp/guides/generate",
       "title": {
@@ -23257,8 +24260,8 @@
             "fr": "Laisser l'utilisateur lancer"
           },
           "text": {
-            "en": "`generation_open` opens the page of the site that creates, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. GripForge generates no sound, and does not build or publish a game: say so, and offer the assets.",
-            "fr": "`generation_open` ouvre la page du site qui crée, avec ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance là-bas. GripForge ne génère aucun son, et ne construit ni ne publie un jeu : le dire, et proposer les assets."
+            "en": "`generation_open` opens the page of the site that creates, with its settings already chosen. Nothing starts and nothing is charged: the user checks, then starts it there. GripForge generates no sound, and does not publish a game: say so, and offer the assets.",
+            "fr": "`generation_open` ouvre la page du site qui crée, avec ses réglages déjà choisis. Rien n'est lancé ni débité : l'utilisateur vérifie, puis lance là-bas. GripForge ne génère aucun son, et ne publie pas de jeu : le dire, et proposer les assets."
           }
         }
       ]

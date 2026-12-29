@@ -45,6 +45,10 @@ export function createRelay({
 	const own = manifest.tools.filter(({ name }) => local.has(name))
 	/** Listed by the hosted server, but replaced here by something simpler. They can still be called. */
 	const hidden = hiddenBy(own)
+	/** Tools that never call the server: they work without a key. */
+	const free = new Set(
+		own.filter(({ access }) => access.scope === 'none').map(({ name }) => name)
+	)
 	const isAbsent = (name: string) => !studios && isStudioTool(name)
 	const withOwn = (hostedTools: Tool[]) => [
 		...hostedTools.filter(({ name }) => !hidden.has(name) && !isAbsent(name)),
@@ -79,7 +83,7 @@ export function createRelay({
 		const isListed = () => embedded.some((tool) => tool.name === name)
 		if (isAbsent(name) || (refusal && !isListed()))
 			throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown tool: ${name}`)
-		if (refusal) return failed(name, { code: refusal })
+		if (refusal && !free.has(name)) return failed(name, { code: refusal })
 		try {
 			const run = local.get(name)
 			if (run) return hideKey(await run(input ?? {}, signal))

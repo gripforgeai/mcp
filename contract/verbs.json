@@ -119,6 +119,15 @@
       "destructiveHint": false
     },
     {
+      "id": "run",
+      "meaning": {
+        "en": "Run a command of a program installed on the computer.",
+        "fr": "Lancer une commande d'un programme installé sur le poste."
+      },
+      "readOnlyHint": false,
+      "destructiveHint": false
+    },
+    {
       "id": "open",
       "meaning": {
         "en": "Open a page for the user.",

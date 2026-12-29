@@ -28,8 +28,8 @@
         },
         "title": {
           "type": ["string", "null"],
-          "description": "Name for the user, in the language of the request.",
-          "x-fr": "Nom pour l'utilisateur, dans la langue de la requête."
+          "description": "Name for the user.",
+          "x-fr": "Nom pour l'utilisateur."
         },
         "cost": {
           "type": ["number", "null"],
@@ -59,8 +59,8 @@
             "whole_in": "job_get",
             "schema": {
               "type": ["object", "null"],
-              "description": "The assets created, or the values made. Fields: see job_get.",
-              "x-fr": "Les assets créés, ou les valeurs obtenues. Champs : voir job_get."
+              "description": "Assets created, or values made: see job_get.",
+              "x-fr": "Assets créés, ou valeurs obtenues : voir job_get."
             }
           },
           "anyOf": [
@@ -92,8 +92,8 @@
             "whole_in": "job_get",
             "schema": {
               "type": ["object", "null"],
-              "description": "code, message, how_to_fix. All the fields: see job_get.",
-              "x-fr": "code, message, how_to_fix. Tous les champs : voir job_get."
+              "description": "code, message, how_to_fix: see job_get.",
+              "x-fr": "code, message, how_to_fix : voir job_get."
             }
           },
           "anyOf": [
@@ -113,8 +113,8 @@
             "whole_in": "job_get",
             "schema": {
               "type": ["object", "null"],
-              "description": "The next call, ready to send: tool and args, as in job_get.",
-              "x-fr": "L'appel suivant, prêt à envoyer : tool et args, comme dans job_get."
+              "description": "The next call: tool, args, as in job_get.",
+              "x-fr": "L'appel suivant : tool, args, comme dans job_get."
             }
           },
           "description": "The next call, ready to send.",

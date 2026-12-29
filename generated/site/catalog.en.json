@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:433cbf0f671a5c292eb924ce716f77ba6630d4a3b2dad694fcd44a317a332841",
+  "fingerprint": "sha256:a1f9a792e1a2f963d5e4d5ddf05273899244a27c443ab0c90b44731fd8b0a15c",
   "language": "en",
   "categories": [
     {
@@ -4227,7 +4227,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Name for the user, in the language of the request."
+              "description": "Name for the user."
             },
             {
               "name": "job.cost",
@@ -4922,7 +4922,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Name for the user, in the language of the request."
+              "description": "Name for the user."
             },
             {
               "name": "job.cost",
@@ -5307,7 +5307,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Name for the user, in the language of the request."
+              "description": "Name for the user."
             },
             {
               "name": "job.cost",
@@ -6021,7 +6021,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Name for the user, in the language of the request."
+              "description": "Name for the user."
             },
             {
               "name": "job.cost",
@@ -6451,7 +6451,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Name for the user, in the language of the request."
+              "description": "Name for the user."
             },
             {
               "name": "job.cost",
@@ -8067,7 +8067,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Name for the user, in the language of the request."
+              "description": "Name for the user."
             },
             {
               "name": "job.cost",
@@ -9205,7 +9205,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Name for the user, in the language of the request."
+              "description": "Name for the user."
             },
             {
               "name": "job.cost",
@@ -10310,7 +10310,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Name for the user, in the language of the request."
+              "description": "Name for the user."
             },
             {
               "name": "job.cost",
@@ -10712,7 +10712,7 @@
               "name": "job.title",
               "type": "string | null",
               "required": false,
-              "description": "Name for the user, in the language of the request."
+              "description": "Name for the user."
             },
             {
               "name": "job.cost",
@@ -11463,7 +11463,7 @@
               "name": "jobs[].title",
               "type": "string | null",
               "required": false,
-              "description": "Name for the user, in the language of the request."
+              "description": "Name for the user."
             },
             {
               "name": "jobs[].cost",
@@ -11716,6 +11716,507 @@
               "output": {
                 "jobs": [],
                 "next_cursor": null,
+                "warnings": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game",
+      "title": "Game (advanced users)",
+      "tools": [
+        {
+          "name": "sdk_download",
+          "title": "Install the SDK of games",
+          "description": "Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side, and none is ever updated by itself. While status is downloading, call again after poll_after_s seconds.",
+          "availability": "stable",
+          "since": "1.0.0",
+          "runs": "local",
+          "scope": "none",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "version",
+              "type": "string",
+              "required": false,
+              "description": "A version of sdk_list, such as v1.2.0. A branch, only when the user names it."
+            }
+          ],
+          "result": [
+            {
+              "name": "version",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "status",
+              "type": "\"downloading\" | \"installed\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "path",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "size_bytes",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "received_bytes",
+              "type": "integer",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "poll_after_s",
+              "type": "integer | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "sdk.system_unsupported",
+              "how_to_fix": "Tell the user that no version exists for this system yet. Do not look for another way: there is none."
+            },
+            {
+              "code": "sdk.channel_unavailable",
+              "how_to_fix": "Check the connection of this computer, then call again later. The versions already installed still work."
+            },
+            {
+              "code": "sdk.version_unknown",
+              "how_to_fix": "Read the versions with sdk_list, and let the user choose one."
+            },
+            {
+              "code": "sdk.disk_space",
+              "how_to_fix": "Tell the user how much is needed. They can free some room, or set GRIPFORGE_SDK_DIR to a folder of another disk."
+            },
+            {
+              "code": "sdk.archive_refused",
+              "how_to_fix": "Call sdk_download again, once: it starts from the beginning. If it is refused again, tell the user and stop."
+            },
+            {
+              "code": "transfer.failed",
+              "how_to_fix": "The file was not used: no asset was made, and nothing was written on the computer. Check the internet connection, then call again with the same arguments."
+            },
+            {
+              "code": "file.write_failed",
+              "how_to_fix": "Check that the disk has room left and that this folder can be written, or choose another folder, then call again."
+            }
+          ],
+          "examples": [
+            {
+              "id": "current",
+              "title": "Install the current version",
+              "input": {},
+              "output": {
+                "version": "v1.2.0",
+                "status": "downloading",
+                "path": "/data/gripforge/sdk/v1.2.0",
+                "size_bytes": 170000000,
+                "received_bytes": 92000000,
+                "poll_after_s": 5,
+                "warnings": []
+              }
+            },
+            {
+              "id": "one-version",
+              "title": "Install a given version",
+              "input": {
+                "version": "v1.1.0"
+              },
+              "output": {
+                "version": "v1.1.0",
+                "status": "installed",
+                "path": "/data/gripforge/sdk/v1.1.0",
+                "size_bytes": 168000000,
+                "received_bytes": 168000000,
+                "poll_after_s": null,
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "sdk_list",
+          "title": "SDK of games: versions",
+          "description": "The GripForge SDK, to make games on this computer: versions to download, with their size, those installed, the folder, the games being played. Downloads nothing. supported is false when no version exists for this system. Recipe: doc_get mcp/guides/game.",
+          "availability": "stable",
+          "since": "1.0.0",
+          "runs": "local",
+          "scope": "none",
+          "cost": "free",
+          "long": "none",
+          "arguments": [],
+          "result": [
+            {
+              "name": "supported",
+              "type": "boolean",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "folder",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "available",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "available[].version",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "available[].kind",
+              "type": "\"version\" | \"branch\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "available[].current",
+              "type": "boolean",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "available[].built_at",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "available[].size_bytes",
+              "type": "integer | null",
+              "required": true,
+              "description": "About 3 times more once installed."
+            },
+            {
+              "name": "available[].installed",
+              "type": "boolean",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "installed",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "installed[].version",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "installed[].path",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "installed[].installed_at",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "running",
+              "type": "object[]",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "running[].project",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "running[].url",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            }
+          ],
+          "examples": [
+            {
+              "id": "nothing-installed",
+              "title": "Before the first installation",
+              "input": {},
+              "output": {
+                "supported": true,
+                "folder": "/data/gripforge/sdk",
+                "available": [
+                  {
+                    "version": "v1.2.0",
+                    "kind": "version",
+                    "current": true,
+                    "built_at": "2027-01-15T10:00:00Z",
+                    "size_bytes": 170000000,
+                    "installed": false
+                  }
+                ],
+                "installed": [],
+                "running": [],
+                "warnings": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "sdk_run",
+          "title": "Run the SDK of games",
+          "description": "Run a command of the installed SDK. list: its templates and kits. new: write the base project of a game in project. check: is the project right? demo: serve it; give the url to the user; it plays until stop, or until this program ends. result is the answer of the SDK, untouched: with ok false, code and error say why. A project keeps its version.",
+          "availability": "stable",
+          "since": "1.0.0",
+          "runs": "local",
+          "scope": "none",
+          "cost": "free",
+          "long": "none",
+          "arguments": [
+            {
+              "name": "command",
+              "type": "\"list\" | \"new\" | \"check\" | \"demo\" | \"stop\"",
+              "required": true,
+              "description": "stop ends the demo of project, or every demo without it."
+            },
+            {
+              "name": "project",
+              "type": "string",
+              "required": false,
+              "description": "Absolute path of the folder of the game. Needed by new, check and demo."
+            },
+            {
+              "name": "version",
+              "type": "string",
+              "required": false,
+              "description": "Installed version. Left out: the one of the project, else the latest. Given: the project moves to it."
+            },
+            {
+              "name": "mode",
+              "type": "\"dev\" | \"web\"",
+              "required": false,
+              "description": "demo. dev: with the debugger, F9. web: as in production."
+            },
+            {
+              "name": "virtual_input",
+              "type": "boolean",
+              "required": false,
+              "description": "new: adds the touch joypad."
+            }
+          ],
+          "result": [
+            {
+              "name": "version",
+              "type": "string | null",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "result",
+              "type": "object",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings",
+              "type": "object[]",
+              "required": true,
+              "description": "Advice. Never blocks."
+            },
+            {
+              "name": "warnings[].code",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].message",
+              "type": "string",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "warnings[].how_to_fix",
+              "type": "string",
+              "required": true,
+              "description": ""
+            }
+          ],
+          "errors": [
+            {
+              "code": "validation.failed",
+              "how_to_fix": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again."
+            },
+            {
+              "code": "sdk.system_unsupported",
+              "how_to_fix": "Tell the user that no version exists for this system yet. Do not look for another way: there is none."
+            },
+            {
+              "code": "sdk.not_installed",
+              "how_to_fix": "Ask the user whether to install it, with its size and its folder from sdk_list, then call sdk_download."
+            },
+            {
+              "code": "sdk.command_failed",
+              "how_to_fix": "Try once more. If it fails again, tell the user what the message says, and try another version of the SDK if they agree."
+            },
+            {
+              "code": "file.write_failed",
+              "how_to_fix": "Check that the disk has room left and that this folder can be written, or choose another folder, then call again."
+            }
+          ],
+          "examples": [
+            {
+              "id": "new",
+              "title": "Create a game",
+              "input": {
+                "command": "new",
+                "project": "/projects/castle"
+              },
+              "output": {
+                "version": "v1.2.0",
+                "result": {
+                  "schema": "gripforge.sdk-new/1",
+                  "command": "new",
+                  "ok": true,
+                  "project": "/projects/castle/project.gripforge",
+                  "id": "castle",
+                  "kits": "$any",
+                  "options": []
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "refused",
+              "title": "A project that is refused",
+              "input": {
+                "command": "check",
+                "project": "/projects/castle"
+              },
+              "output": {
+                "version": "v1.2.0",
+                "result": {
+                  "schema": "gripforge.sdk-check/1",
+                  "command": "check",
+                  "ok": false,
+                  "code": "project_refused",
+                  "error": "$any",
+                  "report": {
+                    "schema": "gripforge.build-report/1",
+                    "ok": false,
+                    "errors": 1,
+                    "warnings": 0,
+                    "issues": [
+                      {
+                        "level": "error",
+                        "code": "$any",
+                        "message": "$any"
+                      }
+                    ]
+                  }
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "play",
+              "title": "Play it",
+              "input": {
+                "command": "demo",
+                "project": "/projects/castle"
+              },
+              "output": {
+                "version": "v1.2.0",
+                "result": {
+                  "schema": "gripforge.sdk-play/1",
+                  "command": "demo",
+                  "ok": true,
+                  "project": "/projects/castle",
+                  "file": "project.gripforge",
+                  "outside": true,
+                  "mode": "dev",
+                  "script": "$any",
+                  "args": "$any",
+                  "url": "$any",
+                  "pid": "$any",
+                  "opened": null
+                },
                 "warnings": []
               }
             }

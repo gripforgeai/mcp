@@ -19,8 +19,8 @@ test('the closed lists hold what the documentation says', () => {
 		contract.categories.map(({ id }) => id),
 		['space', 'assets', 'create', 'studios', 'jobs', 'game', 'docs']
 	)
-	assert.equal(contract.verbs.length, 16)
-	assert.equal(contract.needs.length, 11)
+	assert.equal(contract.verbs.length, 17)
+	assert.equal(contract.needs.length, 12)
 	assert.deepEqual(Object.keys(contract.shapes).sort(), [
 		'asset/asset',
 		'error/error',
@@ -77,6 +77,13 @@ test('a message is written here only for the codes that the local package gives 
 			'transfer.failed',
 			'file.exists',
 			'file.write_failed',
+			'sdk.system_unsupported',
+			'sdk.channel_unavailable',
+			'sdk.version_unknown',
+			'sdk.archive_refused',
+			'sdk.disk_space',
+			'sdk.not_installed',
+			'sdk.command_failed',
 			'studio.window_off',
 			'studio.window_missing',
 			'studio.display_missing',

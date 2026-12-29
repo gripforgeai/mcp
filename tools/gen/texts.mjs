@@ -22,6 +22,7 @@ export const TEXTS = {
 		runs: 'Runs',
 		runsOn: { hosted: 'On GripForge', local: 'On your machine, in the npm package' },
 		scope: 'Scope of the key',
+		noScope: 'None: works without a key',
 		cost: 'Cost',
 		costs: {
 			free: 'Free',
@@ -150,6 +151,7 @@ export const TEXTS = {
 		runs: "Lieu d'exécution",
 		runsOn: { hosted: 'Chez GripForge', local: 'Sur votre machine, dans le paquet npm' },
 		scope: 'Portée de la clé',
+		noScope: 'Aucune : marche sans clé',
 		cost: 'Coût',
 		costs: {
 			free: 'Gratuit',
