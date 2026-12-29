@@ -12,6 +12,7 @@ function repository(t, dependencies) {
 	const files = {
 		'packages/mcp/package.json': JSON.stringify({ dependencies }),
 		'packages/mcp/dist/bin.js': "import '../inner.js'\nimport 'outer'\n",
+		'packages/mcp/dist/gripforge.js': "import '../inner.js'\nimport 'outer'\n",
 		'packages/mcp/inner.js': "console.log('from inner')\n",
 		'node_modules/outer/package.json': '{ "name": "outer", "main": "index.js" }',
 		'node_modules/outer/index.js': "console.log('from outer')\n",

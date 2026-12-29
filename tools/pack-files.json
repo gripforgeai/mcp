@@ -1,1 +1,8 @@
-["LICENSE", "README.md", "bin/gripforge-mcp.js", "bin/manifest.json", "package.json"]
+[
+  "LICENSE",
+  "README.md",
+  "bin/gripforge-mcp.js",
+  "bin/gripforge.js",
+  "bin/manifest.json",
+  "package.json"
+]
