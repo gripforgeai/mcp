@@ -42,7 +42,7 @@ Le SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les tem
    }
    ```
 
-4. Avant de le modifier, lire la documentation livrée avec le SDK, dans `docs/` de son `path` : `ecrire-un-jeu-avec-une-ia.md` d'abord, puis `packs-et-templates.md`. Les templates et les kits de cette version sont listés ici. Un template se lit, il ne se copie pas.
+4. Avant de le modifier, lire la documentation livrée avec cette version : lister le dossier `docs/` de son `path`, donné par `sdk_list`, et commencer par la page qui dit comment écrire un jeu. Une page en anglais finit par `.en.md`. Les templates et les kits de cette version sont listés ici. Un template se lit, il ne se copie pas.
 
    ```json
    {
@@ -53,7 +53,7 @@ Le SDK contient ce qu'il faut pour faire un jeu sur ce poste : les kits, les tem
    }
    ```
 
-5. Vérifier après chaque changement. Quand `ok` est faux et qu'il y a un `report`, chaque entrée de `report.issues` dit ce qui ne va pas et souvent comment le corriger : corriger, puis revérifier.
+5. Vérifier après chaque changement. Une longue réponse est coupée : un avertissement nomme le fichier où elle est entière. Quand `ok` est faux et qu'il y a un `report`, chaque entrée de `report.issues` dit ce qui ne va pas et souvent comment le corriger : corriger, puis revérifier.
 
    ```json
    {

@@ -815,6 +815,17 @@
       }
     },
     {
+      "code": "sdk.folder_taken",
+      "how_to_fix": {
+        "en": "Tell the user this path. They can move or delete it, then call sdk_download again. Do not delete it yourself.",
+        "fr": "Donner ce chemin à l'utilisateur. Il peut le déplacer ou le supprimer, puis rappeler sdk_download. Ne pas le supprimer soi-même."
+      },
+      "message": {
+        "en": "Something else is in the place of this version. Nothing was downloaded, and it was not touched.",
+        "fr": "Autre chose est à la place de cette version. Rien n'a été téléchargé, et rien n'y a été touché."
+      }
+    },
+    {
       "code": "sdk.not_installed",
       "how_to_fix": {
         "en": "Ask the user whether to install it, with its size and its folder from sdk_list, then call sdk_download.",
@@ -834,6 +845,28 @@
       "message": {
         "en": "The command of the SDK gave no usable answer.",
         "fr": "La commande du SDK n'a pas donné de réponse utilisable."
+      }
+    },
+    {
+      "code": "sdk.answer_cut",
+      "how_to_fix": {
+        "en": "Look in that file for what is missing, without reading it all.",
+        "fr": "Chercher dans ce fichier ce qui manque, sans le lire en entier."
+      },
+      "message": {
+        "en": "The answer of the SDK was too long: only its beginning is given. The whole one is in a file.",
+        "fr": "La réponse du SDK était trop longue : seul son début est donné. Elle est entière dans un fichier."
+      }
+    },
+    {
+      "code": "sdk.versions_left_out",
+      "how_to_fix": {
+        "en": "For an older one, ask the user for its name: sdk_download and sdk_run take it.",
+        "fr": "Pour une plus ancienne, demander son nom à l'utilisateur : sdk_download et sdk_run le prennent."
+      },
+      "message": {
+        "en": "There are more versions than those that are shown, which are the latest.",
+        "fr": "Il y a plus de versions que celles montrées, qui sont les dernières."
       }
     },
     {

@@ -2,20 +2,22 @@
 // them, `.work` holds what is being downloaded or opened, and `.projects` which version each project uses.
 import { createHash, randomUUID } from 'node:crypto'
 import {
+	link,
+	lstat,
+	lutimes,
 	mkdir,
 	open,
 	readdir,
 	readFile,
+	readlink,
 	rename,
 	rm,
-	stat,
-	utimes,
 	writeFile
 } from 'node:fs/promises'
 import { hostname } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout } from 'node:timers/promises'
-import { systemCode } from '../tool.js'
+import { LocalFailure, systemCode } from '../tool.js'
 
 export interface Installed {
 	id: string
@@ -27,19 +29,34 @@ export interface Installed {
 }
 
 /** Written in the folder of a version before it takes its place: a folder without it is not one of ours. */
-const RECORD = 'gripforge-install.json'
+export const RECORD = 'gripforge-install.json'
 /** A version that is installed: never a path, nor one of the folders that start with a dot. */
 const ID = /^(?!\.)[\w.@+-]{1,210}$/
-/** A lock is kept alive by its owner. One that nobody has touched for this long, in milliseconds, is abandoned. */
+const DATE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/
+/**
+ * A lock is touched by its owner. When this computer cannot see that program, because it runs on another one or in a
+ * container, a lock that was not touched for this long, in milliseconds, is abandoned.
+ */
 const ABANDONED = 60_000
 const HEARTBEAT = 5_000
 const LOOK_AGAIN = 300
+
+/** Another program took the lock, during a silence of this one: what is being written may no longer be used. */
+export class LockLost extends Error {}
+
+export interface Lock {
+	/** Aborted when the lock is lost. */
+	signal: AbortSignal
+	/** Throws when another program took it. */
+	assertHeld(): Promise<void>
+}
 
 export type Store = ReturnType<typeof createStore>
 
 export function createStore(folder: string) {
 	const work = join(folder, '.work')
 	const projects = join(folder, '.projects')
+	const answers = join(folder, '.answers')
 	const placeOf = (project: string) =>
 		join(projects, `${createHash('sha256').update(project).digest('hex')}.json`)
 
@@ -48,23 +65,51 @@ export function createStore(folder: string) {
 		const path = join(folder, id)
 		const record = await readJson(join(path, RECORD))
 		if (record?.id !== id) return null
-		const { kind, tag, installed_at, size } = record
-		return {
-			id,
-			kind: kind === 'branch' ? 'branch' : 'version',
-			tag: String(tag),
-			path,
-			installedAt: String(installed_at),
-			size: Number(size)
-		}
+		const { kind, tag, installed_at: installedAt, size } = record
+		const isWhole =
+			(kind === 'branch' || kind === 'version') &&
+			typeof tag === 'string' &&
+			ID.test(tag) &&
+			typeof installedAt === 'string' &&
+			DATE.test(installedAt) &&
+			Number.isSafeInteger(size)
+		return isWhole ? { id, kind, tag, path, installedAt, size: size as number } : null
+	}
+
+	/** Makes one of the folders that start with a dot. They are ours: anything else in their place, a link too, goes. */
+	async function ownFolder(path: string) {
+		await mkdir(folder, { recursive: true })
+		const entry = await lstat(path).catch(() => null)
+		if (entry && !entry.isDirectory()) await rm(path, { force: true })
+		await mkdir(path, { recursive: true })
 	}
 
 	return {
 		folder,
 		pathOf: (id: string) => join(folder, id),
 		draftOf: (id: string) => join(work, `${id}.tar.gz`),
-		openedOf: (id: string) => join(work, id),
-		prepare: () => mkdir(work, { recursive: true }),
+		prepare: () => ownFolder(work),
+
+		/** What is already in the place of a version without being one that was completed: not ours to delete. */
+		async assertFree(id: string) {
+			const path = join(folder, id)
+			const names = await readdir(path).catch((error: unknown) =>
+				systemCode(error) === 'ENOENT' ? [] : null
+			)
+			if (names?.length === 0) return
+			throw new LocalFailure({ code: 'sdk.folder_taken', detail: path })
+		},
+
+		/** An empty folder to open an archive into, for this program alone. Under the lock: those left before go. */
+		async openingOf(id: string): Promise<string> {
+			const start = `${id}.open-`
+			for (const name of await readdir(work))
+				if (name.startsWith(start))
+					await rm(join(work, name), { recursive: true, force: true })
+			const path = join(work, `${start}${randomUUID()}`)
+			await mkdir(path)
+			return path
+		},
 		read,
 
 		/** From the last installed to the first. */
@@ -77,11 +122,12 @@ export function createStore(folder: string) {
 		},
 
 		/** Puts an opened version in its place, in one step. */
-		async settle(opened: string, version: Omit<Installed, 'path' | 'installedAt'>) {
+		async settle(opened: string, version: Omit<Installed, 'path' | 'installedAt'>, lock: Lock) {
 			const { id, kind, tag, size } = version
 			const record = { id, kind, tag, size, installed_at: new Date().toISOString() }
-			await writeFile(join(opened, RECORD), `${JSON.stringify(record, null, 2)}\n`)
-			// What is there without a record was never complete: this program did not write it.
+			const text = `${JSON.stringify(record, null, 2)}\n`
+			await writeFile(join(opened, RECORD), text, { flag: 'wx' })
+			await lock.assertHeld()
 			await rename(opened, join(folder, id))
 		},
 
@@ -92,35 +138,59 @@ export function createStore(folder: string) {
 		},
 
 		async keepVersion(project: string, version: string) {
-			await mkdir(projects, { recursive: true })
+			await ownFolder(projects)
 			const place = placeOf(project)
 			const draft = `${place}.${randomUUID()}`
 			await writeFile(draft, `${JSON.stringify({ project, version })}\n`)
 			await rename(draft, place)
 		},
 
+		/** Keeps a whole answer for the agent to read, one for each command and project. Gives its path. */
+		async keepAnswer(command: string, project: string, answer: unknown): Promise<string> {
+			await ownFolder(answers)
+			const name = createHash('sha256').update(project).digest('hex').slice(0, 16)
+			const place = join(answers, `${command}-${name}.json`)
+			const draft = `${place}.${randomUUID()}`
+			await writeFile(draft, `${JSON.stringify(answer, null, 2)}\n`)
+			await rename(draft, place)
+			return place
+		},
+
 		/** Runs `use` while no other program does it for the same version. Waits for its turn. */
-		async withLock<T>(id: string, signal: AbortSignal, use: () => Promise<T>): Promise<T> {
+		async withLock<T>(
+			id: string,
+			signal: AbortSignal,
+			use: (lock: Lock) => Promise<T>
+		): Promise<T> {
 			const path = join(work, `${id}.lock`)
 			const owner = JSON.stringify({
 				pid: process.pid,
-				host: hostname(),
+				started: await startOf(process.pid),
+				place: await placeOfPrograms(),
 				token: randomUUID()
 			})
 			while (!(await takeLock(path, owner)))
 				await setTimeout(LOOK_AGAIN, undefined, { signal })
+			const isHeld = async () => (await readFile(path, 'utf8').catch(() => null)) === owner
+			const lost = new AbortController()
 			const alive = setInterval(() => {
 				const now = new Date()
-				utimes(path, now, now).catch(() => {})
+				void isHeld().then((held) =>
+					held ? lutimes(path, now, now).catch(() => {}) : lost.abort(new LockLost())
+				)
 			}, HEARTBEAT)
 			alive.unref()
 			try {
-				return await use()
+				return await use({
+					signal: lost.signal,
+					async assertHeld() {
+						if (!(await isHeld())) throw new LockLost()
+					}
+				})
 			} finally {
 				clearInterval(alive)
 				// Only its own: another program may have taken a lock that looked abandoned.
-				if ((await readFile(path, 'utf8').catch(() => null)) === owner)
-					await rm(path, { force: true }).catch(() => {})
+				if (await isHeld()) await rm(path, { force: true }).catch(() => {})
 			}
 		}
 	}
@@ -147,20 +217,43 @@ async function takeLock(path: string, owner: string): Promise<boolean> {
 	} catch {
 		return false
 	}
-	if ((await readFile(aside, 'utf8').catch(() => null)) === holder.owner) await rm(aside)
-	else await rename(aside, path).catch(() => {})
+	// Linked, not moved: a lock taken in the meantime is not written over.
+	if ((await readFile(aside, 'utf8').catch(() => null)) !== holder.owner)
+		await link(aside, path).catch(() => {})
+	await rm(aside, { recursive: true, force: true })
 	return false
 }
 
 async function holderOf(path: string) {
 	try {
-		const [owner, { mtimeMs }] = await Promise.all([readFile(path, 'utf8'), stat(path)])
-		const { pid, host } = parsed(owner) ?? {}
-		const isGone = host === hostname() && typeof pid === 'number' && !isRunning(pid)
-		return { owner, isAbandoned: isGone || Date.now() - mtimeMs > ABANDONED }
+		const { mtimeMs } = await lstat(path)
+		const owner = await readFile(path, 'utf8').catch(() => null)
+		const { pid, started, place } = parsed(owner ?? '') ?? {}
+		const isHere = typeof pid === 'number' && place === (await placeOfPrograms())
+		// A program that is here holds its lock as long as it runs, also when the computer sleeps.
+		const isAbandoned = isHere
+			? !isRunning(pid) || (await startOf(pid)) !== started
+			: Date.now() - mtimeMs > ABANDONED
+		return { owner, isAbandoned }
 	} catch {
 		return null
 	}
+}
+
+/** Where the number of a program means something: this computer since it was started, and the container if there is one. */
+async function placeOfPrograms(): Promise<string> {
+	const [boot, space] = await Promise.all([
+		readFile('/proc/sys/kernel/random/boot_id', 'utf8').catch(() => ''),
+		readlink('/proc/self/ns/pid').catch(() => '')
+	])
+	return [hostname(), boot.trim(), space].join(' ')
+}
+
+/** When a program was started, in ticks: its number may be given again to another one. Null when the system does not say. */
+async function startOf(pid: number): Promise<string | null> {
+	const text = await readFile(`/proc/${pid}/stat`, 'utf8').catch(() => '')
+	// The name of the program comes before, between brackets, and may hold spaces.
+	return text.slice(text.lastIndexOf(')') + 2).split(' ')[19] ?? null
 }
 
 function isRunning(pid: number): boolean {

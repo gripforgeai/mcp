@@ -54,8 +54,8 @@
     },
     {
       "text": {
-        "en": "Before changing it, read the documentation that comes with the SDK, in `docs/` of its `path`: `ecrire-un-jeu-avec-une-ia.en.md` first, then `packs-et-templates.en.md`. The templates and the kits of this version are listed here. A template is read, never copied.",
-        "fr": "Avant de le modifier, lire la documentation livrée avec le SDK, dans `docs/` de son `path` : `ecrire-un-jeu-avec-une-ia.md` d'abord, puis `packs-et-templates.md`. Les templates et les kits de cette version sont listés ici. Un template se lit, il ne se copie pas."
+        "en": "Before changing it, read the documentation that comes with this version: list the folder `docs/` in its `path`, given by `sdk_list`, and start with the page about writing a game. A page in English ends with `.en.md`. The templates and the kits of this version are listed here. A template is read, never copied.",
+        "fr": "Avant de le modifier, lire la documentation livrée avec cette version : lister le dossier `docs/` de son `path`, donné par `sdk_list`, et commencer par la page qui dit comment écrire un jeu. Une page en anglais finit par `.en.md`. Les templates et les kits de cette version sont listés ici. Un template se lit, il ne se copie pas."
       },
       "call": {
         "tool": "sdk_run",
@@ -66,8 +66,8 @@
     },
     {
       "text": {
-        "en": "Check after each change. When `ok` is false and there is a `report`, each entry of `report.issues` says what is wrong and often how to correct it: correct, then check again.",
-        "fr": "Vérifier après chaque changement. Quand `ok` est faux et qu'il y a un `report`, chaque entrée de `report.issues` dit ce qui ne va pas et souvent comment le corriger : corriger, puis revérifier."
+        "en": "Check after each change. A long answer is cut: a warning names the file that has it whole. When `ok` is false and there is a `report`, each entry of `report.issues` says what is wrong and often how to correct it: correct, then check again.",
+        "fr": "Vérifier après chaque changement. Une longue réponse est coupée : un avertissement nomme le fichier où elle est entière. Quand `ok` est faux et qu'il y a un `report`, chaque entrée de `report.issues` dit ce qui ne va pas et souvent comment le corriger : corriger, puis revérifier."
       },
       "call": {
         "tool": "sdk_run",

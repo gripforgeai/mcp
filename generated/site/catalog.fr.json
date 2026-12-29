@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:a1f9a792e1a2f963d5e4d5ddf05273899244a27c443ab0c90b44731fd8b0a15c",
+  "fingerprint": "sha256:4eff94d8fc3eb6adca65509fd04e80fa6d4be844a9d59ad57b97e47eec640b87",
   "language": "fr",
   "categories": [
     {
@@ -11827,6 +11827,10 @@
             {
               "code": "sdk.disk_space",
               "how_to_fix": "Dire à l'utilisateur combien il faut. Il peut libérer de la place, ou régler GRIPFORGE_SDK_DIR sur un dossier d'un autre disque."
+            },
+            {
+              "code": "sdk.folder_taken",
+              "how_to_fix": "Donner ce chemin à l'utilisateur. Il peut le déplacer ou le supprimer, puis rappeler sdk_download. Ne pas le supprimer soi-même."
             },
             {
               "code": "sdk.archive_refused",

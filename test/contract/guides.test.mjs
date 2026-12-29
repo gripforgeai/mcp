@@ -349,6 +349,12 @@ const { guides, instructions, tools } = contract
 const recipe = (searched) => guides.find(({ id }) => id === searched)
 const everyText = (item) => textsOfGuide(item).flatMap(([, { en, fr }]) => [en, fr])
 
+test('the recipe of a game names no page of the SDK: another version may not have it', () => {
+	const text = everyText(recipe('game')).join('\n')
+	assert.doesNotMatch(text, /[\w-]{3,}\.(?:en\.)?md\b/)
+	assert.match(text, /docs\//)
+})
+
 test('one recipe per task asked for, each named in the instructions', () => {
 	assert.deepEqual(guides.map(({ id }) => id).sort(), [
 		'credits',

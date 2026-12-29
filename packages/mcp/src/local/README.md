@@ -13,6 +13,7 @@ The tools that run on this computer. Their declaration is in `contract/tools/`, 
 | `target.ts`             | The folder that receives: safe names, nothing replaced without being asked, files checked, then put. |
 | `transfer.ts`           | Requests to the signed addresses, and trying again.                                                  |
 | [`sdk/`](sdk/README.md) | `sdk_list`, `sdk_download`, `sdk_run`: the SDK of games. Without the hosted server, without a key.   |
+| `recipe.ts`             | The recipes whose tools need no key: `doc_get` reads them here, without a key.                       |
 | `tool.ts`               | What the tools share: errors, calls to the hosted server.                                            |
 
 **What is sent.** Only the files given by their absolute path, in `file_path` and in `files`, if their extension is in the
@@ -53,7 +54,7 @@ encrypted: see `packages/core/README.md`.
 sont générés. `index.ts` les donne au relais et vérifie les arguments, `asset-upload.ts` et `asset-download.ts` sont les
 outils des fichiers d'un asset, `media-upload.ts` est `media_upload`, `sending.ts` envoie un fichier (`upload_start`, puis chaque
 partie au stockage) pour les deux outils d'envoi, `source.ts` lit le fichier à envoyer, `target.ts` tient le dossier qui reçoit, `transfer.ts` parle aux adresses
-signées et réessaie, [`sdk/`](sdk/README.md) porte les trois outils du SDK de jeux, sans serveur hébergé ni clé, `tool.ts` porte ce qu'ils partagent.
+signées et réessaie, [`sdk/`](sdk/README.md) porte les trois outils du SDK de jeux, sans serveur hébergé ni clé, `recipe.ts` lit ici, sans clé, les recettes dont les outils n'en demandent pas, `tool.ts` porte ce qu'ils partagent.
 
 - **Ce qui part.** Seulement les fichiers donnés par leur chemin absolu, dans `file_path` et dans `files`, si leur extension
   est dans la liste de `source.ts`. Cette liste empêche un agent trompé d'envoyer une clé ou un fichier de réglages : ne pas

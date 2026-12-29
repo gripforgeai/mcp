@@ -88,6 +88,7 @@
     "sdk.channel_unavailable",
     "sdk.version_unknown",
     "sdk.disk_space",
+    "sdk.folder_taken",
     "sdk.archive_refused",
     "transfer.failed",
     "file.write_failed"

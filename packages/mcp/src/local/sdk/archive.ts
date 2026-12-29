@@ -1,24 +1,28 @@
 // Opening the archive of the SDK, a .tar.gz, into an empty folder. Only files and folders come out of it, and only inside
 // that folder: a link, a device, a path that climbs or a file written twice refuses the whole archive.
-import { createReadStream } from 'node:fs'
 import { mkdir, open } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { join, posix } from 'node:path'
 import { pipeline } from 'node:stream'
 import { createGunzip } from 'node:zlib'
 import { systemCode } from '../tool.js'
+import { readDraft } from './draft.js'
 
 /** Why the archive is refused. A disk that fails is not one of these: its error is thrown as it is. */
 export class ArchiveError extends Error {}
 
 export interface ArchiveLimits {
-	/** Total of the files, in bytes. */
+	/** What the archive may take on the disk, in bytes: files and folders. */
 	bytes: number
 	entries: number
 }
 
-export const ARCHIVE_LIMITS: ArchiveLimits = { bytes: 8 * 1024 ** 3, entries: 200_000 }
+export const LARGEST_ENTRIES = 200_000
+/** Folders inside each other. */
+const DEEPEST = 32
 
 const BLOCK = 512
+/** What a file or a folder takes on a disk, at least. */
+const UNIT = 4096
 /** A name or a list of attributes: longer ones are not names. */
 const LONGEST_TEXT = 64 * 1024
 
@@ -27,14 +31,16 @@ export async function unpack(
 	path: string,
 	folder: string,
 	signal: AbortSignal,
-	limits = ARCHIVE_LIMITS
+	limits: ArchiveLimits,
+	/** Names, at the root, that an archive may not hold. */
+	kept: string[] = []
 ): Promise<void> {
 	const plain = createGunzip()
 	// A failure of either side is thrown by the reading below.
-	pipeline(createReadStream(path), plain, () => {})
+	pipeline(await readDraft(path, signal), plain, () => {})
 	const input = createInput(plain, signal)
 	try {
-		await readEntries(input, folder, limits)
+		await readEntries(input, folder, limits, kept)
 	} catch (error) {
 		// zlib: the archive is cut or damaged.
 		if (systemCode(error)?.startsWith('Z_')) throw new ArchiveError('damaged')
@@ -44,17 +50,32 @@ export async function unpack(
 	}
 }
 
-async function readEntries(input: Input, folder: string, limits: ArchiveLimits) {
+async function readEntries(input: Input, folder: string, limits: ArchiveLimits, kept: string[]) {
 	/** Given by the entry before, for the next one: a name that does not fit in a header. */
 	let longPath: string | undefined
 	let left = limits.bytes
+	const spend = (bytes: number) => {
+		left -= Math.ceil(bytes / UNIT) * UNIT
+		if (left < 0) throw new ArchiveError('too large once opened')
+	}
+	const made = new Set([''])
+	async function makeFolder(path: string) {
+		if (made.has(path)) return
+		const parts = path.split('/')
+		for (let end = 1; end <= parts.length; end++) {
+			const part = parts.slice(0, end).join('/')
+			if (made.has(part)) continue
+			spend(UNIT)
+			made.add(part)
+		}
+		await mkdir(join(folder, path), { recursive: true }).catch(refuseName)
+	}
 	for (let count = 0; ;) {
 		const header = await input.take(BLOCK)
 		if (header.every((byte) => byte === 0)) break
 		if (++count > limits.entries) throw new ArchiveError('too many files')
 		const { type, name, size, mode } = readHeader(header)
-		if (size > left) throw new ArchiveError('too large')
-		left -= size
+		spend(size)
 		if (type === 'L' || type === 'x') {
 			if (size > LONGEST_TEXT) throw new ArchiveError('a name is too long')
 			const text = (await input.take(size)).toString('utf8')
@@ -65,21 +86,23 @@ async function readEntries(input: Input, folder: string, limits: ArchiveLimits) 
 		}
 		const path = safePath(longPath ?? name)
 		longPath = undefined
-		if (type === '5') await makeFolder(join(folder, path))
+		if (kept.includes(path.split('/', 1)[0]!.toLowerCase()))
+			throw new ArchiveError('a name is kept for this program')
+		if (type === '5') await makeFolder(path)
 		else if (type === '0' || type === '\0') {
 			if (path === '') throw new ArchiveError('a file has no name')
+			if (path.includes('/')) await makeFolder(posix.dirname(path))
 			await writeEntry(input, join(folder, path), size, mode)
-		} else if (type !== 'g') throw new ArchiveError(`"${path}" is neither a file nor a folder`)
+		} else if (type !== 'g') throw new ArchiveError('something is neither a file nor a folder')
 		await input.skip(type === '0' || type === '\0' ? paddingOf(size) : size + paddingOf(size))
 	}
 	// To the end: gzip checks the whole content there.
-	await input.drain(left)
+	await input.drain(limits.bytes)
 }
 
 async function writeEntry(input: Input, path: string, size: number, mode: number) {
-	await makeFolder(dirname(path))
 	// `wx`: a file written twice is refused, also under a name that the system takes for the same.
-	const file = await open(path, 'wx', mode & 0o111 ? 0o755 : 0o644).catch(refuseTwice)
+	const file = await open(path, 'wx', mode & 0o111 ? 0o755 : 0o644).catch(refuseName)
 	try {
 		for await (const chunk of input.pieces(size)) await file.writeFile(chunk)
 	} finally {
@@ -87,11 +110,13 @@ async function writeEntry(input: Input, path: string, size: number, mode: number
 	}
 }
 
-const makeFolder = (path: string) => mkdir(path, { recursive: true }).catch(refuseTwice)
-
-function refuseTwice(error: unknown): never {
-	if (['EEXIST', 'ENOTDIR', 'EISDIR'].includes(systemCode(error) ?? ''))
+/** What the name of an entry makes the system refuse: it would be the same the next time, unlike a disk that fails. */
+function refuseName(error: unknown): never {
+	const code = systemCode(error) ?? ''
+	if (['EEXIST', 'ENOTDIR', 'EISDIR'].includes(code))
 		throw new ArchiveError('a file is there twice')
+	if (['ENAMETOOLONG', 'EINVAL', 'EILSEQ'].includes(code))
+		throw new ArchiveError('a path is too long, or not one for this system')
 	throw error
 }
 
@@ -145,10 +170,9 @@ function pathOfAttributes(text: string): string | undefined {
 /** Relative, with `/` only. Empty for the root of the archive. */
 function safePath(name: string): string {
 	const parts = name.split('/').filter((part, index) => part !== '.' && (part || index === 0))
-	const isSafe = parts.every(
-		(part) => part !== '' && part !== '..' && part.length <= 255 && !/[\\\p{Cc}]/u.test(part)
-	)
+	const isSafe = parts.every((part) => part !== '' && part !== '..' && !/[\\\p{Cc}]/u.test(part))
 	if (!isSafe) throw new ArchiveError('a path leaves the folder')
+	if (parts.length > DEEPEST) throw new ArchiveError('a path is too long')
 	return parts.join('/')
 }
 

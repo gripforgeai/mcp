@@ -1,18 +1,21 @@
 // Installing a version: received next to its place, checked, opened, then put in one step. A program that stops in the
 // middle leaves nothing that looks installed, and what was received is used again.
 import { createHash } from 'node:crypto'
-import { createReadStream } from 'node:fs'
-import { mkdir, open, rm, stat, statfs } from 'node:fs/promises'
+import { rm, stat, statfs } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { HttpClient } from '@gripforgeai/mcp-core'
 import { LocalFailure, systemCode } from '../tool.js'
 import { retried, TransferError, type TransferLimits } from '../transfer.js'
-import { ArchiveError, unpack } from './archive.js'
+import { ArchiveError, LARGEST_ENTRIES, unpack } from './archive.js'
 import type { Archive } from './channel.js'
-import type { Store } from './store.js'
+import { openDraft, readDraft, removeDraft, sizeOfDraft } from './draft.js'
+import { LockLost, RECORD, type Lock, type Store } from './store.js'
 
-/** Room needed, in times the size of the archive: the archive, what it holds, and some margin. */
-const ROOM = 4
+/**
+ * What an archive may take once opened, in bytes. The real ones take 3 to 4 times their size. The room for it is checked
+ * before, and opening stops there: an archive never takes more than what was looked for.
+ */
+const openedSize = (size: number) => size * 5 + 16 * 1024 ** 2
 /** Without a byte for this long, in milliseconds, a connection is given up. */
 const SILENCE = 30_000
 
@@ -50,7 +53,7 @@ export function createInstaller({ http, store, limits, roomIn = freeBytes }: Ins
 		done.catch(() => {})
 		const installation = {
 			archive,
-			received: () => sizeOf(draft),
+			received: () => sizeOfDraft(draft),
 			done,
 			cancel: () => control.abort()
 		}
@@ -59,19 +62,39 @@ export function createInstaller({ http, store, limits, roomIn = freeBytes }: Ins
 	}
 
 	async function install(archive: Archive, signal: AbortSignal) {
-		await store.prepare()
-		await store.withLock(archive.id, signal, async () => {
-			// Another program has just done it.
-			if (await store.read(archive.id)) return
-			const draft = store.draftOf(archive.id)
+		for (;;)
+			try {
+				await store.prepare()
+				await store.withLock(archive.id, signal, (lock) =>
+					installAlone(archive, lock, signal)
+				)
+				return
+			} catch (error) {
+				if (!(error instanceof LockLost)) throw error
+				// Another program is doing it: wait for its end, then look.
+			}
+	}
+
+	async function installAlone(archive: Archive, lock: Lock, asked: AbortSignal) {
+		// Another program has just done it.
+		if (await store.read(archive.id)) return
+		await store.assertFree(archive.id)
+		const signal = AbortSignal.any([asked, lock.signal])
+		const draft = store.draftOf(archive.id)
+		try {
 			await assertRoom(archive, draft)
 			await retried(() => receive(archive, draft, signal), 'SDK', limits, signal)
-			await openArchive(archive, draft, signal)
-		})
+			await openArchive(archive, draft, lock, signal)
+		} catch (error) {
+			// Whatever broke, it is only worth telling when the work was still ours.
+			asked.throwIfAborted()
+			await lock.assertHeld()
+			throw error
+		}
 	}
 
 	async function assertRoom({ size }: Archive, draft: string) {
-		const needed = size * ROOM - (await sizeOf(draft))
+		const needed = size + openedSize(size) - (await sizeOfDraft(draft))
 		const free = await roomIn(store.folder)
 		if (free < needed)
 			throw new LocalFailure({
@@ -82,12 +105,13 @@ export function createInstaller({ http, store, limits, roomIn = freeBytes }: Ins
 
 	/** Goes on after what is already there. The whole file is checked at the end, whoever wrote its beginning. */
 	async function receive({ address, size, sha256 }: Archive, draft: string, signal: AbortSignal) {
-		let start = await sizeOf(draft)
+		let start = await sizeOfDraft(draft)
 		if (start > size) start = 0
 		if (start < size) await download(address, draft, start, size, signal)
-		if ((await sizeOf(draft)) !== size) throw new TransferError('not the announced size', true)
+		if ((await sizeOfDraft(draft)) !== size)
+			throw new TransferError('not the announced size', true)
 		if ((await digestOf(draft, signal)) === sha256) return
-		await rm(draft, { force: true })
+		await removeDraft(draft)
 		// The beginning may come from an earlier download, of something else: once more, from nothing.
 		if (start > 0) throw new TransferError('another SHA-256', true)
 		throw new LocalFailure({ code: 'sdk.archive_refused', detail: 'another SHA-256' })
@@ -116,7 +140,7 @@ export function createInstaller({ http, store, limits, roomIn = freeBytes }: Ins
 			if (!response.ok) {
 				await response.body?.cancel()
 				// The storage does not go on from there: the next attempt starts again.
-				if (status === 416) await rm(draft, { force: true })
+				if (status === 416) await removeDraft(draft)
 				const mayPass = status >= 500 || [408, 416, 425, 429].includes(status)
 				throw new TransferError(`HTTP ${status}`, mayPass, status)
 			}
@@ -125,10 +149,10 @@ export function createInstaller({ http, store, limits, roomIn = freeBytes }: Ins
 				response.headers.get('content-range')?.startsWith(`bytes ${start}-`) === true
 			if (status === 206 && !goesOn) {
 				await response.body?.cancel()
-				await rm(draft, { force: true })
+				await removeDraft(draft)
 				throw new TransferError('another part than the one asked for', true)
 			}
-			const file = await open(draft, goesOn ? 'a' : 'w').catch(refuseWriting)
+			const file = await openDraft(draft, goesOn).catch(refuseWriting)
 			try {
 				let total = goesOn ? start : 0
 				for await (const chunk of response.body ?? []) {
@@ -148,21 +172,25 @@ export function createInstaller({ http, store, limits, roomIn = freeBytes }: Ins
 		}
 	}
 
-	async function openArchive({ id, version, size }: Archive, draft: string, signal: AbortSignal) {
-		const opened = store.openedOf(id)
-		// Left by a program that was stopped.
-		await rm(opened, { recursive: true, force: true })
-		await mkdir(opened)
+	async function openArchive(
+		{ id, version, size }: Archive,
+		draft: string,
+		lock: Lock,
+		signal: AbortSignal
+	) {
+		const opened = await store.openingOf(id)
 		try {
-			await unpack(draft, opened, signal)
+			const limits = { bytes: openedSize(size), entries: LARGEST_ENTRIES }
+			await unpack(draft, opened, signal, limits, [RECORD])
 			for (const name of ['bin/sdk', 'sdk.json'])
 				if (!(await isFile(join(opened, name)))) throw new ArchiveError(`without ${name}`)
-			await store.settle(opened, { id, kind: version.kind, tag: version.tag, size })
-			await rm(draft, { force: true })
+			await store.settle(opened, { id, kind: version.kind, tag: version.tag, size }, lock)
+			await removeDraft(draft)
 		} catch (error) {
 			await rm(opened, { recursive: true, force: true }).catch(() => {})
 			if (!(error instanceof ArchiveError)) throw error
-			await rm(draft, { force: true })
+			await lock.assertHeld()
+			await removeDraft(draft)
 			throw new LocalFailure({ code: 'sdk.archive_refused', detail: error.message })
 		}
 	}
@@ -184,7 +212,7 @@ function refuseWriting(error: unknown): never {
 
 async function digestOf(path: string, signal: AbortSignal): Promise<string> {
 	const hash = createHash('sha256')
-	for await (const chunk of createReadStream(path, { signal })) hash.update(chunk)
+	for await (const chunk of await readDraft(path, signal)) hash.update(chunk)
 	return hash.digest('hex')
 }
 
@@ -193,11 +221,6 @@ async function freeBytes(folder: string): Promise<number> {
 	return bavail * bsize
 }
 
-const sizeOf = (path: string) =>
-	stat(path).then(
-		({ size }) => size,
-		() => 0
-	)
 const isFile = (path: string) =>
 	stat(path).then(
 		(entry) => entry.isFile(),

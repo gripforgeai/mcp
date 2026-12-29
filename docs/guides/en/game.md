@@ -42,7 +42,7 @@ The SDK holds what a game needs to be made on this computer: the kits, the templ
    }
    ```
 
-4. Before changing it, read the documentation that comes with the SDK, in `docs/` of its `path`: `ecrire-un-jeu-avec-une-ia.en.md` first, then `packs-et-templates.en.md`. The templates and the kits of this version are listed here. A template is read, never copied.
+4. Before changing it, read the documentation that comes with this version: list the folder `docs/` in its `path`, given by `sdk_list`, and start with the page about writing a game. A page in English ends with `.en.md`. The templates and the kits of this version are listed here. A template is read, never copied.
 
    ```json
    {
@@ -53,7 +53,7 @@ The SDK holds what a game needs to be made on this computer: the kits, the templ
    }
    ```
 
-5. Check after each change. When `ok` is false and there is a `report`, each entry of `report.issues` says what is wrong and often how to correct it: correct, then check again.
+5. Check after each change. A long answer is cut: a warning names the file that has it whole. When `ok` is false and there is a `report`, each entry of `report.issues` says what is wrong and often how to correct it: correct, then check again.
 
    ```json
    {

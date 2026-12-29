@@ -47,6 +47,7 @@ Télécharge une version du SDK GripForge, la vérifie et l'installe sur ce post
 | `sdk.channel_unavailable` | Vérifier la connexion de ce poste, puis rappeler plus tard. Les versions déjà installées marchent toujours. |
 | `sdk.version_unknown` | Lire les versions avec sdk_list, et laisser l'utilisateur en choisir une. |
 | `sdk.disk_space` | Dire à l'utilisateur combien il faut. Il peut libérer de la place, ou régler GRIPFORGE_SDK_DIR sur un dossier d'un autre disque. |
+| `sdk.folder_taken` | Donner ce chemin à l'utilisateur. Il peut le déplacer ou le supprimer, puis rappeler sdk_download. Ne pas le supprimer soi-même. |
 | `sdk.archive_refused` | Rappeler sdk_download, une seule fois : il repart du début. En cas de nouveau refus, le dire à l'utilisateur et s'arrêter. |
 | `transfer.failed` | Le fichier n'a pas servi : aucun asset n'a été créé, et rien n'a été écrit sur le poste. Vérifier la connexion à internet, puis rappeler avec les mêmes arguments. |
 | `file.write_failed` | Vérifier qu'il reste de la place sur le disque et que ce dossier est accessible en écriture, ou choisir un autre dossier, puis rappeler. |

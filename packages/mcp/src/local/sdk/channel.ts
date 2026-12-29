@@ -10,7 +10,6 @@ export interface Version {
 	/** Folder, relative to the address of the channel. Ends with `/`. */
 	path: string
 	build: string
-	commit: string | null
 	builtAt: string | null
 }
 
@@ -36,6 +35,7 @@ const SYSTEMS: Record<string, string> = { 'linux-x64': 'sdk-linux-x64' }
 /** One name in an address or a folder: no separator, and never `.` nor `..`. */
 const NAME = /^(?!\.)[\w.+-]{1,100}$/
 const RELEASE = /^v\d+\.\d+\.\d+(?:-[\w.]+)?$/
+const DATE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)$/
 const LARGEST_LIST = 2 * 1024 * 1024
 const LARGEST_ARCHIVE = 4 * 1024 ** 3
 /** To read a list, in milliseconds. */
@@ -55,7 +55,8 @@ export function createChannel(http: HttpClient, base: URL) {
 		async read(signal: AbortSignal): Promise<Channel> {
 			const { schema, current, versions } = await readJson('versions.json', signal)
 			if (schema !== 1 || !Array.isArray(versions)) throw unusable('versions.json')
-			const known = versions.map(versionFrom)
+			const age = ({ builtAt }: Version) => Date.parse(builtAt ?? '') || 0
+			const known = versions.map(versionFrom).sort((a, b) => age(b) - age(a))
 			if (current !== null && !known.some(({ tag }) => tag === current))
 				throw unusable('versions.json')
 			return { current: current as string | null, versions: known }
@@ -123,7 +124,7 @@ export function createChannel(http: HttpClient, base: URL) {
 }
 
 function versionFrom(value: unknown): Version {
-	const { tag, kind, path, build, commit, built_at } = isObject(value) ? value : {}
+	const { tag, kind, path, build, built_at } = isObject(value) ? value : {}
 	const folder = typeof path === 'string' ? path.split('/') : []
 	const isUsable =
 		isName(tag) &&
@@ -138,8 +139,8 @@ function versionFrom(value: unknown): Version {
 		kind: kind as Version['kind'],
 		path: path as string,
 		build,
-		commit: typeof commit === 'string' ? commit : null,
-		builtAt: typeof built_at === 'string' ? built_at : null
+		// Only shown: without a date in this form, a version is still one.
+		builtAt: typeof built_at === 'string' && DATE.test(built_at) ? built_at : null
 	}
 }
 

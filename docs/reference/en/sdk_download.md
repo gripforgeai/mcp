@@ -47,6 +47,7 @@ Download a version of the GripForge SDK, check it and install it on this compute
 | `sdk.channel_unavailable` | Check the connection of this computer, then call again later. The versions already installed still work. |
 | `sdk.version_unknown` | Read the versions with sdk_list, and let the user choose one. |
 | `sdk.disk_space` | Tell the user how much is needed. They can free some room, or set GRIPFORGE_SDK_DIR to a folder of another disk. |
+| `sdk.folder_taken` | Tell the user this path. They can move or delete it, then call sdk_download again. Do not delete it yourself. |
 | `sdk.archive_refused` | Call sdk_download again, once: it starts from the beginning. If it is refused again, tell the user and stop. |
 | `transfer.failed` | The file was not used: no asset was made, and nothing was written on the computer. Check the internet connection, then call again with the same arguments. |
 | `file.write_failed` | Check that the disk has room left and that this folder can be written, or choose another folder, then call again. |

@@ -14,7 +14,8 @@ import {
 import { TRANSFER_LIMITS, type TransferLimits } from '../transfer.js'
 import { createChannel, idOf, labelOf, variantOf, type Channel, type Version } from './channel.js'
 import { createInstaller, type InstallerOptions } from './install.js'
-import { createRunner } from './run.js'
+import { createRunner, type Answer } from './run.js'
+import { shortened } from './shorten.js'
 import { createStore, type Installed } from './store.js'
 
 export interface SdkOptions {
@@ -35,8 +36,11 @@ export interface SdkOptions {
 export type Sdk = ReturnType<typeof createSdk>
 
 const LOOK_AGAIN_S = 5
+const LONGEST_URL = 2000
 /** Versions whose size is read: each one is a request. */
 const SIZES = 10
+/** Versions that one answer shows. */
+const SHOWN = 20
 
 export function createSdk({
 	http,
@@ -68,7 +72,16 @@ export function createSdk({
 			const { code, detail } = error.failure
 			warnings.push(warningOf(code, detail ?? ''))
 		}
-		const { current, versions } = published
+		const { current } = published
+		const versions = published.versions.filter(
+			({ tag }, index) => index < SHOWN || tag === current
+		)
+		for (const [name, shown, all] of [
+			['available', versions.length, published.versions.length],
+			['installed', Math.min(installed.length, SHOWN), installed.length]
+		] as const)
+			if (shown < all)
+				warnings.push(warningOf('sdk.versions_left_out', `${name}: ${shown} of ${all}`))
 		const sizeOf = async (version: Version, index: number) => {
 			if (!variant || (index >= SIZES && version.tag !== current)) return null
 			const archive = await channel.archiveOf(version, variant, signal).catch(() => null)
@@ -87,14 +100,15 @@ export function createSdk({
 				size_bytes: sizes[index]!,
 				installed: installed.some(({ id }) => id === idOf(version))
 			})),
-			installed: installed.map(({ id, path, installedAt }) => ({
+			installed: installed.slice(0, SHOWN).map(({ id, path, installedAt }) => ({
 				version: id,
 				path,
 				installed_at: installedAt
 			})),
-			running: runner
-				.demos()
-				.map(({ project, answer }) => ({ project, url: String(answer.url) })),
+			running: runner.demos().map(({ project, answer }) => ({
+				project,
+				url: String(answer.url).slice(0, LONGEST_URL)
+			})),
 			warnings
 		}
 	}
@@ -143,7 +157,20 @@ export function createSdk({
 		return installedNow(done)
 	}
 
-	async function run(input: ToolInput<'sdk_run'>, signal: AbortSignal) {
+	async function run(
+		input: ToolInput<'sdk_run'>,
+		warningOf: LocalContext['warningOf'],
+		signal: AbortSignal
+	) {
+		/** The answer as it is, or its beginning when an agent could not read it all. */
+		async function answered(version: string, answer: Answer) {
+			const short = shortened(answer)
+			if (!short) return { version, result: answer, warnings: [] }
+			const place = await store
+				.keepAnswer(input.command, input.project ?? '', answer)
+				.catch(() => 'it could not be written')
+			return { version, result: short, warnings: [warningOf('sdk.answer_cut', place)] }
+		}
 		const { command, mode, virtual_input: joypad } = input
 		if (command === 'stop') {
 			const project = input.project && (await projectAt(input.project))
@@ -167,14 +194,14 @@ export function createSdk({
 			if (input.project !== undefined)
 				throw wrongArgument('project', 'is not for the command list')
 			const version = await versionFor(input.version)
-			return answered(version, await runner.run(version, ['list'], signal))
+			return answered(version.id, await runner.run(version, ['list'], signal))
 		}
 		if (input.project === undefined)
 			throw wrongArgument('project', `is needed by the command ${command}`)
 		const project = await projectAt(input.project)
 		const playing =
 			command === 'demo' && runner.demos().find((demo) => demo.project === project)
-		if (playing) return { version: playing.version, result: playing.answer, warnings: [] }
+		if (playing) return answered(playing.version, playing.answer)
 		const kept = command === 'new' ? null : await store.versionOf(project)
 		const version = await versionFor(input.version, kept ?? undefined)
 		const answer =
@@ -198,7 +225,7 @@ export function createSdk({
 			await store.keepVersion(project, version.id).catch((error: unknown) => {
 				throw new LocalFailure({ code: 'file.write_failed', detail: systemCode(error) })
 			})
-		return answered(version, answer)
+		return answered(version.id, answer)
 	}
 
 	/** @param kept version of the project: another one is never taken in its place without being asked. */
@@ -242,15 +269,9 @@ export function createSdkTools({ sdk, warningOf }: LocalContext): {
 	return {
 		sdk_list: (_input, signal) => sdk.list(warningOf, signal),
 		sdk_download: (input, signal) => sdk.download(input, signal),
-		sdk_run: (input, signal) => sdk.run(input, signal)
+		sdk_run: (input, signal) => sdk.run(input, warningOf, signal)
 	}
 }
-
-const answered = ({ id }: Installed, result: { ok: boolean }) => ({
-	version: id,
-	result,
-	warnings: []
-})
 
 const installedNow = ({ id, path, size }: Installed) => ({
 	version: id,
@@ -290,6 +311,7 @@ const splitTag = (tag: string) => tag.split(/-(.*)/, 2)
 
 /** The real path of the folder of a project, which may not be there yet: one project has one name. */
 async function projectAt(path: string): Promise<string> {
+	if (path.includes('\0')) throw wrongArgument('project', 'must not hold a null character')
 	if (!isAbsolute(path)) throw wrongArgument('project', 'must be an absolute path')
 	const whole = resolve(path)
 	const real = await realpath(whole).catch(() => null)

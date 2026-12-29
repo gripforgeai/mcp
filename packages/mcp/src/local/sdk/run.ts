@@ -20,15 +20,27 @@ export interface Demo {
 const LONGEST = { command: 10 * 60_000, demo: 60_000 }
 /** Between asking a process to stop and stopping it. */
 const GRACE = 3000
+/** The same, when this program is gone. */
+const GRACE_ALONE = 1500
 const LARGEST_ANSWER = 16 * 1024 * 1024
 
+/** A command and all that it starts are one group, stopped together. Windows has no such thing. */
+const HAS_GROUPS = process.platform !== 'win32'
+
 /**
- * Loaded before the command: it stops with this program, even when this one is killed at once. The channel between the two
- * closes then, and carries nothing else.
+ * Loaded before the command: its group stops with this program, even when this one is killed at once. The channel between
+ * the two closes then, and carries nothing else. The listener keeps the command there to kill what does not stop.
  */
-const FOLLOW = `data:text/javascript,${encodeURIComponent(
-	"process.once('disconnect',()=>process.kill(process.pid,'SIGTERM'));process.channel?.unref()"
-)}`
+const FOLLOW = `data:text/javascript,${encodeURIComponent(`
+const send = (signal) => { try { process.kill(${HAS_GROUPS ? '-' : ''}process.pid, signal) } catch {} }
+process.once('disconnect', () => {
+	process.on('SIGTERM', () => {})
+	process.once('exit', () => send('SIGKILL'))
+	setTimeout(send, ${GRACE_ALONE}, 'SIGKILL')
+	send('SIGTERM')
+})
+process.channel?.unref()
+`)}`
 
 export type Runner = ReturnType<typeof createRunner>
 
@@ -42,9 +54,17 @@ export function createRunner(env: NodeJS.ProcessEnv) {
 		const child = spawn(
 			process.execPath,
 			['--import', FOLLOW, join(path, 'bin', 'sdk'), ...args, '--json'],
-			{ cwd: path, env: others, stdio: ['ignore', 'pipe', 'pipe', 'ipc'], windowsHide: true }
+			{
+				cwd: path,
+				env: others,
+				stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+				detached: HAS_GROUPS,
+				windowsHide: true
+			}
 		)
 		children.add(child)
+		// Also when it was killed by something else: what it had started does not stay.
+		child.once('exit', () => signalAll(child, 'SIGKILL'))
 		child.once('close', () => children.delete(child))
 		return child
 	}
@@ -91,10 +111,10 @@ export function createRunner(env: NodeJS.ProcessEnv) {
 	async function stop(child: ChildProcess) {
 		if (child.exitCode !== null || child.signalCode !== null) return
 		const closed = once(child, 'close').catch(() => {})
-		child.kill('SIGTERM')
+		signalAll(child, 'SIGTERM')
 		await Promise.race([closed, wait(GRACE, undefined, { ref: true })])
 		if (child.exitCode === null && child.signalCode === null) {
-			child.kill('SIGKILL')
+			signalAll(child, 'SIGKILL')
 			await closed
 		}
 	}
@@ -116,9 +136,13 @@ export function createRunner(env: NodeJS.ProcessEnv) {
 				await stop(child)
 				return other
 			}
-			if (answer.ok && child.exitCode === null && child.signalCode === null) {
+			if (!answer.ok) {
+				await stop(child)
+				return demo
+			}
+			if (child.exitCode === null && child.signalCode === null) {
 				demos.set(project, demo)
-				child.once('close', () => demos.get(project) === demo && demos.delete(project))
+				child.once('exit', () => demos.get(project) === demo && demos.delete(project))
 			}
 			return demo
 		},
@@ -139,6 +163,17 @@ export function createRunner(env: NodeJS.ProcessEnv) {
 			for (const child of children) void stop(child)
 		}
 	}
+}
+
+/** Sends a signal to a command and to all that it started. Nothing happens when nobody is left. */
+function signalAll(child: ChildProcess, signal: NodeJS.Signals) {
+	if (!HAS_GROUPS || child.pid === undefined) child.kill(signal)
+	else
+		try {
+			process.kill(-child.pid, signal)
+		} catch {
+			// Nobody is left.
+		}
 }
 
 const failed = (detail: string) => new LocalFailure({ code: 'sdk.command_failed', detail })

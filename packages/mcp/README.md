@@ -84,6 +84,10 @@ browser. They need no key and send nothing. Ask your agent to "install the GripF
 - `sdk_run` creates the base project of a game, checks it, and serves it on your computer only, for you to play in your browser.
   No window is opened, so it also works on a server. The game stops when you ask, or with the program.
 
+The SDK runs with the rights of your account, like any program that you install. Your key is not given to it, but a program of the
+same account can read it where your client keeps it; the other environment variables are passed on. A long answer is cut for the
+agent, and kept whole in `.answers`, in the folder of the SDK.
+
 **Linux x64 only today.** On another system, the tools say so and download nothing.
 
 Versions are installed side by side, in `gripforge/sdk/`: in `$XDG_DATA_HOME` or `~/.local/share` on Linux, in
@@ -231,6 +235,10 @@ GripForge », puis de créer un jeu.
 - `sdk_run` crée le projet de base d'un jeu, le vérifie, et le sert sur votre ordinateur seulement, pour le jouer dans votre
   navigateur. Aucune fenêtre n'est ouverte : cela marche aussi sur un serveur. Le jeu s'arrête quand vous le demandez, ou avec le
   programme.
+
+Le SDK tourne avec les droits de votre compte, comme tout programme que vous installez. Votre clé ne lui est pas donnée, mais un
+programme du même compte peut la lire là où votre client la garde ; les autres variables d'environnement passent. Une longue
+réponse est coupée pour l'agent, et gardée entière dans `.answers`, dans le dossier du SDK.
 
 **Linux x64 seulement aujourd'hui.** Sur un autre système, les outils le disent et ne téléchargent rien.
 

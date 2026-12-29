@@ -40,6 +40,7 @@ export const archiveOf = (entries) =>
 /** What `bin/sdk` does here: it answers as the real one, and `demo` really serves. */
 const PROGRAM = `
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
 const [command, project, ...options] = process.argv.slice(2)
@@ -63,8 +64,20 @@ else if (command === 'check') {
 	const text = readFileSync(file, 'utf8')
 	if (text === 'silent') { console.error('it broke'); process.exit(3) }
 	if (text === 'slow') setInterval(() => {}, 1000)
+	else if (text === 'long') end({ ok: false, code: 'project_refused', report: { issues: Array.from({ length: 5000 }, (_, i) => ({ code: 'x' + i, message: 'm'.repeat(100) })) } })
 	else if (text === '{}') end({ ok: true, project, report: { ok: true, issues: [] } })
 	else end({ ok: false, code: 'project_refused', error: 'One error.', report: { ok: false, issues: [{ code: 'x' }] } })
+} else if (readFileSync(file, 'utf8') === 'stays') {
+	setInterval(() => {}, 1000)
+	process.stdout.write(JSON.stringify(answer({ ok: false, code: 'no_player', pid: process.pid })) + '\\n')
+} else if (readFileSync(file, 'utf8') === 'child') {
+	// The server is another process, which does not stop when it is asked to.
+	const code = "process.on('SIGTERM',()=>{});const s=require('http').createServer((q,r)=>r.end('playing'));s.listen(0,'127.0.0.1',()=>console.log(s.address().port))"
+	const child = spawn(process.execPath, ['-e', code], { stdio: ['ignore', 'pipe', 'ignore'] })
+	child.stdout.once('data', (port) => {
+		const url = 'http://127.0.0.1:' + String(port).trim() + '/'
+		process.stdout.write(JSON.stringify(answer({ ok: true, project, url, pid: process.pid })) + '\\n')
+	})
 } else {
 	const server = createServer((_request, response) => response.end('playing'))
 	server.listen(0, '127.0.0.1', () => {

@@ -11,6 +11,7 @@ import {
 	type Tool
 } from '@modelcontextprotocol/server'
 import { LocalFailure, type LocalTools } from '../local/index.js'
+import { localRecipe } from '../local/recipe.js'
 import { isStudioTool, type OpenStudio } from '../studio/index.js'
 import { failureOf } from './failure.js'
 import type { Hosted } from './hosted.js'
@@ -79,12 +80,22 @@ export function createRelay({
 		}
 	}
 
-	async function callTool(name: string, input: ToolInput, signal: AbortSignal) {
+	async function callTool(
+		name: string,
+		input: ToolInput,
+		signal: AbortSignal
+	): Promise<CallToolResult> {
 		const isListed = () => embedded.some((tool) => tool.name === name)
 		if (isAbsent(name) || (refusal && !isListed()))
 			throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown tool: ${name}`)
-		if (refusal && !free.has(name)) return failed(name, { code: refusal })
 		try {
+			const recipe = name === 'doc_get' ? localRecipe(manifest, input) : null
+			if (recipe)
+				return {
+					content: [{ type: 'text', text: JSON.stringify(recipe) }],
+					structuredContent: { ...recipe }
+				}
+			if (refusal && !free.has(name)) return failed(name, { code: refusal })
 			const run = local.get(name)
 			if (run) return hideKey(await run(input ?? {}, signal))
 			const ask = () => hosted.callTool({ name, arguments: input }, signal)
