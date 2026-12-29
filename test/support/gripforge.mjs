@@ -53,13 +53,15 @@ export const NO_TERMINAL =
 
 /**
  * The same, in a terminal, made by the command `script` of Linux.
- * @param {{ env?: Record<string, string>, replies?: [RegExp, string][] }} [options] `replies`: what to type
- * once a text is shown
+ * @param {{ env?: Record<string, string>, replies?: [RegExp, string][], input?: string }} [options] `input`: a file to read
+ * instead of the terminal. `replies`: what to type once a text is shown
  */
-export async function terminal(t, args, { env = {}, replies = [] } = {}) {
+export async function terminal(t, args, { env = {}, replies = [], input } = {}) {
 	const home = emptyFolder(t)
 	const quoted = [process.execPath, installProgram(t), ...args].map((arg) => `'${arg}'`).join(' ')
-	const child = spawn('script', ['--quiet', '--return', '--command', quoted, '/dev/null'], {
+	// exec: the shell of "script" would otherwise receive Ctrl+C too, and answer in place of the command.
+	const command = `exec ${quoted}${input === undefined ? '' : ` < '${input}'`}`
+	const child = spawn('script', ['--quiet', '--return', '--command', command, '/dev/null'], {
 		cwd: home,
 		env: {
 			NODE_OPTIONS: process.env.NODE_OPTIONS,

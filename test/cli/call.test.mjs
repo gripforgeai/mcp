@@ -140,6 +140,8 @@ test('the yes that the contract asks of an agent is asked, and no other', async 
 	for (const [name, input, exit] of [
 		['account_update', { spend_first: 'credits' }, 3],
 		['asset_update', { asset_id: id, current_version: 2 }, 3],
+		['asset_update', { asset_id: id, licenses: ['cc0'] }, 3],
+		['asset_update', { asset_id: id, media: [{ media_id: id, remove: true }] }, 3],
 		['asset_update', { asset_id: id, notes: 'Sword' }, 1]
 	]) {
 		const { code } = await gripforge(t, ['call', name, JSON.stringify(input)], { env })

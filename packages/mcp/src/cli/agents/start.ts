@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process'
 import { constants } from 'node:os'
 import { CliError, EXIT } from '../cli.js'
+import { passSignals } from '../signals.js'
 import type { Found } from './find.js'
 
 /** Starts a program, in this terminal unless it is `quiet`, and gives its exit code. */
@@ -14,17 +15,9 @@ export function start(
 			env,
 			stdio: quiet ? 'ignore' : 'inherit'
 		})
-		const pass = (signal: NodeJS.Signals) => child.kill(signal)
-		// A terminal sends Ctrl+C to both: the agent decides what it does with it.
-		const interrupt = process.stdin.isTTY ? () => {} : pass
-		const watch = (method: 'on' | 'off') => {
-			process[method]('SIGINT', interrupt)
-			process[method]('SIGTERM', pass)
-			process[method]('SIGHUP', pass)
-		}
-		watch('on')
+		const over = passSignals(child)
 		child.once('error', () => {
-			watch('off')
+			over()
 			reject(
 				new CliError(EXIT.failed, 'agent.not_startable', {
 					en: `${program.command} could not be started.`,
@@ -33,7 +26,7 @@ export function start(
 			)
 		})
 		child.once('exit', (code, signal) => {
-			watch('off')
+			over()
 			resolve(code ?? 128 + (signal ? constants.signals[signal] : 0))
 		})
 	})

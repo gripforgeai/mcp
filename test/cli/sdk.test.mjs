@@ -4,6 +4,7 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { sdkEntries } from '#support/fake-sdk.mjs'
+import { NO_TERMINAL, terminal } from '#support/gripforge.mjs'
 import { computer, ONLY } from './sdk-computer.mjs'
 
 const KEY = 'gf_test_key_123456'
@@ -102,6 +103,32 @@ test('an interruption sent to the command alone stops the one of the SDK', ONLY,
 	await run(['sdk', 'install'])
 	assert.equal((await run(['sdk', 'demo'], { interrupt: true })).code, 130)
 })
+
+test(
+	'Ctrl+C comes once, when the input is a file too',
+	{ skip: ONLY.skip || NO_TERMINAL },
+	async (t) => {
+		const { channel, env, run } = await computer(t)
+		const content = `let seen = 0
+process.on('SIGINT', () => { if (seen++ === 0) setTimeout(() => process.exit(40 + seen), 500) })
+setTimeout(() => {}, 20_000)
+console.log('ready')`
+		const entries = sdkEntries().map((entry) =>
+			entry.name === './bin/sdk' ? { ...entry, content } : entry
+		)
+		channel.publish('v1.2.0', { entries })
+		await run(['sdk', 'install'])
+		const replies = () => [[/ready/, '\x03']]
+		for (const input of [undefined, '/dev/null']) {
+			const { code, out } = await terminal(t, ['sdk', 'demo'], {
+				env,
+				input,
+				replies: replies()
+			})
+			assert.equal(code, 41, out)
+		}
+	}
+)
 
 test('a new game takes the latest version, and a refused one keeps nothing', ONLY, async (t) => {
 	const { channel, home, game, run } = await computer(t)
