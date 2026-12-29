@@ -9,7 +9,7 @@ import { isBuiltin } from 'node:module'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { zipSync } from 'fflate'
-import { buildProgram, COMMANDS } from './bundle.mjs'
+import { buildProgram } from './bundle.mjs'
 import { checkContractOf } from './check-contract.mjs'
 import { checkVersion, readRelease } from './check-release.mjs'
 import { licencesText } from './lib/licences.mjs'
@@ -77,25 +77,17 @@ function requireReady(root, tag) {
 
 /** The program and what goes with it, by name in the folder of the ZIP. */
 async function filesOf(root) {
-	const programs = {}
-	const inputs = new Set()
-	for (const [command, entry] of Object.entries(COMMANDS)) {
+	const { metafile, outputFiles } = await buildProgram(root, {
 		// .mjs: there is no package.json next to it to say that it is a module.
-		const name = `${command}.mjs`
-		const { metafile, outputFiles } = await buildProgram(root, {
-			entryPoints: [entry],
-			outfile: name,
-			write: false
-		})
-		const [output] = Object.values(metafile.outputs)
-		const missing = output.imports.find(({ path, external }) => external && !isBuiltin(path))
-		if (missing) throw new Error(`${missing.path} is not in the program`)
-		for (const path of Object.keys(output.inputs)) inputs.add(path)
-		programs[name] = outputFiles[0].contents
-	}
+		outfile: 'gripforge-mcp.mjs',
+		write: false
+	})
+	const [{ inputs, imports }] = Object.values(metafile.outputs)
+	const missing = imports.find(({ path, external }) => external && !isBuiltin(path))
+	if (missing) throw new Error(`${missing.path} is not in the program`)
 	return {
-		...programs,
-		'THIRD-PARTY-LICENSES.txt': Buffer.from(licencesText(root, [...inputs])),
+		'gripforge-mcp.mjs': outputFiles[0].contents,
+		'THIRD-PARTY-LICENSES.txt': Buffer.from(licencesText(root, Object.keys(inputs))),
 		...copiesOf(root, COPIES)
 	}
 }

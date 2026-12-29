@@ -9,7 +9,7 @@
     "node": ">=22.13.0"
   },
   "bin": {
-    "gripforge": "bin/gripforge.js",
+    "gripforge": "bin/gripforge-mcp.js",
     "gripforge-mcp": "bin/gripforge-mcp.js"
   },
   "exports": {

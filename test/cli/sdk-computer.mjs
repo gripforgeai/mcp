@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { startFakeChannel } from '#support/fake-sdk.mjs'
 import { installProgram } from '#support/mcp-client.mjs'
 
@@ -15,7 +15,7 @@ export async function computer(t) {
 	const channel = await startFakeChannel(t)
 	const home = realpathSync(mkdtempSync(join(tmpdir(), 'gripforge-cli-')))
 	t.after(() => rmSync(home, { recursive: true, force: true }))
-	const program = join(dirname(installProgram(t)), 'gripforge.js')
+	const program = installProgram(t)
 	const game = join(home, 'game')
 	mkdirSync(game)
 	const env = {

@@ -119,6 +119,7 @@
     "GIT_TRACE",
     "GIT_TRACE_CURL",
     "HTTP_CONTENT_ENCODING",
+    "LANG",
     "LC_ALL",
     "PATH_INFO",
     "QUERY_STRING",
@@ -131,6 +132,7 @@
     "GITHUB_SHA",
     "PUBLISHER_VERSION",
     "PUBLISHER_SHA256",
+    "LANG",
     "LC_ALL",
     "LC_MESSAGES"
   ],

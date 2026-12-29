@@ -1,5 +1,4 @@
 // `gripforge <command>`: finds the command, gives it what it needs, and words what went wrong.
-import { extname } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { fileURLToPath } from 'node:url'
 import { contractFailure, readSettings, SettingsError } from '@gripforgeai/mcp-core'
@@ -43,8 +42,7 @@ export async function main(args: string[], entry: string): Promise<number> {
 	let program: Promise<Program> | undefined
 	const cli: Cli = {
 		env,
-		// The command next to this one, `.js` for npm and `.mjs` in the ZIP.
-		server: fileURLToPath(new URL(`gripforge-mcp${extname(entry)}`, entry)),
+		server: fileURLToPath(entry),
 		language,
 		json,
 		interactive: Boolean(process.stdin.isTTY && process.stderr.isTTY) && !json,

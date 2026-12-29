@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
 import test from 'node:test'
 import { readManifest } from '#support/fake-backend/index.mjs'
-import { gripforge } from '#support/gripforge.mjs'
+import { gripforge, NO_TERMINAL, terminal } from '#support/gripforge.mjs'
 
 const NAMES = ['connect', 'disconnect', 'claude', 'codex', 'sdk', 'tools', 'call', 'doctor']
 
@@ -27,8 +28,19 @@ test('each command has its help, without being run', async (t) => {
 	assert.match(out, /^gripforge call/)
 })
 
-test('nothing asked, or an unknown command, is a misuse', async (t) => {
-	assert.equal((await gripforge(t, [])).code, 2)
+test('without argument, a person gets the help', { skip: NO_TERMINAL }, async (t) => {
+	const { code, out } = await terminal(t, [])
+	assert.equal(code, 2)
+	assert.match(out, /Usage: gripforge/)
+})
+
+test('every command of the package is the same file: npx could not choose between two', () => {
+	const { bin } = createRequire(import.meta.url)('@gripforgeai/mcp/package.json')
+	assert.deepEqual(Object.keys(bin).sort(), ['gripforge', 'gripforge-mcp'])
+	assert.equal(new Set(Object.values(bin)).size, 1)
+})
+
+test('an unknown command is a misuse', async (t) => {
 	const { code, out, err } = await gripforge(t, ['nope'])
 	assert.equal(code, 2)
 	assert.equal(out, '')

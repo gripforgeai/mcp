@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { inputOf } from '#support/fake-backend/examples.mjs'
 import { readManifest, startFakeBackend } from '#support/fake-backend/index.mjs'
-import { emptyFolder, gripforge, installCommand, terminal } from '#support/gripforge.mjs'
+import { emptyFolder, gripforge, NO_TERMINAL, terminal } from '#support/gripforge.mjs'
 
 const KEY = ['gf', 'test', 'only'].join('_')
 const SCOPES = ['read', 'write', 'spend', 'publish', 'delete', 'team']
@@ -155,20 +154,17 @@ test('publishing asks before anything is sent; --yes answers', async (t) => {
 	assert.equal(calls.length, 1)
 })
 
-const hasScript = process.platform === 'linux' && spawnSync('script', ['--version']).status === 0
-
 for (const [reply, sent, exit] of [
 	['y', 2, 0],
 	['n', 1, 3]
 ])
 	test(
 		`in a terminal, the answer "${reply}" is the one that counts`,
-		{ skip: !hasScript && 'needs the "script" of util-linux' },
+		{ skip: NO_TERMINAL },
 		async (t) => {
 			const { env, calls } = await server(t, { project_delete: preview })
 			const { code, out } = await terminal(t, ['call', 'project_delete', PROJECT], {
 				env,
-				command: installCommand(t),
 				replies: [[/\[y\/N\]/, `${reply}\n`]]
 			})
 			assert.equal(code, exit, out)

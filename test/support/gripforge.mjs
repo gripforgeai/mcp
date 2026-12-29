@@ -1,8 +1,8 @@
 // The command `gripforge`, started as a person or a script starts it.
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { text } from 'node:stream/consumers'
 import { installProgram } from '#support/mcp-client.mjs'
 
@@ -12,10 +12,6 @@ export function emptyFolder(t) {
 	t.after(() => rmSync(folder, { recursive: true, force: true }))
 	return folder
 }
-
-/** @returns {string} path of the command, installed as npm does */
-export const installCommand = (t, manifest) =>
-	join(dirname(installProgram(t, manifest)), 'gripforge.js')
 
 /**
  * Runs the command to its end, in a home of its own: nothing of the computer is read nor changed.
@@ -27,13 +23,13 @@ export const installCommand = (t, manifest) =>
 export async function gripforge(
 	t,
 	args,
-	{ env = {}, input = '', command = installCommand(t), home = emptyFolder(t) } = {}
+	{ env = {}, input = '', command = installProgram(t), home = emptyFolder(t) } = {}
 ) {
 	const child = spawn(process.execPath, [command, ...args], {
 		cwd: home,
 		env: {
 			NODE_OPTIONS: process.env.NODE_OPTIONS,
-			SystemRoot: process.env.SystemRoot,
+			SYSTEMROOT: process.env.SYSTEMROOT,
 			PATH: '',
 			HOME: home,
 			USERPROFILE: home,
@@ -50,14 +46,19 @@ export async function gripforge(
 	return { code, out, err }
 }
 
+/** Why a test that needs a terminal is left out, or false. */
+export const NO_TERMINAL =
+	(process.platform !== 'linux' || spawnSync('script', ['--version']).status !== 0) &&
+	'needs the "script" of util-linux'
+
 /**
  * The same, in a terminal, made by the command `script` of Linux.
- * @param {{ env: Record<string, string>, command: string, replies: [RegExp, string][] }} options `replies`: what to type
+ * @param {{ env?: Record<string, string>, replies?: [RegExp, string][] }} [options] `replies`: what to type
  * once a text is shown
  */
-export async function terminal(t, args, { env, command, replies }) {
+export async function terminal(t, args, { env = {}, replies = [] } = {}) {
 	const home = emptyFolder(t)
-	const quoted = [process.execPath, command, ...args].map((arg) => `'${arg}'`).join(' ')
+	const quoted = [process.execPath, installProgram(t), ...args].map((arg) => `'${arg}'`).join(' ')
 	const child = spawn('script', ['--quiet', '--return', '--command', quoted, '/dev/null'], {
 		cwd: home,
 		env: {
