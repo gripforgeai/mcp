@@ -225,6 +225,11 @@ test('an agent reads one section at a time: each half of the work on GripForge s
 		'`accept`'
 	])
 		for (const text of Object.values(get)) assert.ok(text.includes(word), word)
+	// Read alone, a section names the tool of each command it gives.
+	for (const text of Object.values(get))
+		assert.match(text, /`game_save` `roll_back`.*\n- \*\*`base`\*\*.*`game_save`/)
+	for (const text of Object.values(make))
+		assert.match(text, /`game_sync` `pull`.*`game_save` `accept`/)
 	assert.match(make.en, /`accept` only after a clear yes: the section on merging/)
 	assert.match(make.fr, /`accept` seulement après un oui clair : la section sur la fusion/)
 })

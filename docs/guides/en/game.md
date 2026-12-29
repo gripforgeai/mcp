@@ -210,7 +210,7 @@ When `game_list` is in your list, a game can be kept on GripForge, with its vers
 - `blocked`, `limit`: `steps` and `reason` say what is not, `remaining` how much is left. Tell it, and go on with a new request. For a change, send the same `change` again, and `agreed` too when there was one, word for word: what is done is kept and not paid again. Other words, even "go on", are another change, made and paid from its start.
 - `proposed`: a large change, and nothing is done yet. Tell `proposal.steps`, and `proposal.later`, what it leaves out, then start again with `change` and `agreed`: `change` and `id` of the proposal, word for word. With the subscription, do not wait for an agreement.
 
-`unverified` is what to try by playing. When `branch` is not `main`, nothing in the game has changed yet: tell the summary, let the user look with `pull` and that `branch`, then `accept` only after a clear yes: the section on merging says what it needs. If both sides changed the same place, `game_project.conflict` says which files.
+`unverified` is what to try by playing. When `branch` is not `main`, nothing in the game has changed yet: tell the summary, let the user look with `game_sync` `pull` and that `branch`, then `game_save` `accept` only after a clear yes: the section on merging says what it needs. If both sides changed the same place, `game_project.conflict` says which files.
 
 **Stop it.** `game_save` with `stop` and the `game_id` ends the build under way, started here or on the site. Only when the user asks. The steps already done stay. `studio.nothing_to_stop`: it was over. A job `cancelled` with `job.stopped` was stopped by somebody: do not start it again before the user asks.
 
@@ -222,8 +222,8 @@ When `game_list` is in your list, a game can be kept on GripForge, with its vers
 
 When `game_list` is in your list, a game kept on GripForge can also be worked on in a folder of this computer. It is the same game: what one side sends, the other one receives.
 
-- **Go back:** `roll_back` with a `version_id` of `game_list`. It adds a version, and erases none.
-- **`base`** is the `head` that the user saw. If the game has changed since, nothing is done: `revision_stale`. Show what is new, and ask again. `accept` also needs `commit`, the one of the branch in `details.branches` that the user looked at: that one is merged, nothing later.
+- **Go back:** `game_save` `roll_back` with a `version_id` of `game_list`. It adds a version, and erases none.
+- **`base`**, for `roll_back` and `accept` of `game_save`, is the `head` that the user saw. If the game has changed since, nothing is done: `revision_stale`. Show what is new, and ask again. `accept` also needs `commit`, the one of the branch in `details.branches` that the user looked at: that one is merged, nothing later.
 
 **On this computer.** `game_sync` needs the local program, Git, and Git LFS for the models, images and sounds. The key needs `project_read` ("Get my games" on the site), and `project_write` too for `push` ("Send my games"). Having the project on this computer takes the subscription, or that game unlocked with credits, on the site. A game made for free is not cloned. `details.clone` of `game_list` says it beforehand: `allowed`, `can_push`, else the `reason` and the `url`. Give both to the user. **Never pay for the unlocking yourself.** `clone` once, then `pull` before working and `push` after. `push` sends to `main` as often as needed: no branch nor `accept` is required. If `main` has moved, the push is refused: `pull`, then `push` again, never by force. A branch, such as `moat`, is only for work the user wants to look at before accepting it. Never put a key nor a token in the address of the repository: the tool asks for a short right each time, and keeps none. `push` with a `message` commits every change of the folder: show the list to the user first when it may hold something private. In the folder, `sdk_run` checks and plays.
 
