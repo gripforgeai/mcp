@@ -36,6 +36,8 @@ export class SettingsError extends Error {}
 
 /** What an `Authorization: Bearer` header can carry. Anything else is a key that was badly copied. */
 const KEY = /^[\w.~+/=-]{8,}$/
+/** A client that does not have the variable may pass on its name, as `${GRIPFORGE_API_KEY}`: there is no key. */
+const UNFILLED = /^\$\{[^}]*\}$/
 const LOOPBACK = /^(?:localhost|127(?:\.\d{1,3}){3}|\[::1\])$/
 
 export function readSettings(env: Record<string, string | undefined>): Settings {
@@ -50,7 +52,8 @@ export function readSettings(env: Record<string, string | undefined>): Settings 
 		studioDownloads: readStudioDownloads(env)
 	}
 	const key = env.GRIPFORGE_API_KEY?.trim()
-	if (!key) return { address, key: null, refusal: 'auth.missing', ...others }
+	if (!key || UNFILLED.test(key))
+		return { address, key: null, refusal: 'auth.missing', ...others }
 	if (!KEY.test(key)) return { address, key: null, refusal: 'auth.invalid', ...others }
 	return { address, key, refusal: null, ...others }
 }

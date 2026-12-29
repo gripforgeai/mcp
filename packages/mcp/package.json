@@ -9,6 +9,7 @@
     "node": ">=22.13.0"
   },
   "bin": {
+    "gripforge": "bin/gripforge-mcp.js",
     "gripforge-mcp": "bin/gripforge-mcp.js"
   },
   "exports": {
@@ -26,7 +27,8 @@
   "dependencies": {
     "@modelcontextprotocol/client": "2.6.0",
     "@modelcontextprotocol/server": "2.6.0",
-    "ajv": "8.20.0"
+    "ajv": "8.20.0",
+    "smol-toml": "1.9.1"
   },
   "devDependencies": {
     "@gripforgeai/mcp-contract": "1.0.0-dev.0",

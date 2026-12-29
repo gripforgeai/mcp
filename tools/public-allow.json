@@ -67,6 +67,8 @@
   "packages": ["mcp", "mcp-contract", "mcp-core"],
   "environment": [
     "GRIPFORGE_API_KEY",
+    "CLAUDE_CONFIG_DIR",
+    "CODEX_HOME",
     "GRIPFORGE_API_URL",
     "GRIPFORGE_BROWSERS_DIR",
     "GRIPFORGE_SDK_DIR",
@@ -119,6 +121,7 @@
     "GIT_TRACE",
     "GIT_TRACE_CURL",
     "HTTP_CONTENT_ENCODING",
+    "LANG",
     "LC_ALL",
     "PATH_INFO",
     "QUERY_STRING",
@@ -130,7 +133,10 @@
     "GITHUB_REF_NAME",
     "GITHUB_SHA",
     "PUBLISHER_VERSION",
-    "PUBLISHER_SHA256"
+    "PUBLISHER_SHA256",
+    "LANG",
+    "LC_ALL",
+    "LC_MESSAGES"
   ],
   "exceptions": [
     {

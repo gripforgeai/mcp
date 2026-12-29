@@ -11,6 +11,7 @@ export {
 	docIdOf,
 	GUIDES_DOC_ID,
 	namedToolsOfGuide,
+	needsYes,
 	sectionIdOf,
 	STEPS_SECTION,
 	textsOfGuide,
