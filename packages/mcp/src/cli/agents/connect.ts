@@ -54,9 +54,13 @@ export async function connect(args: string[], cli: Cli, host = hostOf(cli)): Pro
 
 	if (agent.commands && program) {
 		if (current) await ask(agent, program, agent.commands.remove, host)
-		await ask(agent, program, agent.commands.add(entry), host)
-		const written = read(agent, file, entry).current
-		if (!written || !same(written, entry)) throw notKept(agent, file)
+		try {
+			await ask(agent, program, agent.commands.add(entry), host)
+			const written = read(agent, file, entry).current
+			if (!written || !same(written, entry)) throw notKept(agent, file)
+		} catch (error) {
+			throw current ? putBack(agent, file, current, error) : error
+		}
 	} else if (after !== null) writeSettingsFile(file, text, after)
 	const done = {
 		en: `${agent.name} is connected to GripForge. If it is open, restart it.`,
@@ -81,13 +85,13 @@ export async function disconnect(args: string[], cli: Cli, host = hostOf(cli)): 
 		return EXIT.ok
 	}
 	const names = namesOf(current)
-	if (!startsProgram(current))
+	if (!isOwn(current, agent.entry(host)))
 		throw new CliError(
 			EXIT.failed,
 			'agent.other_entry',
 			{
-				en: `The entry "${NAME}" of ${file} was not written by "connect" (${names}). It is kept as it is.`,
-				fr: `L'entrée « ${NAME} » de ${file} n'a pas été écrite par « connect » (${names}). Elle est gardée telle quelle.`
+				en: `The entry "${NAME}" of ${file} is not as "connect" writes it (${names}). It is kept as it is.`,
+				fr: `L'entrée « ${NAME} » de ${file} n'est pas telle que « connect » l'écrit (${names}). Elle est gardée telle quelle.`
 			},
 			{ en: 'Take it out yourself.', fr: 'Retirez-la vous-même.' }
 		)
@@ -249,6 +253,30 @@ async function ask(agent: Agent, program: Found, args: string[], { env }: Host) 
 	throw settingsFailure({
 		en: `${agent.name} refused the change: "${command}" failed.`,
 		fr: `${agent.name} a refusé la modification : « ${command} » a échoué.`
+	})
+}
+
+/**
+ * Claude Code refuses a name that is taken, so the previous entry is already out. It goes back into the file, not through
+ * a command: a key of the user may be in it, and the arguments of a command can be seen.
+ * @returns the error to throw
+ */
+function putBack(agent: Agent, file: string, previous: Entry, cause: unknown): unknown {
+	if (!(cause instanceof CliError)) return cause
+	const { en, fr } = cause.text
+	try {
+		const text = readSettingsFile(file)
+		writeSettingsFile(file, text, agent.format.edit(text ?? '', previous))
+	} catch {
+		const names = namesOf(previous)
+		return settingsFailure({
+			en: `${en} The previous entry "${NAME}" (${names}) could not be put back in ${file}: write it again.`,
+			fr: `${fr} L'entrée « ${NAME} » précédente (${names}) n'a pas pu être remise dans ${file} : écrivez-la de nouveau.`
+		})
+	}
+	return settingsFailure({
+		en: `${en} The previous entry was put back.`,
+		fr: `${fr} L'entrée précédente a été remise.`
 	})
 }
 

@@ -44,6 +44,13 @@ function withEntry(settings: Entry, group: string, entry: Entry | null): Entry {
 
 const JSON_GROUP = 'mcpServers'
 
+/** In Node.js 22, but not in the types of TypeScript yet. */
+const { rawJSON } = JSON as unknown as { rawJSON(text: string): unknown }
+
+/** Keeps a number as it is written: one with many digits would be rounded. */
+const exact = (_key: string, value: unknown, context?: { source?: string }) =>
+	typeof value === 'number' && context?.source ? rawJSON(context.source) : value
+
 export const json: Format = {
 	show: (entry) => JSON.stringify({ [JSON_GROUP]: { [NAME]: entry } }, null, 2),
 	parse(text) {
@@ -62,7 +69,8 @@ export const json: Format = {
 	entry: (settings) => entryOf(settings, JSON_GROUP),
 	edit(text, entry) {
 		const indent = /^\{\r?\n([ \t]+)/.exec(text.trimStart())?.[1] ?? 2
-		const settings = withEntry(json.parse(text), JSON_GROUP, entry)
+		json.parse(text)
+		const settings = withEntry(JSON.parse(text.trim() || '{}', exact), JSON_GROUP, entry)
 		const written = `${JSON.stringify(settings, null, indent)}\n`
 		return text.includes('\r\n') ? written.replaceAll('\n', '\r\n') : written
 	}
@@ -80,11 +88,14 @@ const tomlLines = (entry: Entry) =>
 /** The entry on one line, for an option of the command line. */
 export const tomlInline = (entry: Entry) => `{ ${tomlLines(entry).join(', ')} }`
 
+/** A number with many digits is not rounded. */
+const readToml = (text: string): Entry => parse(text, { integersAsBigInt: 'asNeeded' })
+
 export const toml: Format = {
 	show: (entry) => [`[${TOML_GROUP}.${NAME}]`, ...tomlLines(entry)].join('\n'),
 	parse(text) {
 		try {
-			return parse(text)
+			return readToml(text)
 		} catch {
 			throw settingsFailure({
 				en: 'This file is not valid TOML.',
@@ -136,7 +147,7 @@ function withoutTables(lines: string[]): string[] {
 
 function holds(text: string, expected: Entry): boolean {
 	try {
-		return isDeepStrictEqual(plain(parse(text)), plain(expected))
+		return isDeepStrictEqual(plain(readToml(text)), plain(expected))
 	} catch {
 		return false
 	}

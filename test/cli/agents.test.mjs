@@ -20,6 +20,7 @@ import { AGENTS } from '#mcp/cli/agents/agents.js'
 import { behindScript } from '#mcp/cli/agents/find.js'
 import { json, toml } from '#mcp/cli/agents/formats.js'
 import { agentStates } from '#mcp/cli/agents/state.js'
+import { writeSettingsFile } from '#mcp/cli/agents/settings-file.js'
 import { promptOf } from '#mcp/cli/agents/prompt.js'
 import { readManifest } from '#support/fake-backend/index.mjs'
 import { gripforge } from '#support/gripforge.mjs'
@@ -45,7 +46,7 @@ if (args[0] === 'mcp' && args.includes('--scope')) {
 	settings.mcpServers ??= {}
 	const [name, entry] = args.slice(4)
 	if (args[1] === 'add-json') {
-		if (settings.mcpServers[name]) process.exit(1)
+		if (existsSync(join(HOME, 'refuse')) || settings.mcpServers[name]) process.exit(1)
 		settings.mcpServers[name] = JSON.parse(entry)
 	} else delete settings.mcpServers[name]
 	writeFileSync(file, JSON.stringify(settings))
@@ -314,6 +315,69 @@ test(
 )
 
 test(
+	'connect claude --replace: the entry of the user is put back when Claude Code refuses',
+	windowsSkip,
+	async (t) => {
+		const { run, read, write } = computer(t)
+		const settings = {
+			big: 1,
+			mcpServers: {
+				a: { command: 'x' },
+				gripforge: { command: 'mine', env: { extra: 'hidden value' } }
+			}
+		}
+		write('.claude.json', JSON.stringify(settings))
+		write('refuse', '')
+		const { status, stderr } = await run(['connect', 'claude', '--yes', '--replace'])
+		assert.equal(status, 1)
+		assert.match(stderr, /previous entry was put back/)
+		assert.ok(!stderr.includes('hidden value'))
+		assert.deepEqual(JSON.parse(read('.claude.json')), settings)
+	}
+)
+
+test(
+	'connect: a file that is read only, or a link to nothing, is refused and stays',
+	windowsSkip,
+	async (t) => {
+		const { run, read, write, file } = computer(t)
+		write('.codex/config.toml', 'model = "m"\n')
+		chmodSync(file('.codex/config.toml'), 0o400)
+		const locked = await run(['connect', 'codex', '--yes'])
+		assert.equal(locked.status, 1)
+		assert.match(locked.stderr, /could not be written/)
+		assert.equal(read('.codex/config.toml'), 'model = "m"\n')
+		mkdirSync(file('.gemini'))
+		symlinkSync(file('nowhere.json'), file('.gemini/settings.json'))
+		assert.equal((await run(['connect', 'gemini', '--yes'])).status, 1)
+		assert.ok(lstatSync(file('.gemini/settings.json')).isSymbolicLink())
+		assert.deepEqual(readdirSync(file('.gemini')), ['settings.json'])
+		assert.ok(!existsSync(file('nowhere.json')))
+	}
+)
+
+test('a file changed since it was read is not written', (t) => {
+	const { file, read, write } = computer(t, [])
+	write('settings', 'newer')
+	for (const before of ['older', null])
+		assert.throws(
+			() => writeSettingsFile(file('settings'), before, 'ours'),
+			/just been changed/
+		)
+	assert.equal(read('settings'), 'newer')
+})
+
+test('disconnect: an entry that the user completed is kept', windowsSkip, async (t) => {
+	const { run, read, write } = computer(t)
+	await run(['connect', 'gemini', '--yes'])
+	const settings = JSON.parse(read('.gemini/settings.json'))
+	settings.mcpServers.gripforge.env.extra = 'mine'
+	write('.gemini/settings.json', JSON.stringify(settings))
+	assert.equal((await run(['disconnect', 'gemini', '--yes'])).status, 1)
+	assert.deepEqual(JSON.parse(read('.gemini/settings.json')), settings)
+})
+
+test(
 	'connect: CODEX_HOME is followed, and then the entry of the user is not doubled',
 	windowsSkip,
 	async (t) => {
@@ -374,6 +438,15 @@ test('toml: only the tables of GripForge go, the comments and the ends of line s
 test('json: the indentation and the ends of line stay', () => {
 	const text = '{\r\n\t"a": 1\r\n}\r\n'
 	assert.match(json.edit(text, { command: 'n' }), /^\{\r\n\t"a": 1,\r\n\t"mcpServers"/)
+})
+
+test('the numbers of the user are written back as they were', () => {
+	const text = '{"a":12345678901234567890,"b":[1.0,1e3],"c":{"d":0.12345678901234567891}}'
+	const written = json.edit(text, { command: 'n' })
+	for (const number of ['12345678901234567890', '1.0', '1e3', '0.12345678901234567891'])
+		assert.ok(written.includes(number), number)
+	const kept = 'a = 1234567890123456789\n'
+	assert.ok(toml.edit(kept, { command: 'n' }).startsWith(kept))
 })
 
 test('the settings of each agent on Windows', () => {

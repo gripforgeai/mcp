@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import {
 	chmodSync,
+	closeSync,
+	lstatSync,
 	mkdirSync,
+	openSync,
 	readFileSync,
 	realpathSync,
 	renameSync,
@@ -41,8 +44,12 @@ export function writeSettingsFile(path: string, before: string | null, after: st
 	let draft: string | undefined
 	try {
 		// Many people keep a link here, to a folder of settings: the link stays.
-		const file = before === null ? path : realpathSync(path)
-		const mode = before === null ? 0o600 : statSync(file).mode & 0o777
+		// One that leads nowhere is refused by `realpathSync`, and not replaced.
+		const isNew = !lstatSync(path, { throwIfNoEntry: false })
+		const file = isNew ? path : realpathSync(path)
+		// The replacement would get round a file that is read only.
+		if (!isNew) closeSync(openSync(file, 'r+'))
+		const mode = isNew ? 0o600 : statSync(file).mode & 0o777
 		draft = `${file}.${randomUUID()}.tmp`
 		mkdirSync(dirname(file), { recursive: true })
 		writeFileSync(draft, after, { mode, flag: 'wx' })
