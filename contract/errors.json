@@ -867,8 +867,8 @@
     {
       "code": "game_project.conflict",
       "how_to_fix": {
-        "en": "The branch and the game changed the same places: nothing was merged. Tell the user which ones, from pieces if it is there, else from message. Then give url, the page of the game, where they may settle its working copies, or ask for the change again on the game as it is now, or merge in a clone (game_sync).",
-        "fr": "La branche et le jeu ont changé aux mêmes endroits : rien n'a été fusionné. Dire à l'utilisateur lesquels, d'après pieces s'il est là, sinon message. Puis donner url, la page du jeu, où il peut régler ses copies de travail, ou redemander la modification sur le jeu tel qu'il est, ou fusionner dans un clone (game_sync)."
+        "en": "The branch and the game changed the same places: nothing was merged. Tell the user which ones, from pieces if it is there, else from message. Then give url, the page of the game, where they may settle this working copy, or ask for the change again on the game as it is now, or merge in a clone (game_sync).",
+        "fr": "La branche et le jeu ont changé aux mêmes endroits : rien n'a été fusionné. Dire à l'utilisateur lesquels, d'après pieces s'il est là, sinon message. Puis donner url, la page du jeu, où il peut régler cette copie de travail, ou redemander la modification sur le jeu tel qu'il est, ou fusionner dans un clone (game_sync)."
       }
     },
     {

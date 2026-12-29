@@ -1,87 +1,192 @@
 // What Git leaves in a file that both sides changed. `git add` hides it from Git itself: only the text says it then.
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { gitFailed, lastWords, type Git } from './git.js'
 
 /** The two letters of `git status` for a file in conflict. */
 const UNMERGED = /^(?:DD|AU|UD|UA|DU|AA|UU) /
-const FENCE = '^ {0,3}(`{3}|~{3})'
+/** A file with the three marks is read whole. */
+const LARGEST_TEXT = 256 * 1024 * 1024
+/** Characters of paths in one command: Windows takes 32,767 in all. */
+const LONGEST_PATHS = 16_000
+
+interface Conflict {
+	text: string
+	/** Alone in a code block of a Markdown page, as somebody who explains Git writes it. */
+	isExample: boolean
+}
+
+/** The files in the folder, or a commit. */
+type Place = { folder: true } | { commit: string }
 
 export function createConflicts(git: Pick<Git, 'run' | 'must'>) {
 	/**
 	 * Files that would go to GripForge with a conflict in them.
 	 * @param from - what is sent: the last commit, or the folder when everything in it is about to be committed
-	 * @param known - what GripForge already has: what was there before is not refused
+	 * @param known - what GripForge already has: a conflict that was there before, in any file, is not refused
 	 */
 	return async (
 		folder: string,
 		{ from, known }: { from: 'HEAD' | 'folder'; known: string[] },
 		signal: AbortSignal
 	): Promise<string[]> => {
-		const found = new Set<string>()
-		if (from === 'folder') {
-			const status = await git.must(folder, ['status', '--porcelain', '-z', '--no-renames'], {
-				signal
-			})
-			for (const line of status.split('\0')) if (UNMERGED.test(line)) found.add(line.slice(3))
-		}
-		const where = from === 'HEAD' ? ['HEAD'] : ['--untracked']
-		// A file has the three marks, or it is not looked at: this one command reads the whole game.
-		const marked = await grep(['-l', '-z', '--all-match', ...marks(), ...where])
-		for (const name of marked.split('\0').filter(Boolean)) {
-			const path = from === 'HEAD' ? name.slice('HEAD:'.length) : name
-			const here = await countIn(where, path)
-			if (here === 0 || found.has(path)) continue
-			const before = await Promise.all(known.map((ref) => countIn([ref], path)))
-			if (here > Math.max(0, ...before)) found.add(path)
+		const local = (args: string[], most?: number) => git.run(folder, args, { signal, most })
+		const found = new Set(from === 'folder' ? await unmerged() : [])
+		const place: Place = from === 'folder' ? { folder: true } : { commit: 'HEAD' }
+		const here = await conflictsIn(place)
+		if (here.size === 0) return [...found].sort()
+
+		const before = new Set<string>()
+		for (const commit of known)
+			for (const conflicts of (await conflictsIn({ commit })).values())
+				for (const { text } of conflicts) before.add(text)
+		for (const [path, conflicts] of here) {
+			const added = conflicts.filter(({ text }) => !before.has(text))
+			if (added.length === 0) continue
+			if (added.some(({ isExample }) => !isExample) || (await mayBeOfGit(path, added)))
+				found.add(path)
 		}
 		return [...found].sort()
 
-		async function countIn(where: string[], path: string) {
-			const lines = await grep([
-				'-h',
-				...marks(),
-				'-e',
-				FENCE,
-				...where,
-				'--',
-				`:(top,literal)${path}`
-			])
-			return countConflicts(lines.split('\n'), /\.(?:md|markdown|mdx)$/i.test(path))
+		async function unmerged() {
+			const args = ['status', '--porcelain', '-z', '--no-renames']
+			const status = await git.must(folder, args, { signal })
+			return status
+				.split('\0')
+				.filter((line) => UNMERGED.test(line))
+				.map((line) => line.slice(3))
 		}
 
-		/** Git answers 1, without a word, when it finds nothing. */
-		async function grep(args: string[]) {
-			const { ok, out, said } = await git.run(
-				folder,
-				['grep', '-I', '-E', '--no-color', '--no-line-number', '--no-column', ...args],
-				{ signal }
+		/** The conflicts of each file that has one. */
+		async function conflictsIn(place: Place): Promise<Map<string, Conflict[]>> {
+			const paths = new Set(await marked(place, '-I', []))
+			// Git takes a file whose attributes refuse a diff for a binary one, whatever it holds.
+			const undiffed = await local(
+				'ls-files -z --cached --others --exclude-standard -- :(attr:-diff)'.split(' ')
 			)
+			for (const some of inParts(undiffed.ok ? undiffed.out.split('\0') : []))
+				for (const path of await marked(place, '-a', some)) paths.add(path)
+			const all = new Map<string, Conflict[]>()
+			for (const path of paths) {
+				const conflicts = conflictsOf(path, await textOf(place, path))
+				if (conflicts.length > 0) all.set(path, conflicts)
+			}
+			return all
+		}
+
+		/** Files that hold the three marks, somewhere. Git answers 1, without a word, when there is none. */
+		async function marked(place: Place, binary: '-I' | '-a', paths: string[]) {
+			const { ok, out, said } = await local([
+				'grep',
+				...['-l', '-z', '-E', '--no-color', '--all-match', binary],
+				...['^<{7} .', '^={7}', '^>{7} .'].flatMap((mark) => ['-e', mark]),
+				...('commit' in place ? [place.commit] : ['--untracked']),
+				'--',
+				...paths.map((path) => `:(top,literal)${path}`)
+			])
 			if (!ok && said.trim()) throw gitFailed(lastWords(said))
+			const start = 'commit' in place ? place.commit.length + 1 : 0
 			return out
+				.split('\0')
+				.filter(Boolean)
+				.map((name) => name.slice(start))
+		}
+
+		/** Empty when this commit does not have the file. */
+		async function textOf(place: Place, path: string) {
+			if ('folder' in place) return readFile(join(folder, path), 'utf8')
+			return (await local(['cat-file', 'blob', `${place.commit}:${path}`], LARGEST_TEXT)).out
+		}
+
+		/** Whether a merge may have written these examples. Without a proof that it did not: yes. */
+		async function mayBeOfGit(path: string, added: Conflict[]) {
+			const heads = ['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'REBASE_HEAD']
+			for (const head of heads)
+				if ((await local(['rev-parse', '--verify', '-q', head])).ok) return true
+			// What was in conflict before the last `git add`.
+			const { out: settled } = await local(['ls-files', '--resolve-undo', '-z'])
+			if (settled.split('\0').some((line) => line.endsWith(`\t${path}`))) return true
+			const sent = ['HEAD', ...known.map((ref) => `^${ref}`)]
+			const { ok, out } = await local(['rev-list', '--merges', '--parents', ...sent])
+			// No commit yet: no merge either.
+			for (const line of ok ? out.split('\n').filter(Boolean) : []) {
+				const [merge, ...parents] = await Promise.all(
+					line.split(' ').map(async (commit) => {
+						const conflicts = conflictsOf(path, await textOf({ commit }, path))
+						return conflicts.map(({ text }) => text)
+					})
+				)
+				const ofParents = new Set(parents.flat())
+				if (added.some(({ text }) => merge?.includes(text) && !ofParents.has(text)))
+					return true
+			}
+			return false
 		}
 	}
 }
 
-const marks = () => ['^<{7} .', '^={7}', '^>{7} .'].flatMap((mark) => ['-e', mark])
+function* inParts(paths: string[]): Generator<string[]> {
+	let part: string[] = []
+	let length = 0
+	for (const path of paths.filter(Boolean)) {
+		if (part.length > 0 && length + path.length > LONGEST_PATHS) {
+			yield part
+			part = []
+			length = 0
+		}
+		part.push(path)
+		length += path.length + 20
+	}
+	if (part.length > 0) yield part
+}
 
 /**
  * Whole conflicts only: `<<<<<<< name`, `=======` alone, `>>>>>>> name`, in this order, from the first column. A line of
- * `=` under a title is not one, nor an example between the fences of a Markdown page.
+ * `=` under a title is not one.
  */
-function countConflicts(lines: string[], isMarkdown: boolean): number {
-	let conflicts = 0
-	let next: '<' | '=' | '>' = '<'
-	let fence = ''
-	for (const line of lines) {
-		const mark = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1]
-		if (isMarkdown && mark) {
-			if (!fence) fence = mark
-			else if (mark.startsWith(fence)) fence = ''
-		} else if (/^<{7} ./.test(line)) next = fence ? '<' : '='
-		else if (next === '=' && /^={7}\r?$/.test(line)) next = '>'
-		else if (next === '>' && /^>{7} ./.test(line)) {
-			conflicts++
-			next = '<'
+function conflictsOf(path: string, text: string): Conflict[] {
+	if (text.slice(0, 8000).includes('\0')) return []
+	const lines = text.split(/\r?\n/)
+	const conflicts: { start: number; end: number }[] = []
+	let start = -1
+	let isHalf = false
+	for (const [i, line] of lines.entries())
+		if (/^<{7} ./.test(line)) {
+			start = i
+			isHalf = false
+		} else if (start >= 0 && !isHalf && /^={7}$/.test(line)) isHalf = true
+		else if (isHalf && /^>{7} ./.test(line)) {
+			conflicts.push({ start, end: i })
+			start = -1
+			isHalf = false
+		}
+	const isInside = (i: number) => conflicts.some(({ start, end }) => i >= start && i <= end)
+	const examples = /\.(?:md|markdown|mdx)$/i.test(path) ? codeBlocks(lines, isInside) : []
+	return conflicts.map(({ start, end }) => ({
+		text: lines.slice(start, end + 1).join('\n'),
+		isExample: examples.some(
+			(block) =>
+				start > block.start &&
+				end < block.end &&
+				lines
+					.slice(block.start + 1, block.end)
+					.every((line, i) => !line.trim() || isInside(block.start + 1 + i))
+		)
+	}))
+}
+
+/** Code blocks of a Markdown page, from one fence to the other. A fence inside a conflict may be of one side only. */
+function codeBlocks(lines: string[], isInside: (line: number) => boolean) {
+	const blocks: { start: number; end: number }[] = []
+	let open: { start: number; fence: string } | null = null
+	for (const [i, line] of lines.entries()) {
+		const [, fence, more] = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line) ?? []
+		if (!fence || isInside(i)) continue
+		if (!open) open = { start: i, fence }
+		else if (fence.startsWith(open.fence) && !more?.trim()) {
+			blocks.push({ start: open.start, end: i })
+			open = null
 		}
 	}
-	return conflicts
+	return blocks
 }

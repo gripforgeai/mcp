@@ -273,9 +273,19 @@ export function createGameSync({
 			signal
 		})
 		if (!head || (ok && out.trim() === '0')) return null
-		const name = `work/${to.replaceAll('/', '-')}-${head.slice(0, 7)}`
-		const kept = await git.run(folder, ['update-ref', `refs/heads/${name}`, head], { signal })
-		return kept.ok ? name : null
+		const first = `work/${to.replaceAll('/', '-')}-${head.slice(0, 7)}`
+		// A branch of that name may have gone on since: it is never moved, the next name is taken.
+		for (let i = 1; i <= 100; i++) {
+			const name = i === 1 ? first : `${first}-${i}`
+			const ref = `refs/heads/${name}`
+			const there = await git.run(folder, ['rev-parse', '--verify', '-q', ref], { signal })
+			if (there.ok && there.out.trim() === head) return name
+			if (there.ok) continue
+			// The empty value: Git refuses if a branch came there meanwhile.
+			const made = await git.run(folder, ['update-ref', ref, head, ''], { signal })
+			return made.ok ? name : null
+		}
+		return null
 	}
 
 	/** Paths of the files that are in no commit. */

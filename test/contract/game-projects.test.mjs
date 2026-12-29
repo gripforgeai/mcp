@@ -337,7 +337,7 @@ test('a merge that is refused says where: the places in conflict, or what would 
 	assert.deepEqual(common, error.properties)
 })
 
-test('share makes a game public, so the key also needs the scope publish; the other commands stay in write', () => {
+test('what is seen by everybody needs the scope publish too: share, and present for a game online', () => {
 	const { access, input } = tool('game_save')
 	assert.equal(access.scope, 'write')
 	assert.match(input.properties.command.description, /^share: needs the publish scope\.$/)
@@ -345,6 +345,9 @@ test('share makes a game public, so the key also needs the scope publish; the ot
 	const { text } = recipe.sections.find((part) => part.id === 'publish-the-game')
 	assert.match(text.en, /key also needs the scope `publish`; `unshare` does not/)
 	assert.match(text.fr, /clé doit avoir aussi la portée `publish` ; pas pour `unshare`/)
+	const page = recipe.sections.find(({ text }) => /`details\.page`/.test(text.en)).text
+	assert.match(page.en, /online .*`present` also needs the scope `publish`/)
+	assert.match(page.fr, /en ligne .*`present` demande aussi la portée `publish`/)
 })
 
 test('a game has the name the site takes, 80 characters at most, and each tool names the refusals of the server', () => {

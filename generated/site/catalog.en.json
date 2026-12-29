@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:55ce2960ac7f2be8aa1a8da17226fa343484f521867b990578939f8a5c2b8027",
+  "fingerprint": "sha256:58045f53c828716338dc396ba66da35ec9de03a640e0db0ed32437ac550b630b",
   "language": "en",
   "categories": [
     {
@@ -14238,7 +14238,7 @@
             },
             {
               "code": "game_project.conflict",
-              "how_to_fix": "The branch and the game changed the same places: nothing was merged. Tell the user which ones, from pieces if it is there, else from message. Then give url, the page of the game, where they may settle its working copies, or ask for the change again on the game as it is now, or merge in a clone (game_sync)."
+              "how_to_fix": "The branch and the game changed the same places: nothing was merged. Tell the user which ones, from pieces if it is there, else from message. Then give url, the page of the game, where they may settle this working copy, or ask for the change again on the game as it is now, or merge in a clone (game_sync)."
             },
             {
               "code": "game_project.broken",

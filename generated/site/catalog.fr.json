@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:55ce2960ac7f2be8aa1a8da17226fa343484f521867b990578939f8a5c2b8027",
+  "fingerprint": "sha256:58045f53c828716338dc396ba66da35ec9de03a640e0db0ed32437ac550b630b",
   "language": "fr",
   "categories": [
     {
@@ -14238,7 +14238,7 @@
             },
             {
               "code": "game_project.conflict",
-              "how_to_fix": "La branche et le jeu ont changé aux mêmes endroits : rien n'a été fusionné. Dire à l'utilisateur lesquels, d'après pieces s'il est là, sinon message. Puis donner url, la page du jeu, où il peut régler ses copies de travail, ou redemander la modification sur le jeu tel qu'il est, ou fusionner dans un clone (game_sync)."
+              "how_to_fix": "La branche et le jeu ont changé aux mêmes endroits : rien n'a été fusionné. Dire à l'utilisateur lesquels, d'après pieces s'il est là, sinon message. Puis donner url, la page du jeu, où il peut régler cette copie de travail, ou redemander la modification sur le jeu tel qu'il est, ou fusionner dans un clone (game_sync)."
             },
             {
               "code": "game_project.broken",
