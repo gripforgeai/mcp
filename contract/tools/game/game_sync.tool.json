@@ -108,6 +108,7 @@
     "game.not_a_clone",
     "game.behind",
     "game.changes_left",
+    "game.conflict_marks",
     "game_project.push_refused",
     "game.git_failed",
     "game_project.not_found",

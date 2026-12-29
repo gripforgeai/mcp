@@ -23,6 +23,8 @@ the tool is served.
 | [place](place.schema.json)         | `shown`: what a user showed on an image or a 3D model, `gripforge.place/1`, read in `result.values` of a job                                                                                                                                                                 |
 
 In an error, `fields` goes from the path of a value in the arguments (`/params/type`) to its messages.
+The error of a tool is a `refusal`: the fields of `error`, and three more for a game that could not be merged (`pieces`, `pieces_total`,
+`problems`). A job only has `error`, so `tools/list` does not carry them.
 `openResult` always has `job`: null for a normal page of the site, that nothing can follow.
 `spendResult` always has `job` and `confirmation`, and one of them is null: a tool that may spend either starts, or announces
 what it would cost and waits for a second call. The schema itself refuses both together, and neither (`if`, `then`, `else`). See
@@ -46,6 +48,8 @@ are paid at once, such as the targets of a game. The other tools send a short fo
 suite par chaque outil long, `errorResult` par un outil qui échoue, `warnings` accompagne une réussite sans
 jamais bloquer, `spendResult` rend le travail lancé, ou `confirmation` : un coût à annoncer d'abord, rien n'étant
 lancé ; le schéma refuse les deux ensemble, et aucun des deux. `openResult` est une page à ouvrir pour l'utilisateur ; son `job` est null pour une page normale du site, que rien ne peut suivre.
+L'erreur d'un outil est un `refusal` : les champs d'`error`, et trois autres pour un jeu qui n'a pas pu être fusionné (`pieces`, `pieces_total`,
+`problems`). Un travail n'a qu'`error` : `tools/list` ne les porte donc pas.
 `project` est un projet de « Mes assets », un dossier qui range des assets, pas un jeu.
 `member` et `invitation` décrivent l'équipe d'un espace et ses invitations encore ouvertes, `invitationPreview` l'invitation que montre `member_save`, déjà faite ou non, `media` une image ou une vidéo de la fiche d'un asset.
 `generator` décrit un générateur et les deux arguments qui en demandent un, `upload` les arguments qui disent ce que deviennent des fichiers envoyés, et ce qu'est chacun.

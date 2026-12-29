@@ -867,8 +867,15 @@
     {
       "code": "game_project.conflict",
       "how_to_fix": {
-        "en": "The branch and the game changed the same place: nothing was merged. Tell the user which files, from message. Then either ask for the change again on the game as it is now, or merge them in a clone (game_sync).",
-        "fr": "La branche et le jeu ont changé au même endroit : rien n'a été fusionné. Dire à l'utilisateur quels fichiers, d'après message. Puis redemander la modification sur le jeu tel qu'il est, ou les fusionner dans un clone (game_sync)."
+        "en": "The branch and the game changed the same places: nothing was merged. Tell the user which ones, from pieces if it is there, else from message. Then give url, the page of the game, where they may settle this working copy, or ask for the change again on the game as it is now, or merge in a clone (game_sync).",
+        "fr": "La branche et le jeu ont changé aux mêmes endroits : rien n'a été fusionné. Dire à l'utilisateur lesquels, d'après pieces s'il est là, sinon message. Puis donner url, la page du jeu, où il peut régler cette copie de travail, ou redemander la modification sur le jeu tel qu'il est, ou fusionner dans un clone (game_sync)."
+      }
+    },
+    {
+      "code": "game_project.broken",
+      "how_to_fix": {
+        "en": "Both changes together would break the game: nothing was merged. Tell the user what, from problems, and give url, the page of the game. To correct it: merge in a clone (game_sync), repair, check with sdk_run, then push.",
+        "fr": "Réunis, les deux changements casseraient le jeu : rien n'a été fusionné. Dire à l'utilisateur quoi, d'après problems, et donner url, la page du jeu. Pour corriger : fusionner dans un clone (game_sync), réparer, vérifier avec sdk_run, puis push."
       }
     },
     {
@@ -888,8 +895,8 @@
     {
       "code": "game.simpler",
       "how_to_fix": {
-        "en": "Nothing is blocked, and the work has started. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing.",
-        "fr": "Rien n'est bloqué, et le travail est lancé. Dire à l'utilisateur ce que liste message : les parties du jeu plus simples, ou remises à plus tard. Puis continuer, sans rien demander."
+        "en": "Nothing is blocked. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing.",
+        "fr": "Rien n'est bloqué. Dire à l'utilisateur ce que liste message : les parties du jeu plus simples, ou remises à plus tard. Puis continuer, sans rien demander."
       }
     },
     {
@@ -1061,8 +1068,19 @@
         "fr": "GripForge a des changements que ce dossier n'a pas."
       },
       "how_to_fix": {
-        "en": "Nothing was sent nor replaced. Pull first. If pull says this again, both sides changed: in the folder, git merge origin/main (or the branch named), without network. Settle each file in conflict with the user, git add, git commit, then push. If it cannot be settled: git merge --abort, push to a branch of its own, then accept with game_save. Never force.",
-        "fr": "Rien n'a été envoyé ni remplacé. Faire d'abord pull. Si pull le redit, les deux côtés ont changé : dans le dossier, git merge origin/main (ou la branche nommée), sans réseau. Régler chaque fichier en conflit avec l'utilisateur, git add, git commit, puis push. Si cela ne se règle pas : git merge --abort, push vers une branche à part, puis accept avec game_save. Ne jamais forcer."
+        "en": "Nothing was sent nor replaced. If message names a branch that starts with work/, the commits of this folder are also kept there. Pull first. If pull says this again, both sides changed: in the folder, git merge origin/main (or the branch named), without network. Settle each file in conflict with the user, git add, git commit, then push. If it cannot be settled: git merge --abort, push with that work/ branch in branch, then accept with game_save. Never force.",
+        "fr": "Rien n'a été envoyé ni remplacé. Si message nomme une branche qui commence par work/, les commits de ce dossier y sont aussi gardés. Faire d'abord pull. Si pull le redit, les deux côtés ont changé : dans le dossier, git merge origin/main (ou la branche nommée), sans réseau. Régler chaque fichier en conflit avec l'utilisateur, git add, git commit, puis push. Si cela ne se règle pas : git merge --abort, push avec cette branche work/ dans branch, puis accept avec game_save. Ne jamais forcer."
+      }
+    },
+    {
+      "code": "game.conflict_marks",
+      "message": {
+        "en": "Files still hold a conflict of Git.",
+        "fr": "Des fichiers contiennent encore un conflit de Git."
+      },
+      "how_to_fix": {
+        "en": "Nothing was sent, and nothing was committed. In each file named in message, settle the conflict with the user: keep what they choose, and remove the lines <<<<<<<, ======= and >>>>>>>. If they are already in a commit, commit the corrected files, then push again. A file that shows such lines as an example: indent them.",
+        "fr": "Rien n'a été envoyé, et aucun commit n'a été fait. Dans chaque fichier nommé dans message, régler le conflit avec l'utilisateur : garder ce qu'il choisit, et retirer les lignes <<<<<<<, ======= et >>>>>>>. Si elles sont déjà dans un commit, faire un commit des fichiers corrigés, puis refaire push. Un fichier qui montre ces lignes en exemple : les décaler d'une espace."
       }
     },
     {

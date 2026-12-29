@@ -41,7 +41,11 @@ export function createGit(env: NodeJS.ProcessEnv) {
 	async function run(
 		folder: string,
 		args: string[],
-		{ signal, access }: { signal: AbortSignal; access?: GitAccess }
+		{
+			signal,
+			access,
+			most = LARGEST_OUTPUT
+		}: { signal: AbortSignal; access?: GitAccess; most?: number | undefined }
 	): Promise<Answer> {
 		signal.throwIfAborted()
 		const child = spawn(programOf(base), ['-C', folder, ...args], {
@@ -52,7 +56,7 @@ export function createGit(env: NodeJS.ProcessEnv) {
 		})
 		const text = { out: '', said: '' }
 		child.stdout.setEncoding('utf8').on('data', (chunk) => {
-			if (text.out.length < LARGEST_OUTPUT) text.out += chunk
+			if (text.out.length < most) text.out += chunk
 		})
 		child.stderr.setEncoding('utf8').on('data', (chunk) => {
 			text.said = `${text.said}${chunk}`.slice(-LARGEST_OUTPUT)

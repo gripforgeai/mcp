@@ -218,19 +218,19 @@ Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, ave
 
 **Sur ce poste.** `game_sync` demande le programme local, Git, et Git LFS pour les modèles, images et sons. Avoir le projet sur ce poste demande l'abonnement, ou le déblocage de ce jeu en crédits, sur le site. Un jeu fait gratuitement ne se clone pas. `details.clone` de `game_list` le dit d'avance : `allowed`, `can_push`, sinon la `reason` et l'`url`. Transmettre les deux à l'utilisateur. **Ne jamais payer ce déblocage de soi-même.** `clone` une fois, puis `pull` avant de travailler et `push` après. `push` envoie sur `main` autant de fois que nécessaire : ni branche ni `accept` obligatoires. Si `main` a bougé, l'envoi est refusé : `pull`, puis `push` de nouveau, jamais en force. Une branche, comme `moat`, ne sert que pour un travail que l'utilisateur veut regarder avant de l'accepter. Ne jamais mettre une clé ni un jeton dans l'adresse du dépôt : l'outil demande un droit court à chaque fois, et n'en garde aucun. `push` avec un `message` fait un commit de tous les changements du dossier : en montrer d'abord la liste à l'utilisateur quand il peut contenir quelque chose de privé. Dans le dossier, `sdk_run` vérifie et fait jouer.
 
-**Les deux côtés ont changé.** `pull` apporte les changements de l'autre côté, puis répond `game.behind` et ne fusionne rien. Dans le dossier, avec Git :
+**Les deux côtés ont changé.** `pull` apporte les changements de l'autre côté, puis rend `game.behind` et ne fusionne rien. Vos commits sont aussi gardés dans la branche `work/` qu'il nomme : rien n'est perdu. Dans le dossier, avec Git :
 
 1. `git merge origin/main`. Aucun réseau n'est nécessaire ; `git fetch` échouerait, car le dossier ne garde aucun droit.
-2. Si des fichiers sont en conflit, régler chacun avec l'utilisateur, `git add`, puis `git commit`. Ne jamais faire `push` tant qu'un fichier contient des marques de conflit : un `message` les mettrait dans un commit. Vérifier avec `sdk_run`.
+2. Si des fichiers sont en conflit, régler chacun avec l'utilisateur, faire `git add`, puis `git commit`. `push` refuse un fichier qui contient encore un conflit et le nomme (`game.conflict_marks`). Vérifier avec `sdk_run`.
 3. `push`.
 
-Si cela ne se règle pas : `git merge --abort`, puis `push` avec une `branch` à part, comme `work/moat` : `main` ne bouge pas. L'utilisateur la regarde, et `game_save` `accept` la fusionne après un oui clair.
+Si cela ne se règle pas : `git merge --abort`, puis `push` avec cette branche `work/` dans `branch` : `main` ne bouge pas. L'utilisateur la regarde, et `game_save` `accept` la fusionne après un oui clair. Si `accept` rend `game_project.conflict` (`pieces` : les endroits) ou `game_project.broken` (`problems` : ce qui casserait), rien n'est fusionné : les dire, et donner `url`, la page du jeu.
 
 ## La page du jeu
 
 Quand `game_save` est dans votre liste. Un jeu a une page : un titre, un résumé, une description, des images et des vidéos. Tout est facultatif, et montré tant que le jeu est en ligne. Elle est gardée à côté du jeu, pas dans ses fichiers : l'écrire ne coûte rien, ne fait pas de version, et rien n'est à republier.
 
-La lire avec `game_list` et son `game_id` : `details.page`. La changer avec `game_save`, la commande `present` et `page`. Ce qui est absent reste tel quel, et `null` vide un texte. N'écrire que ce que l'utilisateur dit ou accepte.
+La lire avec `game_list` et son `game_id` : `details.page`. La changer avec `game_save`, la commande `present` et `page`. Ce qui est absent reste tel quel, et `null` vide un texte. N'écrire que ce que l'utilisateur dit ou accepte. Quand le jeu est en ligne (`play_url` n'est pas null), tout le monde voit sa page : `present` demande aussi la portée `publish`.
 
 `media` est une liste de changements, faits dans l'ordre, exactement comme pour la fiche d'un asset. Chacun nomme une seule chose :
 

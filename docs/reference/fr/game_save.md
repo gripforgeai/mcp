@@ -79,7 +79,8 @@ Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), 
 | `game_project.trashed` | Ce jeu est à la corbeille. Demander à l'utilisateur s'il faut l'en sortir : game_save, commande restore. |
 | `revision_stale` | Le jeu a changé depuis que l'utilisateur l'a vu. Le relire avec game_list, montrer ce qui est nouveau, et redemander avant de rappeler avec son nouveau head. |
 | `game_project.branch_not_found` | Cette branche n'est pas dans le jeu : elle a pu être déjà acceptée. Lire ses branches avec game_list et son game_id. |
-| `game_project.conflict` | La branche et le jeu ont changé au même endroit : rien n'a été fusionné. Dire à l'utilisateur quels fichiers, d'après message. Puis redemander la modification sur le jeu tel qu'il est, ou les fusionner dans un clone (game_sync). |
+| `game_project.conflict` | La branche et le jeu ont changé aux mêmes endroits : rien n'a été fusionné. Dire à l'utilisateur lesquels, d'après pieces s'il est là, sinon message. Puis donner url, la page du jeu, où il peut régler cette copie de travail, ou redemander la modification sur le jeu tel qu'il est, ou fusionner dans un clone (game_sync). |
+| `game_project.broken` | Réunis, les deux changements casseraient le jeu : rien n'a été fusionné. Dire à l'utilisateur quoi, d'après problems, et donner url, la page du jeu. Pour corriger : fusionner dans un clone (game_sync), réparer, vérifier avec sdk_run, puis push. |
 | `game_project.unrelated` | Cette branche n'a pas d'histoire commune avec le jeu, elle ne peut donc pas être acceptée. Le dire à l'utilisateur, et refaire la modification depuis un clone du jeu. |
 | `game_project.version_not_found` | Cette version n'est pas dans le jeu. Lire ses versions avec game_list et son game_id. |
 | `asset.media_not_found` | Cette image ou cette vidéo n'est pas sur cette page. Lire media_id avec asset_get, ou game_list pour un jeu, puis rappeler. Rien n'a été changé. |

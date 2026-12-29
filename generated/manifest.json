@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:babe6df9a37c094ed752e14b2796ad63c430f9f33dda73cea98da1c199825f67",
+  "fingerprint": "sha256:807de94935c67b4e65af9f1655f449ec4af134564b67874ac94202b29e351581",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job: job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team, game. All: mcp/guides. More: doc_search.",
   "categories": [
@@ -4978,8 +4978,15 @@
     {
       "code": "game_project.conflict",
       "how_to_fix": {
-        "en": "The branch and the game changed the same place: nothing was merged. Tell the user which files, from message. Then either ask for the change again on the game as it is now, or merge them in a clone (game_sync).",
-        "fr": "La branche et le jeu ont changé au même endroit : rien n'a été fusionné. Dire à l'utilisateur quels fichiers, d'après message. Puis redemander la modification sur le jeu tel qu'il est, ou les fusionner dans un clone (game_sync)."
+        "en": "The branch and the game changed the same places: nothing was merged. Tell the user which ones, from pieces if it is there, else from message. Then give url, the page of the game, where they may settle this working copy, or ask for the change again on the game as it is now, or merge in a clone (game_sync).",
+        "fr": "La branche et le jeu ont changé aux mêmes endroits : rien n'a été fusionné. Dire à l'utilisateur lesquels, d'après pieces s'il est là, sinon message. Puis donner url, la page du jeu, où il peut régler cette copie de travail, ou redemander la modification sur le jeu tel qu'il est, ou fusionner dans un clone (game_sync)."
+      }
+    },
+    {
+      "code": "game_project.broken",
+      "how_to_fix": {
+        "en": "Both changes together would break the game: nothing was merged. Tell the user what, from problems, and give url, the page of the game. To correct it: merge in a clone (game_sync), repair, check with sdk_run, then push.",
+        "fr": "Réunis, les deux changements casseraient le jeu : rien n'a été fusionné. Dire à l'utilisateur quoi, d'après problems, et donner url, la page du jeu. Pour corriger : fusionner dans un clone (game_sync), réparer, vérifier avec sdk_run, puis push."
       }
     },
     {
@@ -4999,8 +5006,8 @@
     {
       "code": "game.simpler",
       "how_to_fix": {
-        "en": "Nothing is blocked, and the work has started. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing.",
-        "fr": "Rien n'est bloqué, et le travail est lancé. Dire à l'utilisateur ce que liste message : les parties du jeu plus simples, ou remises à plus tard. Puis continuer, sans rien demander."
+        "en": "Nothing is blocked. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing.",
+        "fr": "Rien n'est bloqué. Dire à l'utilisateur ce que liste message : les parties du jeu plus simples, ou remises à plus tard. Puis continuer, sans rien demander."
       }
     },
     {
@@ -5172,8 +5179,19 @@
         "fr": "GripForge a des changements que ce dossier n'a pas."
       },
       "how_to_fix": {
-        "en": "Nothing was sent nor replaced. Pull first. If pull says this again, both sides changed: in the folder, git merge origin/main (or the branch named), without network. Settle each file in conflict with the user, git add, git commit, then push. If it cannot be settled: git merge --abort, push to a branch of its own, then accept with game_save. Never force.",
-        "fr": "Rien n'a été envoyé ni remplacé. Faire d'abord pull. Si pull le redit, les deux côtés ont changé : dans le dossier, git merge origin/main (ou la branche nommée), sans réseau. Régler chaque fichier en conflit avec l'utilisateur, git add, git commit, puis push. Si cela ne se règle pas : git merge --abort, push vers une branche à part, puis accept avec game_save. Ne jamais forcer."
+        "en": "Nothing was sent nor replaced. If message names a branch that starts with work/, the commits of this folder are also kept there. Pull first. If pull says this again, both sides changed: in the folder, git merge origin/main (or the branch named), without network. Settle each file in conflict with the user, git add, git commit, then push. If it cannot be settled: git merge --abort, push with that work/ branch in branch, then accept with game_save. Never force.",
+        "fr": "Rien n'a été envoyé ni remplacé. Si message nomme une branche qui commence par work/, les commits de ce dossier y sont aussi gardés. Faire d'abord pull. Si pull le redit, les deux côtés ont changé : dans le dossier, git merge origin/main (ou la branche nommée), sans réseau. Régler chaque fichier en conflit avec l'utilisateur, git add, git commit, puis push. Si cela ne se règle pas : git merge --abort, push avec cette branche work/ dans branch, puis accept avec game_save. Ne jamais forcer."
+      }
+    },
+    {
+      "code": "game.conflict_marks",
+      "message": {
+        "en": "Files still hold a conflict of Git.",
+        "fr": "Des fichiers contiennent encore un conflit de Git."
+      },
+      "how_to_fix": {
+        "en": "Nothing was sent, and nothing was committed. In each file named in message, settle the conflict with the user: keep what they choose, and remove the lines <<<<<<<, ======= and >>>>>>>. If they are already in a commit, commit the corrected files, then push again. A file that shows such lines as an example: indent them.",
+        "fr": "Rien n'a été envoyé, et aucun commit n'a été fait. Dans chaque fichier nommé dans message, régler le conflit avec l'utilisateur : garder ce qu'il choisit, et retirer les lignes <<<<<<<, ======= et >>>>>>>. Si elles sont déjà dans un commit, faire un commit des fichiers corrigés, puis refaire push. Un fichier qui montre ces lignes en exemple : les décaler d'une espace."
       }
     },
     {
@@ -5586,6 +5604,242 @@
               "minimum": 0,
               "description": "Seconds to wait before calling again.",
               "x-fr": "Secondes à attendre avant de rappeler."
+            },
+            "pieces": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "maxItems": 20,
+              "description": "With game_project.conflict: the places both sides changed, the first 20 of pieces_total.",
+              "x-fr": "Avec game_project.conflict : les endroits que les deux côtés ont changés, les 20 premiers de pieces_total.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "at",
+                  "kind"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "File.",
+                    "x-fr": "Fichier."
+                  },
+                  "at": {
+                    "type": "string",
+                    "description": "Place in the file.",
+                    "x-fr": "Endroit dans le fichier."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "description": "value, removed (used_by still needs it), moved, order, text or file. Any other: newer than this list.",
+                    "x-fr": "value, removed (used_by s'en sert encore), moved, order, text ou file. Autre : plus récent que cette liste."
+                  },
+                  "used_by": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "pieces_total": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "problems": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "maxItems": 20,
+              "description": "With game_project.broken: what would break the game, the first 20.",
+              "x-fr": "Avec game_project.broken : ce qui casserait le jeu, les 20 premiers.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "at",
+                  "what"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "description": "lost_ref: what is needed there is gone. same_id: two things have the same id. Any other: newer than this list.",
+                    "x-fr": "lost_ref : ce qui sert à cet endroit n'existe plus. same_id : deux éléments ont le même identifiant. Autre : plus récent que cette liste."
+                  },
+                  "path": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "File.",
+                    "x-fr": "Fichier."
+                  },
+                  "at": {
+                    "type": "string",
+                    "description": "Place in the file.",
+                    "x-fr": "Endroit dans le fichier."
+                  },
+                  "what": {
+                    "type": "string",
+                    "description": "The element.",
+                    "x-fr": "L'élément en cause."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "error/refusal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "how_to_fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "how_to_fix": {
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Page to give to the user.",
+          "x-fr": "Page à donner à l'utilisateur."
+        },
+        "fields": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "By path of the faulty argument, as /params/type.",
+          "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
+          "propertyNames": {
+            "pattern": "^/"
+          }
+        },
+        "retry_after_s": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Seconds to wait before calling again.",
+          "x-fr": "Secondes à attendre avant de rappeler."
+        },
+        "pieces": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 20,
+          "description": "With game_project.conflict: the places both sides changed, the first 20 of pieces_total.",
+          "x-fr": "Avec game_project.conflict : les endroits que les deux côtés ont changés, les 20 premiers de pieces_total.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "at",
+              "kind"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "File.",
+                "x-fr": "Fichier."
+              },
+              "at": {
+                "type": "string",
+                "description": "Place in the file.",
+                "x-fr": "Endroit dans le fichier."
+              },
+              "kind": {
+                "type": "string",
+                "description": "value, removed (used_by still needs it), moved, order, text or file. Any other: newer than this list.",
+                "x-fr": "value, removed (used_by s'en sert encore), moved, order, text ou file. Autre : plus récent que cette liste."
+              },
+              "used_by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "pieces_total": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "problems": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 20,
+          "description": "With game_project.broken: what would break the game, the first 20.",
+          "x-fr": "Avec game_project.broken : ce qui casserait le jeu, les 20 premiers.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "at",
+              "what"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "description": "lost_ref: what is needed there is gone. same_id: two things have the same id. Any other: newer than this list.",
+                "x-fr": "lost_ref : ce qui sert à cet endroit n'existe plus. same_id : deux éléments ont le même identifiant. Autre : plus récent que cette liste."
+              },
+              "path": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "File.",
+                "x-fr": "Fichier."
+              },
+              "at": {
+                "type": "string",
+                "description": "Place in the file.",
+                "x-fr": "Endroit dans le fichier."
+              },
+              "what": {
+                "type": "string",
+                "description": "The element.",
+                "x-fr": "L'élément en cause."
+              }
             }
           }
         }
@@ -29815,6 +30069,7 @@
         "revision_stale",
         "game_project.branch_not_found",
         "game_project.conflict",
+        "game_project.broken",
         "game_project.unrelated",
         "game_project.version_not_found",
         "asset.media_not_found",
@@ -30268,6 +30523,7 @@
         "game.not_a_clone",
         "game.behind",
         "game.changes_left",
+        "game.conflict_marks",
         "game_project.push_refused",
         "game.git_failed",
         "game_project.not_found",
@@ -32139,8 +32395,8 @@
             "fr": "Sur GripForge"
           },
           "text": {
-            "en": "When `game_list` is in your list, a game can be kept on GripForge, with its versions, and worked on there or on this computer. It is the same game: what one side sends, the other one receives.\n\n- **Create, rename, trash, take out:** `game_save`. Permanent deletion is on the site only.\n- **Go back:** `roll_back` with a `version_id` of `game_list`. It adds a version, and erases none.\n- **`base`** is the `head` that the user saw. If the game has changed since, nothing is done: `revision_stale`. Show what is new, and ask again. `accept` also needs `commit`, the one of the branch in `details.branches` that the user looked at: that one is merged, nothing later.\n\n**Make or change it by a sentence.** The generator is `game.build`, started by `generation_start` once `generator_get` knows it: read its schema first. To make a game: `game_plan`, then `projectId` and `planJobId`, the id of its job. To change one, `change` in place of the plan:\n\n```json\n{ \"projectId\": \"<game_id>\", \"change\": \"Dig a moat around the castle.\" }\n```\n\n**With the subscription, no price and no agreement.** Making, going on with or changing a game starts at once, at every step. Only when the answer has `confirmation`, because credits or an included creation would pay, say that cost and wait for a clear yes.\n\n**Say what the game will not be.** A game is never refused because it is too ambitious: a simpler one that plays is made. The free plan says it, in `assumptions` and `later`: tell it then, and go on. A `confirmation` says it again in `notes`: what is `simplified`, `postponed` or `assumed`. Without one, the warning `game.simpler` does: tell it, and go on.\n\n`result.values` has a `state`:\n\n- `built`: done.\n- `partial`: the game plays, but parts of it wait: steps `aside`, told in `later`. Say which.\n- `blocked`, `limit`: `steps` and `reason` say what is not, `remaining` how much is left. Tell it, and go on with a new request.\n- `proposed`: a large change, and nothing is done yet. Tell `proposal.steps`, and `proposal.later`, what it leaves out, then start again with `change` and `agreed`: `change` and `id` of the proposal, word for word. With the subscription, do not wait for an agreement.\n\n`unverified` is what to try by playing. When `branch` is not `main`, nothing in the game has changed yet: tell the summary, let the user look with `pull` and that `branch`, then `accept` only after a clear yes. If both sides changed the same place, `game_project.conflict` says which files.\n\n**Drawing from other games and assets.** `sources`, in `game_plan` and in the params of `game.build`, names those that the user allows. `not_found`: not in this space. `empty`: a game with nothing in it. They are read, never changed.\n\n**On this computer.** `game_sync` needs the local program, Git, and Git LFS for the models, images and sounds. Having the project on this computer takes the subscription, or that game unlocked with credits, on the site. A game made for free is not cloned. `details.clone` of `game_list` says it beforehand: `allowed`, `can_push`, else the `reason` and the `url`. Give both to the user. **Never pay for the unlocking yourself.** `clone` once, then `pull` before working and `push` after. `push` sends to `main` as often as needed: no branch nor `accept` is required. If `main` has moved, the push is refused: `pull`, then `push` again, never by force. A branch, such as `moat`, is only for work the user wants to look at before accepting it. Never put a key nor a token in the address of the repository: the tool asks for a short right each time, and keeps none. `push` with a `message` commits every change of the folder: show the list to the user first when it may hold something private. In the folder, `sdk_run` checks and plays.\n\n**Both sides changed.** `pull` brings the changes of the other side, then answers `game.behind` and merges nothing. In the folder, with Git:\n\n1. `git merge origin/main`. It needs no network; `git fetch` would fail, as the folder keeps no right.\n2. If files are in conflict, settle each one with the user, `git add` it, then `git commit`. Never `push` while a file still holds conflict marks: a `message` would commit them. Check with `sdk_run`.\n3. `push`.\n\nIf it cannot be settled: `git merge --abort`, then `push` with a `branch` of its own, such as `work/moat`: `main` does not move. The user looks at it, and `game_save` `accept` merges it after a clear yes.",
-            "fr": "Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, avec ses versions, et se travailler là ou sur ce poste. C'est le même jeu : ce qu'un côté envoie, l'autre le reçoit.\n\n- **Créer, renommer, mettre à la corbeille, en sortir :** `game_save`. La suppression définitive se fait seulement sur le site.\n- **Revenir en arrière :** `roll_back` avec un `version_id` de `game_list`. Cela ajoute une version, et n'en efface aucune.\n- **`base`** est le `head` que l'utilisateur a vu. Si le jeu a changé depuis, rien n'est fait : `revision_stale`. Montrer ce qui est nouveau, et redemander. `accept` demande aussi `commit`, celui de la branche dans `details.branches` que l'utilisateur a regardé : c'est lui qui est fusionné, rien de plus récent.\n\n**Le faire ou le modifier par une phrase.** Le générateur est `game.build`, lancé par `generation_start` dès que `generator_get` le connaît : lire d'abord son schéma. Pour faire un jeu : `game_plan`, puis `projectId` et `planJobId`, l'id de son travail. Pour en modifier un, `change` à la place du plan :\n\n```json\n{ \"projectId\": \"<game_id>\", \"change\": \"Creuse des douves autour du château.\" }\n```\n\n**Avec l'abonnement, ni prix ni accord.** Faire un jeu, le continuer ou le modifier part tout de suite, à chaque étape. Seulement quand la réponse a `confirmation`, parce que des crédits ou une création incluse paieraient, dire ce coût et attendre un oui clair.\n\n**Dire ce que le jeu ne sera pas.** Un jeu n'est jamais refusé parce qu'il est trop ambitieux : un jeu plus simple, qui se joue, est fait. Le plan gratuit le dit, dans `assumptions` et `later` : le dire à ce moment, et continuer. Une `confirmation` le redit dans `notes` : ce qui est simplifié (`simplified`), reporté (`postponed`) ou supposé (`assumed`). Sans elle, l'avertissement `game.simpler` le dit : le répéter, et continuer.\n\n`result.values` a un `state` :\n\n- `built` : fini.\n- `partial` : le jeu se joue, mais des parties attendent : les étapes `aside`, dites dans `later`. Dire lesquelles.\n- `blocked`, `limit` : `steps` et `reason` disent ce qui ne l'est pas, `remaining` combien il en reste. Le dire, et continuer par une nouvelle demande.\n- `proposed` : une grande modification, et rien n'est encore fait. Dire `proposal.steps`, et `proposal.later`, ce qu'elle laisse de côté, puis relancer avec `change` et `agreed` : `change` et `id` de la proposition, mot pour mot. Avec l'abonnement, ne pas attendre d'accord.\n\n`unverified` est ce qu'il faut essayer en jouant. Quand `branch` n'est pas `main`, rien n'a encore changé dans le jeu : dire le résumé, laisser l'utilisateur regarder par `pull` avec cette `branch`, puis `accept` seulement après un oui clair. Si les deux côtés ont changé au même endroit, `game_project.conflict` dit quels fichiers.\n\n**Puiser dans d'autres jeux et assets.** `sources`, dans `game_plan` et dans les params de `game.build`, nomme ceux que l'utilisateur permet. `not_found` : pas dans cet espace. `empty` : un jeu sans rien dedans. Ils sont lus, jamais modifiés.\n\n**Sur ce poste.** `game_sync` demande le programme local, Git, et Git LFS pour les modèles, images et sons. Avoir le projet sur ce poste demande l'abonnement, ou le déblocage de ce jeu en crédits, sur le site. Un jeu fait gratuitement ne se clone pas. `details.clone` de `game_list` le dit d'avance : `allowed`, `can_push`, sinon la `reason` et l'`url`. Transmettre les deux à l'utilisateur. **Ne jamais payer ce déblocage de soi-même.** `clone` une fois, puis `pull` avant de travailler et `push` après. `push` envoie sur `main` autant de fois que nécessaire : ni branche ni `accept` obligatoires. Si `main` a bougé, l'envoi est refusé : `pull`, puis `push` de nouveau, jamais en force. Une branche, comme `moat`, ne sert que pour un travail que l'utilisateur veut regarder avant de l'accepter. Ne jamais mettre une clé ni un jeton dans l'adresse du dépôt : l'outil demande un droit court à chaque fois, et n'en garde aucun. `push` avec un `message` fait un commit de tous les changements du dossier : en montrer d'abord la liste à l'utilisateur quand il peut contenir quelque chose de privé. Dans le dossier, `sdk_run` vérifie et fait jouer.\n\n**Les deux côtés ont changé.** `pull` apporte les changements de l'autre côté, puis répond `game.behind` et ne fusionne rien. Dans le dossier, avec Git :\n\n1. `git merge origin/main`. Aucun réseau n'est nécessaire ; `git fetch` échouerait, car le dossier ne garde aucun droit.\n2. Si des fichiers sont en conflit, régler chacun avec l'utilisateur, `git add`, puis `git commit`. Ne jamais faire `push` tant qu'un fichier contient des marques de conflit : un `message` les mettrait dans un commit. Vérifier avec `sdk_run`.\n3. `push`.\n\nSi cela ne se règle pas : `git merge --abort`, puis `push` avec une `branch` à part, comme `work/moat` : `main` ne bouge pas. L'utilisateur la regarde, et `game_save` `accept` la fusionne après un oui clair."
+            "en": "When `game_list` is in your list, a game can be kept on GripForge, with its versions, and worked on there or on this computer. It is the same game: what one side sends, the other one receives.\n\n- **Create, rename, trash, take out:** `game_save`. Permanent deletion is on the site only.\n- **Go back:** `roll_back` with a `version_id` of `game_list`. It adds a version, and erases none.\n- **`base`** is the `head` that the user saw. If the game has changed since, nothing is done: `revision_stale`. Show what is new, and ask again. `accept` also needs `commit`, the one of the branch in `details.branches` that the user looked at: that one is merged, nothing later.\n\n**Make or change it by a sentence.** The generator is `game.build`, started by `generation_start` once `generator_get` knows it: read its schema first. To make a game: `game_plan`, then `projectId` and `planJobId`, the id of its job. To change one, `change` in place of the plan:\n\n```json\n{ \"projectId\": \"<game_id>\", \"change\": \"Dig a moat around the castle.\" }\n```\n\n**With the subscription, no price and no agreement.** Making, going on with or changing a game starts at once, at every step. Only when the answer has `confirmation`, because credits or an included creation would pay, say that cost and wait for a clear yes.\n\n**Say what the game will not be.** A game is never refused because it is too ambitious: a simpler one that plays is made. The free plan says it, in `assumptions` and `later`: tell it then, and go on. A `confirmation` says it again in `notes`: what is `simplified`, `postponed` or `assumed`. Without one, the warning `game.simpler` does: tell it, and go on.\n\n`result.values` has a `state`:\n\n- `built`: done.\n- `partial`: the game plays, but parts of it wait: steps `aside`, told in `later`. Say which.\n- `blocked`, `limit`: `steps` and `reason` say what is not, `remaining` how much is left. Tell it, and go on with a new request.\n- `proposed`: a large change, and nothing is done yet. Tell `proposal.steps`, and `proposal.later`, what it leaves out, then start again with `change` and `agreed`: `change` and `id` of the proposal, word for word. With the subscription, do not wait for an agreement.\n\n`unverified` is what to try by playing. When `branch` is not `main`, nothing in the game has changed yet: tell the summary, let the user look with `pull` and that `branch`, then `accept` only after a clear yes. If both sides changed the same place, `game_project.conflict` says which files.\n\n**Drawing from other games and assets.** `sources`, in `game_plan` and in the params of `game.build`, names those that the user allows. `not_found`: not in this space. `empty`: a game with nothing in it. They are read, never changed.\n\n**On this computer.** `game_sync` needs the local program, Git, and Git LFS for the models, images and sounds. Having the project on this computer takes the subscription, or that game unlocked with credits, on the site. A game made for free is not cloned. `details.clone` of `game_list` says it beforehand: `allowed`, `can_push`, else the `reason` and the `url`. Give both to the user. **Never pay for the unlocking yourself.** `clone` once, then `pull` before working and `push` after. `push` sends to `main` as often as needed: no branch nor `accept` is required. If `main` has moved, the push is refused: `pull`, then `push` again, never by force. A branch, such as `moat`, is only for work the user wants to look at before accepting it. Never put a key nor a token in the address of the repository: the tool asks for a short right each time, and keeps none. `push` with a `message` commits every change of the folder: show the list to the user first when it may hold something private. In the folder, `sdk_run` checks and plays.\n\n**Both sides changed.** `pull` brings the changes of the other side, then answers `game.behind` and merges nothing. Your commits are also kept in the `work/` branch it names: nothing is lost. In the folder, with Git:\n\n1. `git merge origin/main`. It needs no network; `git fetch` would fail, as the folder keeps no right.\n2. If files are in conflict, settle each one with the user, `git add` it, then `git commit`. `push` refuses a file that still holds a conflict and names it (`game.conflict_marks`). Check with `sdk_run`.\n3. `push`.\n\nIf it cannot be settled: `git merge --abort`, then `push` with that `work/` branch in `branch`: `main` does not move. The user looks at it, and `game_save` `accept` merges it after a clear yes. If `accept` answers `game_project.conflict` (`pieces`: the places) or `game_project.broken` (`problems`: what would break), nothing is merged: tell them, and give `url`, the page of the game.",
+            "fr": "Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, avec ses versions, et se travailler là ou sur ce poste. C'est le même jeu : ce qu'un côté envoie, l'autre le reçoit.\n\n- **Créer, renommer, mettre à la corbeille, en sortir :** `game_save`. La suppression définitive se fait seulement sur le site.\n- **Revenir en arrière :** `roll_back` avec un `version_id` de `game_list`. Cela ajoute une version, et n'en efface aucune.\n- **`base`** est le `head` que l'utilisateur a vu. Si le jeu a changé depuis, rien n'est fait : `revision_stale`. Montrer ce qui est nouveau, et redemander. `accept` demande aussi `commit`, celui de la branche dans `details.branches` que l'utilisateur a regardé : c'est lui qui est fusionné, rien de plus récent.\n\n**Le faire ou le modifier par une phrase.** Le générateur est `game.build`, lancé par `generation_start` dès que `generator_get` le connaît : lire d'abord son schéma. Pour faire un jeu : `game_plan`, puis `projectId` et `planJobId`, l'id de son travail. Pour en modifier un, `change` à la place du plan :\n\n```json\n{ \"projectId\": \"<game_id>\", \"change\": \"Creuse des douves autour du château.\" }\n```\n\n**Avec l'abonnement, ni prix ni accord.** Faire un jeu, le continuer ou le modifier part tout de suite, à chaque étape. Seulement quand la réponse a `confirmation`, parce que des crédits ou une création incluse paieraient, dire ce coût et attendre un oui clair.\n\n**Dire ce que le jeu ne sera pas.** Un jeu n'est jamais refusé parce qu'il est trop ambitieux : un jeu plus simple, qui se joue, est fait. Le plan gratuit le dit, dans `assumptions` et `later` : le dire à ce moment, et continuer. Une `confirmation` le redit dans `notes` : ce qui est simplifié (`simplified`), reporté (`postponed`) ou supposé (`assumed`). Sans elle, l'avertissement `game.simpler` le dit : le répéter, et continuer.\n\n`result.values` a un `state` :\n\n- `built` : fini.\n- `partial` : le jeu se joue, mais des parties attendent : les étapes `aside`, dites dans `later`. Dire lesquelles.\n- `blocked`, `limit` : `steps` et `reason` disent ce qui ne l'est pas, `remaining` combien il en reste. Le dire, et continuer par une nouvelle demande.\n- `proposed` : une grande modification, et rien n'est encore fait. Dire `proposal.steps`, et `proposal.later`, ce qu'elle laisse de côté, puis relancer avec `change` et `agreed` : `change` et `id` de la proposition, mot pour mot. Avec l'abonnement, ne pas attendre d'accord.\n\n`unverified` est ce qu'il faut essayer en jouant. Quand `branch` n'est pas `main`, rien n'a encore changé dans le jeu : dire le résumé, laisser l'utilisateur regarder par `pull` avec cette `branch`, puis `accept` seulement après un oui clair. Si les deux côtés ont changé au même endroit, `game_project.conflict` dit quels fichiers.\n\n**Puiser dans d'autres jeux et assets.** `sources`, dans `game_plan` et dans les params de `game.build`, nomme ceux que l'utilisateur permet. `not_found` : pas dans cet espace. `empty` : un jeu sans rien dedans. Ils sont lus, jamais modifiés.\n\n**Sur ce poste.** `game_sync` demande le programme local, Git, et Git LFS pour les modèles, images et sons. Avoir le projet sur ce poste demande l'abonnement, ou le déblocage de ce jeu en crédits, sur le site. Un jeu fait gratuitement ne se clone pas. `details.clone` de `game_list` le dit d'avance : `allowed`, `can_push`, sinon la `reason` et l'`url`. Transmettre les deux à l'utilisateur. **Ne jamais payer ce déblocage de soi-même.** `clone` une fois, puis `pull` avant de travailler et `push` après. `push` envoie sur `main` autant de fois que nécessaire : ni branche ni `accept` obligatoires. Si `main` a bougé, l'envoi est refusé : `pull`, puis `push` de nouveau, jamais en force. Une branche, comme `moat`, ne sert que pour un travail que l'utilisateur veut regarder avant de l'accepter. Ne jamais mettre une clé ni un jeton dans l'adresse du dépôt : l'outil demande un droit court à chaque fois, et n'en garde aucun. `push` avec un `message` fait un commit de tous les changements du dossier : en montrer d'abord la liste à l'utilisateur quand il peut contenir quelque chose de privé. Dans le dossier, `sdk_run` vérifie et fait jouer.\n\n**Les deux côtés ont changé.** `pull` apporte les changements de l'autre côté, puis rend `game.behind` et ne fusionne rien. Vos commits sont aussi gardés dans la branche `work/` qu'il nomme : rien n'est perdu. Dans le dossier, avec Git :\n\n1. `git merge origin/main`. Aucun réseau n'est nécessaire ; `git fetch` échouerait, car le dossier ne garde aucun droit.\n2. Si des fichiers sont en conflit, régler chacun avec l'utilisateur, faire `git add`, puis `git commit`. `push` refuse un fichier qui contient encore un conflit et le nomme (`game.conflict_marks`). Vérifier avec `sdk_run`.\n3. `push`.\n\nSi cela ne se règle pas : `git merge --abort`, puis `push` avec cette branche `work/` dans `branch` : `main` ne bouge pas. L'utilisateur la regarde, et `game_save` `accept` la fusionne après un oui clair. Si `accept` rend `game_project.conflict` (`pieces` : les endroits) ou `game_project.broken` (`problems` : ce qui casserait), rien n'est fusionné : les dire, et donner `url`, la page du jeu."
           }
         },
         {
@@ -32150,8 +32406,8 @@
             "fr": "La page du jeu"
           },
           "text": {
-            "en": "When `game_save` is in your list. A game has a page: a title, a summary, a description, images and videos. All of it is optional, and shown while the game is online. It is kept beside the game, not in its files: writing it costs nothing, makes no version, and nothing has to be published again.\n\nRead it with `game_list` and its `game_id`: `details.page`. Change it with `game_save`, the command `present` and `page`. What is left out stays as it is, and `null` empties a text. Write only what the user says or agrees to.\n\n`media` is a list of changes, done in order, exactly as for the page of an asset. Each one names one thing only:\n\n- an image already sent: `upload_id`, from `upload_start` with `use: \"media\"`, without `upload_finish`;\n- a video: `video_url`, the address of its page;\n- one already there: `media_id`, to change its `caption`, its `position` (0 is first) or to make it the `cover`. A video is never the cover;\n- one to take off: `media_id` with `remove: true`, and nothing else. The image is deleted for good: ask first.\n\n30 at most. The address of an image lasts ten minutes: read again, never keep it.",
-            "fr": "Quand `game_save` est dans votre liste. Un jeu a une page : un titre, un résumé, une description, des images et des vidéos. Tout est facultatif, et montré tant que le jeu est en ligne. Elle est gardée à côté du jeu, pas dans ses fichiers : l'écrire ne coûte rien, ne fait pas de version, et rien n'est à republier.\n\nLa lire avec `game_list` et son `game_id` : `details.page`. La changer avec `game_save`, la commande `present` et `page`. Ce qui est absent reste tel quel, et `null` vide un texte. N'écrire que ce que l'utilisateur dit ou accepte.\n\n`media` est une liste de changements, faits dans l'ordre, exactement comme pour la fiche d'un asset. Chacun nomme une seule chose :\n\n- une image déjà envoyée : `upload_id`, d'`upload_start` avec `use: \"media\"`, sans `upload_finish` ;\n- une vidéo : `video_url`, l'adresse de sa page ;\n- une déjà là : `media_id`, pour changer sa `caption`, sa `position` (0 en premier) ou en faire la couverture (`cover`). Une vidéo n'est jamais la couverture ;\n- une à retirer : `media_id` avec `remove: true`, et rien d'autre. L'image est supprimée définitivement : demander d'abord.\n\n30 au plus. L'adresse d'une image vaut dix minutes : relire, ne jamais la garder."
+            "en": "When `game_save` is in your list. A game has a page: a title, a summary, a description, images and videos. All of it is optional, and shown while the game is online. It is kept beside the game, not in its files: writing it costs nothing, makes no version, and nothing has to be published again.\n\nRead it with `game_list` and its `game_id`: `details.page`. Change it with `game_save`, the command `present` and `page`. What is left out stays as it is, and `null` empties a text. Write only what the user says or agrees to. When the game is online (`play_url` is not null), everybody sees its page: `present` also needs the scope `publish`.\n\n`media` is a list of changes, done in order, exactly as for the page of an asset. Each one names one thing only:\n\n- an image already sent: `upload_id`, from `upload_start` with `use: \"media\"`, without `upload_finish`;\n- a video: `video_url`, the address of its page;\n- one already there: `media_id`, to change its `caption`, its `position` (0 is first) or to make it the `cover`. A video is never the cover;\n- one to take off: `media_id` with `remove: true`, and nothing else. The image is deleted for good: ask first.\n\n30 at most. The address of an image lasts ten minutes: read again, never keep it.",
+            "fr": "Quand `game_save` est dans votre liste. Un jeu a une page : un titre, un résumé, une description, des images et des vidéos. Tout est facultatif, et montré tant que le jeu est en ligne. Elle est gardée à côté du jeu, pas dans ses fichiers : l'écrire ne coûte rien, ne fait pas de version, et rien n'est à republier.\n\nLa lire avec `game_list` et son `game_id` : `details.page`. La changer avec `game_save`, la commande `present` et `page`. Ce qui est absent reste tel quel, et `null` vide un texte. N'écrire que ce que l'utilisateur dit ou accepte. Quand le jeu est en ligne (`play_url` n'est pas null), tout le monde voit sa page : `present` demande aussi la portée `publish`.\n\n`media` est une liste de changements, faits dans l'ordre, exactement comme pour la fiche d'un asset. Chacun nomme une seule chose :\n\n- une image déjà envoyée : `upload_id`, d'`upload_start` avec `use: \"media\"`, sans `upload_finish` ;\n- une vidéo : `video_url`, l'adresse de sa page ;\n- une déjà là : `media_id`, pour changer sa `caption`, sa `position` (0 en premier) ou en faire la couverture (`cover`). Une vidéo n'est jamais la couverture ;\n- une à retirer : `media_id` avec `remove: true`, et rien d'autre. L'image est supprimée définitivement : demander d'abord.\n\n30 au plus. L'adresse d'une image vaut dix minutes : relire, ne jamais la garder."
           }
         },
         {

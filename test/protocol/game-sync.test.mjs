@@ -247,6 +247,236 @@ test('both sides changed, and it cannot be settled: the work goes to its own bra
 	assert.equal(git(bare, 'rev-parse', 'main'), theirs)
 })
 
+const CONFLICT = '<<<<<<< HEAD\nmine\n=======\ntheirs\n>>>>>>> origin/main\n'
+
+/** A clone where a merge by hand stopped on `project.gripforge`. */
+async function stopped(t) {
+	const setting = await setUp(t)
+	const { place, clone, call, commit } = setting
+	await clone()
+	commit({ 'project.gripforge': '{"theirs":1}\n' })
+	writeFileSync(join(place, 'project.gripforge'), '{"mine":1}\n')
+	await failureOf(call({ command: 'push', folder: place, message: 'Mine' }))
+	await failureOf(call({ command: 'pull', folder: place }))
+	assert.notEqual((await byHand(place, ['merge', 'origin/main'])).status, 0)
+	return setting
+}
+
+test('push: a file in conflict is refused by its name, and nothing is committed nor sent', async (t) => {
+	const { place, call, bare, asked } = await stopped(t)
+	const [head, theirs, before] = [
+		git(place, 'rev-parse', 'HEAD'),
+		git(bare, 'rev-parse', 'main'),
+		asked.length
+	]
+	const push = () => failureOf(call({ command: 'push', folder: place, message: 'Merge' }))
+	const refusal = await push()
+	assert.equal(refusal.code, 'game.conflict_marks')
+	assert.match(refusal.message, /project\.gripforge/)
+	// The marks taken out are not enough: the file is still to be added by hand.
+	writeFileSync(join(place, 'project.gripforge'), '{"mine":1,"theirs":1}\n')
+	assert.equal((await push()).code, 'game.conflict_marks')
+	assert.equal(git(place, 'rev-parse', 'HEAD'), head)
+	assert.equal(git(bare, 'rev-parse', 'main'), theirs)
+	assert.equal(asked.length, before)
+	await byHand(place, ['add', 'project.gripforge'])
+	const sent = await call({ command: 'push', folder: place, message: 'Merge' })
+	assert.equal(git(bare, 'rev-parse', 'main'), sent.commit)
+	assert.equal(git(bare, 'rev-parse', 'main^2'), theirs)
+})
+
+test('push: marks that git add has hidden are refused, with a message or once in a commit', async (t) => {
+	const { place, call, bare } = await stopped(t)
+	const theirs = git(bare, 'rev-parse', 'main')
+	const push = (more) => failureOf(call({ command: 'push', folder: place, ...more }))
+	await byHand(place, ['add', '--all'])
+	const added = await push({ message: 'Merge' })
+	assert.deepEqual(
+		[added.code, /project\.gripforge/.test(added.message)],
+		['game.conflict_marks', true]
+	)
+	await byHand(place, ['commit', '--no-edit'])
+	assert.equal((await push()).code, 'game.conflict_marks')
+	assert.equal((await push({ branch: 'work/mine' })).code, 'game.conflict_marks')
+	assert.equal(git(bare, 'rev-parse', 'main'), theirs)
+	writeFileSync(join(place, 'project.gripforge'), '{"mine":1,"theirs":1}\n')
+	const sent = await call({ command: 'push', folder: place, message: 'Settle' })
+	assert.equal(git(bare, 'rev-parse', 'main'), sent.commit)
+})
+
+test('push: marks in a new file, or with the line ends of Windows, are refused; each file is named', async (t) => {
+	const { place, clone, call } = await setUp(t)
+	await clone()
+	mkdirSync(join(place, 'src'))
+	writeFileSync(join(place, 'src', 'été [1].rs'), `fn a() {}\n${CONFLICT}`)
+	writeFileSync(join(place, 'windows.txt'), CONFLICT.replaceAll('\n', '\r\n'))
+	writeFileSync(join(place, 'notes.md'), `# Notes\n${CONFLICT}`)
+	const { code, message } = await failureOf(
+		call({ command: 'push', folder: place, message: 'New' })
+	)
+	assert.equal(code, 'game.conflict_marks')
+	for (const name of ['src/été [1].rs', 'windows.txt', 'notes.md'])
+		assert.ok(message.includes(name), name)
+})
+
+test('push: what only looks like a conflict goes through', async (t) => {
+	const { place, clone, call, bare } = await setUp(t)
+	await clone()
+	const files = {
+		'title.md': 'Castle\n=======\n\nWalls.\n',
+		'git.md': `A conflict of Git:\n\n\`\`\`text\n${CONFLICT}\`\`\`\n`,
+		'indented.txt': CONFLICT.replace(/^/gm, ' '),
+		'one.txt': '<<<<<<< HEAD\nno end\n=======\n',
+		'order.txt': '>>>>>>> a\n=======\n<<<<<<< b\n',
+		'line.txt': '=======\n',
+		'long.txt': '<<<<<<<<<< a\n==========\n>>>>>>>>>> b\n',
+		'data.bin': `\0${CONFLICT}`
+	}
+	for (const [name, text] of Object.entries(files)) writeFileSync(join(place, name), text)
+	const { commit } = await call({ command: 'push', folder: place, message: 'Texts' })
+	assert.equal(git(bare, 'rev-parse', 'main'), commit)
+})
+
+test('push: a file that GripForge already has with marks does not stop another change', async (t) => {
+	const { place, clone, call, bare } = await setUp(t, {
+		files: { 'project.gripforge': '{}\n', 'old.txt': CONFLICT }
+	})
+	await clone()
+	writeFileSync(join(place, 'moat.txt'), 'water')
+	const { commit } = await call({ command: 'push', folder: place, message: 'Dig' })
+	assert.equal(git(bare, 'rev-parse', 'main'), commit)
+	writeFileSync(join(place, 'old.txt'), CONFLICT + CONFLICT.replace('mine', 'more'))
+	const refusal = await failureOf(call({ command: 'push', folder: place, message: 'More' }))
+	assert.equal(refusal.code, 'game.conflict_marks')
+})
+
+test('both sides changed: the work of the folder is kept in a branch, named with what to do next', async (t) => {
+	const { place, clone, call, commit, bare } = await setUp(t)
+	await clone()
+	const theirs = commit({ 'project.gripforge': '{"theirs":1}\n' })
+	// Nothing here to keep: the push is late, that is all.
+	const late = await failureOf(call({ command: 'push', folder: place }))
+	assert.deepEqual([late.code, /work\//.test(late.message)], ['game.behind', false])
+	writeFileSync(join(place, 'project.gripforge'), '{"mine":1}\n')
+	const refusal = await failureOf(call({ command: 'push', folder: place, message: 'Mine' }))
+	const mine = git(place, 'rev-parse', 'HEAD')
+	const kept = `work/main-${mine.slice(0, 7)}`
+	assert.ok(refusal.message.includes(kept), refusal.message)
+	assert.match(refusal.how_to_fix, /work\/.*accept with game_save.*Never force/)
+	assert.ok((await failureOf(call({ command: 'pull', folder: place }))).message.includes(kept))
+	// One branch for one work, whatever is tried; the folder has not moved.
+	assert.equal(git(place, 'for-each-ref', '--format=%(refname:short)', 'refs/heads/work'), kept)
+	assert.equal(git(place, 'symbolic-ref', '--short', 'HEAD'), 'main')
+	await byHand(place, ['reset', '--hard', 'origin/main'])
+	assert.equal(git(place, 'rev-parse', kept), mine)
+	await byHand(place, ['reset', '--hard', kept])
+	await call({ command: 'push', folder: place, branch: kept })
+	assert.equal(git(bare, 'rev-parse', kept), mine)
+	assert.equal(git(bare, 'rev-parse', 'main'), theirs)
+})
+
+test('both sides changed: a branch kept before, that has gone on since, is never moved', async (t) => {
+	const { place, clone, call, commit } = await setUp(t)
+	await clone()
+	commit({ 'project.gripforge': '{"theirs":1}\n' })
+	writeFileSync(join(place, 'project.gripforge'), '{"mine":1}\n')
+	const push = (more) => failureOf(call({ command: 'push', folder: place, ...more }))
+	await push({ message: 'Mine' })
+	const mine = git(place, 'rev-parse', 'HEAD')
+	const kept = `work/main-${mine.slice(0, 7)}`
+	await byHand(place, ['switch', kept])
+	writeFileSync(join(place, 'moat.txt'), 'water')
+	await byHand(place, ['add', '--all'])
+	assert.equal((await byHand(place, ['commit', '--message', 'Dig'])).status, 0)
+	const further = git(place, 'rev-parse', 'HEAD')
+	await byHand(place, ['switch', 'main'])
+	for (let i = 0; i < 2; i++) assert.ok((await push()).message.endsWith(`${kept}-2)`))
+	assert.equal(git(place, 'rev-parse', kept), further)
+	assert.equal(git(place, 'rev-parse', `${kept}-2`), mine)
+	assert.equal(git(place, 'for-each-ref', '--format=x', 'refs/heads/work'), 'x\nx')
+})
+
+const FENCE = '```'
+
+test('push: in a code block of a page, a conflict that a merge left is refused', async (t) => {
+	const page = (text) => `# Moat\n\n${FENCE}js\n${text}\n${FENCE}\n`
+	const { place, clone, call, commit } = await setUp(t, {
+		files: { 'project.gripforge': '{}\n', 'notes.md': page('dig(1)') }
+	})
+	await clone()
+	commit({ 'notes.md': page('dig(2)') })
+	writeFileSync(join(place, 'notes.md'), page('dig(3)'))
+	const push = (more) => failureOf(call({ command: 'push', folder: place, ...more }))
+	await push({ message: 'Mine' })
+	await failureOf(call({ command: 'pull', folder: place }))
+	await byHand(place, ['merge', 'origin/main'])
+	await byHand(place, ['add', '--all'])
+	assert.equal((await push({ message: 'Merge' })).code, 'game.conflict_marks')
+	await byHand(place, ['commit', '--no-edit'])
+	assert.equal((await push()).code, 'game.conflict_marks')
+	// Later, nothing but the merge itself still says where these lines come from.
+	rmSync(join(place, '.git', 'index'))
+	await byHand(place, ['reset'])
+	writeFileSync(join(place, 'moat.txt'), 'water')
+	assert.equal((await push({ message: 'Dig' })).code, 'game.conflict_marks')
+	assert.equal((await push()).code, 'game.conflict_marks')
+})
+
+test('push: an example is refused while a rebase goes on, and passes once it is over', async (t) => {
+	const { place, clone, call } = await setUp(t)
+	await clone()
+	writeFileSync(join(place, 'git.md'), `# Git\n\n${FENCE}\n${CONFLICT}${FENCE}\n`)
+	const push = () => call({ command: 'push', folder: place, message: 'Page' })
+	// Git may leave this name behind.
+	await byHand(place, ['update-ref', 'REBASE_HEAD', 'HEAD'])
+	const going = join(place, '.git', 'rebase-merge')
+	mkdirSync(going)
+	assert.equal((await failureOf(push())).code, 'game.conflict_marks')
+	rmSync(going, { recursive: true })
+	await push()
+})
+
+test('push: in a code block with other lines, nobody can tell: refused, and told how to pass', async (t) => {
+	const { place, clone, call } = await setUp(t)
+	await clone()
+	const page = (text) => `# Git\n\n${FENCE}js\nstart()\n${text}${FENCE}\n`
+	writeFileSync(join(place, 'git.md'), page(CONFLICT))
+	const push = () => call({ command: 'push', folder: place, message: 'Page' })
+	const { code, how_to_fix } = await failureOf(push())
+	assert.equal(code, 'game.conflict_marks')
+	assert.match(how_to_fix, /example.*indent/)
+	writeFileSync(join(place, 'git.md'), page(CONFLICT.replace(/^(?=.)/gm, ' ')))
+	await push()
+})
+
+test('push: a new conflict is refused where an old one was settled; an old one may move with its file', async (t) => {
+	const { place, clone, call } = await setUp(t, {
+		files: { 'project.gripforge': '{}\n', 'old.txt': `a\n${CONFLICT}` }
+	})
+	await clone()
+	const push = (message) => call({ command: 'push', folder: place, message })
+	writeFileSync(join(place, 'old.txt'), `a\n${CONFLICT.replace('mine', 'other')}`)
+	assert.equal((await failureOf(push('Settle'))).code, 'game.conflict_marks')
+	rmSync(join(place, 'old.txt'))
+	writeFileSync(join(place, 'new.txt'), `a\nb\n${CONFLICT}`)
+	await push('Rename')
+})
+
+test('push: a text whose attributes refuse a diff is read too, in the folder and in a commit', async (t) => {
+	const { place, clone, call } = await setUp(t)
+	await clone()
+	writeFileSync(join(place, '.gitattributes'), '*.scene -diff\n*.bin binary\n')
+	writeFileSync(join(place, 'model.bin'), `\0${CONFLICT}`)
+	writeFileSync(join(place, 'castle.scene'), CONFLICT)
+	const push = (more) => failureOf(call({ command: 'push', folder: place, ...more }))
+	const refusal = await push({ message: 'Scene' })
+	assert.equal(refusal.code, 'game.conflict_marks')
+	assert.match(refusal.message, /\(castle\.scene\)$/)
+	await byHand(place, ['add', '--all'])
+	await byHand(place, ['commit', '--message', 'Scene'])
+	assert.equal((await push()).code, 'game.conflict_marks')
+})
+
 test('pull goes to another branch, to try what GripForge proposes', async (t) => {
 	const { place, clone, call, commit } = await setUp(t)
 	const { commit: first } = await clone()
