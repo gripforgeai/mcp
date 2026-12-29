@@ -94,6 +94,7 @@ Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), 
 | `upload.content_refused` | Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, avec media_upload, ou upload_start avec use : media. |
 | `studio.share_unavailable` | La mise en ligne des jeux n'est pas encore ouverte, et rien n'a changé. Le dire à l'utilisateur, sans date. |
 | `studio.web_missing` | La version web du jeu tel qu'il est maintenant n'est pas prête, et rien n'est mis en ligne. Lire publication.targets dans game_list : si web est running, attendre ; sinon, proposer game_publish avec web, dont le prix est dit d'abord. |
+| `studio.build_starting` | La construction est en train de démarrer, et n'a pas été arrêtée. Attendre quelques secondes, puis rappeler game_save avec les mêmes arguments. |
 | `studio.nothing_to_stop` | Rien n'est en construction dans ce jeu, et rien n'a changé : la construction vient peut-être de finir. Lire le jeu avec game_list, et dire à l'utilisateur ce qu'il contient. |
 | `game_project.no_room` | L'espace n'a plus de place pour cela. Le dire à l'utilisateur : il peut vider la corbeille ou supprimer des assets sur le site. Lire et cloner marchent toujours. |
 | `game_project.git_unavailable` | Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait. |

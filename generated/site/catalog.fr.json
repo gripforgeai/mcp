@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:f09df35005bd6a6867e3774b9908124821856925e34eda216b3ef893a38249a6",
+  "fingerprint": "sha256:c1abb7ecb3f8b8fc07a271444252e268cad53e5faa8d87eacd03744b84709858",
   "language": "fr",
   "categories": [
     {
@@ -14325,6 +14325,10 @@
             {
               "code": "studio.web_missing",
               "how_to_fix": "La version web du jeu tel qu'il est maintenant n'est pas prête, et rien n'est mis en ligne. Lire publication.targets dans game_list : si web est running, attendre ; sinon, proposer game_publish avec web, dont le prix est dit d'abord."
+            },
+            {
+              "code": "studio.build_starting",
+              "how_to_fix": "La construction est en train de démarrer, et n'a pas été arrêtée. Attendre quelques secondes, puis rappeler game_save avec les mêmes arguments."
             },
             {
               "code": "studio.nothing_to_stop",

@@ -921,6 +921,13 @@
       }
     },
     {
+      "code": "studio.build_starting",
+      "how_to_fix": {
+        "en": "The build is still starting, and was not stopped. Wait a few seconds, then call game_save again with the same arguments.",
+        "fr": "La construction est en train de démarrer, et n'a pas été arrêtée. Attendre quelques secondes, puis rappeler game_save avec les mêmes arguments."
+      }
+    },
+    {
       "code": "studio.nothing_to_stop",
       "how_to_fix": {
         "en": "Nothing is being built in this game, and nothing was changed: the build may have just ended. Read the game with game_list, and tell the user what it holds.",

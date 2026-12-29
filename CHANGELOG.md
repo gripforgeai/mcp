@@ -259,7 +259,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   was called.
 - Changed: a job, an asset and the warnings are described in fewer words in `tools/list`, whole in `job_get`, and some descriptions are
   shorter. The answers are the same.
-- Added: `stop` in `game_save`: ends the build under way of a game, started here or on the site. `studio.nothing_to_stop` when there is none.
+- Added: `stop` in `game_save`: ends the build under way of a game, started here or on the site. `studio.nothing_to_stop` when there is none, `studio.build_starting` when it is too
+  early.
 - Added: `job.stopped`, in `error` of a `cancelled` job: somebody stopped it, and it is not started again before the user asks.
 - Added: `details.playtest` in `game_list`: what the automatic try of the last work gave, on which branch and commit. It is not required.
 

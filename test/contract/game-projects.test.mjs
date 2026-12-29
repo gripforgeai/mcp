@@ -384,7 +384,8 @@ test('game_save stops the build of a game, with the scope of the tool, and says 
 	assert.ok(command.enum.includes('stop'))
 	assert.match(command.description, /stop: its build/)
 	assert.equal(tool('game_save').access.scope, 'write')
-	assert.ok(tool('game_save').errors.includes('studio.nothing_to_stop'))
+	for (const code of ['studio.nothing_to_stop', 'studio.build_starting'])
+		assert.ok(tool('game_save').errors.includes(code), code)
 	assert.ok(tool('game_save').examples.some(({ input }) => input.command === 'stop'))
 	const { text } = recipe.sections.find(({ text }) => text.en.includes('**Stop it.**'))
 	const { en, fr } = contract.errors.find(({ code }) => code === 'job.stopped').how_to_fix

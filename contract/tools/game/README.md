@@ -90,7 +90,7 @@ Four tools, and no more: reading, changing, publishing, and the folder of the co
 - **`details.clone`.** What `game_sync` would answer, known beforehand: `allowed`, `can_push`, the `reason` and the `url`. `unlock_credits` is null as
   long as no price is set: unlocking is then unavailable, never free.
 - **`stop`.** `game_save` ends the build under way of the game, whoever started it in the space: this program, the site, another agent. It answers once
-  the stop is written: nothing more starts by itself. The steps already done stay in the game, or in the branch of the change. A change that is ready, and waits for a yes, is not touched. Nothing under way: `studio.nothing_to_stop`. The key needs `write`; a key kept to one project stops that one
+  the stop is written: nothing more starts by itself. The steps already done stay in the game, or in the branch of the change. A change that is ready, and waits for a yes, is not touched. Nothing under way: `studio.nothing_to_stop`. Still starting: `studio.build_starting`, to call again a moment later. The key needs `write`; a key kept to one project stops that one
   only. The session of an embedded page does not call this tool.
 - **`details.playtest`.** The automatic try of the last work, or null. `passed` only says that the game starts and that the hero moves. `not_played` is
   no fault of the game, and asks for no correction. `message` is in the language of the caller. A server may leave the field out: it is not required.
@@ -179,7 +179,7 @@ répondrait : `allowed`, `can_push`, la `reason` et l'`url` ; `unlock_credits` e
 indisponible, jamais gratuit. `game.simpler`, avertissement de `game_plan` et `generation_start` : `message` liste ce qui est
 plus simple ou reporté. Le dire à l'utilisateur, sans rien demander.
 `stop`, de `game_save`, met fin à la construction en cours du jeu, qui que ce soit qui l'ait lancée dans l'espace : ce programme, le site, un autre agent. La réponse vient une fois
-l'arrêt écrit : plus rien ne part tout seul. Les étapes déjà faites restent dans le jeu, ou dans la branche de la modification. Une modification prête, qui attend un oui, n'est pas touchée. Rien en cours : `studio.nothing_to_stop`. La clé a besoin de `write` ; limitée à un projet, elle n'arrête
+l'arrêt écrit : plus rien ne part tout seul. Les étapes déjà faites restent dans le jeu, ou dans la branche de la modification. Une modification prête, qui attend un oui, n'est pas touchée. Rien en cours : `studio.nothing_to_stop`. Encore en train de démarrer : `studio.build_starting`, à rappeler un instant après. La clé a besoin de `write` ; limitée à un projet, elle n'arrête
 que celui-là. La session d'une page intégrée n'appelle pas cet outil.
 `details.playtest` : l'essai automatique du dernier travail, ou null. `passed` dit seulement que le jeu démarre et que le héros bouge. `not_played` n'est
 pas un défaut du jeu et n'appelle aucune correction. `message` est dans la langue de l'appelant. Un serveur peut ne pas rendre ce champ : il n'est pas exigé.

@@ -210,6 +210,7 @@
     "upload.content_refused",
     "studio.share_unavailable",
     "studio.web_missing",
+    "studio.build_starting",
     "studio.nothing_to_stop",
     "game_project.no_room",
     "game_project.git_unavailable",
