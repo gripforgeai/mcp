@@ -36,7 +36,7 @@ test('every command of a game has an argument to say it, and nothing else is tak
 		{ command: 'rename', ...id, name: 'Old castle' },
 		{ command: 'trash', ...id },
 		{ command: 'restore', ...id },
-		{ command: 'accept', ...id, branch: 'ia/moat', base: HEAD },
+		{ command: 'accept', ...id, branch: 'ia/moat', commit: HEAD, base: HEAD },
 		{ command: 'roll_back', ...id, version_id: 'v1', base: HEAD }
 	])
 		assert.deepEqual(save(input), [], input.command)
@@ -44,9 +44,18 @@ test('every command of a game has an argument to say it, and nothing else is tak
 		{},
 		{ command: 'delete', ...id },
 		{ command: 'accept', ...id, branch: '--force', base: HEAD },
-		{ command: 'accept', ...id, branch: 'ia/moat', base: 'main' }
+		{ command: 'accept', ...id, branch: 'ia/moat', base: 'main' },
+		{ command: 'accept', ...id, branch: 'ia/moat', commit: 'ia/moat', base: HEAD }
 	])
 		assert.notDeepEqual(save(input), [], JSON.stringify(input))
+	// What is merged is what the user looked at, even if the branch has moved since.
+	const { input: form, examples } = tool('game_save')
+	assert.match(form.properties.commit.description, /user saw/)
+	assert.ok(
+		examples
+			.filter(({ input }) => input.command === 'accept')
+			.every(({ input }) => input.commit)
+	)
 	const sync = asks('game_sync')
 	for (const wrong of [{ branch: '-u' }, { token: 'x' }, { git_url: 'x' }, { force: true }])
 		assert.notDeepEqual(sync({ command: 'push', folder: '/projects/castle', ...wrong }), [])

@@ -1872,9 +1872,9 @@ export interface Tools {
 		input: {
 			/** From game_list. */
 			game_id: string
-			/** Only those the user asks for, among the available ones of game_list. apk, aab: Android. */
+			/** Only those the user asks for, available in game_list. apk, aab: Android. */
 			targets: ("web" | "windows" | "macos" | "linux" | "apk" | "aab")[]
-			/** As in generation_start, for 15 minutes: only after a clear yes of the user to the cost. */
+			/** As in generation_start, for 15 minutes: only after a clear yes to the cost. */
 			confirm?: string
 		}
 		output: Shapes['spend/spendResult']
@@ -1882,21 +1882,23 @@ export interface Tools {
 	/** Create a game on GripForge, rename it, write its page and choose its images (present), put it in the trash or take it out, accept a branch that GripForge proposes, go back to a version. Before trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user. */
 	game_save: {
 		input: {
-			/** What to do. restore takes it out of the trash. */
+			/** restore: out of the trash. */
 			command: "create" | "rename" | "present" | "trash" | "restore" | "accept" | "roll_back"
 			/** From game_list. All but create. */
 			game_id?: string
 			/** create, rename. */
 			name?: string
-			/** accept: the branch to merge into the game. */
+			/** accept: branch to merge. */
 			branch?: string
+			/** accept: commit of branch the user saw. */
+			commit?: string
 			/** roll_back: from game_list. */
 			version_id?: string
-			/** Needed by accept and roll_back: head of the game that the user saw. Changed since: refused. */
+			/** accept, roll_back: head the user saw. Changed since: refused. */
 			base?: string
 			/** present: only what changes. null empties a text. */
 			page?: {
-				/** null: the name of the game. */
+				/** null: name of the game. */
 				title?: string | null
 				/** One or two sentences. */
 				summary?: string | null

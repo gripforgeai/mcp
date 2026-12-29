@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:a4e13e3e2b2fd7594e9e6070d9bfb39cb3a6e9b33175193909e1dbf4d7ffaf7c",
+  "fingerprint": "sha256:8f298982b147ac959839a42ba3dcf64443df386e09d74bb61e628023a44ffd6a",
   "language": "fr",
   "categories": [
     {
@@ -13907,7 +13907,7 @@
               "name": "command",
               "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\"",
               "required": true,
-              "description": "Quoi faire. restore le sort de la corbeille."
+              "description": "restore : le sortir de la corbeille."
             },
             {
               "name": "game_id",
@@ -13925,7 +13925,13 @@
               "name": "branch",
               "type": "string",
               "required": false,
-              "description": "accept : la branche à fusionner dans le jeu."
+              "description": "accept : branche à fusionner."
+            },
+            {
+              "name": "commit",
+              "type": "string",
+              "required": false,
+              "description": "accept : commit de branch vu par l'utilisateur."
             },
             {
               "name": "version_id",
@@ -14272,6 +14278,7 @@
                 "command": "accept",
                 "game_id": "$fixture.game",
                 "branch": "ia/moat",
+                "commit": "9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e",
                 "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
               },
               "output": {

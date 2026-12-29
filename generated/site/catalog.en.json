@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:a4e13e3e2b2fd7594e9e6070d9bfb39cb3a6e9b33175193909e1dbf4d7ffaf7c",
+  "fingerprint": "sha256:8f298982b147ac959839a42ba3dcf64443df386e09d74bb61e628023a44ffd6a",
   "language": "en",
   "categories": [
     {
@@ -13441,13 +13441,13 @@
               "name": "targets",
               "type": "(\"web\" | \"windows\" | \"macos\" | \"linux\" | \"apk\" | \"aab\")[]",
               "required": true,
-              "description": "Only those the user asks for, among the available ones of game_list. apk, aab: Android."
+              "description": "Only those the user asks for, available in game_list. apk, aab: Android."
             },
             {
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "As in generation_start, for 15 minutes: only after a clear yes of the user to the cost."
+              "description": "As in generation_start, for 15 minutes: only after a clear yes to the cost."
             }
           ],
           "result": [
@@ -13907,7 +13907,7 @@
               "name": "command",
               "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\"",
               "required": true,
-              "description": "What to do. restore takes it out of the trash."
+              "description": "restore: out of the trash."
             },
             {
               "name": "game_id",
@@ -13925,7 +13925,13 @@
               "name": "branch",
               "type": "string",
               "required": false,
-              "description": "accept: the branch to merge into the game."
+              "description": "accept: branch to merge."
+            },
+            {
+              "name": "commit",
+              "type": "string",
+              "required": false,
+              "description": "accept: commit of branch the user saw."
             },
             {
               "name": "version_id",
@@ -13937,7 +13943,7 @@
               "name": "base",
               "type": "string",
               "required": false,
-              "description": "Needed by accept and roll_back: head of the game that the user saw. Changed since: refused."
+              "description": "accept, roll_back: head the user saw. Changed since: refused."
             },
             {
               "name": "page",
@@ -13949,7 +13955,7 @@
               "name": "page.title",
               "type": "string | null",
               "required": false,
-              "description": "null: the name of the game."
+              "description": "null: name of the game."
             },
             {
               "name": "page.summary",
@@ -14272,6 +14278,7 @@
                 "command": "accept",
                 "game_id": "$fixture.game",
                 "branch": "ia/moat",
+                "commit": "9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e",
                 "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
               },
               "output": {

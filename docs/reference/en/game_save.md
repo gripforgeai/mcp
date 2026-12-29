@@ -23,14 +23,15 @@ Create a game on GripForge, rename it, write its page and choose its images (pre
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back"` | yes | What to do. restore takes it out of the trash. |
+| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back"` | yes | restore: out of the trash. |
 | `game_id` | `string` | no | From game_list. All but create. |
 | `name` | `string` | no | create, rename. |
-| `branch` | `string` | no | accept: the branch to merge into the game. |
+| `branch` | `string` | no | accept: branch to merge. |
+| `commit` | `string` | no | accept: commit of branch the user saw. |
 | `version_id` | `string` | no | roll_back: from game_list. |
-| `base` | `string` | no | Needed by accept and roll_back: head of the game that the user saw. Changed since: refused. |
+| `base` | `string` | no | accept, roll_back: head the user saw. Changed since: refused. |
 | `page` | `object` | no | present: only what changes. null empties a text. |
-| `page.title` | `string \| null` | no | null: the name of the game. |
+| `page.title` | `string \| null` | no | null: name of the game. |
 | `page.summary` | `string \| null` | no | One or two sentences. |
 | `page.description` | `string \| null` | no | The full text. |
 | `page.media` | `object[]` | no | As media of asset_update. |
@@ -144,6 +145,7 @@ Call:
     "command": "accept",
     "game_id": "$fixture.game",
     "branch": "ia/moat",
+    "commit": "9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e9a3e",
     "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
   }
 }

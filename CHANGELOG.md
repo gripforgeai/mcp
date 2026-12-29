@@ -234,6 +234,9 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: `sources`, in `game_plan`: the other games and the assets of the user to draw from. `parts`, in a cost to confirm: the price of each
   thing when several are paid at once. `notes`, there too: what a game will have simplified, postponed or assumed. The
   free plan says it first, in `assumptions` and `later`.
+- Added: `commit` in `game_save`, for `accept`: the commit of the branch that the user looked at is the one that is merged.
+- Changed: the recipe of a game kept on GripForge says that `push` goes to `main` as often as needed; a branch is only for work to be
+  looked at first.
 - Fixed: the errors about a key or the team no longer give the address of one site: they name the page, on the site of the server that
   was called.
 - Changed: a job, an asset and the warnings are described in fewer words in `tools/list`, whole in `job_get`, and some descriptions are

@@ -192,7 +192,7 @@ When `game_list` is in your list, a game can be kept on GripForge, with its vers
 
 - **Create, rename, trash, take out:** `game_save`. Permanent deletion is on the site only.
 - **Go back:** `roll_back` with a `version_id` of `game_list`. It adds a version, and erases none.
-- **`base`** is the `head` that the user saw. If the game has changed since, nothing is done: `revision_stale`. Show what is new, and ask again.
+- **`base`** is the `head` that the user saw. If the game has changed since, nothing is done: `revision_stale`. Show what is new, and ask again. `accept` also needs `commit`, the one of the branch in `details.branches` that the user looked at: that one is merged, nothing later.
 
 **Make or change it by a sentence.** The generator is `game.build`, started by `generation_start` once `generator_get` knows it: read its schema first. To make a game: `game_plan`, then `projectId` and `planJobId`, the id of its job. To change one, `change` in place of the plan:
 
@@ -213,7 +213,7 @@ When `game_list` is in your list, a game can be kept on GripForge, with its vers
 
 **Drawing from other games and assets.** `sources`, in `game_plan` and in the params of `game.build`, names those that the user allows. `not_found`: not in this space. `empty`: a game with nothing in it. They are read, never changed.
 
-**On this computer.** `game_sync` needs the local program, Git, and Git LFS for the models, images and sounds. It is reserved to subscribers and costs nothing. `clone` once, then `pull` before working and `push` after. Send your own work to a branch, such as `moat`, rather than to `main`: the user accepts it like any other. Never put a key nor a token in the address of the repository: the tool asks for a short right each time, and keeps none. `push` with a `message` commits every change of the folder: show the list to the user first when it may hold something private. In the folder, `sdk_run` checks and plays.
+**On this computer.** `game_sync` needs the local program, Git, and Git LFS for the models, images and sounds. It is reserved to subscribers and costs nothing. `clone` once, then `pull` before working and `push` after. `push` sends to `main` as often as needed: no branch nor `accept` is required. If `main` has moved, the push is refused: `pull`, then `push` again, never by force. A branch, such as `moat`, is only for work the user wants to look at before accepting it. Never put a key nor a token in the address of the repository: the tool asks for a short right each time, and keeps none. `push` with a `message` commits every change of the folder: show the list to the user first when it may hold something private. In the folder, `sdk_run` checks and plays.
 
 ## The page of the game
 

@@ -193,7 +193,7 @@ Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, ave
 
 - **Créer, renommer, mettre à la corbeille, en sortir :** `game_save`. La suppression définitive se fait seulement sur le site.
 - **Revenir en arrière :** `roll_back` avec un `version_id` de `game_list`. Cela ajoute une version, et n'en efface aucune.
-- **`base`** est le `head` que l'utilisateur a vu. Si le jeu a changé depuis, rien n'est fait : `revision_stale`. Montrer ce qui est nouveau, et redemander.
+- **`base`** est le `head` que l'utilisateur a vu. Si le jeu a changé depuis, rien n'est fait : `revision_stale`. Montrer ce qui est nouveau, et redemander. `accept` demande aussi `commit`, celui de la branche dans `details.branches` que l'utilisateur a regardé : c'est lui qui est fusionné, rien de plus récent.
 
 **Le faire ou le modifier par une phrase.** Le générateur est `game.build`, lancé par `generation_start` dès que `generator_get` le connaît : lire d'abord son schéma. Pour faire un jeu : `game_plan`, puis `projectId` et `planJobId`, l'id de son travail. Pour en modifier un, `change` à la place du plan :
 
@@ -214,7 +214,7 @@ Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, ave
 
 **Puiser dans d'autres jeux et assets.** `sources`, dans `game_plan` et dans les params de `game.build`, nomme ceux que l'utilisateur permet. `not_found` : pas dans cet espace. `empty` : un jeu sans rien dedans. Ils sont lus, jamais modifiés.
 
-**Sur ce poste.** `game_sync` demande le programme local, Git, et Git LFS pour les modèles, images et sons. Il est réservé aux abonnés et ne coûte rien. `clone` une fois, puis `pull` avant de travailler et `push` après. Envoyer votre propre travail sur une branche, comme `moat`, plutôt que sur `main` : l'utilisateur l'accepte comme une autre. Ne jamais mettre une clé ni un jeton dans l'adresse du dépôt : l'outil demande un droit court à chaque fois, et n'en garde aucun. `push` avec un `message` fait un commit de tous les changements du dossier : en montrer d'abord la liste à l'utilisateur quand il peut contenir quelque chose de privé. Dans le dossier, `sdk_run` vérifie et fait jouer.
+**Sur ce poste.** `game_sync` demande le programme local, Git, et Git LFS pour les modèles, images et sons. Il est réservé aux abonnés et ne coûte rien. `clone` une fois, puis `pull` avant de travailler et `push` après. `push` envoie sur `main` autant de fois que nécessaire : ni branche ni `accept` obligatoires. Si `main` a bougé, l'envoi est refusé : `pull`, puis `push` de nouveau, jamais en force. Une branche, comme `moat`, ne sert que pour un travail que l'utilisateur veut regarder avant de l'accepter. Ne jamais mettre une clé ni un jeton dans l'adresse du dépôt : l'outil demande un droit court à chaque fois, et n'en garde aucun. `push` avec un `message` fait un commit de tous les changements du dossier : en montrer d'abord la liste à l'utilisateur quand il peut contenir quelque chose de privé. Dans le dossier, `sdk_run` vérifie et fait jouer.
 
 ## La page du jeu
 
