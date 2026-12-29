@@ -315,6 +315,31 @@ test('a game goes online only by its own command, free, after a clear yes; publi
 	assert.match(tool('game_publish').description.en, /web ready: offer game_save share/)
 })
 
+test('share makes a game public, so the key also needs the scope publish; the other commands stay in write', () => {
+	const { access, input } = tool('game_save')
+	assert.equal(access.scope, 'write')
+	assert.match(input.properties.command.description, /^share: needs the publish scope\.$/)
+	assert.match(input.properties.command['x-fr'], /^share : portée publish en plus\.$/)
+	const { text } = recipe.sections.find((part) => part.id === 'publish-the-game')
+	assert.match(text.en, /key also needs the scope `publish`; `unshare` does not/)
+	assert.match(text.fr, /clé doit avoir aussi la portée `publish` ; pas pour `unshare`/)
+})
+
+test('a game has the name the site takes, 80 characters at most, and each tool names the refusals of the server', () => {
+	assert.equal(tool('game_save').input.properties.name.maxLength, 80)
+	for (const [name, ...codes] of [
+		[
+			'game_save',
+			'game_project.push_refused',
+			'game_project.git_unavailable',
+			'disk_usage.over'
+		],
+		['game_list', 'game_project.git_unavailable'],
+		['game_publish', 'game_project.git_unavailable', 'disk_usage.over']
+	])
+		for (const code of codes) assert.ok(tool(name).errors.includes(code), `${name} ${code}`)
+})
+
 test('game_list says beforehand whether a game may be cloned, and why not', () => {
 	const { clone } = contract.shapes['game/details'].properties
 	assert.deepEqual(clone.required, ['allowed', 'can_push', 'reason', 'unlock_credits', 'url'])

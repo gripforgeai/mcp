@@ -239,7 +239,7 @@ test('what a tool refuses to do has its error code', () => {
 	assert.ok(tool('generation_start').errors.includes('generation.category_unavailable'))
 })
 
-test('a storage over its limit also stops a change of an asset and its download addresses', () => {
+test('a storage over its limit also stops a change of an asset or a game, and the download addresses of an asset', () => {
 	assert.deepEqual(
 		namesWhere(({ errors }) => errors.includes('disk_usage.over')),
 		[
@@ -250,6 +250,8 @@ test('a storage over its limit also stops a change of an asset and its download 
 			'asset_upload',
 			'clip_add',
 			'clip_extract',
+			'game_publish',
+			'game_save',
 			'generation_start',
 			'material_extract',
 			'material_update',

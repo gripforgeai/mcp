@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:4753f82b8e3bb353b1c16d3869a74dbec6969893b82cf613049db24496e3c446",
+  "fingerprint": "sha256:babe6df9a37c094ed752e14b2796ad63c430f9f33dda73cea98da1c199825f67",
   "language": "fr",
   "categories": [
     {
@@ -12169,6 +12169,10 @@
               "how_to_fix": "Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut."
             },
             {
+              "code": "game_project.git_unavailable",
+              "how_to_fix": "Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait."
+            },
+            {
               "code": "auth.scope",
               "how_to_fix": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
             },
@@ -13833,6 +13837,14 @@
               "how_to_fix": "Le jeu a changé depuis que l'utilisateur l'a vu. Le relire avec game_list, montrer ce qui est nouveau, et redemander avant de rappeler avec son nouveau head."
             },
             {
+              "code": "game_project.git_unavailable",
+              "how_to_fix": "Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait."
+            },
+            {
+              "code": "disk_usage.over",
+              "how_to_fix": "Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler."
+            },
+            {
               "code": "game.export_soon",
               "how_to_fix": "Cette cible arrive bientôt. Le dire à l'utilisateur, sans donner de date, et proposer celles qui sont available dans game_list."
             },
@@ -13958,7 +13970,7 @@
               "name": "command",
               "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\" | \"share\" | \"unshare\"",
               "required": true,
-              "description": "restore : le sortir de la corbeille."
+              "description": "share : portée publish en plus."
             },
             {
               "name": "game_id",
@@ -14287,6 +14299,14 @@
             {
               "code": "game_project.git_unavailable",
               "how_to_fix": "Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait."
+            },
+            {
+              "code": "game_project.push_refused",
+              "how_to_fix": "GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger, ou le dire à l'utilisateur, puis renvoyer."
+            },
+            {
+              "code": "disk_usage.over",
+              "how_to_fix": "Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler."
             },
             {
               "code": "auth.scope",
@@ -14659,7 +14679,7 @@
             },
             {
               "code": "game.behind",
-              "how_to_fix": "Rien n'a été envoyé ni remplacé. Faire d'abord pull. Si les deux côtés ont changé, git merge dans le dossier, avec l'utilisateur quand un fichier est en conflit, puis push. Ne jamais forcer."
+              "how_to_fix": "Rien n'a été envoyé ni remplacé. Faire d'abord pull. Si pull le redit, les deux côtés ont changé : dans le dossier, git merge origin/main (ou la branche nommée), sans réseau. Régler chaque fichier en conflit avec l'utilisateur, git add, git commit, puis push. Si cela ne se règle pas : git merge --abort, push vers une branche à part, puis accept avec game_save. Ne jamais forcer."
             },
             {
               "code": "game.changes_left",
@@ -14667,7 +14687,7 @@
             },
             {
               "code": "game_project.push_refused",
-              "how_to_fix": "GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger dans le dossier, ou le dire à l'utilisateur, puis refaire push."
+              "how_to_fix": "GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger, ou le dire à l'utilisateur, puis renvoyer."
             },
             {
               "code": "game.git_failed",

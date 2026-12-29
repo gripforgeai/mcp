@@ -69,6 +69,8 @@
     "game_project.not_found",
     "game_project.trashed",
     "revision_stale",
+    "game_project.git_unavailable",
+    "disk_usage.over",
     "game.export_soon",
     "game.export_no_price",
     "game.export_service_down",

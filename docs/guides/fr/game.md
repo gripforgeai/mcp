@@ -218,6 +218,14 @@ Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, ave
 
 **Sur ce poste.** `game_sync` demande le programme local, Git, et Git LFS pour les modèles, images et sons. Avoir le projet sur ce poste demande l'abonnement, ou le déblocage de ce jeu en crédits, sur le site. Un jeu fait gratuitement ne se clone pas. `details.clone` de `game_list` le dit d'avance : `allowed`, `can_push`, sinon la `reason` et l'`url`. Transmettre les deux à l'utilisateur. **Ne jamais payer ce déblocage de soi-même.** `clone` une fois, puis `pull` avant de travailler et `push` après. `push` envoie sur `main` autant de fois que nécessaire : ni branche ni `accept` obligatoires. Si `main` a bougé, l'envoi est refusé : `pull`, puis `push` de nouveau, jamais en force. Une branche, comme `moat`, ne sert que pour un travail que l'utilisateur veut regarder avant de l'accepter. Ne jamais mettre une clé ni un jeton dans l'adresse du dépôt : l'outil demande un droit court à chaque fois, et n'en garde aucun. `push` avec un `message` fait un commit de tous les changements du dossier : en montrer d'abord la liste à l'utilisateur quand il peut contenir quelque chose de privé. Dans le dossier, `sdk_run` vérifie et fait jouer.
 
+**Les deux côtés ont changé.** `pull` apporte les changements de l'autre côté, puis répond `game.behind` et ne fusionne rien. Dans le dossier, avec Git :
+
+1. `git merge origin/main`. Aucun réseau n'est nécessaire ; `git fetch` échouerait, car le dossier ne garde aucun droit.
+2. Si des fichiers sont en conflit, régler chacun avec l'utilisateur, `git add`, puis `git commit`. Ne jamais faire `push` tant qu'un fichier contient des marques de conflit : un `message` les mettrait dans un commit. Vérifier avec `sdk_run`.
+3. `push`.
+
+Si cela ne se règle pas : `git merge --abort`, puis `push` avec une `branch` à part, comme `work/moat` : `main` ne bouge pas. L'utilisateur la regarde, et `game_save` `accept` la fusionne après un oui clair.
+
 ## La page du jeu
 
 Quand `game_save` est dans votre liste. Un jeu a une page : un titre, un résumé, une description, des images et des vidéos. Tout est facultatif, et montré tant que le jeu est en ligne. Elle est gardée à côté du jeu, pas dans ses fichiers : l'écrire ne coûte rien, ne fait pas de version, et rien n'est à republier.
@@ -245,7 +253,7 @@ Quand `game_publish` est dans votre liste. Une publication est une version numé
 
 Une cible qui échoue a une `reason`, et ses crédits sont rendus ; les autres sont gardées. Tant que le jeu n'a pas changé, demander une autre cible complète la même version, et seule cette cible est payée. Une fois qu'il a changé, c'est une nouvelle version.
 
-**Ensuite, en ligne.** Publier donne l'archive et ne met rien en ligne tout seul. Ne jamais s'arrêter là : dès que `web` est `ready`, donner l'archive et proposer de mettre le jeu en ligne. Dire que c'est gratuit, et que toute personne qui a le lien pourra jouer, et voir la page du jeu. Après un oui clair, `game_save` avec `share` et `base`, le `head` qu'il a vu ; puis donner `play_url` de `game_list`. `unshare` le retire, après un oui clair aussi. Les deux sont gratuits.
+**Ensuite, en ligne.** Publier donne l'archive et ne met rien en ligne tout seul. Ne jamais s'arrêter là : dès que `web` est `ready`, donner l'archive et proposer de mettre le jeu en ligne. Dire que c'est gratuit, et que toute personne qui a le lien pourra jouer, et voir la page du jeu. Après un oui clair, `game_save` avec `share` et `base`, le `head` qu'il a vu ; puis donner `play_url` de `game_list`. Comme cela rend le jeu public, la clé doit avoir aussi la portée `publish` ; pas pour `unshare`. `unshare` le retire, après un oui clair aussi. Les deux sont gratuits.
 
 **Chez soi.** Pour un projet sur ce poste, `sdk_run` avec `export` fait aussi une archive web, gratuite, à poser sur n'importe quel hébergement de fichiers : `result.archives` donne son chemin. Un jeu qui a son propre Rust se compile d'abord, par `sdk compile` du SDK. Une version sans `export` le refuse : en proposer une plus récente. `game_publish` ne prend pas cette archive.
 

@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:4753f82b8e3bb353b1c16d3869a74dbec6969893b82cf613049db24496e3c446",
+  "fingerprint": "sha256:babe6df9a37c094ed752e14b2796ad63c430f9f33dda73cea98da1c199825f67",
   "language": "en",
   "categories": [
     {
@@ -12169,6 +12169,10 @@
               "how_to_fix": "No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean."
             },
             {
+              "code": "game_project.git_unavailable",
+              "how_to_fix": "The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made."
+            },
+            {
               "code": "auth.scope",
               "how_to_fix": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account."
             },
@@ -13833,6 +13837,14 @@
               "how_to_fix": "The game has changed since the user saw it. Read it again with game_list, show what is new, and ask again before calling with its new head."
             },
             {
+              "code": "game_project.git_unavailable",
+              "how_to_fix": "The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made."
+            },
+            {
+              "code": "disk_usage.over",
+              "how_to_fix": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again."
+            },
+            {
               "code": "game.export_soon",
               "how_to_fix": "This target is coming soon. Tell the user, give no date, and offer those that are available in game_list."
             },
@@ -13958,7 +13970,7 @@
               "name": "command",
               "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\" | \"share\" | \"unshare\"",
               "required": true,
-              "description": "restore: out of the trash."
+              "description": "share: needs the publish scope."
             },
             {
               "name": "game_id",
@@ -14287,6 +14299,14 @@
             {
               "code": "game_project.git_unavailable",
               "how_to_fix": "The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made."
+            },
+            {
+              "code": "game_project.push_refused",
+              "how_to_fix": "GripForge refused what was sent, and nothing in the game changed: message says why. Correct it, or tell the user, then send it again."
+            },
+            {
+              "code": "disk_usage.over",
+              "how_to_fix": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again."
             },
             {
               "code": "auth.scope",
@@ -14659,7 +14679,7 @@
             },
             {
               "code": "game.behind",
-              "how_to_fix": "Nothing was sent nor replaced. Pull first. If both sides changed, git merge in the folder, with the user when a file has a conflict, then push. Never force."
+              "how_to_fix": "Nothing was sent nor replaced. Pull first. If pull says this again, both sides changed: in the folder, git merge origin/main (or the branch named), without network. Settle each file in conflict with the user, git add, git commit, then push. If it cannot be settled: git merge --abort, push to a branch of its own, then accept with game_save. Never force."
             },
             {
               "code": "game.changes_left",
@@ -14667,7 +14687,7 @@
             },
             {
               "code": "game_project.push_refused",
-              "how_to_fix": "GripForge refused what was sent, and nothing in the game changed: message says why. Correct it in the folder, or tell the user, then push again."
+              "how_to_fix": "GripForge refused what was sent, and nothing in the game changed: message says why. Correct it, or tell the user, then send it again."
             },
             {
               "code": "game.git_failed",

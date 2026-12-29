@@ -217,6 +217,14 @@ When `game_list` is in your list, a game can be kept on GripForge, with its vers
 
 **On this computer.** `game_sync` needs the local program, Git, and Git LFS for the models, images and sounds. Having the project on this computer takes the subscription, or that game unlocked with credits, on the site. A game made for free is not cloned. `details.clone` of `game_list` says it beforehand: `allowed`, `can_push`, else the `reason` and the `url`. Give both to the user. **Never pay for the unlocking yourself.** `clone` once, then `pull` before working and `push` after. `push` sends to `main` as often as needed: no branch nor `accept` is required. If `main` has moved, the push is refused: `pull`, then `push` again, never by force. A branch, such as `moat`, is only for work the user wants to look at before accepting it. Never put a key nor a token in the address of the repository: the tool asks for a short right each time, and keeps none. `push` with a `message` commits every change of the folder: show the list to the user first when it may hold something private. In the folder, `sdk_run` checks and plays.
 
+**Both sides changed.** `pull` brings the changes of the other side, then answers `game.behind` and merges nothing. In the folder, with Git:
+
+1. `git merge origin/main`. It needs no network; `git fetch` would fail, as the folder keeps no right.
+2. If files are in conflict, settle each one with the user, `git add` it, then `git commit`. Never `push` while a file still holds conflict marks: a `message` would commit them. Check with `sdk_run`.
+3. `push`.
+
+If it cannot be settled: `git merge --abort`, then `push` with a `branch` of its own, such as `work/moat`: `main` does not move. The user looks at it, and `game_save` `accept` merges it after a clear yes.
+
 ## The page of the game
 
 When `game_save` is in your list. A game has a page: a title, a summary, a description, images and videos. All of it is optional, and shown while the game is online. It is kept beside the game, not in its files: writing it costs nothing, makes no version, and nothing has to be published again.
@@ -244,7 +252,7 @@ When `game_publish` is in your list. One publication is one numbered version of 
 
 A target that fails has a `reason`, and its credits are given back; the others are kept. As long as the game has not changed, asking for another target completes the same version, and only that target is paid. Once it has changed, it is a new version.
 
-**Then, online.** Publishing gives the archive and puts nothing online by itself. Never stop there: as soon as `web` is `ready`, give the archive and offer to put the game online. Say it is free, and that anyone with the link will be able to play, and to see the page of the game. After a clear yes, `game_save` with `share` and `base`, the `head` they saw; then give `play_url` of `game_list`. `unshare` takes it off, after a clear yes too. Both are free.
+**Then, online.** Publishing gives the archive and puts nothing online by itself. Never stop there: as soon as `web` is `ready`, give the archive and offer to put the game online. Say it is free, and that anyone with the link will be able to play, and to see the page of the game. After a clear yes, `game_save` with `share` and `base`, the `head` they saw; then give `play_url` of `game_list`. As it makes the game public, the key also needs the scope `publish`; `unshare` does not. `unshare` takes it off, after a clear yes too. Both are free.
 
 **At home.** For a project on this computer, `sdk_run` with `export` makes a web archive too, free, to put on any host of files: `result.archives` gives its path. A game with its own Rust is compiled first, by the `sdk compile` of the SDK. A version without `export` refuses it: offer a newer one. This archive is not taken by `game_publish`.
 
