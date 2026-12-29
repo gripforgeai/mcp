@@ -1,21 +1,27 @@
 // What this package adds to the answer of studio_open: the page in a window of this computer when it can be, and
 // otherwise why it is only a link. The work itself is followed by the hosted server.
-import { isDeepStrictEqual } from 'node:util'
 import type { ToolOutput } from '#generated/types.js'
 import type { Manifest } from '@gripforgeai/mcp-contract'
 import { contractWarning } from '@gripforgeai/mcp-core'
 import type { CallToolResult } from '@modelcontextprotocol/client'
+import type { ClosedWindows } from './closed.js'
+import { withOutput } from './output.js'
 import { CARD, MISSING, type NotOpened, type StudioWindow } from './program.js'
 
+export { createClosedWindows, type ClosedWindows } from './closed.js'
+export { downloadsFolder } from './downloads.js'
 export { hasGraphicalSession, systemFindsSession } from './display.js'
 export { createStudioWindow, type StudioWindow } from './program.js'
 
 /** The tools of a studio, those that this version does not know included. */
 export const isStudioTool = (name: string) => name.startsWith('studio_')
 
-/** `ask` calls the hosted tool. */
+type Input = Record<string, unknown>
+
+/** `ask` calls the hosted tool, with the input of the agent or a completed one. */
 export type OpenStudio = (
-	ask: () => Promise<CallToolResult>,
+	ask: (input: Input) => Promise<CallToolResult>,
+	input: Input,
 	signal: AbortSignal
 ) => Promise<CallToolResult>
 
@@ -42,11 +48,14 @@ export function createOpenStudio({
 	manifest,
 	program,
 	window,
+	closed,
 	limits = LIMITS
 }: {
 	manifest: Manifest
 	program: string | null
 	window: StudioWindow | null
+	/** Told of each work that a window shows. */
+	closed?: ClosedWindows
 	limits?: typeof LIMITS
 }): OpenStudio {
 	function warningOf({ reason, detail, advice = '' }: NotOpened): Output['warnings'][number] {
@@ -63,44 +72,64 @@ export function createOpenStudio({
 		})
 	}
 
-	return async (ask, signal) => {
+	/**
+	 * Some studios show first a tab that needs the user to be signed in: a window cannot show it. The first of their
+	 * tabs that a window shows is then asked for, unless the agent chose one.
+	 */
+	async function askForWindow(ask: (input: Input) => Promise<CallToolResult>, input: Input) {
+		const result = await ask(input)
+		const opened = openedBy(result)
+		if (!window || input.tab !== undefined || !opened || opened.output.job) return result
+		const tab = embeddedTab(manifest, opened.url)
+		if (!tab) return result
+		const other = await ask({ ...input, tab }).catch(() => null)
+		return other && openedBy(other)?.output.job ? other : result
+	}
+
+	return async (ask, input, signal) => {
 		const start = performance.now()
-		const result = await ask()
-		const output = result.structuredContent as Output | undefined
-		const url = output?.url
-		// An error, or an answer that this version does not know: nothing to open.
-		if (result.isError || !output || typeof url !== 'string' || !URL.canParse(url))
-			return result
+		const result = await askForWindow(ask, input)
+		const opened = openedBy(result)
+		if (!opened) return result
+		const { output, url } = opened
 		const warnings = Array.isArray(output.warnings) ? output.warnings : []
 		const asLink = (warning: Output['warnings'][number]) =>
 			withOutput(result, { ...output, opened: 'link', warnings: [...warnings, warning] })
 
 		if (!window) return asLink(contractWarning(manifest, { code: 'studio.window_off' }))
 		const left = limits.call - (performance.now() - start)
-		const opening = await window.open(new URL(url), Math.min(limits.open, left), signal)
-		return opening.inWindow
-			? withOutput(result, { ...output, opened: 'window' })
-			: asLink(warningOf(opening))
+		const opening = await window.open(url, Math.min(limits.open, left), signal)
+		if (!opening.inWindow) return asLink(warningOf(opening))
+		if (output.job) closed?.follow(output.job.id, opening.ended)
+		return withOutput(result, { ...output, opened: 'window' })
 	}
 }
 
-/** Some clients read the structured content, others the text that repeats it: both must say the same thing. */
-function withOutput(result: CallToolResult, output: Output): CallToolResult {
-	const text = { type: 'text' as const, text: JSON.stringify(output) }
-	const repeats = (item: CallToolResult['content'][number]) =>
-		item.type === 'text' && isDeepStrictEqual(parse(item.text), result.structuredContent)
-	const content = result.content.map((item) => (repeats(item) ? { ...item, ...text } : item))
-	return {
-		...result,
-		content: result.content.some(repeats) ? content : [...content, text],
-		structuredContent: output
-	}
+/** Null for an error, or an answer that this version does not know: nothing to open. */
+function openedBy({ isError, structuredContent }: CallToolResult) {
+	const output = structuredContent as Output | undefined
+	const url = output?.url
+	return !isError && output && typeof url === 'string' && URL.canParse(url)
+		? { output, url: new URL(url) }
+		: null
 }
 
-function parse(text: string): unknown {
-	try {
-		return JSON.parse(text)
-	} catch {
-		return undefined
-	}
+/** The first tab that can be embedded, of the studio whose ordinary page has this address. */
+function embeddedTab({ studioUrls: { languages, pages } }: Manifest, { pathname }: URL) {
+	const parts = pathname.split('/').filter(Boolean)
+	if (languages.prefixed.includes(parts[0] ?? '')) parts.shift()
+	const page = pages.find(({ route }) => {
+		const names = route.split('/').filter(Boolean)
+		// The last name is the tab: some addresses leave it out.
+		const isOptional = (name: string | undefined) => name === undefined || name === '[tab]'
+		return (
+			parts.length <= names.length &&
+			names.every((name, i) =>
+				parts[i] === undefined
+					? isOptional(name)
+					: name.startsWith('[') || name === parts[i]
+			)
+		)
+	})
+	return page?.embed?.tabs?.[0]
 }

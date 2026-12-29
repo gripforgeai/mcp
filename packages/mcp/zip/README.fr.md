@@ -48,6 +48,10 @@ jamais à jour tout seul.
   studio ne sont pas listés.
 - `GRIPFORGE_STUDIO_GPU` : `nvidia` demande la carte NVIDIA pour cette fenêtre, sous Linux. Jamais prise sans être demandée. Pas
   encore essayé sur un vrai écran.
+- `GRIPFORGE_STUDIO_DOWNLOADS` : où cette fenêtre enregistre les fichiers que vous demandez, le chemin complet d'un dossier ou
+  `off`. Sans elle, `GripForge` dans vos téléchargements.
+- `GRIPFORGE_STUDIO_ORIGIN`, `GRIPFORGE_STUDIO_HEADERS` : un autre serveur dont cette fenêtre peut aussi montrer les pages
+  intégrées, et les en-têtes qu'il demande, un `Nom: valeur` par ligne. N'y mettre qu'un serveur de confiance.
 
 ## Ce que contient le dossier
 

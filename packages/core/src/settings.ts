@@ -18,6 +18,10 @@ export interface Settings {
 	studioWindowChosen: boolean
 	/** Graphics card asked for that window, as it was written. Null when nothing is asked. */
 	studioGpu: string | null
+	/** Origin of the embedded pages of another server, that this window may also show. Null when there is none. */
+	studioOrigin: string | null
+	/** Folder where this window saves files, or `off`. Null when nothing is asked. */
+	studioDownloads: string | null
 }
 
 /** A setting that stops the program. Its message never repeats the value: a key may have been pasted there. */
@@ -32,7 +36,9 @@ export function readSettings(env: Record<string, string | undefined>): Settings 
 	const studio = {
 		studioWindow: readStudioWindow(env),
 		studioWindowChosen: Boolean(env.GRIPFORGE_STUDIO_WINDOW?.trim()),
-		studioGpu: env.GRIPFORGE_STUDIO_GPU?.trim().toLowerCase() || null
+		studioGpu: env.GRIPFORGE_STUDIO_GPU?.trim().toLowerCase() || null,
+		studioOrigin: readStudioOrigin(env),
+		studioDownloads: readStudioDownloads(env)
 	}
 	const key = env.GRIPFORGE_API_KEY?.trim()
 	if (!key) return { address, key: null, refusal: 'auth.missing', ...studio }
@@ -45,6 +51,44 @@ export const isEncrypted = (address: URL) => address.protocol === 'https:'
 /** Not encrypted, but it does not leave the computer: a server that someone runs to try things. */
 export const isPlainLocal = (address: URL) =>
 	address.protocol === 'http:' && LOOPBACK.test(address.hostname)
+
+/** A page of this computer, for a browser: it asks nobody where a name that ends with `.localhost` is. */
+export const isLocalPage = (address: URL) =>
+	isPlainLocal(address) ||
+	(address.protocol === 'http:' && address.hostname.endsWith('.localhost'))
+
+function readStudioOrigin(env: Record<string, string | undefined>): string | null {
+	const value = env.GRIPFORGE_STUDIO_ORIGIN?.trim()
+	if (!value) {
+		// The window reads them itself, and needs to know where they go.
+		if (env.GRIPFORGE_STUDIO_HEADERS?.trim())
+			throw new SettingsError(
+				'GRIPFORGE_STUDIO_HEADERS needs GRIPFORGE_STUDIO_ORIGIN, the only address that receives them'
+			)
+		return null
+	}
+	const address = URL.canParse(value) ? new URL(value) : null
+	if (!address || !(isEncrypted(address) || isLocalPage(address)))
+		throw new SettingsError(
+			'GRIPFORGE_STUDIO_ORIGIN must be an address that starts with https://'
+		)
+	if (address.href !== `${address.origin}/`)
+		throw new SettingsError(
+			'GRIPFORGE_STUDIO_ORIGIN must stop after the name of the server, without a path, "?" or "#"'
+		)
+	return address.origin
+}
+
+function readStudioDownloads(env: Record<string, string | undefined>): string | null {
+	const value = env.GRIPFORGE_STUDIO_DOWNLOADS?.trim()
+	if (!value) return null
+	if (value.toLowerCase() === 'off') return 'off'
+	if (!isAbsolute(value))
+		throw new SettingsError(
+			'GRIPFORGE_STUDIO_DOWNLOADS must be "off" or the complete path of a folder'
+		)
+	return value
+}
 
 function readAddress(value: string): URL {
 	const address = URL.canParse(value) ? new URL(value) : null

@@ -196,6 +196,16 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Fixed: `upload.not_pending` also says what to do for an image of an asset page, not only for an import.
 - Added: `asset.sky_shape`, when a file sent as a sky is neither a sphere nor a cube, and `credits.payment_changed`, when what pays
   for a generation changes while it starts. The agent only read that the service was not available.
+- Fixed: in the studio window, the workers of a page start. The painting of a texture, the skies and the faces stayed on their
+  loading message.
+- Fixed: `studio_open` without a tab opens the HUD studio in the window, on its first tab that needs no signing in.
+- Fixed: closing the studio window by the button of the system ends its job, `cancelled` unless something was saved. It stayed
+  `waiting_user`.
+- Fixed: a studio window that is not allowed to run says so, with the command that allows it.
+- Added: the studio window saves the files you ask for in `GripForge`, in your downloads, and says where. It refused them without
+  a word. `GRIPFORGE_STUDIO_DOWNLOADS` gives another folder, or turns this off.
+- Added: `GRIPFORGE_STUDIO_ORIGIN` lets the studio window show the embedded pages of another server, over HTTPS, and
+  `GRIPFORGE_STUDIO_HEADERS` holds the headers it asks for. A page of this computer may have a name that ends with `.localhost`.
 
 ## 0.1.168
 

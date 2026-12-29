@@ -42,14 +42,17 @@ Once this version is published, `npx -y @gripforgeai/mcp` will replace that comm
 
 ## Settings
 
-Four environment variables, and nothing else: no file is read, and there is no option on the command line.
+Environment variables, and nothing else: no settings file is read, and there is no option on the command line.
 
-| Variable                  | Role                                                                                                                                                                                                                                            |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GRIPFORGE_API_KEY`       | Your key. Without it, the tools are listed, and each call answers `auth.missing` with what to do.                                                                                                                                               |
-| `GRIPFORGE_API_URL`       | Another server than `https://gripforge.ai/mcp`. The address must start with `https://`, except on your own computer, and hold no user name, `?` or `#`. Without a path, `/mcp` is added. Your key is sent there: only set an address you trust. |
-| `GRIPFORGE_STUDIO_WINDOW` | `off`: a studio is only given as a link. Otherwise, the complete path of the [studio window](#studio-window), when it is not in its usual place.                                                                                                |
-| `GRIPFORGE_STUDIO_GPU`    | The graphics card that computes the studio window: `nvidia`, `integrated`, `default` or `auto`. Without it, nothing is asked: see [two graphics cards](#studio-window).                                                                         |
+| Variable                     | Role                                                                                                                                                                                                                                            |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GRIPFORGE_API_KEY`          | Your key. Without it, the tools are listed, and each call answers `auth.missing` with what to do.                                                                                                                                               |
+| `GRIPFORGE_API_URL`          | Another server than `https://gripforge.ai/mcp`. The address must start with `https://`, except on your own computer, and hold no user name, `?` or `#`. Without a path, `/mcp` is added. Your key is sent there: only set an address you trust. |
+| `GRIPFORGE_STUDIO_WINDOW`    | `off`: a studio is only given as a link. Otherwise, the complete path of the [studio window](#studio-window), when it is not in its usual place.                                                                                                |
+| `GRIPFORGE_STUDIO_GPU`       | The graphics card that computes the studio window: `nvidia`, `integrated`, `default` or `auto`. Without it, nothing is asked: see [two graphics cards](#studio-window).                                                                         |
+| `GRIPFORGE_STUDIO_DOWNLOADS` | Where the studio window saves the files you ask for: the complete path of a folder, or `off`. Without it, `GripForge` in your downloads.                                                                                                        |
+| `GRIPFORGE_STUDIO_ORIGIN`    | The embedded pages of another server than GripForge, such as `https://embed.example.com`, that the window may also show. HTTPS only, except on your own computer. Only set a server you trust.                                                  |
+| `GRIPFORGE_STUDIO_HEADERS`   | Headers that this other server asks for, one `Name: value` per line. They are sent to it only.                                                                                                                                                  |
 
 ## Your key
 
@@ -98,8 +101,13 @@ usual place are yours: they are not checked.
   (`studio.window_refused`), to open in a browser where you are signed in. `generation_open` always gives a link.
 - **Nothing is ever downloaded by a call.** Without Chrome or Chromium, the agent gets what to install, and is told to
   ask you.
-- **The window is only a screen.** What you save goes to GripForge, and the agent reads it there. Closing the window
-  changes nothing; the window closes when the agent stops, so save first.
+- **The window is only a screen.** What you save goes to GripForge, and the agent reads it there. Closing the window, by its
+  own button or by the one of the system, ends the work: what you had saved is kept, and otherwise the agent reads
+  `cancelled`. The window also closes when the agent stops, so save first.
+- **The files you ask for**, such as an export, go to the folder `GripForge` of your downloads, and the window says where.
+  Nothing is replaced, and nothing is opened. `GRIPFORGE_STUDIO_DOWNLOADS` gives another folder, or turns this off.
+- **Some studios start on a tab for the site**, such as the HUD studio. The window then shows the first of their tabs that opens
+  without signing in, unless the agent chose one.
 - **The link** opens your asset for a short time. The program gives it to the window only, out of sight of the other users of
   the computer. Your key is not given to the window.
 - **There is a screen, but `studio_open` is not listed**: some clients pass on few variables. Add `DISPLAY`, or
@@ -166,7 +174,7 @@ fenêtre : voir plus bas.
 donner à l'agent la commande `node <dépôt>/packages/mcp/bin/gripforge-mcp.js` : voir les deux exemples plus haut.
 Une fois cette version publiée, `npx -y @gripforgeai/mcp` remplacera cette commande.
 
-**Réglages.** Quatre variables d'environnement, et rien d'autre : aucun fichier lu, aucune option de ligne de
+**Réglages.** Des variables d’environnement, et rien d’autre : aucun fichier de réglages lu, aucune option de ligne de
 commande.
 
 - `GRIPFORGE_API_KEY` : votre clé. Sans elle, les outils sont listés, et chaque appel répond `auth.missing` avec
@@ -178,6 +186,12 @@ commande.
   elle n'est pas à sa place habituelle.
 - `GRIPFORGE_STUDIO_GPU` : la carte graphique qui calcule la fenêtre de studio, `nvidia`, `integrated`, `default` ou
   `auto`. Sans elle, rien n'est demandé : voir « Deux cartes graphiques » plus bas.
+- `GRIPFORGE_STUDIO_DOWNLOADS` : où la fenêtre de studio enregistre les fichiers que vous demandez, le chemin complet d'un
+  dossier ou `off`. Sans elle, `GripForge` dans vos téléchargements.
+- `GRIPFORGE_STUDIO_ORIGIN` : les pages intégrées d'un autre serveur que GripForge, comme `https://embed.example.com`, que la
+  fenêtre peut aussi montrer. En HTTPS seulement, sauf sur votre propre ordinateur. N'y mettre qu'un serveur de confiance.
+- `GRIPFORGE_STUDIO_HEADERS` : les en-têtes que demande cet autre serveur, un `Nom: valeur` par ligne. Ils ne sont envoyés
+  qu'à lui.
 
 **Votre clé.** Elle part dans l'en-tête `Authorization`, vers ce serveur et rien d'autre : une redirection vers
 un autre serveur n'est pas suivie. Elle n'est jamais écrite dans un message du programme, et elle est remplacée
@@ -214,8 +228,13 @@ sont pas vérifiés.
   (`studio.window_refused`), à ouvrir dans un navigateur où vous êtes connecté. `generation_open` rend toujours un lien.
 - **Un appel ne télécharge jamais rien.** Sans Chrome ni Chromium, l'agent reçoit ce qu'il faut installer, avec la
   consigne de vous demander.
-- **La fenêtre n'est qu'un écran.** Ce que vous enregistrez va chez GripForge, où l'agent le lit. Fermer la fenêtre ne
-  change rien ; elle se ferme quand l'agent s'arrête : enregistrer avant.
+- **La fenêtre n'est qu'un écran.** Ce que vous enregistrez va chez GripForge, où l'agent le lit. Fermer la fenêtre, par son
+  bouton ou par celui du système, termine le travail : ce qui est enregistré est gardé, et sinon l'agent lit `cancelled`. Elle se
+  ferme aussi quand l'agent s'arrête : enregistrer avant.
+- **Les fichiers que vous demandez**, comme un export, vont dans le dossier `GripForge` de vos téléchargements, et la fenêtre
+  dit où. Rien n'est remplacé, rien n'est ouvert. `GRIPFORGE_STUDIO_DOWNLOADS` donne un autre dossier, ou coupe cela.
+- **Certains studios commencent par un onglet du site**, comme celui des HUD. La fenêtre montre alors le premier de leurs onglets
+  qui s'ouvre sans connexion, sauf si l'agent en a choisi un.
 - **Le lien** ouvre votre asset pour peu de temps. Le programme ne le donne qu'à la fenêtre, hors de vue des autres
   utilisateurs de l'ordinateur. Votre clé n'est pas donnée à la fenêtre.
 - **Il y a un écran, mais `studio_open` n'est pas listé** : certains clients transmettent peu de variables. Ajouter `DISPLAY`, ou

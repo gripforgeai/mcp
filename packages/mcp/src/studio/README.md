@@ -2,11 +2,14 @@
 
 What this package adds to `studio_open`, a tool of the hosted server: the page in a window of this computer.
 
-| File         | Role                                                                                                 |
-| ------------ | ---------------------------------------------------------------------------------------------------- |
-| `index.ts`   | Completes the answer of the server: `opened`, and one more warning that says why there is no window. |
-| `display.ts` | Says whether there is a graphical session. Without one, the relay lists no studio tool.              |
-| `program.ts` | Starts the program of `apps/studio-window`, reads its lines, stops it.                               |
+| File           | Role                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------- |
+| `index.ts`     | Completes the answer of the server: `opened`, and one more warning that says why there is no window. |
+| `display.ts`   | Says whether there is a graphical session. Without one, the relay lists no studio tool.              |
+| `program.ts`   | Starts the program of `apps/studio-window`, reads its lines, stops it.                               |
+| `closed.ts`    | Ends the works whose window is gone, in the answers of `job_get` and `job_list`.                     |
+| `downloads.ts` | Where the window saves files, when the user says nothing.                                            |
+| `output.ts`    | Changes an answer in both of its forms.                                                              |
 
 **Without a graphical session**, the tools named `studio_…` are neither listed nor called, and no window is opened. The
 rule is the one of the program, written a second time in `display.ts` because that program may not be there: change both.
@@ -31,6 +34,13 @@ when the page is there, or when the window is and the page is slow. Otherwise it
 | `studio.window_refused`  | A page that is not embedded, such as the ordinary page of a studio                     |
 | `studio.window_failed`   | Anything else, such as a browser that stops, or a page that is not there in 15 seconds |
 
+**A tab that a window shows.** When the agent chose no tab and the answer is a page of the site, without a job, the first
+embedded tab of that studio in `contract/studio-urls.json` is asked for. If that gives no job, the first answer stays.
+
+**Another server.** The window shows `https://embed.gripforge.ai`, and a page of this computer when the configured server is
+there too. Any other origin comes from `GRIPFORGE_STUDIO_ORIGIN`, never from an answer or a page. This package does not read
+`GRIPFORGE_STUDIO_HEADERS`: the program finds it in its variables, and sends those headers to that origin only.
+
 **The address holds a token.** It goes through the standard input of the program: never in an argument, a variable, a
 message or a log. The key is taken out of the variables that the program receives.
 
@@ -41,7 +51,9 @@ other file is `studio.window_failed`, and no other window is tried. A path of th
 
 **The end.** The window closes with the client, through the standard input of the program; one that has not stopped after
 fifteen seconds is killed. It needs up to twelve to close its browser and delete the profile, whose history holds the
-address. Closing the window by hand changes nothing: `job_get` follows the work.
+address. A window closed by its own button tells the server. One closed by the system tells nobody: ten seconds later, what
+the server still says is `waiting_user` is given as `cancelled`. Those seconds are for what was being saved, and any other state
+comes from the server as it is. On its side, that work ends with its link.
 
 **Français.** Ce que ce paquet ajoute à `studio_open`, un outil du serveur hébergé : la page dans une fenêtre de ce poste.
 `index.ts` complète la réponse du serveur, `program.ts` lance
@@ -68,4 +80,11 @@ le programme d'`apps/studio-window`, lit ses lignes et l'arrête.
   fichier donne `studio.window_failed`, et aucune autre fenêtre n'est essayée. Un chemin de l'utilisateur n'est pas vérifié.
 - **Fin.** La fenêtre se ferme avec le client, par l'entrée standard du programme ; s'il n'est pas arrêté après quinze
   secondes, il est tué. Il lui en faut jusqu'à douze pour fermer son navigateur et effacer le profil, dont l'historique
-  contient l'adresse. Fermer la fenêtre à la main ne change rien : `job_get` suit le travail.
+  contient l'adresse. Une fenêtre fermée par son bouton le dit au serveur. Fermée par le système, elle ne le dit à personne : dix
+  secondes plus tard, ce que le serveur dit encore `waiting_user` est rendu `cancelled` par `job_get` et `job_list`. Ces secondes
+  sont pour ce qui s'enregistrait, et tout autre état vient du serveur tel quel. De son côté, ce travail finit avec son lien.
+- **Onglet.** Quand l'agent n'en a pas choisi et que la réponse est une page du site, sans travail, le premier onglet intégré de
+  ce studio est demandé. S'il ne donne pas de travail, la première réponse reste.
+- **Autre serveur.** Toute origine autre que `https://embed.gripforge.ai` ou ce poste vient de `GRIPFORGE_STUDIO_ORIGIN`, jamais
+  d'une réponse ni d'une page. Ce paquet ne lit pas `GRIPFORGE_STUDIO_HEADERS` : le programme le trouve dans ses variables, et
+  n'envoie ces en-têtes qu'à cette origine.

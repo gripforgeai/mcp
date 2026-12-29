@@ -11,7 +11,7 @@ import {
 	type Tool
 } from '@modelcontextprotocol/server'
 import { LocalFailure, type LocalTools } from '../local/index.js'
-import { isStudioTool, type OpenStudio } from '../studio/index.js'
+import { isStudioTool, type ClosedWindows, type OpenStudio } from '../studio/index.js'
 import { failureOf } from './failure.js'
 import type { Hosted } from './hosted.js'
 
@@ -25,6 +25,8 @@ export interface RelayOptions {
 	studios?: boolean
 	/** Completes the answer of studio_open. Without it, that answer goes through like the others. */
 	openStudio?: OpenStudio
+	/** Knows the works whose window is gone. */
+	closed?: ClosedWindows
 	/** Applied to all that comes from the hosted server: whatever it quotes, the agent never reads the key. */
 	hideKey: HttpClient['hideKey']
 	log: (line: string) => void
@@ -38,6 +40,7 @@ export function createRelay({
 	local = new Map(),
 	studios = true,
 	openStudio,
+	closed,
 	hideKey,
 	log
 }: RelayOptions): () => Server {
@@ -83,10 +86,12 @@ export function createRelay({
 		try {
 			const run = local.get(name)
 			if (run) return hideKey(await run(input ?? {}, signal))
-			const ask = () => hosted.callTool({ name, arguments: input }, signal)
-			return hideKey(
-				await (openStudio && name === 'studio_open' ? openStudio(ask, signal) : ask())
-			)
+			const ask = (args: ToolInput) => hosted.callTool({ name, arguments: args }, signal)
+			if (openStudio && name === 'studio_open')
+				return hideKey(await openStudio(ask, input ?? {}, signal))
+			const result = await ask(input)
+			const isJob = name === 'job_get' || name === 'job_list'
+			return hideKey(closed && isJob ? closed.settle(result) : result)
 		} catch (error) {
 			if (error instanceof LocalFailure) return hideKey(failed(name, error.failure))
 			// The hosted server does not have what this tool is made of.

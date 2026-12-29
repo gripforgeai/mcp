@@ -4,10 +4,11 @@ import { execFile, spawn, type ChildProcess } from 'node:child_process'
 import { isAbsolute } from 'node:path'
 import { createInterface } from 'node:readline'
 import { promisify } from 'node:util'
-import { isPlainLocal } from '@gripforgeai/mcp-core'
+import { isLocalPage } from '@gripforgeai/mcp-core'
 import type { DeliveredWindow } from '../delivered-window.js'
 
-export type Opening = { inWindow: true } | NotOpened
+/** `ended` settles when the window is gone, whoever closed it. */
+export type Opening = { inWindow: true; ended: Promise<void> } | NotOpened
 export interface NotOpened {
 	inWindow: false
 	/** Why, as the program says it (`browser.missing`), or one of `MISSING` and `STOPPED`. */
@@ -23,6 +24,10 @@ export const MISSING = 'program.missing'
 export const STOPPED = 'program.stopped'
 /** Said by the program: the card asked for cannot be used here. */
 export const CARD = 'gpu.unavailable'
+
+/** The only settings that this package passes on without having read them. */
+const MISUSED =
+	'GRIPFORGE_STUDIO_HEADERS holds one "Name: value" per line, and none of the headers that a browser writes itself'
 
 /** What the program accepts after `--gpu`. */
 const CARDS = ['auto', 'nvidia', 'integrated', 'default']
@@ -51,6 +56,10 @@ export interface WindowOptions {
 	env: Record<string, string | undefined>
 	/** The configured server runs on this computer: its pages may too. */
 	allowLocal: boolean
+	/** Origin of the pages of another server, chosen by the user: never read in an answer or in a page. */
+	origin?: string | null
+	/** Where the files that the user asks for are saved. Null: they are refused. */
+	downloads?: string | null
 	/** For the window delivered with this version: asked before each start. */
 	refusal?: DeliveredWindow['refusal'] | undefined
 }
@@ -70,6 +79,8 @@ export function createStudioWindow({
 	gpu = null,
 	env,
 	allowLocal,
+	origin = null,
+	downloads = null,
 	refusal = async () => null
 }: WindowOptions): StudioWindow {
 	const running = new Set<ChildProcess>()
@@ -78,6 +89,17 @@ export function createStudioWindow({
 	const withoutKey = Object.fromEntries(
 		Object.entries(env).filter(([name]) => name.toUpperCase() !== 'GRIPFORGE_API_KEY')
 	)
+
+	/** A file that was unzipped or copied often loses the right to run. */
+	const cannotRun = (code: string | undefined) =>
+		failed(
+			STOPPED,
+			code !== 'EACCES'
+				? code
+				: process.platform === 'win32'
+					? `this computer does not let "${program}" run`
+					: `"${program}" is not allowed to run. In a terminal: chmod +x "${program}"`
+		)
 
 	/** The window closes with the standard input of the program. */
 	function stop(child: ChildProcess) {
@@ -96,7 +118,9 @@ export function createStudioWindow({
 				'--close-with-stdin',
 				'--json',
 				...(gpu ? ['--gpu', gpu] : []),
-				...(allowLocal && isPlainLocal(url) ? ['--allow-local-origin', url.origin] : [])
+				...(allowLocal && isLocalPage(url) ? ['--allow-local-origin', url.origin] : []),
+				...(origin ? ['--allow-origin', origin] : []),
+				...(downloads ? ['--download-dir', downloads] : [])
 			],
 			// What it writes elsewhere is not ours, and might quote anything.
 			{ env: withoutKey, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true }
@@ -134,13 +158,17 @@ export function createStudioWindow({
 			try {
 				child = start(url)
 			} catch (error) {
-				return failed(STOPPED, codeOf(error))
+				return cannotRun(codeOf(error))
 			}
 			running.add(child)
 			child.once('close', () => running.delete(child))
 
 			return new Promise((resolve) => {
 				let isThere = false
+				const shown = {
+					inWindow: true as const,
+					ended: new Promise<void>((end) => child.once('close', () => end()))
+				}
 				const answer = (opening: Opening) => {
 					clearTimeout(timer)
 					signal.removeEventListener('abort', giveUp)
@@ -153,7 +181,7 @@ export function createStudioWindow({
 				const giveUp = () => abandon('cancelled')
 				// A page that is slow to come is still in a window.
 				const timer = setTimeout(
-					() => (isThere ? answer({ inWindow: true }) : abandon('timeout')),
+					() => (isThere ? answer(shown) : abandon('timeout')),
 					limit
 				)
 				signal.addEventListener('abort', giveUp)
@@ -161,7 +189,7 @@ export function createStudioWindow({
 				child.once('error', (error) => {
 					running.delete(child)
 					const code = codeOf(error)
-					answer(code === 'ENOENT' ? failed(MISSING, program) : failed(STOPPED, code))
+					answer(code === 'ENOENT' ? failed(MISSING, program) : cannotRun(code))
 				})
 				child.once('close', () => answer(failed(STOPPED, 'closed too early')))
 				// Read until the end, even once the answer is given: a full pipe would freeze the program.
@@ -170,10 +198,10 @@ export function createStudioWindow({
 					if (type === 'opened') isThere = true
 					else if (type === 'loaded' && typeof status === 'number' && status >= 400)
 						abandon(`HTTP ${status}`)
-					else if (type === 'loaded') answer({ inWindow: true })
+					else if (type === 'loaded') answer(shown)
 					else if (type === 'error' && typeof code === 'string')
 						answer({
-							...failed(code),
+							...failed(code, code === 'usage.invalid' ? MISUSED : undefined),
 							...(typeof advice === 'string' && { advice })
 						})
 				})

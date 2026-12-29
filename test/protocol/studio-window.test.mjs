@@ -2,13 +2,27 @@
 // window is a fake program, started for real.
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { appendFileSync, chmodSync, existsSync, mkdtempSync, rmSync } from 'node:fs'
+import {
+	appendFileSync,
+	chmodSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	rmSync,
+	writeFileSync
+} from 'node:fs'
 import { createServer } from 'node:net'
 import { join } from 'node:path'
-import { tmpdir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import test from 'node:test'
 import { setTimeout } from 'node:timers/promises'
-import { createOpenStudio, createStudioWindow, hasGraphicalSession } from '#mcp/studio/index.js'
+import {
+	createClosedWindows,
+	createOpenStudio,
+	createStudioWindow,
+	downloadsFolder,
+	hasGraphicalSession
+} from '#mcp/studio/index.js'
 import { readManifest, startFakeBackend } from '#support/fake-backend/index.mjs'
 import {
 	examined,
@@ -40,11 +54,11 @@ const ANSWER = {
 const SAVED = { job: { ...ANSWER.job, status: 'succeeded', progress: 100 }, warnings: [] }
 const CALL = { name: 'studio_open', arguments: { asset_id: 'a' } }
 
-async function backendFor(t, answer = ANSWER) {
+async function backendFor(t, answer = ANSWER, answers = {}) {
 	const backend = await startFakeBackend({
 		manifest,
 		keys: { [KEY]: ['read', 'write'] },
-		answers: { studio_open: () => answer, job_get: () => SAVED }
+		answers: { studio_open: () => answer, job_get: () => SAVED, ...answers }
 	})
 	t.after(() => backend.close())
 	return backend
@@ -56,9 +70,11 @@ const env = (url, program) => ({
 	GRIPFORGE_STUDIO_WINDOW: program
 })
 
+const linuxOnly = { skip: process.platform !== 'linux' }
+
 /** Calls studio_open with this value of GRIPFORGE_STUDIO_WINDOW. */
-async function openWith(t, program, answer, more = {}) {
-	const { url } = await backendFor(t, answer)
+async function openWith(t, program, answer, more = {}, answers = {}) {
+	const { url } = await backendFor(t, answer, answers)
 	const variables = { ...env(url, program), ...more }
 	const { client, journal } = await connectProgram(t, { env: variables, manifest })
 	// Listed, whatever is missing for the window. With the list in hand, the client checks the result against the
@@ -102,7 +118,7 @@ test('the page opens in a window, and the rest of the answer does not change', a
 	assert.ok(!isRunning(pid), 'the window outlives the client')
 })
 
-test('closing the window changes nothing: the work is followed by the server', async (t) => {
+test('what was saved before the window was closed is not lost', async (t) => {
 	const window = fakeStudioWindow(t, {
 		lines: [OPENED, loaded(), { type: 'closed', by: 'user' }]
 	})
@@ -112,6 +128,100 @@ test('closing the window changes nothing: the work is followed by the server', a
 	const input = { job_id: output.job.id }
 	const { structuredContent } = await client.callTool({ name: 'job_get', arguments: input })
 	assert.deepEqual(structuredContent, SAVED)
+})
+
+test('a window closed by the system ends the work, as its own button does', async (t) => {
+	const window = fakeStudioWindow(t, {
+		lines: [OPENED, loaded(), { type: 'closed', by: 'user' }]
+	})
+	const waiting = { ...ANSWER.job, poll_after_s: 5 }
+	const other = { ...waiting, id: 'stu_2' }
+	const { client } = await openWith(
+		t,
+		window.path,
+		ANSWER,
+		{},
+		{
+			job_get: () => ({ job: waiting, warnings: [] }),
+			job_list: () => ({ jobs: [waiting, other], next_cursor: null, warnings: [] })
+		}
+	)
+	await window.until(({ pid }) => pid && !isRunning(pid))
+	const read = async (name, input = {}) => {
+		const { content, structuredContent } = await client.callTool({ name, arguments: input })
+		assert.deepEqual(JSON.parse(content[0].text), structuredContent)
+		return structuredContent
+	}
+	// Maybe something is still being saved.
+	assert.deepEqual((await read('job_get', { job_id: 'stu_1' })).job, waiting)
+	await setTimeout(10_500)
+	const over = { ...waiting, status: 'cancelled', poll_after_s: null }
+	assert.deepEqual((await read('job_get', { job_id: 'stu_1' })).job, over)
+	assert.deepEqual((await read('job_list')).jobs, [over, other])
+})
+
+test('the word of the server comes first, and an open window is still waited for', async () => {
+	const closed = createClosedWindows(0)
+	const answer = (status) => {
+		const structuredContent = { job: { ...ANSWER.job, status }, warnings: [] }
+		return { content: [], structuredContent }
+	}
+	const read = (status) => closed.settle(answer(status)).structuredContent.job.status
+	closed.follow('stu_2', Promise.resolve())
+	closed.follow('stu_1', new Promise(() => {}))
+	await setTimeout(1)
+	assert.equal(read('waiting_user'), 'waiting_user')
+	closed.follow('stu_1', Promise.resolve())
+	await setTimeout(1)
+	assert.equal(read('waiting_user'), 'cancelled')
+	for (const status of ['succeeded', 'failed', 'cancelled']) assert.equal(read(status), status)
+	const error = { ...answer('waiting_user'), isError: true }
+	assert.equal(closed.settle(error), error)
+})
+
+test('a studio that starts on a tab for the site opens on one that a window shows', async (t) => {
+	const onSite = (path) => ({
+		...ANSWER,
+		job: null,
+		url: new URL(path, 'https://gripforge.ai/').href,
+		expires_at: null
+	})
+	const window = fakeStudioWindow(t, { lines: [OPENED, loaded()], stays: true })
+	const asked = []
+	const open = async (path, input = {}, second = ANSWER) => {
+		asked.length = 0
+		const studio = createOpenStudio({
+			manifest,
+			program: window.path,
+			window: { ...windowOf(window), open: async () => ({ inWindow: true, ended: never }) }
+		})
+		const ask = async (args) => {
+			asked.push(args)
+			const answer = asked.length > 1 ? second : onSite(path)
+			if (!answer) throw new Error('refused')
+			return { content: [], structuredContent: answer, isError: Boolean(answer.error) }
+		}
+		const call = { asset_id: 'a', ...input }
+		return (await studio(ask, call, new AbortController().signal)).structuredContent
+	}
+	const never = new Promise(() => {})
+	for (const path of [
+		'/studios/hud/a/request/',
+		'/fr/studios/hud/a/request/',
+		'/studios/hud/a'
+	]) {
+		assert.deepEqual((await open(path)).job, ANSWER.job, path)
+		assert.deepEqual(asked, [{ asset_id: 'a' }, { asset_id: 'a', tab: 'settings' }])
+	}
+	// The tab of the agent is kept, and so is the first answer when the other one is no better.
+	assert.equal((await open('/studios/hud/a/request/', { tab: 'request' })).job, null)
+	assert.equal(asked.length, 1)
+	assert.equal((await open('/account/')).job, null)
+	assert.equal(asked.length, 1)
+	for (const second of [null, { error: {} }, onSite('/elsewhere')]) {
+		const { url } = await open('/studios/hud/a/request/', {}, second)
+		assert.equal(url, 'https://gripforge.ai/studios/hud/a/request/')
+	}
 })
 
 test('without the program, the link is given with the reason', async (t) => {
@@ -221,7 +331,7 @@ test('a file that cannot be started gives the link', async (t) => {
 	chmodSync(window.path, 0o644)
 	const warning = linkOf((await openWith(t, window.path)).output)
 	assert.equal(warning.code, 'studio.window_failed')
-	assert.match(warning.message, /EACCES/)
+	assert.ok(warning.message.includes(`chmod +x "${window.path}"`))
 })
 
 test('an error of the server goes through, and opens nothing', async (t) => {
@@ -268,7 +378,7 @@ test('a slow page is in a window all the same; a program that shows none is stop
 	const never = new AbortController().signal
 	const slow = fakeStudioWindow(t, { lines: [OPENED], stays: true })
 	const window = windowOf(slow)
-	assert.deepEqual(await window.open(PAGE, 2000, never), { inWindow: true })
+	assert.equal((await window.open(PAGE, 2000, never)).inWindow, true)
 	window.close()
 	await slow.until(({ ended }) => ended)
 	assert.equal((await window.open(PAGE, 2000, never)).inWindow, false)
@@ -309,10 +419,14 @@ test('a slow server and a silent window: the link is given before the client giv
 		limits: { open: 30_000, call: 2000 }
 	})
 	const start = performance.now()
-	const { structuredContent } = await openStudio(async () => {
-		await setTimeout(1000)
-		return { content: [], structuredContent: ANSWER }
-	}, new AbortController().signal)
+	const { structuredContent } = await openStudio(
+		async () => {
+			await setTimeout(1000)
+			return { content: [], structuredContent: ANSWER }
+		},
+		CALL.arguments,
+		new AbortController().signal
+	)
 	assert.ok(performance.now() - start < 10_000, 'the call is too long')
 	assert.equal(linkOf(structuredContent).code, 'studio.window_failed')
 	await silent.until(({ ended }) => ended)
@@ -323,6 +437,12 @@ test('a page of this computer is admitted only when the server is there too', as
 	const local = 'http://localhost:3000/embed?token=SECRET'
 	for (const [allowLocal, page, expected] of [
 		[true, local, ['--allow-local-origin', 'http://localhost:3000']],
+		[
+			true,
+			'http://embed.localhost:3000/a',
+			['--allow-local-origin', 'http://embed.localhost:3000']
+		],
+		[true, 'http://localhost.example.com/a', []],
 		[false, local, []],
 		// The real program refuses this option for another origin.
 		[true, URL_OF_PAGE, []]
@@ -335,10 +455,74 @@ test('a page of this computer is admitted only when the server is there too', as
 	}
 })
 
+test('another server is named by the user only, and its headers are never an argument', async (t) => {
+	const window = fakeStudioWindow(t, { lines: [OPENED, loaded()], stays: true })
+	const headers = 'X-Key: HIDDEN'
+	const elsewhere = { ...ANSWER, url: 'https://embed.example.com/embed/a?token=SECRET' }
+	const optionsWith = async (more) => {
+		await openWith(t, window.path, elsewhere, { GRIPFORGE_STUDIO_DOWNLOADS: 'off', ...more })
+		const { args, env: variables } = window.journal().findLast((event) => event.args)
+		assert.ok(!args.join(' ').includes('HIDDEN'))
+		assert.equal(variables.GRIPFORGE_STUDIO_HEADERS, more.GRIPFORGE_STUDIO_HEADERS)
+		return args.slice(4)
+	}
+	// Whatever the server answers.
+	assert.deepEqual(await optionsWith({}), [])
+	const chosen = { GRIPFORGE_STUDIO_ORIGIN: 'https://embed.example.com' }
+	const options = ['--allow-origin', 'https://embed.example.com']
+	assert.deepEqual(await optionsWith(chosen), options)
+	assert.deepEqual(await optionsWith({ ...chosen, GRIPFORGE_STUDIO_HEADERS: headers }), options)
+
+	const refusing = fakeStudioWindow(t, { lines: [failure('usage.invalid')] })
+	const more = { ...chosen, GRIPFORGE_STUDIO_HEADERS: headers }
+	const warning = linkOf((await openWith(t, refusing.path, ANSWER, more)).output)
+	assert.match(warning.message, /GRIPFORGE_STUDIO_HEADERS/)
+	assert.ok(!JSON.stringify(warning).includes('HIDDEN'))
+})
+
+test('files are saved in the downloads of the user, elsewhere, or nowhere', async (t) => {
+	const window = fakeStudioWindow(t, { lines: [OPENED, loaded()], stays: true })
+	const folder = mkdtempSync(join(tmpdir(), 'home-'))
+	t.after(() => rmSync(folder, { recursive: true, force: true }))
+	const optionsWith = async (value) => {
+		const more = { HOME: folder, GRIPFORGE_STUDIO_DOWNLOADS: value }
+		await openWith(t, window.path, ANSWER, more)
+		return window
+			.journal()
+			.findLast((event) => event.args)
+			.args.slice(4)
+	}
+	const usual = join(folder, 'Downloads', 'GripForge')
+	if (process.platform !== 'win32')
+		assert.deepEqual(await optionsWith(''), ['--download-dir', usual])
+	assert.deepEqual(await optionsWith('Off'), [])
+	assert.deepEqual(await optionsWith(folder), ['--download-dir', folder])
+	assert.ok(!existsSync(usual), 'nothing is made before there is a file')
+})
+
+test('on Linux, the downloads have the name that the desktop gives', linuxOnly, (t) => {
+	const folder = mkdtempSync(join(tmpdir(), 'config-'))
+	t.after(() => rmSync(folder, { recursive: true, force: true }))
+	const read = () => downloadsFolder({ XDG_CONFIG_HOME: folder })
+	const usual = join(homedir(), 'Downloads', 'GripForge')
+	assert.equal(read(), usual)
+	mkdirSync(folder, { recursive: true })
+	for (const [value, expected] of [
+		['$HOME/Téléchargements', join(homedir(), 'Téléchargements', 'GripForge')],
+		['/data/files/', '/data/files/GripForge'],
+		['$HOME/', usual],
+		['relative', usual]
+	]) {
+		writeFileSync(join(folder, 'user-dirs.dirs'), `# Said\nXDG_DOWNLOAD_DIR="${value}"\n`)
+		assert.equal(read(), expected)
+	}
+})
+
 test('the graphics card is the one that the user asked for, and nothing is said otherwise', async (t) => {
 	const window = fakeStudioWindow(t, { lines: [OPENED, loaded()], stays: true })
 	const cardWith = async (value) => {
-		const { output } = await openWith(t, window.path, ANSWER, { GRIPFORGE_STUDIO_GPU: value })
+		const more = { GRIPFORGE_STUDIO_GPU: value, GRIPFORGE_STUDIO_DOWNLOADS: 'off' }
+		const { output } = await openWith(t, window.path, ANSWER, more)
 		assert.equal(output.opened, 'window')
 		const { args } = window.journal().findLast((event) => event.args)
 		return args.slice(4)
@@ -434,7 +618,6 @@ async function listening(t, ...where) {
 const seesX11 = (DISPLAY) => hasGraphicalSession({ DISPLAY }, null, 'linux')
 
 // Such a name leaves no file, and only exists on Linux.
-const linuxOnly = { skip: process.platform !== 'linux' }
 test('an X11 server of this computer counts as long as it answers', linuxOnly, async (t) => {
 	const number = 1_000_000 + process.pid
 	const names = [`:${number}`, `:${number}.0`, `unix:${number}`, `here/unix:${number}`]

@@ -65,6 +65,47 @@ test('settings: the studio window has a default place, another one, or is turned
 	assert.equal(readSettings({ GRIPFORGE_STUDIO_GPU: ' NVIDIA ' }).studioGpu, 'nvidia')
 })
 
+test('settings: the pages of another server are those of the origin that the user gives', () => {
+	const read = (value) => readSettings({ GRIPFORGE_STUDIO_ORIGIN: value }).studioOrigin
+	assert.equal(readSettings({}).studioOrigin, null)
+	assert.equal(read(' https://embed.example.com/ '), 'https://embed.example.com')
+	assert.equal(read('http://embed.localhost:3000'), 'http://embed.localhost:3000')
+	for (const refused of [
+		'http://embed.example.com',
+		'http://localhost.example.com',
+		'https://SECRET@embed.example.com',
+		'https://embed.example.com/SECRET',
+		'https://embed.example.com/?SECRET',
+		'SECRET'
+	])
+		assert.throws(
+			() => read(refused),
+			(error) => error instanceof SettingsError && !error.message.includes('SECRET')
+		)
+	// They would have nowhere to go.
+	const headers = { GRIPFORGE_STUDIO_HEADERS: 'X-Key: SECRET' }
+	assert.throws(
+		() => readSettings(headers),
+		(error) => error instanceof SettingsError && !error.message.includes('SECRET')
+	)
+	const both = { ...headers, GRIPFORGE_STUDIO_ORIGIN: 'https://embed.example.com' }
+	assert.ok(!JSON.stringify(readSettings(both)).includes('SECRET'))
+})
+
+test('settings: the key never goes to a name that only a browser keeps on the computer', () => {
+	assert.throws(
+		() => readSettings({ GRIPFORGE_API_URL: 'http://embed.localhost:3000' }),
+		SettingsError
+	)
+})
+
+test('settings: the files of the window go to a complete path, or nowhere', () => {
+	const read = (value) => readSettings({ GRIPFORGE_STUDIO_DOWNLOADS: value }).studioDownloads
+	assert.deepEqual([read(undefined), read(' '), read('OFF')], [null, null, 'off'])
+	assert.equal(read(' /a/folder '), '/a/folder')
+	assert.throws(() => read('folder'), SettingsError)
+})
+
 test('the key is sent to the configured origin, and to no other one', async (t) => {
 	const seen = []
 	const http = createServer((request, response) => {

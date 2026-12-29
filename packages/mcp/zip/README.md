@@ -45,6 +45,10 @@ To change version, delete the folder and unzip the new archive in the same place
   choose, which is then not checked. On a computer without a graphical session, the studio tools are not listed.
 - `GRIPFORGE_STUDIO_GPU`: `nvidia` asks for the NVIDIA card for that window, on Linux. Never taken without being asked. Not tried
   on a real screen yet.
+- `GRIPFORGE_STUDIO_DOWNLOADS`: where that window saves the files you ask for, the complete path of a folder or `off`. Without it,
+  `GripForge` in your downloads.
+- `GRIPFORGE_STUDIO_ORIGIN`, `GRIPFORGE_STUDIO_HEADERS`: another server whose embedded pages that window may also show, and the
+  headers it asks for, one `Name: value` per line. Only set a server you trust.
 
 ## What is in the folder
 

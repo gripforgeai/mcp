@@ -7,7 +7,13 @@ import { deliveredWindow } from './delivered-window.js'
 import { createLocalTools } from './local/index.js'
 import { createHosted } from './proxy/hosted.js'
 import { createRelay } from './proxy/relay.js'
-import { createOpenStudio, createStudioWindow, hasGraphicalSession } from './studio/index.js'
+import {
+	createClosedWindows,
+	createOpenStudio,
+	createStudioWindow,
+	downloadsFolder,
+	hasGraphicalSession
+} from './studio/index.js'
 
 /** The protocol owns the standard output: a line for the user goes to the standard error. */
 const log = (line: string) => process.stderr.write(`gripforge-mcp: ${line}\n`)
@@ -29,8 +35,20 @@ try {
 	const refusal = usesDelivered ? delivered.refusal : undefined
 	const allowLocal = isPlainLocal(settings.address)
 	const window = program
-		? createStudioWindow({ program, gpu, env: process.env, allowLocal, refusal })
+		? createStudioWindow({
+				program,
+				gpu,
+				env: process.env,
+				allowLocal,
+				origin: settings.studioOrigin,
+				downloads:
+					settings.studioDownloads === 'off'
+						? null
+						: (settings.studioDownloads ?? downloadsFolder(process.env)),
+				refusal
+			})
 		: null
+	const closed = createClosedWindows()
 	// Once: the list of the tools does not change while the program runs.
 	const studios = await hasGraphicalSession(process.env, window)
 	if (!studios)
@@ -43,7 +61,8 @@ try {
 		hosted,
 		local: createLocalTools({ manifest, hosted, http }),
 		studios,
-		openStudio: createOpenStudio({ manifest, program, window }),
+		openStudio: createOpenStudio({ manifest, program, window, closed }),
+		closed,
 		hideKey: http.hideKey,
 		log
 	})
