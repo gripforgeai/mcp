@@ -33,6 +33,9 @@ With a client that reads a JSON file:
 
 To change version, delete the folder and unzip the new archive in the same place. The program never updates itself.
 
+The same program is a command for you: `node <folder>/gripforge-mcp/gripforge-mcp.mjs help` lists what it can do. It is named
+`gripforge` there and in its [documentation](https://github.com/gripforgeai/mcp/tree/main/docs/commands).
+
 ## Settings
 
 - `GRIPFORGE_API_KEY`: your key. Without it, the tools are listed, and each call says what to do.
