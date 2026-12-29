@@ -1,6 +1,7 @@
 // What Git leaves in a file that both sides changed. `git add` hides it from Git itself: only the text says it then.
+import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { gitFailed, lastWords, type Git } from './git.js'
 
 /** The two letters of `git status` for a file in conflict. */
@@ -100,9 +101,13 @@ export function createConflicts(git: Pick<Git, 'run' | 'must'>) {
 
 		/** Whether a merge may have written these examples. Without a proof that it did not: yes. */
 		async function mayBeOfGit(path: string, added: Conflict[]) {
-			const heads = ['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'REBASE_HEAD']
-			for (const head of heads)
+			for (const head of ['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD'])
 				if ((await local(['rev-parse', '--verify', '-q', head])).ok) return true
+			// REBASE_HEAD stays after a rebase that is over; these folders do not.
+			for (const name of ['rebase-merge', 'rebase-apply']) {
+				const { out } = await local(['rev-parse', '--git-path', name])
+				if (existsSync(resolve(folder, out.trim()))) return true
+			}
 			// What was in conflict before the last `git add`.
 			const { out: settled } = await local(['ls-files', '--resolve-undo', '-z'])
 			if (settled.split('\0').some((line) => line.endsWith(`\t${path}`))) return true

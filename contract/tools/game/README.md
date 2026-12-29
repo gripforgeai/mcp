@@ -89,7 +89,7 @@ Four tools, and no more: reading, changing, publishing, and the folder of the co
   it is now is not ready. `studio.share_unavailable`: the server cannot put games online yet.
 - **`details.clone`.** What `game_sync` would answer, known beforehand: `allowed`, `can_push`, the `reason` and the `url`. `unlock_credits` is null as
   long as no price is set: unlocking is then unavailable, never free.
-- **`game.simpler`.** A warning of `game_plan` and `generation_start`: the work has started, and `message` lists what is simpler or postponed. It is
+- **`game.simpler`.** A warning of `game_plan` and `generation_start`: `message` lists what is simpler or postponed. It is
   told to the user, and nothing is asked.
 - **Publishing.** The game as it is now: the server freezes its commit and numbers the version, so neither is an argument. One
   archive, several targets among `web`, `windows`, `macos`, `linux`, `apk`, `aab`. `game_list` gives the state and the price of each: only the
@@ -171,7 +171,7 @@ gratuit (`assumptions` et `later`, à côté de `plan`, donc aussi quand il est 
 attendent un oui clair. `share` rend le jeu public : la clé doit avoir aussi la portée `publish` ; `present` aussi tant que le jeu est en ligne, car tout le monde voit sa page. `unshare` reste en `write`. `play_url` est null tant que le jeu n'est pas en ligne. `studio.web_missing` : la version web du jeu tel qu'il est maintenant
 n'est pas prête. `studio.share_unavailable` : le serveur ne peut pas encore mettre de jeu en ligne. `details.clone` dit d'avance ce que `game_sync`
 répondrait : `allowed`, `can_push`, la `reason` et l'`url` ; `unlock_credits` est null tant qu'aucun prix n'est fixé, et le déblocage est alors
-indisponible, jamais gratuit. `game.simpler`, avertissement de `game_plan` et `generation_start` : le travail est lancé, et `message` liste ce qui est
+indisponible, jamais gratuit. `game.simpler`, avertissement de `game_plan` et `generation_start` : `message` liste ce qui est
 plus simple ou reporté. Le dire à l'utilisateur, sans rien demander.
 
 Avec l'abonnement, planifier, faire et modifier un jeu ne montrent aucun prix et n'attendent aucun accord. Un coût ne se confirme que si la réponse porte `confirmation`.

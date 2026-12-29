@@ -422,6 +422,20 @@ test('push: in a code block of a page, a conflict that a merge left is refused',
 	assert.equal((await push()).code, 'game.conflict_marks')
 })
 
+test('push: an example is refused while a rebase goes on, and passes once it is over', async (t) => {
+	const { place, clone, call } = await setUp(t)
+	await clone()
+	writeFileSync(join(place, 'git.md'), `# Git\n\n${FENCE}\n${CONFLICT}${FENCE}\n`)
+	const push = () => call({ command: 'push', folder: place, message: 'Page' })
+	// Git may leave this name behind.
+	await byHand(place, ['update-ref', 'REBASE_HEAD', 'HEAD'])
+	const going = join(place, '.git', 'rebase-merge')
+	mkdirSync(going)
+	assert.equal((await failureOf(push())).code, 'game.conflict_marks')
+	rmSync(going, { recursive: true })
+	await push()
+})
+
 test('push: in a code block with other lines, nobody can tell: refused, and told how to pass', async (t) => {
 	const { place, clone, call } = await setUp(t)
 	await clone()
