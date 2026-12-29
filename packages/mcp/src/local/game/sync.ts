@@ -152,7 +152,7 @@ export function createGameSync({
 		const to = branch ?? (await currentBranch(folder, signal))
 		// Before Git reads any file: a game that was empty when it was cloned had nothing to prepare.
 		const hasBigFiles = await usesLfs(folder)
-		if (hasBigFiles) await lfs.prepare(folder, signal)
+		const { ownHook } = hasBigFiles ? await lfs.prepare(folder, signal) : { ownHook: false }
 		const changes = await changesOf(folder, signal)
 		const known = []
 		for (const ref of new Set([to, 'main'].map((name) => `refs/remotes/origin/${name}`)))
@@ -166,7 +166,11 @@ export function createGameSync({
 				throw new LocalFailure({ code: 'game.conflict_marks', detail: some(conflicts) })
 		}
 		if (hasBigFiles && (await headOf(folder, signal)))
-			await lfs.assertCommits(folder, known, signal)
+			await lfs.assertCommits(
+				folder,
+				{ known, keep: () => keepWork(folder, to, signal) },
+				signal
+			)
 		const access = await ask(game, { access: 'write', branch: to }, signal)
 		await assertSameAddress(folder, access.url, signal)
 		const warnings: Warnings = []
@@ -178,6 +182,7 @@ export function createGameSync({
 			warnings.push(warningOf('game.changes_left', `not sent: ${some(changes)}`))
 		if (!(await headOf(folder, signal)))
 			throw wrongArgument('message', 'needed: this folder has no commit to send yet')
+		if (ownHook) await lfs.send(folder, access, signal)
 		const { ok, out, said } = await git.run(
 			folder,
 			['push', '--porcelain', 'origin', `HEAD:refs/heads/${to}`],

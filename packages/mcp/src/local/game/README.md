@@ -37,7 +37,7 @@ example alone in its code block is let through too, unless a merge may have writ
 there, the answer says what is missing, and `pull` asks for it again. Without Git LFS, `push` is refused, since a model would go into
 the history. `push` gets Git LFS ready in the clone before Git reads any file: a game that was empty when it was cloned had nothing to prepare. A
 model that `git add` took without it is read again, and a commit that holds one is not sent: the error gives the command that undoes it without touching a file. A model that
-GripForge already has in Git stops nothing. A `pre-push` hook of the user is never replaced: when it does not call Git LFS, `push` is refused.
+GripForge already has in Git stops nothing. These commits are also kept in a branch `work/…`. A `pre-push` hook of the user is never replaced: `push` then sends the big files itself first, and sends no commit when that fails.
 
 **Français.** `game_sync` : un jeu de GripForge dans un dossier du poste, avec le Git de l'utilisateur. Prévu : il n'est pas listé tant que le
 serveur ne répond pas. `sync.ts` porte les trois commandes, `access.ts` le droit de lire ou d'écrire un jeu, `git.ts` lance Git.
@@ -63,4 +63,5 @@ serveur ne répond pas. `sync.ts` porte les trois commandes, `access.ts` le droi
   est là, la réponse dit ce qui manque, et `pull` le redemande. Sans Git LFS, `push` est refusé : un modèle irait dans l'historique. `push` prépare Git LFS dans
   le clone avant que Git lise un fichier : un jeu vide au moment du clone n'avait rien à préparer. Un modèle déjà pris par `git add` sans lui
   est relu, et un commit qui en contient un n'est pas envoyé : l'erreur donne la commande qui le défait sans toucher un fichier. Un modèle que GripForge a déjà
-  dans Git n'arrête rien. Un hook `pre-push` de l'utilisateur n'est jamais remplacé : s'il n'appelle pas Git LFS, `push` est refusé.
+  dans Git n'arrête rien. Ces commits sont aussi gardés dans une branche `work/…`. Un hook `pre-push` de l'utilisateur n'est jamais
+  remplacé : `push` envoie alors lui-même les gros fichiers d'abord, et n'envoie aucun commit si cela échoue.

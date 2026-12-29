@@ -1,6 +1,7 @@
 // Git LFS in the clone of a game: a model that goes into a commit without it stays in the history for good.
 import { readFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
+import type { GitAccess } from './access.js'
 import { gitFailed, lastWords, missing, type Git } from './git.js'
 import { inParts } from './paths.js'
 
@@ -15,23 +16,32 @@ interface Blob {
 }
 
 export function createBigFiles(git: Pick<Git, 'run' | 'must' | 'hasLfs'>) {
-	/** For this clone alone. Without a token, a change of branch must not try to download. */
-	async function prepare(folder: string, signal: AbortSignal) {
+	/**
+	 * For this clone alone. Without a token, a change of branch must not try to download.
+	 * @returns whether the clone keeps a hook of the user: Git LFS never writes over one, so nothing says that `git push` sends the big files
+	 */
+	async function prepare(folder: string, signal: AbortSignal): Promise<{ ownHook: boolean }> {
 		if (!(await git.hasLfs(folder, signal))) throw missing('Git LFS')
 		const args = ['lfs', 'install', '--local', '--skip-smudge']
 		const { ok, out, said } = await git.run(folder, args, { signal })
-		if (ok) return
-		if (!/hook already exists/i.test(`${out}\n${said}`)) throw gitFailed(lastWords(said))
-		// Git LFS never writes over a hook of the user. Theirs may well call it already.
-		const hook = await git.must(folder, ['rev-parse', '--git-path', 'hooks/pre-push'], {
-			signal
+		if (ok) return { ownHook: false }
+		// The filter comes before the hooks.
+		const filter = ['config', '--local', '--get', 'filter.lfs.clean']
+		if (
+			!/hook already exists/i.test(`${out}\n${said}`) ||
+			!(await git.run(folder, filter, { signal })).ok
+		)
+			throw gitFailed(lastWords(said))
+		return { ownHook: true }
+	}
+
+	/** Sends the big files of the last commit, without any hook. Nothing else may be sent when it fails. */
+	async function send(folder: string, access: GitAccess, signal: AbortSignal) {
+		const { ok, said } = await git.run(folder, ['lfs', 'push', 'origin', 'HEAD'], {
+			signal,
+			access
 		})
-		const text = await readFile(resolve(folder, hook), 'utf8').catch(() => '')
-		if (!/\bgit[ -]lfs pre-push\b/.test(text))
-			throw gitFailed(
-				'the pre-push hook of this folder does not call Git LFS, so the big files would not be sent. ' +
-					'Add to it what "git lfs update --manual" says'
-			)
+		if (!ok) throw gitFailed(`the big files were not sent: ${lastWords(said)}`)
 	}
 
 	/** After `git add`: a file put there before Git LFS was ready is still whole, and Git sees no reason to read it again. */
@@ -53,8 +63,13 @@ export function createBigFiles(git: Pick<Git, 'run' | 'must' | 'hasLfs'>) {
 	/**
 	 * Refuses the commits that GripForge does not have yet and that hold a big file itself.
 	 * @param known - branches of GripForge, the one that is sent to first
+	 * @param keep - gives a second name to these commits, so that they are found again once undone
 	 */
-	async function assertCommits(folder: string, known: string[], signal: AbortSignal) {
+	async function assertCommits(
+		folder: string,
+		{ known, keep }: { known: string[]; keep: () => Promise<string | null> },
+		signal: AbortSignal
+	) {
 		const args = ['rev-list', '--objects', 'HEAD', '--not', '--remotes=origin']
 		const list = await git.must(folder, args, { signal, most: LONGEST_LIST })
 		const blobs = list.split('\n').flatMap((line) => {
@@ -69,9 +84,11 @@ export function createBigFiles(git: Pick<Git, 'run' | 'must' | 'hasLfs'>) {
 			: ''
 		// Neither touches a file. `git lfs migrate` would: it leaves pointers in the folder.
 		const undo = base ? `git reset --soft ${base.slice(0, 12)}` : 'git update-ref -d HEAD'
+		const kept = await keep()
 		throw gitFailed(
 			`nothing was sent: ${some(paths)} went into a commit without Git LFS, and would stay in the history for good. ` +
-				`Run "${undo}": it undoes the commits that were not sent and changes no file. Then push again with a message`
+				`Run "${undo}": it undoes the commits that were not sent and changes no file${kept ? ` (they are kept in the branch ${kept})` : ''}. ` +
+				'Then push again with a message'
 		)
 	}
 
@@ -99,7 +116,7 @@ export function createBigFiles(git: Pick<Git, 'run' | 'must' | 'hasLfs'>) {
 		return large.flatMap(({ path }, i) => (words[i * 3 + 2] === 'lfs' ? [path] : []))
 	}
 
-	return { prepare, stage, assertCommits }
+	return { prepare, stage, send, assertCommits }
 }
 
 /** GripForge writes the list of the big files in it when a game is created. */

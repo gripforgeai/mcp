@@ -644,6 +644,8 @@ for (const [game, files, undo] of [
 		assert.equal(refusal.code, 'game.git_failed')
 		assert.match(refusal.message, /well\.glb/)
 		const [command] = undo.exec(refusal.message)
+		const [, kept] = /kept in the branch (work\/[\w-]+)/.exec(refusal.message)
+		assert.equal(git(place, 'rev-parse', kept), mine)
 		assert.equal(git(place, 'rev-parse', 'HEAD'), mine)
 		assert.equal(git(bare, 'for-each-ref'), before)
 		assert.equal(asked.filter(({ access }) => access === 'write').length, 0)
@@ -666,26 +668,39 @@ test('big files: a model that GripForge already has in Git does not stop another
 	assert.equal(git(bare, 'show', 'main:well.glb'), POINTER)
 })
 
-test('big files: a pre-push hook of the user must call Git LFS, and is never replaced', async (t) => {
-	const lfs = fakeLfs(t, { hook: true })
+for (const [what, text] of [
+	['does something else', 'exit 0'],
+	['calls Git LFS in a comment only', '# git lfs pre-push "$@"\nexit 0'],
+	['calls Git LFS', 'git lfs pre-push "$@"']
+])
+	test(`big files: a pre-push hook of the user that ${what} is never replaced, and the models are sent`, async (t) => {
+		const lfs = fakeLfs(t, { hook: true })
+		const { place, bare, clone, call, tokens, url } = await setUp(t, { files: null, lfs })
+		await clone()
+		const hook = join(place, '.git', 'hooks', 'pre-push')
+		const theirs = `#!/bin/sh\n${text}\n`
+		mkdirSync(join(place, '.git', 'hooks'), { recursive: true })
+		writeFileSync(hook, theirs, { mode: 0o755 })
+		writeFileSync(join(place, '.gitattributes'), LFS)
+		writeFileSync(join(place, 'well.glb'), MODEL)
+		await call({ command: 'push', folder: place, message: 'Well' })
+		assert.equal(git(bare, 'show', 'main:well.glb'), POINTER)
+		assert.equal(readFileSync(hook, 'utf8'), theirs)
+		const sent = lfs.calls().find(({ args }) => args === 'push origin HEAD')
+		const [, secret] = secretsOf([tokens().at(-1)])
+		assert.equal(sent?.header, `http.${url}.extraheader Authorization: Basic ${secret}`)
+	})
+
+test('big files: when they cannot be sent past a hook of the user, no commit is', async (t) => {
+	const lfs = fakeLfs(t, { hook: true, fails: 'push' })
 	const { place, bare, clone, call } = await setUp(t, { files: null, lfs })
 	await clone()
-	const hook = join(place, '.git', 'hooks', 'pre-push')
-	mkdirSync(join(place, '.git', 'hooks'), { recursive: true })
-	writeFileSync(hook, '#!/bin/sh\nexit 0\n', { mode: 0o755 })
 	writeFileSync(join(place, '.gitattributes'), LFS)
 	writeFileSync(join(place, 'well.glb'), MODEL)
-	const push = () => call({ command: 'push', folder: place, message: 'Well' })
-	const refusal = await failureOf(push())
+	const refusal = await failureOf(call({ command: 'push', folder: place, message: 'Well' }))
 	assert.equal(refusal.code, 'game.git_failed')
-	assert.match(refusal.message, /pre-push.*git lfs update --manual/)
+	assert.match(refusal.message, /big files were not sent.*storage closed/)
 	assert.equal(git(bare, 'for-each-ref'), '')
-	assert.ok(existsSync(join(place, 'well.glb')))
-	const theirs = '#!/bin/sh\ngit lfs pre-push "$@"\n'
-	writeFileSync(hook, theirs)
-	await push()
-	assert.equal(git(bare, 'show', 'main:well.glb'), POINTER)
-	assert.equal(readFileSync(hook, 'utf8'), theirs)
 })
 
 test('a call that is given up leaves nothing', async (t) => {
