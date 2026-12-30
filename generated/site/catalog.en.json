@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:8ede89c026450114a470596c51ec5af5f93020774d12238bea919b13fe52b9c5",
+  "fingerprint": "sha256:4f5df7424be5a0fa54fcbc1404f4207570263082a6a013cecf274ebcd314ae1f",
   "language": "en",
   "categories": [
     {
@@ -12222,11 +12222,15 @@
             },
             {
               "code": "server.none",
-              "how_to_fix": "This game has no server: nothing to start, set or pay. A game has one when its project holds server code. Tell the user."
+              "how_to_fix": "This game has no server for now: nothing to start, set or pay. A game has one when its project holds server code and its web version is online: game_save with share. Tell the user."
             },
             {
               "code": "server.closed",
               "how_to_fix": "The hosting of servers is not open now. Nothing was started. Tell the user, give no date, and do not try again."
+            },
+            {
+              "code": "server.backup_unknown",
+              "how_to_fix": "This backup is not there, or no longer. Nothing was done. Read the list again, game_list with server backups, and tell the user which ones are left. Never choose another one for them."
             },
             {
               "code": "auth.scope",
@@ -12342,11 +12346,16 @@
                     "capDay": 5,
                     "capMonth": null
                   },
-                  "address": null,
-                  "version": "3",
+                  "address": "$any",
+                  "version": "$any",
                   "players": 0,
                   "creditsPerHour": 0.25,
-                  "canManage": true
+                  "canManage": true,
+                  "agreement": {
+                    "at": "$any",
+                    "creditsPerHour": 0.25
+                  },
+                  "needsAgreement": false
                 },
                 "next_cursor": null,
                 "warnings": []
@@ -12383,7 +12392,9 @@
                         {
                           "id": "europe",
                           "label": "Europe",
-                          "creditsPerHour": 0.25
+                          "creditsPerHour": 0.25,
+                          "creditsPerGibSent": 0.5,
+                          "diskCreditsPerMonth": 0.25
                         }
                       ]
                     },
@@ -12396,7 +12407,9 @@
                         {
                           "id": "europe",
                           "label": "Europe",
-                          "creditsPerHour": null
+                          "creditsPerHour": null,
+                          "creditsPerGibSent": null,
+                          "diskCreditsPerMonth": null
                         }
                       ]
                     }
@@ -12404,7 +12417,7 @@
                   "suggestion": {
                     "machine": "small",
                     "region": "europe",
-                    "reason": "Enough for 8 players."
+                    "reason": "$any"
                   }
                 },
                 "next_cursor": null,
@@ -12434,17 +12447,24 @@
                 "server": {
                   "data": [
                     {
-                      "date": "2026-12-30",
+                      "date": "$any",
                       "minutes": 90,
                       "matches": 3,
                       "sentBytes": 52428800,
                       "credits": 1,
                       "hours": [
                         {
-                          "start": "2026-12-30T18:00:00Z",
-                          "minutes": 90,
-                          "matches": 3,
-                          "sentBytes": 52428800,
+                          "start": "$any",
+                          "minutes": 30,
+                          "matches": 1,
+                          "sentBytes": 10485760,
+                          "credits": 0
+                        },
+                        {
+                          "start": "$any",
+                          "minutes": 60,
+                          "matches": 2,
+                          "sentBytes": 41943040,
                           "credits": 1
                         }
                       ]
@@ -12478,9 +12498,9 @@
                 "server": {
                   "data": [
                     {
-                      "at": "2026-12-30T18:00:03Z",
+                      "at": "$any",
                       "level": "info",
-                      "source": "game",
+                      "source": "match",
                       "text": "Match 1 started."
                     }
                   ]
@@ -12512,19 +12532,19 @@
                 "server": {
                   "data": [
                     {
-                      "id": "backup-2",
-                      "createdAt": "2026-12-30T19:30:00Z",
+                      "id": "$any",
+                      "createdAt": "$any",
                       "kind": "closing",
                       "sizeBytes": 20480,
-                      "version": "3",
+                      "version": "$any",
                       "current": true
                     },
                     {
-                      "id": "backup-1",
-                      "createdAt": "2026-12-29T21:00:00Z",
+                      "id": "$any",
+                      "createdAt": "$any",
                       "kind": "closing",
                       "sizeBytes": 16384,
-                      "version": "2",
+                      "version": "$any",
                       "current": false
                     }
                   ]
@@ -12556,7 +12576,7 @@
                 "details": null,
                 "server": {
                   "url": "$any",
-                  "expiresAt": "2026-12-30T19:45:00Z"
+                  "expiresAt": "$any"
                 },
                 "next_cursor": null,
                 "warnings": []
@@ -14673,11 +14693,19 @@
             },
             {
               "code": "server.none",
-              "how_to_fix": "This game has no server: nothing to start, set or pay. A game has one when its project holds server code. Tell the user."
+              "how_to_fix": "This game has no server for now: nothing to start, set or pay. A game has one when its project holds server code and its web version is online: game_save with share. Tell the user."
             },
             {
               "code": "server.closed",
               "how_to_fix": "The hosting of servers is not open now. Nothing was started. Tell the user, give no date, and do not try again."
+            },
+            {
+              "code": "server.agreement_needed",
+              "how_to_fix": "The user has not accepted the cost of this server yet, or its price went up since. Nobody can open it, and nothing is paid. Call set_server with the machine and a limit, capDay, tell the user the cost, and send its confirm only after a clear yes."
+            },
+            {
+              "code": "server.price_changed",
+              "how_to_fix": "The price changed since it was told. Nothing was set nor paid. Call again without confirm, tell the user the new cost, and wait for a clear yes."
             },
             {
               "code": "server.price_missing",
@@ -14692,20 +14720,32 @@
               "how_to_fix": "The limit that the user set, capDay or capMonth, is reached: the server stays closed. Tell them. Raise it only if they ask, with set_server and a clear yes to its estimate."
             },
             {
-              "code": "server.starting",
-              "how_to_fix": "The server is on its way. Do not start it again: read its state with game_list and server state, about every 10 seconds."
-            },
-            {
               "code": "server.paused",
-              "how_to_fix": "The server is paused. Read reason with game_list and server state: credits or cap, the user decides; trash, take the game out first; anything else, only GripForge can open it again. Tell the user."
-            },
-            {
-              "code": "server.lease_lost",
-              "how_to_fix": "The server was closed or opened again meanwhile: this call changed nothing. Read its state with game_list and server state, and tell the user before anything else."
+              "how_to_fix": "The server is paused, or the game is not online. Offline: offer share first. Else read reason with game_list and server state: credits or cap, the user decides; trash, take the game out first; anything else, only GripForge can open it again. Tell the user."
             },
             {
               "code": "server.backup_failed",
               "how_to_fix": "The backup did not work, and no older one was replaced. Read the state and the backups with game_list, and tell the user. Do not start nor restore anything by yourself."
+            },
+            {
+              "code": "server.backup_unknown",
+              "how_to_fix": "This backup is not there, or no longer. Nothing was done. Read the list again, game_list with server backups, and tell the user which ones are left. Never choose another one for them."
+            },
+            {
+              "code": "server.not_ready",
+              "how_to_fix": "Only a server that is ready can be saved now. Read its state: when it is off, its last backup already holds everything. Do not start it only for that: tell the user."
+            },
+            {
+              "code": "server.starts_limited",
+              "how_to_fix": "Too many servers are starting at the same time. Nothing was started nor charged. Wait retry_after_s, then call once more. Do not repeat in a loop: tell the user."
+            },
+            {
+              "code": "server.too_many",
+              "how_to_fix": "This account already has as many servers open as it may. Nothing was started. Tell the user, who chooses which one to stop: never stop one for them."
+            },
+            {
+              "code": "server.update_running",
+              "how_to_fix": "The game is being updated, and its server with it: it cannot be stopped nor given a backup now. Read its state about every ten seconds, then ask again. Tell the user."
             },
             {
               "code": "auth.scope",
@@ -15015,15 +15055,22 @@
                     "capDay": 5,
                     "capMonth": null
                   },
-                  "address": null,
-                  "version": "3",
+                  "address": "$any",
+                  "version": "$any",
                   "players": 0,
                   "creditsPerHour": 0.25,
-                  "canManage": true
+                  "canManage": true,
+                  "agreement": {
+                    "at": "$any",
+                    "creditsPerHour": 0.25
+                  },
+                  "needsAgreement": false
                 },
                 "estimate": {
                   "creditsPerHour": 0.25,
-                  "creditsPerDayMax": 6,
+                  "creditsPerGibSent": 0.5,
+                  "diskCreditsPerMonth": 0.25,
+                  "creditsPerDayMax": 5,
                   "balance": 40,
                   "hoursLeft": 160
                 },
@@ -15064,11 +15111,16 @@
                     "capDay": 5,
                     "capMonth": null
                   },
-                  "address": null,
-                  "version": "3",
+                  "address": "$any",
+                  "version": "$any",
                   "players": 0,
                   "creditsPerHour": 0.25,
-                  "canManage": true
+                  "canManage": true,
+                  "agreement": {
+                    "at": "$any",
+                    "creditsPerHour": 0.25
+                  },
+                  "needsAgreement": false
                 },
                 "warnings": []
               }
@@ -15109,15 +15161,22 @@
                     "capDay": 5,
                     "capMonth": null
                   },
-                  "address": null,
-                  "version": "3",
+                  "address": "$any",
+                  "version": "$any",
                   "players": 0,
                   "creditsPerHour": 0.25,
-                  "canManage": true
+                  "canManage": true,
+                  "agreement": {
+                    "at": "$any",
+                    "creditsPerHour": 0.25
+                  },
+                  "needsAgreement": false
                 },
                 "estimate": {
                   "creditsPerHour": 0.25,
-                  "creditsPerDayMax": 6,
+                  "creditsPerGibSent": 0.5,
+                  "diskCreditsPerMonth": 0.25,
+                  "creditsPerDayMax": 10,
                   "balance": 40,
                   "hoursLeft": 160
                 },
@@ -15162,11 +15221,16 @@
                     "capDay": 10,
                     "capMonth": null
                   },
-                  "address": null,
-                  "version": "3",
+                  "address": "$any",
+                  "version": "$any",
                   "players": 0,
                   "creditsPerHour": 0.25,
-                  "canManage": true
+                  "canManage": true,
+                  "agreement": {
+                    "at": "$any",
+                    "creditsPerHour": 0.25
+                  },
+                  "needsAgreement": false
                 },
                 "warnings": []
               }
@@ -15176,7 +15240,7 @@
               "title": "Stop the server: it saves first",
               "input": {
                 "command": "stop_server",
-                "game_id": "$fixture.game"
+                "game_id": "$fixture.opengame"
               },
               "output": {
                 "game": {
@@ -15204,10 +15268,15 @@
                     "capMonth": null
                   },
                   "address": "$any",
-                  "version": "3",
+                  "version": "$any",
                   "players": 2,
                   "creditsPerHour": 0.25,
-                  "canManage": true
+                  "canManage": true,
+                  "agreement": {
+                    "at": "$any",
+                    "creditsPerHour": 0.25
+                  },
+                  "needsAgreement": false
                 },
                 "warnings": []
               }
@@ -15217,7 +15286,7 @@
               "title": "Save its database now",
               "input": {
                 "command": "back_up_server",
-                "game_id": "$fixture.game"
+                "game_id": "$fixture.opengame"
               },
               "output": {
                 "game": {
@@ -15245,10 +15314,15 @@
                     "capMonth": null
                   },
                   "address": "$any",
-                  "version": "3",
+                  "version": "$any",
                   "players": 2,
                   "creditsPerHour": 0.25,
-                  "canManage": true
+                  "canManage": true,
+                  "agreement": {
+                    "at": "$any",
+                    "creditsPerHour": 0.25
+                  },
+                  "needsAgreement": false
                 },
                 "warnings": []
               }
@@ -15286,11 +15360,16 @@
                     "capDay": 5,
                     "capMonth": null
                   },
-                  "address": null,
-                  "version": "3",
+                  "address": "$any",
+                  "version": "$any",
                   "players": 0,
                   "creditsPerHour": 0.25,
-                  "canManage": true
+                  "canManage": true,
+                  "agreement": {
+                    "at": "$any",
+                    "creditsPerHour": 0.25
+                  },
+                  "needsAgreement": false
                 },
                 "confirm": "$any",
                 "warnings": []
@@ -15330,11 +15409,16 @@
                     "capDay": 5,
                     "capMonth": null
                   },
-                  "address": null,
-                  "version": "3",
+                  "address": "$any",
+                  "version": "$any",
                   "players": 0,
                   "creditsPerHour": 0.25,
-                  "canManage": true
+                  "canManage": true,
+                  "agreement": {
+                    "at": "$any",
+                    "creditsPerHour": 0.25
+                  },
+                  "needsAgreement": false
                 },
                 "warnings": []
               }

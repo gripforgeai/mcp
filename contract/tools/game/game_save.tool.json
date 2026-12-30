@@ -259,13 +259,18 @@
     "disk_usage.over",
     "server.none",
     "server.closed",
+    "server.agreement_needed",
+    "server.price_changed",
     "server.price_missing",
     "server.no_credits",
     "server.cap_reached",
-    "server.starting",
     "server.paused",
-    "server.lease_lost",
     "server.backup_failed",
+    "server.backup_unknown",
+    "server.not_ready",
+    "server.starts_limited",
+    "server.too_many",
+    "server.update_running",
     "auth.scope",
     "http.forbidden",
     "rate.limited",
@@ -603,15 +608,22 @@
             "capDay": 5,
             "capMonth": null
           },
-          "address": null,
-          "version": "3",
+          "address": "$any",
+          "version": "$any",
           "players": 0,
           "creditsPerHour": 0.25,
-          "canManage": true
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25
+          },
+          "needsAgreement": false
         },
         "estimate": {
           "creditsPerHour": 0.25,
-          "creditsPerDayMax": 6,
+          "creditsPerGibSent": 0.5,
+          "diskCreditsPerMonth": 0.25,
+          "creditsPerDayMax": 5,
           "balance": 40,
           "hoursLeft": 160
         },
@@ -656,11 +668,16 @@
             "capDay": 5,
             "capMonth": null
           },
-          "address": null,
-          "version": "3",
+          "address": "$any",
+          "version": "$any",
           "players": 0,
           "creditsPerHour": 0.25,
-          "canManage": true
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25
+          },
+          "needsAgreement": false
         },
         "warnings": []
       }
@@ -705,15 +722,22 @@
             "capDay": 5,
             "capMonth": null
           },
-          "address": null,
-          "version": "3",
+          "address": "$any",
+          "version": "$any",
           "players": 0,
           "creditsPerHour": 0.25,
-          "canManage": true
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25
+          },
+          "needsAgreement": false
         },
         "estimate": {
           "creditsPerHour": 0.25,
-          "creditsPerDayMax": 6,
+          "creditsPerGibSent": 0.5,
+          "diskCreditsPerMonth": 0.25,
+          "creditsPerDayMax": 10,
           "balance": 40,
           "hoursLeft": 160
         },
@@ -762,11 +786,16 @@
             "capDay": 10,
             "capMonth": null
           },
-          "address": null,
-          "version": "3",
+          "address": "$any",
+          "version": "$any",
           "players": 0,
           "creditsPerHour": 0.25,
-          "canManage": true
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25
+          },
+          "needsAgreement": false
         },
         "warnings": []
       }
@@ -780,7 +809,7 @@
       },
       "input": {
         "command": "stop_server",
-        "game_id": "$fixture.game"
+        "game_id": "$fixture.opengame"
       },
       "output": {
         "game": {
@@ -808,10 +837,15 @@
             "capMonth": null
           },
           "address": "$any",
-          "version": "3",
+          "version": "$any",
           "players": 2,
           "creditsPerHour": 0.25,
-          "canManage": true
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25
+          },
+          "needsAgreement": false
         },
         "warnings": []
       }
@@ -825,7 +859,7 @@
       },
       "input": {
         "command": "back_up_server",
-        "game_id": "$fixture.game"
+        "game_id": "$fixture.opengame"
       },
       "output": {
         "game": {
@@ -853,10 +887,15 @@
             "capMonth": null
           },
           "address": "$any",
-          "version": "3",
+          "version": "$any",
           "players": 2,
           "creditsPerHour": 0.25,
-          "canManage": true
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25
+          },
+          "needsAgreement": false
         },
         "warnings": []
       }
@@ -898,11 +937,16 @@
             "capDay": 5,
             "capMonth": null
           },
-          "address": null,
-          "version": "3",
+          "address": "$any",
+          "version": "$any",
           "players": 0,
           "creditsPerHour": 0.25,
-          "canManage": true
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25
+          },
+          "needsAgreement": false
         },
         "confirm": "$any",
         "warnings": []
@@ -946,11 +990,16 @@
             "capDay": 5,
             "capMonth": null
           },
-          "address": null,
-          "version": "3",
+          "address": "$any",
+          "version": "$any",
           "players": 0,
           "creditsPerHour": 0.25,
-          "canManage": true
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25
+          },
+          "needsAgreement": false
         },
         "warnings": []
       }

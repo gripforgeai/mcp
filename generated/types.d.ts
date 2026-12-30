@@ -823,7 +823,11 @@ export interface Shapes {
 	/** Each one is null when it is not known. */
 	'server/estimate': {
 		creditsPerHour: number | null
-		/** Open all day long. */
+		/** What is sent to the players is paid too, by the GiB: it depends on how many they are. */
+		creditsPerGibSent: number | null
+		/** Its disk, if it is kept for a month with the machine off. Open, the disk is in creditsPerHour. */
+		diskCreditsPerMonth: number | null
+		/** capDay, or without it the machine open all day long: what is sent to the players is then added. */
 		creditsPerDayMax: number | null
 		balance: number | null
 		/** What the balance allows. */
@@ -849,6 +853,10 @@ export interface Shapes {
 				label: string
 				/** Null: no price yet, never free. */
 				creditsPerHour: number | null
+				/** What is sent to the players is paid too, by the GiB: it depends on how many they are. */
+				creditsPerGibSent: number | null
+				/** Its disk, if it is kept for a month with the machine off. Open, the disk is in creditsPerHour. */
+				diskCreditsPerMonth: number | null
 			})[]
 		})[]
 		suggestion: {
@@ -918,16 +926,25 @@ export interface Shapes {
 		creditsPerHour: number | null
 		/** May this account set, start and stop it? */
 		canManage: boolean
+		/** When the user accepted the cost, and at which price. Null: no agreement. */
+		agreement: {
+			at: string
+			creditsPerHour: number
+		} | null
+		/** true: the cost was never accepted, or it went up since. Nobody can open the server, and nothing is paid. */
+		needsAgreement: boolean
 	}
 	'server/usage': {
 		data: {
 			date: string
+			/** Minutes of the machine, a decimal number. */
 			minutes: number
 			matches: number
 			sentBytes: number
 			credits: number
 			hours: {
 				start: string
+				/** Minutes of the machine, a decimal number. */
 				minutes: number
 				matches: number
 				sentBytes: number

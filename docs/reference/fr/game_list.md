@@ -98,8 +98,9 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
 | `game_project.not_found` | Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut. |
 | `game_project.git_unavailable` | Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait. |
-| `server.none` | Ce jeu n'a pas de serveur : rien à démarrer, à régler ni à payer. Un jeu en a un quand son projet contient du code de serveur. Le dire à l'utilisateur. |
+| `server.none` | Ce jeu n'a pas de serveur pour le moment : rien à démarrer, à régler ni à payer. Un jeu en a un quand son projet contient du code de serveur et que sa version web est en ligne : game_save avec share. Le dire à l'utilisateur. |
 | `server.closed` | L'hébergement des serveurs n'est pas ouvert en ce moment. Rien n'a été lancé. Le dire à l'utilisateur, sans date, et ne pas réessayer. |
+| `server.backup_unknown` | Cette sauvegarde n'existe pas, ou plus. Rien n'a été fait. Relire la liste, game_list avec server backups, et dire à l'utilisateur celles qui restent. Ne jamais en choisir une autre à sa place. |
 | `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte. |
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
@@ -239,11 +240,16 @@ Résultat :
       "capDay": 5,
       "capMonth": null
     },
-    "address": null,
-    "version": "3",
+    "address": "$any",
+    "version": "$any",
     "players": 0,
     "creditsPerHour": 0.25,
-    "canManage": true
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25
+    },
+    "needsAgreement": false
   },
   "next_cursor": null,
   "warnings": []
@@ -293,7 +299,9 @@ Résultat :
           {
             "id": "europe",
             "label": "Europe",
-            "creditsPerHour": 0.25
+            "creditsPerHour": 0.25,
+            "creditsPerGibSent": 0.5,
+            "diskCreditsPerMonth": 0.25
           }
         ]
       },
@@ -306,7 +314,9 @@ Résultat :
           {
             "id": "europe",
             "label": "Europe",
-            "creditsPerHour": null
+            "creditsPerHour": null,
+            "creditsPerGibSent": null,
+            "diskCreditsPerMonth": null
           }
         ]
       }
@@ -314,7 +324,7 @@ Résultat :
     "suggestion": {
       "machine": "small",
       "region": "europe",
-      "reason": "Enough for 8 players."
+      "reason": "$any"
     }
   },
   "next_cursor": null,
@@ -357,17 +367,24 @@ Résultat :
   "server": {
     "data": [
       {
-        "date": "2026-12-30",
+        "date": "$any",
         "minutes": 90,
         "matches": 3,
         "sentBytes": 52428800,
         "credits": 1,
         "hours": [
           {
-            "start": "2026-12-30T18:00:00Z",
-            "minutes": 90,
-            "matches": 3,
-            "sentBytes": 52428800,
+            "start": "$any",
+            "minutes": 30,
+            "matches": 1,
+            "sentBytes": 10485760,
+            "credits": 0
+          },
+          {
+            "start": "$any",
+            "minutes": 60,
+            "matches": 2,
+            "sentBytes": 41943040,
             "credits": 1
           }
         ]
@@ -414,9 +431,9 @@ Résultat :
   "server": {
     "data": [
       {
-        "at": "2026-12-30T18:00:03Z",
+        "at": "$any",
         "level": "info",
-        "source": "game",
+        "source": "match",
         "text": "Match 1 started."
       }
     ]
@@ -461,19 +478,19 @@ Résultat :
   "server": {
     "data": [
       {
-        "id": "backup-2",
-        "createdAt": "2026-12-30T19:30:00Z",
+        "id": "$any",
+        "createdAt": "$any",
         "kind": "closing",
         "sizeBytes": 20480,
-        "version": "3",
+        "version": "$any",
         "current": true
       },
       {
-        "id": "backup-1",
-        "createdAt": "2026-12-29T21:00:00Z",
+        "id": "$any",
+        "createdAt": "$any",
         "kind": "closing",
         "sizeBytes": 16384,
-        "version": "2",
+        "version": "$any",
         "current": false
       }
     ]
@@ -518,7 +535,7 @@ Résultat :
   "details": null,
   "server": {
     "url": "$any",
-    "expiresAt": "2026-12-30T19:45:00Z"
+    "expiresAt": "$any"
   },
   "next_cursor": null,
   "warnings": []

@@ -13,7 +13,9 @@
         "version",
         "players",
         "creditsPerHour",
-        "canManage"
+        "canManage",
+        "agreement",
+        "needsAgreement"
       ],
       "properties": {
         "state": {
@@ -65,6 +67,27 @@
           "type": "boolean",
           "description": "May this account set, start and stop it?",
           "x-fr": "Ce compte peut-il le régler, le démarrer et l'arrêter ?"
+        },
+        "agreement": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["at", "creditsPerHour"],
+          "properties": {
+            "at": {
+              "type": "string"
+            },
+            "creditsPerHour": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "description": "When the user accepted the cost, and at which price. Null: no agreement.",
+          "x-fr": "Quand l'utilisateur a accepté le coût, et à quel prix. Null : pas d'accord."
+        },
+        "needsAgreement": {
+          "type": "boolean",
+          "description": "true: the cost was never accepted, or it went up since. Nobody can open the server, and nothing is paid.",
+          "x-fr": "true : le coût n'a jamais été accepté, ou il a monté depuis. Personne ne peut ouvrir le serveur, et rien n'est payé."
         }
       }
     },
@@ -105,13 +128,15 @@
           "type": "integer",
           "minimum": 1,
           "description": "Longest match.",
-          "x-fr": "Durée maximum d'une partie."
+          "x-fr": "Durée maximum d'une partie.",
+          "maximum": 1440
         },
         "playersPerMatch": {
           "type": ["integer", "null"],
           "minimum": 1,
           "description": "Null: what the game says.",
-          "x-fr": "Null : ce que dit le jeu."
+          "x-fr": "Null : ce que dit le jeu.",
+          "maximum": 1000
         },
         "keepReady": {
           "type": "boolean",
@@ -122,7 +147,8 @@
           "type": "integer",
           "minimum": 1,
           "description": "While it is open, a backup this often, when the database has changed.",
-          "x-fr": "Quand il est ouvert, une sauvegarde à cet intervalle, si la base a changé."
+          "x-fr": "Quand il est ouvert, une sauvegarde à cet intervalle, si la base a changé.",
+          "maximum": 1440
         },
         "autoWake": {
           "type": "boolean",
@@ -130,16 +156,18 @@
           "x-fr": "true : un joueur qui arrive l'ouvre, et il est payé."
         },
         "capDay": {
-          "type": ["number", "null"],
+          "type": ["integer", "null"],
           "minimum": 0,
           "description": "Most credits in a day. Null: no limit.",
-          "x-fr": "Crédits au plus par jour. Null : pas de limite."
+          "x-fr": "Crédits au plus par jour. Null : pas de limite.",
+          "maximum": 1000000
         },
         "capMonth": {
-          "type": ["number", "null"],
+          "type": ["integer", "null"],
           "minimum": 0,
           "description": "Most credits in a month. Null: no limit.",
-          "x-fr": "Crédits au plus par mois. Null : pas de limite."
+          "x-fr": "Crédits au plus par mois. Null : pas de limite.",
+          "maximum": 1000000
         }
       }
     },
@@ -169,13 +197,15 @@
           "type": "integer",
           "minimum": 1,
           "description": "Longest match.",
-          "x-fr": "Durée maximum d'une partie."
+          "x-fr": "Durée maximum d'une partie.",
+          "maximum": 1440
         },
         "playersPerMatch": {
           "type": ["integer", "null"],
           "minimum": 1,
           "description": "Null: what the game says.",
-          "x-fr": "Null : ce que dit le jeu."
+          "x-fr": "Null : ce que dit le jeu.",
+          "maximum": 1000
         },
         "keepReady": {
           "type": "boolean",
@@ -186,7 +216,8 @@
           "type": "integer",
           "minimum": 1,
           "description": "While it is open, a backup this often, when the database has changed.",
-          "x-fr": "Quand il est ouvert, une sauvegarde à cet intervalle, si la base a changé."
+          "x-fr": "Quand il est ouvert, une sauvegarde à cet intervalle, si la base a changé.",
+          "maximum": 1440
         },
         "autoWake": {
           "type": "boolean",
@@ -194,16 +225,18 @@
           "x-fr": "true : un joueur qui arrive l'ouvre, et il est payé."
         },
         "capDay": {
-          "type": ["number", "null"],
+          "type": ["integer", "null"],
           "minimum": 0,
           "description": "Most credits in a day. Null: no limit.",
-          "x-fr": "Crédits au plus par jour. Null : pas de limite."
+          "x-fr": "Crédits au plus par jour. Null : pas de limite.",
+          "maximum": 1000000
         },
         "capMonth": {
-          "type": ["number", "null"],
+          "type": ["integer", "null"],
           "minimum": 0,
           "description": "Most credits in a month. Null: no limit.",
-          "x-fr": "Crédits au plus par mois. Null : pas de limite."
+          "x-fr": "Crédits au plus par mois. Null : pas de limite.",
+          "maximum": 1000000
         }
       },
       "minProperties": 1,
@@ -241,7 +274,13 @@
                 "items": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["id", "label", "creditsPerHour"],
+                  "required": [
+                    "id",
+                    "label",
+                    "creditsPerHour",
+                    "creditsPerGibSent",
+                    "diskCreditsPerMonth"
+                  ],
                   "properties": {
                     "id": {
                       "type": "string"
@@ -254,6 +293,18 @@
                       "minimum": 0,
                       "description": "Null: no price yet, never free.",
                       "x-fr": "Null : pas encore de prix, jamais gratuit."
+                    },
+                    "creditsPerGibSent": {
+                      "type": ["number", "null"],
+                      "minimum": 0,
+                      "description": "What is sent to the players is paid too, by the GiB: it depends on how many they are.",
+                      "x-fr": "Ce qui est envoyé aux joueurs se paie aussi, par Gio : cela dépend de leur nombre."
+                    },
+                    "diskCreditsPerMonth": {
+                      "type": ["number", "null"],
+                      "minimum": 0,
+                      "description": "Its disk, if it is kept for a month with the machine off. Open, the disk is in creditsPerHour.",
+                      "x-fr": "Son disque, s'il est gardé un mois machine éteinte. Ouvert, le disque est dans creditsPerHour."
                     }
                   }
                 }
@@ -282,17 +333,36 @@
     "estimate": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["creditsPerHour", "creditsPerDayMax", "balance", "hoursLeft"],
+      "required": [
+        "creditsPerHour",
+        "creditsPerGibSent",
+        "diskCreditsPerMonth",
+        "creditsPerDayMax",
+        "balance",
+        "hoursLeft"
+      ],
       "properties": {
         "creditsPerHour": {
           "type": ["number", "null"],
           "minimum": 0
         },
+        "creditsPerGibSent": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "What is sent to the players is paid too, by the GiB: it depends on how many they are.",
+          "x-fr": "Ce qui est envoyé aux joueurs se paie aussi, par Gio : cela dépend de leur nombre."
+        },
+        "diskCreditsPerMonth": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Its disk, if it is kept for a month with the machine off. Open, the disk is in creditsPerHour.",
+          "x-fr": "Son disque, s'il est gardé un mois machine éteinte. Ouvert, le disque est dans creditsPerHour."
+        },
         "creditsPerDayMax": {
           "type": ["number", "null"],
           "minimum": 0,
-          "description": "Open all day long.",
-          "x-fr": "Ouvert toute la journée."
+          "description": "capDay, or without it the machine open all day long: what is sent to the players is then added.",
+          "x-fr": "capDay, ou sans lui la machine ouverte toute la journée : ce qui est envoyé aux joueurs s'ajoute alors."
         },
         "balance": {
           "type": ["number", "null"]
@@ -323,8 +393,10 @@
                 "type": "string"
               },
               "minutes": {
-                "type": "integer",
-                "minimum": 0
+                "type": "number",
+                "minimum": 0,
+                "description": "Minutes of the machine, a decimal number.",
+                "x-fr": "Minutes de machine, un nombre décimal."
               },
               "matches": {
                 "type": "integer",
@@ -349,8 +421,10 @@
                       "type": "string"
                     },
                     "minutes": {
-                      "type": "integer",
-                      "minimum": 0
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Minutes of the machine, a decimal number.",
+                      "x-fr": "Minutes de machine, un nombre décimal."
                     },
                     "matches": {
                       "type": "integer",

@@ -118,12 +118,14 @@ Four tools, and no more: reading, changing, publishing, and the folder of the co
   and the tests hold every example against that shape. `game_list` gives, by the value of `server`, `state`, `machines`, `usage`, `logs` or
   `backups` (`download` with `backup_id`), and `details` is null. `game_save` always gives `state`.
 - **Two calls for what may cost or replace.** `start_server`, `set_server` and `restore_server` do nothing without `confirm`: the answer has
-  `confirm`, and `estimate` for the first two, so `set_server` is also the way to price any settings. A `confirm` holds for the same arguments, the same price and the same
-  settings: otherwise nothing is done, and the answer is a new announcement. Sent twice, it acts once. Every change of a setting takes this way, a lower limit too: there is
+  `confirm`, and `estimate` for the first two, so `set_server` is also the way to price any settings. A `confirm` works once, for 10 minutes, for the same account, workspace, game and arguments, at the same
+  price, with the same settings and the server in the same state: otherwise nothing is done, and the answer is a new announcement. `start_server` on a server already open answers its state, and nothing more is paid. Every change of a setting takes this way, a lower limit too: there is
   no rule to guess. `stop_server` and `back_up_server` act at once, and cost nothing.
+- **The first yes.** Nobody opens a server before the user has accepted its cost, which is the yes to `set_server`: until then `needsAgreement` is true, `start_server` answers `server.agreement_needed`, and `share` stays free and gives that code
+  as a warning. A price that goes up is asked again.
 - **What these commands need.** `write`, and `spend` too for `start_server` and `set_server`, even without `confirm`. The `cost` of `game_save` stays `free`: no call is charged, the server is, by the hour that it is open.
   An agent never buys credits.
-- **Data set `servers`**, for the examples: `games`, where `$fixture.game` has a server that is off, and `$fixture.backup` is one of its backups.
+- **Data set `servers`**, for the examples: `games`, where `$fixture.game` has a server that is off, `$fixture.backup` is one of its backups, and the server of `$fixture.opengame` is ready.
 - **Who may.** Having the project on a computer takes the subscription, or that game unlocked with credits on the site: otherwise `game.subscriber_only`.
   A game made for free is not cloned: `game.free_not_cloned`. The server decides, says why in `message` and where in `url`. An agent never pays for the
   unlocking.
@@ -213,11 +215,12 @@ serveur décide, dit pourquoi dans `message` et où dans `url`. Un agent ne paie
 **Son serveur.** `server`, de `game_list`, le lit ; les commandes `…_server` de `game_save` agissent dessus : pas d'outil à lui, car la liste des outils est à son
 plafond. Les réponses gardent les noms du site, dans [server.schema.json](../../shapes/server.schema.json) : `server` et `estimate` sont des objets ouverts dans
 `tools/list`, et les essais comparent chaque exemple à cette forme. `start_server`, `set_server` et `restore_server` ne font rien sans `confirm` : la réponse
-porte `confirm`, et `estimate` pour les deux premiers ; `set_server` sert donc aussi à estimer n'importe quels réglages. Un `confirm` vaut pour les mêmes arguments, le même
-prix et les mêmes réglages : sinon rien n'est fait, et la réponse est une nouvelle annonce. Envoyé deux fois, il agit une fois. Tout changement de réglage passe par là, même une limite
-abaissée. `stop_server` et `back_up_server` agissent tout de suite, et ne coûtent rien. La clé a besoin de `write`, et de `spend` en plus pour `start_server` et
+porte `confirm`, et `estimate` pour les deux premiers ; `set_server` sert donc aussi à estimer n'importe quels réglages. Un `confirm` sert une fois, pendant 10 minutes, pour le même compte, le même espace, le même jeu et les mêmes arguments, au même
+prix, avec les mêmes réglages et le serveur dans le même état : sinon rien n'est fait, et la réponse est une nouvelle annonce. `start_server` sur un serveur déjà ouvert rend son état, et rien de plus n'est payé. Tout changement de réglage passe par là, même une limite
+abaissée. `stop_server` et `back_up_server` agissent tout de suite, et ne coûtent rien. Personne n'ouvre un serveur avant que l'utilisateur ait accepté son coût, par le oui à
+`set_server` : jusque-là `needsAgreement` est vrai, `start_server` répond `server.agreement_needed`, et `share` reste gratuit et rend ce code en avertissement. Un prix qui monte est redemandé. La clé a besoin de `write`, et de `spend` en plus pour `start_server` et
 `set_server`, même sans `confirm`. Le `cost` de `game_save` reste `free` : aucun appel n'est débité, c'est le serveur qui l'est, par heure d'ouverture. Un agent n'achète jamais de crédits. Le jeu de données
-`servers` est `games`, où `$fixture.game` a un serveur éteint et `$fixture.backup` est une de ses sauvegardes.
+`servers` est `games`, où `$fixture.game` a un serveur éteint, `$fixture.backup` est une de ses sauvegardes, et le serveur de `$fixture.opengame` est en service.
 
 **Le SDK.** `sdk_list` lit les versions qui existent, celles
 installées et les jeux en cours ; `sdk_download` télécharge une version, la vérifie et l'installe, seulement quand

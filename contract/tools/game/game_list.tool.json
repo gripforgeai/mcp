@@ -110,6 +110,7 @@
     "game_project.git_unavailable",
     "server.none",
     "server.closed",
+    "server.backup_unknown",
     "auth.scope",
     "http.forbidden",
     "rate.limited",
@@ -224,11 +225,16 @@
             "capDay": 5,
             "capMonth": null
           },
-          "address": null,
-          "version": "3",
+          "address": "$any",
+          "version": "$any",
           "players": 0,
           "creditsPerHour": 0.25,
-          "canManage": true
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25
+          },
+          "needsAgreement": false
         },
         "next_cursor": null,
         "warnings": []
@@ -269,7 +275,9 @@
                 {
                   "id": "europe",
                   "label": "Europe",
-                  "creditsPerHour": 0.25
+                  "creditsPerHour": 0.25,
+                  "creditsPerGibSent": 0.5,
+                  "diskCreditsPerMonth": 0.25
                 }
               ]
             },
@@ -282,7 +290,9 @@
                 {
                   "id": "europe",
                   "label": "Europe",
-                  "creditsPerHour": null
+                  "creditsPerHour": null,
+                  "creditsPerGibSent": null,
+                  "diskCreditsPerMonth": null
                 }
               ]
             }
@@ -290,7 +300,7 @@
           "suggestion": {
             "machine": "small",
             "region": "europe",
-            "reason": "Enough for 8 players."
+            "reason": "$any"
           }
         },
         "next_cursor": null,
@@ -324,17 +334,24 @@
         "server": {
           "data": [
             {
-              "date": "2026-12-30",
+              "date": "$any",
               "minutes": 90,
               "matches": 3,
               "sentBytes": 52428800,
               "credits": 1,
               "hours": [
                 {
-                  "start": "2026-12-30T18:00:00Z",
-                  "minutes": 90,
-                  "matches": 3,
-                  "sentBytes": 52428800,
+                  "start": "$any",
+                  "minutes": 30,
+                  "matches": 1,
+                  "sentBytes": 10485760,
+                  "credits": 0
+                },
+                {
+                  "start": "$any",
+                  "minutes": 60,
+                  "matches": 2,
+                  "sentBytes": 41943040,
                   "credits": 1
                 }
               ]
@@ -372,9 +389,9 @@
         "server": {
           "data": [
             {
-              "at": "2026-12-30T18:00:03Z",
+              "at": "$any",
               "level": "info",
-              "source": "game",
+              "source": "match",
               "text": "Match 1 started."
             }
           ]
@@ -410,19 +427,19 @@
         "server": {
           "data": [
             {
-              "id": "backup-2",
-              "createdAt": "2026-12-30T19:30:00Z",
+              "id": "$any",
+              "createdAt": "$any",
               "kind": "closing",
               "sizeBytes": 20480,
-              "version": "3",
+              "version": "$any",
               "current": true
             },
             {
-              "id": "backup-1",
-              "createdAt": "2026-12-29T21:00:00Z",
+              "id": "$any",
+              "createdAt": "$any",
               "kind": "closing",
               "sizeBytes": 16384,
-              "version": "2",
+              "version": "$any",
               "current": false
             }
           ]
@@ -458,7 +475,7 @@
         "details": null,
         "server": {
           "url": "$any",
-          "expiresAt": "2026-12-30T19:45:00Z"
+          "expiresAt": "$any"
         },
         "next_cursor": null,
         "warnings": []

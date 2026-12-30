@@ -264,13 +264,13 @@ Quand `game_publish` est dans votre liste. Une publication est une version numé
 
 Une cible qui échoue a une `reason`, et ses crédits sont rendus ; les autres sont gardées. Tant que le jeu n'a pas changé, demander une autre cible complète la même version, et seule cette cible est payée. Une fois qu'il a changé, c'est une nouvelle version.
 
-**Ensuite, en ligne.** Publier donne l'archive et ne met rien en ligne tout seul. Ne jamais s'arrêter là : dès que `web` est `ready`, donner l'archive et proposer de mettre le jeu en ligne. Dire que c'est gratuit, et que toute personne qui a le lien pourra jouer, et voir la page du jeu. Après un oui clair, `game_save` avec `share` et `base`, le `head` qu'il a vu ; puis donner `play_url` de `game_list`. Comme cela rend le jeu public, la clé doit avoir aussi la portée `publish` ; pas pour `unshare`. `unshare` le retire, après un oui clair aussi. Les deux sont gratuits.
+**Ensuite, en ligne.** Publier donne l'archive et ne met rien en ligne tout seul. Ne jamais s'arrêter là : dès que `web` est `ready`, donner l'archive et proposer de mettre le jeu en ligne. Dire que c'est gratuit, et que toute personne qui a le lien pourra jouer, et voir la page du jeu. Si le jeu a un serveur, cela n'ouvre et ne paie rien : l'avertissement `server.agreement_needed` dit que les joueurs l'attendent, voir `the-server-of-the-game`. Après un oui clair, `game_save` avec `share` et `base`, le `head` qu'il a vu ; puis donner `play_url` de `game_list`. Comme cela rend le jeu public, la clé doit avoir aussi la portée `publish` ; pas pour `unshare`. `unshare` le retire, après un oui clair aussi. Les deux sont gratuits.
 
 **Chez soi.** Pour un projet sur ce poste, `sdk_run` avec `export` fait aussi une archive web, gratuite, à poser sur n'importe quel hébergement de fichiers : `result.archives` donne son chemin. Un jeu qui a son propre Rust se compile d'abord, par `sdk compile` du SDK. Une version sans `export` le refuse : en proposer une plus récente. `game_publish` ne prend pas cette archive.
 
 ## Le serveur du jeu
 
-Quand `server` est parmi les arguments de `game_list`. Un jeu dont le projet contient du code de serveur peut faire tourner ce serveur par GripForge : un serveur par jeu, ouvert tant qu'on joue, payé en crédits par heure. L'usage de la semaine de l'abonnement ne le paie jamais. Tout autre jeu répond `server.none` : rien à démarrer ni à payer.
+Quand `server` est parmi les arguments de `game_list`. Un jeu dont le projet contient du code de serveur peut, une fois en ligne (`share`), faire tourner ce serveur par GripForge : un serveur par jeu, ouvert tant qu'on joue, payé en crédits par heure, plus ce qu'il envoie aux joueurs. Dans cette version, ce code n'a pas accès à Internet : le dire si le jeu compte sur un autre service. L'usage de la semaine de l'abonnement ne le paie jamais. Tout autre jeu répond `server.none` : rien à démarrer ni à payer.
 
 **Lire**, gratuit, avec `game_list`, son `game_id` et `server` :
 
@@ -282,13 +282,15 @@ Quand `server` est parmi les arguments de `game_list`. Un jeu dont le projet con
 
 Un prix null n'est pas encore connu, jamais gratuit : `server.price_missing`.
 
-**Modifier**, avec `game_save`. `start_server`, `set_server` et `restore_server` se font en deux appels. Le premier ne fait rien : il donne `confirm`, et `estimate` pour les deux premiers. Le dire à l'utilisateur, attendre un oui clair, puis rappeler avec les mêmes arguments et `confirm`. Si un `confirm` revient, rien n'a été fait : quelque chose a changé entre-temps, donc le redire.
+**Le premier oui.** Rien ne s'ouvre ni ne se paie avant que l'utilisateur accepte le coût, même une fois le jeu en ligne. Tant que `needsAgreement` est vrai, les joueurs lisent que le serveur n'est pas encore ouvert, et `start_server` répond `server.agreement_needed`. Proposer `set_server` avec une `machine`, sa `region` et un `capDay` : le oui à ce réglage est l'accord. Les joueurs peuvent ensuite ouvrir le serveur eux-mêmes, sauf si `autoWake` est faux : le dire avant le oui. Si le prix monte, il est redemandé.
 
-- **Démarrer :** `start_server`. Dire `creditsPerHour`, `creditsPerDayMax` (ouvert toute la journée) et `hoursLeft`, ce que le solde permet. Puis lire `state` toutes les dix secondes environ, jusqu'à `ready` ou `failed`.
+**Modifier**, avec `game_save`. `start_server`, `set_server` et `restore_server` se font en deux appels. Le premier ne fait rien : il donne `confirm`, et `estimate` pour les deux premiers. Le dire à l'utilisateur, attendre un oui clair, puis rappeler avec les mêmes arguments et `confirm`. Un `confirm` sert une fois, dans les 10 minutes, pour ce qui a été dit. Si un autre revient, rien n'a été fait : quelque chose a changé entre-temps, donc le redire.
+
+- **Démarrer :** `start_server`. Dire `creditsPerHour`, `creditsPerDayMax` (la limite du jour, ou la machine ouverte toute la journée) et `hoursLeft`, ce que le solde permet. Ce qui est envoyé aux joueurs se paie aussi, `creditsPerGibSent` par Gio : cela dépend de leur nombre, et `usage` le montre. Le dire, et s'il y a une limite. Puis lire `state` toutes les dix secondes environ, jusqu'à `ready` ou `failed`.
 - **Régler, ou seulement savoir ce que cela coûterait :** `set_server` avec `settings`, seulement ceux qui changent, nommés comme dans `state`. Sans `confirm`, c'est une estimation. Dire lesquels font coûter plus : `machine`, `region`, `keepReady` (ouvert sans personne), `idleMinutes`, `autoWake` (un joueur qui arrive l'ouvre), `capDay` et `capMonth` (les crédits au plus par jour, par mois ; null : pas de limite). **Ne jamais relever ni retirer une limite sans que l'utilisateur le demande.**
 - **Arrêter :** `stop_server`, dès que l'utilisateur le demande : gratuit, sans `confirm`. Il sauvegarde toujours d'abord, donc `draining` puis `saving` sont normaux. Avec `autoWake`, le prochain joueur le rouvre : le dire, et proposer de le couper.
-- **Sauvegarder maintenant :** `back_up_server`, gratuit, sans `confirm`.
-- **Remettre une sauvegarde :** `restore_server` avec `backup_id`. Dire sa date, et que ce que les joueurs ont fait depuis quitte le jeu ; l'état présent est d'abord sauvegardé, à part.
+- **Sauvegarder maintenant :** `back_up_server`, gratuit, sans `confirm`, tant qu'il est `ready`.
+- **Remettre une sauvegarde :** `restore_server` avec `backup_id`. Dire sa date, que ce que les joueurs ont fait depuis quitte le jeu, et qu'un serveur ouvert se ferme puis se rouvre, ce qui les déconnecte ; l'état présent est d'abord sauvegardé, à part.
 
 `start_server` et `set_server` demandent aussi la portée `spend`. Sans crédits, ou une fois une limite atteinte, le serveur sauvegarde, se ferme et passe en `paused` ; ses sauvegardes sont gardées. Les crédits s'achètent sur le site, par l'utilisateur : `mcp/guides/credits`. Ne jamais acheter, et ne jamais le relancer de soi-même.
 

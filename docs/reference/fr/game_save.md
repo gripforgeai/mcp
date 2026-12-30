@@ -107,15 +107,20 @@ Crée ou renomme un jeu, écrit sa page (present), le met à la corbeille ou l'e
 | `game_project.git_unavailable` | Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait. |
 | `game_project.push_refused` | GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger, ou le dire à l'utilisateur, puis renvoyer. |
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
-| `server.none` | Ce jeu n'a pas de serveur : rien à démarrer, à régler ni à payer. Un jeu en a un quand son projet contient du code de serveur. Le dire à l'utilisateur. |
+| `server.none` | Ce jeu n'a pas de serveur pour le moment : rien à démarrer, à régler ni à payer. Un jeu en a un quand son projet contient du code de serveur et que sa version web est en ligne : game_save avec share. Le dire à l'utilisateur. |
 | `server.closed` | L'hébergement des serveurs n'est pas ouvert en ce moment. Rien n'a été lancé. Le dire à l'utilisateur, sans date, et ne pas réessayer. |
+| `server.agreement_needed` | L'utilisateur n'a pas encore accepté le coût de ce serveur, ou son prix a monté depuis. Personne ne peut l'ouvrir, et rien n'est payé. Appeler set_server avec la machine et une limite, capDay, dire le coût, et n'envoyer son confirm qu'après un oui clair. |
+| `server.price_changed` | Le prix a changé depuis qu'il a été dit. Rien n'a été réglé ni payé. Rappeler sans confirm, dire le nouveau coût à l'utilisateur, et attendre un oui clair. |
 | `server.price_missing` | Cette machine n'a pas encore de prix : rien n'a été lancé. Elle n'est pas gratuite. En proposer une qui a un prix : game_list avec server machines. |
 | `server.no_credits` | Pas assez de crédits : le serveur reste fermé, et ses sauvegardes sont gardées. Le dire à l'utilisateur, qui achète des crédits sur le site : account_get donne buy_url. Ne jamais acheter à sa place. |
 | `server.cap_reached` | La limite fixée par l'utilisateur, capDay ou capMonth, est atteinte : le serveur reste fermé. Le lui dire. Ne la relever que s'il le demande, par set_server et un oui clair à son estimation. |
-| `server.starting` | Le serveur est en train d'ouvrir. Ne pas le relancer : lire son état avec game_list et server state, toutes les 10 secondes environ. |
-| `server.paused` | Le serveur est en pause. Lire reason avec game_list et server state : credits ou cap, l'utilisateur décide ; trash, sortir d'abord le jeu de la corbeille ; autre chose, seul GripForge peut le rouvrir. Le dire à l'utilisateur. |
-| `server.lease_lost` | Le serveur a été fermé ou rouvert entre-temps : cet appel n'a rien changé. Lire son état avec game_list et server state, et le dire à l'utilisateur avant toute autre chose. |
+| `server.paused` | Le serveur est en pause, ou le jeu n'est pas en ligne. Hors ligne : proposer d'abord share. Sinon, lire reason avec game_list et server state : credits ou cap, l'utilisateur décide ; trash, sortir d'abord le jeu de la corbeille ; autre chose, seul GripForge peut le rouvrir. Le dire à l'utilisateur. |
 | `server.backup_failed` | La sauvegarde n'a pas marché, et aucune plus ancienne n'a été remplacée. Lire l'état et les sauvegardes avec game_list, et le dire à l'utilisateur. Ne rien démarrer ni remettre de soi-même. |
+| `server.backup_unknown` | Cette sauvegarde n'existe pas, ou plus. Rien n'a été fait. Relire la liste, game_list avec server backups, et dire à l'utilisateur celles qui restent. Ne jamais en choisir une autre à sa place. |
+| `server.not_ready` | Seul un serveur en service (ready) peut être sauvegardé maintenant. Lire son état : éteint, sa dernière sauvegarde contient déjà tout. Ne pas le démarrer pour cela : le dire à l'utilisateur. |
+| `server.starts_limited` | Trop de serveurs démarrent en même temps. Rien n'a été lancé ni débité. Attendre retry_after_s, puis rappeler une seule fois. Ne pas insister en boucle : le dire à l'utilisateur. |
+| `server.too_many` | Ce compte a déjà autant de serveurs ouverts qu'il le peut. Rien n'a été lancé. Le dire à l'utilisateur, qui choisit lequel arrêter : ne jamais en arrêter un à sa place. |
+| `server.update_running` | Le jeu est en cours de mise à jour, et son serveur avec lui : impossible de l'arrêter ou de lui remettre une sauvegarde maintenant. Lire son état toutes les dix secondes environ, puis redemander. Le dire à l'utilisateur. |
 | `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte. |
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
@@ -550,15 +555,22 @@ Résultat :
       "capDay": 5,
       "capMonth": null
     },
-    "address": null,
-    "version": "3",
+    "address": "$any",
+    "version": "$any",
     "players": 0,
     "creditsPerHour": 0.25,
-    "canManage": true
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25
+    },
+    "needsAgreement": false
   },
   "estimate": {
     "creditsPerHour": 0.25,
-    "creditsPerDayMax": 6,
+    "creditsPerGibSent": 0.5,
+    "diskCreditsPerMonth": 0.25,
+    "creditsPerDayMax": 5,
     "balance": 40,
     "hoursLeft": 160
   },
@@ -612,11 +624,16 @@ Résultat :
       "capDay": 5,
       "capMonth": null
     },
-    "address": null,
-    "version": "3",
+    "address": "$any",
+    "version": "$any",
     "players": 0,
     "creditsPerHour": 0.25,
-    "canManage": true
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25
+    },
+    "needsAgreement": false
   },
   "warnings": []
 }
@@ -670,15 +687,22 @@ Résultat :
       "capDay": 5,
       "capMonth": null
     },
-    "address": null,
-    "version": "3",
+    "address": "$any",
+    "version": "$any",
     "players": 0,
     "creditsPerHour": 0.25,
-    "canManage": true
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25
+    },
+    "needsAgreement": false
   },
   "estimate": {
     "creditsPerHour": 0.25,
-    "creditsPerDayMax": 6,
+    "creditsPerGibSent": 0.5,
+    "diskCreditsPerMonth": 0.25,
+    "creditsPerDayMax": 10,
     "balance": 40,
     "hoursLeft": 160
   },
@@ -736,11 +760,16 @@ Résultat :
       "capDay": 10,
       "capMonth": null
     },
-    "address": null,
-    "version": "3",
+    "address": "$any",
+    "version": "$any",
     "players": 0,
     "creditsPerHour": 0.25,
-    "canManage": true
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25
+    },
+    "needsAgreement": false
   },
   "warnings": []
 }
@@ -757,7 +786,7 @@ Appel :
   "name": "game_save",
   "arguments": {
     "command": "stop_server",
-    "game_id": "$fixture.game"
+    "game_id": "$fixture.opengame"
   }
 }
 ```
@@ -791,10 +820,15 @@ Résultat :
       "capMonth": null
     },
     "address": "$any",
-    "version": "3",
+    "version": "$any",
     "players": 2,
     "creditsPerHour": 0.25,
-    "canManage": true
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25
+    },
+    "needsAgreement": false
   },
   "warnings": []
 }
@@ -811,7 +845,7 @@ Appel :
   "name": "game_save",
   "arguments": {
     "command": "back_up_server",
-    "game_id": "$fixture.game"
+    "game_id": "$fixture.opengame"
   }
 }
 ```
@@ -845,10 +879,15 @@ Résultat :
       "capMonth": null
     },
     "address": "$any",
-    "version": "3",
+    "version": "$any",
     "players": 2,
     "creditsPerHour": 0.25,
-    "canManage": true
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25
+    },
+    "needsAgreement": false
   },
   "warnings": []
 }
@@ -899,11 +938,16 @@ Résultat :
       "capDay": 5,
       "capMonth": null
     },
-    "address": null,
-    "version": "3",
+    "address": "$any",
+    "version": "$any",
     "players": 0,
     "creditsPerHour": 0.25,
-    "canManage": true
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25
+    },
+    "needsAgreement": false
   },
   "confirm": "$any",
   "warnings": []
@@ -956,11 +1000,16 @@ Résultat :
       "capDay": 5,
       "capMonth": null
     },
-    "address": null,
-    "version": "3",
+    "address": "$any",
+    "version": "$any",
     "players": 0,
     "creditsPerHour": 0.25,
-    "canManage": true
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25
+    },
+    "needsAgreement": false
   },
   "warnings": []
 }

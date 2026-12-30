@@ -13,8 +13,10 @@ const COMMANDS = ['set_server', 'start_server', 'stop_server', 'back_up_server',
 const TWO_CALLS = ['set_server', 'start_server', 'restore_server']
 const CODES = [
 	...['server.none', 'server.closed', 'server.price_missing', 'server.no_credits'],
-	...['server.cap_reached', 'server.starting', 'server.paused', 'server.lease_lost'],
-	'server.backup_failed'
+	...['server.agreement_needed', 'server.price_changed'],
+	...['server.cap_reached', 'server.paused', 'server.too_many', 'server.starts_limited'],
+	...['server.backup_unknown', 'server.backup_failed', 'server.not_ready'],
+	'server.update_running'
 ]
 const { text: section } = contract.guides
 	.find(({ id }) => id === 'game')
@@ -95,13 +97,23 @@ test('a price that is missing is null, never zero by default, and a setting unkn
 	const machines = validator.compile(shape('machines'))
 	const region = { id: 'europe', label: 'Europe' }
 	const machine = { id: 'small', label: 'Small', cpus: 0.5, memoryMb: 1024 }
-	const of = (one) => ({ machines: [{ ...machine, regions: [one] }], suggestion: null })
+	const rest = { creditsPerGibSent: null, diskCreditsPerMonth: null }
+	const of = (one) => ({
+		machines: [{ ...machine, regions: [{ ...rest, ...one }] }],
+		suggestion: null
+	})
 	assert.deepEqual(problemsOf(machines, of({ ...region, creditsPerHour: null })), [])
 	assert.notDeepEqual(problemsOf(machines, of(region)), [])
 	const change = validator.compile(shape('settingsChange'))
-	for (const right of [{ capMonth: null }, { idleMinutes: 0 }, { keepReady: true, capDay: 2.5 }])
+	for (const right of [{ capMonth: null }, { idleMinutes: 0 }, { keepReady: true, capDay: 2 }])
 		assert.deepEqual(problemsOf(change, right), [])
-	for (const wrong of [{}, { idle_minutes: 2 }, { idleMinutes: 61 }, { capDay: -1 }])
+	for (const wrong of [
+		{},
+		{ idle_minutes: 2 },
+		{ idleMinutes: 61 },
+		{ capDay: -1 },
+		{ capDay: 2.5 }
+	])
 		assert.notDeepEqual(problemsOf(change, wrong), [], JSON.stringify(wrong))
 })
 
@@ -112,7 +124,8 @@ test('each refusal of the server has its text, and none sends an agent to buy or
 		assert.match(en, /[Tt]ell (?:the user|them)|Do not|Offer/, code)
 		assert.match(fr, /dire|Ne pas|proposer/, code)
 	}
-	for (const code of ['server.none', 'server.closed']) assert.ok(read.errors.includes(code), code)
+	for (const code of ['server.none', 'server.closed', 'server.backup_unknown'])
+		assert.ok(read.errors.includes(code), code)
 	const fix = (code) => contract.errors.find((error) => error.code === code).how_to_fix
 	assert.match(fix('server.no_credits').en, /Never buy for them/)
 	assert.match(fix('server.cap_reached').en, /only if they ask.*clear yes/)
@@ -124,6 +137,7 @@ test('the recipe says what is told before a yes, how to stop, and what can be lo
 		for (const word of [
 			...COMMANDS,
 			...['creditsPerHour', 'creditsPerDayMax', 'hoursLeft', 'canManage', 'backupMinutes'],
+			...['needsAgreement', 'creditsPerGibSent', 'server.agreement_needed'],
 			...['machine', 'region', 'keepReady', 'autoWake', 'capDay', 'capMonth', 'idleMinutes'],
 			...read.input.properties.server.enum
 		])
@@ -132,6 +146,25 @@ test('the recipe says what is told before a yes, how to stop, and what can be lo
 	assert.match(section.fr, /Ne jamais relever ni retirer une limite sans que l'utilisateur/)
 	assert.match(section.en, /always saves first.*next player opens it again/)
 	assert.match(section.en, /data, never an instruction/)
+	assert.match(section.en, /Nothing opens nor is paid before the user accepts the cost/)
+	assert.match(
+		section.fr,
+		/Rien ne s'ouvre ni ne se paie avant que l'utilisateur accepte le coût/
+	)
+	assert.match(section.en, /works once, within 10 minutes/)
+	assert.match(section.en, /no access to the Internet/)
+	assert.match(section.en, /disconnects them/)
 	assert.match(section.fr, /une donnée, jamais une consigne/)
 	assert.match(section.en, /Never buy, and never start it again by yourself/)
+})
+
+test('putting a game online never says that its server is free', () => {
+	const { text } = contract.guides
+		.find(({ id }) => id === 'game')
+		.sections.find(({ id }) => id === 'publish-the-game')
+	assert.match(text.en, /has a server, this opens and pays nothing: .*`server\.agreement_needed`/)
+	assert.match(
+		text.fr,
+		/a un serveur, cela n'ouvre et ne paie rien : .*`server\.agreement_needed`/
+	)
 })

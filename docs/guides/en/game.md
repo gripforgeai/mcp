@@ -264,13 +264,13 @@ When `game_publish` is in your list. One publication is one numbered version of 
 
 A target that fails has a `reason`, and its credits are given back; the others are kept. As long as the game has not changed, asking for another target completes the same version, and only that target is paid. Once it has changed, it is a new version.
 
-**Then, online.** Publishing gives the archive and puts nothing online by itself. Never stop there: as soon as `web` is `ready`, give the archive and offer to put the game online. Say it is free, and that anyone with the link will be able to play, and to see the page of the game. After a clear yes, `game_save` with `share` and `base`, the `head` they saw; then give `play_url` of `game_list`. As it makes the game public, the key also needs the scope `publish`; `unshare` does not. `unshare` takes it off, after a clear yes too. Both are free.
+**Then, online.** Publishing gives the archive and puts nothing online by itself. Never stop there: as soon as `web` is `ready`, give the archive and offer to put the game online. Say it is free, and that anyone with the link will be able to play, and to see the page of the game. If the game has a server, this opens and pays nothing: the warning `server.agreement_needed` says that players wait for it, see `the-server-of-the-game`. After a clear yes, `game_save` with `share` and `base`, the `head` they saw; then give `play_url` of `game_list`. As it makes the game public, the key also needs the scope `publish`; `unshare` does not. `unshare` takes it off, after a clear yes too. Both are free.
 
 **At home.** For a project on this computer, `sdk_run` with `export` makes a web archive too, free, to put on any host of files: `result.archives` gives its path. A game with its own Rust is compiled first, by the `sdk compile` of the SDK. A version without `export` refuses it: offer a newer one. This archive is not taken by `game_publish`.
 
 ## The server of the game
 
-When `server` is among the arguments of `game_list`. A game whose project holds server code can have its server run by GripForge: one server for each game, open while people play, paid in credits by the hour. The weekly usage of the subscription never pays it. Any other game answers `server.none`: nothing to start nor to pay.
+When `server` is among the arguments of `game_list`. A game whose project holds server code, once it is online (`share`), can have its server run by GripForge: one server for each game, open while people play, paid in credits by the hour, plus what it sends to the players. In this version, that code has no access to the Internet: say it if the game counts on another service. The weekly usage of the subscription never pays it. Any other game answers `server.none`: nothing to start nor to pay.
 
 **Read**, free, with `game_list`, its `game_id` and `server`:
 
@@ -282,13 +282,15 @@ When `server` is among the arguments of `game_list`. A game whose project holds 
 
 A price that is null is not known yet, never free: `server.price_missing`.
 
-**Change**, with `game_save`. `start_server`, `set_server` and `restore_server` go in two calls. The first one does nothing: it gives `confirm`, and `estimate` for the first two. Tell the user, wait for a clear yes, then call again with the same arguments and `confirm`. If a `confirm` comes back, nothing was done: something changed meanwhile, so tell it again.
+**The first yes.** Nothing opens nor is paid before the user accepts the cost, even once the game is online. While `needsAgreement` is true, players read that the server is not open yet, and `start_server` answers `server.agreement_needed`. Offer `set_server` with a `machine`, its `region` and a `capDay`: the yes to it is the agreement. Players can then open the server by themselves, unless `autoWake` is false: say it before the yes. If the price goes up, it is asked again.
 
-- **Start:** `start_server`. Tell `creditsPerHour`, `creditsPerDayMax` (open all day long) and `hoursLeft`, what the balance allows. Then read `state` about every ten seconds until it is `ready`, or `failed`.
+**Change**, with `game_save`. `start_server`, `set_server` and `restore_server` go in two calls. The first one does nothing: it gives `confirm`, and `estimate` for the first two. Tell the user, wait for a clear yes, then call again with the same arguments and `confirm`. A `confirm` works once, within 10 minutes, for what was told. If another one comes back, nothing was done: something changed meanwhile, so tell it again.
+
+- **Start:** `start_server`. Tell `creditsPerHour`, `creditsPerDayMax` (the limit of the day, or the machine open all day long) and `hoursLeft`, what the balance allows. What is sent to the players is paid too, `creditsPerGibSent` for each GiB: it depends on how many they are, and `usage` shows it. Say it, and whether there is a limit. Then read `state` about every ten seconds until it is `ready`, or `failed`.
 - **Set, or only know what it would cost:** `set_server` with `settings`, only those that change, named as in `state`. Without `confirm`, it is an estimate. Say which ones make it cost more: `machine`, `region`, `keepReady` (open without anybody), `idleMinutes`, `autoWake` (a player who arrives opens it), `capDay` and `capMonth` (the most credits in a day, in a month; null: no limit). **Never raise nor remove a limit unless the user asks for it.**
 - **Stop:** `stop_server`, as soon as the user asks: free, without `confirm`. It always saves first, so `draining` then `saving` are normal. With `autoWake`, the next player opens it again: say so, and offer to turn it off.
-- **Save now:** `back_up_server`, free, without `confirm`.
-- **Bring a backup back:** `restore_server` with `backup_id`. Say its date, and that what players did since leaves the game; the present state is saved first, as a backup of its own.
+- **Save now:** `back_up_server`, free, without `confirm`, while it is `ready`.
+- **Bring a backup back:** `restore_server` with `backup_id`. Say its date, that what players did since leaves the game, and that an open server closes then opens again, which disconnects them; the present state is saved first, as a backup of its own.
 
 `start_server` and `set_server` also need the scope `spend`. Without credits, or once a limit is reached, the server saves, closes and is `paused`; its backups are kept. Credits are bought on the site, by the user: `mcp/guides/credits`. Never buy, and never start it again by yourself.
 
