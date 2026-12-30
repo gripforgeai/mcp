@@ -100,6 +100,14 @@ fn pipes(args: &[String]) -> (File, File) {
 	(file(input), file(output))
 }
 
+/// What the page sees of the card.
+fn card() -> Value {
+	json!({ "result": { "value": {
+		"webgpu": { "vendor": "nvidia", "architecture": "a", "description": "", "software": false },
+		"webgl": "ANGLE (NVIDIA)",
+	} } })
+}
+
 impl Fake {
 	fn write(&mut self, message: Value) {
 		let mut bytes = message.to_string().into_bytes();
@@ -145,8 +153,8 @@ impl Fake {
 		}
 		let expression = message["params"]["expression"].as_str().unwrap_or_default();
 		let asks_card = expression.contains("requestAdapter");
-		if self.incident == "silent-adapter" && asks_card {
-			self.closes_later();
+		if self.incident.starts_with("late-card") && asks_card {
+			self.answers_when_told(message);
 			return;
 		}
 		if self.incident == "busy-page" && method == "Runtime.evaluate" && !self.listened {
@@ -166,12 +174,14 @@ impl Fake {
 			"Browser.getVersion" => json!({ "product": "Chrome/159.0.8100.0" }),
 			"Page.navigate" if self.incident == "unreachable" => json!({ "errorText": "net::ERR" }),
 			"Page.createIsolatedWorld" => json!({ "executionContextId": 7 }),
-			"Runtime.evaluate" if asks_card => json!({ "result": { "value": {
-				"webgpu": { "vendor": "nvidia", "architecture": "a", "description": "", "software": false },
-				"webgl": "ANGLE (NVIDIA)",
-			} } }),
+			"Runtime.evaluate" if asks_card => card(),
 			"Runtime.evaluate" if expression.contains("responseStatus") => {
-				json!({ "result": { "value": 200 } })
+				let status = if self.incident == "late-card-refused" {
+					403
+				} else {
+					200
+				};
+				json!({ "result": { "value": status } })
 			}
 			"SystemInfo.getInfo" => {
 				json!({ "gpu": { "auxAttributes": { "glRenderer": "ANGLE" } } })
@@ -223,6 +233,25 @@ impl Fake {
 			std::thread::sleep(std::time::Duration::from_millis(500));
 			listens.store(true, Ordering::SeqCst);
 			let _ = output.write_all(format!("{message}\0").as_bytes());
+		});
+	}
+
+	/// The card answers once the test has put a file there, and not after a delay: whatever the speed of the computer,
+	/// it is too late.
+	fn answers_when_told(&self, asked: &Value) {
+		let (mut output, mut log) = (
+			self.output.try_clone().unwrap(),
+			self.log.try_clone().unwrap(),
+		);
+		let told = std::env::var_os("FAKE_BROWSER_CARD").expect("a file");
+		let message =
+			json!({ "id": asked["id"], "sessionId": asked["sessionId"], "result": card() });
+		std::thread::spawn(move || {
+			while !std::path::Path::new(&told).exists() {
+				std::thread::sleep(std::time::Duration::from_millis(20));
+			}
+			let _ = output.write_all(format!("{message}\0").as_bytes());
+			writeln!(log, "{}", json!({ "method": "card told" })).unwrap();
 		});
 	}
 

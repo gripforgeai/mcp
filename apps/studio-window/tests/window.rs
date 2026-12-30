@@ -2,6 +2,7 @@
 
 mod support;
 
+use std::io::{BufRead, BufReader};
 use support::{Home, eventually, read, run, start};
 
 const ADDRESS: &str = "https://embed.gripforge.ai/embed/studio/1/?token=SECRET\n";
@@ -59,17 +60,33 @@ fn a_card_that_does_not_answer_does_not_hide_the_page() {
 	assert!(outcome.events[1]["adapter"]["browser"].is_null());
 }
 
-/// The answer of the server is known long before the card says its name.
+/// The answer of the server is known long before the card says its name: a refused page must be told as refused.
 #[test]
-fn a_card_that_never_answers_the_page_does_not_hide_its_status() {
-	let home = Home::new();
-	let outcome = run(home.open("silent-adapter", &[]), ADDRESS);
-	assert_eq!(
-		(outcome.code, outcome.types()),
-		(Some(0), vec!["opened", "loaded", "closed"])
-	);
-	assert_eq!(outcome.events[1]["http_status"], 200);
-	assert!(outcome.events[1]["adapter"]["webgl"].is_null());
+fn a_card_that_answers_too_late_does_not_hide_the_status_of_the_page() {
+	for (incident, status) in [("late-card", 200), ("late-card-refused", 403)] {
+		let home = Home::new();
+		let told = home.path().join("card");
+		let mut command = home.open(incident, &["--close-with-stdin"]);
+		command.env("FAKE_BROWSER_CARD", &told);
+		let mut child = start(command, ADDRESS);
+		let mut types = Vec::new();
+		for line in BufReader::new(child.stdout.take().unwrap()).lines() {
+			let event = support::check(&line.unwrap());
+			if event["type"] == "loaded" {
+				assert_eq!(event["http_status"], status, "{incident}");
+				assert!(event["adapter"]["webgl"].is_null(), "{incident}");
+				// Only now does the card answer. Nothing more must be told.
+				std::fs::write(&told, "").unwrap();
+				eventually("the card answers", || {
+					!home.received("card told").is_empty()
+				});
+				drop(child.stdin.take());
+			}
+			types.push(event["type"].as_str().unwrap().to_string());
+		}
+		assert!(child.wait().unwrap().success(), "{incident}");
+		assert_eq!(types, ["opened", "loaded", "closed"], "{incident}");
+	}
 }
 
 /// The delay is for the card: it does not start before the page has answered.
