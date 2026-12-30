@@ -5,9 +5,8 @@ The program that connects an AI agent to [GripForge](https://gripforge.ai) over 
 passes the calls on to the server of GripForge. It also sends files or saves an asset when the agent asks for it:
 see [your files](#your-files). It installs the SDK of games and runs it: see [games on this computer](#games-on-this-computer). It can show a studio in a window: see [studio window](#studio-window).
 
-> **Not published, and not useful yet.** The version on npm (0.1.x) is the previous client: this page does not
-> describe it. This program works and knows the tools of version 1.0.0, but the server that answers them
-> is not out yet. What it lists with a key depends on the server.
+> Version 1.0.0 comes as an [archive](zip/README.md) that only needs Node.js. The version on npm (0.1.x) is the previous client:
+> this page does not describe it. What the program lists with a key depends on the server.
 
 ## Try it from the source
 
@@ -122,7 +121,7 @@ Linux x64. It is started only if its SHA-256 is the one that came with the progr
 | macOS   | `gripforge/bin/gripforge-studio-window`, in the `Library/Application Support` of your home folder |
 | Windows | `gripforge\bin\gripforge-studio-window.exe`, in `%LOCALAPPDATA%`                                  |
 
-The archive is not published yet: build the program from its folder. The one of `GRIPFORGE_STUDIO_WINDOW` and the one of the
+On another system, build the program from its folder. The one of `GRIPFORGE_STUDIO_WINDOW` and the one of the
 usual place are yours: they are not checked.
 
 - **Without a graphical session**, such as on a server, the studio tools are not listed, and no window is opened: a studio is
@@ -202,9 +201,8 @@ sur votre ordinateur et lui parle par l'entrée et la sortie standard ; le progr
 serveur de GripForge. Il envoie aussi des fichiers ou enregistre un asset quand l'agent le demande, et peut montrer un studio dans une
 fenêtre : voir plus bas.
 
-> **Ni publié, ni utile pour l'instant.** La version sur npm (0.1.x) est l'ancien client : cette page ne la
-> décrit pas. Ce programme marche et connaît les outils de la version 1.0.0, mais le serveur qui y répond n'est
-> pas encore sorti. Ce qu'il liste avec une clé dépend du serveur.
+> La version 1.0.0 est livrée en [archive](zip/README.fr.md) et ne demande que Node.js. La version sur npm (0.1.x) est l'ancien
+> client : cette page ne la décrit pas. Ce que le programme liste avec une clé dépend du serveur.
 
 **L'essayer depuis les sources.** Il faut Node.js 22.18 ou plus récent. Lancer `npm ci` puis `npm run build`, régler
 `GRIPFORGE_API_KEY`, et relier Claude Code avec `node <dépôt>/packages/mcp/bin/gripforge-mcp.js connect claude` ; `codex`, `gemini` et
@@ -283,7 +281,7 @@ demandiez une autre : rien ne se met à jour tout seul. Pour retirer une version
 [programme de la fenêtre](../../apps/studio-window/README.md) est sur votre ordinateur, la page s'ouvre dans sa propre
 fenêtre. Il est cherché dans `GRIPFORGE_STUDIO_WINDOW`, puis dans `gripforge-studio-window/`, à côté du dossier du
 programme : c'est celui de l'[archive](zip/studio-window/README.fr.md) pour Linux x64, lancé seulement si son SHA-256 est
-celui livré avec le programme. Puis à sa place habituelle, dans le tableau plus haut. L'archive n'est pas encore publiée : le
+celui livré avec le programme. Puis à sa place habituelle, dans le tableau plus haut. Sur un autre système, le
 construire depuis son dossier. Celui de `GRIPFORGE_STUDIO_WINDOW` et celui de la place habituelle sont à vous : ils ne
 sont pas vérifiés.
 
