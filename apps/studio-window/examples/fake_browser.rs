@@ -161,6 +161,8 @@ impl Fake {
 			self.listened = true;
 			// Longer than what the program waits for the card.
 			std::thread::sleep(std::time::Duration::from_secs(6));
+			// The end, if the program gave up before this answer.
+			self.closes_later();
 		}
 		// A refused window. A real one that is closed before this answer leaves the page frozen.
 		if method == "Runtime.runIfWaitingForDebugger" && message["sessionId"] == "session-2" {
@@ -243,11 +245,12 @@ impl Fake {
 			self.output.try_clone().unwrap(),
 			self.log.try_clone().unwrap(),
 		);
-		let told = std::env::var_os("FAKE_BROWSER_CARD").expect("a file");
+		let log_file = std::env::var_os("FAKE_BROWSER_LOG").expect("a file");
+		let told = PathBuf::from(log_file).with_file_name("card");
 		let message =
 			json!({ "id": asked["id"], "sessionId": asked["sessionId"], "result": card() });
 		std::thread::spawn(move || {
-			while !std::path::Path::new(&told).exists() {
+			while !told.exists() {
 				std::thread::sleep(std::time::Duration::from_millis(20));
 			}
 			let _ = output.write_all(format!("{message}\0").as_bytes());

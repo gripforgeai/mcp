@@ -66,9 +66,7 @@ fn a_card_that_answers_too_late_does_not_hide_the_status_of_the_page() {
 	for (incident, status) in [("late-card", 200), ("late-card-refused", 403)] {
 		let home = Home::new();
 		let told = home.path().join("card");
-		let mut command = home.open(incident, &["--close-with-stdin"]);
-		command.env("FAKE_BROWSER_CARD", &told);
-		let mut child = start(command, ADDRESS);
+		let mut child = start(home.open(incident, &["--close-with-stdin"]), ADDRESS);
 		let mut types = Vec::new();
 		for line in BufReader::new(child.stdout.take().unwrap()).lines() {
 			let event = support::check(&line.unwrap());
