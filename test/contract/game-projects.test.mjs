@@ -37,7 +37,8 @@ test('every command of a game has an argument to say it, and nothing else is tak
 		{ command: 'trash', ...id },
 		{ command: 'restore', ...id },
 		{ command: 'accept', ...id, branch: 'ia/moat', commit: HEAD, base: HEAD },
-		{ command: 'roll_back', ...id, version_id: 'v1', base: HEAD }
+		{ command: 'roll_back', ...id, version_id: 'v1', base: HEAD },
+		{ command: 'preview', ...id }
 	])
 		assert.deepEqual(save(input), [], input.command)
 	for (const input of [
@@ -492,4 +493,18 @@ test('the branch of the examples is at one commit', () => {
 		tool('game_save').examples.find(({ id }) => id === 'accept').input.commit,
 		branches[0].commit
 	)
+})
+
+test('a preview is free, says who can play and until when, and is no version', () => {
+	const { access, cost, errors, output } = tool('game_save')
+	assert.deepEqual([access.scope, cost], ['write', 'free'])
+	const { preview } = output.properties
+	assert.deepEqual(preview.required, ['state'])
+	assert.match(preview.properties.url.description, /Anyone who has it/)
+	assert.ok(!output.required.includes('preview'))
+	for (const code of ['game.preview_running', 'rate.limited', 'disk_usage.over'])
+		assert.ok(errors.includes(code), code)
+	const said = section('publish-the-game')
+	for (const part of [/`preview`/, /anyone who has it/, /never a version/])
+		assert.match(said.en, part)
 })

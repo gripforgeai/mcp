@@ -935,6 +935,13 @@
       }
     },
     {
+      "code": "game.preview_running",
+      "how_to_fix": {
+        "en": "A preview is already being made in this workspace, one at a time. Nothing was started, and nothing is paid: call again in a few minutes.",
+        "fr": "Un aperçu se prépare déjà dans cet espace, un seul à la fois. Rien n'est parti, et rien n'est payé : rappeler dans quelques minutes."
+      }
+    },
+    {
       "code": "game_presentation.media_limit",
       "how_to_fix": {
         "en": "Nothing was changed: the page of a game holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call, first.",

@@ -28,8 +28,8 @@
     "fr": "Créer ou modifier un jeu"
   },
   "description": {
-    "en": "Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.",
-    "fr": "Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne gratuitement ou l'en retire (share, unshare). Avant share, unshare, trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur."
+    "en": "Create a game, rename it, write its page and images (present), trash or restore it, accept a proposed branch, go back to a version, put its web version online for free or take it off (share, unshare), or give a one-hour link to try it (preview). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes.",
+    "fr": "Crée un jeu GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne ou l'en retire (share, unshare), donne un lien d'une heure pour l'essayer (preview). Gratuit. Avant share, unshare, trash, accept, roll_back ou retirer une image : montrer ce qui change, avoir un oui clair."
   },
   "input": {
     "type": "object",
@@ -48,14 +48,15 @@
           "roll_back",
           "share",
           "unshare",
-          "stop"
+          "stop",
+          "preview"
         ],
         "description": "share: needs the publish scope. stop: its build.",
         "x-fr": "share : portée publish en plus. stop : la construction en cours, lancée d'ici ou du site."
       },
       "game_id": {
         "type": "string",
-        "description": "From game_list. All but create.",
+        "description": "All but create.",
         "x-fr": "Lu dans game_list. Tout sauf create."
       },
       "name": {
@@ -70,13 +71,13 @@
         "minLength": 1,
         "maxLength": 200,
         "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$",
-        "description": "accept: branch to merge.",
+        "description": "accept: to merge.",
         "x-fr": "accept : branche à fusionner."
       },
       "commit": {
         "type": "string",
         "pattern": "^[0-9a-f]{40}$",
-        "description": "accept: commit of branch the user saw.",
+        "description": "accept: its commit the user saw.",
         "x-fr": "accept : commit de branch vu par l'utilisateur."
       },
       "version_id": {
@@ -87,14 +88,14 @@
       "base": {
         "type": "string",
         "pattern": "^[0-9a-f]{40}$",
-        "description": "accept, roll_back, share: head the user saw. Changed since: refused.",
+        "description": "accept, roll_back, share: head the user saw.",
         "x-fr": "Nécessaire à accept, roll_back et share : head du jeu vu par l'utilisateur. Changé depuis : refusé."
       },
       "page": {
         "type": "object",
         "additionalProperties": false,
         "minProperties": 1,
-        "description": "present: only what changes. null empties a text.",
+        "description": "present: only what changes. null empties.",
         "x-fr": "present : seulement ce qui change. null vide un texte.",
         "properties": {
           "title": {
@@ -106,7 +107,7 @@
           "summary": {
             "type": ["string", "null"],
             "maxLength": 300,
-            "description": "One or two sentences.",
+            "description": "1 or 2 sentences.",
             "x-fr": "Une ou deux phrases."
           },
           "description": {
@@ -186,6 +187,9 @@
       },
       "warnings": {
         "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      },
+      "preview": {
+        "$ref": "../../shapes/game.schema.json#/$defs/preview"
       }
     }
   },
@@ -213,6 +217,8 @@
     "studio.web_missing",
     "studio.build_starting",
     "studio.nothing_to_stop",
+    "game.preview_running",
+    "game.export_service_down",
     "game_project.no_room",
     "game_project.git_unavailable",
     "game_project.push_refused",
@@ -514,6 +520,33 @@
           "updated_at": "$any",
           "trashed_at": null,
           "url": "$any"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "preview",
+      "given": "games",
+      "title": {
+        "en": "Try the game without putting it online",
+        "fr": "Essayer le jeu sans le mettre en ligne"
+      },
+      "input": {
+        "command": "preview",
+        "game_id": "$fixture.game"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "$any",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "preview": {
+          "state": "building"
         },
         "warnings": []
       }

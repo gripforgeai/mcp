@@ -517,6 +517,13 @@ export interface Shapes {
 			})[]
 		} | null
 	}
+	'game/preview': {
+		state: "building" | "ready" | "failed"
+		/** Anyone who has it can play. */
+		url?: string
+		expires_at?: string
+		note?: string
+	}
 	'game/publication': {
 		/** Null: never published as it is now. */
 		version: number | null
@@ -1927,28 +1934,28 @@ export interface Tools {
 		}
 		output: Shapes['spend/spendResult']
 	}
-	/** Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user. */
+	/** Create a game, rename it, write its page and images (present), trash or restore it, accept a proposed branch, go back to a version, put its web version online for free or take it off (share, unshare), or give a one-hour link to try it (preview). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes. */
 	game_save: {
 		input: {
 			/** share: needs the publish scope. stop: its build. */
-			command: "create" | "rename" | "present" | "trash" | "restore" | "accept" | "roll_back" | "share" | "unshare" | "stop"
-			/** From game_list. All but create. */
+			command: "create" | "rename" | "present" | "trash" | "restore" | "accept" | "roll_back" | "share" | "unshare" | "stop" | "preview"
+			/** All but create. */
 			game_id?: string
 			/** create, rename. */
 			name?: string
-			/** accept: branch to merge. */
+			/** accept: to merge. */
 			branch?: string
-			/** accept: commit of branch the user saw. */
+			/** accept: its commit the user saw. */
 			commit?: string
 			/** roll_back: from game_list. */
 			version_id?: string
-			/** accept, roll_back, share: head the user saw. Changed since: refused. */
+			/** accept, roll_back, share: head the user saw. */
 			base?: string
-			/** present: only what changes. null empties a text. */
+			/** present: only what changes. null empties. */
 			page?: {
 				/** null: name of the game. */
 				title?: string | null
-				/** One or two sentences. */
+				/** 1 or 2 sentences. */
 				summary?: string | null
 				/** The full text. */
 				description?: string | null
@@ -1977,6 +1984,7 @@ export interface Tools {
 			page?: Shapes['game/page']
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
+			preview?: Shapes['game/preview']
 		}
 	}
 	/** Take a game of GripForge on this computer and send the changes back, with Git: clone, pull, push. With a subscription, or the game unlocked. Never replaces a change of either side. Recipe: mcp/guides/game. */

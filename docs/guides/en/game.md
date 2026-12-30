@@ -262,6 +262,8 @@ A target that fails has a `reason`, and its credits are given back; the others a
 
 **Then, online.** Publishing gives the archive and puts nothing online by itself. Never stop there: as soon as `web` is `ready`, give the archive and offer to put the game online. Say it is free, and that anyone with the link will be able to play, and to see the page of the game. After a clear yes, `game_save` with `share` and `base`, the `head` they saw; then give `play_url` of `game_list`. As it makes the game public, the key also needs the scope `publish`; `unshare` does not. `unshare` takes it off, after a clear yes too. Both are free.
 
+**Only to try it.** `game_save` with `preview` and the `game_id` gives a link to play the game as it is now, without publishing it: no cost, no agreement to ask. While `state` is `building`, call again every 30 seconds. `ready`: give `url`, and say that anyone who has it can play until `expires_at`, one hour at most. The page may stop loading after that: call again for a new link. `failed`: tell `note`. When the reason is in the game, change the game before asking again. A preview is never a version: it cannot be put online nor downloaded.
+
 **At home.** For a project on this computer, `sdk_run` with `export` makes a web archive too, free, to put on any host of files: `result.archives` gives its path. A game with its own Rust is compiled first, by the `sdk compile` of the SDK. A version without `export` refuses it: offer a newer one. This archive is not taken by `game_publish`.
 
 ## Versions and limits of the SDK

@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:c959c7b53dc936e321a27eb93be1d21d0ca6e4bf7bd9df37ae7aa771db9da34c",
+  "fingerprint": "sha256:ed92eed357f02607de680ec025cf382b661c71ba39176bafc8e2f3faccb18c8f",
   "version": "1.0.0-dev.0",
   "limits": {
     "hostedTools": 35,
@@ -5050,6 +5050,13 @@
       }
     },
     {
+      "code": "game.preview_running",
+      "how_to_fix": {
+        "en": "A preview is already being made in this workspace, one at a time. Nothing was started, and nothing is paid: call again in a few minutes.",
+        "fr": "Un aperçu se prépare déjà dans cet espace, un seul à la fois. Rien n'est parti, et rien n'est payé : rappeler dans quelques minutes."
+      }
+    },
+    {
       "code": "game_presentation.media_limit",
       "how_to_fix": {
         "en": "Nothing was changed: the page of a game holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call, first.",
@@ -9534,6 +9541,34 @@
           }
         }
       ]
+    },
+    "game/preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "building",
+            "ready",
+            "failed"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "description": "Anyone who has it can play.",
+          "x-fr": "Toute personne qui l'a peut jouer."
+        },
+        "expires_at": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
     },
     "game/publication": {
       "type": "object",
@@ -29811,8 +29846,8 @@
         "fr": "Créer ou modifier un jeu"
       },
       "description": {
-        "en": "Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.",
-        "fr": "Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne gratuitement ou l'en retire (share, unshare). Avant share, unshare, trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur."
+        "en": "Create a game, rename it, write its page and images (present), trash or restore it, accept a proposed branch, go back to a version, put its web version online for free or take it off (share, unshare), or give a one-hour link to try it (preview). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes.",
+        "fr": "Crée un jeu GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne ou l'en retire (share, unshare), donne un lien d'une heure pour l'essayer (preview). Gratuit. Avant share, unshare, trash, accept, roll_back ou retirer une image : montrer ce qui change, avoir un oui clair."
       },
       "input": {
         "type": "object",
@@ -29833,14 +29868,15 @@
               "roll_back",
               "share",
               "unshare",
-              "stop"
+              "stop",
+              "preview"
             ],
             "description": "share: needs the publish scope. stop: its build.",
             "x-fr": "share : portée publish en plus. stop : la construction en cours, lancée d'ici ou du site."
           },
           "game_id": {
             "type": "string",
-            "description": "From game_list. All but create.",
+            "description": "All but create.",
             "x-fr": "Lu dans game_list. Tout sauf create."
           },
           "name": {
@@ -29855,13 +29891,13 @@
             "minLength": 1,
             "maxLength": 200,
             "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$",
-            "description": "accept: branch to merge.",
+            "description": "accept: to merge.",
             "x-fr": "accept : branche à fusionner."
           },
           "commit": {
             "type": "string",
             "pattern": "^[0-9a-f]{40}$",
-            "description": "accept: commit of branch the user saw.",
+            "description": "accept: its commit the user saw.",
             "x-fr": "accept : commit de branch vu par l'utilisateur."
           },
           "version_id": {
@@ -29872,14 +29908,14 @@
           "base": {
             "type": "string",
             "pattern": "^[0-9a-f]{40}$",
-            "description": "accept, roll_back, share: head the user saw. Changed since: refused.",
+            "description": "accept, roll_back, share: head the user saw.",
             "x-fr": "Nécessaire à accept, roll_back et share : head du jeu vu par l'utilisateur. Changé depuis : refusé."
           },
           "page": {
             "type": "object",
             "additionalProperties": false,
             "minProperties": 1,
-            "description": "present: only what changes. null empties a text.",
+            "description": "present: only what changes. null empties.",
             "x-fr": "present : seulement ce qui change. null vide un texte.",
             "properties": {
               "title": {
@@ -29897,7 +29933,7 @@
                   "null"
                 ],
                 "maxLength": 300,
-                "description": "One or two sentences.",
+                "description": "1 or 2 sentences.",
                 "x-fr": "Une ou deux phrases."
               },
               "description": {
@@ -30159,6 +30195,34 @@
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
+          },
+          "preview": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "building",
+                  "ready",
+                  "failed"
+                ]
+              },
+              "url": {
+                "type": "string",
+                "description": "Anyone who has it can play.",
+                "x-fr": "Toute personne qui l'a peut jouer."
+              },
+              "expires_at": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
           }
         }
       },
@@ -30186,6 +30250,8 @@
         "studio.web_missing",
         "studio.build_starting",
         "studio.nothing_to_stop",
+        "game.preview_running",
+        "game.export_service_down",
         "game_project.no_room",
         "game_project.git_unavailable",
         "game_project.push_refused",
@@ -30487,6 +30553,33 @@
               "updated_at": "$any",
               "trashed_at": null,
               "url": "$any"
+            },
+            "warnings": []
+          }
+        },
+        {
+          "id": "preview",
+          "given": "games",
+          "title": {
+            "en": "Try the game without putting it online",
+            "fr": "Essayer le jeu sans le mettre en ligne"
+          },
+          "input": {
+            "command": "preview",
+            "game_id": "$fixture.game"
+          },
+          "output": {
+            "game": {
+              "game_id": "$any",
+              "name": "Castle",
+              "head": "$any",
+              "size_bytes": "$any",
+              "updated_at": "$any",
+              "trashed_at": null,
+              "url": "$any"
+            },
+            "preview": {
+              "state": "building"
             },
             "warnings": []
           }
@@ -32559,8 +32652,8 @@
             "fr": "Publier le jeu"
           },
           "text": {
-            "en": "When `game_publish` is in your list. One publication is one numbered version of the game as it is now, frozen from one commit: one archive, always in the same form, with one target or several among `web`, `windows`, `macos`, `linux`, `apk` and `aab` (both Android). It is built again from the commit: an archive made on this computer is not taken.\n\n1. Read the game with `game_list` and its `game_id`: `publication.targets` gives the state and the price of each target. `unavailable` cannot be asked for: say why with its `note`, without a date. `running` and `ready` are already asked for.\n2. Ask which ones the user wants. Do not add any.\n3. Call without `confirm`: nothing starts. `confirmation.parts` gives the price of each target, `credits` the whole. Tell both, and `notes` if it is there.\n4. If the warning `game.first_free` is there, say it before the cost: the first game for the web can be published without paying, only from its page on the site. Give the link.\n5. After a clear yes, call again with `confirm`, within 15 minutes, then `job_get`. If the game or a price has changed, the answer is `revision_stale`: read again, tell again. `game_list` then gives the archive (its link lasts 10 minutes: read again for a new one), its SHA-256, and `play_url` once the game is online.\n\nA target that fails has a `reason`, and its credits are given back; the others are kept. As long as the game has not changed, asking for another target completes the same version, and only that target is paid. Once it has changed, it is a new version.\n\n**Then, online.** Publishing gives the archive and puts nothing online by itself. Never stop there: as soon as `web` is `ready`, give the archive and offer to put the game online. Say it is free, and that anyone with the link will be able to play, and to see the page of the game. After a clear yes, `game_save` with `share` and `base`, the `head` they saw; then give `play_url` of `game_list`. As it makes the game public, the key also needs the scope `publish`; `unshare` does not. `unshare` takes it off, after a clear yes too. Both are free.\n\n**At home.** For a project on this computer, `sdk_run` with `export` makes a web archive too, free, to put on any host of files: `result.archives` gives its path. A game with its own Rust is compiled first, by the `sdk compile` of the SDK. A version without `export` refuses it: offer a newer one. This archive is not taken by `game_publish`.",
-            "fr": "Quand `game_publish` est dans votre liste. Une publication est une version numérotée du jeu tel qu'il est maintenant, figée depuis un commit : une seule archive, toujours à la même forme, avec une ou plusieurs cibles parmi `web`, `windows`, `macos`, `linux`, `apk` et `aab` (les deux pour Android). Elle est reconstruite depuis le commit : une archive faite sur ce poste n'est pas prise.\n\n1. Lire le jeu avec `game_list` et son `game_id` : `publication.targets` donne l'état et le prix de chaque cible. `unavailable` ne se demande pas : dire pourquoi avec sa `note`, sans date. `running` et `ready` sont déjà demandées.\n2. Demander lesquelles l'utilisateur veut. N'en ajouter aucune.\n3. Appeler sans `confirm` : rien ne part. `confirmation.parts` donne le prix de chaque cible, `credits` le tout. Dire les deux, et `notes` s'il y en a.\n4. Si l'avertissement `game.first_free` est là, le dire avant le coût : le premier jeu pour le web peut être publié sans payer, seulement depuis sa page sur le site. Donner le lien.\n5. Après un oui clair, rappeler avec `confirm`, dans les 15 minutes, puis `job_get`. Si le jeu ou un prix a changé, la réponse est `revision_stale` : relire, redire. `game_list` donne ensuite l'archive (son lien vaut 10 minutes : relire pour en avoir un neuf), son SHA-256, et `play_url` une fois le jeu en ligne.\n\nUne cible qui échoue a une `reason`, et ses crédits sont rendus ; les autres sont gardées. Tant que le jeu n'a pas changé, demander une autre cible complète la même version, et seule cette cible est payée. Une fois qu'il a changé, c'est une nouvelle version.\n\n**Ensuite, en ligne.** Publier donne l'archive et ne met rien en ligne tout seul. Ne jamais s'arrêter là : dès que `web` est `ready`, donner l'archive et proposer de mettre le jeu en ligne. Dire que c'est gratuit, et que toute personne qui a le lien pourra jouer, et voir la page du jeu. Après un oui clair, `game_save` avec `share` et `base`, le `head` qu'il a vu ; puis donner `play_url` de `game_list`. Comme cela rend le jeu public, la clé doit avoir aussi la portée `publish` ; pas pour `unshare`. `unshare` le retire, après un oui clair aussi. Les deux sont gratuits.\n\n**Chez soi.** Pour un projet sur ce poste, `sdk_run` avec `export` fait aussi une archive web, gratuite, à poser sur n'importe quel hébergement de fichiers : `result.archives` donne son chemin. Un jeu qui a son propre Rust se compile d'abord, par `sdk compile` du SDK. Une version sans `export` le refuse : en proposer une plus récente. `game_publish` ne prend pas cette archive."
+            "en": "When `game_publish` is in your list. One publication is one numbered version of the game as it is now, frozen from one commit: one archive, always in the same form, with one target or several among `web`, `windows`, `macos`, `linux`, `apk` and `aab` (both Android). It is built again from the commit: an archive made on this computer is not taken.\n\n1. Read the game with `game_list` and its `game_id`: `publication.targets` gives the state and the price of each target. `unavailable` cannot be asked for: say why with its `note`, without a date. `running` and `ready` are already asked for.\n2. Ask which ones the user wants. Do not add any.\n3. Call without `confirm`: nothing starts. `confirmation.parts` gives the price of each target, `credits` the whole. Tell both, and `notes` if it is there.\n4. If the warning `game.first_free` is there, say it before the cost: the first game for the web can be published without paying, only from its page on the site. Give the link.\n5. After a clear yes, call again with `confirm`, within 15 minutes, then `job_get`. If the game or a price has changed, the answer is `revision_stale`: read again, tell again. `game_list` then gives the archive (its link lasts 10 minutes: read again for a new one), its SHA-256, and `play_url` once the game is online.\n\nA target that fails has a `reason`, and its credits are given back; the others are kept. As long as the game has not changed, asking for another target completes the same version, and only that target is paid. Once it has changed, it is a new version.\n\n**Then, online.** Publishing gives the archive and puts nothing online by itself. Never stop there: as soon as `web` is `ready`, give the archive and offer to put the game online. Say it is free, and that anyone with the link will be able to play, and to see the page of the game. After a clear yes, `game_save` with `share` and `base`, the `head` they saw; then give `play_url` of `game_list`. As it makes the game public, the key also needs the scope `publish`; `unshare` does not. `unshare` takes it off, after a clear yes too. Both are free.\n\n**Only to try it.** `game_save` with `preview` and the `game_id` gives a link to play the game as it is now, without publishing it: no cost, no agreement to ask. While `state` is `building`, call again every 30 seconds. `ready`: give `url`, and say that anyone who has it can play until `expires_at`, one hour at most. The page may stop loading after that: call again for a new link. `failed`: tell `note`. When the reason is in the game, change the game before asking again. A preview is never a version: it cannot be put online nor downloaded.\n\n**At home.** For a project on this computer, `sdk_run` with `export` makes a web archive too, free, to put on any host of files: `result.archives` gives its path. A game with its own Rust is compiled first, by the `sdk compile` of the SDK. A version without `export` refuses it: offer a newer one. This archive is not taken by `game_publish`.",
+            "fr": "Quand `game_publish` est dans votre liste. Une publication est une version numérotée du jeu tel qu'il est maintenant, figée depuis un commit : une seule archive, toujours à la même forme, avec une ou plusieurs cibles parmi `web`, `windows`, `macos`, `linux`, `apk` et `aab` (les deux pour Android). Elle est reconstruite depuis le commit : une archive faite sur ce poste n'est pas prise.\n\n1. Lire le jeu avec `game_list` et son `game_id` : `publication.targets` donne l'état et le prix de chaque cible. `unavailable` ne se demande pas : dire pourquoi avec sa `note`, sans date. `running` et `ready` sont déjà demandées.\n2. Demander lesquelles l'utilisateur veut. N'en ajouter aucune.\n3. Appeler sans `confirm` : rien ne part. `confirmation.parts` donne le prix de chaque cible, `credits` le tout. Dire les deux, et `notes` s'il y en a.\n4. Si l'avertissement `game.first_free` est là, le dire avant le coût : le premier jeu pour le web peut être publié sans payer, seulement depuis sa page sur le site. Donner le lien.\n5. Après un oui clair, rappeler avec `confirm`, dans les 15 minutes, puis `job_get`. Si le jeu ou un prix a changé, la réponse est `revision_stale` : relire, redire. `game_list` donne ensuite l'archive (son lien vaut 10 minutes : relire pour en avoir un neuf), son SHA-256, et `play_url` une fois le jeu en ligne.\n\nUne cible qui échoue a une `reason`, et ses crédits sont rendus ; les autres sont gardées. Tant que le jeu n'a pas changé, demander une autre cible complète la même version, et seule cette cible est payée. Une fois qu'il a changé, c'est une nouvelle version.\n\n**Ensuite, en ligne.** Publier donne l'archive et ne met rien en ligne tout seul. Ne jamais s'arrêter là : dès que `web` est `ready`, donner l'archive et proposer de mettre le jeu en ligne. Dire que c'est gratuit, et que toute personne qui a le lien pourra jouer, et voir la page du jeu. Après un oui clair, `game_save` avec `share` et `base`, le `head` qu'il a vu ; puis donner `play_url` de `game_list`. Comme cela rend le jeu public, la clé doit avoir aussi la portée `publish` ; pas pour `unshare`. `unshare` le retire, après un oui clair aussi. Les deux sont gratuits.\n\n**Seulement pour l'essayer.** `game_save` avec `preview` et le `game_id` donne un lien pour jouer au jeu tel qu'il est maintenant, sans le publier : aucun coût, aucun accord à demander. Tant que `state` vaut `building`, rappeler toutes les 30 secondes. `ready` : donner `url`, et dire que toute personne qui l'a peut jouer jusqu'à `expires_at`, une heure au plus. Ensuite, la page peut cesser de charger : rappeler pour un nouveau lien. `failed` : dire `note`. Quand la raison est dans le jeu, le modifier avant de redemander. Un aperçu n'est jamais une version : il ne se met pas en ligne et ne se télécharge pas.\n\n**Chez soi.** Pour un projet sur ce poste, `sdk_run` avec `export` fait aussi une archive web, gratuite, à poser sur n'importe quel hébergement de fichiers : `result.archives` donne son chemin. Un jeu qui a son propre Rust se compile d'abord, par `sdk compile` du SDK. Une version sans `export` le refuse : en proposer une plus récente. `game_publish` ne prend pas cette archive."
           }
         },
         {

@@ -1915,6 +1915,28 @@
       },
       "description": "For game_sync. url: where to unlock.",
       "x-fr": "game_sync peut-il le prendre, et l'envoyer ? Sinon pourquoi, et où sur le site."
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": ["building", "ready", "failed"]
+        },
+        "url": {
+          "type": "string",
+          "description": "Anyone who has it can play.",
+          "x-fr": "Toute personne qui l'a peut jouer."
+        },
+        "expires_at": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
     }
   }
 }

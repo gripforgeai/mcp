@@ -6,7 +6,7 @@
 
 > **Preview.** Not open to everyone yet: it works only once it is in your list. It may still change.
 
-Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.
+Create a game, rename it, write its page and images (present), trash or restore it, accept a proposed branch, go back to a version, put its web version online for free or take it off (share, unshare), or give a one-hour link to try it (preview). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes.
 
 |  |  |
 | --- | --- |
@@ -23,16 +23,16 @@ Create a game on GripForge, rename it, write its page and images (present), tras
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare" \| "stop"` | yes | share: needs the publish scope. stop: its build. |
-| `game_id` | `string` | no | From game_list. All but create. |
+| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare" \| "stop" \| "preview"` | yes | share: needs the publish scope. stop: its build. |
+| `game_id` | `string` | no | All but create. |
 | `name` | `string` | no | create, rename. |
-| `branch` | `string` | no | accept: branch to merge. |
-| `commit` | `string` | no | accept: commit of branch the user saw. |
+| `branch` | `string` | no | accept: to merge. |
+| `commit` | `string` | no | accept: its commit the user saw. |
 | `version_id` | `string` | no | roll_back: from game_list. |
-| `base` | `string` | no | accept, roll_back, share: head the user saw. Changed since: refused. |
-| `page` | `object` | no | present: only what changes. null empties a text. |
+| `base` | `string` | no | accept, roll_back, share: head the user saw. |
+| `page` | `object` | no | present: only what changes. null empties. |
 | `page.title` | `string \| null` | no | null: name of the game. |
-| `page.summary` | `string \| null` | no | One or two sentences. |
+| `page.summary` | `string \| null` | no | 1 or 2 sentences. |
 | `page.description` | `string \| null` | no | The full text. |
 | `page.media` | `object[]` | no | As media of asset_update. |
 | `page.media[].media_id` | `string` | no | One of the page. |
@@ -69,6 +69,11 @@ Create a game on GripForge, rename it, write its page and images (present), tras
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
 | `warnings[].how_to_fix` | `string` | yes |  |
+| `preview` | `object` | no |  |
+| `preview.state` | `"building" \| "ready" \| "failed"` | yes |  |
+| `preview.url` | `string` | no | Anyone who has it can play. |
+| `preview.expires_at` | `string` | no |  |
+| `preview.note` | `string` | no |  |
 
 ## Errors
 
@@ -97,6 +102,8 @@ Create a game on GripForge, rename it, write its page and images (present), tras
 | `studio.web_missing` | The web version of the game as it is now is not ready, and nothing was put online. Read publication.targets in game_list: if web is running, wait; if not, offer game_publish with web, whose price is told first. |
 | `studio.build_starting` | The build is still starting, and was not stopped. Wait a few seconds, then call game_save again with the same arguments. |
 | `studio.nothing_to_stop` | Nothing is being built in this game, and nothing was changed: the build may have just ended. Read the game with game_list, and tell the user what it holds. |
+| `game.preview_running` | A preview is already being made in this workspace, one at a time. Nothing was started, and nothing is paid: call again in a few minutes. |
+| `game.export_service_down` | The build service cannot be reached for the moment. Tell the user, and read game_list again later: do not send the request in a loop. |
 | `game_project.no_room` | The space has no room left for this. Tell the user: they can empty the trash or delete assets on the site. Reading and cloning still work. |
 | `game_project.git_unavailable` | Give message to the user. If it says that games are not open yet, stop there: trying again changes nothing. Otherwise, read game_list before trying again later: the change may have been made. |
 | `game_project.push_refused` | GripForge refused what was sent, and nothing in the game changed: message says why. Correct it, or tell the user, then send it again. |
@@ -486,6 +493,42 @@ Result:
     "updated_at": "$any",
     "trashed_at": null,
     "url": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Try the game without putting it online
+
+Call:
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "preview",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "$any",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "preview": {
+    "state": "building"
   },
   "warnings": []
 }

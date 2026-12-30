@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:c959c7b53dc936e321a27eb93be1d21d0ca6e4bf7bd9df37ae7aa771db9da34c",
+  "fingerprint": "sha256:ed92eed357f02607de680ec025cf382b661c71ba39176bafc8e2f3faccb18c8f",
   "language": "en",
   "categories": [
     {
@@ -13992,7 +13992,7 @@
         {
           "name": "game_save",
           "title": "Create or change a game",
-          "description": "Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.",
+          "description": "Create a game, rename it, write its page and images (present), trash or restore it, accept a proposed branch, go back to a version, put its web version online for free or take it off (share, unshare), or give a one-hour link to try it (preview). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes.",
           "availability": "preview",
           "since": "1.0.0",
           "runs": "hosted",
@@ -14002,7 +14002,7 @@
           "arguments": [
             {
               "name": "command",
-              "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\" | \"share\" | \"unshare\" | \"stop\"",
+              "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\" | \"share\" | \"unshare\" | \"stop\" | \"preview\"",
               "required": true,
               "description": "share: needs the publish scope. stop: its build."
             },
@@ -14010,7 +14010,7 @@
               "name": "game_id",
               "type": "string",
               "required": false,
-              "description": "From game_list. All but create."
+              "description": "All but create."
             },
             {
               "name": "name",
@@ -14022,13 +14022,13 @@
               "name": "branch",
               "type": "string",
               "required": false,
-              "description": "accept: branch to merge."
+              "description": "accept: to merge."
             },
             {
               "name": "commit",
               "type": "string",
               "required": false,
-              "description": "accept: commit of branch the user saw."
+              "description": "accept: its commit the user saw."
             },
             {
               "name": "version_id",
@@ -14040,13 +14040,13 @@
               "name": "base",
               "type": "string",
               "required": false,
-              "description": "accept, roll_back, share: head the user saw. Changed since: refused."
+              "description": "accept, roll_back, share: head the user saw."
             },
             {
               "name": "page",
               "type": "object",
               "required": false,
-              "description": "present: only what changes. null empties a text."
+              "description": "present: only what changes. null empties."
             },
             {
               "name": "page.title",
@@ -14058,7 +14058,7 @@
               "name": "page.summary",
               "type": "string | null",
               "required": false,
-              "description": "One or two sentences."
+              "description": "1 or 2 sentences."
             },
             {
               "name": "page.description",
@@ -14247,6 +14247,36 @@
               "type": "string",
               "required": true,
               "description": ""
+            },
+            {
+              "name": "preview",
+              "type": "object",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "preview.state",
+              "type": "\"building\" | \"ready\" | \"failed\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "preview.url",
+              "type": "string",
+              "required": false,
+              "description": "Anyone who has it can play."
+            },
+            {
+              "name": "preview.expires_at",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "preview.note",
+              "type": "string",
+              "required": false,
+              "description": ""
             }
           ],
           "errors": [
@@ -14341,6 +14371,14 @@
             {
               "code": "studio.nothing_to_stop",
               "how_to_fix": "Nothing is being built in this game, and nothing was changed: the build may have just ended. Read the game with game_list, and tell the user what it holds."
+            },
+            {
+              "code": "game.preview_running",
+              "how_to_fix": "A preview is already being made in this workspace, one at a time. Nothing was started, and nothing is paid: call again in a few minutes."
+            },
+            {
+              "code": "game.export_service_down",
+              "how_to_fix": "The build service cannot be reached for the moment. Tell the user, and read game_list again later: do not send the request in a loop."
             },
             {
               "code": "game_project.no_room",
@@ -14630,6 +14668,29 @@
                   "updated_at": "$any",
                   "trashed_at": null,
                   "url": "$any"
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "preview",
+              "title": "Try the game without putting it online",
+              "input": {
+                "command": "preview",
+                "game_id": "$fixture.game"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "$any",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "preview": {
+                  "state": "building"
                 },
                 "warnings": []
               }

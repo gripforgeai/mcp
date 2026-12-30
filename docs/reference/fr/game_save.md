@@ -6,7 +6,7 @@
 
 > **Aperçu.** Pas encore ouvert à tous : cet outil ne marche que s'il figure dans votre liste. Il peut encore changer.
 
-Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne gratuitement ou l'en retire (share, unshare). Avant share, unshare, trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur.
+Crée un jeu GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne ou l'en retire (share, unshare), donne un lien d'une heure pour l'essayer (preview). Gratuit. Avant share, unshare, trash, accept, roll_back ou retirer une image : montrer ce qui change, avoir un oui clair.
 
 |  |  |
 | --- | --- |
@@ -23,7 +23,7 @@ Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), 
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare" \| "stop"` | oui | share : portée publish en plus. stop : la construction en cours, lancée d'ici ou du site. |
+| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare" \| "stop" \| "preview"` | oui | share : portée publish en plus. stop : la construction en cours, lancée d'ici ou du site. |
 | `game_id` | `string` | non | Lu dans game_list. Tout sauf create. |
 | `name` | `string` | non | create, rename. |
 | `branch` | `string` | non | accept : branche à fusionner. |
@@ -69,6 +69,11 @@ Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), 
 | `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |
 | `warnings[].how_to_fix` | `string` | oui |  |
+| `preview` | `object` | non |  |
+| `preview.state` | `"building" \| "ready" \| "failed"` | oui |  |
+| `preview.url` | `string` | non | Toute personne qui l'a peut jouer. |
+| `preview.expires_at` | `string` | non |  |
+| `preview.note` | `string` | non |  |
 
 ## Erreurs
 
@@ -97,6 +102,8 @@ Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), 
 | `studio.web_missing` | La version web du jeu tel qu'il est maintenant n'est pas prête, et rien n'est mis en ligne. Lire publication.targets dans game_list : si web est running, attendre ; sinon, proposer game_publish avec web, dont le prix est dit d'abord. |
 | `studio.build_starting` | La construction est en train de démarrer, et n'a pas été arrêtée. Attendre quelques secondes, puis rappeler game_save avec les mêmes arguments. |
 | `studio.nothing_to_stop` | Rien n'est en construction dans ce jeu, et rien n'a changé : la construction vient peut-être de finir. Lire le jeu avec game_list, et dire à l'utilisateur ce qu'il contient. |
+| `game.preview_running` | Un aperçu se prépare déjà dans cet espace, un seul à la fois. Rien n'est parti, et rien n'est payé : rappeler dans quelques minutes. |
+| `game.export_service_down` | Le service de construction est injoignable pour le moment. Le dire à l'utilisateur, et relire game_list plus tard : ne pas renvoyer la demande en boucle. |
 | `game_project.no_room` | L'espace n'a plus de place pour cela. Le dire à l'utilisateur : il peut vider la corbeille ou supprimer des assets sur le site. Lire et cloner marchent toujours. |
 | `game_project.git_unavailable` | Donner message à l'utilisateur. S'il dit que les jeux ne sont pas encore ouverts, s'arrêter là : réessayer n'y change rien. Sinon, lire game_list avant de réessayer plus tard : le changement a pu être fait. |
 | `game_project.push_refused` | GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger, ou le dire à l'utilisateur, puis renvoyer. |
@@ -486,6 +493,42 @@ Résultat :
     "updated_at": "$any",
     "trashed_at": null,
     "url": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Essayer le jeu sans le mettre en ligne
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "preview",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "$any",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "preview": {
+    "state": "building"
   },
   "warnings": []
 }
