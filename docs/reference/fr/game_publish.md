@@ -96,6 +96,7 @@ Publie un jeu tel qu'il est maintenant : une version numérotée, une seule arch
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
 | `game.export_soon` | Cette cible arrive bientôt. Le dire à l'utilisateur, sans donner de date, et proposer celles qui sont available dans game_list. |
 | `game.export_no_server` | Ce jeu n'a pas de serveur, il n'y a donc pas de serveur à construire, et rien n'a été lancé. Le dire à l'utilisateur ; les autres cibles n'en ont pas besoin. |
+| `game.export_server_late` | La version web de ce jeu a été construite sans son serveur : les deux doivent être construits ensemble, et rien n'a été lancé ni débité. Cela se fait sur la page du jeu, sur le site, qui montre le coût des deux : donner son url à l'utilisateur. |
 | `game.export_not_online` | Ce jeu a un serveur, et une version à installer doit savoir où le joindre. Si sa construction avait commencé, ses crédits sont rendus. Mettre d'abord le jeu en ligne, par share de game_save si l'utilisateur est d'accord, puis redemander cette cible. |
 | `game.export_no_price` | Cette cible n'a pas encore de prix, elle ne peut donc pas être demandée. Le dire à l'utilisateur : elle n'est pas gratuite, et il n'y a pas de date. Proposer celles qui sont available dans game_list. |
 | `game.export_service_down` | Le service de construction est injoignable pour le moment. Le dire à l'utilisateur, et relire game_list plus tard : ne pas renvoyer la demande en boucle. |

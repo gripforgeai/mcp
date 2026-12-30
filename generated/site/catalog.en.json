@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:a37f8dce1d4306a6b72139ee9171bf4f70d82574df7bda4babeae404be520691",
+  "fingerprint": "sha256:6952c4618cdc686bf10b7b9e938890836807178f71635168bba58eccee8f8f0b",
   "language": "en",
   "categories": [
     {
@@ -14187,6 +14187,10 @@
             {
               "code": "game.export_no_server",
               "how_to_fix": "This game has no server, so there is no server to build, and nothing was started. Tell the user; the other targets do not need it."
+            },
+            {
+              "code": "game.export_server_late",
+              "how_to_fix": "The web version of this game was built without its server, so both have to be built together, and nothing was started nor charged. It is done from the page of the game, on the site, where the cost of both is shown: give the user its url."
             },
             {
               "code": "game.export_not_online",

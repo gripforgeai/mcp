@@ -1054,6 +1054,13 @@
       }
     },
     {
+      "code": "game.export_server_late",
+      "how_to_fix": {
+        "en": "The web version of this game was built without its server, so both have to be built together, and nothing was started nor charged. It is done from the page of the game, on the site, where the cost of both is shown: give the user its url.",
+        "fr": "La version web de ce jeu a été construite sans son serveur : les deux doivent être construits ensemble, et rien n'a été lancé ni débité. Cela se fait sur la page du jeu, sur le site, qui montre le coût des deux : donner son url à l'utilisateur."
+      }
+    },
+    {
       "code": "game.export_not_online",
       "how_to_fix": {
         "en": "This game has a server, and a version to install has to know where to reach it. If its build had started, its credits are given back. Put the game online first, with share of game_save if the user agrees, then ask for this target again.",
