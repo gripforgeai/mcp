@@ -44,6 +44,24 @@ const SCOPES_WITH_YES = ['publish', 'delete', 'team', 'spend']
  */
 const ARGUMENTS_WITH_YES = ['current_version', 'overwrite']
 
+/** What `game_save` does to a game that others may see, or that cannot simply be done again. */
+const GAME_COMMANDS_WITH_YES = ['accept', 'roll_back', 'share', 'unshare', 'trash']
+
+/** The calls that decide for the user in one tool only, whose other calls just write. */
+const CALLS_WITH_YES: Record<string, (given: Record<string, unknown>) => boolean> = {
+	asset_update: ({ licenses, media }) => licenses !== undefined || removesOne(media),
+	game_save: ({ command, page }) =>
+		GAME_COMMANDS_WITH_YES.includes(String(command)) ||
+		(isObject(page) && removesOne(page.media)),
+	// Moved into another project or into none, an asset leaves the one where it was, and the call does not say which: a pack
+	// can no longer be changed once its items are apart.
+	project_save: ({ asset_ids }) => asset_ids !== undefined
+}
+
+/** An image taken off a page is deleted for good. */
+const removesOne = (media: unknown) =>
+	Array.isArray(media) && media.some((one) => isObject(one) && one.remove === true)
+
 /** Every text of a recipe, with where it is. */
 export function textsOfGuide(guide: Guide): [where: string, texts: Texts][] {
 	return [
@@ -198,13 +216,14 @@ function checkStep(
  */
 /** Whether an agent must have a clear yes of the user before this call. The command `gripforge call` asks for it. */
 export function needsYes(
-	tool: Pick<Tool, 'access' | 'input' | 'annotations'>,
+	tool: Pick<Tool, 'name' | 'access' | 'input' | 'annotations'>,
 	given: Record<string, unknown>
 ): boolean {
-	const { access, input, annotations } = tool
+	const { name, access, input, annotations } = tool
 	const twoSteps = isObject(input.properties) && 'confirm' in input.properties
 	if ('confirm' in given) return true
-	if (ARGUMENTS_WITH_YES.some((name) => name in given && given[name] !== false)) return true
+	if (ARGUMENTS_WITH_YES.some((one) => one in given && given[one] !== false)) return true
+	if (Object.hasOwn(CALLS_WITH_YES, name) && CALLS_WITH_YES[name]!(given)) return true
 	// Reading changes nothing, whatever the scope that it takes: the list of a team is read with the scope `team`.
 	return !twoSteps && !annotations.readOnlyHint && SCOPES_WITH_YES.includes(access.scope)
 }

@@ -35,7 +35,7 @@ This is the public home of `@gripforgeai/mcp`, the client that connects an AI ag
 
 ## Work on it
 
-You need Node.js 22.13 or later.
+You need Node.js 22.18 or later.
 
 ```sh
 npm ci

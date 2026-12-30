@@ -7,7 +7,7 @@ aussi [AGENTS.md](AGENTS.md).
 
 ## Installer
 
-Node.js 22.13 ou plus récent, et npm. Rien d'autre, sauf pour [apps/studio-window](apps/studio-window/README.md), qui
+Node.js 22.18 ou plus récent, et npm. Rien d'autre, sauf pour [apps/studio-window](apps/studio-window/README.md), qui
 demande Rust : `rustup` installe seul la bonne version.
 
 ```sh

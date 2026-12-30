@@ -21,7 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24]
+        # The oldest version that the package accepts, then the newest of each.
+        node: ['22.13.0', 22, 24]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,8 +33,12 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
 
+      # A tool of the checks asks for a newer Node.js than the package does: only the oldest version lets it through. What the
+      # program ships must not: see the last step.
       - name: Install
         run: npm ci --ignore-scripts --no-audit --no-fund
+        env:
+          npm_config_engine_strict: ${{ matrix.node != '22.13.0' }}
 
       - name: Format
         run: npm run format:check
@@ -64,6 +69,16 @@ jobs:
 
       - name: Test
         run: npm test
+
+      # As a user does, outside of this folder and its .npmrc: every version of the list must be accepted.
+      - name: Install the program alone
+        run: |
+          mkdir ../alone
+          npm pack --workspace packages/mcp --pack-destination ../alone
+          cd ../alone
+          npm init --yes
+          npm install --engine-strict --ignore-scripts --no-audit --no-fund ./*.tgz
+          npx --no-install gripforge help
 
   explorer:
     name: Explorer

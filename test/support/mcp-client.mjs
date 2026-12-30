@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import {
 	cpSync,
+	existsSync,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
@@ -10,11 +11,11 @@ import {
 	symlinkSync,
 	writeFileSync
 } from 'node:fs'
-import { findPackageJSON } from 'node:module'
+import { createRequire } from 'node:module'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { answerChecker } from './answers.mjs'
@@ -150,10 +151,16 @@ export function installProgram(t, manifest) {
 	cpSync(packageFile, join(folder, 'package.json'))
 	cpSync(join(dirname(packageFile), 'bin'), join(folder, 'bin'), { recursive: true })
 	const { dependencies } = JSON.parse(readFileSync(packageFile, 'utf8'))
+	const { resolve } = createRequire(packageFile)
 	for (const name of Object.keys(dependencies)) {
+		// Not findPackageJSON: it came after the oldest version of Node.js that is accepted.
+		const found = resolve
+			.paths(name)
+			.map((modules) => join(modules, name))
+			.find((one) => existsSync(join(one, 'package.json')))
 		const target = join(folder, 'node_modules', name)
 		mkdirSync(dirname(target), { recursive: true })
-		symlinkSync(dirname(findPackageJSON(name, pathToFileURL(packageFile))), target, 'junction')
+		symlinkSync(found, target, 'junction')
 	}
 	if (manifest) writeFileSync(join(folder, 'bin/manifest.json'), JSON.stringify(manifest))
 	return join(folder, 'bin/gripforge-mcp.js')

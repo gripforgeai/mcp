@@ -8,6 +8,7 @@ import { contractWarning } from '@gripforgeai/mcp-core'
 import { LocalFailure } from '../local/index.js'
 import type { Program } from '../program.js'
 import { CliError, EXIT, type Cli, type Command, type Text } from './cli.js'
+import { passSignals } from './signals.js'
 
 type Sdk = Program['sdk']
 
@@ -215,13 +216,7 @@ function handOver(program: string, args: string[], env: NodeJS.ProcessEnv): Prom
 			env: { ...env, GRIPFORGE_API_KEY: undefined },
 			stdio: 'inherit'
 		})
-		const pass = (signal: NodeJS.Signals) => child.kill(signal)
-		// A terminal gives Ctrl+C to both: the command decides, this program waits for it.
-		const wait = process.stdin.isTTY ? () => {} : pass
-		process.on('SIGINT', wait).on('SIGTERM', pass).on('SIGHUP', pass)
-		const over = () => {
-			process.off('SIGINT', wait).off('SIGTERM', pass).off('SIGHUP', pass)
-		}
+		const over = passSignals(child)
 		child.once('error', (error) => {
 			over()
 			failed(error)
