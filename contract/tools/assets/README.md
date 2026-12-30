@@ -1,6 +1,6 @@
 # assets
 
-Assets of the user and of the community. Available from version 1.0.0, which is not out yet.
+Assets of the user and of the community. Available from version 1.0.0.
 
 - [asset_search](asset_search.tool.json): finds assets, with the filters of the site. `proposals` lists the
   images proposed by a generation and not kept yet.
@@ -278,8 +278,7 @@ Some arguments only work together or with one `scope`: their description says so
 condition at the top of an input schema. A wrong mix answers `validation.failed`: `asset_add` with both `community_id` and
 `asset_id`, or with neither; `project_save` with `"none"` and anything else than `asset_ids`, or with neither `project_id` nor `name`.
 
-**Français.** Les assets de l'utilisateur et de la communauté. Disponibles à partir de la version 1.0.0, qui n'est
-pas encore sortie.
+**Français.** Les assets de l'utilisateur et de la communauté. Disponibles à partir de la version 1.0.0.
 
 - [asset_search](asset_search.tool.json) : trouve des assets, avec les filtres du site. `proposals` liste les
   images proposées par une génération et pas encore gardées.

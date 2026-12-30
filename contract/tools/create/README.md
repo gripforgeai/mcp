@@ -1,6 +1,6 @@
 # create
 
-Generations and asset processes. Available from version 1.0.0, which is not out yet.
+Generations and asset processes. Available from version 1.0.0.
 
 1. [generator_list](generator_list.tool.json): what can be generated, or what applies to an asset. `use` is one sentence per
    generator: what it is for and on what it works. It may be absent: no server gives it yet.
@@ -58,8 +58,7 @@ Most generators create an asset or a new version. Some create none: `result` is 
 HUD theme or the elements found in a HUD image. The finished job carries them in `result.values`, whose content
 depends on the generator: the examples of [job_get](../jobs/job_get.tool.json) show both.
 
-**Français.** Les générations et les traitements d'asset. Disponibles à partir de la version 1.0.0, qui n'est pas
-encore sortie.
+**Français.** Les générations et les traitements d'asset. Disponibles à partir de la version 1.0.0.
 
 1. [generator_list](generator_list.tool.json) : ce qui peut être généré, ou ce qui s'applique à un asset. `use` est une phrase
    par générateur : à quoi il sert et sur quoi il marche. Il peut manquer : aucun serveur ne le donne encore.

@@ -1,6 +1,6 @@
 # docs
 
-The documentation, read on demand instead of all at once. Available from version 1.0.0, which is not out yet.
+The documentation, read on demand instead of all at once. Available from version 1.0.0.
 
 - [doc_search](doc_search.tool.json): finds pages, one line each.
 - [doc_get](doc_get.tool.json): reads a page. A long one gives its sections first.
@@ -20,8 +20,8 @@ the categories, the main types of each one, the tags in use, and the license cod
 `doc_search` with "asset labels" must always find it, in both languages: `asset_update` and the refusals of a code that does
 not exist send an agent there.
 
-**Français.** La documentation, lue à la demande plutôt que d'un coup. Disponibles à partir de la version 1.0.0,
-qui n'est pas encore sortie. [doc_search](doc_search.tool.json) trouve des pages, une ligne chacune.
+**Français.** La documentation, lue à la demande plutôt que d'un coup. Disponibles à partir de la version 1.0.0.
+[doc_search](doc_search.tool.json) trouve des pages, une ligne chacune.
 [doc_get](doc_get.tool.json) lit une page ; une page longue donne d'abord ses sections.
 
 Les pages de réglages (`docs/reference/fr/settings-….md`) font partie de ce qui est servi, dans les deux langues. C'est le

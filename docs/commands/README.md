@@ -5,8 +5,9 @@ The package [@gripforgeai/mcp](../../packages/mcp/README.md) gives two commands,
 - `gripforge-mcp`, without argument, is what an agent starts;
 - `gripforge <command>` is for you, or for a script.
 
-> **Not published yet.** From the source, after `npm ci` and `npm run build`, write
-> `node <repository>/packages/mcp/bin/gripforge-mcp.js` in place of `gripforge`. Once the version is out,
+> From the [archive](../../packages/mcp/zip/README.md), write `node <folder>/gripforge-mcp/gripforge-mcp.mjs` in place of
+> `gripforge`. From the source, after `npm ci` and `npm run build`, write
+> `node <repository>/packages/mcp/bin/gripforge-mcp.js`. The package is not on npm yet: once it is,
 > `npm install -g @gripforgeai/mcp` will give the command.
 
 | Command                          | What it does                                           | Example                                           |
@@ -83,8 +84,9 @@ An agent, or a command of the SDK, gives its own exit code.
 Le paquet [@gripforgeai/mcp](../../packages/mcp/README.md) donne deux commandes, qui sont le même programme : `gripforge-mcp`,
 sans argument, est ce que lance un agent ; `gripforge <commande>` est pour vous, ou pour un script.
 
-> **Pas encore publié.** Depuis les sources, après `npm ci` et `npm run build`, écrire
-> `node <dépôt>/packages/mcp/bin/gripforge-mcp.js` à la place de `gripforge`. Une fois la version sortie,
+> Depuis l'[archive](../../packages/mcp/zip/README.fr.md), écrire `node <dossier>/gripforge-mcp/gripforge-mcp.mjs` à la place de
+> `gripforge`. Depuis les sources, après `npm ci` et `npm run build`, écrire
+> `node <dépôt>/packages/mcp/bin/gripforge-mcp.js`. Le paquet n'est pas encore sur npm : une fois qu'il y sera,
 > `npm install -g @gripforgeai/mcp` donnera la commande.
 
 - `gripforge connect <agent>` relie un agent à GripForge, `gripforge disconnect <agent>` le défait.

@@ -1,7 +1,7 @@
 # space
 
 - [account_get](account_get.tool.json): account, space and storage of the key, and what pays a generation.
-  Available from version 1.0.0, which is not out yet.
+  Available from version 1.0.0.
 - [account_update](account_update.tool.json): chooses what pays first, and from when to be warned.
 - [member_list](member_list.tool.json), [member_save](member_save.tool.json) and [member_delete](member_delete.tool.json):
   the team of the space of the key. See "The team" below.
@@ -89,7 +89,7 @@ In the examples, `given: "team"` is a space with its owner, the account of the k
 a member nor invited.
 
 **Français.** [account_get](account_get.tool.json) : compte, espace et stockage de la clé, et ce qui paie une génération.
-Disponible à partir de la version 1.0.0, qui n'est pas encore sortie. Le paquet local annonce sa version
+Disponible à partir de la version 1.0.0. Le paquet local annonce sa version
 dans l'en-tête `User-Agent: gripforge-mcp/<version>` de ses requêtes : `client` en vient, et dit s'il en existe une
 plus récente. Le serveur la compare à la version du contrat qu'il sert. Un programme plus récent que le serveur
 reçoit sa propre version dans `latest`, et `outdated` vaut false : il n'est jamais invité à reculer. Un autre

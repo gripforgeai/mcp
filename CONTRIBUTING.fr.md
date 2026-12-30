@@ -2,7 +2,7 @@
 
 [English version](CONTRIBUTING.md)
 
-Le dépôt est en reconstruction : son état est dans [README.fr.md](README.fr.md). Les agents IA suivent
+L'état du dépôt est dans [README.fr.md](README.fr.md). Les agents IA suivent
 aussi [AGENTS.md](AGENTS.md).
 
 ## Installer

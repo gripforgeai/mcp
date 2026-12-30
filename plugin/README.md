@@ -1,8 +1,8 @@
 # plugin
 
 A plugin for the clients that load plugins and skills. It brings the local program and one skill per recipe, so that the right
-recipe is loaded by itself when a task starts. **It is not published**: it will be, with version 1.0.0 of the package, which is
-not out yet. Until then `.mcp.json` names a version that npm does not have.
+recipe is loaded by itself when a task starts. **It is not published yet**: `.mcp.json` starts the package from npm, which
+does not have this version yet.
 
 Everything here is written by `npm run gen`, except the two `README.md`: never edit it.
 
@@ -19,8 +19,8 @@ server, the descriptions of the tools, and the same recipes with `doc_get`. Noth
 is installed grows old, so it holds no price, and it tells the agent where the latest version of its text is.
 
 **Français.** Un plugin pour les clients qui chargent des plugins et des skills. Il apporte le programme local et un skill par
-recette, pour que la bonne recette se charge d'elle-même au début d'une tâche. **Il n'est pas publié** : il le sera avec la
-version 1.0.0 du paquet, qui n'est pas sortie ; d'ici là `.mcp.json` nomme une version que npm n'a pas. Tout ici est écrit par
+recette, pour que la bonne recette se charge d'elle-même au début d'une tâche. **Il n'est pas encore publié** :
+`.mcp.json` lance le paquet depuis npm, qui n'a pas encore cette version. Tout ici est écrit par
 `npm run gen`, sauf les deux `README.md` : ne jamais le modifier. `.claude-plugin/plugin.json` porte le nom, la version et la
 description ; `.mcp.json` dit comment lancer le programme local, à cette même version, avec la clé lue dans
 `GRIPFORGE_API_KEY` ; [skills/](skills/README.md) porte un skill d'entrée et un par recette du

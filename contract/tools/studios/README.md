@@ -1,7 +1,7 @@
 # studios
 
 - [studio_open](studio_open.tool.json): gives the address that opens an asset in its studio, on the tab and with the
-  settings asked for. Available from version 1.0.0, which is not out yet.
+  settings asked for. Available from version 1.0.0.
 
 One tool, not one per studio: the category of the asset says which one opens. The server writes the address; the agent
 gives a tab and names of settings, from closed lists. Two ways, that the server chooses:
@@ -45,7 +45,7 @@ not. A page where the user signs in never opens in that window. That package doe
 without a graphical session. The README of `packages/mcp` shows both answers: the examples here are those of the server.
 
 **Français.** [studio_open](studio_open.tool.json) : donne l'adresse qui ouvre un asset dans son studio, sur
-l'onglet et avec les réglages demandés. Disponible à partir de la version 1.0.0, qui n'est pas encore sortie. Un
+l'onglet et avec les réglages demandés. Disponible à partir de la version 1.0.0. Un
 seul outil, pas un par studio : la catégorie de l'asset dit lequel s'ouvre. Le serveur écrit l'adresse ; l'agent
 donne un onglet et des noms de réglages, pris dans des listes fermées. Deux voies, que le serveur choisit :
 
