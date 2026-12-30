@@ -303,10 +303,15 @@ mod tests {
 			Self(tempfile::tempdir().unwrap())
 		}
 
+		/// Written by another process. Linux refuses to start a program that a process still has open for writing, and
+		/// a test that starts one at the same moment hands it, for an instant, every file that is open here.
 		fn file(&self, path: &str, text: &str) -> PathBuf {
 			let path = self.0.path().join(path);
 			fs::create_dir_all(path.parent().unwrap()).unwrap();
-			fs::write(&path, text).unwrap();
+			let draft = self.0.path().join("draft");
+			fs::write(&draft, text).unwrap();
+			let copied = Command::new("cp").arg(&draft).arg(&path).status().unwrap();
+			assert!(copied.success());
 			fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
 			path
 		}
