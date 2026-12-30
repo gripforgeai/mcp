@@ -138,7 +138,7 @@ test('an agent reads that the hosting may be closed before it chooses, not only 
 			argument.description,
 			/[Mm]ay not be open yet: on server\.closed, tell the user, stop\./
 		)
-		assert.match(argument['x-fr'], /[Pp]eut-être pas (?:encore )?ouvert/)
+		assert.match(argument['x-fr'], /[Pp]eut-être pas encore ouvert/)
 		assert.match(argument['x-fr'], /si server\.closed, le dire/)
 	}
 })

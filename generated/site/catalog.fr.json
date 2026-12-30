@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:9c0812154ae4949b8f19d05fe17bf9661d0fa2468d7d8cb4138044d747527e02",
+  "fingerprint": "sha256:501c96810ab8e7c96a842f4e9dbadafa91fa7b0846166e884bccca21759440ba",
   "language": "fr",
   "categories": [
     {
@@ -14322,7 +14322,7 @@
               "name": "command",
               "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\" | \"share\" | \"unshare\" | \"stop\" | \"set_server\" | \"start_server\" | \"stop_server\" | \"back_up_server\" | \"restore_server\"",
               "required": true,
-              "description": "share : portée publish en plus. stop : la construction. set_, start_server : spend aussi. …_server : peut-être pas ouvert ; si server.closed, le dire, arrêter."
+              "description": "share : portée publish en plus. stop : la construction. set_, start_server : spend. …_server : peut-être pas encore ouvert ; si server.closed, le dire, arrêter."
             },
             {
               "name": "game_id",
