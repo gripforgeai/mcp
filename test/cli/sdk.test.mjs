@@ -60,7 +60,10 @@ test('a list of versions that cannot be read is a failure, not an empty list', O
 	isBroken = true
 	const typed = await run(['sdk', 'versions'])
 	assert.equal(typed.code, 1)
-	assert.match(typed.err, /could not be read\. \(versions\.json: HTTP 404\)\nCheck the connection/)
+	assert.match(
+		typed.err,
+		/could not be read\. \(versions\.json: HTTP 404\)\nCheck the connection/
+	)
 	assert.doesNotMatch(typed.out, /none/)
 	assert.match(typed.out, /Installed:\n {2}v1\.1\.0/, 'what is installed is still said')
 	const script = await run(['sdk', 'versions', '--json'])
