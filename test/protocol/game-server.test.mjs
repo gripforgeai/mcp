@@ -39,9 +39,8 @@ function fakeServer({ price = 0.25, balance = 40, agreed = true } = {}) {
 		Object.entries(prices()).some(([name, price]) => price > server.agreement[name])
 	const state = () => {
 		const { agreement, settings } = server
-		const autoWake = settings.autoWake && !needsAgreement()
 		return {
-			...{ state: server.state, reason: null, settings: { ...settings, autoWake } },
+			...{ state: server.state, reason: null, settings },
 			...{
 				address: null,
 				version: 'v3',
@@ -126,7 +125,7 @@ function fakeServer({ price = 0.25, balance = 40, agreed = true } = {}) {
 	return {
 		server,
 		playerArrives() {
-			if (state().settings.autoWake) server.state = 'starting'
+			if (server.settings.autoWake && !needsAgreement()) server.state = 'starting'
 		},
 		answers: {
 			game_save: (input) => commands[input.command](input),
@@ -164,7 +163,8 @@ test('online for free: no player opens the server, and nothing is paid, before t
 	fake.playerArrives()
 	const before = await read('state')
 	assert.deepEqual([before.state, before.needsAgreement], ['off', true])
-	assert.equal(before.settings.autoWake, false)
+	// The choice of the user is kept as it is: needsAgreement is what keeps the server closed.
+	assert.equal(before.settings.autoWake, true)
 	assert.equal((await act('start_server')).error.code, 'server.agreement_needed')
 
 	const settings = { machine: 'small', region: 'europe', capDay: 5 }
