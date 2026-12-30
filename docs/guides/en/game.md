@@ -254,7 +254,7 @@ Read it with `game_list` and its `game_id`: `details.page`. Change it with `game
 
 ## Publish the game
 
-When `game_publish` is in your list. One publication is one numbered version of the game as it is now, frozen from one commit: one archive, always in the same form, with one target or several among `web`, `windows`, `macos`, `linux`, `apk` and `aab` (both Android). It is built again from the commit: an archive made on this computer is not taken.
+When `game_publish` is in your list. One publication is one numbered version of the game as it is now, frozen from one commit: one archive, always in the same form, with one target or several among `web`, `windows`, `macos`, `linux`, `apk`, `aab` (both Android) and `server`. It is built again from the commit: an archive made on this computer is not taken.
 
 1. Read the game with `game_list` and its `game_id`: `publication.targets` gives the state and the price of each target. `unavailable` cannot be asked for: say why with its `note`, without a date. `running` and `ready` are already asked for.
 2. Ask which ones the user wants. Do not add any.
@@ -263,6 +263,8 @@ When `game_publish` is in your list. One publication is one numbered version of 
 5. After a clear yes, call again with `confirm`, within 15 minutes, then `job_get`. If the game or a price has changed, the answer is `revision_stale`: read again, tell again. `game_list` then gives the archive (its link lasts 10 minutes: read again for a new one), its SHA-256, and `play_url` once the game is online.
 
 A target that fails has a `reason`, and its credits are given back; the others are kept. As long as the game has not changed, asking for another target completes the same version, and only that target is paid. Once it has changed, it is a new version.
+
+**The server.** `server` is there where servers are open, and `available` only for a game that has one: any other shows `game.export_no_server`. It is built and paid like the others, never goes in the archive, and does not open by itself. Offer it with `web`: without it, `share` puts the game online and the warning `studio.server_absent` says what is missing. If players already use the server of the version online, `share` is refused with `studio.server_missing` until the one of this version is built. A `web` built without its server is built again with it: ask for both, or the answer is `game.export_server_late`.
 
 **Then, online.** Publishing gives the archive and puts nothing online by itself. Never stop there: as soon as `web` is `ready`, give the archive and offer to put the game online. Say it is free, and that anyone with the link will be able to play, and to see the page of the game. If the game has a server, this opens and pays nothing: the warning `server.agreement_needed` says that players wait for it, see `the-server-of-the-game`. After a clear yes, `game_save` with `share` and `base`, the `head` they saw; then give `play_url` of `game_list`. As it makes the game public, the key also needs the scope `publish`; `unshare` does not. `unshare` takes it off, after a clear yes too. Both are free.
 

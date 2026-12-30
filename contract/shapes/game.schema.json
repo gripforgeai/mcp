@@ -1835,7 +1835,7 @@
       "properties": {
         "target": {
           "type": "string",
-          "enum": ["web", "windows", "macos", "linux", "apk", "aab"]
+          "enum": ["web", "windows", "macos", "linux", "apk", "aab", "server"]
         },
         "state": {
           "type": "string",

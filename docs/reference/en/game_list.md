@@ -68,7 +68,7 @@ Games kept on GripForge. With game_id: one in full, with its prices, or its host
 | `details.publication.version` | `integer \| null` | yes | Null: not published as it is. |
 | `details.publication.commit` | `string \| null` | yes |  |
 | `details.publication.targets` | `object[]` | yes | unavailable: not to ask for. reason: why, or the last failure. |
-| `details.publication.targets[].target` | `"web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab"` | yes |  |
+| `details.publication.targets[].target` | `"web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab" \| "server"` | yes |  |
 | `details.publication.targets[].state` | `"available" \| "unavailable" \| "running" \| "ready"` | yes |  |
 | `details.publication.targets[].credits` | `number \| null` | yes |  |
 | `details.publication.targets[].note` | `string` | yes |  |

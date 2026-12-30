@@ -923,8 +923,15 @@
     {
       "code": "studio.server_missing",
       "how_to_fix": {
-        "en": "This game has a server, which is not built for this version, and nothing new was put online. It is built from the page of the game, on the site: give the user its url, then call game_save again.",
-        "fr": "Ce jeu a un serveur, qui n'est pas construit pour cette version, et rien de nouveau n'est mis en ligne. Il se construit sur la page du jeu, sur le site : donner son url à l'utilisateur, puis rappeler game_save."
+        "en": "Players are using the server of the version online, and the one of this version is not built: the game online stays as it is. Tell the user. For the game as it is now, offer game_publish with web and server, whose cost is told first, then call share again. For an older version, go back to it in the game first, with roll_back.",
+        "fr": "Des joueurs utilisent le serveur de la version en ligne, et celui de cette version n'est pas construit : le jeu en ligne reste tel qu'il est. Le dire à l'utilisateur. Pour le jeu actuel, proposer game_publish avec web et server, dont le coût est dit d'abord, puis rappeler share. Pour une ancienne version, revenir d'abord à elle dans le jeu, par roll_back."
+      }
+    },
+    {
+      "code": "studio.server_absent",
+      "how_to_fix": {
+        "en": "The game is online: tell the user what does not work yet. Current version of the game: offer to build its server, with game_publish and server, with no need to put it online again. Older version: go back to it in the game first, with roll_back, or keep the current game; build web and server, then put it online with share. The cost is told first.",
+        "fr": "Le jeu est en ligne : dire à l'utilisateur ce qui ne marche pas encore. Version actuelle du jeu : proposer de construire son serveur, par game_publish avec server, sans la remettre en ligne ensuite. Ancienne version : revenir d'abord à elle dans le jeu, par roll_back, ou garder le jeu actuel ; construire web et server, puis le mettre en ligne par share. Le coût est dit d'abord."
       }
     },
     {
@@ -1056,8 +1063,8 @@
     {
       "code": "game.export_server_late",
       "how_to_fix": {
-        "en": "The web version of this game was built without its server, so both have to be built together, and nothing was started nor charged. It is done from the page of the game, on the site, where the cost of both is shown: give the user its url.",
-        "fr": "La version web de ce jeu a été construite sans son serveur : les deux doivent être construits ensemble, et rien n'a été lancé ni débité. Cela se fait sur la page du jeu, sur le site, qui montre le coût des deux : donner son url à l'utilisateur."
+        "en": "The web version of this game was built without its server, so both have to be built together, and nothing was started nor charged. Tell the user, and if they want it, call game_publish again with web and server: the cost of both is told first.",
+        "fr": "La version web de ce jeu a été construite sans son serveur : les deux doivent être construits ensemble, et rien n'a été lancé ni débité. Le dire à l'utilisateur et, s'il le veut, rappeler game_publish avec web et server : le coût des deux est dit d'abord."
       }
     },
     {

@@ -254,7 +254,7 @@ La lire avec `game_list` et son `game_id` : `details.page`. La changer avec `gam
 
 ## Publier le jeu
 
-Quand `game_publish` est dans votre liste. Une publication est une version numérotée du jeu tel qu'il est maintenant, figée depuis un commit : une seule archive, toujours à la même forme, avec une ou plusieurs cibles parmi `web`, `windows`, `macos`, `linux`, `apk` et `aab` (les deux pour Android). Elle est reconstruite depuis le commit : une archive faite sur ce poste n'est pas prise.
+Quand `game_publish` est dans votre liste. Une publication est une version numérotée du jeu tel qu'il est maintenant, figée depuis un commit : une seule archive, toujours à la même forme, avec une ou plusieurs cibles parmi `web`, `windows`, `macos`, `linux`, `apk`, `aab` (les deux pour Android) et `server`. Elle est reconstruite depuis le commit : une archive faite sur ce poste n'est pas prise.
 
 1. Lire le jeu avec `game_list` et son `game_id` : `publication.targets` donne l'état et le prix de chaque cible. `unavailable` ne se demande pas : dire pourquoi avec sa `note`, sans date. `running` et `ready` sont déjà demandées.
 2. Demander lesquelles l'utilisateur veut. N'en ajouter aucune.
@@ -263,6 +263,8 @@ Quand `game_publish` est dans votre liste. Une publication est une version numé
 5. Après un oui clair, rappeler avec `confirm`, dans les 15 minutes, puis `job_get`. Si le jeu ou un prix a changé, la réponse est `revision_stale` : relire, redire. `game_list` donne ensuite l'archive (son lien vaut 10 minutes : relire pour en avoir un neuf), son SHA-256, et `play_url` une fois le jeu en ligne.
 
 Une cible qui échoue a une `reason`, et ses crédits sont rendus ; les autres sont gardées. Tant que le jeu n'a pas changé, demander une autre cible complète la même version, et seule cette cible est payée. Une fois qu'il a changé, c'est une nouvelle version.
+
+**Le serveur.** `server` est là où les serveurs sont ouverts, et `available` seulement pour un jeu qui en a un : tout autre montre `game.export_no_server`. Il se construit et se paie comme les autres, ne va jamais dans l'archive, et ne s'ouvre pas tout seul. Le proposer avec `web` : sans lui, `share` met le jeu en ligne et l'avertissement `studio.server_absent` dit ce qui manque. Si des joueurs utilisent déjà le serveur de la version en ligne, `share` est refusé avec `studio.server_missing` tant que celui de cette version n'est pas construit. Un `web` construit sans son serveur se reconstruit avec lui : demander les deux, sinon la réponse est `game.export_server_late`.
 
 **Ensuite, en ligne.** Publier donne l'archive et ne met rien en ligne tout seul. Ne jamais s'arrêter là : dès que `web` est `ready`, donner l'archive et proposer de mettre le jeu en ligne. Dire que c'est gratuit, et que toute personne qui a le lien pourra jouer, et voir la page du jeu. Si le jeu a un serveur, cela n'ouvre et ne paie rien : l'avertissement `server.agreement_needed` dit que les joueurs l'attendent, voir `the-server-of-the-game`. Après un oui clair, `game_save` avec `share` et `base`, le `head` qu'il a vu ; puis donner `play_url` de `game_list`. Comme cela rend le jeu public, la clé doit avoir aussi la portée `publish` ; pas pour `unshare`. `unshare` le retire, après un oui clair aussi. Les deux sont gratuits.
 

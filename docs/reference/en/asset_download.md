@@ -41,12 +41,12 @@ Save the files of an asset in a folder of this computer. Each file is checked be
 | `asset.category` | `string` | yes | 3d, texture, sky, hud, animation… |
 | `asset.studio_url` | `string \| null` | no |  |
 | `asset.proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `files` | `object[]` | yes | Files saved. |
+| `files` | `object[]` | yes |  |
 | `files[].file_id` | `string` | yes |  |
 | `files[].role` | `string` | yes |  |
-| `files[].path` | `string` | yes | Where the file was saved. |
+| `files[].path` | `string` | yes |  |
 | `files[].size_bytes` | `integer` | yes |  |
-| `files[].sha256` | `string` | yes | Fingerprint of what was saved. |
+| `files[].sha256` | `string` | yes |  |
 | `files[].verified` | `boolean` | yes | False: no fingerprint was given, only the size was checked. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |

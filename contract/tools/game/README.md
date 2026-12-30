@@ -98,11 +98,14 @@ Four tools, and no more: reading, changing, publishing, and the folder of the co
 - **`game.simpler`.** A warning of `game_plan` and `generation_start`: `message` lists what is simpler or postponed. It is
   told to the user, and nothing is asked.
 - **Publishing.** The game as it is now: the server freezes its commit and numbers the version, so neither is an argument. One
-  archive, several targets among `web`, `windows`, `macos`, `linux`, `apk`, `aab`. `game_list` gives the state and the price of each: only the
+  archive, several targets among `web`, `windows`, `macos`, `linux`, `apk`, `aab`, `server`. `game_list` gives the state and the price of each: only the
   server says which ones are open. The others are `unavailable`, with a `reason` (coming soon, no price yet, service down), never free. The price of each target asked for is in
   `confirmation.parts`, their sum in `credits`, and the offer holds for 15 minutes. As long as the game has not changed, another target completes the same
   version and only that one is paid. Always in credits here: `game.first_free` says that the first game for the web is free on the site,
   and gives the link. Sending the same `confirm` twice pays once, so there is no `idempotency_key`.
+- **`server`**, a target of `game_publish`: the online server of a game that has one, where servers are open. Paid and agreed to like the others, never in the archive.
+  Where it is not open, `game_list` does not show it and asking for it is refused with `game.export_soon`. `share` without it puts the game online with the warning
+  `studio.server_absent`; it is refused, `studio.server_missing`, only when the version online already has a server, whose players would lose it.
 - **A target that fails** does not take the others with it: it has a `reason`, one of the `game.export_…` codes of
   [errors.json](../../errors.json), and its credits are given back.
 - **No game is refused for being too ambitious.** What is assumed, simplified or postponed comes with the free plan (`assumptions` and `later`, beside `plan`, so that a plan
@@ -179,7 +182,7 @@ générateur, avec `generation_start` ; `buildParams` et `built` de [game.schema
 `result.values`, et sauf pour la première construction d'un jeu vide, le résultat est une branche à accepter. `sources` nomme les autres
 jeux et les assets où puiser : lus, jamais modifiés. Une publication est le jeu tel qu'il est
 maintenant : le serveur fige le commit et numérote la version, donc aucun des deux n'est un argument. Une archive, plusieurs cibles parmi `web`,
-`windows`, `macos`, `linux`, `apk`, `aab`. `game_list` donne l'état et le prix de chacune : le serveur seul dit lesquelles sont ouvertes, les autres
+`windows`, `macos`, `linux`, `apk`, `aab`, `server`. `game_list` donne l'état et le prix de chacune : le serveur seul dit lesquelles sont ouvertes, les autres
 sont `unavailable`, avec une `reason` (bientôt, pas encore de prix, service arrêté), jamais gratuites. Le prix de chaque cible demandée est dans `confirmation.parts`, et l'offre vaut
 15 minutes. Tant que le jeu n'a pas changé, une autre cible complète la même version et se paie seule. Toujours en crédits ici : `game.first_free`
 dit que le premier jeu pour le web est gratuit sur le site, avec le lien. Le même `confirm` envoyé deux fois paie une fois : pas
@@ -194,6 +197,9 @@ n'est pas prête. `studio.share_unavailable` : le serveur ne peut pas encore met
 répondrait : `allowed`, `can_push`, la `reason` et l'`url` ; `unlock_credits` est null tant qu'aucun prix n'est fixé, et le déblocage est alors
 indisponible, jamais gratuit. `game.simpler`, avertissement de `game_plan` et `generation_start` : `message` liste ce qui est
 plus simple ou reporté. Le dire à l'utilisateur, sans rien demander.
+`server`, cible de `game_publish` : le serveur en ligne d'un jeu qui en a un, là où les serveurs sont ouverts. Payé et accepté comme les autres, jamais dans l'archive. Là où il
+n'est pas ouvert, `game_list` ne le montre pas et le demander est refusé avec `game.export_soon`. Sans lui, `share` met le jeu en ligne avec l'avertissement
+`studio.server_absent` ; le refus `studio.server_missing` n'arrive que si la version en ligne a déjà un serveur, que ses joueurs perdraient.
 `game_project.merged_to_try`, avertissement d'`accept` : le changement est fusionné, et les deux côtés ont pris le même nom ou la même touche quelque part. `message` dit où.
 `stop`, de `game_save`, met fin à la construction en cours du jeu, qui que ce soit qui l'ait lancée dans l'espace : ce programme, le site, un autre agent. La réponse vient une fois
 l'arrêt écrit : plus rien ne part tout seul. Les étapes déjà faites restent dans le jeu, ou dans la branche de la modification. Une modification prête, qui attend un oui, n'est pas touchée. Rien en cours : `studio.nothing_to_stop`. Encore en train de démarrer : `studio.build_starting`, à rappeler un instant après. La clé a besoin de `write` ; limitée à un projet, elle n'arrête

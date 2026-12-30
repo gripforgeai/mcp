@@ -122,7 +122,7 @@ test('the page of a game is read and changed as the one of an asset, and costs n
 test('one publication takes several targets, and its cost gives the price of each', () => {
 	const publish = asks('game_publish')
 	const base = { game_id: 'g1' }
-	const targets = ['web', 'windows', 'macos', 'linux', 'apk', 'aab']
+	const targets = ['web', 'windows', 'macos', 'linux', 'apk', 'aab', 'server']
 	assert.deepEqual(publish({ ...base, targets }), [])
 	assert.deepEqual(contract.shapes['game/target'].properties.target.enum, targets)
 	// The server freezes the game as it is and numbers the version: nobody chooses either.
@@ -141,6 +141,24 @@ test('one publication takes several targets, and its cost gives the price of eac
 	// Always in credits: an included creation never pays a publication here.
 	assert.equal(output.confirmation.pays, 'credits')
 	assert.ok(errors.includes('game.export_soon'))
+})
+
+test('the server of a game is asked for like any target, and going online without it is said', () => {
+	const text = (code) => contract.errors.find((error) => error.code === code).how_to_fix
+	for (const lang of ['en', 'fr']) {
+		// An agent can do what is advised: no detour by the site.
+		for (const code of [
+			'studio.server_missing',
+			'studio.server_absent',
+			'game.export_server_late'
+		])
+			assert.match(text(code)[lang], /game_publish.*web (and|et) server/, code)
+		for (const code of ['studio.server_missing', 'studio.server_absent'])
+			assert.ok(section('publish-the-game')[lang].includes(`\`${code}\``), code)
+	}
+	assert.match(text('studio.server_absent').en, /^The game is online/)
+	assert.match(text('studio.server_missing').en, /^Players are using the server/)
+	assert.ok(tool('game_save').errors.includes('studio.server_absent'))
 })
 
 test('a target without a price is unavailable, and every way to fail has its text', () => {
