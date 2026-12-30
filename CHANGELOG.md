@@ -4,7 +4,9 @@ Versions follow semantic versioning. Dates are written year-month-day.
 
 ## Unreleased
 
-The client is being rebuilt from an empty repository. Nothing is usable yet.
+## 1.0.0 - 2026-12-31
+
+The client was rebuilt from an empty repository.
 
 - Removed: the code of the 0.1.x versions. It stays in the Git history and on npm.
 - Added: empty packages, checks of the public repository, tests, continuous integration.

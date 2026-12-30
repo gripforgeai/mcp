@@ -2,9 +2,8 @@
 
 [Version française](README.fr.md)
 
-> **This repository is being rebuilt.** The [local program](packages/mcp/README.md) of the next major version
-> is here and can be tried from the source, but neither the package nor the server that answers its tools is out
-> yet: there is nothing useful to install from this branch.
+> **Version 1.0.0 is a new client, written again from the start.** Its [local program](packages/mcp/README.md) comes as an
+> archive that only needs Node.js. The package on npm is still the previous client.
 
 This is the public home of `@gripforgeai/mcp`, the client that connects an AI agent to
 [GripForge](https://gripforge.ai) over the Model Context Protocol (MCP).

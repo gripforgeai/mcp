@@ -5,9 +5,8 @@ The program that connects an AI agent to [GripForge](https://gripforge.ai) over 
 passes the calls on to the server of GripForge. It also sends files or saves an asset when the agent asks for it:
 see [your files](#your-files). It installs the SDK of games and runs it: see [games on this computer](#games-on-this-computer). It can show a studio in a window: see [studio window](#studio-window).
 
-> **Not published, and not useful yet.** The version on npm (0.1.x) is the previous client: this page does not
-> describe it. This program works and knows the tools of version 1.0.0, but the server that answers them
-> is not out yet. What it lists with a key depends on the server.
+> **Version 1.0.0 comes as an archive, not on npm yet.** The version on npm (0.1.x) is the previous client: this page does not
+> describe it. What the program lists with a key depends on the server.
 
 ## Try it from the source
 
@@ -202,9 +201,8 @@ sur votre ordinateur et lui parle par l'entrée et la sortie standard ; le progr
 serveur de GripForge. Il envoie aussi des fichiers ou enregistre un asset quand l'agent le demande, et peut montrer un studio dans une
 fenêtre : voir plus bas.
 
-> **Ni publié, ni utile pour l'instant.** La version sur npm (0.1.x) est l'ancien client : cette page ne la
-> décrit pas. Ce programme marche et connaît les outils de la version 1.0.0, mais le serveur qui y répond n'est
-> pas encore sorti. Ce qu'il liste avec une clé dépend du serveur.
+> **La version 1.0.0 est livrée en archive, pas encore sur npm.** La version sur npm (0.1.x) est l'ancien client : cette page ne
+> la décrit pas. Ce que le programme liste avec une clé dépend du serveur.
 
 **L'essayer depuis les sources.** Il faut Node.js 22.18 ou plus récent. Lancer `npm ci` puis `npm run build`, régler
 `GRIPFORGE_API_KEY`, et relier Claude Code avec `node <dépôt>/packages/mcp/bin/gripforge-mcp.js connect claude` ; `codex`, `gemini` et
