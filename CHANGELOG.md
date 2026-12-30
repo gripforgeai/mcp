@@ -4,7 +4,16 @@ Versions follow semantic versioning. Dates are written year-month-day.
 
 ## Unreleased
 
-The client is being rebuilt from an empty repository. Nothing is usable yet.
+- Changed: the five planned tools for a game, `game_list`, `game_plan`, `game_save`, `game_publish` and `game_sync`, are declared
+  `preview`: they may still change, and are listed only by a server that has opened them. The local program does the same: without
+  a key, or when the server does not answer, it lists none of them, `game_sync` included.
+- Added: the manifest gives the ceilings of `tools/list` in `limits`, so that a server checks its own list with the same numbers.
+- Fixed: `gripforge sdk versions` ends with the exit code 1 when the list of the versions cannot be read. It said that none was
+  published, with the exit code 0. The installed versions are still given.
+
+## 1.0.0 - 2026-12-30
+
+The client was rebuilt from an empty repository.
 
 - Removed: the code of the 0.1.x versions. It stays in the Git history and on npm.
 - Added: empty packages, checks of the public repository, tests, continuous integration.
@@ -281,10 +290,6 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Fixed: `push` of `game_sync` gets Git LFS ready before Git reads any file. In a game that was empty when it was cloned, the first models went into
   the history itself. A commit that holds such a model is no longer sent: the error gives the command that undoes it, without
   touching a file, and keeps it in a branch `work/…`. With a `pre-push` hook of the user, which is never replaced, the big files are sent first.
-- Changed: the five planned tools for a game, `game_list`, `game_plan`, `game_save`, `game_publish` and `game_sync`, are declared
-  `preview`: they may still change, and are listed only by a server that has opened them. The local program does the same: without
-  a key, or when the server does not answer, it lists none of them, `game_sync` included.
-- Added: the manifest gives the ceilings of `tools/list` in `limits`, so that a server checks its own list with the same numbers.
 - Fixed: the studio window is waited for 35 seconds instead of 15, when the browser starts slowly. It was closed, and the user got the link.
 
 ## 0.1.168

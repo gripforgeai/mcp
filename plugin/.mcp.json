@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@gripforgeai/mcp@1.0.0-dev.0"
+        "@gripforgeai/mcp@1.0.0"
       ],
       "env": {
         "GRIPFORGE_API_KEY": "${GRIPFORGE_API_KEY}"

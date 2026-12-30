@@ -10,9 +10,12 @@ import { installProgram } from '#support/mcp-client.mjs'
 /** For what needs a version of the SDK: there is none for another system. */
 export const ONLY = { skip: process.platform !== 'linux' || process.arch !== 'x64' }
 
-/** @param {import('node:test').TestContext} t */
-export async function computer(t) {
-	const channel = await startFakeChannel(t)
+/**
+ * @param {import('node:test').TestContext} t
+ * @param {Parameters<typeof startFakeChannel>[1]} [options] of the channel
+ */
+export async function computer(t, options) {
+	const channel = await startFakeChannel(t, options)
 	const home = realpathSync(mkdtempSync(join(tmpdir(), 'gripforge-cli-')))
 	t.after(() => rmSync(home, { recursive: true, force: true }))
 	const program = installProgram(t)

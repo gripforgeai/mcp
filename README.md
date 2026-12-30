@@ -2,9 +2,8 @@
 
 [Version française](README.fr.md)
 
-> **This repository is being rebuilt.** The [local program](packages/mcp/README.md) of the next major version
-> is here and can be tried from the source, but neither the package nor the server that answers its tools is out
-> yet: there is nothing useful to install from this branch.
+> **Version 1.0.0 is a new client, written again from the start.** It comes as an archive that only needs Node.js: unzip it,
+> set your API key, and connect your agent. [How to install it](packages/mcp/zip/README.md).
 
 This is the public home of `@gripforgeai/mcp`, the client that connects an AI agent to
 [GripForge](https://gripforge.ai) over the Model Context Protocol (MCP).
@@ -13,10 +12,10 @@ This is the public home of `@gripforgeai/mcp`, the client that connects an AI ag
 
 - **The version on npm (0.1.x)** was built from the previous code. That code was removed from this
   branch; it stays readable in the Git history. The npm package itself is unchanged.
-- **The next version** will be a new major version. Its tools are described in the
+- **Version 1.0.0** is a new major version. Its tools are described in the
   [reference](docs/reference/en/README.md) of the tools: _Available_ means
   available from that version, and one marked _Planned_ comes later.
-- `server.json` is generated for the next version, and is sent nowhere until it is published.
+- `server.json` is generated for version 1.0.0, and has not been sent to any registry yet.
 - `smithery.yaml`, `glama.json` and `Dockerfile` still describe the previous version.
   The `Dockerfile` does not build on this branch, since it copies the previous code.
 

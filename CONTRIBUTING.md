@@ -34,7 +34,7 @@ npm run check
 
 ## Propose a change
 
-1. During the rebuild, start a `feat/<topic>` branch from `merge/clean_mcp` and open a **draft** pull
+1. Start a `feat/<topic>` branch from `merge/clean_mcp` and open a **draft** pull
    request towards `merge/clean_mcp`.
 2. Keep to one feature, with its tests and its documentation, in English and in French.
 3. Add a line to [CHANGELOG.md](CHANGELOG.md) when a user would notice the change.

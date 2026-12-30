@@ -34,7 +34,7 @@ puis `npm run explorer:test` et `npm run explorer:trial` depuis la racine.
 
 ## Proposer un changement
 
-1. Pendant la reconstruction, partir de `merge/clean_mcp` avec une branche `feat/<sujet>` et ouvrir une
+1. Partir de `merge/clean_mcp` avec une branche `feat/<sujet>` et ouvrir une
    PR **en brouillon** vers `merge/clean_mcp`.
 2. S'en tenir à une fonctionnalité, avec ses tests et sa documentation, en anglais et en français.
 3. Ajouter une ligne à [CHANGELOG.md](CHANGELOG.md) quand un utilisateur verrait la différence.

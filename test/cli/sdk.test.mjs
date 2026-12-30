@@ -46,6 +46,34 @@ test('install, versions and use go through the tools of the SDK', ONLY, async (t
 	assert.equal((await run(['sdk'])).code, 2)
 })
 
+test('a list of versions that cannot be read is a failure, not an empty list', ONLY, async (t) => {
+	let isBroken = false
+	const { channel, run } = await computer(t, {
+		disturb: (_request, response) => isBroken && response.writeHead(404).end()
+	})
+	const empty = await run(['sdk', 'versions'])
+	assert.equal(empty.code, 0, empty.err)
+	assert.match(empty.out, /Published:\n {2}none/)
+	channel.publish('v1.1.0')
+	assert.equal((await run(['sdk', 'install'])).code, 0)
+
+	isBroken = true
+	const typed = await run(['sdk', 'versions'])
+	assert.equal(typed.code, 1)
+	assert.match(
+		typed.err,
+		/could not be read\. \(versions\.json: HTTP 404\)\nCheck the connection/
+	)
+	assert.doesNotMatch(typed.out, /none/)
+	assert.match(typed.out, /Installed:\n {2}v1\.1\.0/, 'what is installed is still said')
+	const script = await run(['sdk', 'versions', '--json'])
+	assert.equal(script.code, 1)
+	const { ok, error, installed } = JSON.parse(script.out)
+	assert.equal(ok, false)
+	assert.equal(error.code, 'sdk.channel_unavailable')
+	assert.equal(installed[0].version, 'v1.1.0')
+})
+
 /** Says what it was given, on both outputs, and ends with the code it was asked for. */
 const ECHO = `
 import { readFileSync } from 'node:fs'

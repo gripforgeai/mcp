@@ -5,8 +5,8 @@
 Un programme qui ouvre **une fenêtre** sur une page de [GripForge](https://gripforge.ai) faite pour être intégrée, comme
 un studio, et s'arrête quand cette fenêtre est fermée.
 
-> **Pas encore utile.** Le client MCP de GripForge lance ce programme quand un agent ouvre un studio, mais le serveur qui
-> donne l'adresse de la page n'est pas encore sorti.
+Le client MCP de GripForge lance ce programme quand un agent ouvre un studio. Vous n'avez pas à le lancer vous-même. Sans lui,
+l'agent vous donne un lien vers le studio.
 
 ## Ce qu'il lui faut
 
