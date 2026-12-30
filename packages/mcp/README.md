@@ -11,7 +11,7 @@ see [your files](#your-files). It installs the SDK of games and runs it: see [ga
 
 ## Try it from the source
 
-You need Node.js 22.13 or later.
+You need Node.js 22.18 or later.
 
 ```sh
 npm ci
@@ -206,7 +206,7 @@ fenêtre : voir plus bas.
 > décrit pas. Ce programme marche et connaît les outils de la version 1.0.0, mais le serveur qui y répond n'est
 > pas encore sorti. Ce qu'il liste avec une clé dépend du serveur.
 
-**L'essayer depuis les sources.** Il faut Node.js 22.13 ou plus récent. Lancer `npm ci` puis `npm run build`, régler
+**L'essayer depuis les sources.** Il faut Node.js 22.18 ou plus récent. Lancer `npm ci` puis `npm run build`, régler
 `GRIPFORGE_API_KEY`, et relier Claude Code avec `node <dépôt>/packages/mcp/bin/gripforge-mcp.js connect claude` ; `codex`, `gemini` et
 `cursor` se relient de même. Un autre agent lance ce programme sans argument : voir l'exemple plus haut.
 Une fois cette version publiée, `npx -y @gripforgeai/mcp` remplacera cette commande.

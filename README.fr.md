@@ -35,7 +35,7 @@ C'est le dépôt public de `@gripforgeai/mcp`, le client qui relie un agent IA �
 
 ## Y travailler
 
-Il faut Node.js 22.13 ou plus récent.
+Il faut Node.js 22.18 ou plus récent.
 
 ```sh
 npm ci

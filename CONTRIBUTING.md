@@ -7,7 +7,7 @@ The repository is being rebuilt: see [README.md](README.md) for its state. AI ag
 
 ## Set up
 
-Node.js 22.13 or later, and npm. Nothing else, except for [apps/studio-window](apps/studio-window/README.md), which
+Node.js 22.18 or later, and npm. Nothing else, except for [apps/studio-window](apps/studio-window/README.md), which
 needs Rust: `rustup` installs the right version by itself.
 
 ```sh
