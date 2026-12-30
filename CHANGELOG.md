@@ -8,6 +8,8 @@ Versions follow semantic versioning. Dates are written year-month-day.
   `preview`: they may still change, and are listed only by a server that has opened them. The local program does the same: without
   a key, or when the server does not answer, it lists none of them, `game_sync` included.
 - Added: the manifest gives the ceilings of `tools/list` in `limits`, so that a server checks its own list with the same numbers.
+- Fixed: `gripforge sdk versions` ends with the exit code 1 when the list of the versions cannot be read. It said that none was
+  published, with the exit code 0. The installed versions are still given.
 
 ## 1.0.0 - 2026-12-30
 

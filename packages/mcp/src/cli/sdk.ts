@@ -131,6 +131,8 @@ async function versions({ sdk, manifest, http }: Program, args: string[], cli: C
 	read(args, 0)
 	const warningOf = (code: string, detail: string) => contractWarning(manifest, { code, detail })
 	const found = await sdk.list(warningOf, new AbortController().signal)
+	// Not the same as a list that is empty: a script must not take one for the other.
+	const failed = found.warnings.find(({ code }) => code === 'sdk.channel_unavailable')
 	const { project, kept } = await currentGame(sdk)
 	const lines = [
 		`${cli.t({ en: 'Folder of the SDK', fr: 'Dossier du SDK' })}: ${found.folder}`,
@@ -145,16 +147,21 @@ async function versions({ sdk, manifest, http }: Program, args: string[], cli: C
 		const said = marks.filter(Boolean).join(', ')
 		lines.push(`  ${version}${said && `  (${said})`}`)
 	}
-	if (found.available.length === 0) lines.push(`  ${cli.t({ en: 'none', fr: 'aucune' })}`)
+	if (failed) lines.push(`  ${cli.t({ en: 'could not be read', fr: 'liste illisible' })}`)
+	else if (found.available.length === 0) lines.push(`  ${cli.t({ en: 'none', fr: 'aucune' })}`)
 	lines.push(cli.t({ en: 'Installed:', fr: 'Installées :' }))
 	for (const { version } of found.installed) {
 		const used = cli.t({ en: `used by ${project}`, fr: `utilisée par ${project}` })
 		lines.push(`  ${version}${version === kept ? `  (${used})` : ''}`)
 	}
 	if (found.installed.length === 0) lines.push(`  ${cli.t({ en: 'none', fr: 'aucune' })}`)
-	for (const { message } of found.warnings) cli.note(`gripforge: ${http.hideKey(message)}`)
-	cli.answer(http.hideKey(found), http.hideKey(lines.join('\n')))
-	return EXIT.ok
+	for (const warning of found.warnings) {
+		const fix = warning === failed ? `\n${warning.how_to_fix}` : ''
+		cli.note(`gripforge: ${http.hideKey(warning.message + fix)}`)
+	}
+	const value = failed ? { ok: false, error: failed, ...found } : found
+	cli.answer(http.hideKey(value), http.hideKey(lines.join('\n')))
+	return failed ? EXIT.failed : EXIT.ok
 }
 
 async function use(sdk: Sdk, args: string[], cli: Cli) {
