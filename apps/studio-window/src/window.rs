@@ -16,7 +16,7 @@ use std::sync::mpsc::Sender;
 use std::time::{Duration, Instant};
 
 const START: Duration = Duration::from_secs(30);
-/// For the graphics card to say its name, once the page is there. Some never do.
+/// For the graphics card to say its name, once the page has told what its server answered. Some never do.
 const CARD: Duration = Duration::from_secs(5);
 /// For a refused window to say that it is no longer paused. It is closed after that, even without an answer.
 const RESUME: Duration = Duration::from_secs(2);
@@ -117,6 +117,7 @@ pub fn open(system: &System, request: &Request, reporter: &mut Reporter) -> Resu
 		loaded: false,
 		tell_by: None,
 		asked: HashMap::new(),
+		status: json!(null),
 		seen: json!(null),
 		card: json!(null),
 		saving: HashMap::new(),
@@ -192,6 +193,8 @@ enum Asked {
 	Ready,
 	Navigation,
 	World,
+	/// What the server answered, and the world where the card is then asked for.
+	Status(Value),
 	Adapter,
 	Card,
 	/// Where to show what became of a file, and what to say.
@@ -221,6 +224,8 @@ struct Window<'a, 'b> {
 	/// When `loaded` is told, with or without the name of the card.
 	tell_by: Option<Instant>,
 	asked: HashMap<u64, Asked>,
+	/// What the server answered to the page.
+	status: Value,
 	seen: Value,
 	card: Value,
 	/// Files being received: their number, and the name they will have.
@@ -334,7 +339,6 @@ impl Window<'_, '_> {
 			"Page.frameNavigated" if is_page => self.navigated(&params["frame"])?,
 			"Page.loadEventFired" if is_page && self.arrived && !self.loaded => {
 				self.loaded = true;
-				self.tell_by = Some(Instant::now() + CARD);
 				let frame = self.page.as_ref().map(|page| page.target.clone());
 				let world = json!({ "frameId": frame, "worldName": "gripforge" });
 				self.ask(Asked::World, "Page.createIsolatedWorld", world);
@@ -538,10 +542,23 @@ impl Window<'_, '_> {
 					return Err(unreachable_page());
 				}
 			}
+			// Before the card and apart from it: a card that is slow to answer must not take the status with it.
 			Asked::World => {
+				let world = result["executionContextId"].clone();
+				let script = json!({
+					"expression": include_str!("status.js"),
+					"contextId": world,
+					"returnByValue": true,
+				});
+				self.ask(Asked::Status(world), "Runtime.evaluate", script);
+			}
+			Asked::Status(world) => {
+				self.status = result["result"]["value"].clone();
+				// From here only: until then, a busy page would use up the time of the card.
+				self.tell_by = Some(Instant::now() + CARD);
 				let script = json!({
 					"expression": include_str!("adapter.js"),
-					"contextId": result["executionContextId"],
+					"contextId": world,
 					"awaitPromise": true,
 					"returnByValue": true,
 				});
@@ -586,7 +603,7 @@ impl Window<'_, '_> {
 		let event = json!({
 			"type": "loaded",
 			"origin": origin_name(self.request.address.secret()),
-			"http_status": self.seen["http_status"],
+			"http_status": self.status,
 			"adapter": adapter,
 		});
 		self.reporter
