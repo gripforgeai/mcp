@@ -20,6 +20,16 @@ C'est le dépôt public de `@gripforgeai/mcp`, le client qui relie un agent IA �
 - `smithery.yaml`, `glama.json` et `Dockerfile` décrivent encore la version précédente. Le `Dockerfile` ne
   se construit pas sur cette branche, car il copie l'ancien code.
 
+## Installer la version 1.0.0
+
+- [gripforge-mcp-1.0.0.zip](https://media.gripforge.ai/mcp/v1.0.0/gripforge-mcp-1.0.0.zip) : le programme local. Il ne demande que Node.js 22.13 ou plus
+  récent. [Comment s'en servir](packages/mcp/zip/README.fr.md).
+- [gripforge-studio-window-1.0.0-linux-x64.zip](https://media.gripforge.ai/mcp/v1.0.0/gripforge-studio-window-1.0.0-linux-x64.zip) : la
+  fenêtre de studio, pour Linux x64 seulement. On peut s'en passer : l'agent donne alors un lien vers le studio.
+  [Où la mettre](packages/mcp/zip/studio-window/README.fr.md).
+
+[latest.json](https://media.gripforge.ai/mcp/latest.json) donne la version courante, avec la taille et le SHA-256 de chaque archive.
+
 ## Ce que contient le dépôt
 
 | Dossier                           | Contenu                                                       |

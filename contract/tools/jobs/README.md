@@ -1,6 +1,6 @@
 # jobs
 
-Everything that takes time: generations, imports, studio sessions. Available from version 1.0.0, which is not out yet.
+Everything that takes time: generations, imports, studio sessions. Available from version 1.0.0.
 
 - [job_get](job_get.tool.json): the state of one job, then its result or its error. Wait `poll_after_s` between
   two readings. A result always has `assets`; it has `values` when the generator creates no asset, and for a session where
@@ -18,7 +18,7 @@ Everything that takes time: generations, imports, studio sessions. Available fro
   about 90 days.
 
 **Français.** Tout ce qui dure : générations, imports, sessions de studio. Disponibles à partir de la version
-1.0.0, qui n'est pas encore sortie. [job_get](job_get.tool.json) donne l'état d'un travail, puis son résultat ou
+1.0.0. [job_get](job_get.tool.json) donne l'état d'un travail, puis son résultat ou
 son erreur ; attendre `poll_after_s` entre deux lectures. Un résultat a toujours `assets` ; il a `values` quand le
 générateur ne crée aucun asset, et pour une session où l'utilisateur a montré un endroit (`studio_open`, onglet `place`) :
 `values` suit alors `gripforge.place/1`, voir la recette `mcp/guides/place` (`docs/guides/fr/place.md`) ; cette session finit

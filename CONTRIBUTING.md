@@ -2,7 +2,7 @@
 
 [Version française](CONTRIBUTING.fr.md)
 
-The repository is being rebuilt: see [README.md](README.md) for its state. AI agents also follow
+The state of the repository is in [README.md](README.md). AI agents also follow
 [AGENTS.md](AGENTS.md).
 
 ## Set up
