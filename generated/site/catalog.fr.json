@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:fd5499250e2866ff39f8a4f1444581b310d6bf76b105ba4e24d7aadb7f39ad5f",
+  "fingerprint": "sha256:a37f8dce1d4306a6b72139ee9171bf4f70d82574df7bda4babeae404be520691",
   "language": "fr",
   "categories": [
     {
@@ -14715,6 +14715,10 @@
             {
               "code": "server.none",
               "how_to_fix": "Ce jeu n'a pas de serveur pour le moment : rien à démarrer, à régler ni à payer. Un jeu en a un quand son projet contient du code de serveur et que sa version web est en ligne : game_save avec share. Le dire à l'utilisateur."
+            },
+            {
+              "code": "server.broken",
+              "how_to_fix": "La machine de ce serveur est en panne, et rappeler ne la relance pas : l'équipe GripForge est prévenue et la remet en route. Son disque et ses sauvegardes sont gardés, et rien n'est débité pendant ce temps. Le dire à l'utilisateur, et relire son état plus tard par game_list."
             },
             {
               "code": "server.closed",

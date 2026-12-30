@@ -1212,6 +1212,13 @@
       }
     },
     {
+      "code": "server.broken",
+      "how_to_fix": {
+        "en": "The machine of this server is broken, and calling again does not start it: the GripForge team is told and restarts it. Its disk and its backups are kept, and nothing is charged meanwhile. Tell the user, and read its state later with game_list.",
+        "fr": "La machine de ce serveur est en panne, et rappeler ne la relance pas : l'équipe GripForge est prévenue et la remet en route. Son disque et ses sauvegardes sont gardés, et rien n'est débité pendant ce temps. Le dire à l'utilisateur, et relire son état plus tard par game_list."
+      }
+    },
+    {
       "code": "server.closed",
       "how_to_fix": {
         "en": "The hosting of servers is not open now. Nothing was started. Tell the user, give no date, and do not try again.",

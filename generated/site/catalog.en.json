@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:fd5499250e2866ff39f8a4f1444581b310d6bf76b105ba4e24d7aadb7f39ad5f",
+  "fingerprint": "sha256:a37f8dce1d4306a6b72139ee9171bf4f70d82574df7bda4babeae404be520691",
   "language": "en",
   "categories": [
     {
@@ -14715,6 +14715,10 @@
             {
               "code": "server.none",
               "how_to_fix": "This game has no server for now: nothing to start, set or pay. A game has one when its project holds server code and its web version is online: game_save with share. Tell the user."
+            },
+            {
+              "code": "server.broken",
+              "how_to_fix": "The machine of this server is broken, and calling again does not start it: the GripForge team is told and restarts it. Its disk and its backups are kept, and nothing is charged meanwhile. Tell the user, and read its state later with game_list."
             },
             {
               "code": "server.closed",
