@@ -80,6 +80,7 @@ function fakeServer({ price = 0.25, balance = 40, agreed = true } = {}) {
 			return { game: GAME, warnings }
 		},
 		set_server(input) {
+			if (server.price === null) return refuse('server.price_missing')
 			const settings = { ...server.settings, ...input.settings }
 			if (!said(input)) return announce(input, { estimate: estimate(settings) })
 			server.settings = settings
@@ -295,6 +296,20 @@ for (const [why, options, code] of [
 		assert.equal((await act('start_server')).error.code, code)
 		assert.equal((await read('state')).state, 'off')
 	})
+
+test('no agreement is kept when the machine has no price, even one that goes away before the yes', async (t) => {
+	const { fake, act, read } = await play(t, { agreed: false })
+	const settings = { machine: 'small', region: 'europe' }
+	const { confirm } = await act('set_server', { settings })
+	fake.server.price = null
+	for (const more of [{ confirm }, {}])
+		assert.equal(
+			(await act('set_server', { settings, ...more })).error.code,
+			'server.price_missing'
+		)
+	const { agreement, needsAgreement } = await read('state')
+	assert.deepEqual([agreement, needsAgreement], [null, true])
+})
 
 test('a server that does not use the names of the contract is not served', async (t) => {
 	const list = { games: [GAME], details: null, next_cursor: null, warnings: [] }

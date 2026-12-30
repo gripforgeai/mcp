@@ -1173,7 +1173,7 @@
       "code": "server.agreement_needed",
       "how_to_fix": {
         "en": "The user has not accepted the cost of this server yet, or one of its prices went up since. Nobody can open it, and nothing is paid. Call set_server with the machine and a limit, capDay, tell the user the cost, and send its confirm only after a clear yes.",
-        "fr": "L'utilisateur n'a pas encore accepté le coût de ce serveur, ou son prix a monté depuis. Personne ne peut l'ouvrir, et rien n'est payé. Appeler set_server avec la machine et une limite, capDay, dire le coût, et n'envoyer son confirm qu'après un oui clair."
+        "fr": "L'utilisateur n'a pas encore accepté le coût de ce serveur, ou l'un de ses prix a monté depuis. Personne ne peut l'ouvrir, et rien n'est payé. Appeler set_server avec la machine et une limite, capDay, dire le coût, et n'envoyer son confirm qu'après un oui clair."
       }
     },
     {
