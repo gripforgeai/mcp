@@ -8,6 +8,7 @@ import {
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
+	readFileSync,
 	rmSync,
 	writeFileSync
 } from 'node:fs'
@@ -21,7 +22,8 @@ import {
 	createOpenStudio,
 	createStudioWindow,
 	downloadsFolder,
-	hasGraphicalSession
+	hasGraphicalSession,
+	LIMITS
 } from '#mcp/studio/index.js'
 import { readManifest, startFakeBackend } from '#support/fake-backend/index.mjs'
 import {
@@ -386,7 +388,7 @@ test('a slow page is in a window all the same; a program that shows none is stop
 
 	const silent = fakeStudioWindow(t, { lines: [], stays: true })
 	const { inWindow, detail } = await windowOf(silent).open(PAGE, 2000, never)
-	assert.deepEqual([inWindow, detail], [false, 'timeout'])
+	assert.deepEqual([inWindow, detail], [false, 'the browser had not started after 2 seconds'])
 	await silent.until(({ ended }) => ended)
 })
 
@@ -394,11 +396,37 @@ test('a browser that starts slowly is waited for, longer than a page', async (t)
 	const { signal } = new AbortController()
 	const slow = { lines: [OPENED, loaded()], stays: true, starting: 1500 }
 	const early = await windowOf(fakeStudioWindow(t, slow)).open(PAGE, 500, signal)
-	assert.equal(early.detail, 'timeout')
+	assert.match(early.detail, /^the browser had not started/)
 	assert.equal(
 		(await windowOf(fakeStudioWindow(t, slow)).open(PAGE, 500, signal, 10_000)).inWindow,
 		true
 	)
+})
+
+test('studio_open waits for a window that starts slowly, longer than for its page', async (t) => {
+	const slow = fakeStudioWindow(t, { lines: [OPENED, loaded()], stays: true, starting: 1500 })
+	const openStudio = createOpenStudio({
+		manifest,
+		program: slow.path,
+		window: windowOf(slow),
+		limits: { start: 10_000, open: 500, call: 20_000 }
+	})
+	const { structuredContent } = await openStudio(
+		async () => ({ content: [], structuredContent: ANSWER }),
+		CALL.arguments,
+		new AbortController().signal
+	)
+	assert.equal(structuredContent.opened, 'window')
+})
+
+test('the window is given more time than the program gives its browser, within one call', () => {
+	const source = readFileSync(
+		new URL('../../apps/studio-window/src/window.rs', import.meta.url),
+		'utf8'
+	)
+	const [, seconds] = source.match(/const START: Duration = Duration::from_secs\((\d+)\)/)
+	assert.ok(LIMITS.start > Number(seconds) * 1000)
+	assert.ok(LIMITS.start + LIMITS.open < LIMITS.call)
 })
 
 test('a call that is cancelled closes the window that was opening', async (t) => {
