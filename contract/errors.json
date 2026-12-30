@@ -935,6 +935,20 @@
       }
     },
     {
+      "code": "game.online_pending",
+      "how_to_fix": {
+        "en": "Not an error: the server of this game is changing to that version, and players keep the one before until it is done. Tell the user, do not call share again, and read game_list with this game in a few minutes: once this warning is gone, the new version is online.",
+        "fr": "Ce n'est pas une erreur : le serveur de ce jeu passe à cette version, et les joueurs gardent celle d'avant jusqu'à la fin. Le dire à l'utilisateur, ne pas rappeler share, et relire game_list avec ce jeu dans quelques minutes : une fois cet avertissement parti, la nouvelle version est en ligne."
+      }
+    },
+    {
+      "code": "game.online_refused",
+      "how_to_fix": {
+        "en": "The server of this game did not change to that version, and players keep the one before. If another warning says why, do what it says first. Tell the user, and call game_save with share again only if they agree.",
+        "fr": "Le serveur de ce jeu n'est pas passé à cette version, et les joueurs gardent celle d'avant. Si un autre avertissement dit pourquoi, faire d'abord ce qu'il dit. Le dire à l'utilisateur, et ne rappeler game_save avec share qu'avec son accord."
+      }
+    },
+    {
       "code": "studio.build_starting",
       "how_to_fix": {
         "en": "The build is still starting, and was not stopped. Wait a few seconds, then call game_save again with the same arguments.",
