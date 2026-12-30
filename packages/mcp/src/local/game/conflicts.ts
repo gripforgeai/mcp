@@ -3,13 +3,12 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { gitFailed, lastWords, type Git } from './git.js'
+import { inParts } from './paths.js'
 
 /** The two letters of `git status` for a file in conflict. */
 const UNMERGED = /^(?:DD|AU|UD|UA|DU|AA|UU) /
 /** A file with the three marks is read whole. */
 const LARGEST_TEXT = 256 * 1024 * 1024
-/** Characters of paths in one command: Windows takes 32,767 in all. */
-const LONGEST_PATHS = 16_000
 
 interface Conflict {
 	text: string
@@ -128,21 +127,6 @@ export function createConflicts(git: Pick<Git, 'run' | 'must'>) {
 			return false
 		}
 	}
-}
-
-function* inParts(paths: string[]): Generator<string[]> {
-	let part: string[] = []
-	let length = 0
-	for (const path of paths.filter(Boolean)) {
-		if (part.length > 0 && length + path.length > LONGEST_PATHS) {
-			yield part
-			part = []
-			length = 0
-		}
-		part.push(path)
-		length += path.length + 20
-	}
-	if (part.length > 0) yield part
 }
 
 /**

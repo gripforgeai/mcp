@@ -44,16 +44,25 @@ export function createGit(env: NodeJS.ProcessEnv) {
 		{
 			signal,
 			access,
-			most = LARGEST_OUTPUT
-		}: { signal: AbortSignal; access?: GitAccess; most?: number | undefined }
+			most = LARGEST_OUTPUT,
+			input
+		}: {
+			signal: AbortSignal
+			access?: GitAccess
+			most?: number | undefined
+			/** What the command reads. */
+			input?: string
+		}
 	): Promise<Answer> {
 		signal.throwIfAborted()
 		const child = spawn(programOf(base), ['-C', folder, ...args], {
 			env: { ...base, ...settingsOf(access) },
-			stdio: ['ignore', 'pipe', 'pipe'],
+			stdio: ['pipe', 'pipe', 'pipe'],
 			detached: HAS_GROUPS,
 			windowsHide: true
 		})
+		// A command that ends without reading it says why by itself.
+		child.stdin.on('error', () => {}).end(input)
 		const text = { out: '', said: '' }
 		child.stdout.setEncoding('utf8').on('data', (chunk) => {
 			if (text.out.length < most) text.out += chunk

@@ -274,6 +274,9 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   start `claude` or `codex` connected, install the SDK of games and run its commands with `sdk`, list the `tools` and `call` one with the
   same confirmations as an agent, and `doctor`. Help in English and in French, `--json`, exit codes.
 - Changed: `gripforge-mcp` with an argument, or typed in a terminal, runs as `gripforge` instead of waiting for an agent.
+- Fixed: `push` of `game_sync` gets Git LFS ready before Git reads any file. In a game that was empty when it was cloned, the first models went into
+  the history itself. A commit that holds such a model is no longer sent: the error gives the command that undoes it, without
+  touching a file, and keeps it in a branch `work/…`. With a `pre-push` hook of the user, which is never replaced, the big files are sent first.
 
 ## 0.1.168
 

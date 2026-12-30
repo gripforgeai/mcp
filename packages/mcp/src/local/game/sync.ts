@@ -1,6 +1,6 @@
 // game_sync: takes a game of GripForge on this computer with Git, and sends the changes back. It never forces anything:
 // when both sides changed, the user decides.
-import { lstat, readdir, readFile, rename, rmdir } from 'node:fs/promises'
+import { lstat, readdir, rename, rmdir } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, normalize } from 'node:path'
 import { openFolder, withDrafts } from '../target.js'
 import {
@@ -11,8 +11,9 @@ import {
 	type LocalTool
 } from '../tool.js'
 import { createAskAccess } from './access.js'
+import { createBigFiles, some, usesLfs } from './big-files.js'
 import { createConflicts } from './conflicts.js'
-import { createGit, gitFailed, lastWords, missing, type Git } from './git.js'
+import { createGit, gitFailed, lastWords, type Git } from './git.js'
 
 /** Setting of the clone that says which game it is. */
 const GAME = 'gripforge.game'
@@ -27,6 +28,7 @@ export function createGameSync({
 }: Pick<LocalContext, 'http' | 'address' | 'warningOf'> & { git?: Git }): LocalTool<'game_sync'> {
 	const ask = createAskAccess({ http, address })
 	const conflictsOf = createConflicts(git)
+	const lfs = createBigFiles(git)
 
 	return async (
 		{ command, folder, game_id: game, branch, message, big_files = true },
@@ -148,8 +150,9 @@ export function createGameSync({
 	) {
 		const { folder, game } = place
 		const to = branch ?? (await currentBranch(folder, signal))
-		// Without it, the models would go into the history, which GripForge refuses.
-		if ((await usesLfs(folder)) && !(await git.hasLfs(folder, signal))) throw missing('Git LFS')
+		// Before Git reads any file: a game that was empty when it was cloned had nothing to prepare.
+		const hasBigFiles = await usesLfs(folder)
+		const { ownHook } = hasBigFiles ? await lfs.prepare(folder, signal) : { ownHook: false }
 		const changes = await changesOf(folder, signal)
 		const known = []
 		for (const ref of new Set([to, 'main'].map((name) => `refs/remotes/origin/${name}`)))
@@ -162,16 +165,24 @@ export function createGameSync({
 			if (conflicts.length > 0)
 				throw new LocalFailure({ code: 'game.conflict_marks', detail: some(conflicts) })
 		}
+		if (hasBigFiles && (await headOf(folder, signal)))
+			await lfs.assertCommits(
+				folder,
+				{ known, keep: () => keepWork(folder, to, signal) },
+				signal
+			)
 		const access = await ask(game, { access: 'write', branch: to }, signal)
 		await assertSameAddress(folder, access.url, signal)
 		const warnings: Warnings = []
 		if (commits) {
 			await git.must(folder, ['add', '--all'], { signal })
+			if (hasBigFiles) await lfs.stage(folder, signal)
 			await git.must(folder, ['commit', '--quiet', '--message', message], { signal })
 		} else if (changes.length > 0)
 			warnings.push(warningOf('game.changes_left', `not sent: ${some(changes)}`))
 		if (!(await headOf(folder, signal)))
 			throw wrongArgument('message', 'needed: this folder has no commit to send yet')
+		if (ownHook) await lfs.send(folder, access, signal)
 		const { ok, out, said } = await git.run(
 			folder,
 			['push', '--porcelain', 'origin', `HEAD:refs/heads/${to}`],
@@ -231,8 +242,7 @@ export function createGameSync({
 		if (!(await usesLfs(folder))) return []
 		const left = (detail: string) => [warningOf('game.big_files_missing', detail)]
 		if (!(await git.hasLfs(folder, signal))) return left('Git LFS is not installed')
-		// For this clone alone. Without a token, a change of branch must not try to download.
-		await git.must(folder, ['lfs', 'install', '--local', '--skip-smudge'], { signal })
+		await lfs.prepare(folder, signal)
 		if (!wanted) return []
 		// Another token: the first one may have lived long enough for a large game.
 		const access = await ask(game, { access: 'read' }, signal)
@@ -300,8 +310,6 @@ export function createGameSync({
 	}
 }
 
-const some = (files: string[]) =>
-	[...files.slice(0, 5), ...(files.length > 5 ? ['…'] : [])].join(', ')
 const behind = (detail: string, kept: string | null) =>
 	new LocalFailure({
 		code: 'game.behind',
@@ -310,12 +318,6 @@ const behind = (detail: string, kept: string | null) =>
 const changesLeft = (files: string[]) =>
 	new LocalFailure({ code: 'game.changes_left', detail: some(files) })
 const unknownBranch = (name: string) => wrongArgument('branch', `"${name}" is not in this game`)
-
-/** GripForge writes the list of the big files in it when a game is created. */
-async function usesLfs(folder: string) {
-	const attributes = await readFile(join(folder, '.gitattributes'), 'utf8').catch(() => '')
-	return /\bfilter=lfs\b/.test(attributes)
-}
 
 async function assertEmpty(place: string) {
 	const entry = await lstat(place).catch(() => null)

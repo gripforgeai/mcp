@@ -153,11 +153,16 @@ export async function startFakeGit(t, { files = { 'project.gripforge': '{}\n' },
 	}
 }
 
+/** What the `git-lfs` below keeps in Git, whatever the file. */
+export const POINTER = 'pointer of Git LFS'
+
 /**
- * A `git-lfs` that writes down what it is asked, and what it could reach.
+ * A `git-lfs` that writes down what it is asked, and what it could reach. Once installed in a clone, it keeps a pointer of
+ * a file in Git, and not the file.
+ * @param {{ fails?: string, hook?: boolean }} [options] hook: the clone has its own `pre-push`, which `install` leaves
  * @returns {{ path: string, calls: () => { args: string, url: string, header: string }[] }}
  */
-export function fakeLfs(t, { fails = '' } = {}) {
+export function fakeLfs(t, { fails = '', hook = false } = {}) {
 	const folder = folderFor(t)
 	const journal = join(folder, 'calls.txt')
 	writeFileSync(journal, '')
@@ -167,6 +172,14 @@ export function fakeLfs(t, { fails = '' } = {}) {
 		`#!/bin/sh
 printf '%s\\t%s\\t%s\\n' "$*" "$(git config lfs.url)" "$(git config --get-regexp 'extraheader$')" >> '${journal.replaceAll('\\', '/')}'
 [ "$1" = "${fails}" ] && { echo 'error: storage closed' >&2; exit 2; }
+case "$1" in
+install)
+	git config --local filter.lfs.clean 'git-lfs clean -- %f'
+	git config --local filter.lfs.required true
+	${hook ? "echo 'Hook already exists: pre-push'; exit 2" : ''}
+	;;
+clean) cat > /dev/null; printf '%s\\n' '${POINTER}' ;;
+esac
 exit 0
 `
 	)
