@@ -26,10 +26,11 @@ export type OpenStudio = (
 ) => Promise<CallToolResult>
 
 /** In milliseconds. */
-const LIMITS = {
+export const LIMITS = {
 	/**
 	 * For the window to be there: a browser that starts for the first time on a slow disk needs more than 15 seconds. Longer than
-	 * what the program gives it, START in window.rs of apps/studio-window, so that the program says why it gave up.
+	 * START in window.rs of apps/studio-window, so that the program can say why the browser did not answer. It says nothing in time
+	 * when what comes before, such as asking the browser for its version, is slow too: the user then reads that the browser had not started.
 	 */
 	start: 35_000,
 	/** For the page to be there, once the window is. */

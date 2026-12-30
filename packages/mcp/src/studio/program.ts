@@ -183,7 +183,13 @@ export function createStudioWindow({
 					answer(failed(STOPPED, detail))
 				}
 				const giveUp = () => abandon('cancelled')
-				let timer = setTimeout(() => abandon('timeout'), patience)
+				let timer = setTimeout(
+					() =>
+						abandon(
+							`the browser had not started after ${Math.round(patience / 1000)} seconds`
+						),
+					patience
+				)
 				signal.addEventListener('abort', giveUp)
 
 				child.once('error', (error) => {
