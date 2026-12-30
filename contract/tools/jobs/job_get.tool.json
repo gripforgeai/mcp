@@ -1,0 +1,562 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "job_get",
+  "category": "jobs",
+  "since": "1.0.0",
+  "availability": "stable",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "generations",
+      "action": "progress of a generation"
+    },
+    {
+      "page": "studio-embed",
+      "action": "save"
+    },
+    {
+      "page": "studio-place",
+      "action": "show a place"
+    },
+    {
+      "need": "gen"
+    }
+  ],
+  "access": {
+    "scope": "read"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Read a job",
+    "fr": "Lire un travail"
+  },
+  "description": {
+    "en": "State of a long job: generation, import or studio session. Gives progress, then the assets created, the values made, the place shown by the user, or the error. While it runs, wait poll_after_s seconds before reading it again. waiting_user: the user is still in the studio. cancelled: stopped, or nothing saved or shown. After a failure, never start again by yourself: read error.",
+    "fr": "État d'un travail long : génération, import ou session de studio. Donne l'avancement, puis les assets créés, les valeurs obtenues, l'endroit montré par l'utilisateur, ou l'erreur. Tant qu'il tourne, attendre poll_after_s secondes avant de relire. waiting_user : l'utilisateur est encore dans le studio ; cancelled : arrêté, ou rien enregistré ni montré. Après un échec, ne pas relancer : lire error."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["job_id"],
+    "properties": {
+      "job_id": {
+        "type": "string",
+        "description": "id of the job, as returned by the tool that started it or by job_list.",
+        "x-fr": "id du travail, rendu par l'outil qui l'a lancé ou par job_list."
+      }
+    }
+  },
+  "output": {
+    "$ref": "../../shapes/job.schema.json#/$defs/jobResult"
+  },
+  "errors": [
+    "validation.failed",
+    "job.not_found",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "finished",
+      "given": "minimal",
+      "title": {
+        "en": "A finished generation",
+        "fr": "Une génération terminée"
+      },
+      "input": {
+        "job_id": "$fixture.generation"
+      },
+      "output": {
+        "job": {
+          "id": "$fixture.generation",
+          "kind": "generation",
+          "status": "succeeded",
+          "progress": 100,
+          "title": "$any",
+          "cost": "$any",
+          "charged": "$any",
+          "poll_after_s": null,
+          "result": {
+            "assets": [
+              {
+                "asset_id": "$any",
+                "version": 1,
+                "name": "$any",
+                "category": "3d",
+                "studio_url": "$any"
+              }
+            ]
+          },
+          "error": null,
+          "studio_url": "$any",
+          "next": null
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "hud-theme",
+      "given": "minimal",
+      "title": {
+        "en": "A finished HUD theme: values, no asset",
+        "fr": "Un thème de HUD terminé : des valeurs, aucun asset"
+      },
+      "input": {
+        "job_id": "$fixture.themeGeneration"
+      },
+      "output": {
+        "job": {
+          "id": "$fixture.themeGeneration",
+          "kind": "generation",
+          "status": "succeeded",
+          "progress": 100,
+          "title": "$any",
+          "cost": "$any",
+          "charged": "$any",
+          "poll_after_s": null,
+          "result": {
+            "assets": [],
+            "values": {
+              "summary": "$any",
+              "vars": "$any"
+            }
+          },
+          "error": null,
+          "studio_url": null,
+          "next": null
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "hud-detect",
+      "given": "minimal",
+      "title": {
+        "en": "The elements found in a HUD image",
+        "fr": "Les éléments trouvés dans une image de HUD"
+      },
+      "input": {
+        "job_id": "$fixture.detectGeneration"
+      },
+      "output": {
+        "job": {
+          "id": "$fixture.detectGeneration",
+          "kind": "generation",
+          "status": "succeeded",
+          "progress": 100,
+          "title": "$any",
+          "cost": "$any",
+          "charged": "$any",
+          "poll_after_s": null,
+          "result": {
+            "assets": [],
+            "values": {
+              "style": "$any",
+              "palette": ["$any"],
+              "elements": [
+                {
+                  "name": "$any",
+                  "kind": "health",
+                  "description": "$any",
+                  "zone": {
+                    "x": 0.03,
+                    "y": 0.05,
+                    "width": 0.24,
+                    "height": 0.08
+                  }
+                }
+              ]
+            }
+          },
+          "error": null,
+          "studio_url": null,
+          "next": null
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "place-on-model",
+      "given": "minimal",
+      "title": {
+        "en": "A spot shown on a 3D model, with the annotated view",
+        "fr": "Un endroit montré sur un modèle 3D, avec la vue annotée"
+      },
+      "input": {
+        "job_id": "$fixture.placeOnModel"
+      },
+      "output": {
+        "job": {
+          "id": "$fixture.placeOnModel",
+          "kind": "studio",
+          "status": "succeeded",
+          "progress": null,
+          "title": "$any",
+          "cost": null,
+          "charged": null,
+          "poll_after_s": null,
+          "result": {
+            "assets": [],
+            "values": {
+              "schema": "gripforge.place/1",
+              "asset_id": "$any",
+              "version": 2,
+              "media": "model3d",
+              "frame": {
+                "space": "glb_root",
+                "unit": "m",
+                "up": "+Y",
+                "front": "+Z",
+                "size": [0.62, 1.8, 0.34],
+                "pose": "rest"
+              },
+              "places": [
+                {
+                  "n": 1,
+                  "kind": "point",
+                  "description": "$any",
+                  "note": "a scratch here, about a hand long",
+                  "at": [-0.21, 1.12, 0.06],
+                  "normal": [-0.94, 0.12, 0.32],
+                  "in_box": {
+                    "x": 0.16,
+                    "y": 0.62,
+                    "z": 0.68
+                  },
+                  "material": {
+                    "index": 1,
+                    "name": "Leather"
+                  },
+                  "node": "Body",
+                  "bone": "$any",
+                  "uv": [0.412, 0.633],
+                  "view": "left"
+                }
+              ],
+              "capture": {
+                "url": "$any",
+                "width": 1456,
+                "height": 1092,
+                "expires_at": "$any"
+              },
+              "reason": null
+            }
+          },
+          "error": null,
+          "studio_url": null,
+          "next": null
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "place-around-a-point",
+      "given": "minimal",
+      "title": {
+        "en": "A zone of a 3D model: a ball around a point, on a model that is not sized",
+        "fr": "Une zone d'un modèle 3D : une boule autour d'un point, sur un modèle non étalonné"
+      },
+      "input": {
+        "job_id": "$fixture.placeAroundPoint"
+      },
+      "output": {
+        "job": {
+          "id": "$fixture.placeAroundPoint",
+          "kind": "studio",
+          "status": "succeeded",
+          "progress": null,
+          "title": "$any",
+          "cost": null,
+          "charged": null,
+          "poll_after_s": null,
+          "result": {
+            "assets": [],
+            "values": {
+              "schema": "gripforge.place/1",
+              "asset_id": "$any",
+              "version": 1,
+              "media": "model3d",
+              "frame": {
+                "space": "glb_root",
+                "unit": "model_unit",
+                "up": "+Y",
+                "front": null,
+                "size": [2.4, 3.1, 2.4],
+                "pose": "rest"
+              },
+              "places": [
+                {
+                  "n": 1,
+                  "kind": "sphere",
+                  "description": "$any",
+                  "note": null,
+                  "at": [0.4, 2.6, 0.9],
+                  "normal": [0.31, 0.55, 0.78],
+                  "radius": 0.35,
+                  "in_box": {
+                    "x": 0.67,
+                    "y": 0.84,
+                    "z": 0.88
+                  },
+                  "material": {
+                    "index": 0,
+                    "name": null
+                  },
+                  "node": null,
+                  "bone": null,
+                  "uv": null,
+                  "view": null
+                }
+              ],
+              "capture": null,
+              "reason": null
+            }
+          },
+          "error": null,
+          "studio_url": null,
+          "next": null
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "place-on-image",
+      "given": "minimal",
+      "title": {
+        "en": "A frame drawn on an image",
+        "fr": "Un cadre tracé sur une image"
+      },
+      "input": {
+        "job_id": "$fixture.placeOnImage"
+      },
+      "output": {
+        "job": {
+          "id": "$fixture.placeOnImage",
+          "kind": "studio",
+          "status": "succeeded",
+          "progress": null,
+          "title": "$any",
+          "cost": null,
+          "charged": null,
+          "poll_after_s": null,
+          "result": {
+            "assets": [],
+            "values": {
+              "schema": "gripforge.place/1",
+              "asset_id": "$any",
+              "version": 1,
+              "media": "image",
+              "image": {
+                "width": 1920,
+                "height": 1080
+              },
+              "places": [
+                {
+                  "n": 1,
+                  "kind": "box",
+                  "description": "$any",
+                  "note": "the health bar goes here",
+                  "zone": {
+                    "x": 0.03,
+                    "y": 0.05,
+                    "width": 0.24,
+                    "height": 0.08
+                  },
+                  "pixels": {
+                    "x": 58,
+                    "y": 54,
+                    "width": 461,
+                    "height": 86
+                  }
+                }
+              ],
+              "capture": {
+                "url": "$any",
+                "width": 1456,
+                "height": 819,
+                "expires_at": "$any"
+              },
+              "reason": null
+            }
+          },
+          "error": null,
+          "studio_url": null,
+          "next": null
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "place-point-on-image",
+      "given": "minimal",
+      "title": {
+        "en": "A point set on a texture",
+        "fr": "Un point posé sur une texture"
+      },
+      "input": {
+        "job_id": "$fixture.placePointOnImage"
+      },
+      "output": {
+        "job": {
+          "id": "$fixture.placePointOnImage",
+          "kind": "studio",
+          "status": "succeeded",
+          "progress": null,
+          "title": "$any",
+          "cost": null,
+          "charged": null,
+          "poll_after_s": null,
+          "result": {
+            "assets": [],
+            "values": {
+              "schema": "gripforge.place/1",
+              "asset_id": "$any",
+              "version": 3,
+              "media": "image",
+              "image": {
+                "width": 2048,
+                "height": 2048
+              },
+              "places": [
+                {
+                  "n": 1,
+                  "kind": "point",
+                  "description": "$any",
+                  "note": null,
+                  "at": {
+                    "x": 0.75,
+                    "y": 0.125
+                  },
+                  "pixel": {
+                    "x": 1536,
+                    "y": 256
+                  }
+                }
+              ],
+              "capture": null,
+              "reason": null
+            }
+          },
+          "error": null,
+          "studio_url": null,
+          "next": null
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "place-not-shown",
+      "given": "minimal",
+      "title": {
+        "en": "The user closed the page without showing anything",
+        "fr": "L'utilisateur a fermé la page sans rien montrer"
+      },
+      "input": {
+        "job_id": "$fixture.placeNotShown"
+      },
+      "output": {
+        "job": {
+          "id": "$fixture.placeNotShown",
+          "kind": "studio",
+          "status": "cancelled",
+          "progress": null,
+          "title": "$any",
+          "cost": null,
+          "charged": null,
+          "poll_after_s": null,
+          "result": {
+            "assets": [],
+            "values": {
+              "schema": "gripforge.place/1",
+              "asset_id": "$any",
+              "version": 1,
+              "media": "model3d",
+              "places": [],
+              "capture": null,
+              "reason": "closed"
+            }
+          },
+          "error": null,
+          "studio_url": null,
+          "next": null
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "failed-generation",
+      "given": "minimal",
+      "title": {
+        "en": "A generation that failed: nothing charged",
+        "fr": "Une génération en échec : rien de débité"
+      },
+      "input": {
+        "job_id": "$fixture.failedGeneration"
+      },
+      "output": {
+        "job": {
+          "id": "$fixture.failedGeneration",
+          "kind": "generation",
+          "status": "failed",
+          "progress": "$any",
+          "title": "$any",
+          "cost": "$any",
+          "charged": 0,
+          "poll_after_s": null,
+          "result": null,
+          "error": {
+            "code": "job.failed",
+            "message": "$any",
+            "how_to_fix": "$any"
+          },
+          "studio_url": null,
+          "next": null
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "failed-import",
+      "given": "minimal",
+      "title": {
+        "en": "A file that could not be converted",
+        "fr": "Un fichier qui n'a pas pu être converti"
+      },
+      "input": {
+        "job_id": "$fixture.failedImport"
+      },
+      "output": {
+        "job": {
+          "id": "$fixture.failedImport",
+          "kind": "import",
+          "status": "failed",
+          "progress": "$any",
+          "title": "$any",
+          "cost": "$any",
+          "charged": 0,
+          "poll_after_s": null,
+          "result": "$any",
+          "error": {
+            "code": "asset.conversion_failed",
+            "message": "$any",
+            "how_to_fix": "$any"
+          },
+          "studio_url": null,
+          "next": null
+        },
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "project_delete",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "stable",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "assets",
+      "action": "delete a project, whose assets stay"
+    }
+  ],
+  "access": {
+    "scope": "delete"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Delete a project of My assets",
+    "fr": "Supprimer un projet de Mes assets"
+  },
+  "description": {
+    "en": "Delete for good a project of \"My assets\". Its assets are not deleted: they stay, in no project. Two steps: without confirm, nothing is deleted and the answer lists the assets that leave the project and the packs that can no longer be changed. Show it, get a clear yes from the user, then call again with its confirm. Recipe: mcp/guides/packs.",
+    "fr": "Supprime définitivement un projet de « Mes assets ». Ses assets ne sont pas supprimés : ils restent, sans projet. Deux temps : sans confirm, rien n'est supprimé et la réponse liste les assets qui quittent le projet et les packs qui ne se modifient plus. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Recette : mcp/guides/packs."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["project_id"],
+    "properties": {
+      "project_id": {
+        "type": "string",
+        "description": "Project of the space of this key, from project_list.",
+        "x-fr": "Projet de l'espace de cette clé, lu dans project_list."
+      },
+      "confirm": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Left out: a preview. To delete: the confirm of the preview that the user accepted. Project changed since: asset.delete_changed.",
+        "x-fr": "Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté. Projet changé depuis : asset.delete_changed."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "deleted",
+      "project",
+      "released",
+      "released_total",
+      "blocked_packs",
+      "confirm",
+      "warnings"
+    ],
+    "properties": {
+      "deleted": {
+        "type": "boolean",
+        "description": "false: a preview, nothing was deleted. true: the project is gone for good.",
+        "x-fr": "false : un aperçu, rien n'a été supprimé. true : le projet est supprimé définitivement."
+      },
+      "project": {
+        "$ref": "../../shapes/project.schema.json#/$defs/project"
+      },
+      "released": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["asset_id", "name"],
+          "properties": {
+            "asset_id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "maxItems": 50,
+        "description": "Assets that stay, in no project: the first 50. asset_search with project_id lists them all.",
+        "x-fr": "Assets qui quittent le projet et restent, sans projet : les 50 premiers. asset_search avec project_id les liste tous."
+      },
+      "released_total": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "blocked_packs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["asset_id", "name"],
+          "properties": {
+            "asset_id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "Packs that can no longer change until project_save sorts them and their items into one project. Tell the user before their yes.",
+        "x-fr": "Packs qui ne se modifient plus ensuite, tant que project_save ne les range pas, avec leurs éléments, dans un même projet. À dire avant le oui."
+      },
+      "confirm": {
+        "type": ["string", "null"],
+        "description": "Preview: what to send back to delete exactly this. Null once it is done.",
+        "x-fr": "Aperçu : ce qu'il faut renvoyer pour supprimer exactement cela. Null une fois que c'est fait."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "asset.asset_project_not_found",
+    "asset.delete_changed",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "preview",
+      "given": "minimal",
+      "title": {
+        "en": "Preview: what deleting a project would change",
+        "fr": "Aperçu : ce que changerait la suppression d'un projet"
+      },
+      "input": {
+        "project_id": "$fixture.project"
+      },
+      "output": {
+        "deleted": false,
+        "project": {
+          "project_id": "$fixture.project",
+          "name": "$any",
+          "theme_asset_id": null
+        },
+        "released": "$any",
+        "released_total": "$any",
+        "blocked_packs": "$any",
+        "confirm": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "confirmed",
+      "given": "minimal",
+      "title": {
+        "en": "Delete it, once the user has said yes to that preview",
+        "fr": "Le supprimer, une fois que l'utilisateur a dit oui à cet aperçu"
+      },
+      "input": {
+        "project_id": "$fixture.project",
+        "confirm": "$fixture.projectConfirm"
+      },
+      "output": {
+        "deleted": true,
+        "project": {
+          "project_id": "$fixture.project",
+          "name": "$any",
+          "theme_asset_id": null
+        },
+        "released": "$any",
+        "released_total": "$any",
+        "blocked_packs": "$any",
+        "confirm": null,
+        "warnings": []
+      }
+    }
+  ]
+}

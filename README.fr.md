@@ -1,0 +1,50 @@
+# Client MCP de GripForge
+
+[English version](README.md)
+
+> **La version 1.0.0 est un nouveau client, réécrit depuis le début.** Elle est livrée en archive et ne demande que Node.js : la
+> dézipper, régler votre clé API, et relier votre agent. [Comment l'installer](packages/mcp/zip/README.fr.md).
+
+C'est le dépôt public de `@gripforgeai/mcp`, le client qui relie un agent IA à
+[GripForge](https://gripforge.ai) par le protocole MCP (Model Context Protocol).
+
+## Où on en est
+
+- **La version sur npm (0.1.x)** vient de l'ancien code. Ce code a été retiré de cette branche ; il
+  reste lisible dans l'historique Git. Le paquet npm, lui, n'a pas changé.
+- **La version 1.0.0** est une nouvelle version majeure. Ses outils sont décrits dans la
+  [référence](docs/reference/fr/README.md) des outils : _Disponible_ veut dire disponible à partir de
+  cette version, et un outil marqué _Prévu_ viendra plus tard.
+- `server.json` est généré pour la version 1.0.0, et n'a encore été envoyé à aucun registre.
+- `smithery.yaml`, `glama.json` et `Dockerfile` décrivent encore la version précédente. Le `Dockerfile` ne
+  se construit pas sur cette branche, car il copie l'ancien code.
+
+## Ce que contient le dépôt
+
+| Dossier                           | Contenu                                                       |
+| --------------------------------- | ------------------------------------------------------------- |
+| [contract/](contract/README.md)   | Ce que sont les outils. Des données, la source unique.        |
+| [generated/](generated/README.md) | Ce que lisent les programmes : écrit depuis le contrat.       |
+| [docs/](docs/README.md)           | La référence des outils et les recettes, depuis le contrat.   |
+| [plugin/](plugin/README.md)       | Un plugin avec un skill par recette. Pas encore publié.       |
+| [packages/](packages/README.md)   | Les paquets npm. Seul `packages/mcp` est destiné à npm.       |
+| [apps/](apps/README.md)           | Les programmes hors npm : fenêtre de studio, explorateur.     |
+| [tools/](tools/README.md)         | Les contrôles qui gardent ce dépôt public propre.             |
+| [test/](test/README.md)           | Les tests. Ils tournent sans réseau et sans aucune clé d'API. |
+
+## Y travailler
+
+Il faut Node.js 22.18 ou plus récent.
+
+```sh
+npm ci
+npm run check
+```
+
+`npm run check` lance tout ce que lance la CI. Lire [CONTRIBUTING.fr.md](CONTRIBUTING.fr.md)
+([CONTRIBUTING.md](CONTRIBUTING.md) en anglais) avant d'ouvrir une PR, et [AGENTS.md](AGENTS.md) pour
+les agents IA. Les changements sont listés dans [CHANGELOG.md](CHANGELOG.md).
+
+## Licence
+
+[MIT](LICENSE)

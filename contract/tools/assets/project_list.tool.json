@@ -1,0 +1,101 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "project_list",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "stable",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "assets",
+      "action": "see the projects that sort the assets"
+    }
+  ],
+  "access": {
+    "scope": "read"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "List the projects of My assets",
+    "fr": "Lister les projets de Mes assets"
+  },
+  "description": {
+    "en": "List the projects of \"My assets\": folders where the user sorts assets. They are not games. A pack only holds assets of one project: read this before pack_save. asset_search with project_id lists the assets of a project. Recipe: mcp/guides/packs.",
+    "fr": "Liste les projets de « Mes assets » : les dossiers où l'utilisateur range ses assets. Ce ne sont pas des jeux. Un pack ne réunit que des assets d'un même projet : lire ceci avant pack_save. asset_search avec project_id liste les assets d'un projet ; project_save en crée un ou déplace des assets. Recette : mcp/guides/packs."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "cursor": {
+        "$ref": "../../shapes/page.schema.json#/$defs/cursor"
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["projects", "total", "next_cursor", "warnings"],
+    "properties": {
+      "projects": {
+        "type": "array",
+        "items": {
+          "$ref": "../../shapes/project.schema.json#/$defs/project"
+        },
+        "maxItems": 50,
+        "description": "In the order of the site.",
+        "x-fr": "Dans l'ordre du site."
+      },
+      "total": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "next_cursor": {
+        "$ref": "../../shapes/page.schema.json#/$defs/nextCursor"
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "my-projects",
+      "given": "minimal",
+      "title": {
+        "en": "The projects of the space",
+        "fr": "Les projets de l'espace"
+      },
+      "input": {},
+      "output": {
+        "projects": [
+          {
+            "project_id": "$fixture.project",
+            "name": "$any",
+            "theme_asset_id": null
+          }
+        ],
+        "total": "$any",
+        "next_cursor": null,
+        "warnings": []
+      }
+    }
+  ]
+}

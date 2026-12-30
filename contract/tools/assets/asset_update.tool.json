@@ -1,0 +1,461 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "asset_update",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "stable",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "asset-edit",
+      "action": "name, description, tags, category, main type, licenses, images and videos of the page"
+    },
+    {
+      "page": "asset",
+      "action": "choose the current version, change the note of a version"
+    },
+    {
+      "page": "create",
+      "action": "keep a proposed image"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Change or keep an asset",
+    "fr": "Modifier ou garder un asset"
+  },
+  "description": {
+    "en": "Change name, description, tags, category, main type (kind), licenses, current version of an asset, a version note, or the images of its page (media). model3d.autorig takes humanoid, mob, creature. A new version is not current: current_version makes it so, if the user accepts. keep saves a proposed image. Pack: pack_save. Recipe: mcp/guides/versions.",
+    "fr": "Modifie nom, description, tags, catégorie, type (kind), licences, version courante, note de version ou images de la fiche (media) d'un asset. model3d.autorig prend humanoid, mob, creature. Une nouvelle version n'est pas courante : current_version la choisit si l'utilisateur accepte. keep garde l'image proposée. Pack : pack_save. Recette : mcp/guides/versions."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset_id"],
+    "properties": {
+      "asset_id": {
+        "type": "string",
+        "description": "Asset of this space, from asset_search. What is left out does not change.",
+        "x-fr": "Asset de l'espace de cette clé, lu dans asset_search. Ce qui est absent ne change pas."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "description": "New name.",
+        "x-fr": "Nouveau nom."
+      },
+      "description": {
+        "type": ["string", "null"],
+        "maxLength": 20000,
+        "description": "New description, in the language of the account. null removes it.",
+        "x-fr": "Nouvelle description, dans la langue du compte. null la retire."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "maxItems": 30,
+        "description": "Replaces the whole list. With keep: added to it, and at least one is needed.",
+        "x-fr": "Remplace toute la liste. Avec keep : ajoutées à la liste, et il en faut au moins une."
+      },
+      "category": {
+        "type": "string",
+        "description": "Moves the asset to this category, except pack. Give kind too, or null. All codes: doc_search \"asset labels\".",
+        "x-fr": "Range l'asset dans cette catégorie, sauf pack. Donner aussi kind, ou null. Tous les codes : doc_search « étiquettes d'asset »."
+      },
+      "kind": {
+        "type": ["string", "null"],
+        "description": "New main type inside the category. Example: humanoid. null removes it. All codes: doc_search \"asset labels\".",
+        "x-fr": "Nouveau type principal dans la catégorie. Exemple : humanoid. null le retire. Tous les codes : doc_search « étiquettes d'asset »."
+      },
+      "licenses": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "maxItems": 10,
+        "description": "License codes chosen by the user, which replace the list. A published version: the key also needs the publish scope. Codes: doc_search \"asset labels\".",
+        "x-fr": "Codes des licences choisies par l'utilisateur, qui remplacent la liste. Version publiée : il faut la portée publish. Codes : doc_search « étiquettes d'asset »."
+      },
+      "current_version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version shown and used by default. It must be ready.",
+        "x-fr": "Version montrée et utilisée par défaut. Elle doit être prête."
+      },
+      "notes": {
+        "type": ["string", "null"],
+        "maxLength": 2000,
+        "description": "New note of the version notes_version, published or not. null removes it.",
+        "x-fr": "Nouvelle note de la version notes_version, publiée ou non. null la retire."
+      },
+      "notes_version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version whose note changes. Goes with notes.",
+        "x-fr": "Version dont la note change. Va avec notes."
+      },
+      "media": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 30,
+        "description": "Images and videos of the page to add, change or remove, in this order. Those not named stay as they are. asset_get lists them.",
+        "x-fr": "Images et vidéos de la fiche à ajouter, changer ou retirer, dans cet ordre. Celles qui ne sont pas nommées restent telles quelles. asset_get les liste.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "minProperties": 1,
+          "properties": {
+            "media_id": {
+              "type": "string",
+              "description": "One already on the page, from asset_get, to change or remove. Else give upload_id or video_url, never two of the three.",
+              "x-fr": "Une déjà sur la fiche, lue dans asset_get, à changer ou retirer. Sinon donner upload_id ou video_url, jamais deux des trois."
+            },
+            "upload_id": {
+              "type": "string",
+              "description": "New image: an upload from upload_start with use media, all its parts sent. No upload_finish. Local package: media_upload.",
+              "x-fr": "Nouvelle image : un envoi d'upload_start avec use media, toutes ses parties envoyées. Sans upload_finish. Paquet local : media_upload."
+            },
+            "video_url": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "description": "New video: the address of its page on a video site that GripForge shows. A refusal names them. No file is sent.",
+              "x-fr": "Nouvelle vidéo : l'adresse de sa page sur un site de vidéos que GripForge montre. Un refus les nomme. Aucun fichier ne part."
+            },
+            "caption": {
+              "type": ["string", "null"],
+              "maxLength": 300,
+              "description": "Caption, in the language of the account. null removes it. Left out: unchanged.",
+              "x-fr": "Légende, dans la langue du compte. null la retire. Absent : inchangée."
+            },
+            "cover": {
+              "type": "boolean",
+              "description": "true: the image of the card of the asset, in place of the one before. false: no longer. An image only.",
+              "x-fr": "true : l'image de la carte de l'asset, à la place de celle d'avant. false : ne l'est plus. Une image seulement."
+            },
+            "position": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Place on the page, 0 first: the others move. Left out: a new one goes last, another one stays where it is.",
+              "x-fr": "Place sur la fiche, 0 en premier : les autres se décalent. Absent : une nouvelle va à la fin, une autre reste où elle est."
+            },
+            "remove": {
+              "type": "boolean",
+              "const": true,
+              "description": "With media_id alone: takes it off the page, and deletes the image for good. Only when the user asks.",
+              "x-fr": "Avec media_id seul : la retire de la fiche, et supprime l'image définitivement. Seulement quand l'utilisateur le demande."
+            }
+          }
+        }
+      },
+      "keep": {
+        "type": "boolean",
+        "const": true,
+        "description": "Saves a proposed image. Needs tags that say its use (example: 3d, humanoid); name is optional; no other argument.",
+        "x-fr": "Enregistre une image proposée. Demande des tags qui disent son usage (exemple : 3d, humanoid) ; name est facultatif ; aucun autre argument."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset", "description", "tags", "warnings"],
+    "properties": {
+      "asset": {
+        "$ref": "../../shapes/asset.schema.json#/$defs/asset"
+      },
+      "description": {
+        "type": ["string", "null"]
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "media": {
+        "type": "array",
+        "items": {
+          "$ref": "../../shapes/media.schema.json#/$defs/media"
+        },
+        "description": "With media: the whole page afterwards, in order.",
+        "x-fr": "Avec media : toutes les images et vidéos de la fiche ensuite, dans leur ordre."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "asset.not_found",
+    "asset.version_not_found",
+    "asset.version_not_ready",
+    "asset.category_not_found",
+    "asset.kind_category",
+    "asset.license_invalid",
+    "asset.license_conflict",
+    "asset.license_source",
+    "asset.media_not_found",
+    "asset.media_limit",
+    "asset.media_video_url",
+    "asset.media_cover_image",
+    "upload.not_found",
+    "upload.incomplete",
+    "upload.not_pending",
+    "upload.wrong_use",
+    "upload.content_refused",
+    "disk_usage.over",
+    "disk_usage.quota_exceeded",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "rename",
+      "given": "minimal",
+      "title": {
+        "en": "Rename and tag",
+        "fr": "Renommer et étiqueter"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "name": "Stone well",
+        "tags": ["village", "stone"]
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "Stone well",
+          "category": "3d",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "description": null,
+        "tags": ["village", "stone"],
+        "warnings": []
+      }
+    },
+    {
+      "id": "correct-kind",
+      "given": "minimal",
+      "title": {
+        "en": "Correct the main type",
+        "fr": "Corriger le type principal"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "kind": "humanoid"
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "$any",
+          "category": "3d",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "description": null,
+        "tags": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "note",
+      "given": "minimal",
+      "title": {
+        "en": "Change the note of a version",
+        "fr": "Changer la note d'une version"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "notes": "Lighter roof",
+        "notes_version": 1
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "$any",
+          "category": "3d",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "description": null,
+        "tags": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "licenses",
+      "given": "minimal",
+      "title": {
+        "en": "Set the licenses that the user chose",
+        "fr": "Poser les licences choisies par l'utilisateur"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "licenses": ["cc-by-4.0"]
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "$any",
+          "category": "3d",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "description": null,
+        "tags": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "page-cover",
+      "given": "minimal",
+      "title": {
+        "en": "Add an image that was sent, as the image of the card",
+        "fr": "Ajouter une image envoyée, comme image de la carte"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "media": [
+          {
+            "upload_id": "$fixture.uploadMedia",
+            "caption": "The well, at dusk",
+            "cover": true
+          }
+        ]
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "$any",
+          "category": "3d",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "description": null,
+        "tags": "$any",
+        "media": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "page-video",
+      "given": "minimal",
+      "title": {
+        "en": "Add a video, and put an image first",
+        "fr": "Ajouter une vidéo, et mettre une image en premier"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "media": [
+          {
+            "video_url": "$fixture.videoUrl"
+          },
+          {
+            "media_id": "$fixture.media",
+            "position": 0
+          }
+        ]
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "$any",
+          "category": "3d",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "description": null,
+        "tags": "$any",
+        "media": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "page-remove",
+      "given": "minimal",
+      "title": {
+        "en": "Remove an image from the page, because the user asked",
+        "fr": "Retirer une image de la fiche, parce que l'utilisateur l'a demandé"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "media": [
+          {
+            "media_id": "$fixture.media",
+            "remove": true
+          }
+        ]
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "$any",
+          "category": "3d",
+          "studio_url": "$any",
+          "proposal": false
+        },
+        "description": null,
+        "tags": "$any",
+        "media": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "keep-image",
+      "given": "minimal",
+      "title": {
+        "en": "Keep a proposed image",
+        "fr": "Garder une image proposée"
+      },
+      "input": {
+        "asset_id": "$fixture.concept",
+        "keep": true,
+        "tags": ["3d"]
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.concept",
+          "version": 1,
+          "name": "$any",
+          "category": "image",
+          "studio_url": null,
+          "proposal": false
+        },
+        "description": null,
+        "tags": ["3d"],
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+# Créer un jeu en local
+
+[Recettes](README.md)
+
+[English version](../en/game.md)
+
+Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md). Un agent lit cette page avec `doc_get` : son `doc_id` est `mcp/guides/game`.
+
+Préparer le plan d'un jeu, installer le SDK, créer le projet de base, suivre le plan, vérifier et jouer sur ce poste.
+
+> **Prévu.** Pas encore disponible : `game_plan`. Une étape qui en appelle un ne se fait qu'une fois l'outil dans votre liste.
+
+> Pas encore disponibles, et seulement nommés dans cette page : `game_list`, `game_publish`, `game_save`, `game_sync`. Aucune étape ne les appelle.
+
+**Quel moteur ?** Aujourd'hui, un jeu se code seulement avec GripForge et ses gamekits. Godot, Unreal et Unity arrivent très prochainement. Si l'utilisateur veut l'un d'eux, le dire avant de commencer quoi que ce soit : voir la section sur les autres moteurs.
+
+Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et le lecteur pour le navigateur. Ses outils demandent le programme local : le serveur hébergé seul n'en a aucun. Seul le plan demande une clé ; le reste n'en demande pas et n'envoie rien. Le SDK n'existe aujourd'hui que pour Linux x64 : quand `supported` est faux, le dire et s'arrêter.
+
+## Étapes
+
+1. Le plan d'abord, pour créer un jeu ou lui ajouter une grosse partie ; pas pour installer le SDK, reprendre un jeu ou corriger un détail. Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter ici : cela arrive très prochainement, lire `other-engines`. Sinon, envoyer le jeu avec ses mots, ou son propre plan dans `plan`. Omettre `assets`, sauf s'il veut moins : les siens et les gratuits servent. Cette première réponse est gratuite : `suggestions`, dans le plan, liste des templates et des kits, avec leur raison, et `question` peut dire quoi demander. Aucune suggestion est un résultat normal : chercher dans le catalogue, voir `the-plan`. Sans clé ou sans `game_plan`, continuer sans plan.
+
+   ```json
+   {
+     "tool": "game_plan",
+     "arguments": {
+       "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+       "calculated_only": true,
+       "idempotency_key": "castle-plan-1"
+     }
+   }
+   ```
+
+2. Choisir : le serveur propose, il ne devine pas. Garder les suggestions utiles à ce jeu, et demander à l'utilisateur ce que vous ne savez pas. Rappeler avec tous les choix dans `answers`, une entrée par kit, et une nouvelle `idempotency_key` : le serveur ajoute ce que ces kits exigent, le socle jouable et les étapes. Gratuit aussi. Sans `calculated_only`, une fois `view` choisi, un plan est rédigé pour ce jeu : une option, jamais nécessaire. Avec l'abonnement il part tout de suite : ne dire aucun prix, ne rien demander. Si la réponse a `confirmation`, dire le coût, attendre un oui clair, rappeler avec son `confirm` ; s'il refuse, garder `calculated_only`. Le reste : `the-plan`.
+
+   ```json
+   {
+     "tool": "game_plan",
+     "arguments": {
+       "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+       "answers": [
+         {
+           "question_id": "view",
+           "choice": "third_person"
+         },
+         {
+           "question_id": "template",
+           "choice": "exploration"
+         },
+         {
+           "question_id": "kits",
+           "choice": "game.inventory"
+         },
+         {
+           "question_id": "platforms",
+           "choice": "web"
+         }
+       ],
+       "calculated_only": true,
+       "idempotency_key": "castle-plan-2"
+     }
+   }
+   ```
+
+3. Si l'utilisateur a nommé Godot, Unreal ou Unity, s'arrêter : cela arrive très prochainement, lire la section `other-engines`. Sinon, voir ce qui est installé et ce qui peut l'être. Si une version est installée, créer le projet avec elle, sauf si l'utilisateur en veut une autre ou si le plan en nomme une autre dans `sdk`.
+
+   ```json
+   {
+     "tool": "sdk_list",
+     "arguments": {}
+   }
+   ```
+
+4. Quand l'utilisateur demande le SDK, lui dire la taille et le dossier, puis installer la version courante : sa demande suffit, ne pas demander quelle version. Tant que `status` vaut `downloading`, dire où cela en est et rappeler après `poll_after_s` secondes.
+
+   ```json
+   {
+     "tool": "sdk_download",
+     "arguments": {}
+   }
+   ```
+
+5. Créer le projet de base dans un nouveau dossier, choisi avec l'utilisateur : il écrit `project.gripforge`, commenté. Un projet déjà là n'est jamais remplacé. Avec un plan, l'enregistrer entier à côté, dans `game-plan.json`.
+
+   ```json
+   {
+     "tool": "sdk_run",
+     "arguments": {
+       "command": "new",
+       "project": "/projects/castle"
+     }
+   }
+   ```
+
+6. Avant de le modifier, lire la documentation livrée avec cette version : lister le dossier `docs/` de son `path`, donné par `sdk_list`, et commencer par la page qui dit comment écrire un jeu. Une page en anglais finit par `.en.md`. Les templates et les kits de cette version sont listés ici. Un template se lit, il ne se copie pas.
+
+   ```json
+   {
+     "tool": "sdk_run",
+     "arguments": {
+       "command": "list"
+     }
+   }
+   ```
+
+7. Faire le jeu : les étapes du plan, une à la fois, dans l'ordre de `after` ; sans plan, de petits changements. Vérifier après chacun, avant le suivant. Une longue réponse est coupée : un avertissement nomme le fichier où elle est entière. Quand `ok` est faux et qu'il y a un `report`, chaque entrée de `report.issues` dit ce qui ne va pas et souvent comment le corriger : corriger, puis revérifier.
+
+   ```json
+   {
+     "tool": "sdk_run",
+     "arguments": {
+       "command": "check",
+       "project": "/projects/castle"
+     }
+   }
+   ```
+
+8. Le jouer : donner à l'utilisateur l'`url` du résultat. La page lit le projet en direct : après un changement, la recharger. Une adresse qui répond ne prouve pas que le jeu se joue bien : demander à l'utilisateur ce qu'il voit.
+
+   ```json
+   {
+     "tool": "sdk_run",
+     "arguments": {
+       "command": "demo",
+       "project": "/projects/castle"
+     }
+   }
+   ```
+
+9. L'arrêter quand l'utilisateur a fini. Il s'arrête aussi avec ce programme.
+
+   ```json
+   {
+     "tool": "sdk_run",
+     "arguments": {
+       "command": "stop",
+       "project": "/projects/castle"
+     }
+   }
+   ```
+
+## Le plan
+
+Quand `game_plan` est dans votre liste, il répond par un travail. S'il n'est pas fini, le lire avec `job_get`. `result.values` a un `status` :
+
+- `planned` : le plan est fini : `plan` contient tout, avec ses étapes, sauf pour une partie seule (`scope`), qui n'en a pas. Quand il est trop long, `plan` est null : `summary` donne ses étapes, décisions, templates, kits, kits facultatifs, suggestions et avertissements, et `file` l'adresse du plan entier. Le télécharger dans le dossier du jeu plutôt que de tout lire ici.
+- `question` : **le plan n'est pas fini : il n'a pas d'étapes, et ne se suit pas encore.** Vient quand le moteur n'est pas clair, ou quand personne n'a dit comment le jeu se voit. Ne pas répondre à la place de l'utilisateur. Poser `question`, avec ses options et celle qui est conseillée, s'il y en a une. La question suivante, si `remaining` en annonce, vient avec la réponse d'après. Puis rappeler avec toutes les réponses déjà données dans `answers`, et une nouvelle `idempotency_key` : chaque réponse est une nouvelle demande. La même clé avec d'autres arguments est refusée par `validation.failed`.
+- `coming_soon` : le moteur n'est pas encore ouvert. Donner `message`, et proposer ce que dit `next`.
+
+Avec `planned`, `questions` peut encore en contenir une : le plan tient sans elle. **Dire à l'utilisateur** `assumptions`, ce que le plan a choisi pour lui, et `later`, ce que le jeu n'aura pas encore, ou en plus simple.
+
+**Une question vient toujours avant un coût.** Sans le choix `view`, rien ne peut coûter : la réponse est la gratuite, même sans `calculated_only`. Une réponse gratuite peut encore demander le moteur quand les mots le laissent incertain, même avec `view`. Un plan qui peut coûter ne demande jamais rien : il est fait pour GripForge, pour le web si aucune plateforme n'a été dite (l'avertissement `game.platform_web` le dit avec le coût, et en changer est gratuit), et ses `questions` sont vides. Si la demande nomme un autre moteur sans `engine` dans `answers`, un tel plan ne part pas : la réponse est la gratuite, avec l'avertissement `game.engine_unclear`. Personne ne paie pour recevoir ensuite une question.
+
+Le plan rédigé peut ne pas être encore ouvert : la réponse est alors `validation.failed` sur `/calculated_only`. Continuer avec le gratuit.
+
+**Choisir.** `suggestions` est rangé, le plus adapté d'abord, chacun avec sa raison : `why`. Rien n'y est installé, et rien n'y prouve que le jeu en a besoin : c'est vous qui lisez la demande, donc vous qui choisissez. Quand ses listes sont vides, ce qui est normal, chercher dans le catalogue : `sdk_run` avec `list`. Dans `answers` :
+
+- `engine` : `gripforge`, seulement quand il est demandé.
+- `view` : `third_person`, `first_person`, `pointer` (vue du dessus), `vehicle` (on conduit), `flight` ou `none` (aucun personnage).
+- `template` : un id, ou `none`. Il se lit, et ses kits sont proposés comme facultatifs.
+- `kits` : une entrée par kit, ou une seule `none` pour aucun autre kit.
+- `platforms` : `web`, `web+mobile` ou `web+desktop`.
+
+Ne pas ajouter un kit qu'un autre exige : le serveur le fait. Deux vues qui s'excluent échouent avec `game.choice_conflict`, et un id inconnu avec `game.unknown_choice`, sans rien coûter. Ce dont le jeu a besoin et qu'aucune suggestion ne couvre : le dire à l'utilisateur avant de commencer, et lui demander ce qu'il veut là. Ne jamais inventer un kit, un template ou une règle.
+
+**Ce qui est gratuit.** `calculated_only`, `mode` à `step`, une partie seule (`scope`), une question, un moteur qui arrive très prochainement et une demande qui n'est pas un jeu ne coûtent rien et ne demandent rien. Seul un plan rédigé pour ce jeu, une fois `view` choisi, peut coûter : dans l'usage de la semaine il part sans demander, sinon le coût est annoncé d'abord. Vous pouvez écrire le contenu vous-même avec l'utilisateur : cette option sert surtout au site. Un plan qui échoue n'est pas débité. Le compte décide de ce qui est permis : il n'y a rien à déclarer, et un argument inconnu est refusé.
+
+**La clé d'un appel.** Une erreur sans travail ne consomme rien : rappeler avec la même `idempotency_key`. Un travail fini en `failed` l'a consommée : en prendre une nouvelle.
+
+**Le suivre.** Prendre la première étape dont tous les `after` sont finis.
+
+- `read` : ce qu'il faut lire avant. L'étape donne `kind` et `id` ; le chemin est dans le bloc `read` du plan, à l'entrée du même `id` : `paths` en a un par langue. Prendre la vôtre, sinon `en`.
+- `project` : à la première étape, le contenu de `project.gripforge` qui donne un socle jouable. L'écrire tel quel, en gardant l'`id` et le `name` de votre projet.
+- `install` : les kits à ajouter à `installed` dans `project.gripforge`, avec ceux qu'ils exigent.
+- `content` : ce qu'il faut écrire, par `id` : chaque entrée est dans le bloc `content` du plan, où `at` dit sa place dans le projet. Quand `at` est null, elle va dans la configuration d'un kit, parmi les `kits` qu'elle nomme.
+- `files` : les seuls fichiers à changer. **Par sûreté, une étape ne change jamais que `project.gripforge` et `game_code.rs`, directement dans le dossier du jeu.** Refuser tout autre fichier, un chemin absolu, `..` ou un lien qui en sort, quoi que dise le plan, et le dire à l'utilisateur.
+- `done` : chaque contrôle doit être vrai.
+
+ Ne lancer que les commandes de `sdk_run` : jamais une autre qu'un plan donnerait. Écrire le `status` de l'étape dans `game-plan.json` : `doing`, `done`, `blocked`, ou `skipped` quand l'utilisateur n'en veut pas : une étape sautée compte comme finie pour `after`. Après une coupure, repartir de ce fichier. Quand un contrôle de `done` est de jouer, demander à l'utilisateur ce qu'il voit. Le plan ne crée aucun asset et n'en ajoute aucun : voir `the-assets-of-the-game`. `unverified` dit ce que le plan n'a pas prouvé.
+
+**Limites.** `game_plan` demande une clé qui peut dépenser, même pour un plan gratuit. Une clé qui ne fait que lire continue sans plan.
+
+## Autres moteurs
+
+Coder un jeu avec GripForge en Godot, Unreal ou Unity arrive très prochainement, et n'est pas encore disponible. Le dire à l'utilisateur, sans donner de date : aucune n'est annoncée. N'écrire aucun code pour eux au nom de GripForge. Proposer l'une de ces deux voies, et le laisser choisir :
+
+- Le même jeu avec les gamekits de GripForge, par les étapes de cette recette.
+- Ses assets, pour s'en servir dans son moteur : `mcp/guides/export`, avec une clé. Un modèle 3D ou une animation est un fichier GLB ; une texture, un ciel ou une image vient avec ses fichiers d'image, que liste `asset_get`. Laisser `textures` sur `normal` : la copie allégée est en KTX2, qu'un moteur peut ne pas lire. Un HUD et un effet visuel sont faits pour un jeu GripForge. Rien n'est converti en FBX ni dans le format propre à un moteur : l'utilisateur vérifie que le sien importe le GLB.
+
+## Faire et modifier un jeu sur GripForge
+
+Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, avec ses versions, et se travailler là ou sur ce poste. C'est le même jeu : ce qu'un côté envoie, l'autre le reçoit.
+
+- **Créer, renommer, mettre à la corbeille, en sortir :** `game_save`. La suppression définitive se fait seulement sur le site.
+
+**Le faire ou le modifier par une phrase.** Le générateur est `game.build`, lancé par `generation_start` dès que `generator_get` le connaît : lire d'abord son schéma. Pour faire un jeu : `game_plan`, puis `projectId` et `planJobId`, l'id de son travail. Pour en modifier un, `change` à la place du plan :
+
+```json
+{ "projectId": "<game_id>", "change": "Creuse des douves autour du château." }
+```
+
+**Avec l'abonnement, ni prix ni accord.** Faire un jeu, le continuer ou le modifier part tout de suite, à chaque étape. Seulement quand la réponse a `confirmation`, parce que des crédits ou une création incluse paieraient, dire ce coût et attendre un oui clair.
+
+**Dire ce que le jeu ne sera pas.** Un jeu n'est jamais refusé parce qu'il est trop ambitieux : un jeu plus simple, qui se joue, est fait. Le plan gratuit le dit, dans `assumptions` et `later` : le dire à ce moment, et continuer. Une `confirmation` le redit dans `notes` : ce qui est simplifié (`simplified`), reporté (`postponed`) ou supposé (`assumed`). Sans elle, l'avertissement `game.simpler` le dit : le répéter, et continuer.
+
+`result.values` a un `state` :
+
+- `built` : fini.
+- `partial` : le jeu se joue, mais des parties attendent : les étapes `aside`, dites dans `later`. Dire lesquelles.
+- `blocked`, `limit` : `steps` et `reason` disent ce qui ne l'est pas, `remaining` combien il en reste. Le dire, et continuer par une nouvelle demande. Pour une modification, renvoyer le même `change`, et `agreed` aussi s'il y en avait un, mot pour mot : ce qui est fait est gardé, et n'est pas repayé. D'autres mots, même « continue », sont une autre modification, faite et payée depuis le début.
+- `proposed` : une grande modification, et rien n'est encore fait. Dire `proposal.steps`, et `proposal.later`, ce qu'elle laisse de côté, puis relancer avec `change` et `agreed` : `change` et `id` de la proposition, mot pour mot. Avec l'abonnement, ne pas attendre d'accord.
+
+`unverified` est ce qu'il faut essayer en jouant. Quand `branch` n'est pas `main`, rien n'a encore changé dans le jeu : dire le résumé, laisser l'utilisateur regarder par `game_sync` `pull` avec cette `branch`, puis `game_save` `accept` seulement après un oui clair : la section sur la fusion dit ce qu'il demande. Si les deux côtés ont changé au même endroit, `game_project.conflict` dit quels fichiers.
+
+**L'arrêter.** `game_save` avec `stop` et le `game_id` met fin à la construction en cours, lancée d'ici ou du site. Seulement si l'utilisateur le demande. Les étapes déjà faites restent. `studio.nothing_to_stop` : c'était fini. Un travail `cancelled` avec `job.stopped` a été arrêté par quelqu'un : ne pas le relancer avant que l'utilisateur le demande.
+
+`details.playtest` de `game_list` est le dernier essai automatique, null s'il n'y en a pas ; `branch` et `commit` disent ce qui a été essayé. `passed` : le jeu démarre et le héros bouge, rien de plus. `failed` : dire son `message`, et proposer un `change`. `not_played` : l'essai n'a pas eu lieu. Ce n'est pas un défaut du jeu : ne rien corriger.
+
+**Puiser dans d'autres jeux et assets.** `sources`, dans `game_plan` et dans les params de `game.build`, nomme ceux que l'utilisateur permet. `not_found` : pas dans cet espace. `empty` : un jeu sans rien dedans. Ils sont lus, jamais modifiés.
+
+## Récupérer, envoyer et fusionner un jeu, ou revenir en arrière
+
+Quand `game_list` est dans votre liste, un jeu gardé sur GripForge peut aussi se travailler dans un dossier de ce poste. C'est le même jeu : ce qu'un côté envoie, l'autre le reçoit.
+
+- **Revenir en arrière :** `game_save` `roll_back` avec un `version_id` de `game_list`. Cela ajoute une version, et n'en efface aucune.
+- **`base`**, pour `roll_back` et `accept` de `game_save`, est le `head` que l'utilisateur a vu. Si le jeu a changé depuis, rien n'est fait : `revision_stale`. Montrer ce qui est nouveau, et redemander. `accept` demande aussi `commit`, celui de la branche dans `details.branches` que l'utilisateur a regardé : c'est lui qui est fusionné, rien de plus récent.
+
+**Sur ce poste.** `game_sync` demande le programme local, Git, et Git LFS pour les modèles, images et sons. La clé doit avoir `project_read` (« Récupérer mes jeux » sur le site), et `project_write` en plus pour `push` (« Envoyer mes jeux »). Avoir le projet sur ce poste demande l'abonnement, ou le déblocage de ce jeu en crédits, sur le site. Un jeu fait gratuitement ne se clone pas. `details.clone` de `game_list` le dit d'avance : `allowed`, `can_push`, sinon la `reason` et l'`url`. Transmettre les deux à l'utilisateur. **Ne jamais payer ce déblocage de soi-même.** `clone` une fois, puis `pull` avant de travailler et `push` après. `push` envoie sur `main` autant de fois que nécessaire : ni branche ni `accept` obligatoires. Si `main` a bougé, l'envoi est refusé : `pull`, puis `push` de nouveau, jamais en force. Une branche, comme `moat`, ne sert que pour un travail que l'utilisateur veut regarder avant de l'accepter. Ne jamais mettre une clé ni un jeton dans l'adresse du dépôt : l'outil demande un droit court à chaque fois, et n'en garde aucun. `push` avec un `message` fait un commit de tous les changements du dossier : en montrer d'abord la liste à l'utilisateur quand il peut contenir quelque chose de privé. Dans le dossier, `sdk_run` vérifie et fait jouer.
+
+**Les deux côtés ont changé.** `pull` apporte les changements de l'autre côté, puis rend `game.behind` et ne fusionne rien. Vos commits sont aussi gardés dans la branche `work/` qu'il nomme : rien n'est perdu. Dans le dossier, avec Git :
+
+1. `git merge origin/main`. Aucun réseau n'est nécessaire ; `git fetch` échouerait, car le dossier ne garde aucun droit.
+2. Si des fichiers sont en conflit, régler chacun avec l'utilisateur, faire `git add`, puis `git commit`. `push` refuse un fichier qui contient encore un conflit et le nomme (`game.conflict_marks`). Vérifier avec `sdk_run`.
+3. `push`.
+
+Si cela ne se règle pas : `git merge --abort`, puis `push` avec cette branche `work/` dans `branch` : `main` ne bouge pas. L'utilisateur la regarde, et `game_save` `accept` la fusionne après un oui clair. Si `accept` rend `game_project.conflict` (`pieces` : les endroits) ou `game_project.broken` (`problems` : ce qui casserait), rien n'est fusionné : les dire, et donner `url`, la page du jeu.
+
+## La page du jeu
+
+Quand `game_save` est dans votre liste. Un jeu a une page : un titre, un résumé, une description, des images et des vidéos. Tout est facultatif, et montré tant que le jeu est en ligne. Elle est gardée à côté du jeu, pas dans ses fichiers : l'écrire ne coûte rien, ne fait pas de version, et rien n'est à republier.
+
+La lire avec `game_list` et son `game_id` : `details.page`. La changer avec `game_save`, la commande `present` et `page`. Ce qui est absent reste tel quel, et `null` vide un texte. N'écrire que ce que l'utilisateur dit ou accepte. Quand le jeu est en ligne (`play_url` n'est pas null), tout le monde voit sa page : `present` demande aussi la portée `publish`.
+
+`media` est une liste de changements, faits dans l'ordre, exactement comme pour la fiche d'un asset. Chacun nomme une seule chose :
+
+- une image déjà envoyée : `upload_id`, d'`upload_start` avec `use: "media"`, sans `upload_finish` ;
+- une vidéo : `video_url`, l'adresse de sa page ;
+- une déjà là : `media_id`, pour changer sa `caption`, sa `position` (0 en premier) ou en faire la couverture (`cover`). Une vidéo n'est jamais la couverture ;
+- une à retirer : `media_id` avec `remove: true`, et rien d'autre. L'image est supprimée définitivement : demander d'abord.
+
+30 au plus. L'adresse d'une image vaut dix minutes : relire, ne jamais la garder.
+
+## Publier le jeu
+
+Quand `game_publish` est dans votre liste. Une publication est une version numérotée du jeu tel qu'il est maintenant, figée depuis un commit : une seule archive, toujours à la même forme, avec une ou plusieurs cibles parmi `web`, `windows`, `macos`, `linux`, `apk` et `aab` (les deux pour Android). Elle est reconstruite depuis le commit : une archive faite sur ce poste n'est pas prise.
+
+1. Lire le jeu avec `game_list` et son `game_id` : `publication.targets` donne l'état et le prix de chaque cible. `unavailable` ne se demande pas : dire pourquoi avec sa `note`, sans date. `running` et `ready` sont déjà demandées.
+2. Demander lesquelles l'utilisateur veut. N'en ajouter aucune.
+3. Appeler sans `confirm` : rien ne part. `confirmation.parts` donne le prix de chaque cible, `credits` le tout. Dire les deux, et `notes` s'il y en a.
+4. Si l'avertissement `game.first_free` est là, le dire avant le coût : le premier jeu pour le web peut être publié sans payer, seulement depuis sa page sur le site. Donner le lien.
+5. Après un oui clair, rappeler avec `confirm`, dans les 15 minutes, puis `job_get`. Si le jeu ou un prix a changé, la réponse est `revision_stale` : relire, redire. `game_list` donne ensuite l'archive (son lien vaut 10 minutes : relire pour en avoir un neuf), son SHA-256, et `play_url` une fois le jeu en ligne.
+
+Une cible qui échoue a une `reason`, et ses crédits sont rendus ; les autres sont gardées. Tant que le jeu n'a pas changé, demander une autre cible complète la même version, et seule cette cible est payée. Une fois qu'il a changé, c'est une nouvelle version.
+
+**Ensuite, en ligne.** Publier donne l'archive et ne met rien en ligne tout seul. Ne jamais s'arrêter là : dès que `web` est `ready`, donner l'archive et proposer de mettre le jeu en ligne. Dire que c'est gratuit, et que toute personne qui a le lien pourra jouer, et voir la page du jeu. Après un oui clair, `game_save` avec `share` et `base`, le `head` qu'il a vu ; puis donner `play_url` de `game_list`. Comme cela rend le jeu public, la clé doit avoir aussi la portée `publish` ; pas pour `unshare`. `unshare` le retire, après un oui clair aussi. Les deux sont gratuits.
+
+**Chez soi.** Pour un projet sur ce poste, `sdk_run` avec `export` fait aussi une archive web, gratuite, à poser sur n'importe quel hébergement de fichiers : `result.archives` donne son chemin. Un jeu qui a son propre Rust se compile d'abord, par `sdk compile` du SDK. Une version sans `export` le refuse : en proposer une plus récente. `game_publish` ne prend pas cette archive.
+
+## Versions et limites du SDK
+
+Les versions s'installent côte à côte, chacune dans son dossier. Un projet garde celle avec laquelle il a d'abord servi, sur ce poste ; pour l'en changer, donner `version` une fois à `sdk_run`, puis le vérifier. Rien ne se met à jour tout seul : quand `sdk_list` montre une version courante plus récente, le dire, et laisser l'utilisateur décider. Pour retirer une version, l'utilisateur supprime son dossier.
+
+`check` lit le format, les kits et leurs réglages ; une règle du jeu fausse ne se voit qu'en jouant. `demo` ne sert le jeu que sur ce poste : personne d'autre ne peut ouvrir son adresse.
+
+## Les assets du jeu
+
+Pour faire ou modifier un jeu, prendre les assets de l'utilisateur, les gratuits de la communauté dont la licence convient (`asset_search`), ou une forme simple, sans demander. Ne jamais en acheter. **Ne jamais lancer une génération 3D de soi-même :** seulement quand l'utilisateur en demande une explicitement, par `mcp/guides/generate`. Son coût n'est annoncé et confirmé que si la réponse porte `confirmation` ; sinon, ne rien demander.
+
+Pour mettre un asset dans le dossier du jeu : `mcp/guides/export`. Les deux demandent une clé.

@@ -1,0 +1,113 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "member_list",
+  "category": "space",
+  "since": "1.0.0",
+  "availability": "stable",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "team",
+      "action": "list of members and of open invitations"
+    }
+  ],
+  "access": {
+    "scope": "team"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Read the team of the space",
+    "fr": "Lire l'équipe de l'espace"
+  },
+  "description": {
+    "en": "Team of the space of this key: its members with their role, and the invitations still open. can_manage: whether the key's account may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Recipe: mcp/guides/team.",
+    "fr": "Équipe de l'espace de cette clé : ses membres avec leur rôle, et les invitations encore ouvertes. can_manage dit si le compte de la clé peut inviter, changer un rôle ou retirer quelqu'un. Donne les adresses e-mail d'autres personnes : ne s'en servir que pour ce que l'utilisateur demande. Ne change rien. Recette : mcp/guides/team."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "cursor": {
+        "$ref": "../../shapes/page.schema.json#/$defs/cursor"
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["members", "invitations", "can_manage", "next_cursor", "warnings"],
+    "properties": {
+      "members": {
+        "type": "array",
+        "items": {
+          "$ref": "../../shapes/member.schema.json#/$defs/member"
+        },
+        "description": "The owner first.",
+        "x-fr": "Membres de l'espace, le propriétaire d'abord. Une longue équipe vient page par page."
+      },
+      "invitations": {
+        "type": "array",
+        "items": {
+          "$ref": "../../shapes/member.schema.json#/$defs/invitation"
+        },
+        "maxItems": 100,
+        "description": "Not accepted yet, latest first: 100 at most, with the first page only. Empty unless can_manage.",
+        "x-fr": "Invitations pas encore acceptées, en attente ou expirées, les plus récentes d'abord : 100 au plus, avec la première page seulement. Vide sans can_manage."
+      },
+      "can_manage": {
+        "type": "boolean",
+        "description": "True for an owner or an admin: member_save and member_delete can work.",
+        "x-fr": "Vrai quand le compte de la clé est propriétaire ou admin de l'espace : member_save et member_delete peuvent agir."
+      },
+      "next_cursor": {
+        "$ref": "../../shapes/page.schema.json#/$defs/nextCursor"
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "my-team",
+      "given": "team",
+      "title": {
+        "en": "The members of the space, and one invitation still open",
+        "fr": "Les membres de l'espace, et une invitation encore ouverte"
+      },
+      "input": {},
+      "output": {
+        "members": "$any",
+        "invitations": [
+          {
+            "invitation_id": "$fixture.invitation",
+            "email": "$any",
+            "role": "member",
+            "status": "pending",
+            "expires_at": "$any"
+          }
+        ],
+        "can_manage": true,
+        "next_cursor": null,
+        "warnings": []
+      }
+    }
+  ]
+}

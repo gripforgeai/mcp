@@ -1,0 +1,103 @@
+{
+  "schema": "gripforge.mcp-needs/1",
+  "needs": [
+    {
+      "id": "cat",
+      "title": {
+        "en": "Read the catalogue of kits and templates.",
+        "fr": "Lire le catalogue des kits et des templates."
+      }
+    },
+    {
+      "id": "kitdoc",
+      "title": {
+        "en": "Read the documentation of a kit.",
+        "fr": "Lire la documentation d'un kit."
+      }
+    },
+    {
+      "id": "proj",
+      "title": {
+        "en": "Read the state of a game project.",
+        "fr": "Lire l'état d'un projet de jeu."
+      }
+    },
+    {
+      "id": "lib",
+      "title": {
+        "en": "Find an asset, own or from the community.",
+        "fr": "Trouver un asset, à soi ou de la communauté."
+      }
+    },
+    {
+      "id": "cost",
+      "title": {
+        "en": "Know what a generation costs before it is paid.",
+        "fr": "Connaître le coût d'une génération avant qu'elle soit payée."
+      }
+    },
+    {
+      "id": "gen",
+      "title": {
+        "en": "Start a generation and follow it.",
+        "fr": "Lancer une génération et la suivre."
+      }
+    },
+    {
+      "id": "page",
+      "title": {
+        "en": "Open the page of a generation with its settings already filled in.",
+        "fr": "Ouvrir la page d'une génération avec ses réglages déjà remplis."
+      }
+    },
+    {
+      "id": "hud",
+      "title": {
+        "en": "Find or publish a HUD asset.",
+        "fr": "Trouver ou publier un asset HUD."
+      }
+    },
+    {
+      "id": "rooms",
+      "title": {
+        "en": "Create and manage online rooms.",
+        "fr": "Créer et gérer des salons en ligne."
+      }
+    },
+    {
+      "id": "pub",
+      "title": {
+        "en": "Publish the game and get a link.",
+        "fr": "Publier le jeu et obtenir un lien."
+      }
+    },
+    {
+      "id": "compte",
+      "title": {
+        "en": "Read the account, its space, what pays and what is left.",
+        "fr": "Lire le compte, son espace, ce qui paie et ce qui reste."
+      }
+    },
+    {
+      "id": "sdk",
+      "title": {
+        "en": "Install the SDK, then create, check and play a game on this computer.",
+        "fr": "Installer le SDK, puis créer, vérifier et jouer un jeu sur ce poste."
+      }
+    },
+    {
+      "id": "plan",
+      "title": {
+        "en": "Turn an idea of a game into a plan that can be followed step by step.",
+        "fr": "Faire d'une idée de jeu un plan qui se suit étape par étape."
+      }
+    },
+    {
+      "id": "keep",
+      "title": {
+        "en": "Keep a game on GripForge: name it, go back to a version, accept a change, take it on a computer and send it back.",
+        "fr": "Garder un jeu sur GripForge : le nommer, revenir à une version, accepter une modification, le prendre sur un poste et le renvoyer."
+      }
+    }
+  ]
+}

@@ -1,0 +1,522 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "game_save",
+  "category": "game",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "need": "keep"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Create or change a game",
+    "fr": "Créer ou modifier un jeu"
+  },
+  "description": {
+    "en": "Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.",
+    "fr": "Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne gratuitement ou l'en retire (share, unshare). Avant share, unshare, trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["command"],
+    "properties": {
+      "command": {
+        "type": "string",
+        "enum": [
+          "create",
+          "rename",
+          "present",
+          "trash",
+          "restore",
+          "accept",
+          "roll_back",
+          "share",
+          "unshare",
+          "stop"
+        ],
+        "description": "share: needs the publish scope. stop: its build.",
+        "x-fr": "share : portée publish en plus. stop : la construction en cours, lancée d'ici ou du site."
+      },
+      "game_id": {
+        "type": "string",
+        "description": "From game_list. All but create.",
+        "x-fr": "Lu dans game_list. Tout sauf create."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "description": "create, rename.",
+        "x-fr": "create, rename."
+      },
+      "branch": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$",
+        "description": "accept: branch to merge.",
+        "x-fr": "accept : branche à fusionner."
+      },
+      "commit": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{40}$",
+        "description": "accept: commit of branch the user saw.",
+        "x-fr": "accept : commit de branch vu par l'utilisateur."
+      },
+      "version_id": {
+        "type": "string",
+        "description": "roll_back: from game_list.",
+        "x-fr": "roll_back : lu dans game_list."
+      },
+      "base": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{40}$",
+        "description": "accept, roll_back, share: head the user saw. Changed since: refused.",
+        "x-fr": "Nécessaire à accept, roll_back et share : head du jeu vu par l'utilisateur. Changé depuis : refusé."
+      },
+      "page": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "description": "present: only what changes. null empties a text.",
+        "x-fr": "present : seulement ce qui change. null vide un texte.",
+        "properties": {
+          "title": {
+            "type": ["string", "null"],
+            "maxLength": 120,
+            "description": "null: name of the game.",
+            "x-fr": "null : le nom du jeu."
+          },
+          "summary": {
+            "type": ["string", "null"],
+            "maxLength": 300,
+            "description": "One or two sentences.",
+            "x-fr": "Une ou deux phrases."
+          },
+          "description": {
+            "type": ["string", "null"],
+            "maxLength": 20000,
+            "description": "The full text.",
+            "x-fr": "Le texte complet."
+          },
+          "media": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 30,
+            "description": "As media of asset_update.",
+            "x-fr": "Comme media d'asset_update.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "media_id": {
+                  "type": "string",
+                  "description": "One of the page.",
+                  "x-fr": "Une de la page."
+                },
+                "upload_id": {
+                  "type": "string",
+                  "description": "New image.",
+                  "x-fr": "Nouvelle image."
+                },
+                "video_url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "description": "New video.",
+                  "x-fr": "Nouvelle vidéo."
+                },
+                "caption": {
+                  "type": ["string", "null"],
+                  "maxLength": 300,
+                  "description": "null: none.",
+                  "x-fr": "null : aucune."
+                },
+                "cover": {
+                  "type": "boolean",
+                  "description": "Image only.",
+                  "x-fr": "Image seulement."
+                },
+                "position": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "0: first.",
+                  "x-fr": "0 : en premier."
+                },
+                "remove": {
+                  "type": "boolean",
+                  "const": true,
+                  "description": "Gone for good.",
+                  "x-fr": "Définitif."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["game", "warnings"],
+    "properties": {
+      "game": {
+        "$ref": "../../shapes/game.schema.json#/$defs/game"
+      },
+      "page": {
+        "$ref": "../../shapes/game.schema.json#/$defs/page"
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "game_project.not_found",
+    "game_project.trashed",
+    "revision_stale",
+    "game_project.branch_not_found",
+    "game_project.conflict",
+    "game_project.broken",
+    "game_project.merged_to_try",
+    "game_project.unrelated",
+    "game_project.version_not_found",
+    "asset.media_not_found",
+    "game_presentation.media_limit",
+    "asset.media_video_url",
+    "asset.media_cover_image",
+    "upload.not_found",
+    "upload.incomplete",
+    "upload.not_pending",
+    "upload.wrong_use",
+    "upload.content_refused",
+    "studio.share_unavailable",
+    "studio.web_missing",
+    "studio.build_starting",
+    "studio.nothing_to_stop",
+    "game_project.no_room",
+    "game_project.git_unavailable",
+    "game_project.push_refused",
+    "disk_usage.over",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "create",
+      "given": "minimal",
+      "title": {
+        "en": "Create a game",
+        "fr": "Créer un jeu"
+      },
+      "input": {
+        "command": "create",
+        "name": "Castle"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": null,
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "accept",
+      "given": "games",
+      "title": {
+        "en": "Accept the change that the user has looked at",
+        "fr": "Accepter la modification que l'utilisateur a regardée"
+      },
+      "input": {
+        "command": "accept",
+        "game_id": "$fixture.game",
+        "branch": "ia/moat",
+        "commit": "9ab39ab39ab39ab39ab39ab39ab39ab39ab39ab3",
+        "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "$any",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "roll-back",
+      "given": "games",
+      "title": {
+        "en": "Go back to an earlier version",
+        "fr": "Revenir à une version précédente"
+      },
+      "input": {
+        "command": "roll_back",
+        "game_id": "$fixture.game",
+        "version_id": "$fixture.gameversion",
+        "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "$any",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "rename",
+      "given": "games",
+      "title": {
+        "en": "Rename a game",
+        "fr": "Renommer un jeu"
+      },
+      "input": {
+        "command": "rename",
+        "game_id": "$fixture.game",
+        "name": "Old castle"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Old castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "stop",
+      "given": "games",
+      "title": {
+        "en": "Stop the build of a game",
+        "fr": "Arrêter la construction d'un jeu"
+      },
+      "input": {
+        "command": "stop",
+        "game_id": "$fixture.game"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "$any",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "trash",
+      "given": "games",
+      "title": {
+        "en": "Put a game in the trash",
+        "fr": "Mettre un jeu à la corbeille"
+      },
+      "input": {
+        "command": "trash",
+        "game_id": "$fixture.game"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": "$any",
+          "url": "$any"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "present",
+      "given": "games",
+      "title": {
+        "en": "Write the page of a game, with an image and a video",
+        "fr": "Écrire la page d'un jeu, avec une image et une vidéo"
+      },
+      "input": {
+        "command": "present",
+        "game_id": "$fixture.game",
+        "page": {
+          "title": "Castle at dusk",
+          "summary": "Hold the keep until dawn.",
+          "media": [
+            {
+              "upload_id": "$fixture.uploadMedia",
+              "caption": "The keep",
+              "cover": true
+            },
+            {
+              "video_url": "$fixture.videoUrl"
+            }
+          ]
+        }
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "page": {
+          "title": "Castle at dusk",
+          "summary": "Hold the keep until dawn.",
+          "description": null,
+          "media": "$any"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "media-order",
+      "given": "games",
+      "title": {
+        "en": "Put an image first, and take another one off",
+        "fr": "Mettre une image en premier, et en retirer une autre"
+      },
+      "input": {
+        "command": "present",
+        "game_id": "$fixture.game",
+        "page": {
+          "media": [
+            {
+              "media_id": "$fixture.gamemedia",
+              "remove": true
+            },
+            {
+              "media_id": "$fixture.gamemedia2",
+              "position": 0,
+              "cover": true
+            }
+          ]
+        }
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "page": {
+          "title": null,
+          "summary": null,
+          "description": null,
+          "media": [
+            {
+              "media_id": "$any",
+              "kind": "image",
+              "url": "$any",
+              "caption": null,
+              "cover": true
+            }
+          ]
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "share",
+      "given": "games",
+      "title": {
+        "en": "The user said yes: the web version goes online",
+        "fr": "L'utilisateur a dit oui : la version web est mise en ligne"
+      },
+      "input": {
+        "command": "share",
+        "game_id": "$fixture.game",
+        "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "unshare",
+      "given": "games",
+      "title": {
+        "en": "The user said yes: the game is no longer online",
+        "fr": "L'utilisateur a dit oui : le jeu n'est plus en ligne"
+      },
+      "input": {
+        "command": "unshare",
+        "game_id": "$fixture.game"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "warnings": []
+      }
+    }
+  ]
+}

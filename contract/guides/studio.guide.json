@@ -1,0 +1,117 @@
+{
+  "$schema": "../schema/guide.schema.json",
+  "schema": "gripforge.mcp-guide/1",
+  "id": "studio",
+  "title": {
+    "en": "Let the user edit an asset in a studio",
+    "fr": "Laisser l'utilisateur retoucher un asset dans un studio"
+  },
+  "summary": {
+    "en": "Open the studio of an asset on the right tab, give the link, then read what the user saved.",
+    "fr": "Ouvrir le studio d'un asset sur le bon onglet, donner le lien, puis lire ce que l'utilisateur a enregistré."
+  },
+  "skill": {
+    "name": "gripforge-studio",
+    "description": "Open a GripForge studio so that the user edits an asset by hand: paint a texture, move bones, shape a face, fit an animation, edit a HUD, a theme or a visual effect. Use when the user wants to retouch, paint, adjust or look at an asset themselves."
+  },
+  "intro": {
+    "en": "Some changes are made by hand, by the user. `studio_open` opens the studio of an asset, on a tab, with the view and the settings already in place. It never edits anything by itself. A skeleton, a real size or LOD levels are not made by hand: they are processes, see `mcp/guides/generate`. Without a screen on the side of the user, use the processes too.",
+    "fr": "Certains changements se font à la main, par l'utilisateur. `studio_open` ouvre le studio d'un asset, sur un onglet, avec la vue et les réglages déjà en place. Il ne retouche jamais rien de lui-même. Un squelette, une taille réelle ou des niveaux de LOD ne se font pas à la main : ce sont des traitements, voir `mcp/guides/generate`. Sans écran du côté de l'utilisateur, utiliser aussi les traitements."
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "Find the tabs and the settings that the studio of this asset takes: the search gives one page per studio.",
+        "fr": "Trouver les onglets et les réglages que prend le studio de cet asset : la recherche rend une page par studio."
+      },
+      "call": {
+        "tool": "doc_search",
+        "arguments": {
+          "query": "studio settings"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Read the page of that studio. A value outside its lists is refused.",
+        "fr": "Lire la page de ce studio. Une valeur hors de ses listes est refusée."
+      },
+      "call": {
+        "tool": "doc_get",
+        "arguments": {
+          "doc_id": "$fixture.studioSettings"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Open the studio. `tab` is the tab shown first, `settings` the view and the settings in place. Nothing is saved by this call.",
+        "fr": "Ouvrir le studio. `tab` est l'onglet montré en premier, `settings` la vue et les réglages en place. Cet appel n'enregistre rien."
+      },
+      "call": {
+        "tool": "studio_open",
+        "arguments": {
+          "asset_id": "$fixture.asset",
+          "tab": "texture",
+          "settings": {
+            "light": "sunset"
+          }
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Unless `opened` says `window`, give `url` to the user: it works until `expires_at`. Tell them what to do there, in the conversation.",
+        "fr": "Sauf si `opened` vaut `window`, donner `url` à l'utilisateur : elle marche jusqu'à `expires_at`. Lui dire, dans la conversation, quoi y faire."
+      }
+    },
+    {
+      "text": {
+        "en": "When the answer has a job, read it after `poll_after_s` seconds or as soon as the user speaks again. `waiting_user`: the user is still in the studio, wait. `succeeded`: it says what was saved. `cancelled`: nothing was saved.",
+        "fr": "Quand la réponse porte un travail, le lire après `poll_after_s` secondes ou dès que l'utilisateur reparle. `waiting_user` : l'utilisateur est encore dans le studio, attendre. `succeeded` : il dit ce qui a été enregistré. `cancelled` : rien n'a été enregistré."
+      },
+      "call": {
+        "tool": "job_get",
+        "arguments": {
+          "job_id": "$fixture.job"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Some tabs open without signing in, with a job. Without a job, the studio opened in the normal page of the site, as for a HUD when no `tab` is given: look at the asset afterwards, with `asset_get`. What the user saved is a new version, which is not the current one: see `mcp/guides/versions`.",
+        "fr": "Certains onglets s'ouvrent sans connexion, avec un travail. Sans travail, le studio s'est ouvert dans la page normale du site, comme pour un HUD quand aucun `tab` n'est donné : regarder l'asset ensuite, avec `asset_get`. Ce que l'utilisateur a enregistré est une nouvelle version, qui n'est pas la courante : voir `mcp/guides/versions`."
+      },
+      "call": {
+        "tool": "asset_get",
+        "arguments": {
+          "asset_id": "$fixture.asset"
+        }
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "tabs-that-ask-for-something",
+      "title": {
+        "en": "Tabs that ask for something",
+        "fr": "Onglets qui demandent quelque chose"
+      },
+      "text": {
+        "en": "- `face`: a character, an asset of kind `humanoid` or with the tag `character`.\n- `animation`: a rigged model.\n- `dressing` and `edit` only open the latest version: another `version` is refused.\n- `place` edits nothing: the user shows a spot, see `mcp/guides/place`.\n- `preview` edits nothing: the user looks at a model and plays its motions.\n- An asset that is an animation has its own studio, with one tab, `edit`.",
+        "fr": "- `face` : un personnage, un asset de type `humanoid` ou avec l'étiquette `character`.\n- `animation` : un modèle avec squelette.\n- `dressing` et `edit` n'ouvrent que la dernière version : une autre `version` est refusée.\n- `place` ne retouche rien : l'utilisateur montre un endroit, voir `mcp/guides/place`.\n- `preview` ne retouche rien : l'utilisateur regarde un modèle et joue ses mouvements.\n- Un asset qui est une animation a son propre studio, avec un seul onglet, `edit`."
+      }
+    },
+    {
+      "id": "a-visual-effect",
+      "title": {
+        "en": "A visual effect",
+        "fr": "Un effet visuel"
+      },
+      "text": {
+        "en": "- Create: `generation_start` with `vfx.generate` makes a new asset from a sentence, as in `mcp/guides/generate`. `generation_open` only opens its page: give the user the sentence to write there.\n- Edit by hand: `studio_open` on the tab `editor`, the effect and its settings, or `source`, its files. Both open alone, with a job.\n- Edit by a sentence: `generation_start` with `vfx.edit`. It adds a version. The setting `request` of the studio only opens the normal page, and the user writes the sentence there.\n- Save: the user saves in the studio, which adds a version. The job then reads `succeeded`: the new version exists, its settings included. A save that is refused makes nothing, and the studio stays open. The file of the version is prepared afterwards, which may still fail: `asset_get` gives its `status`. Wait for `ready` before you export it or make it the current one; `failed` comes with its `error`.",
+        "fr": "- Créer : `generation_start` avec `vfx.generate` fabrique un nouvel asset depuis une phrase, comme dans `mcp/guides/generate`. `generation_open` ouvre seulement sa page : donner à l'utilisateur la phrase à y écrire.\n- Retoucher à la main : `studio_open` sur l'onglet `editor`, l'effet et ses réglages, ou `source`, ses fichiers. Les deux s'ouvrent seuls, avec un travail.\n- Retoucher par une phrase : `generation_start` avec `vfx.edit`. Il ajoute une version. Le réglage `request` du studio ouvre seulement la page normale, et l'utilisateur y écrit la phrase.\n- Enregistrer : l'utilisateur enregistre dans le studio, qui ajoute une version. Le travail passe alors à `succeeded` : la nouvelle version existe, réglages compris. Un enregistrement refusé ne crée rien, et le studio reste ouvert. Le fichier de la version est préparé ensuite, ce qui peut encore échouer : `asset_get` donne son `status`. Attendre `ready` avant de l'exporter ou d'en faire la courante ; `failed` vient avec son `error`."
+      }
+    }
+  ]
+}

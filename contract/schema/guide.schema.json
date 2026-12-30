@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A recipe of the GripForge MCP contract",
+  "description": "One task done with several tools, step by step. doc_get serves it as a page, and a skill is written from it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "title", "summary", "skill", "intro", "steps"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "gripforge.mcp-guide/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+(?:-[a-z]+)*$",
+      "maxLength": 24
+    },
+    "title": {
+      "$ref": "#/$defs/line"
+    },
+    "summary": {
+      "$ref": "#/$defs/line"
+    },
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^gripforge(?:-[a-z]+)+$",
+          "maxLength": 64
+        },
+        "description": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 600
+        }
+      }
+    },
+    "intro": {
+      "$ref": "#/$defs/text"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text"],
+        "properties": {
+          "text": {
+            "$ref": "#/$defs/text"
+          },
+          "needs_yes": {
+            "const": true
+          },
+          "call": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tool", "arguments"],
+            "properties": {
+              "tool": {
+                "type": "string",
+                "pattern": "^[a-z]+_[a-z]+$"
+              },
+              "arguments": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "text"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "not": {
+              "const": "steps"
+            }
+          },
+          "title": {
+            "$ref": "#/$defs/line"
+          },
+          "text": {
+            "$ref": "#/$defs/longText"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en", "fr"],
+      "properties": {
+        "en": {
+          "type": "string",
+          "pattern": "^\\S[^\\n]*$",
+          "maxLength": 120
+        },
+        "fr": {
+          "type": "string",
+          "pattern": "^\\S[^\\n]*$",
+          "maxLength": 120
+        }
+      }
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en", "fr"],
+      "properties": {
+        "en": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 700
+        },
+        "fr": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 700
+        }
+      }
+    },
+    "longText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en", "fr"],
+      "properties": {
+        "en": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 6000
+        },
+        "fr": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 6000
+        }
+      }
+    }
+  }
+}

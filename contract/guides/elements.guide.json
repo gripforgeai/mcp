@@ -1,0 +1,150 @@
+{
+  "$schema": "../schema/guide.schema.json",
+  "schema": "gripforge.mcp-guide/1",
+  "id": "elements",
+  "title": {
+    "en": "Import and export the animations and textures of a 3D model",
+    "fr": "Importer et exporter les animations et textures d'un modèle 3D"
+  },
+  "summary": {
+    "en": "Read what a 3D model holds, export clips or a material, add an animation or a texture to it.",
+    "fr": "Lire ce que contient un modèle 3D, exporter des clips ou un matériau, y ajouter une animation ou une texture."
+  },
+  "skill": {
+    "name": "gripforge-model-elements",
+    "description": "Read, export or import the elements inside a GripForge 3D model: animation clips, materials and texture maps, skeleton, LOD levels, weapon grip, face shapes. Use when the user asks to add an animation to a model, extract a clip or a texture from a model, replace a texture map, or list what a model contains."
+  },
+  "intro": {
+    "en": "A 3D model holds its elements in its main GLB file: clips, skeleton and bones, materials and their maps, LOD levels, weapon grip, face shapes. `element_list` reads them. Exporting an element makes a new asset and leaves the model as it is. Putting one in makes a new version of the model, which does not become the current one.",
+    "fr": "Un modèle 3D porte ses éléments dans son fichier GLB principal : clips, squelette et os, matériaux et leurs cartes, niveaux de LOD, prise d'arme, formes de visage. `element_list` les lit. Exporter un élément fait un nouvel asset et laisse le modèle tel quel. En mettre un fait une nouvelle version du modèle, qui ne devient pas la courante."
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "Read what the model holds. Every name used below comes from this answer: never guess the name of a clip or of a material. A material without a name, or with the name of another one, is given by its `index`, as `material_index`.",
+        "fr": "Lire ce que contient le modèle. Tous les noms utilisés ensuite viennent de cette réponse : ne jamais deviner le nom d'un clip ou d'un matériau. Un matériau sans nom, ou qui porte le nom d'un autre, se donne par son `index`, dans `material_index`."
+      },
+      "call": {
+        "tool": "element_list",
+        "arguments": {
+          "asset_id": "$fixture.asset"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Export clips: together they become one new animation asset, with the bones, the movements and the face expressions, without the model.",
+        "fr": "Exporter des clips : ensemble ils deviennent un nouvel asset d'animation, avec les os, les mouvements et les expressions du visage, sans le modèle."
+      },
+      "call": {
+        "tool": "clip_extract",
+        "arguments": {
+          "asset_id": "$fixture.asset",
+          "clips": ["walk", "run"],
+          "name": "Knight walk and run"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Export a material: a new texture asset, its maps as files. With `map`, that image alone.",
+        "fr": "Exporter un matériau : un nouvel asset de texture, ses cartes en fichiers. Avec `map`, cette image seule."
+      },
+      "call": {
+        "tool": "material_extract",
+        "arguments": {
+          "asset_id": "$fixture.asset",
+          "material": "$fixture.material"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Each export returns a job of kind import. Read it, then save the files of the new asset with `asset_download`: see `mcp/guides/export`. The new asset has the licenses of the model.",
+        "fr": "Chaque export rend un travail de type import. Le lire, puis enregistrer les fichiers du nouvel asset avec `asset_download` : voir `mcp/guides/export`. Le nouvel asset a les licences du modèle."
+      },
+      "call": {
+        "tool": "job_get",
+        "arguments": {
+          "job_id": "$fixture.job"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Import an animation into the model. The animation must be an asset of the user first: a file of the computer goes through `mcp/guides/import`, a community asset through `asset_add`. `clips` chooses some of its clips; left out, all of them.",
+        "fr": "Importer une animation dans le modèle. L'animation doit d'abord être un asset de l'utilisateur : un fichier de l'ordinateur passe par `mcp/guides/import`, un asset de la communauté par `asset_add`. `clips` choisit certains de ses clips ; absent, tous."
+      },
+      "call": {
+        "tool": "clip_add",
+        "arguments": {
+          "asset_id": "$fixture.asset",
+          "from_asset_id": "$fixture.animation",
+          "same_name": "keep_both"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Put a texture on a material, from a texture asset of the user. `maps` replaces only those maps; `replace` changes the whole material.",
+        "fr": "Poser une texture sur un matériau, depuis un asset de texture de l'utilisateur. `maps` ne remplace que ces cartes ; `replace` change tout le matériau."
+      },
+      "call": {
+        "tool": "material_update",
+        "arguments": {
+          "asset_id": "$fixture.asset",
+          "material": "$fixture.material",
+          "from_asset_id": "$fixture.texture",
+          "maps": ["color"]
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Both return a job. Tell the user the warnings of the answer, such as the bones of a clip that the model does not have. The result is a new version: show it, and make it current only if the user accepts it, see `mcp/guides/versions`.",
+        "fr": "Les deux rendent un travail. Dire à l'utilisateur les avertissements de la réponse, comme les os d'un clip que le modèle n'a pas. Le résultat est une nouvelle version : la montrer, et ne la rendre courante que si l'utilisateur l'accepte, voir `mcp/guides/versions`."
+      },
+      "call": {
+        "tool": "job_get",
+        "arguments": {
+          "job_id": "$fixture.job"
+        }
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "bones-and-clips",
+      "title": {
+        "en": "Bones and clips",
+        "fr": "Os et clips"
+      },
+      "text": {
+        "en": "Bones follow one naming, the GripForge one, set when a model or an animation is imported or generated; a custom creature keeps its own. `clip_add` matches bones by name and never renames or translates one. Missing bones or face shapes stop nothing: what moves them is left out. The warning `asset.clips_bones_missing` names the bones; `element_list` only says how many face shapes each one has, not which. Only a model with neither skeleton nor face shapes (`asset.not_rigged`), or clips of which nothing is on the model (`asset.clips_incompatible`), is refused: a skeleton is made by a process, see `mcp/guides/rig`.",
+        "fr": "Les os suivent une seule norme de noms, celle de GripForge, posée quand un modèle ou une animation est importé ou généré ; une créature sur mesure garde les siens. `clip_add` associe les os par leur nom et n'en renomme ni n'en traduit aucun. Les os ou formes de visage manquants n'arrêtent rien : ce qui les anime est laissé de côté. L'avertissement `asset.clips_bones_missing` nomme les os ; `element_list` dit seulement combien de formes de visage chacun a, pas lesquelles. Seul un modèle sans squelette ni formes de visage (`asset.not_rigged`), ou des clips dont rien n'est sur le modèle (`asset.clips_incompatible`), est refusé : un squelette se fait par un traitement, voir `mcp/guides/rig`."
+      }
+    },
+    {
+      "id": "textures",
+      "title": {
+        "en": "Textures",
+        "fr": "Textures"
+      },
+      "text": {
+        "en": "`maps` takes `color`, `normal`, `orm` (occlusion, roughness, metal) and `emissive`. Without `replace`, the material keeps its other maps. `repeat` and `turn` only act on a texture that repeats. A material without UV answers `asset.material_no_uv`. The model does not get the licenses of what is put in by itself: before it is published it must have them.",
+        "fr": "`maps` prend `color`, `normal`, `orm` (occlusion, rugosité, métal) et `emissive`. Sans `replace`, le matériau garde ses autres cartes. `repeat` et `turn` n'agissent que sur une texture qui se répète. Un matériau sans UV répond `asset.material_no_uv`. Le modèle ne reçoit pas de lui-même les licences de ce qu'on y met : avant d'être publié il doit les avoir."
+      }
+    },
+    {
+      "id": "skeleton-lod-grip-face",
+      "title": {
+        "en": "Skeleton, LOD, grip, face",
+        "fr": "Squelette, LOD, prise, visage"
+      },
+      "text": {
+        "en": "They are made by processes of `generator_list` and read by `element_list`. They travel with the model: exporting the model exports them, see `mcp/guides/export`. To paint a map by hand, or to fit an animation by eye: `mcp/guides/studio`.",
+        "fr": "Ils sont faits par des traitements de `generator_list` et lus par `element_list`. Ils voyagent avec le modèle : exporter le modèle les exporte, voir `mcp/guides/export`. Pour peindre une carte à la main, ou caler une animation à l'œil : `mcp/guides/studio`."
+      }
+    }
+  ]
+}

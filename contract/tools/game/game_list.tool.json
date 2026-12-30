@@ -1,0 +1,168 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "game_list",
+  "category": "game",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "need": "proj"
+    },
+    {
+      "need": "keep"
+    }
+  ],
+  "access": {
+    "scope": "read"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "List games, or read one",
+    "fr": "Lister les jeux, ou en lire un"
+  },
+  "description": {
+    "en": "Games that the user keeps on GripForge. With game_id: that game in full, with the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.",
+    "fr": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, avec le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "game_id": {
+        "type": "string",
+        "description": "The game to read in full. Left out: the list.",
+        "x-fr": "Le jeu à lire en entier. Absent : la liste."
+      },
+      "trashed": {
+        "type": "boolean",
+        "description": "true: those in the trash, kept 30 days.",
+        "x-fr": "true : ceux de la corbeille, gardés 30 jours."
+      },
+      "cursor": {
+        "$ref": "../../shapes/page.schema.json#/$defs/cursor"
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["games", "details", "next_cursor", "warnings"],
+    "properties": {
+      "games": {
+        "type": "array",
+        "items": {
+          "$ref": "../../shapes/game.schema.json#/$defs/game"
+        }
+      },
+      "details": {
+        "description": "Null for the list.",
+        "x-fr": "Null pour la liste.",
+        "anyOf": [
+          {
+            "$ref": "../../shapes/game.schema.json#/$defs/details"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "next_cursor": {
+        "$ref": "../../shapes/page.schema.json#/$defs/nextCursor"
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "game_project.not_found",
+    "game_project.git_unavailable",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "list",
+      "given": "games",
+      "title": {
+        "en": "The games of the user",
+        "fr": "Les jeux de l'utilisateur"
+      },
+      "input": {},
+      "output": {
+        "games": "$any",
+        "details": null,
+        "next_cursor": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "one",
+      "given": "games",
+      "title": {
+        "en": "One game, with a change to accept",
+        "fr": "Un jeu, avec une modification à accepter"
+      },
+      "input": {
+        "game_id": "$fixture.game"
+      },
+      "output": {
+        "games": [
+          {
+            "game_id": "$any",
+            "name": "Castle",
+            "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+            "size_bytes": "$any",
+            "updated_at": "$any",
+            "trashed_at": null,
+            "url": "$any"
+          }
+        ],
+        "details": {
+          "page": "$any",
+          "clone": {
+            "allowed": true,
+            "can_push": true,
+            "reason": null,
+            "unlock_credits": null,
+            "url": null
+          },
+          "branches": [
+            {
+              "name": "ia/moat",
+              "commit": "9ab39ab39ab39ab39ab39ab39ab39ab39ab39ab3"
+            }
+          ],
+          "versions": "$any",
+          "publication": {
+            "version": 1,
+            "commit": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+            "targets": "$any",
+            "zip": {
+              "url": "$any",
+              "size_bytes": "$any",
+              "sha256": "$any"
+            },
+            "play_url": "$any"
+          }
+        },
+        "next_cursor": null,
+        "warnings": []
+      }
+    }
+  ]
+}

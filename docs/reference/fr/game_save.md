@@ -1,0 +1,494 @@
+# game_save
+
+[Référence des outils](README.md) / [Jeu (utilisateurs avancés)](game.md)
+
+**Créer ou modifier un jeu**
+
+> **Prévu.** Cet outil n'est pas encore disponible.
+
+Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne gratuitement ou l'en retire (share, unshare). Avant share, unshare, trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur.
+
+|  |  |
+| --- | --- |
+| Lieu d'exécution | Chez GripForge |
+| Portée de la clé | `write` |
+| Coût | Gratuit |
+| Réponse | Tout de suite |
+| Effet | Supprime ou arrête quelque chose |
+| Appelé deux fois avec les mêmes arguments | Agit deux fois |
+| Depuis la version | 1.0.0 |
+| Besoin auquel il répond | Garder un jeu sur GripForge : le nommer, revenir à une version, accepter une modification, le prendre sur un poste et le renvoyer. |
+
+## Arguments
+
+| Nom | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare" \| "stop"` | oui | share : portée publish en plus. stop : la construction en cours, lancée d'ici ou du site. |
+| `game_id` | `string` | non | Lu dans game_list. Tout sauf create. |
+| `name` | `string` | non | create, rename. |
+| `branch` | `string` | non | accept : branche à fusionner. |
+| `commit` | `string` | non | accept : commit de branch vu par l'utilisateur. |
+| `version_id` | `string` | non | roll_back : lu dans game_list. |
+| `base` | `string` | non | Nécessaire à accept, roll_back et share : head du jeu vu par l'utilisateur. Changé depuis : refusé. |
+| `page` | `object` | non | present : seulement ce qui change. null vide un texte. |
+| `page.title` | `string \| null` | non | null : le nom du jeu. |
+| `page.summary` | `string \| null` | non | Une ou deux phrases. |
+| `page.description` | `string \| null` | non | Le texte complet. |
+| `page.media` | `object[]` | non | Comme media d'asset_update. |
+| `page.media[].media_id` | `string` | non | Une de la page. |
+| `page.media[].upload_id` | `string` | non | Nouvelle image. |
+| `page.media[].video_url` | `string` | non | Nouvelle vidéo. |
+| `page.media[].caption` | `string \| null` | non | null : aucune. |
+| `page.media[].cover` | `boolean` | non | Image seulement. |
+| `page.media[].position` | `integer` | non | 0 : en premier. |
+| `page.media[].remove` | `true` | non | Définitif. |
+
+## Résultat
+
+| Nom | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| `game` | `object` | oui |  |
+| `game.game_id` | `string` | oui |  |
+| `game.name` | `string` | oui |  |
+| `game.head` | `string \| null` | oui | Dernier commit de main : le jeu tel qu'il est maintenant. Null : vide. |
+| `game.size_bytes` | `integer` | oui |  |
+| `game.updated_at` | `string` | oui |  |
+| `game.trashed_at` | `string \| null` | oui |  |
+| `game.url` | `string \| null` | oui |  |
+| `page` | `object` | non | Sa page, en ligne avec le jeu. title null : son nom. |
+| `page.title` | `string \| null` | oui |  |
+| `page.summary` | `string \| null` | oui |  |
+| `page.description` | `string \| null` | oui |  |
+| `page.media` | `object[]` | oui |  |
+| `page.media[].media_id` | `string` | oui |  |
+| `page.media[].kind` | `"image" \| "video"` | oui |  |
+| `page.media[].url` | `string` | oui | Adresse de l'image, qui peut expirer, ou de la page de la vidéo. |
+| `page.media[].caption` | `string \| null` | oui |  |
+| `page.media[].cover` | `boolean` | oui | Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image. |
+| `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
+| `warnings[].code` | `string` | oui |  |
+| `warnings[].message` | `string` | oui |  |
+| `warnings[].how_to_fix` | `string` | oui |  |
+
+## Erreurs
+
+| Code | Que faire |
+| --- | --- |
+| `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
+| `game_project.not_found` | Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut. |
+| `game_project.trashed` | Ce jeu est à la corbeille. Demander à l'utilisateur s'il faut l'en sortir : game_save, commande restore. |
+| `revision_stale` | Le jeu a changé depuis que l'utilisateur l'a vu. Le relire avec game_list, montrer ce qui est nouveau, et redemander avant de rappeler avec son nouveau head. |
+| `game_project.branch_not_found` | Cette branche n'est pas dans le jeu : elle a pu être déjà acceptée. Lire ses branches avec game_list et son game_id. |
+| `game_project.conflict` | La branche et le jeu ont changé aux mêmes endroits : rien n'a été fusionné. Dire à l'utilisateur lesquels, d'après pieces s'il est là, sinon message. Puis donner url, la page du jeu, où il peut régler cette copie de travail, ou redemander la modification sur le jeu tel qu'il est, ou fusionner dans un clone (game_sync). |
+| `game_project.broken` | Réunis, les deux changements casseraient le jeu : rien n'a été fusionné. Dire à l'utilisateur quoi, d'après problems, et donner url, la page du jeu. Pour corriger : fusionner dans un clone (game_sync), réparer, vérifier avec sdk_run, puis push. |
+| `game_project.merged_to_try` | Le changement est fusionné. Dire à l'utilisateur ce que liste « message » : les deux côtés y ont pris le même nom ou la même touche. Proposer de jouer pour vérifier. Si quelque chose ne va pas, le corriger avec lui, ou revenir en arrière avec roll_back après un oui clair. |
+| `game_project.unrelated` | Cette branche n'a pas d'histoire commune avec le jeu, elle ne peut donc pas être acceptée. Le dire à l'utilisateur, et refaire la modification depuis un clone du jeu. |
+| `game_project.version_not_found` | Cette version n'est pas dans le jeu. Lire ses versions avec game_list et son game_id. |
+| `asset.media_not_found` | Cette image ou cette vidéo n'est pas sur cette page. Lire media_id avec asset_get, ou game_list pour un jeu, puis rappeler. Rien n'a été changé. |
+| `game_presentation.media_limit` | Rien n'a été changé : la page d'un jeu contient 30 images et vidéos au plus. Demander à l'utilisateur lesquelles retirer, et les envoyer avec remove dans le même appel, en premier. |
+| `asset.media_video_url` | Rien n'a été changé : cette adresse n'est pas une vidéo que le site sait montrer. Le message nomme les sites qu'il prend. Demander à l'utilisateur l'adresse de la page de la vidéo ; un fichier vidéo n'est jamais envoyé. |
+| `asset.media_cover_image` | Rien n'a été changé : une vidéo n'est jamais la couverture d'un asset ou d'un jeu. Donner cover à une image de la page (kind image dans asset_get, ou game_list pour un jeu), ou en ajouter une avec upload_id. |
+| `upload.not_found` | Ne pas renvoyer le fichier tout de suite : cet envoi est peut-être déjà devenu un asset. Regarder d'abord avec job_list, puis asset_search. Seulement si rien n'y est, il a été nettoyé ou n'a jamais existé : recommencer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, regarder plutôt la fiche avec asset_get ; si elle n'y est pas, la renvoyer avec media_upload, ou upload_start avec use : media. |
+| `upload.incomplete` | Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler avec le même upload_id : upload_finish pour un fichier à importer, asset_update (media) pour une image de fiche. Dans le paquet local : rappeler asset_upload, ou media_upload pour une image de fiche. |
+| `upload.not_pending` | Cet envoi est déjà terminé ou refusé. Chercher son import avec job_list, puis son asset avec asset_search, avant d'envoyer de nouveau le fichier. Pour une image de fiche, regarder plutôt la fiche avec asset_get ; si elle n'y est pas, la renvoyer avec media_upload, ou upload_start avec use : media. |
+| `upload.wrong_use` | Cet envoi a été commencé pour un autre usage. Une image de fiche commence par upload_start avec use « media », puis va dans asset_update (media), jamais dans upload_finish. Un fichier à importer commence sans use, puis va dans upload_finish. Commencer le bon envoi et renvoyer le fichier. |
+| `upload.content_refused` | Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, avec media_upload, ou upload_start avec use : media. |
+| `studio.share_unavailable` | La mise en ligne des jeux n'est pas encore ouverte, et rien n'a changé. Le dire à l'utilisateur, sans date. |
+| `studio.web_missing` | La version web du jeu tel qu'il est maintenant n'est pas prête, et rien n'est mis en ligne. Lire publication.targets dans game_list : si web est running, attendre ; sinon, proposer game_publish avec web, dont le prix est dit d'abord. |
+| `studio.build_starting` | La construction est en train de démarrer, et n'a pas été arrêtée. Attendre quelques secondes, puis rappeler game_save avec les mêmes arguments. |
+| `studio.nothing_to_stop` | Rien n'est en construction dans ce jeu, et rien n'a changé : la construction vient peut-être de finir. Lire le jeu avec game_list, et dire à l'utilisateur ce qu'il contient. |
+| `game_project.no_room` | L'espace n'a plus de place pour cela. Le dire à l'utilisateur : il peut vider la corbeille ou supprimer des assets sur le site. Lire et cloner marchent toujours. |
+| `game_project.git_unavailable` | Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait. |
+| `game_project.push_refused` | GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger, ou le dire à l'utilisateur, puis renvoyer. |
+| `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
+| `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte. |
+| `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
+| `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
+| `tool.unavailable` | Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key. |
+| `tool.outcome_unknown` | L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois. |
+
+## Exemples
+
+### Créer un jeu
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "create",
+    "name": "Castle"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": null,
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$any` remplace n'importe quelle valeur.
+
+### Accepter la modification que l'utilisateur a regardée
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "accept",
+    "game_id": "$fixture.game",
+    "branch": "ia/moat",
+    "commit": "9ab39ab39ab39ab39ab39ab39ab39ab39ab39ab3",
+    "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "$any",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Revenir à une version précédente
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "roll_back",
+    "game_id": "$fixture.game",
+    "version_id": "$fixture.gameversion",
+    "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "$any",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Renommer un jeu
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "rename",
+    "game_id": "$fixture.game",
+    "name": "Old castle"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Old castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Arrêter la construction d'un jeu
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "stop",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "$any",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Mettre un jeu à la corbeille
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "trash",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": "$any",
+    "url": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Écrire la page d'un jeu, avec une image et une vidéo
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "present",
+    "game_id": "$fixture.game",
+    "page": {
+      "title": "Castle at dusk",
+      "summary": "Hold the keep until dawn.",
+      "media": [
+        {
+          "upload_id": "$fixture.uploadMedia",
+          "caption": "The keep",
+          "cover": true
+        },
+        {
+          "video_url": "$fixture.videoUrl"
+        }
+      ]
+    }
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "page": {
+    "title": "Castle at dusk",
+    "summary": "Hold the keep until dawn.",
+    "description": null,
+    "media": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Mettre une image en premier, et en retirer une autre
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "present",
+    "game_id": "$fixture.game",
+    "page": {
+      "media": [
+        {
+          "media_id": "$fixture.gamemedia",
+          "remove": true
+        },
+        {
+          "media_id": "$fixture.gamemedia2",
+          "position": 0,
+          "cover": true
+        }
+      ]
+    }
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "page": {
+    "title": null,
+    "summary": null,
+    "description": null,
+    "media": [
+      {
+        "media_id": "$any",
+        "kind": "image",
+        "url": "$any",
+        "caption": null,
+        "cover": true
+      }
+    ]
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### L'utilisateur a dit oui : la version web est mise en ligne
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "share",
+    "game_id": "$fixture.game",
+    "base": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### L'utilisateur a dit oui : le jeu n'est plus en ligne
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "unshare",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.

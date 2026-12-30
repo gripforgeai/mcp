@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The single form of every error.",
+  "$defs": {
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "how_to_fix"],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "how_to_fix": {
+          "type": "string"
+        },
+        "url": {
+          "type": ["string", "null"],
+          "description": "Page to give to the user.",
+          "x-fr": "Page à donner à l'utilisateur."
+        },
+        "fields": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "By path of the faulty argument, as /params/type.",
+          "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
+          "propertyNames": {
+            "pattern": "^/"
+          }
+        },
+        "retry_after_s": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Seconds to wait before calling again.",
+          "x-fr": "Secondes à attendre avant de rappeler."
+        }
+      }
+    },
+    "refusal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "how_to_fix"],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "how_to_fix": {
+          "type": "string"
+        },
+        "url": {
+          "type": ["string", "null"],
+          "description": "Page to give to the user.",
+          "x-fr": "Page à donner à l'utilisateur."
+        },
+        "fields": {
+          "type": ["object", "null"],
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "By path of the faulty argument, as /params/type.",
+          "x-fr": "Messages par chemin de l'argument fautif. Exemple de chemin : /params/type.",
+          "propertyNames": {
+            "pattern": "^/"
+          }
+        },
+        "retry_after_s": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Seconds to wait before calling again.",
+          "x-fr": "Secondes à attendre avant de rappeler."
+        },
+        "pieces": {
+          "type": ["array", "null"],
+          "maxItems": 20,
+          "description": "With game_project.conflict: the places both sides changed, the first 20 of pieces_total.",
+          "x-fr": "Avec game_project.conflict : les endroits que les deux côtés ont changés, les 20 premiers de pieces_total.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "at", "kind"],
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "File.",
+                "x-fr": "Fichier."
+              },
+              "at": {
+                "type": "string",
+                "description": "Place in the file.",
+                "x-fr": "Endroit dans le fichier."
+              },
+              "kind": {
+                "type": "string",
+                "description": "value, removed (used_by still needs it), moved, order, text or file. Any other: newer than this list.",
+                "x-fr": "value, removed (used_by s'en sert encore), moved, order, text ou file. Autre : plus récent que cette liste."
+              },
+              "used_by": {
+                "type": ["string", "null"]
+              }
+            }
+          }
+        },
+        "pieces_total": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "problems": {
+          "type": ["array", "null"],
+          "maxItems": 20,
+          "description": "With game_project.broken: what would break the game, the first 20.",
+          "x-fr": "Avec game_project.broken : ce qui casserait le jeu, les 20 premiers.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "at", "what"],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "description": "lost_ref: what is needed there is gone. same_id: two things have the same id. Any other: newer than this list.",
+                "x-fr": "lost_ref : ce qui sert à cet endroit n'existe plus. same_id : deux éléments ont le même identifiant. Autre : plus récent que cette liste."
+              },
+              "path": {
+                "type": ["string", "null"],
+                "description": "File.",
+                "x-fr": "Fichier."
+              },
+              "at": {
+                "type": "string",
+                "description": "Place in the file.",
+                "x-fr": "Endroit dans le fichier."
+              },
+              "what": {
+                "type": "string",
+                "description": "The element.",
+                "x-fr": "L'élément en cause."
+              }
+            }
+          }
+        }
+      }
+    },
+    "errorResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error"],
+      "properties": {
+        "error": {
+          "$ref": "#/$defs/refusal"
+        }
+      }
+    }
+  }
+}

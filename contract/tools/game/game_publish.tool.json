@@ -1,0 +1,156 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "game_publish",
+  "category": "game",
+  "since": "1.0.0",
+  "availability": "planned",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "need": "pub"
+    }
+  ],
+  "access": {
+    "scope": "spend"
+  },
+  "cost": "confirmed",
+  "long": "job",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Publish a game",
+    "fr": "Publier un jeu"
+  },
+  "description": {
+    "en": "Publish a game as it is now: a numbered version, one archive with the targets asked for. Always in credits: tell the cost per target, get a clear yes from the user, then call again with confirm. Then job_get; web ready: offer game_save share. Recipe: mcp/guides/game.",
+    "fr": "Publie un jeu tel qu'il est maintenant : une version numérotée, une seule archive avec les cibles demandées. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get ; web prête : proposer game_save share, la mise en ligne, gratuite. Recette : mcp/guides/game."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["game_id", "targets"],
+    "properties": {
+      "game_id": {
+        "type": "string",
+        "description": "From game_list.",
+        "x-fr": "Lu dans game_list."
+      },
+      "targets": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": ["web", "windows", "macos", "linux", "apk", "aab"]
+        },
+        "description": "Only those the user asks for, available in game_list. apk, aab: Android.",
+        "x-fr": "Seulement celles que l'utilisateur demande, parmi les available de game_list. apk, aab : Android."
+      },
+      "confirm": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "As in generation_start, for 15 minutes: only after a clear yes to the cost.",
+        "x-fr": "Comme dans generation_start, pour 15 minutes : seulement après un oui clair de l'utilisateur au coût."
+      }
+    }
+  },
+  "output": {
+    "$ref": "../../shapes/spend.schema.json#/$defs/spendResult"
+  },
+  "errors": [
+    "validation.failed",
+    "game_project.not_found",
+    "game_project.trashed",
+    "revision_stale",
+    "game_project.git_unavailable",
+    "disk_usage.over",
+    "game.export_soon",
+    "game.export_no_price",
+    "game.export_service_down",
+    "credits.cannot_pay",
+    "credits.payment_changed",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "cost",
+      "given": "games",
+      "title": {
+        "en": "The cost of two targets: nothing has started",
+        "fr": "Le coût de deux cibles : rien n'est lancé"
+      },
+      "input": {
+        "game_id": "$fixture.game",
+        "targets": ["web", "windows"]
+      },
+      "output": {
+        "job": null,
+        "confirmation": {
+          "pays": "credits",
+          "credits": "$any",
+          "units": null,
+          "out_of_pack": [],
+          "parts": [
+            {
+              "part": "web",
+              "credits": "$any"
+            },
+            {
+              "part": "windows",
+              "credits": "$any"
+            }
+          ],
+          "confirm": "$any"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "confirmed",
+      "given": "games",
+      "title": {
+        "en": "The user said yes",
+        "fr": "L'utilisateur a dit oui"
+      },
+      "input": {
+        "game_id": "$fixture.game",
+        "targets": ["web", "windows"],
+        "confirm": "$fixture.confirm"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "generation",
+          "status": "queued",
+          "progress": 0,
+          "title": "$any",
+          "cost": "$any",
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
+        },
+        "confirmation": null,
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "clip_add",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "stable",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "studio-3d",
+      "action": "try an animation of the library on the model, then add it to the model"
+    },
+    {
+      "page": "studio-animation",
+      "action": "add a face take to the model"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "job",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Put an animation on a model",
+    "fr": "Poser une animation sur un modèle"
+  },
+  "description": {
+    "en": "Add clips of an animation asset of the user, body or face, to a 3D model, bones matched by name. Makes a new version, which does not become the current one. Bones that the model lacks are left out. Returns an import job. Recipe: mcp/guides/elements.",
+    "fr": "Importe une animation dans un modèle 3D : les clips d'une animation de l'utilisateur, corps ou visage, s'y ajoutent, les os appariés par leur nom. Crée une nouvelle version, qui ne devient pas la courante. Les os absents du modèle sont laissés de côté. Rend un travail import : job_get. Recette : mcp/guides/elements."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset_id", "from_asset_id"],
+    "properties": {
+      "asset_id": {
+        "type": "string",
+        "description": "3D model of the space of this key that receives them.",
+        "x-fr": "Modèle 3D de l'espace de cette clé qui les reçoit."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version of the model to start from. Left out: the latest ready one.",
+        "x-fr": "Version du modèle dont partir. Absent : la dernière prête."
+      },
+      "from_asset_id": {
+        "type": "string",
+        "description": "Animation of the space of this key whose clips are added.",
+        "x-fr": "Animation de l'espace de cette clé dont les clips sont ajoutés."
+      },
+      "from_version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version read. Left out: its current one.",
+        "x-fr": "Sa version lue. Absent : sa version courante."
+      },
+      "clips": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "uniqueItems": true,
+        "items": {
+          "type": "string"
+        },
+        "description": "Only these clips of it, by the names of element_list. Left out: all of them.",
+        "x-fr": "Ces seuls clips, par les noms d'element_list. Absent : tous."
+      },
+      "same_name": {
+        "type": "string",
+        "enum": ["replace", "keep_both"],
+        "description": "A clip of the model that has the same name: replace takes its place, keep_both numbers the new one. Left out: replace.",
+        "x-fr": "Un clip du modèle qui porte le même nom : replace prend sa place, keep_both numérote le nouveau. Absent : replace."
+      },
+      "notes": {
+        "$ref": "../../shapes/upload.schema.json#/$defs/notes"
+      }
+    }
+  },
+  "output": {
+    "$ref": "../../shapes/job.schema.json#/$defs/jobResult"
+  },
+  "errors": [
+    "validation.failed",
+    "asset.not_found",
+    "asset.version_not_found",
+    "asset.version_not_ready",
+    "asset.element_source",
+    "asset.element_not_found",
+    "asset.not_rigged",
+    "asset.clips_incompatible",
+    "asset.conversion_failed",
+    "disk_usage.over",
+    "disk_usage.quota_exceeded",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "animation",
+      "given": "minimal",
+      "title": {
+        "en": "Every clip of an animation onto a rigged model",
+        "fr": "Tous les clips d'une animation sur un modèle riggé"
+      },
+      "input": {
+        "asset_id": "$fixture.rigged3d",
+        "from_asset_id": "$fixture.animation"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "some-clips",
+      "given": "minimal",
+      "title": {
+        "en": "Only two clips, from a version of the animation, beside those of the same name",
+        "fr": "Deux clips seulement, pris dans une version de l'animation, à côté de ceux du même nom"
+      },
+      "input": {
+        "asset_id": "$fixture.rigged3d",
+        "version": 1,
+        "from_asset_id": "$fixture.animation",
+        "from_version": 1,
+        "clips": ["walk", "run"],
+        "same_name": "keep_both",
+        "notes": "Walk and run added"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
+        },
+        "warnings": []
+      }
+    }
+  ]
+}

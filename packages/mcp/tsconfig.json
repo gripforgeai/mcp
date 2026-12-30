@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": { "#generated/*": ["../../generated/*"] }
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../contract"
+    },
+    {
+      "path": "../core"
+    }
+  ]
+}

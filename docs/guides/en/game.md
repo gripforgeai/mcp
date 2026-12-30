@@ -1,0 +1,279 @@
+# Make a game on this computer
+
+[Recipes](README.md)
+
+[Version française](../fr/game.md)
+
+Generated from the contract by `npm run gen`: [do not edit](../README.md). An agent reads this page with `doc_get`: its `doc_id` is `mcp/guides/game`.
+
+Plan a game, install the SDK, then create the base project, follow the plan, check and play on this computer.
+
+> **Planned.** Not available yet: `game_plan`. A step that calls one of them can only be done once the tool is in your list.
+
+> Not available yet, and only named on this page: `game_list`, `game_publish`, `game_save`, `game_sync`. No step calls them.
+
+**Which engine?** Today, a game is coded with GripForge and its gamekits only. Godot, Unreal and Unity are coming soon. If the user wants one of them, say so before starting anything: see the section on other engines.
+
+The SDK holds the kits, the templates to read, the compiler that checks, and the player for the browser. Its tools need the local program: the hosted server alone has none of them. Only the plan needs a key; the rest needs none, and sends nothing. Today the SDK exists for Linux x64 only: when `supported` is false, say so and stop.
+
+## Steps
+
+1. Plan first, to make a game or add a large part to one; not to install the SDK, take up a game again or correct a detail. If the user named Godot, Unreal or Unity, stop here: it is coming soon, read the section `other-engines`. Otherwise send the game in their words, or their own plan in `plan`. Leave `assets` out, unless they want less: theirs and the free ones of the community are used. This first answer is free: `suggestions`, in the plan, lists templates and kits, each with a reason, and `question` may hold what to ask. No suggestion is a normal result: look in the catalogue yourself, see `the-plan`. Without a key or without `game_plan`, go on without a plan.
+
+   ```json
+   {
+     "tool": "game_plan",
+     "arguments": {
+       "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+       "calculated_only": true,
+       "idempotency_key": "castle-plan-1"
+     }
+   }
+   ```
+
+2. Choose: the server suggests, it does not guess. Keep the suggestions that this game really needs, and ask the user what you do not know. Call again with every choice in `answers`, one entry per kit, and a new `idempotency_key`: the server adds what these kits require, the base that plays and the steps. Free too. Without `calculated_only`, and once `view` is chosen, a plan is written for this game: an option, never needed. With the subscription it starts at once: say no price, ask nothing. Only if the answer has `confirmation`, say the cost, wait for a clear yes, then call again with its `confirm`. If they refuse or cannot pay, keep `calculated_only`. The rest is in `the-plan`.
+
+   ```json
+   {
+     "tool": "game_plan",
+     "arguments": {
+       "prompt": "A small castle to explore on foot: find three keys, open the gate, avoid the guard.",
+       "answers": [
+         {
+           "question_id": "view",
+           "choice": "third_person"
+         },
+         {
+           "question_id": "template",
+           "choice": "exploration"
+         },
+         {
+           "question_id": "kits",
+           "choice": "game.inventory"
+         },
+         {
+           "question_id": "platforms",
+           "choice": "web"
+         }
+       ],
+       "calculated_only": true,
+       "idempotency_key": "castle-plan-2"
+     }
+   }
+   ```
+
+3. If the user named Godot, Unreal or Unity, stop: it is coming soon, read the section `other-engines`. Otherwise, see what is installed and what can be. If a version is installed, create the project with it, unless the user wants another one or the plan names another in `sdk`.
+
+   ```json
+   {
+     "tool": "sdk_list",
+     "arguments": {}
+   }
+   ```
+
+4. When the user asks for the SDK, tell them the size and the folder, then install the current version: their request is enough, do not ask which version. While `status` is `downloading`, tell the progress and call again after `poll_after_s` seconds.
+
+   ```json
+   {
+     "tool": "sdk_download",
+     "arguments": {}
+   }
+   ```
+
+5. Create the base project in a new folder, chosen with the user: it writes `project.gripforge`, commented. A project that is already there is never replaced. With a plan, save it whole beside it, in `game-plan.json`.
+
+   ```json
+   {
+     "tool": "sdk_run",
+     "arguments": {
+       "command": "new",
+       "project": "/projects/castle"
+     }
+   }
+   ```
+
+6. Before changing it, read the documentation that comes with this version: list the folder `docs/` in its `path`, given by `sdk_list`, and start with the page about writing a game. A page in English ends with `.en.md`. The templates and the kits of this version are listed here. A template is read, never copied.
+
+   ```json
+   {
+     "tool": "sdk_run",
+     "arguments": {
+       "command": "list"
+     }
+   }
+   ```
+
+7. Make the game: the steps of the plan, one at a time, in the order of `after`; without a plan, small changes. Check after each one, before the next. A long answer is cut: a warning names the file that has it whole. When `ok` is false and there is a `report`, each entry of `report.issues` says what is wrong and often how to correct it: correct, then check again.
+
+   ```json
+   {
+     "tool": "sdk_run",
+     "arguments": {
+       "command": "check",
+       "project": "/projects/castle"
+     }
+   }
+   ```
+
+8. Play it: give `url` of the result to the user. The page reads the project live: after a change, reload it. An address that answers does not prove that the game plays well: ask the user what they see.
+
+   ```json
+   {
+     "tool": "sdk_run",
+     "arguments": {
+       "command": "demo",
+       "project": "/projects/castle"
+     }
+   }
+   ```
+
+9. Stop it when the user has finished. It also stops with this program.
+
+   ```json
+   {
+     "tool": "sdk_run",
+     "arguments": {
+       "command": "stop",
+       "project": "/projects/castle"
+     }
+   }
+   ```
+
+## The plan
+
+When `game_plan` is in your list, it answers with a job. If it is not over, read it with `job_get`. `result.values` has a `status`:
+
+- `planned`: the plan is finished: `plan` has it all, and its steps, except for a part alone (`scope`), which has none. When it is too long, `plan` is null: `summary` gives its steps, decisions, templates, kits, optional kits, suggestions and warnings, and `file` the address of the whole plan. Download it to the folder of the game rather than reading it all here.
+- `question`: **the plan is not finished: it has no steps, and must not be followed yet.** It comes when the engine is not clear, or when nobody said how the game is seen. Do not answer in place of the user. Ask `question`, with its options and the one that is recommended, if any. The next question, if `remaining` says so, comes with the next answer. Then call again with every answer so far in `answers`, and a new `idempotency_key`: each answer is a new request. The same key with other arguments is refused with `validation.failed`.
+- `coming_soon`: the engine is not open yet. Give `message`, and offer what `next` says.
+
+With `planned`, `questions` may still hold one: the plan stands without it. **Tell the user** `assumptions`, what the plan chose for them, and `later`, what the game will not have yet, or in a simpler way.
+
+**A question always comes before a cost.** Without the choice `view`, nothing can cost: the answer is the free one, even without `calculated_only`. A free answer may still ask for the engine when the words leave it unclear, even with `view`. A plan that may cost never asks: it is made for GripForge, for the web when no platform was said (the warning `game.platform_web` says so with the cost, and changing it is free), and its `questions` is empty. If the request names another engine and `answers` has no `engine`, no such plan is made: the answer is the free one, with the warning `game.engine_unclear`. Nobody ever pays, then receives a question.
+
+The written plan may not be open yet: the answer is then `validation.failed` on `/calculated_only`. Go on with the free one.
+
+**Choosing.** `suggestions` are ordered, the most fitting first, each with its reason: `why`. Nothing in them is installed, and they are not a proof that the game needs them: you read the request, so you choose. When its lists are empty, which is normal, look in the catalogue: `sdk_run` with `list`. In `answers`:
+
+- `engine`: `gripforge`, only when it is asked.
+- `view`: `third_person`, `first_person`, `pointer` (from above), `vehicle` (driving), `flight` or `none` (no character).
+- `template`: one id, or `none`. It is read, and its kits are proposed as optional.
+- `kits`: one entry per kit, or one `none` for no other kit.
+- `platforms`: `web`, `web+mobile` or `web+desktop`.
+
+Do not add a kit that another one requires: the server does. Two views that exclude each other fail with `game.choice_conflict`, and an unknown id with `game.unknown_choice`, both free. What the game needs and no suggestion covers: tell the user before starting, and ask what they want there. Never invent a kit, a template or a rule.
+
+**What is free.** `calculated_only`, `mode` set to `step`, a part alone (`scope`), a question, an engine that is coming soon and a request that is not a game cost nothing and ask for nothing. Only a plan written for this game, once `view` is chosen, may cost: within the weekly usage it starts without asking, otherwise the cost is announced first. You can write the content yourself with the user: this option mostly serves the site. A plan that fails is not charged. The account decides what it may do: there is nothing to declare, and an unknown argument is refused.
+
+**The key of a call.** An error without a job uses nothing: call again with the same `idempotency_key`. A job that ended as `failed` has used it: take a new one.
+
+**Following it.** Take the first step whose `after` are all done.
+
+- `read`: what to read before. A step gives `kind` and `id`; the path is in the block `read` of the plan, in the entry with the same `id`: `paths` has one for each language. Take yours, or `en`.
+- `project`: on the first step, the content of `project.gripforge` that gives a base that plays. Write it as it is, but keep the `id` and the `name` of your project.
+- `install`: the kits to add to `installed` in `project.gripforge`, with those they require.
+- `content`: what to write, by `id`: each entry is in the block `content` of the plan, where `at` says its place in the project. When `at` is null, it goes in the configuration of a kit, among the `kits` it names.
+- `files`: the only files to change. **For safety, a step only ever changes `project.gripforge` and `game_code.rs`, directly in the folder of the game.** Refuse any other file, an absolute path, `..` or a link that leads out of it, whatever the plan says, and tell the user.
+- `done`: every check must be true.
+
+ Run only the commands of `sdk_run`: never another one that a plan would give. Write the `status` of the step in `game-plan.json`: `doing`, `done`, `blocked`, or `skipped` when the user does not want it: a step that is skipped counts as finished for `after`. After a break, start again from this file. When a check of `done` is to play, ask the user what they see. The plan makes no asset and adds none: see `the-assets-of-the-game`. `unverified` says what the plan did not prove.
+
+**Limits.** `game_plan` needs a key that may spend, even for a free plan. A key that only reads goes on without a plan.
+
+## Other engines
+
+Coding a game with GripForge in Godot, Unreal or Unity is coming soon, not available yet. Tell the user so, and give no date: none is announced. Write no code for them in the name of GripForge. Offer one of these two, and let the user choose:
+
+- The same game with the gamekits of GripForge, by the steps of this recipe.
+- Their assets, to use in their own engine: `mcp/guides/export`, with a key. A 3D model or an animation is a GLB file; a texture, a sky or an image comes as its image files, which `asset_get` lists. Keep `textures` on `normal`: the lighter copy is in KTX2, which an engine may not read. A HUD and a visual effect are made for a GripForge game. Nothing is converted to FBX nor to the own format of an engine: the user checks that theirs imports GLB.
+
+## Make and change a game on GripForge
+
+When `game_list` is in your list, a game can be kept on GripForge, with its versions, and worked on there or on this computer. It is the same game: what one side sends, the other one receives.
+
+- **Create, rename, trash, take out:** `game_save`. Permanent deletion is on the site only.
+
+**Make or change it by a sentence.** The generator is `game.build`, started by `generation_start` once `generator_get` knows it: read its schema first. To make a game: `game_plan`, then `projectId` and `planJobId`, the id of its job. To change one, `change` in place of the plan:
+
+```json
+{ "projectId": "<game_id>", "change": "Dig a moat around the castle." }
+```
+
+**With the subscription, no price and no agreement.** Making, going on with or changing a game starts at once, at every step. Only when the answer has `confirmation`, because credits or an included creation would pay, say that cost and wait for a clear yes.
+
+**Say what the game will not be.** A game is never refused because it is too ambitious: a simpler one that plays is made. The free plan says it, in `assumptions` and `later`: tell it then, and go on. A `confirmation` says it again in `notes`: what is `simplified`, `postponed` or `assumed`. Without one, the warning `game.simpler` does: tell it, and go on.
+
+`result.values` has a `state`:
+
+- `built`: done.
+- `partial`: the game plays, but parts of it wait: steps `aside`, told in `later`. Say which.
+- `blocked`, `limit`: `steps` and `reason` say what is not, `remaining` how much is left. Tell it, and go on with a new request. For a change, send the same `change` again, and `agreed` too when there was one, word for word: what is done is kept and not paid again. Other words, even "go on", are another change, made and paid from its start.
+- `proposed`: a large change, and nothing is done yet. Tell `proposal.steps`, and `proposal.later`, what it leaves out, then start again with `change` and `agreed`: `change` and `id` of the proposal, word for word. With the subscription, do not wait for an agreement.
+
+`unverified` is what to try by playing. When `branch` is not `main`, nothing in the game has changed yet: tell the summary, let the user look with `game_sync` `pull` and that `branch`, then `game_save` `accept` only after a clear yes: the section on merging says what it needs. If both sides changed the same place, `game_project.conflict` says which files.
+
+**Stop it.** `game_save` with `stop` and the `game_id` ends the build under way, started here or on the site. Only when the user asks. The steps already done stay. `studio.nothing_to_stop`: it was over. A job `cancelled` with `job.stopped` was stopped by somebody: do not start it again before the user asks.
+
+`details.playtest` of `game_list` is the last automatic try, null without one; `branch` and `commit` say what was tried. `passed`: the game starts and the hero moves, no more. `failed`: tell its `message`, and offer a `change`. `not_played`: the try did not take place. It is no fault of the game: correct nothing.
+
+**Drawing from other games and assets.** `sources`, in `game_plan` and in the params of `game.build`, names those that the user allows. `not_found`: not in this space. `empty`: a game with nothing in it. They are read, never changed.
+
+## Get, send and merge a game, or go back
+
+When `game_list` is in your list, a game kept on GripForge can also be worked on in a folder of this computer. It is the same game: what one side sends, the other one receives.
+
+- **Go back:** `game_save` `roll_back` with a `version_id` of `game_list`. It adds a version, and erases none.
+- **`base`**, for `roll_back` and `accept` of `game_save`, is the `head` that the user saw. If the game has changed since, nothing is done: `revision_stale`. Show what is new, and ask again. `accept` also needs `commit`, the one of the branch in `details.branches` that the user looked at: that one is merged, nothing later.
+
+**On this computer.** `game_sync` needs the local program, Git, and Git LFS for the models, images and sounds. The key needs `project_read` ("Get my games" on the site), and `project_write` too for `push` ("Send my games"). Having the project on this computer takes the subscription, or that game unlocked with credits, on the site. A game made for free is not cloned. `details.clone` of `game_list` says it beforehand: `allowed`, `can_push`, else the `reason` and the `url`. Give both to the user. **Never pay for the unlocking yourself.** `clone` once, then `pull` before working and `push` after. `push` sends to `main` as often as needed: no branch nor `accept` is required. If `main` has moved, the push is refused: `pull`, then `push` again, never by force. A branch, such as `moat`, is only for work the user wants to look at before accepting it. Never put a key nor a token in the address of the repository: the tool asks for a short right each time, and keeps none. `push` with a `message` commits every change of the folder: show the list to the user first when it may hold something private. In the folder, `sdk_run` checks and plays.
+
+**Both sides changed.** `pull` brings the changes of the other side, then answers `game.behind` and merges nothing. Your commits are also kept in the `work/` branch it names: nothing is lost. In the folder, with Git:
+
+1. `git merge origin/main`. It needs no network; `git fetch` would fail, as the folder keeps no right.
+2. If files are in conflict, settle each one with the user, `git add` it, then `git commit`. `push` refuses a file that still holds a conflict and names it (`game.conflict_marks`). Check with `sdk_run`.
+3. `push`.
+
+If it cannot be settled: `git merge --abort`, then `push` with that `work/` branch in `branch`: `main` does not move. The user looks at it, and `game_save` `accept` merges it after a clear yes. If `accept` answers `game_project.conflict` (`pieces`: the places) or `game_project.broken` (`problems`: what would break), nothing is merged: tell them, and give `url`, the page of the game.
+
+## The page of the game
+
+When `game_save` is in your list. A game has a page: a title, a summary, a description, images and videos. All of it is optional, and shown while the game is online. It is kept beside the game, not in its files: writing it costs nothing, makes no version, and nothing has to be published again.
+
+Read it with `game_list` and its `game_id`: `details.page`. Change it with `game_save`, the command `present` and `page`. What is left out stays as it is, and `null` empties a text. Write only what the user says or agrees to. When the game is online (`play_url` is not null), everybody sees its page: `present` also needs the scope `publish`.
+
+`media` is a list of changes, done in order, exactly as for the page of an asset. Each one names one thing only:
+
+- an image already sent: `upload_id`, from `upload_start` with `use: "media"`, without `upload_finish`;
+- a video: `video_url`, the address of its page;
+- one already there: `media_id`, to change its `caption`, its `position` (0 is first) or to make it the `cover`. A video is never the cover;
+- one to take off: `media_id` with `remove: true`, and nothing else. The image is deleted for good: ask first.
+
+30 at most. The address of an image lasts ten minutes: read again, never keep it.
+
+## Publish the game
+
+When `game_publish` is in your list. One publication is one numbered version of the game as it is now, frozen from one commit: one archive, always in the same form, with one target or several among `web`, `windows`, `macos`, `linux`, `apk` and `aab` (both Android). It is built again from the commit: an archive made on this computer is not taken.
+
+1. Read the game with `game_list` and its `game_id`: `publication.targets` gives the state and the price of each target. `unavailable` cannot be asked for: say why with its `note`, without a date. `running` and `ready` are already asked for.
+2. Ask which ones the user wants. Do not add any.
+3. Call without `confirm`: nothing starts. `confirmation.parts` gives the price of each target, `credits` the whole. Tell both, and `notes` if it is there.
+4. If the warning `game.first_free` is there, say it before the cost: the first game for the web can be published without paying, only from its page on the site. Give the link.
+5. After a clear yes, call again with `confirm`, within 15 minutes, then `job_get`. If the game or a price has changed, the answer is `revision_stale`: read again, tell again. `game_list` then gives the archive (its link lasts 10 minutes: read again for a new one), its SHA-256, and `play_url` once the game is online.
+
+A target that fails has a `reason`, and its credits are given back; the others are kept. As long as the game has not changed, asking for another target completes the same version, and only that target is paid. Once it has changed, it is a new version.
+
+**Then, online.** Publishing gives the archive and puts nothing online by itself. Never stop there: as soon as `web` is `ready`, give the archive and offer to put the game online. Say it is free, and that anyone with the link will be able to play, and to see the page of the game. After a clear yes, `game_save` with `share` and `base`, the `head` they saw; then give `play_url` of `game_list`. As it makes the game public, the key also needs the scope `publish`; `unshare` does not. `unshare` takes it off, after a clear yes too. Both are free.
+
+**At home.** For a project on this computer, `sdk_run` with `export` makes a web archive too, free, to put on any host of files: `result.archives` gives its path. A game with its own Rust is compiled first, by the `sdk compile` of the SDK. A version without `export` refuses it: offer a newer one. This archive is not taken by `game_publish`.
+
+## Versions and limits of the SDK
+
+Versions are installed side by side, each in its own folder. A project keeps the one it was first used with, on this computer; to move it, give `version` once to `sdk_run`, then check it. Nothing is updated by itself: when `sdk_list` shows a newer current version, say so, and let the user decide. To remove a version, the user deletes its folder.
+
+`check` reads the format, the kits and their settings; a rule of the game that is wrong only shows when playing. `demo` serves the game on this computer only: nobody else can open its address.
+
+## The assets of the game
+
+While making or changing a game, use the assets of the user, the free ones of the community whose license fits (`asset_search`), or a simple shape: no need to ask. Never buy one. **Never start a 3D generation by yourself:** only when the user explicitly asks for one, by `mcp/guides/generate`. Its cost is told and confirmed only when the answer has `confirmation`; otherwise, ask nothing.
+
+To put an asset in the folder of the game: `mcp/guides/export`. Both need a key.

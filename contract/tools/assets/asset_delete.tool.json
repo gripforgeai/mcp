@@ -1,0 +1,382 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "asset_delete",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "stable",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "asset",
+      "action": "delete a version, clean up the old versions, delete the original file of a version"
+    }
+  ],
+  "access": {
+    "scope": "delete"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Delete versions of an asset",
+    "fr": "Supprimer des versions d'un asset"
+  },
+  "description": {
+    "en": "Delete for good a version of an asset, its old versions, or the original file of one. Two steps: without confirm, nothing is deleted and the answer lists what would go. Show it, get a clear yes from the user, then call again with its confirm. Never the current, published or used version. A whole asset: target asset gives the link. Recipe: mcp/guides/versions.",
+    "fr": "Supprime définitivement une version d'un asset, ses anciennes versions, ou l'original d'une version. Deux temps : sans confirm, rien n'est supprimé et la réponse liste ce qui partirait. La montrer, obtenir un oui clair de l'utilisateur, puis rappeler avec son confirm. Jamais la version courante, publiée ou utilisée. Asset entier : target asset donne le lien. Recette : mcp/guides/versions."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset_id", "target"],
+    "properties": {
+      "asset_id": {
+        "type": "string",
+        "description": "Asset of this space, from asset_search.",
+        "x-fr": "Asset de l'espace de cette clé, lu dans asset_search."
+      },
+      "target": {
+        "type": "string",
+        "enum": ["version", "old_versions", "original", "asset"],
+        "description": "version: one version. old_versions: several, with keep_last or before. original: only the original file of a version. asset: nothing is deleted, see url.",
+        "x-fr": "version : une version. old_versions : plusieurs, avec keep_last ou before. original : le fichier d'origine seul. asset : rien n'est supprimé, voir url."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "With version or original: the number of the version, from asset_get. Never with old_versions.",
+        "x-fr": "Avec version ou original : le numéro de la version, lu dans asset_get. Jamais avec old_versions."
+      },
+      "keep_last": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "With old_versions: keeps this many of the latest versions. Give either keep_last or before.",
+        "x-fr": "Avec old_versions : garde ce nombre de versions parmi les plus récentes. Donner keep_last ou before, pas les deux."
+      },
+      "before": {
+        "type": "integer",
+        "minimum": 2,
+        "description": "With old_versions: deletes the versions whose number is lower. Give either keep_last or before.",
+        "x-fr": "Avec old_versions : supprime les versions de numéro inférieur. Donner keep_last ou before, pas les deux."
+      },
+      "confirm": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Left out: a preview. To delete: the confirm of the preview that the user accepted, with the same arguments. An empty one is refused.",
+        "x-fr": "Absent : un aperçu. Pour supprimer : le confirm de l'aperçu que l'utilisateur a accepté, avec les mêmes arguments. Vide : refusé."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["deleted", "removed", "kept", "lost", "freed_bytes", "confirm", "url", "warnings"],
+    "properties": {
+      "deleted": {
+        "type": "boolean",
+        "description": "false: a preview, nothing was deleted. true: removed is gone for good.",
+        "x-fr": "false : un aperçu, rien n'a été supprimé. true : removed est supprimé définitivement."
+      },
+      "removed": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["version", "version_id", "size_bytes", "notes", "files"],
+          "properties": {
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "version_id": {
+              "type": "string"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Space it frees.",
+              "x-fr": "Place qu'elle libère."
+            },
+            "notes": {
+              "type": ["string", "null"]
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Names of the files deleted.",
+              "x-fr": "Noms des fichiers supprimés."
+            }
+          }
+        },
+        "description": "What is deleted, or would be: a version, or only its original file.",
+        "x-fr": "Ce qui est supprimé, ou le serait : une version entière, ou seulement son fichier d'origine."
+      },
+      "kept": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["version", "reasons", "used_by"],
+          "properties": {
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "current, published, used, processing, busy (a work reads it), not_targeted. Any other value: newer than this list.",
+              "x-fr": "current, published, used, processing, busy (un travail la lit), not_targeted. Toute autre valeur : plus récente que cette liste."
+            },
+            "used_by": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind", "name"],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "description": "pack, hud…",
+                    "x-fr": "pack, hud…"
+                  },
+                  "name": {
+                    "type": ["string", "null"],
+                    "description": "Null when it is in another space.",
+                    "x-fr": "Null s'il est dans un autre espace."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "The versions that stay, and why.",
+        "x-fr": "Les versions qui restent, et pourquoi."
+      },
+      "lost": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "What will no longer be possible, in sentences: tell the user before their yes.",
+        "x-fr": "Ce qui ne sera plus possible ensuite, en phrases : les dire à l'utilisateur avant son oui."
+      },
+      "freed_bytes": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "confirm": {
+        "type": ["string", "null"],
+        "description": "Preview: what to send back to delete exactly this. Else null.",
+        "x-fr": "Aperçu : ce qu'il faut renvoyer pour supprimer exactement cela. Null si rien ne peut être supprimé, ou une fois que c'est fait."
+      },
+      "url": {
+        "type": ["string", "null"],
+        "description": "Target asset: the page where the user deletes it. Else null.",
+        "x-fr": "Avec target asset : la page où l'utilisateur supprime l'asset entier. Null sinon."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "asset.not_found",
+    "asset.version_not_found",
+    "asset.version_current",
+    "asset.version_published",
+    "asset.version_in_use",
+    "asset.version_processing",
+    "asset.original_not_found",
+    "asset.original_busy",
+    "asset.original_only_file",
+    "asset.delete_changed",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "preview-version",
+      "given": "minimal",
+      "title": {
+        "en": "Preview: what deleting one version would remove",
+        "fr": "Aperçu : ce que supprimerait la suppression d'une version"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "target": "version",
+        "version": 2
+      },
+      "output": {
+        "deleted": false,
+        "removed": [
+          {
+            "version": 2,
+            "version_id": "$any",
+            "size_bytes": "$any",
+            "notes": "$any",
+            "files": "$any"
+          }
+        ],
+        "kept": [],
+        "lost": "$any",
+        "freed_bytes": "$any",
+        "confirm": "$any",
+        "url": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "confirmed-version",
+      "given": "minimal",
+      "title": {
+        "en": "Delete it, once the user has said yes to that preview",
+        "fr": "La supprimer, une fois que l'utilisateur a dit oui à cet aperçu"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "target": "version",
+        "version": 2,
+        "confirm": "$fixture.deleteConfirm"
+      },
+      "output": {
+        "deleted": true,
+        "removed": [
+          {
+            "version": 2,
+            "version_id": "$any",
+            "size_bytes": "$any",
+            "notes": "$any",
+            "files": "$any"
+          }
+        ],
+        "kept": [],
+        "lost": "$any",
+        "freed_bytes": "$any",
+        "confirm": null,
+        "url": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "preview-old-versions",
+      "given": "minimal",
+      "title": {
+        "en": "Preview: keep the two latest versions",
+        "fr": "Aperçu : garder les deux dernières versions"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "target": "old_versions",
+        "keep_last": 2
+      },
+      "output": {
+        "deleted": false,
+        "removed": "$any",
+        "kept": "$any",
+        "lost": "$any",
+        "freed_bytes": "$any",
+        "confirm": "$any",
+        "url": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "preview-before",
+      "given": "minimal",
+      "title": {
+        "en": "Preview: the versions before the third one",
+        "fr": "Aperçu : les versions d'avant la troisième"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "target": "old_versions",
+        "before": 3
+      },
+      "output": {
+        "deleted": false,
+        "removed": "$any",
+        "kept": "$any",
+        "lost": "$any",
+        "freed_bytes": "$any",
+        "confirm": "$any",
+        "url": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "preview-original",
+      "given": "minimal",
+      "title": {
+        "en": "Preview: only the original file of a version, even a published one",
+        "fr": "Aperçu : seulement le fichier d'origine d'une version, même publiée"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "target": "original",
+        "version": 1
+      },
+      "output": {
+        "deleted": false,
+        "removed": [
+          {
+            "version": 1,
+            "version_id": "$any",
+            "size_bytes": "$any",
+            "notes": "$any",
+            "files": "$any"
+          }
+        ],
+        "kept": [],
+        "lost": "$any",
+        "freed_bytes": "$any",
+        "confirm": "$any",
+        "url": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "whole-asset",
+      "given": "minimal",
+      "title": {
+        "en": "A whole asset: the link to give to the user",
+        "fr": "Un asset entier : le lien à donner à l'utilisateur"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "target": "asset"
+      },
+      "output": {
+        "deleted": false,
+        "removed": [],
+        "kept": [],
+        "lost": [],
+        "freed_bytes": 0,
+        "confirm": null,
+        "url": "$any",
+        "warnings": [
+          {
+            "code": "asset.delete_on_site",
+            "message": "$any",
+            "how_to_fix": "$any"
+          }
+        ]
+      }
+    }
+  ]
+}

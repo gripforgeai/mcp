@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What a tool that may spend returns: a job, or a cost to confirm first.",
+  "$defs": {
+    "confirmation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pays", "credits", "units", "out_of_pack", "confirm"],
+      "properties": {
+        "pays": {
+          "type": "string",
+          "enum": ["credits", "included"],
+          "description": "credits: purchased credits. included: a creation given by the subscription or bought in a pack.",
+          "x-fr": "credits : les crédits achetés. included : une création donnée par l'abonnement ou achetée dans un pack."
+        },
+        "credits": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Purchased credits it costs, never charged above: say \"N credits\". Null when an included creation pays.",
+          "x-fr": "Crédits achetés que cela coûte, jamais débité au-delà : dire « N crédits ». Null si une création incluse paie."
+        },
+        "units": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["kind", "count", "left", "total"],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "models, concepts (1 per image), textures, animations, vfx, huds…",
+              "x-fr": "models, concepts (un par image), textures, animations, vfx, huds…"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How many it takes.",
+              "x-fr": "Combien cela en prend."
+            },
+            "left": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Left now, before this start.",
+              "x-fr": "Restantes maintenant, avant ce lancement."
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Out of how many.",
+              "x-fr": "Sur combien."
+            }
+          },
+          "description": "Included creations it costs: say \"1 model, 4 of 5 left\". Null when credits pay.",
+          "x-fr": "Créations incluses que cela coûte : dire « 1 modèle, reste 4 sur 5 ». Null si les crédits paient."
+        },
+        "out_of_pack": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Options asked for that stop an included creation from paying.",
+          "x-fr": "Options demandées qui empêchent une création incluse de payer."
+        },
+        "confirm": {
+          "type": "string",
+          "description": "After a clear yes of the user to this cost, call again: same arguments, and this value.",
+          "x-fr": "Après un oui clair de l'utilisateur à ce coût, rappeler avec les mêmes arguments et cette valeur."
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["part", "credits"],
+            "properties": {
+              "part": {
+                "type": "string"
+              },
+              "credits": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "description": "The price of each thing, when several are paid at once.",
+          "x-fr": "Le prix de chaque chose, quand plusieurs se paient à la fois."
+        },
+        "notes": {
+          "$ref": "game.schema.json#/$defs/notes"
+        }
+      },
+      "x-short": {
+        "whole_in": "generation_start",
+        "schema": {
+          "type": "object",
+          "description": "pays, credits (never charged above) or units to say to the user, out_of_pack, parts, notes, and confirm to send after their yes: as in generation_start.",
+          "x-fr": "pays, credits (jamais débité au-delà) ou units à dire à l'utilisateur, out_of_pack, parts, notes, confirm à envoyer après son oui : voir generation_start."
+        }
+      }
+    },
+    "spendResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["job", "confirmation", "warnings"],
+      "properties": {
+        "job": {
+          "description": "Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args.",
+          "x-fr": "Null : rien de lancé, voir confirmation. cost, charged : en crédits, null si l'abonnement paie ; échec non débité. next : le prochain appel, outil et args.",
+          "anyOf": [
+            {
+              "$ref": "job.schema.json#/$defs/job"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confirmation": {
+          "description": "A cost to tell the user first. Null once started.",
+          "x-fr": "Un coût à annoncer à l'utilisateur avant tout lancement. Null quand le travail a été lancé.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/confirmation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "warnings": {
+          "$ref": "warning.schema.json#/$defs/warnings"
+        }
+      },
+      "if": {
+        "properties": {
+          "job": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "confirmation": {
+            "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "confirmation": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  }
+}

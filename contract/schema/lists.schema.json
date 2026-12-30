@@ -1,0 +1,666 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Closed lists of the GripForge MCP contract",
+  "$defs": {
+    "categories": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "categories"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.mcp-categories/1"
+        },
+        "categories": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "objects", "title"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z]+$"
+              },
+              "objects": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z]+$"
+                }
+              },
+              "title": {
+                "$ref": "tool.schema.json#/$defs/texts"
+              }
+            }
+          }
+        }
+      }
+    },
+    "verbs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "verbs"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.mcp-verbs/1"
+        },
+        "verbs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "meaning", "readOnlyHint", "destructiveHint"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z]+$"
+              },
+              "meaning": {
+                "$ref": "tool.schema.json#/$defs/texts"
+              },
+              "readOnlyHint": {
+                "type": "boolean"
+              },
+              "destructiveHint": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "studios": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "pages"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.mcp-pages/1"
+        },
+        "pages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "path", "title"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/(?:[a-z0-9-]+/|\\[[a-z]+\\]/)*$"
+              },
+              "title": {
+                "$ref": "tool.schema.json#/$defs/texts"
+              },
+              "availability": {
+                "description": "The site has this page, and no server opens it yet. The reference marks it as coming.",
+                "const": "planned"
+              }
+            }
+          }
+        }
+      }
+    },
+    "studioUrls": {
+      "description": "Written by the site and copied here as it is: a key that this schema does not name is refused, until it is added on purpose.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "maxLength", "languages", "pages"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.studio-urls/1"
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "languages": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["default", "prefixed"],
+          "properties": {
+            "default": {
+              "$ref": "#/$defs/studioUrls/$defs/language"
+            },
+            "prefixed": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/language"
+              }
+            }
+          }
+        },
+        "pages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/studioUrls/$defs/page"
+          }
+        }
+      },
+      "$defs": {
+        "language": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z][A-Za-z0-9]*$"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*$"
+        },
+        "tag": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-z][a-z0-9]*\\.[a-z][a-z0-9]*$"
+        },
+        "route": {
+          "$ref": "#/$defs/studios/properties/pages/items/properties/path",
+          "maxLength": 100
+        },
+        "effect": {
+          "$ref": "tool.schema.json#/$defs/texts",
+          "properties": {
+            "en": {
+              "maxLength": 200
+            },
+            "fr": {
+              "maxLength": 200
+            }
+          }
+        },
+        "page": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "route", "params"],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/studioUrls/$defs/id"
+            },
+            "route": {
+              "$ref": "#/$defs/studioUrls/$defs/route"
+            },
+            "tabs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/tab"
+              }
+            },
+            "embed": {
+              "$ref": "#/$defs/studioUrls/$defs/embed"
+            },
+            "generators": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/generator"
+              }
+            },
+            "params": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/param"
+              }
+            }
+          }
+        },
+        "tab": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "segment"],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/studioUrls/$defs/id"
+            },
+            "segment": {
+              "$ref": "#/$defs/studioUrls/$defs/id"
+            },
+            "only": {
+              "$ref": "#/$defs/studioUrls/$defs/id"
+            }
+          }
+        },
+        "embed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["route"],
+          "properties": {
+            "route": {
+              "$ref": "#/$defs/studioUrls/$defs/route"
+            },
+            "tabs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/id"
+              }
+            },
+            "params": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/param"
+              }
+            }
+          }
+        },
+        "generator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tag", "with"],
+          "properties": {
+            "tag": {
+              "$ref": "#/$defs/studioUrls/$defs/tag"
+            },
+            "with": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/studioUrls/$defs/name"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/studioUrls/$defs/value"
+              }
+            }
+          }
+        },
+        "param": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "type", "prepares", "effect"],
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/studioUrls/$defs/name"
+            },
+            "aliases": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/name"
+              }
+            },
+            "type": {
+              "enum": [
+                "choice",
+                "color",
+                "flag",
+                "name",
+                "names",
+                "number",
+                "numbers",
+                "pairs",
+                "record",
+                "sliders",
+                "text"
+              ]
+            },
+            "catalog": {
+              "$ref": "#/$defs/studioUrls/$defs/name"
+            },
+            "catalogOf": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/tag"
+              }
+            },
+            "tabs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/id"
+              }
+            },
+            "only": {
+              "$ref": "#/$defs/studioUrls/$defs/id"
+            },
+            "embed": {
+              "type": "boolean"
+            },
+            "requires": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/studioUrls/$defs/name"
+              },
+              "additionalProperties": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/studioUrls/$defs/value"
+                }
+              }
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/studioUrls/$defs/value"
+              }
+            },
+            "was": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/studioUrls/$defs/name"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/studioUrls/$defs/value"
+              }
+            },
+            "pattern": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "flags": {
+              "enum": ["", "i", "u", "iu"]
+            },
+            "counts": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "digits": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "repeat": {
+              "type": "boolean"
+            },
+            "none": {
+              "type": "boolean"
+            },
+            "sliders": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/studioUrls/$defs/name"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/studioUrls/$defs/slider"
+              },
+              "minProperties": 1
+            },
+            "prepares": {
+              "type": "boolean"
+            },
+            "effect": {
+              "$ref": "#/$defs/studioUrls/$defs/effect"
+            }
+          },
+          "dependentRequired": {
+            "catalog": ["catalogOf"],
+            "catalogOf": ["catalog"]
+          },
+          "allOf": [
+            {
+              "if": {
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "choice"
+                  }
+                }
+              },
+              "then": {
+                "required": ["values"]
+              }
+            },
+            {
+              "if": {
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "names"
+                  }
+                }
+              },
+              "then": {
+                "required": ["max"]
+              }
+            },
+            {
+              "if": {
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "numbers"
+                  }
+                }
+              },
+              "then": {
+                "required": ["counts"]
+              }
+            },
+            {
+              "if": {
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "sliders"
+                  }
+                }
+              },
+              "then": {
+                "required": ["sliders"]
+              }
+            },
+            {
+              "if": {
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "text"
+                  }
+                }
+              },
+              "then": {
+                "required": ["max"]
+              }
+            }
+          ]
+        },
+        "slider": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min", "max"],
+          "properties": {
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "digits": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            }
+          }
+        }
+      }
+    },
+    "studioUrlsAwaited": {
+      "description": "Pages that the site does not write yet, each in the form the site will give it. Written here, and emptied when the copy of the file of the site brings them.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "pages"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.studio-urls-awaited/1"
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/studioUrls/$defs/page"
+          }
+        }
+      }
+    },
+    "needs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "needs"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.mcp-needs/1"
+        },
+        "needs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z]+$"
+              },
+              "title": {
+                "$ref": "tool.schema.json#/$defs/texts"
+              }
+            }
+          }
+        }
+      }
+    },
+    "errors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "errors"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.mcp-errors/1"
+        },
+        "errors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "how_to_fix"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[a-z_]+(?:\\.[a-z_]+)?$"
+              },
+              "how_to_fix": {
+                "$ref": "tool.schema.json#/$defs/texts"
+              },
+              "message": {
+                "$ref": "tool.schema.json#/$defs/texts",
+                "description": "Only for a code that the local package may give itself."
+              }
+            }
+          }
+        }
+      }
+    },
+    "released": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "version", "tools"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.mcp-released/1"
+        },
+        "version": {
+          "type": ["string", "null"],
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z]+_[a-z]+$"
+              },
+              "deprecated_since": {
+                "type": "string",
+                "pattern": "^\\d+\\.\\d+\\.\\d+$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "guides": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "title", "skill", "intro", "limits"],
+      "properties": {
+        "schema": {
+          "const": "gripforge.mcp-guides/1"
+        },
+        "title": {
+          "$ref": "tool.schema.json#/$defs/texts"
+        },
+        "skill": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "description"],
+          "properties": {
+            "name": {
+              "const": "gripforge"
+            },
+            "description": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 600
+            }
+          }
+        },
+        "intro": {
+          "$ref": "tool.schema.json#/$defs/texts"
+        },
+        "limits": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "tool.schema.json#/$defs/texts"
+          }
+        }
+      }
+    }
+  }
+}

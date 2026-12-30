@@ -1,0 +1,252 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "upload_start",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "stable",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "asset-import",
+      "action": "choose a file, go on after a cut"
+    },
+    {
+      "page": "asset-edit",
+      "action": "send an image for the page"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Start an upload",
+    "fr": "Commencer un envoi"
+  },
+  "description": {
+    "en": "First step of an upload: returns the addresses that take its bytes with PUT, without any key. Send every part, then call upload_finish; several files: one upload_start each. After a cut, upload_id alone returns the missing parts. An upload lives 24 hours. Recipe: mcp/guides/import.",
+    "fr": "Envoyer un fichier, première étape : rend les adresses où envoyer ses octets avec PUT, sans aucune clé. Envoyer toutes les parties, puis appeler upload_finish ; plusieurs fichiers : un upload_start chacun. Après une coupure, upload_id seul rend les parties manquantes. Un envoi vit 24 heures. Modèles, textures, images, sons, HUD. Recette : mcp/guides/import."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "file_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255,
+        "description": "New upload: name with its extension, without folder. Goes with content_type and size_bytes.",
+        "x-fr": "Nouvel envoi : nom avec son extension, sans dossier. Va avec content_type et size_bytes."
+      },
+      "content_type": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "description": "Real type of the file. Example: model/gltf-binary, image/png.",
+        "x-fr": "Vrai type du fichier. Exemple : model/gltf-binary, image/png."
+      },
+      "size_bytes": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Exact size of the file.",
+        "x-fr": "Taille exacte du fichier."
+      },
+      "use": {
+        "type": "string",
+        "enum": ["asset", "media"],
+        "default": "asset",
+        "description": "asset: a file to import with upload_finish. media: an image of an asset page; send its parts, then give upload_id to asset_update (media).",
+        "x-fr": "asset : un fichier à importer par upload_finish. media : une image de fiche ; envoyer ses parties, puis donner upload_id à asset_update (media)."
+      },
+      "upload_id": {
+        "type": "string",
+        "description": "Upload to go on with, alone: no other argument. It must be one of this account, not finished yet.",
+        "x-fr": "Envoi à reprendre, seul : aucun autre argument. Il doit être de ce compte, et pas encore terminé."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["upload_id", "parts", "part_size_bytes", "expires_at", "warnings"],
+    "properties": {
+      "upload_id": {
+        "type": "string",
+        "description": "Pass it to upload_finish.",
+        "x-fr": "À passer à upload_finish."
+      },
+      "parts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["number", "url"],
+          "properties": {
+            "number": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Place of the part in the file.",
+              "x-fr": "Place de la partie dans le fichier."
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "One part in all: PUT the whole file with the header Content-Type. Several: PUT each slice without header. With upload_id: only the missing ones.",
+        "x-fr": "Une seule partie en tout : PUT du fichier entier avec l'en-tête Content-Type. Plusieurs : PUT de chaque tranche sans en-tête. Avec upload_id : les manquantes."
+      },
+      "part_size_bytes": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Part n starts at (n - 1) x part_size_bytes. The last one may be shorter.",
+        "x-fr": "La partie n commence à (n - 1) x part_size_bytes. La dernière peut être plus courte."
+      },
+      "expires_at": {
+        "type": "string",
+        "description": "When the addresses stop working (ISO 8601).",
+        "x-fr": "Quand les adresses cessent de marcher (ISO 8601)."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "upload.type_refused",
+    "upload.too_large",
+    "upload.not_pending",
+    "upload.not_found",
+    "disk_usage.over",
+    "disk_usage.quota_exceeded",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "small-model",
+      "given": "minimal",
+      "title": {
+        "en": "A small model, in one part",
+        "fr": "Un petit modèle, en une partie"
+      },
+      "input": {
+        "file_name": "well.glb",
+        "content_type": "model/gltf-binary",
+        "size_bytes": 1048576
+      },
+      "output": {
+        "upload_id": "$any",
+        "parts": [
+          {
+            "number": 1,
+            "url": "$any"
+          }
+        ],
+        "part_size_bytes": 1048576,
+        "expires_at": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "large-model",
+      "given": "minimal",
+      "title": {
+        "en": "Over 16 MiB, in several parts",
+        "fr": "Plus de 16 Mio, en plusieurs parties"
+      },
+      "input": {
+        "file_name": "castle.glb",
+        "content_type": "model/gltf-binary",
+        "size_bytes": 20971520
+      },
+      "output": {
+        "upload_id": "$any",
+        "parts": [
+          {
+            "number": 1,
+            "url": "$any"
+          },
+          {
+            "number": 2,
+            "url": "$any"
+          },
+          {
+            "number": 3,
+            "url": "$any"
+          }
+        ],
+        "part_size_bytes": 8388608,
+        "expires_at": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "page-image",
+      "given": "minimal",
+      "title": {
+        "en": "An image for the page of an asset",
+        "fr": "Une image pour la fiche d'un asset"
+      },
+      "input": {
+        "file_name": "well_preview.png",
+        "content_type": "image/png",
+        "size_bytes": 524288,
+        "use": "media"
+      },
+      "output": {
+        "upload_id": "$any",
+        "parts": [
+          {
+            "number": 1,
+            "url": "$any"
+          }
+        ],
+        "part_size_bytes": 524288,
+        "expires_at": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "resume",
+      "given": "minimal",
+      "title": {
+        "en": "Go on after a cut: the two parts still missing",
+        "fr": "Reprendre après une coupure : les deux parties qui manquent"
+      },
+      "input": {
+        "upload_id": "$fixture.cutUpload"
+      },
+      "output": {
+        "upload_id": "$fixture.cutUpload",
+        "parts": [
+          {
+            "number": 2,
+            "url": "$any"
+          },
+          {
+            "number": 3,
+            "url": "$any"
+          }
+        ],
+        "part_size_bytes": 8388608,
+        "expires_at": "$any",
+        "warnings": []
+      }
+    }
+  ]
+}

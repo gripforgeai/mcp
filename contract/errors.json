@@ -1,0 +1,1363 @@
+{
+  "schema": "gripforge.mcp-errors/1",
+  "errors": [
+    {
+      "code": "auth.missing",
+      "how_to_fix": {
+        "en": "Create a key on the page \"API keys\" of the account, on the site of this server (url leads there when it is given), then send it in the header \"Authorization: Bearer <key>\", or set GRIPFORGE_API_KEY for the local package.",
+        "fr": "Créer une clé dans la page « Clés d'API » du compte, sur le site de ce serveur (url y mène quand il est donné), puis l'envoyer dans l'en-tête « Authorization: Bearer <clé> », ou régler GRIPFORGE_API_KEY pour le paquet local."
+      },
+      "message": {
+        "en": "This call needs a GripForge API key, and none was given.",
+        "fr": "Cet appel demande une clé d'API GripForge, et aucune n'a été donnée."
+      }
+    },
+    {
+      "code": "auth.invalid",
+      "how_to_fix": {
+        "en": "This key is unknown, expired or revoked. Create another one on the page \"API keys\" of the account, on the site of this server (url leads there when it is given), and replace it in the settings of the client.",
+        "fr": "Cette clé est inconnue, expirée ou révoquée. En créer une autre dans la page « Clés d'API » du compte, sur le site de ce serveur (url y mène quand il est donné), et la remplacer dans les réglages du client."
+      },
+      "message": {
+        "en": "The GripForge API key was not accepted.",
+        "fr": "La clé d'API GripForge n'a pas été acceptée."
+      }
+    },
+    {
+      "code": "auth.key_in_url",
+      "how_to_fix": {
+        "en": "Remove the key from the address: it would be written in logs. Connect again with the header \"Authorization: Bearer <key>\".",
+        "fr": "Retirer la clé de l'adresse : elle finirait dans des journaux. Se reconnecter avec l'en-tête « Authorization: Bearer <clé> »."
+      }
+    },
+    {
+      "code": "auth.scope",
+      "how_to_fix": {
+        "en": "This key does not have the \"{scope}\" scope. Ask the user to create a key that has it, on the page \"API keys\" of their account.",
+        "fr": "Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte."
+      }
+    },
+    {
+      "code": "http.forbidden",
+      "how_to_fix": {
+        "en": "The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space.",
+        "fr": "Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace."
+      }
+    },
+    {
+      "code": "validation.failed",
+      "how_to_fix": {
+        "en": "Correct the arguments listed in \"fields\" to match the input schema of the tool, then call it again.",
+        "fr": "Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler."
+      },
+      "message": {
+        "en": "Some arguments cannot be used.",
+        "fr": "Certains arguments sont inutilisables."
+      }
+    },
+    {
+      "code": "rate.limited",
+      "how_to_fix": {
+        "en": "Wait {retry_after_s} seconds, then call again with the same arguments.",
+        "fr": "Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments."
+      }
+    },
+    {
+      "code": "job.not_found",
+      "how_to_fix": {
+        "en": "Read the current identifiers with job_list, then call again.",
+        "fr": "Lire les identifiants actuels avec job_list, puis rappeler."
+      }
+    },
+    {
+      "code": "job.failed",
+      "how_to_fix": {
+        "en": "Do not start it again by yourself. Read \"message\" and \"charged\" in the job, tell the user, and change what the message names. Another attempt is a new generation: if it announces a cost, get their agreement again.",
+        "fr": "Ne pas relancer de soi-même. Lire « message » et « charged » dans le travail, le dire à l'utilisateur, et changer ce que nomme le message. Un autre essai est une nouvelle génération : si elle annonce un coût, obtenir de nouveau son accord."
+      }
+    },
+    {
+      "code": "job.stopped",
+      "how_to_fix": {
+        "en": "Do not start it again, even when the subscription pays: somebody stopped this work. Tell the user what was stopped and what \"message\" says is kept, then wait until they ask to go on.",
+        "fr": "Ne pas relancer, même si l'abonnement paie : quelqu'un a arrêté ce travail. Dire à l'utilisateur ce qui a été arrêté et ce que « message » dit gardé, puis attendre qu'il demande de continuer."
+      }
+    },
+    {
+      "code": "job.lost",
+      "how_to_fix": {
+        "en": "Do not start it again. GripForge has no news of this job, but it may still finish, make its asset and be charged, never above the cost that was announced and confirmed. Tell the user, then read it again later with job_get, and look with asset_search. Another attempt is a new generation, which may be charged as well: if it announces a cost, get their agreement again.",
+        "fr": "Ne pas relancer. GripForge n'a plus de nouvelles de ce travail, mais il peut encore finir, créer son asset et être débité, jamais au-delà du coût annoncé et confirmé. Le dire à l'utilisateur, puis le relire plus tard avec job_get, et regarder avec asset_search. Un autre essai est une nouvelle génération, qui peut être débitée elle aussi : si elle annonce un coût, obtenir de nouveau son accord."
+      }
+    },
+    {
+      "code": "job.invalid_output",
+      "how_to_fix": {
+        "en": "Do not start it again by yourself. The work ended, but its result cannot be read. Look with asset_search, read \"charged\", and tell the user: they may report it to GripForge with the id of the job.",
+        "fr": "Ne pas relancer de soi-même. Le travail s'est terminé, mais son résultat est illisible. Regarder avec asset_search, lire « charged », et le dire à l'utilisateur : il peut le signaler à GripForge avec l'id du travail."
+      }
+    },
+    {
+      "code": "tool.unavailable",
+      "how_to_fix": {
+        "en": "Tell the user and try again later. If the call starts, sends or changes something, look first with job_list or asset_get: it may have worked. To start a generation again, use the same idempotency_key.",
+        "fr": "Le dire à l'utilisateur et réessayer plus tard. Si l'appel lance, envoie ou change quelque chose, regarder d'abord avec job_list ou asset_get : il a pu aboutir. Pour relancer une génération, garder la même idempotency_key."
+      },
+      "message": {
+        "en": "This service is not available for the moment.",
+        "fr": "Ce service n'est pas disponible pour le moment."
+      }
+    },
+    {
+      "code": "tool.outcome_unknown",
+      "how_to_fix": {
+        "en": "The action may have taken place: charged, made an asset, changed a pack, a project, a game or the team, or deleted versions. Do not call again before you know: look with job_list, asset_search, asset_get, project_list, game_list, member_list and account_get, and tell the user. To start a generation again, use the same idempotency_key: it is never charged twice.",
+        "fr": "L'action a pu avoir lieu : débit, asset créé, pack, projet, jeu ou équipe changés, ou versions supprimées. Ne pas rappeler avant de savoir : regarder avec job_list, asset_search, asset_get, project_list, game_list, member_list et account_get, et le dire à l'utilisateur. Pour relancer une génération, garder la même idempotency_key : elle n'est jamais débitée deux fois."
+      }
+    },
+    {
+      "code": "tool.local_only",
+      "how_to_fix": {
+        "en": "Connect the client through the local package: npx -y @gripforgeai/mcp",
+        "fr": "Brancher le client par le paquet local : npx -y @gripforgeai/mcp"
+      },
+      "message": {
+        "en": "This tool works on files of the computer: it needs the local package.",
+        "fr": "Cet outil travaille sur les fichiers du poste : il a besoin du paquet local."
+      }
+    },
+    {
+      "code": "service.no_answer",
+      "how_to_fix": {
+        "en": "Check the internet connection. If the call starts or changes something, it may have worked: look with job_list or asset_get first. To start a generation again, use the same idempotency_key.",
+        "fr": "Vérifier la connexion à internet. Si l'appel lance ou change quelque chose, il a pu aboutir : regarder d'abord avec job_list ou asset_get. Pour relancer une génération, garder la même idempotency_key."
+      },
+      "message": {
+        "en": "GripForge could not be reached, or gave no usable answer.",
+        "fr": "GripForge est injoignable, ou n'a pas donné de réponse utilisable."
+      }
+    },
+    {
+      "code": "workspace.current_forbidden",
+      "how_to_fix": {
+        "en": "A key works in one space only. Remove the space given in the request, or use a key created in that space.",
+        "fr": "Une clé ne sert que dans un seul espace. Retirer l'espace indiqué dans la requête, ou utiliser une clé créée dans cet espace."
+      }
+    },
+    {
+      "code": "workspace.forbidden",
+      "how_to_fix": {
+        "en": "Nothing was changed: only the owner or an admin of the space manages its team, and another key would change nothing. member_list says it in can_manage. Tell the user to ask one of them.",
+        "fr": "Rien n'a été changé : seul le propriétaire ou un admin de l'espace gère son équipe, et une autre clé n'y changerait rien. member_list le dit dans can_manage. Dire à l'utilisateur de demander à l'un d'eux."
+      }
+    },
+    {
+      "code": "workspace.member_not_found",
+      "how_to_fix": {
+        "en": "There is no such member in the space of this key. Read member_id with member_list, then call again.",
+        "fr": "Ce membre n'existe pas dans l'espace de cette clé. Lire member_id avec member_list, puis rappeler."
+      }
+    },
+    {
+      "code": "workspace.invitation_not_found",
+      "how_to_fix": {
+        "en": "There is no such invitation in the space of this key. Read invitation_id with member_list, then call again.",
+        "fr": "Cette invitation n'existe pas dans l'espace de cette clé. Lire invitation_id avec member_list, puis rappeler."
+      }
+    },
+    {
+      "code": "workspace.invitation_closed",
+      "how_to_fix": {
+        "en": "This invitation was already accepted or cancelled: nothing was changed. Read member_list: the person may be a member now. To invite again, call member_save with the e-mail address.",
+        "fr": "Cette invitation a déjà été acceptée ou annulée : rien n'a été changé. Lire member_list : la personne est peut-être membre. Pour inviter à nouveau, appeler member_save avec l'adresse e-mail."
+      }
+    },
+    {
+      "code": "workspace.invitation_open",
+      "how_to_fix": {
+        "en": "An invitation is already open for this address: no second one was made. Read its invitation_id with member_list. To send its e-mail again, call member_save with invitation_id; to change its role, cancel it with member_delete, then invite again.",
+        "fr": "Une invitation est déjà ouverte pour cette adresse : aucune autre n'a été faite. Lire son invitation_id avec member_list. Pour renvoyer son e-mail, appeler member_save avec invitation_id ; pour changer son rôle, l'annuler avec member_delete, puis inviter à nouveau."
+      }
+    },
+    {
+      "code": "workspace.already_member",
+      "how_to_fix": {
+        "en": "This address is already a member of the space: no invitation was sent. To change the role, read member_id with member_list, then call member_save with member_id and role.",
+        "fr": "Cette adresse est déjà membre de l'espace : aucune invitation n'est partie. Pour changer son rôle, lire member_id avec member_list, puis appeler member_save avec member_id et role."
+      }
+    },
+    {
+      "code": "workspace.invitation_mail_failed",
+      "how_to_fix": {
+        "en": "The e-mail could not be sent, and the invitation is kept: the person has received no link. Tell the user. Later, read its invitation_id with member_list and send it again with member_save, after a new yes.",
+        "fr": "L'e-mail n'a pas pu partir, et l'invitation est gardée : la personne n'a reçu aucun lien. Le dire à l'utilisateur. Plus tard, lire son invitation_id avec member_list et la renvoyer avec member_save, après un nouveau oui."
+      }
+    },
+    {
+      "code": "workspace.owner_locked",
+      "how_to_fix": {
+        "en": "Nothing was changed: the owner of a space keeps its role and cannot be removed. Giving the space to another member is done by the owner alone, on the site, on the page of the team of their account. An agent never does it.",
+        "fr": "Rien n'a été changé : le propriétaire d'un espace garde son rôle et ne peut pas être retiré. Donner l'espace à un autre membre se fait par le propriétaire seul, sur le site, dans la page de l'équipe de son compte. Un agent ne le fait jamais."
+      }
+    },
+    {
+      "code": "workspace.member_self",
+      "how_to_fix": {
+        "en": "Nothing was changed: an agent does not change the role of the account of its own key, nor make it leave the space, since the key would stop working. The user does it on the site, on the page of the team of their account.",
+        "fr": "Rien n'a été changé : un agent ne change pas le rôle du compte de sa propre clé, et ne lui fait pas quitter l'espace, car la clé cesserait de marcher. L'utilisateur le fait sur le site, dans la page de l'équipe de son compte."
+      }
+    },
+    {
+      "code": "workspace.team_changed",
+      "how_to_fix": {
+        "en": "This call changed nothing: the confirm is older than 10 minutes, was already used, or the team or the arguments are no longer what the user accepted. Read the team with member_list: the change may be done already. If not, call again without confirm, show the new preview to the user, and get a new clear yes.",
+        "fr": "Cet appel n'a rien changé : le confirm a plus de 10 minutes, a déjà servi, ou l'équipe ou les arguments ne sont plus ce que l'utilisateur a accepté. Lire l'équipe avec member_list : le changement est peut-être déjà fait. Sinon, rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
+      }
+    },
+    {
+      "code": "credits.cannot_pay",
+      "how_to_fix": {
+        "en": "Nothing was started. Give the user the message and the link in \"url\" to unblock the account, then call again with the same arguments.",
+        "fr": "Rien n'a été lancé. Donner à l'utilisateur le message et le lien de « url » pour débloquer le compte, puis rappeler avec les mêmes arguments."
+      }
+    },
+    {
+      "code": "credits.payment_changed",
+      "how_to_fix": {
+        "en": "Nothing was started nor charged: what would pay changed while it was being started. Call again with the same arguments and the same idempotency_key, without confirm. If it has a cost to confirm, the answer announces it: tell the user, and confirm only once they agree.",
+        "fr": "Rien n'a été lancé ni débité : ce qui devait payer a changé pendant le lancement. Rappeler avec les mêmes arguments et la même idempotency_key, sans confirm. S'il y a un coût à confirmer, la réponse l'annonce : le dire à l'utilisateur, et confirmer seulement après son accord."
+      }
+    },
+    {
+      "code": "credits.quota_near",
+      "how_to_fix": {
+        "en": "Nothing is blocked. Tell the user that {percent} % of the weekly usage of their subscription is used, never as a number of credits. Once it is used up, credits or included creations pay, and each start then waits for their yes.",
+        "fr": "Rien n'est bloqué. Dire à l'utilisateur que {percent} % de l'usage de la semaine de son abonnement est consommé, jamais en nombre de crédits. Une fois épuisé, des crédits ou des créations incluses paient, et chaque lancement attend alors son oui."
+      }
+    },
+    {
+      "code": "disk_usage.over",
+      "how_to_fix": {
+        "en": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again.",
+        "fr": "Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler."
+      }
+    },
+    {
+      "code": "generation.unknown_option",
+      "how_to_fix": {
+        "en": "This generator does not exist. Read the identifiers with generator_list.",
+        "fr": "Ce générateur n'existe pas. Lire les identifiants avec generator_list."
+      }
+    },
+    {
+      "code": "generation.invalid_params",
+      "how_to_fix": {
+        "en": "Correct the parameters listed in \"fields\", each by its path (example: /params/type). generator_get gives the exact schema of this generator.",
+        "fr": "Corriger les paramètres listés dans « fields », chacun par son chemin (exemple : /params/type). generator_get donne le schéma exact de ce générateur."
+      }
+    },
+    {
+      "code": "generation.option_inactive",
+      "how_to_fix": {
+        "en": "This generator is not available for the moment. Choose another one with generator_list.",
+        "fr": "Ce générateur n'est pas disponible pour le moment. En choisir un autre avec generator_list."
+      }
+    },
+    {
+      "code": "generation.category_unavailable",
+      "how_to_fix": {
+        "en": "Nothing was started: the category that would receive the result is not available for the moment. Tell the user, and try again later.",
+        "fr": "Rien n'a été lancé : la catégorie qui doit recevoir le résultat n'est pas disponible pour le moment. Le dire à l'utilisateur, et réessayer plus tard."
+      }
+    },
+    {
+      "code": "asset.not_found",
+      "how_to_fix": {
+        "en": "There is no such asset in the space of this key. Read its asset_id with asset_search, then call again.",
+        "fr": "Cet asset n'existe pas dans l'espace de cette clé. Lire son asset_id avec asset_search, puis rappeler."
+      }
+    },
+    {
+      "code": "asset.version_not_found",
+      "how_to_fix": {
+        "en": "This version does not exist, or is no longer published. Read the versions with asset_get, or a current community_id with asset_search.",
+        "fr": "Cette version n'existe pas, ou n'est plus publiée. Lire les versions avec asset_get, ou un community_id actuel avec asset_search."
+      }
+    },
+    {
+      "code": "asset.version_not_ready",
+      "how_to_fix": {
+        "en": "This version is still being prepared, or its preparation failed. Read its status with asset_get, then use a version that is ready.",
+        "fr": "Cette version est encore en préparation, ou sa préparation a échoué. Lire son état avec asset_get, puis utiliser une version prête."
+      }
+    },
+    {
+      "code": "asset.file_not_downloadable",
+      "how_to_fix": {
+        "en": "Read the status of the version with asset_get. While it is being prepared, wait; otherwise calling again would change nothing: tell the user which file is concerned, the page of the asset on the site shows it. With roles, the other files can still be saved.",
+        "fr": "Lire l'état de la version avec asset_get. Si elle est en préparation, attendre ; sinon rappeler ne changerait rien : dire à l'utilisateur quel fichier est concerné, la page de l'asset sur le site le montre. Avec roles, les autres fichiers peuvent être enregistrés."
+      },
+      "message": {
+        "en": "A file of this asset cannot be downloaded.",
+        "fr": "Un fichier de cet asset ne peut pas être téléchargé."
+      }
+    },
+    {
+      "code": "asset.compressed_preparing",
+      "how_to_fix": {
+        "en": "The compressed copy of this model is being made. Wait a minute, then call again with the same arguments. If it lasts, or the user cannot wait, take the normal model with textures: normal.",
+        "fr": "La copie compressée de ce modèle est en préparation. Attendre une minute, puis rappeler avec les mêmes arguments. Si cela dure, ou si l'utilisateur ne peut pas attendre, prendre le modèle normal avec textures : normal."
+      }
+    },
+    {
+      "code": "asset.compressed_unavailable",
+      "how_to_fix": {
+        "en": "The compressed copy of this model cannot be made for the moment. Do not ask for it again at once: take the normal model with textures: normal, and tell the user.",
+        "fr": "La copie compressée de ce modèle ne peut pas être faite pour le moment. Ne pas la redemander tout de suite : prendre le modèle normal avec textures : normal, et le dire à l'utilisateur."
+      }
+    },
+    {
+      "code": "asset.compressed_not_needed",
+      "how_to_fix": {
+        "en": "There is no compressed copy: this asset is not a model, or would gain nothing. Use the normal file, the one given: asking again would change nothing.",
+        "fr": "Il n'y a pas de copie compressée : cet asset n'est pas un modèle, ou n'y gagnerait rien. Utiliser le fichier normal, celui donné : redemander ne changerait rien."
+      }
+    },
+    {
+      "code": "asset.pack_items_hidden",
+      "how_to_fix": {
+        "en": "Tell the user that {count} items of this pack are missing from pack_items: they are not published, and only their own space can read them.",
+        "fr": "Dire à l'utilisateur que {count} éléments de ce pack manquent dans pack_items : ils ne sont pas publiés, et seul leur espace peut les lire."
+      }
+    },
+    {
+      "code": "asset.category_not_found",
+      "how_to_fix": {
+        "en": "Use a category of the site, such as 3d, texture, sky, hud, animation, image or sound: the message lists them, and doc_search \"asset labels\" gives their main types and licenses. If asset_add, clip_extract, material_extract or pack_save answers this, nothing was made: the site has closed the category that the new asset needs. Tell the user.",
+        "fr": "Utiliser une catégorie du site, comme 3d, texture, sky, hud, animation, image ou sound : le message les liste, et doc_search « étiquettes d'asset » donne leurs types principaux et leurs licences. Si asset_add, clip_extract, material_extract ou pack_save répond cela, rien n'a été créé : le site a fermé la catégorie dont le nouvel asset a besoin. Le dire à l'utilisateur."
+      }
+    },
+    {
+      "code": "asset.kind_category",
+      "how_to_fix": {
+        "en": "Use a main type of this category, or leave \"kind\" out: the message lists those it takes, and doc_search \"asset labels\" lists them for every category. If asset_add answers this, nothing was made: the site has closed the main type of the asset to copy. Tell the user.",
+        "fr": "Utiliser un type principal de cette catégorie, ou ne pas donner « kind » : le message liste ceux qu'elle prend, et doc_search « étiquettes d'asset » les liste pour chaque catégorie. Si asset_add répond cela, rien n'a été créé : le site a fermé le type principal de l'asset à copier. Le dire à l'utilisateur."
+      }
+    },
+    {
+      "code": "asset.format_to_convert",
+      "how_to_fix": {
+        "en": "This category does not take this format. Send a file in a format given in the message, or choose the category that fits the file.",
+        "fr": "Cette catégorie ne prend pas ce format. Envoyer un fichier dans un format donné par le message, ou choisir la catégorie qui convient au fichier."
+      }
+    },
+    {
+      "code": "asset.pack_route",
+      "how_to_fix": {
+        "en": "A pack is made from assets, not from a file: pack_save. For a file, use the category that fits it.",
+        "fr": "Un pack se fait à partir d'assets, pas d'un fichier : pack_save. Pour un fichier, utiliser la catégorie qui lui convient."
+      }
+    },
+    {
+      "code": "asset.asset_project_not_found",
+      "how_to_fix": {
+        "en": "There is no such project in the space of this key. Read its project_id with project_list, then call again.",
+        "fr": "Ce projet n'existe pas dans l'espace de cette clé. Lire son project_id avec project_list, puis rappeler."
+      }
+    },
+    {
+      "code": "asset.not_a_pack",
+      "how_to_fix": {
+        "en": "Nothing was written: pack_id is not a pack. Find the pack with asset_search and category pack, or leave pack_id out to create one.",
+        "fr": "Rien n'a été écrit : pack_id n'est pas un pack. Trouver le pack avec asset_search et la catégorie pack, ou omettre pack_id pour en créer un."
+      }
+    },
+    {
+      "code": "asset.pack_changed",
+      "how_to_fix": {
+        "en": "Nothing was written: the pack has a version later than the one given in base_version_id, so its content is no longer the one read. Read the pack again with asset_get and the number of the latest version of versions, apply the change to these pack_items, then call again with the pack_version_id read.",
+        "fr": "Rien n'a été écrit : le pack a une version plus récente que celle donnée dans base_version_id, son contenu n'est donc plus celui qui a été lu. Relire le pack avec asset_get et le numéro de la dernière version de versions, refaire le changement sur ces pack_items, puis rappeler avec le pack_version_id lu."
+      }
+    },
+    {
+      "code": "asset.pack_project_mismatch",
+      "how_to_fix": {
+        "en": "Nothing was written: the items of a pack are all in one same project, and none is in no project. asset_get gives the project_id of each. Sort them into one project with project_save, after a clear yes from the user if they leave another one; an asset that is used elsewhere is copied into the project with asset_add instead, which takes storage.",
+        "fr": "Rien n'a été écrit : les éléments d'un pack sont tous dans un même projet, et aucun n'est sans projet. asset_get donne le project_id de chacun. Les ranger dans un seul projet avec project_save, après un oui clair de l'utilisateur s'ils en quittent un autre ; un asset qui sert ailleurs se copie plutôt dans le projet avec asset_add, ce qui prend du stockage."
+      }
+    },
+    {
+      "code": "asset.pack_version_invalid",
+      "how_to_fix": {
+        "en": "Nothing was written: the version given for an item does not exist or is not ready; \"fields\" says which item. Read its versions with asset_get, or give null for the latest ready one.",
+        "fr": "Rien n'a été écrit : la version donnée pour un élément n'existe pas ou n'est pas prête ; « fields » dit quel élément. Lire ses versions avec asset_get, ou donner null pour la dernière prête."
+      }
+    },
+    {
+      "code": "asset.pack_nested",
+      "how_to_fix": {
+        "en": "Nothing was written: a pack is not added to a pack; \"fields\" says which item. Take it out of items, or list the assets that it holds instead.",
+        "fr": "Rien n'a été écrit : un pack ne s'ajoute pas à un pack ; « fields » dit quel élément. Le retirer de items, ou lister à sa place les assets qu'il contient."
+      }
+    },
+    {
+      "code": "asset.pack_item_not_found",
+      "how_to_fix": {
+        "en": "Nothing was written: an item is not an asset of the space of this key; \"fields\" says which one. Take it out of items, or copy it first with asset_add when it is a published asset.",
+        "fr": "Rien n'a été écrit : un élément n'est pas un asset de l'espace de cette clé ; « fields » dit lequel. Le retirer de items, ou le copier d'abord avec asset_add si c'est un asset publié."
+      }
+    },
+    {
+      "code": "asset.pack_copy",
+      "how_to_fix": {
+        "en": "Nothing was copied. A pack of the user is not copied: pack_save with the same items makes a second pack. A community pack takes no project_id: call again without it, then move the pack and its items together with project_save.",
+        "fr": "Rien n'a été copié. Un pack de l'utilisateur ne se copie pas : pack_save avec les mêmes éléments fait un second pack. Un pack de la communauté ne prend pas de project_id : rappeler sans lui, puis déplacer ensemble le pack et ses éléments avec project_save."
+      }
+    },
+    {
+      "code": "asset.pack_blocked",
+      "how_to_fix": {
+        "en": "Tell the user that these packs can no longer be changed, since their items are no longer all in their project: {packs}. To undo, call project_save again with what moved gave. Otherwise sort the pack and all its items into one project.",
+        "fr": "Dire à l'utilisateur que ces packs ne se modifient plus, car leurs éléments ne sont plus tous dans leur projet : {packs}. Pour annuler, rappeler project_save avec ce que moved a rendu. Sinon, ranger le pack et tous ses éléments dans un même projet."
+      }
+    },
+    {
+      "code": "asset.pack_version_old",
+      "how_to_fix": {
+        "en": "This is not the latest version of the pack: it has a later one, which is not current. Before pack_save, read the latest version: asset_get with its number, the highest of versions. Tell the user that the pack shows an older content until asset_update makes the latest one current.",
+        "fr": "Ce n'est pas la dernière version du pack : il en a une plus récente, qui n'est pas la courante. Avant pack_save, lire la dernière version : asset_get avec son numéro, le plus haut de versions. Dire à l'utilisateur que le pack montre un contenu plus ancien tant qu'asset_update n'a pas rendu courante la dernière."
+      }
+    },
+    {
+      "code": "asset.pack_items_unpublished",
+      "how_to_fix": {
+        "en": "Tell the user that {count} items of this pack are not published: once the pack is published, nobody else sees them. asset_get says which ones (published false). Publishing them is a separate yes for each, with asset_publish.",
+        "fr": "Dire à l'utilisateur que {count} éléments de ce pack ne sont pas publiés : une fois le pack publié, personne d'autre ne les voit. asset_get dit lesquels (published false). Les publier demande un oui à part pour chacun, avec asset_publish."
+      }
+    },
+    {
+      "code": "asset.pack_items_private",
+      "how_to_fix": {
+        "en": "Tell the user that {count} items of this pack have the license private-only: they cannot be published until asset_update gives them the licenses that the user chooses.",
+        "fr": "Dire à l'utilisateur que {count} éléments de ce pack ont la licence private-only : ils ne peuvent pas être publiés tant qu'asset_update ne leur donne pas les licences que l'utilisateur choisit."
+      }
+    },
+    {
+      "code": "asset.pack_items_dropped",
+      "how_to_fix": {
+        "en": "Tell the user that {count} items of the version before are no longer in the pack: their assets were deleted, so they could not be listed again.",
+        "fr": "Dire à l'utilisateur que {count} éléments de la version d'avant ne sont plus dans le pack : leurs assets ont été supprimés, ils ne pouvaient donc pas être listés à nouveau."
+      }
+    },
+    {
+      "code": "asset.hud_image",
+      "how_to_fix": {
+        "en": "Nothing was made: a HUD is a ZIP, not a picture. To keep this picture as a HUD concept, finish the same upload (or call asset_upload again) as a new asset, with category: image and tags: [\"hud\"], and without asset_id.",
+        "fr": "Rien n'a été créé : un HUD est un ZIP, pas une image. Pour garder cette image comme concept de HUD, terminer le même envoi (ou rappeler asset_upload) en un nouvel asset, avec category : image et tags : [\"hud\"], sans asset_id."
+      }
+    },
+    {
+      "code": "asset.sky_shape",
+      "how_to_fix": {
+        "en": "Nothing was made: a sky is a sphere (a panorama twice as wide as high, 2:1) or a cube (six faces). Send a file of that shape as a new upload. If it is a plain texture, finish the same upload (or call asset_upload again) as a new asset, with category: texture, and without asset_id.",
+        "fr": "Rien n'a été créé : un ciel est une sphère (un panorama deux fois plus large que haut, 2:1) ou un cube (six faces). Envoyer un fichier de cette forme dans un nouvel envoi. Si c'est une simple texture, terminer le même envoi (ou rappeler asset_upload) en un nouvel asset, avec category : texture, sans asset_id."
+      }
+    },
+    {
+      "code": "asset.vfx_invalid",
+      "how_to_fix": {
+        "en": "Nothing was made. Correct in the file what the message lists, then send the corrected file as a new upload.",
+        "fr": "Rien n'a été créé. Corriger dans le fichier ce que liste le message, puis envoyer le fichier corrigé dans un nouvel envoi."
+      }
+    },
+    {
+      "code": "asset.conversion_failed",
+      "how_to_fix": {
+        "en": "Do not send the file again by yourself. The asset may be there, with a failed version: look with asset_search. Tell the user what the message says. To try again later, or with a corrected file, give the asset_id of that asset: it gets a new version, not a double. If clip_add, clip_extract, material_extract or material_update itself answers this, nothing was made: tell the user, and call it again later.",
+        "fr": "Ne pas renvoyer le fichier de soi-même. L'asset est peut-être là, avec une version en échec : regarder avec asset_search. Dire à l'utilisateur ce que dit le message. Pour réessayer plus tard, ou avec un fichier corrigé, donner l'asset_id de cet asset : il reçoit une nouvelle version, pas un double. Si clip_add, clip_extract, material_extract ou material_update répond cela lui-même, rien n'a été créé : le dire à l'utilisateur, et rappeler l'outil plus tard."
+      }
+    },
+    {
+      "code": "asset.analysis_failed",
+      "how_to_fix": {
+        "en": "Do not send the file again: the version is there and can be used. Only its automatic analysis failed. Tell the user, and read the asset with asset_get.",
+        "fr": "Ne pas renvoyer le fichier : la version est là et utilisable. Seule son analyse automatique a échoué. Le dire à l'utilisateur, et lire l'asset avec asset_get."
+      }
+    },
+    {
+      "code": "asset.conversion_no_author",
+      "how_to_fix": {
+        "en": "Do not send the file again by yourself. The account that sent it can no longer be found, so the file was not converted. Tell the user, who must send it from an account of the space.",
+        "fr": "Ne pas renvoyer le fichier de soi-même. Le compte qui l'a envoyé est introuvable, le fichier n'a donc pas été converti. Le dire à l'utilisateur, qui doit l'envoyer depuis un compte de l'espace."
+      }
+    },
+    {
+      "code": "asset.conversion_unavailable",
+      "how_to_fix": {
+        "en": "Do not send the file again at once: files cannot be converted for the moment. Look first with job_list and asset_search whether the asset was made, tell the user, and try later. If material_extract answers this, nothing was made: call it again later.",
+        "fr": "Ne pas renvoyer le fichier tout de suite : la conversion est indisponible pour le moment. Regarder d'abord avec job_list et asset_search si l'asset a été créé, le dire à l'utilisateur, et réessayer plus tard. Si material_extract répond cela, rien n'a été créé : le rappeler plus tard."
+      }
+    },
+    {
+      "code": "asset.analysis_unavailable",
+      "how_to_fix": {
+        "en": "Nothing was made: files cannot be analysed for the moment. The uploads are kept. Import them without analysis: call again without analyze, and say yourself what each file is.",
+        "fr": "Rien n'a été créé : l'analyse des fichiers est indisponible pour le moment. Les envois sont gardés. Les importer sans analyse : rappeler sans analyze, et dire soi-même ce qu'est chaque fichier."
+      }
+    },
+    {
+      "code": "asset.license_private",
+      "how_to_fix": {
+        "en": "Nothing was published: this asset has the license private-only, which forbids it. Tell the user. If they choose other licenses, set them with asset_update (licenses), then publish again.",
+        "fr": "Rien n'a été publié : cet asset a la licence private-only, qui l'interdit. Le dire à l'utilisateur. S'il choisit d'autres licences, les poser avec asset_update (licenses), puis publier de nouveau."
+      }
+    },
+    {
+      "code": "asset.license_invalid",
+      "how_to_fix": {
+        "en": "A license code does not exist for this category: the message lists the codes it takes, and doc_search \"asset labels\" says what each one allows. Let the user choose among them, then set them with asset_update (licenses), or at the import. After asset_add, clip_extract or material_extract, nothing was made: the new asset cannot take a license of the asset it comes from. Tell the user.",
+        "fr": "Un code de licence n'existe pas pour cette catégorie : le message liste les codes qu'elle prend, et doc_search « étiquettes d'asset » dit ce que chacun permet. Laisser l'utilisateur choisir parmi eux, puis les poser avec asset_update (licenses), ou à l'import. Après asset_add, clip_extract ou material_extract, rien n'a été créé : le nouvel asset ne peut pas prendre une licence de l'asset dont il vient. Le dire à l'utilisateur."
+      }
+    },
+    {
+      "code": "asset.license_conflict",
+      "how_to_fix": {
+        "en": "These licenses cannot be combined: the message names both. For a HUD, they may be those of a HUD it uses. Tell the user, who chooses other licenses (asset_update, licenses) or replaces the HUD used in the HUD studio. After asset_add, clip_extract or material_extract, nothing was made: these licenses are those of the asset given and of what it was made from.",
+        "fr": "Ces licences ne peuvent pas être cumulées : le message nomme les deux. Pour un HUD, ce peut être celles d'un HUD qu'il utilise. Le dire à l'utilisateur, qui choisit d'autres licences (asset_update, licenses) ou remplace le HUD utilisé dans le studio HUD. Après asset_add, clip_extract ou material_extract, rien n'a été créé : ces licences sont celles de l'asset donné et de ce dont il vient."
+      }
+    },
+    {
+      "code": "asset.license_source",
+      "how_to_fix": {
+        "en": "Nothing changed: a version holds content taken from other assets, an animation or a texture for instance, and the asset must have their licenses; the message names the missing ones. Tell the user. If private-only is among them, do not add it: the asset cannot be published with this content. Otherwise, to publish: if the user agrees, add them with asset_update (licenses), then publish again. A license that a published version needs cannot be taken off.",
+        "fr": "Rien n'a changé : une version contient un contenu pris à d'autres assets, une animation ou une texture par exemple, et l'asset doit porter leurs licences ; le message nomme celles qui manquent. Le dire à l'utilisateur. Si private-only en fait partie, ne pas l'ajouter : l'asset ne peut pas être publié avec ce contenu. Sinon, pour publier : si l'utilisateur est d'accord, les ajouter avec asset_update (licenses), puis publier de nouveau. Une licence qu'exige une version publiée ne se retire pas."
+      }
+    },
+    {
+      "code": "asset.hud_use_unpublished",
+      "how_to_fix": {
+        "en": "This HUD uses another one that is not published. With the agreement of the user, publish the one named in the message first, then call again.",
+        "fr": "Ce HUD en utilise un autre qui n'est pas publié. Avec l'accord de l'utilisateur, publier d'abord celui que nomme le message, puis rappeler."
+      }
+    },
+    {
+      "code": "asset.hud_use_unavailable",
+      "how_to_fix": {
+        "en": "This HUD uses another one that is no longer published. The user must replace it in the HUD studio, then publish the new version.",
+        "fr": "Ce HUD en utilise un autre qui n'est plus publié. L'utilisateur doit le remplacer dans le studio HUD, puis publier la nouvelle version."
+      }
+    },
+    {
+      "code": "asset.version_current",
+      "how_to_fix": {
+        "en": "Nothing was deleted: this is the current version. If the user wants it gone, make another ready version current with asset_update (current_version), then read a new preview.",
+        "fr": "Rien n'a été supprimé : c'est la version courante. Si l'utilisateur veut la supprimer, rendre courante une autre version prête avec asset_update (current_version), puis relire un aperçu."
+      }
+    },
+    {
+      "code": "asset.version_published",
+      "how_to_fix": {
+        "en": "Nothing was deleted: this version is published. With the agreement of the user, withdraw it with asset_publish, then read a new preview. Copies already added to other spaces stay.",
+        "fr": "Rien n'a été supprimé : cette version est publiée. Avec l'accord de l'utilisateur, la retirer avec asset_publish, puis relire un aperçu. Les copies déjà ajoutées ailleurs restent."
+      }
+    },
+    {
+      "code": "asset.version_in_use",
+      "how_to_fix": {
+        "en": "Nothing was deleted: a pack or a HUD uses this version. The preview names them in kept (used_by). Tell the user. A pack: pack_save writes its content without this version, or with another one; once the user accepts, asset_update makes that new version of the pack the current one (current_version); then asset_delete, on the pack, takes off its versions that still hold it. A HUD: the user changes it first, on the site.",
+        "fr": "Rien n'a été supprimé : un pack ou un HUD utilise cette version. L'aperçu les nomme dans kept (used_by). Le dire à l'utilisateur. Un pack : pack_save écrit son contenu sans cette version, ou avec une autre ; quand l'utilisateur accepte, asset_update fait de cette nouvelle version du pack la courante (current_version) ; puis asset_delete, sur le pack, retire ses versions qui la contiennent encore. Un HUD : l'utilisateur le change d'abord, sur le site."
+      }
+    },
+    {
+      "code": "asset.version_processing",
+      "how_to_fix": {
+        "en": "Nothing was deleted: this version is still being prepared, or a generation is reading it. Follow the work with job_list, then read a new preview once it has ended.",
+        "fr": "Rien n'a été supprimé : cette version est encore en préparation, ou une génération la lit. Suivre le travail avec job_list, puis relire un aperçu quand il est terminé."
+      }
+    },
+    {
+      "code": "asset.original_not_found",
+      "how_to_fix": {
+        "en": "Nothing was deleted: this version has no original file, or it was already deleted (original_removed in asset_get). There is nothing to free here.",
+        "fr": "Rien n'a été supprimé : cette version n'a pas de fichier d'origine, ou il est déjà supprimé (original_removed dans asset_get). Il n'y a rien à libérer ici."
+      }
+    },
+    {
+      "code": "asset.original_busy",
+      "how_to_fix": {
+        "en": "Nothing was deleted: a work is reading this original. Follow it with job_list, then read a new preview once it has ended.",
+        "fr": "Rien n'a été supprimé : un travail lit ce fichier d'origine. Le suivre avec job_list, puis relire un aperçu quand il est terminé."
+      }
+    },
+    {
+      "code": "asset.original_only_file",
+      "how_to_fix": {
+        "en": "Nothing was deleted: the original is the only file of this version, which would be left empty. To free its space, delete the version itself (target version), if the user agrees.",
+        "fr": "Rien n'a été supprimé : le fichier d'origine est le seul fichier de cette version, qui resterait vide. Pour libérer sa place, supprimer la version elle-même (target version), si l'utilisateur est d'accord."
+      }
+    },
+    {
+      "code": "asset.delete_changed",
+      "how_to_fix": {
+        "en": "Nothing was deleted: what would be deleted is no longer what the user accepted. Call again without confirm, show the new preview to the user, and get a new clear yes.",
+        "fr": "Rien n'a été supprimé : ce qui serait supprimé n'est plus ce que l'utilisateur a accepté. Rappeler sans confirm, montrer le nouvel aperçu à l'utilisateur, et obtenir un nouveau oui clair."
+      }
+    },
+    {
+      "code": "asset.delete_on_site",
+      "how_to_fix": {
+        "en": "Nothing was deleted: a whole asset is deleted by the user only, on the site. Give them the link in \"url\". A tool deletes versions and originals, not the asset.",
+        "fr": "Rien n'a été supprimé : un asset entier se supprime sur le site, par l'utilisateur seulement. Lui donner le lien de « url ». Un outil supprime des versions et des originaux, pas l'asset."
+      }
+    },
+    {
+      "code": "asset.element_not_found",
+      "how_to_fix": {
+        "en": "Nothing was made: the version read has no clip, material or map of that name. Read the exact names with element_list, then call again.",
+        "fr": "Rien n'a été créé : la version lue n'a aucun clip, matériau ou carte de ce nom. Lire les noms exacts avec element_list, puis rappeler."
+      }
+    },
+    {
+      "code": "asset.element_source",
+      "how_to_fix": {
+        "en": "Nothing was made: an asset given is not of the kind that this tool takes, its file cannot be read, or the files weigh more than 256 MiB together: the message then says so, and only the studio (studio_open) can do it. asset_id is a 3D model, or an animation where the tool says so; from_asset_id is an animation for clip_add, a texture for material_update, of this space and with a ready version. A file of the computer first becomes an asset with asset_upload, a community asset with asset_add.",
+        "fr": "Rien n'a été créé : un asset donné n'est pas du genre que cet outil prend, son fichier ne se lit pas, ou les fichiers pèsent ensemble plus de 256 Mio : le message le dit alors, et seul le studio (studio_open) peut le faire. asset_id est un modèle 3D, ou une animation quand l'outil le dit ; from_asset_id est une animation pour clip_add, une texture pour material_update, de cet espace et avec une version prête. Un fichier du poste devient d'abord un asset par asset_upload, un asset de la communauté par asset_add."
+      }
+    },
+    {
+      "code": "asset.not_rigged",
+      "how_to_fix": {
+        "en": "Nothing was made: this model has neither a skeleton nor face shapes, so no clip can move it. If the user agrees, make a skeleton with the generator model3d.autorig, then call again: the latest ready version is taken.",
+        "fr": "Rien n'a été créé : ce modèle n'a ni squelette ni formes du visage, aucun clip ne peut donc le faire bouger. Si l'utilisateur est d'accord, créer un squelette avec le générateur model3d.autorig, puis rappeler : la dernière version prête est prise."
+      }
+    },
+    {
+      "code": "asset.clips_incompatible",
+      "how_to_fix": {
+        "en": "Nothing was made: no bone and no face shape of these clips is on this model. Compare both with element_list and tell the user; another animation may fit. No tool renames bones: an animation is stored under the GripForge names when it is imported.",
+        "fr": "Rien n'a été créé : aucun os ni aucune forme du visage de ces clips n'est sur ce modèle. Comparer les deux avec element_list et le dire à l'utilisateur ; une autre animation peut convenir. Aucun outil ne renomme les os : une animation est rangée sous les noms GripForge à son import."
+      }
+    },
+    {
+      "code": "asset.clips_bones_missing",
+      "how_to_fix": {
+        "en": "The clips were added, without what moves {count} bones that this model does not have: {names}. Tell the user, and show the new version before it becomes the current one. Compare both with element_list; another animation may fit better.",
+        "fr": "Les clips ont été ajoutés, sans ce qui anime {count} os que ce modèle n'a pas : {names}. Le dire à l'utilisateur, et lui montrer la nouvelle version avant qu'elle devienne la courante. Comparer les deux avec element_list ; une autre animation peut mieux convenir."
+      }
+    },
+    {
+      "code": "asset.material_no_uv",
+      "how_to_fix": {
+        "en": "Nothing was made: this material has no UV, so no image can be put on it. Tell the user, and offer another material from element_list.",
+        "fr": "Rien n'a été créé : ce matériau n'a pas de dépliage (UV), aucune image ne peut donc y être posée. Le dire à l'utilisateur, et proposer un autre matériau lu dans element_list."
+      }
+    },
+    {
+      "code": "asset.media_not_found",
+      "how_to_fix": {
+        "en": "There is no such image or video on this page. Read media_id with asset_get, or game_list for a game, then call again. Nothing was changed.",
+        "fr": "Cette image ou cette vidéo n'est pas sur cette page. Lire media_id avec asset_get, ou game_list pour un jeu, puis rappeler. Rien n'a été changé."
+      }
+    },
+    {
+      "code": "asset.media_limit",
+      "how_to_fix": {
+        "en": "Nothing was changed: the page of an asset holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call.",
+        "fr": "Rien n'a été changé : la fiche d'un asset contient 30 images et vidéos au plus. Demander à l'utilisateur lesquelles retirer, et les envoyer avec remove dans le même appel."
+      }
+    },
+    {
+      "code": "asset.media_cover_image",
+      "how_to_fix": {
+        "en": "Nothing was changed: a video is never the cover of an asset or a game. Give cover to an image of the page (kind image in asset_get, or game_list for a game), or add one with upload_id.",
+        "fr": "Rien n'a été changé : une vidéo n'est jamais la couverture d'un asset ou d'un jeu. Donner cover à une image de la page (kind image dans asset_get, ou game_list pour un jeu), ou en ajouter une avec upload_id."
+      }
+    },
+    {
+      "code": "asset.media_video_url",
+      "how_to_fix": {
+        "en": "Nothing was changed: this address is not a video that the site can show. The message names the sites it takes. Ask the user for the address of the page of the video there; a video file is never sent.",
+        "fr": "Rien n'a été changé : cette adresse n'est pas une vidéo que le site sait montrer. Le message nomme les sites qu'il prend. Demander à l'utilisateur l'adresse de la page de la vidéo ; un fichier vidéo n'est jamais envoyé."
+      }
+    },
+    {
+      "code": "upload.type_refused",
+      "how_to_fix": {
+        "en": "This type of file is not accepted. Convert the file to one of the types given in the message, then send it with upload_start, or asset_upload in the local package. For an image of an asset page, import nothing: call media_upload, or upload_start with use: media, again with a PNG, JPEG or WebP image.",
+        "fr": "Ce type de fichier n'est pas accepté. Convertir le fichier dans un des types donnés par le message, puis l'envoyer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, ne rien importer : rappeler media_upload, ou upload_start avec use : media, avec une image PNG, JPEG ou WebP."
+      },
+      "message": {
+        "en": "This type of file cannot be sent.",
+        "fr": "Ce type de fichier ne peut pas être envoyé."
+      }
+    },
+    {
+      "code": "upload.too_large",
+      "how_to_fix": {
+        "en": "The file is over the size given in the message. Make it lighter, then send it again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media.",
+        "fr": "Le fichier dépasse la taille donnée par le message. L'alléger, puis le renvoyer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, avec media_upload, ou upload_start avec use : media."
+      }
+    },
+    {
+      "code": "upload.not_found",
+      "how_to_fix": {
+        "en": "Do not send the file again at once: this upload may already have become an asset. Look first with job_list, then asset_search. Only if nothing is there, it was cleaned up or never existed: start again with upload_start, or asset_upload in the local package. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media.",
+        "fr": "Ne pas renvoyer le fichier tout de suite : cet envoi est peut-être déjà devenu un asset. Regarder d'abord avec job_list, puis asset_search. Seulement si rien n'y est, il a été nettoyé ou n'a jamais existé : recommencer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, regarder plutôt la fiche avec asset_get ; si elle n'y est pas, la renvoyer avec media_upload, ou upload_start avec use : media."
+      }
+    },
+    {
+      "code": "upload.not_pending",
+      "how_to_fix": {
+        "en": "This upload is already finished or refused. Look for its import with job_list, then its asset with asset_search, before sending the file again. For an image of an asset page, look at the page with asset_get instead; if it is not there, send it again with media_upload, or upload_start with use: media.",
+        "fr": "Cet envoi est déjà terminé ou refusé. Chercher son import avec job_list, puis son asset avec asset_search, avant d'envoyer de nouveau le fichier. Pour une image de fiche, regarder plutôt la fiche avec asset_get ; si elle n'y est pas, la renvoyer avec media_upload, ou upload_start avec use : media."
+      }
+    },
+    {
+      "code": "upload.incomplete",
+      "how_to_fix": {
+        "en": "Some parts are missing. Send every part to its address, then call again with the same upload_id: upload_finish for a file to import, asset_update (media) for an image of an asset page. In the local package: call asset_upload again, or media_upload for an image of a page.",
+        "fr": "Il manque des parties. Envoyer chaque partie à son adresse, puis rappeler avec le même upload_id : upload_finish pour un fichier à importer, asset_update (media) pour une image de fiche. Dans le paquet local : rappeler asset_upload, ou media_upload pour une image de fiche."
+      }
+    },
+    {
+      "code": "upload.content_refused",
+      "how_to_fix": {
+        "en": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media.",
+        "fr": "Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, avec media_upload, ou upload_start avec use : media."
+      }
+    },
+    {
+      "code": "upload.wrong_use",
+      "how_to_fix": {
+        "en": "This upload was started for another use. An image of an asset page starts with upload_start and use \"media\", then goes to asset_update (media), never to upload_finish. A file to import starts without use, then goes to upload_finish. Start the right upload and send the file again.",
+        "fr": "Cet envoi a été commencé pour un autre usage. Une image de fiche commence par upload_start avec use « media », puis va dans asset_update (media), jamais dans upload_finish. Un fichier à importer commence sans use, puis va dans upload_finish. Commencer le bon envoi et renvoyer le fichier."
+      }
+    },
+    {
+      "code": "transfer.failed",
+      "how_to_fix": {
+        "en": "The file was not used: no asset was made, and nothing was written on the computer. Check the internet connection, then call again with the same arguments.",
+        "fr": "Le fichier n'a pas servi : aucun asset n'a été créé, et rien n'a été écrit sur le poste. Vérifier la connexion à internet, puis rappeler avec les mêmes arguments."
+      },
+      "message": {
+        "en": "The file could not be transferred entirely.",
+        "fr": "Le fichier n'a pas pu être transféré en entier."
+      }
+    },
+    {
+      "code": "file.exists",
+      "how_to_fix": {
+        "en": "None of these files was replaced, but others of this asset may already be saved. Choose another folder, or get the agreement of the user to replace these files, then call again with overwrite: true.",
+        "fr": "Aucun de ces fichiers n'a été remplacé, mais d'autres de cet asset ont pu être enregistrés. Choisir un autre dossier, ou obtenir l'accord de l'utilisateur pour remplacer ces fichiers, puis rappeler avec overwrite : true."
+      },
+      "message": {
+        "en": "Files of the same name are already in this folder.",
+        "fr": "Des fichiers du même nom sont déjà dans ce dossier."
+      }
+    },
+    {
+      "code": "file.write_failed",
+      "how_to_fix": {
+        "en": "Check that the disk has room left and that this folder can be written, or choose another folder, then call again.",
+        "fr": "Vérifier qu'il reste de la place sur le disque et que ce dossier est accessible en écriture, ou choisir un autre dossier, puis rappeler."
+      },
+      "message": {
+        "en": "A file could not be written on this computer.",
+        "fr": "Un fichier n'a pas pu être écrit sur ce poste."
+      }
+    },
+    {
+      "code": "game.not_a_game",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: the request does not describe a game. Ask the user what they want to play, then call again with a new idempotency_key. For an asset alone, see generator_list.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : la demande ne décrit pas un jeu. Demander à l'utilisateur à quoi il veut jouer, puis rappeler avec une nouvelle idempotency_key. Pour un asset seul, voir generator_list."
+      }
+    },
+    {
+      "code": "game.forbidden_content",
+      "how_to_fix": {
+        "en": "No plan was made: a part of the request asks for a content that is not allowed. The message says which. Tell the user, and call again without it, with a new idempotency_key.",
+        "fr": "Aucun plan n'a été fait : une partie de la demande réclame un contenu interdit. Le message dit laquelle. Le dire à l'utilisateur, et rappeler sans elle, avec une nouvelle idempotency_key."
+      }
+    },
+    {
+      "code": "game.unknown_choice",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: an answer is not one of the choices. message names it and gives the valid ones. Correct it, then call again with a new idempotency_key.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : une réponse n'est pas un des choix. message la nomme et donne ceux qui valent. La corriger, puis rappeler avec une nouvelle idempotency_key."
+      }
+    },
+    {
+      "code": "game.choice_conflict",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: two choices exclude each other, as message says. Ask the user which one to keep, then call again with a new idempotency_key.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : deux choix s'excluent, message dit lesquels. Demander à l'utilisateur lequel garder, puis rappeler avec une nouvelle idempotency_key."
+      }
+    },
+    {
+      "code": "game.sdk_version_unknown",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: this version of the SDK does not exist. Leave sdk_version out for the current one, or give one that sdk_list shows, with a new idempotency_key.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : cette version du SDK n'existe pas. Ne pas donner sdk_version pour avoir la courante, ou en donner une que montre sdk_list, avec une nouvelle idempotency_key."
+      }
+    },
+    {
+      "code": "game.sdk_unavailable",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: the server cannot read the SDK for the moment. Try again later: same idempotency_key if there was no job, a new one if a job failed. Or make the game without a plan: doc_get mcp/guides/game.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : le serveur ne peut pas lire le SDK pour le moment. Réessayer plus tard : même idempotency_key s'il n'y a pas eu de travail, une nouvelle si un travail a échoué. Ou faire le jeu sans plan : doc_get mcp/guides/game."
+      }
+    },
+    {
+      "code": "game.sdk_publishing",
+      "how_to_fix": {
+        "en": "No plan was made, and it is free: a version of the SDK is being published. Call again in a few minutes: same idempotency_key if there was no job, a new one if a job failed.",
+        "fr": "Aucun plan n'a été fait, et c'est gratuit : une version du SDK est en cours de publication. Rappeler dans quelques minutes : même idempotency_key s'il n'y a pas eu de travail, une nouvelle si un travail a échoué."
+      }
+    },
+    {
+      "code": "game.sdk_branch_current",
+      "how_to_fix": {
+        "en": "The plan is made on the current build of this branch, not on the one that was asked. Tell the user, and follow the plan with the build that it names in sdk.",
+        "fr": "Le plan est fait sur le build courant de cette branche, pas sur celui demandé. Le dire à l'utilisateur, et suivre le plan avec le build qu'il nomme dans sdk."
+      }
+    },
+    {
+      "code": "game.engine_unclear",
+      "how_to_fix": {
+        "en": "Only the free plan was made: the request names another engine than GripForge. Ask the user which engine they want, then call again with that choice, engine, in answers and a new idempotency_key.",
+        "fr": "Seul le plan gratuit a été fait : la demande nomme un autre moteur que GripForge. Demander à l'utilisateur quel moteur il veut, puis rappeler avec ce choix, engine, dans answers et une nouvelle idempotency_key."
+      }
+    },
+    {
+      "code": "game.platform_web",
+      "how_to_fix": {
+        "en": "No platform was said, so this plan is for the web. Tell the user with the cost. Another platform is free to try: the same request with the choice platforms and calculated_only, and a new idempotency_key.",
+        "fr": "Aucune plateforme n'a été dite, donc ce plan est pour le web. Le dire à l'utilisateur avec le coût. En essayer une autre est gratuit : la même demande avec le choix platforms et calculated_only, et une nouvelle idempotency_key."
+      }
+    },
+    {
+      "code": "game.plan_failed",
+      "how_to_fix": {
+        "en": "Tell the user that this plan could not be written and that they pay nothing for it. Do not start it again by yourself: offer a calculated plan, free (calculated_only), or another attempt, a new request with a new idempotency_key.",
+        "fr": "Dire à l'utilisateur que ce plan n'a pas pu être écrit et qu'il n'est débité de rien. Ne pas relancer de soi-même : proposer un plan calculé, gratuit (calculated_only), ou un autre essai, une nouvelle demande avec une nouvelle idempotency_key."
+      }
+    },
+    {
+      "code": "game_project.not_found",
+      "how_to_fix": {
+        "en": "No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean.",
+        "fr": "Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut."
+      }
+    },
+    {
+      "code": "game_project.trashed",
+      "how_to_fix": {
+        "en": "This game is in the trash. Ask the user whether to take it out: game_save, command restore.",
+        "fr": "Ce jeu est à la corbeille. Demander à l'utilisateur s'il faut l'en sortir : game_save, commande restore."
+      }
+    },
+    {
+      "code": "revision_stale",
+      "how_to_fix": {
+        "en": "The game has changed since the user saw it. Read it again with game_list, show what is new, and ask again before calling with its new head.",
+        "fr": "Le jeu a changé depuis que l'utilisateur l'a vu. Le relire avec game_list, montrer ce qui est nouveau, et redemander avant de rappeler avec son nouveau head."
+      }
+    },
+    {
+      "code": "game_project.branch_not_found",
+      "how_to_fix": {
+        "en": "This branch is not in the game: it may have been accepted already. Read its branches with game_list and its game_id.",
+        "fr": "Cette branche n'est pas dans le jeu : elle a pu être déjà acceptée. Lire ses branches avec game_list et son game_id."
+      }
+    },
+    {
+      "code": "game_project.conflict",
+      "how_to_fix": {
+        "en": "The branch and the game changed the same places: nothing was merged. Tell the user which ones, from pieces if it is there, else from message. Then give url, the page of the game, where they may settle this working copy, or ask for the change again on the game as it is now, or merge in a clone (game_sync).",
+        "fr": "La branche et le jeu ont changé aux mêmes endroits : rien n'a été fusionné. Dire à l'utilisateur lesquels, d'après pieces s'il est là, sinon message. Puis donner url, la page du jeu, où il peut régler cette copie de travail, ou redemander la modification sur le jeu tel qu'il est, ou fusionner dans un clone (game_sync)."
+      }
+    },
+    {
+      "code": "game_project.broken",
+      "how_to_fix": {
+        "en": "Both changes together would break the game: nothing was merged. Tell the user what, from problems, and give url, the page of the game. To correct it: merge in a clone (game_sync), repair, check with sdk_run, then push.",
+        "fr": "Réunis, les deux changements casseraient le jeu : rien n'a été fusionné. Dire à l'utilisateur quoi, d'après problems, et donner url, la page du jeu. Pour corriger : fusionner dans un clone (game_sync), réparer, vérifier avec sdk_run, puis push."
+      }
+    },
+    {
+      "code": "game.subscriber_only",
+      "how_to_fix": {
+        "en": "Having this game on a computer takes the subscription, or unlocking it with credits, on the site. Tell the user, give them message and the link in \"url\". Never pay for it yourself, and do not look for another way.",
+        "fr": "Avoir ce jeu sur un ordinateur demande l'abonnement, ou son déblocage en crédits, sur le site. Le dire à l'utilisateur, lui donner message et le lien de « url ». Ne jamais payer de soi-même, et ne pas chercher un autre moyen."
+      }
+    },
+    {
+      "code": "game.free_not_cloned",
+      "how_to_fix": {
+        "en": "A game made for free cannot be cloned: it can be played and changed on the site. Tell the user, give them message and the link in \"url\". Never pay for anything yourself, and do not look for another way.",
+        "fr": "Un jeu fait gratuitement ne se clone pas : il se joue et se modifie sur le site. Le dire à l'utilisateur, lui donner message et le lien de « url ». Ne jamais rien payer de soi-même, et ne pas chercher un autre moyen."
+      }
+    },
+    {
+      "code": "game.simpler",
+      "how_to_fix": {
+        "en": "Nothing is blocked. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing.",
+        "fr": "Rien n'est bloqué. Dire à l'utilisateur ce que liste message : les parties du jeu plus simples, ou remises à plus tard. Puis continuer, sans rien demander."
+      }
+    },
+    {
+      "code": "studio.share_unavailable",
+      "how_to_fix": {
+        "en": "Putting games online is not open yet, and nothing was changed. Tell the user, without a date.",
+        "fr": "La mise en ligne des jeux n'est pas encore ouverte, et rien n'a changé. Le dire à l'utilisateur, sans date."
+      }
+    },
+    {
+      "code": "studio.web_missing",
+      "how_to_fix": {
+        "en": "The web version of the game as it is now is not ready, and nothing was put online. Read publication.targets in game_list: if web is running, wait; if not, offer game_publish with web, whose price is told first.",
+        "fr": "La version web du jeu tel qu'il est maintenant n'est pas prête, et rien n'est mis en ligne. Lire publication.targets dans game_list : si web est running, attendre ; sinon, proposer game_publish avec web, dont le prix est dit d'abord."
+      }
+    },
+    {
+      "code": "studio.build_starting",
+      "how_to_fix": {
+        "en": "The build is still starting, and was not stopped. Wait a few seconds, then call game_save again with the same arguments.",
+        "fr": "La construction est en train de démarrer, et n'a pas été arrêtée. Attendre quelques secondes, puis rappeler game_save avec les mêmes arguments."
+      }
+    },
+    {
+      "code": "studio.nothing_to_stop",
+      "how_to_fix": {
+        "en": "Nothing is being built in this game, and nothing was changed: the build may have just ended. Read the game with game_list, and tell the user what it holds.",
+        "fr": "Rien n'est en construction dans ce jeu, et rien n'a changé : la construction vient peut-être de finir. Lire le jeu avec game_list, et dire à l'utilisateur ce qu'il contient."
+      }
+    },
+    {
+      "code": "game_presentation.media_limit",
+      "how_to_fix": {
+        "en": "Nothing was changed: the page of a game holds 30 images and videos at most. Ask the user which ones to remove, and send them with remove in the same call, first.",
+        "fr": "Rien n'a été changé : la page d'un jeu contient 30 images et vidéos au plus. Demander à l'utilisateur lesquelles retirer, et les envoyer avec remove dans le même appel, en premier."
+      }
+    },
+    {
+      "code": "game_project.merged_to_try",
+      "how_to_fix": {
+        "en": "The change is merged. Tell the user what \"message\" lists: both sides took the same name or the same key there. Offer to play the game to check it. If something is wrong, correct it with them, or go back with roll_back after a clear yes.",
+        "fr": "Le changement est fusionné. Dire à l'utilisateur ce que liste « message » : les deux côtés y ont pris le même nom ou la même touche. Proposer de jouer pour vérifier. Si quelque chose ne va pas, le corriger avec lui, ou revenir en arrière avec roll_back après un oui clair."
+      }
+    },
+    {
+      "code": "game_project.unrelated",
+      "how_to_fix": {
+        "en": "This branch has no common history with the game, so it cannot be accepted. Tell the user, and make the change again from a clone of the game.",
+        "fr": "Cette branche n'a pas d'histoire commune avec le jeu, elle ne peut donc pas être acceptée. Le dire à l'utilisateur, et refaire la modification depuis un clone du jeu."
+      }
+    },
+    {
+      "code": "game_project.version_not_found",
+      "how_to_fix": {
+        "en": "This version is not in the game. Read its versions with game_list and its game_id.",
+        "fr": "Cette version n'est pas dans le jeu. Lire ses versions avec game_list et son game_id."
+      }
+    },
+    {
+      "code": "game_project.no_room",
+      "how_to_fix": {
+        "en": "The space has no room left for this. Tell the user: they can empty the trash or delete assets on the site. Reading and cloning still work.",
+        "fr": "L'espace n'a plus de place pour cela. Le dire à l'utilisateur : il peut vider la corbeille ou supprimer des assets sur le site. Lire et cloner marchent toujours."
+      }
+    },
+    {
+      "code": "game_project.git_unavailable",
+      "how_to_fix": {
+        "en": "The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made.",
+        "fr": "Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait."
+      }
+    },
+    {
+      "code": "game.export_soon",
+      "how_to_fix": {
+        "en": "This target is coming soon. Tell the user, give no date, and offer those that are available in game_list.",
+        "fr": "Cette cible arrive bientôt. Le dire à l'utilisateur, sans donner de date, et proposer celles qui sont available dans game_list."
+      }
+    },
+    {
+      "code": "game.export_no_price",
+      "how_to_fix": {
+        "en": "This target has no price yet, so it cannot be asked for. Tell the user: it is not free, and there is no date. Offer those that are available in game_list.",
+        "fr": "Cette cible n'a pas encore de prix, elle ne peut donc pas être demandée. Le dire à l'utilisateur : elle n'est pas gratuite, et il n'y a pas de date. Proposer celles qui sont available dans game_list."
+      }
+    },
+    {
+      "code": "game.export_service_down",
+      "how_to_fix": {
+        "en": "The build service cannot be reached for the moment. Tell the user, and read game_list again later: do not send the request in a loop.",
+        "fr": "Le service de construction est injoignable pour le moment. Le dire à l'utilisateur, et relire game_list plus tard : ne pas renvoyer la demande en boucle."
+      }
+    },
+    {
+      "code": "game.export_source",
+      "how_to_fix": {
+        "en": "The game could not be read as it was at that commit. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "Le jeu n'a pas pu être lu tel qu'il était à ce commit. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_custom_code",
+      "how_to_fix": {
+        "en": "The game has its own code, which cannot be compiled for this target yet. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "Le jeu a son propre code, qui ne peut pas encore être compilé pour cette cible. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_player_missing",
+      "how_to_fix": {
+        "en": "The player of this target is not ready. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "Le lecteur de cette cible n'est pas prêt. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_player_mismatch",
+      "how_to_fix": {
+        "en": "The player of this target does not match the kits of the game. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "Le lecteur de cette cible ne correspond pas aux kits du jeu. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_signature",
+      "how_to_fix": {
+        "en": "The Android package could not be signed. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "Le paquet Android n'a pas pu être signé. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_too_big",
+      "how_to_fix": {
+        "en": "The game is too big to be published: lighter models, textures or sounds are needed. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "Le jeu est trop gros pour être publié : il faut des modèles, textures ou sons plus légers. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_delivery",
+      "how_to_fix": {
+        "en": "The files that were made are not those that were announced. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "Les fichiers faits ne sont pas ceux annoncés. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_timeout",
+      "how_to_fix": {
+        "en": "The build took too long, and was stopped. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "La construction a pris trop de temps, et a été arrêtée. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_failed",
+      "how_to_fix": {
+        "en": "This target could not be built. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
+        "fr": "Cette cible n'a pas pu être construite. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.first_free",
+      "how_to_fix": {
+        "en": "The user can publish their first game for the web without paying, only from the page of the game on the site: {url}. Tell them before they accept this cost.",
+        "fr": "L'utilisateur peut publier son premier jeu pour le web sans payer, seulement depuis la page du jeu sur le site : {url}. Le lui dire avant qu'il accepte ce coût."
+      }
+    },
+    {
+      "code": "game.git_missing",
+      "message": {
+        "en": "A program that this tool needs is not on this computer.",
+        "fr": "Un programme dont cet outil a besoin n'est pas sur ce poste."
+      },
+      "how_to_fix": {
+        "en": "Tell the user what to install: Git 2.31 or later, from git-scm.com, or Git LFS, from git-lfs.com, for the models, images and sounds. Do not install it yourself without their agreement.",
+        "fr": "Dire à l'utilisateur quoi installer : Git 2.31 ou plus récent, sur git-scm.com, ou Git LFS, sur git-lfs.com, pour les modèles, images et sons. Ne pas l'installer sans son accord."
+      }
+    },
+    {
+      "code": "game.not_a_clone",
+      "message": {
+        "en": "This folder is not the clone of a game of GripForge.",
+        "fr": "Ce dossier n'est pas le clone d'un jeu de GripForge."
+      },
+      "how_to_fix": {
+        "en": "Give the folder that game_sync made with the command clone. For a game that was made elsewhere on this computer: clone its game_id in another folder, put the files there, then push.",
+        "fr": "Donner le dossier que game_sync a fait avec la commande clone. Pour un jeu fait ailleurs sur ce poste : cloner son game_id dans un autre dossier, y mettre les fichiers, puis push."
+      }
+    },
+    {
+      "code": "game.behind",
+      "message": {
+        "en": "GripForge has changes that this folder does not have.",
+        "fr": "GripForge a des changements que ce dossier n'a pas."
+      },
+      "how_to_fix": {
+        "en": "Nothing was sent nor replaced. If message names a branch that starts with work/, the commits of this folder are also kept there. Pull first. If pull says this again, both sides changed: in the folder, git merge origin/main (or the branch named), without network. Settle each file in conflict with the user, git add, git commit, then push. If it cannot be settled: git merge --abort, push with that work/ branch in branch, then accept with game_save. Never force.",
+        "fr": "Rien n'a été envoyé ni remplacé. Si message nomme une branche qui commence par work/, les commits de ce dossier y sont aussi gardés. Faire d'abord pull. Si pull le redit, les deux côtés ont changé : dans le dossier, git merge origin/main (ou la branche nommée), sans réseau. Régler chaque fichier en conflit avec l'utilisateur, git add, git commit, puis push. Si cela ne se règle pas : git merge --abort, push avec cette branche work/ dans branch, puis accept avec game_save. Ne jamais forcer."
+      }
+    },
+    {
+      "code": "game.conflict_marks",
+      "message": {
+        "en": "Files still hold a conflict of Git.",
+        "fr": "Des fichiers contiennent encore un conflit de Git."
+      },
+      "how_to_fix": {
+        "en": "Nothing was sent, and nothing was committed. In each file named in message, settle the conflict with the user: keep what they choose, and remove the lines <<<<<<<, ======= and >>>>>>>. If they are already in a commit, commit the corrected files, then push again. A file that shows such lines as an example: indent them.",
+        "fr": "Rien n'a été envoyé, et aucun commit n'a été fait. Dans chaque fichier nommé dans message, régler le conflit avec l'utilisateur : garder ce qu'il choisit, et retirer les lignes <<<<<<<, ======= et >>>>>>>. Si elles sont déjà dans un commit, faire un commit des fichiers corrigés, puis refaire push. Un fichier qui montre ces lignes en exemple : les décaler d'une espace."
+      }
+    },
+    {
+      "code": "game.changes_left",
+      "message": {
+        "en": "This folder has changes that are in no commit.",
+        "fr": "Ce dossier a des changements qui ne sont dans aucun commit."
+      },
+      "how_to_fix": {
+        "en": "Nothing was replaced. Show these files to the user, then push with a message that says what changed, or ask whether to put them aside.",
+        "fr": "Rien n'a été remplacé. Montrer ces fichiers à l'utilisateur, puis push avec un message qui dit ce qui a changé, ou demander s'il faut les mettre de côté."
+      }
+    },
+    {
+      "code": "game.big_files_missing",
+      "message": {
+        "en": "Some big files were not downloaded.",
+        "fr": "De gros fichiers n'ont pas été téléchargés."
+      },
+      "how_to_fix": {
+        "en": "The game is there, without all its models, images and sounds. Call game_sync with the command pull to get those that are missing, with Git LFS installed.",
+        "fr": "Le jeu est là, sans tous ses modèles, images et sons. Appeler game_sync avec la commande pull pour prendre ceux qui manquent, avec Git LFS installé."
+      }
+    },
+    {
+      "code": "game_project.push_refused",
+      "message": {
+        "en": "The changes were refused.",
+        "fr": "Les changements ont été refusés."
+      },
+      "how_to_fix": {
+        "en": "GripForge refused what was sent, and nothing in the game changed: message says why. Correct it, or tell the user, then send it again.",
+        "fr": "GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger, ou le dire à l'utilisateur, puis renvoyer."
+      }
+    },
+    {
+      "code": "game.git_failed",
+      "message": {
+        "en": "Git could not finish.",
+        "fr": "Git n'a pas pu finir."
+      },
+      "how_to_fix": {
+        "en": "Read the message: it is what Git said. Look at the folder with git status before trying once more, and tell the user if it fails again.",
+        "fr": "Lire le message : c'est ce que Git a dit. Regarder le dossier avec git status avant de réessayer une fois, et le dire à l'utilisateur en cas de nouvel échec."
+      }
+    },
+    {
+      "code": "sdk.system_unsupported",
+      "how_to_fix": {
+        "en": "Tell the user that no version exists for this system yet. Do not look for another way: there is none.",
+        "fr": "Dire à l'utilisateur qu'aucune version n'existe encore pour ce système. Ne pas chercher un autre moyen : il n'y en a pas."
+      },
+      "message": {
+        "en": "The GripForge SDK is only available for Linux on a 64-bit Intel or AMD processor (x64) today. Nothing was downloaded.",
+        "fr": "Le SDK GripForge n'est disponible aujourd'hui que pour Linux, sur un processeur Intel ou AMD 64 bits (x64). Rien n'a été téléchargé."
+      }
+    },
+    {
+      "code": "sdk.channel_unavailable",
+      "how_to_fix": {
+        "en": "Check the connection of this computer, then call again later. The versions already installed still work.",
+        "fr": "Vérifier la connexion de ce poste, puis rappeler plus tard. Les versions déjà installées marchent toujours."
+      },
+      "message": {
+        "en": "The list of the versions of the SDK could not be read.",
+        "fr": "La liste des versions du SDK n'a pas pu être lue."
+      }
+    },
+    {
+      "code": "sdk.version_unknown",
+      "how_to_fix": {
+        "en": "Read the versions with sdk_list, and let the user choose one.",
+        "fr": "Lire les versions avec sdk_list, et laisser l'utilisateur en choisir une."
+      },
+      "message": {
+        "en": "This version of the SDK cannot be downloaded.",
+        "fr": "Cette version du SDK ne peut pas être téléchargée."
+      }
+    },
+    {
+      "code": "sdk.archive_refused",
+      "how_to_fix": {
+        "en": "Call sdk_download again, once: it starts from the beginning. If it is refused again, tell the user and stop.",
+        "fr": "Rappeler sdk_download, une seule fois : il repart du début. En cas de nouveau refus, le dire à l'utilisateur et s'arrêter."
+      },
+      "message": {
+        "en": "The archive of the SDK is not the one that was announced, or is not safe to open. Nothing was installed.",
+        "fr": "L'archive du SDK n'est pas celle annoncée, ou n'est pas sûre à ouvrir. Rien n'a été installé."
+      }
+    },
+    {
+      "code": "sdk.disk_space",
+      "how_to_fix": {
+        "en": "Tell the user how much is needed. They can free some room, or set GRIPFORGE_SDK_DIR to a folder of another disk.",
+        "fr": "Dire à l'utilisateur combien il faut. Il peut libérer de la place, ou régler GRIPFORGE_SDK_DIR sur un dossier d'un autre disque."
+      },
+      "message": {
+        "en": "There is not enough room on the disk for the SDK. Nothing was downloaded.",
+        "fr": "Il n'y a pas assez de place sur le disque pour le SDK. Rien n'a été téléchargé."
+      }
+    },
+    {
+      "code": "sdk.folder_taken",
+      "how_to_fix": {
+        "en": "Tell the user this path. They can move or delete it, then call sdk_download again. Do not delete it yourself.",
+        "fr": "Donner ce chemin à l'utilisateur. Il peut le déplacer ou le supprimer, puis rappeler sdk_download. Ne pas le supprimer soi-même."
+      },
+      "message": {
+        "en": "Something else is in the place of this version. Nothing was downloaded, and it was not touched.",
+        "fr": "Autre chose est à la place de cette version. Rien n'a été téléchargé, et rien n'y a été touché."
+      }
+    },
+    {
+      "code": "sdk.not_installed",
+      "how_to_fix": {
+        "en": "Ask the user whether to install it, with its size and its folder from sdk_list, then call sdk_download.",
+        "fr": "Demander à l'utilisateur s'il faut l'installer, avec sa taille et son dossier lus dans sdk_list, puis appeler sdk_download."
+      },
+      "message": {
+        "en": "This version of the SDK is not installed on this computer.",
+        "fr": "Cette version du SDK n'est pas installée sur ce poste."
+      }
+    },
+    {
+      "code": "sdk.command_failed",
+      "how_to_fix": {
+        "en": "Try once more. If it fails again, tell the user what the message says, and try another version of the SDK if they agree.",
+        "fr": "Réessayer une fois. En cas de nouvel échec, dire à l'utilisateur ce que dit le message, et essayer une autre version du SDK s'il est d'accord."
+      },
+      "message": {
+        "en": "The command of the SDK gave no usable answer.",
+        "fr": "La commande du SDK n'a pas donné de réponse utilisable."
+      }
+    },
+    {
+      "code": "sdk.answer_cut",
+      "how_to_fix": {
+        "en": "Look in that file for what is missing, without reading it all.",
+        "fr": "Chercher dans ce fichier ce qui manque, sans le lire en entier."
+      },
+      "message": {
+        "en": "The answer of the SDK was too long: only its beginning is given. The whole one is in a file.",
+        "fr": "La réponse du SDK était trop longue : seul son début est donné. Elle est entière dans un fichier."
+      }
+    },
+    {
+      "code": "sdk.versions_left_out",
+      "how_to_fix": {
+        "en": "For an older one, ask the user for its name: sdk_download and sdk_run take it.",
+        "fr": "Pour une plus ancienne, demander son nom à l'utilisateur : sdk_download et sdk_run le prennent."
+      },
+      "message": {
+        "en": "There are more versions than those that are shown, which are the latest.",
+        "fr": "Il y a plus de versions que celles montrées, qui sont les dernières."
+      }
+    },
+    {
+      "code": "disk_usage.quota_exceeded",
+      "how_to_fix": {
+        "en": "There is not enough storage left for this file. Ask the user to free space or to get more, then call again.",
+        "fr": "Il ne reste pas assez de stockage pour ce fichier. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler."
+      }
+    },
+    {
+      "code": "page.login_required",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user, to open in a browser where they are signed in to GripForge, in the space of this key. No job follows this page: look afterwards with asset_get or job_list.",
+        "fr": "Donner « url » à l'utilisateur, à ouvrir dans un navigateur où il est connecté à GripForge, dans l'espace de cette clé. Aucun travail ne suit cette page : regarder ensuite avec asset_get ou job_list."
+      }
+    },
+    {
+      "code": "page.not_filled",
+      "how_to_fix": {
+        "en": "The page does not take these from its address: {names}. Give them to the user, who enters them in the page.",
+        "fr": "La page ne prend pas ceci dans son adresse : {names}. Le donner à l'utilisateur, qui le saisit dans la page."
+      }
+    },
+    {
+      "code": "studio.window_off",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user.",
+        "fr": "Donner « url » à l'utilisateur."
+      },
+      "message": {
+        "en": "The studio window is turned off on this computer.",
+        "fr": "La fenêtre de studio est coupée sur ce poste."
+      }
+    },
+    {
+      "code": "studio.window_missing",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user: the window is optional. If the user has that program, GRIPFORGE_STUDIO_WINDOW must hold its complete path.",
+        "fr": "Donner « url » à l'utilisateur : la fenêtre est facultative. Si l'utilisateur a ce programme, GRIPFORGE_STUDIO_WINDOW doit contenir son chemin complet."
+      },
+      "message": {
+        "en": "The program that opens a studio in a window is not on this computer.",
+        "fr": "Le programme qui ouvre un studio dans une fenêtre n'est pas sur ce poste."
+      }
+    },
+    {
+      "code": "studio.display_missing",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user, or use the tools that need no window. If this computer has a screen, the client hides it: its settings must pass on DISPLAY, or WAYLAND_DISPLAY and XDG_RUNTIME_DIR, and XAUTHORITY if the session sets it.",
+        "fr": "Donner « url » à l'utilisateur, ou prendre les outils sans fenêtre. Si ce poste a un écran, le client le cache : ses réglages doivent transmettre DISPLAY, ou WAYLAND_DISPLAY et XDG_RUNTIME_DIR, et XAUTHORITY si la session la définit."
+      },
+      "message": {
+        "en": "No window can open here: there is no graphical session.",
+        "fr": "Aucune fenêtre ne peut s'ouvrir ici : il n'y a pas de session graphique."
+      }
+    },
+    {
+      "code": "studio.browser_missing",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user. For a window next time, show them this advice of the program \"{program}\", and install nothing without their agreement: {advice}",
+        "fr": "Donner « url » à l'utilisateur. Pour une fenêtre la prochaine fois, lui montrer ce conseil du programme « {program} », et ne rien installer sans son accord : {advice}"
+      },
+      "message": {
+        "en": "The studio window needs Google Chrome or Chromium, and found none.",
+        "fr": "La fenêtre de studio a besoin de Google Chrome ou de Chromium, et n'en a trouvé aucun."
+      }
+    },
+    {
+      "code": "studio.window_refused",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user, to open in a browser where they are signed in to GripForge.",
+        "fr": "Donner « url » à l'utilisateur, à ouvrir dans un navigateur où il est connecté à GripForge."
+      },
+      "message": {
+        "en": "This page does not open in the studio window, which only shows the embedded pages of GripForge.",
+        "fr": "Cette page ne s'ouvre pas dans la fenêtre de studio, qui ne montre que les pages intégrées de GripForge."
+      }
+    },
+    {
+      "code": "studio.window_failed",
+      "how_to_fix": {
+        "en": "Give \"url\" to the user. If the page refuses it, the link was used up: call studio_open again. To find the cause, run \"{program}\" doctor, which installs nothing.",
+        "fr": "Donner « url » à l'utilisateur. Si la page le refuse, le lien a déjà servi : rappeler studio_open. Pour trouver la cause, lancer « {program} » doctor, qui n'installe rien."
+      },
+      "message": {
+        "en": "The studio window did not open.",
+        "fr": "La fenêtre de studio ne s'est pas ouverte."
+      }
+    },
+    {
+      "code": "doc.not_found",
+      "how_to_fix": {
+        "en": "This page or section does not exist. Find a page with doc_search; doc_get without section lists its sections.",
+        "fr": "Cette page ou cette section n'existe pas. Trouver une page avec doc_search ; doc_get sans section liste ses sections."
+      }
+    }
+  ]
+}

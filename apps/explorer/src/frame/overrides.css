@@ -1,0 +1,88 @@
+/*
+ * GripForge colours over the third-party tool. This sheet is the only place where its look is changed: it sets the
+ * custom properties the tool reads (--mcpi-*), hides what the explorer does not offer, and keeps the help of a field in
+ * view. No rule of the tool is copied.
+ * The page may send other colours for the same properties: see README.md.
+ */
+:root {
+	color-scheme: dark;
+	background: #111214;
+}
+.mcpi {
+	--mcpi-ink: #f1eee9;
+	--mcpi-soft: #d0cbc3;
+	--mcpi-mute: #9d968c;
+	--mcpi-rule: #37332f;
+	--mcpi-card: #1a1b1e;
+	--mcpi-tint: #26272b;
+	--mcpi-inv: #111214;
+	--mcpi-accent: #ff7a1a;
+	--mcpi-accent2: #ff8f7a;
+	--mcpi-accent3: #ffa45c;
+	--mcpi-warn: #f0b35a;
+	display: block;
+	padding: 0.75rem;
+	color: var(--mcpi-ink);
+	background: #111214;
+}
+@media (prefers-color-scheme: light) {
+	:root {
+		color-scheme: light;
+		background: #faf8f5;
+	}
+	.mcpi {
+		--mcpi-ink: #1b1a18;
+		--mcpi-soft: #3d3a36;
+		--mcpi-mute: #6a655e;
+		--mcpi-rule: #d9d3ca;
+		--mcpi-card: #fff;
+		--mcpi-tint: #f0ebe4;
+		--mcpi-inv: #fff;
+		--mcpi-accent: #b34700;
+		--mcpi-accent2: #b3261e;
+		--mcpi-accent3: #8f3a00;
+		--mcpi-warn: #8a4f00;
+		background: #faf8f5;
+	}
+}
+body {
+	margin: 0;
+}
+
+/* What the explorer adds to the sheet of a tool. */
+.gfx-sheet {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0.25rem 0 0.5rem;
+}
+.gfx-agent-only {
+	color: var(--mcpi-warn);
+	font-size: 0.85rem;
+}
+.gfx-not-played .mcpi-run {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+/*
+ * One server, chosen by the page: its card and the title of the list say nothing more.
+ * Sharing a link and "add to an AI app" lead outside: the explorer does not offer them.
+ */
+.mcpi-servers > .mcpi-label,
+.mcpi-card-wrap,
+.mcpi-tool-share {
+	display: none !important;
+}
+.mcpi a {
+	color: var(--mcpi-accent);
+}
+
+/*
+ * The tool shows the help of a field only while it has the focus. Pressing a button took the focus away, the help went,
+ * and the button moved from under the mouse: the press was lost. The help always shows, so that nothing moves.
+ */
+.mcpi-field .mcpi-hint:not([hidden]) {
+	display: block;
+}

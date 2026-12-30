@@ -1,0 +1,242 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "material_update",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "stable",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "studio-3d",
+      "action": "put a texture of the library on a material: maps put, replace the whole material, repeat, turn, save as a new version"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "job",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Put a texture on a material",
+    "fr": "Poser une texture sur un matériau"
+  },
+  "description": {
+    "en": "Put a texture on a material of a 3D model, from a texture asset of the user: every map it has, or those of maps, to replace one map alone. replace changes the whole material. Makes a new version, which does not become the current one. Returns an import job. Recipe: mcp/guides/elements.",
+    "fr": "Pose une texture sur un matériau d'un modèle 3D, depuis un asset texture de l'utilisateur : toutes ses cartes, ou celles de maps, pour remplacer une seule carte. replace change tout le matériau. Crée une nouvelle version, qui ne devient pas la courante. Rend un travail import : job_get. Recette : mcp/guides/elements."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset_id", "from_asset_id"],
+    "properties": {
+      "asset_id": {
+        "type": "string",
+        "description": "3D model of the space of this key whose material changes.",
+        "x-fr": "Modèle 3D de l'espace de cette clé dont le matériau change."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version of the model to start from. Left out: the latest ready one.",
+        "x-fr": "Version du modèle dont partir. Absent : la dernière prête."
+      },
+      "material": {
+        "type": "string",
+        "description": "Name of the material that receives the texture, from element_list. Every part of the model that has it changes.",
+        "x-fr": "Nom du matériau qui reçoit la texture, lu dans element_list. Toutes les parties du modèle qui le portent changent."
+      },
+      "material_index": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Its index in element_list, in place of material: no name, or the same name twice.",
+        "x-fr": "Son index dans element_list, à la place de material : pour un matériau sans nom, ou dont un autre porte le nom."
+      },
+      "from_asset_id": {
+        "type": "string",
+        "description": "Texture of the space of this key that is put on it.",
+        "x-fr": "Texture de l'espace de cette clé qui y est posée."
+      },
+      "from_version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version read. Left out: its current one.",
+        "x-fr": "Sa version lue. Absent : sa version courante."
+      },
+      "maps": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": ["color", "normal", "orm", "emissive"]
+        },
+        "description": "Maps of the texture that are put. Left out: every map it has. The others stay those of the material, unless replace.",
+        "x-fr": "Cartes de la texture qui sont posées. Absent : toutes celles qu'elle a. Les autres restent celles du matériau, sauf replace."
+      },
+      "replace": {
+        "type": "boolean",
+        "description": "true: the whole material is replaced, and what the texture does not have is taken off. Left out: false.",
+        "x-fr": "true : tout le matériau est remplacé, et ce que la texture n'a pas est retiré. Absent : false."
+      },
+      "repeat": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 50,
+        "description": "Tiles per unit of UV, for a texture that repeats. Left out: from the real size of its tile, else 1.",
+        "x-fr": "Carreaux par unité d'UV, pour une texture qui se répète. Absent : d'après la taille réelle de son carreau, sinon 1."
+      },
+      "turn": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 360,
+        "description": "Rotation in degrees, for a texture that repeats. Left out: 0.",
+        "x-fr": "Rotation en degrés, pour une texture qui se répète. Absent : 0."
+      },
+      "notes": {
+        "$ref": "../../shapes/upload.schema.json#/$defs/notes"
+      }
+    }
+  },
+  "output": {
+    "$ref": "../../shapes/job.schema.json#/$defs/jobResult"
+  },
+  "errors": [
+    "validation.failed",
+    "asset.not_found",
+    "asset.version_not_found",
+    "asset.version_not_ready",
+    "asset.element_source",
+    "asset.element_not_found",
+    "asset.material_no_uv",
+    "asset.conversion_failed",
+    "disk_usage.over",
+    "disk_usage.quota_exceeded",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "texture",
+      "given": "minimal",
+      "title": {
+        "en": "Every map of a texture onto one material",
+        "fr": "Toutes les cartes d'une texture sur un matériau"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "material": "$fixture.materialName",
+        "from_asset_id": "$fixture.texture"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "one-map",
+      "given": "minimal",
+      "title": {
+        "en": "Replace the normal map alone, from a version of the texture",
+        "fr": "Remplacer la seule carte normale, depuis une version de la texture"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "version": 1,
+        "material": "$fixture.materialName",
+        "from_asset_id": "$fixture.texture",
+        "from_version": 1,
+        "maps": ["normal"],
+        "notes": "Normal map replaced"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "whole-material",
+      "given": "minimal",
+      "title": {
+        "en": "Replace the whole material, by its index, tiled three times and turned",
+        "fr": "Remplacer tout le matériau, par son index, répété trois fois et tourné"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "material_index": 0,
+        "from_asset_id": "$fixture.texture",
+        "replace": true,
+        "repeat": 3,
+        "turn": 45
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "import",
+          "status": "running",
+          "progress": null,
+          "title": "$any",
+          "cost": 0,
+          "charged": 0,
+          "poll_after_s": 10,
+          "result": null,
+          "error": null,
+          "studio_url": null,
+          "next": {
+            "tool": "job_get",
+            "args": {
+              "job_id": "$any"
+            }
+          }
+        },
+        "warnings": []
+      }
+    }
+  ]
+}

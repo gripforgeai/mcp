@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The team of a space: its members, the invitations that are still open, and an invitation as member_save shows it.",
+  "$defs": {
+    "member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["member_id", "email", "name", "role"],
+      "properties": {
+        "member_id": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "name": {
+          "type": ["string", "null"]
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin", "member"],
+          "description": "owner: one per space, pays for it. admin: manages name, members, invitations. member: uses it.",
+          "x-fr": "owner : un par espace, il le paie. admin : gère le nom, les membres et les invitations. member : utilise l'espace."
+        }
+      },
+      "x-short": {
+        "whole_in": "member_list",
+        "schema": {
+          "type": "object",
+          "description": "member_id, email, name, role, as in member_list.",
+          "x-fr": "member_id, email, name, role, comme dans member_list."
+        }
+      }
+    },
+    "invitation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["invitation_id", "email", "role", "status", "expires_at"],
+      "properties": {
+        "invitation_id": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "member"],
+          "description": "Role they get when they accept.",
+          "x-fr": "Rôle que la personne reçoit quand elle accepte."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "expired"],
+          "description": "expired: its link is dead. member_save with invitation_id sends a new one.",
+          "x-fr": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
+        },
+        "expires_at": {
+          "type": "string",
+          "description": "End of its link (ISO 8601): 7 days after it was sent.",
+          "x-fr": "Quand son lien cesse de marcher (ISO 8601) : 7 jours après son envoi."
+        }
+      },
+      "x-short": {
+        "whole_in": "member_list",
+        "schema": {
+          "type": "object",
+          "description": "invitation_id, email, role, status, expires_at, as in member_list.",
+          "x-fr": "invitation_id, email, role, status, expires_at, comme dans member_list."
+        }
+      }
+    },
+    "invitationPreview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["invitation_id", "email", "role", "status", "expires_at"],
+      "properties": {
+        "invitation_id": {
+          "type": ["string", "null"],
+          "description": "Null in the preview of a new invitation only: it does not exist yet. Send back the same email and role, with confirm.",
+          "x-fr": "Null dans l'aperçu d'une nouvelle invitation seulement : elle n'existe pas encore. Renvoyer les mêmes email et role, avec confirm."
+        },
+        "email": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "member"],
+          "description": "Role they get when they accept.",
+          "x-fr": "Rôle que la personne reçoit quand elle accepte."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "expired"],
+          "description": "expired: its link is dead. member_save with invitation_id sends a new one.",
+          "x-fr": "expired : son lien ne marche plus. member_save avec invitation_id en envoie un nouveau."
+        },
+        "expires_at": {
+          "type": ["string", "null"],
+          "description": "Null in the preview of a new invitation only: its 7 days start when it is sent. Else when its link stops working (ISO 8601).",
+          "x-fr": "Null dans l'aperçu d'une nouvelle invitation seulement : ses 7 jours partent à l'envoi. Sinon quand son lien cesse de marcher (ISO 8601)."
+        }
+      }
+    }
+  }
+}

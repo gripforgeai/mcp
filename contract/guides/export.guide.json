@@ -1,0 +1,125 @@
+{
+  "$schema": "../schema/guide.schema.json",
+  "schema": "gripforge.mcp-guide/1",
+  "id": "export",
+  "title": {
+    "en": "Export the files of an asset",
+    "fr": "Exporter les fichiers d'un asset"
+  },
+  "summary": {
+    "en": "Save the files of a version or get their addresses; lighter textures; the items of a pack.",
+    "fr": "Enregistrer les fichiers d'une version ou obtenir leurs adresses ; textures allégées ; éléments d'un pack."
+  },
+  "skill": {
+    "name": "gripforge-export",
+    "description": "Export or download GripForge assets: the files of a version, a model with lighter textures, the items of a pack, a published asset of the community. Use when the user asks to download, export, save or get the files of an asset into a folder or a game project."
+  },
+  "intro": {
+    "en": "Get the files of an asset out of GripForge. With the local program, `asset_download` saves them in a folder of the computer and checks each one. Connected to the hosted server alone, `asset_get` gives a temporary address for each file.",
+    "fr": "Sortir les fichiers d'un asset de GripForge. Avec le programme local, `asset_download` les enregistre dans un dossier de l'ordinateur et vérifie chacun. Connecté au seul serveur hébergé, `asset_get` donne une adresse temporaire par fichier."
+  },
+  "steps": [
+    {
+      "text": {
+        "en": "Find the asset.",
+        "fr": "Trouver l'asset."
+      },
+      "call": {
+        "tool": "asset_search",
+        "arguments": {
+          "query": "stone well"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "List its files: those of the current version, or of `version`. Each one has a `role`: `main` is the asset itself, `compiled` a HUD as the game takes it, the others are the original, previews, textures, LOD. A version that a process just made is not the current one: give its number.",
+        "fr": "Lister ses fichiers : ceux de la version courante, ou de `version`. Chacun a un `role` : `main` est l'asset lui-même, `compiled` un HUD tel que le jeu le prend, les autres sont l'original, les aperçus, les textures, les LOD. Une version qu'un traitement vient de faire n'est pas la courante : donner son numéro."
+      },
+      "call": {
+        "tool": "asset_get",
+        "arguments": {
+          "asset_id": "$fixture.asset"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Save them in a folder that exists. `roles` keeps only some files; left out, every file. A file that is already there is never replaced: `overwrite` only with the agreement of the user.",
+        "fr": "Les enregistrer dans un dossier qui existe. `roles` ne garde que certains fichiers ; absent, tous. Un fichier déjà présent n'est jamais remplacé : `overwrite` seulement avec l'accord de l'utilisateur."
+      },
+      "call": {
+        "tool": "asset_download",
+        "arguments": {
+          "asset_id": "$fixture.asset",
+          "folder": "/projects/castle/assets",
+          "roles": ["main"]
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "For a model with lighter textures (KTX2), ask for the compressed copy. The textures of a model are kept uncompressed, which is what `normal` gives. While the copy is being prepared the answer says so: do what `how_to_fix` says, nothing has to be started again.",
+        "fr": "Pour un modèle aux textures allégées (KTX2), demander la copie compressée. Les textures d'un modèle sont gardées non compressées, ce que rend `normal`. Tant que la copie se prépare, la réponse le dit : faire ce que dit `how_to_fix`, rien n'est à relancer."
+      },
+      "call": {
+        "tool": "asset_download",
+        "arguments": {
+          "asset_id": "$fixture.asset",
+          "folder": "/projects/castle/assets",
+          "roles": ["main"],
+          "textures": "compressed"
+        }
+      }
+    },
+    {
+      "text": {
+        "en": "Without the local program: ask for addresses. Each `url` works until `url_expires_at`; send no key to it. Each address counts as a download: choose with `roles`.",
+        "fr": "Sans le programme local : demander des adresses. Chaque `url` marche jusqu'à `url_expires_at` ; ne lui envoyer aucune clé. Chaque adresse compte comme un téléchargement : choisir avec `roles`."
+      },
+      "call": {
+        "tool": "asset_get",
+        "arguments": {
+          "asset_id": "$fixture.asset",
+          "download_urls": true,
+          "roles": ["main"]
+        }
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "a-pack",
+      "title": {
+        "en": "A pack",
+        "fr": "Un pack"
+      },
+      "text": {
+        "en": "`asset_get` on a pack lists `pack_items`: each item with its asset, the version that the pack shows and its licenses. Export the items one by one, each with its `asset_id` and that `version`. An item of another space has no `asset_id`: give its `community_id` alone, without `version`, since it already names one version.",
+        "fr": "`asset_get` sur un pack liste `pack_items` : chaque élément avec son asset, la version que le pack montre et ses licences. Exporter les éléments un par un, chacun avec son `asset_id` et cette `version`. Un élément d'un autre espace n'a pas d'`asset_id` : donner son `community_id` seul, sans `version`, car il désigne déjà une version."
+      }
+    },
+    {
+      "id": "a-published-asset",
+      "title": {
+        "en": "A published asset",
+        "fr": "Un asset publié"
+      },
+      "text": {
+        "en": "`asset_search` with `scope: \"community\"` finds published assets. `asset_get` and `asset_download` read one with `community_id`. Tell the user its licenses before it goes into a game. To change it, copy it first with `asset_add`.",
+        "fr": "`asset_search` avec `scope: \"community\"` trouve les assets publiés. `asset_get` et `asset_download` en lisent un avec `community_id`. Dire ses licences à l'utilisateur avant qu'il n'entre dans un jeu. Pour le modifier, le copier d'abord avec `asset_add`."
+      }
+    },
+    {
+      "id": "only-a-part-of-a-model",
+      "title": {
+        "en": "Only a part of a model",
+        "fr": "Seulement une partie d'un modèle"
+      },
+      "text": {
+        "en": "The clips, the materials, the skeleton and the LOD levels of a 3D model are inside its main GLB file: they come with it. To export one animation or one material alone: `mcp/guides/elements`.",
+        "fr": "Les clips, les matériaux, le squelette et les niveaux de LOD d'un modèle 3D sont dans son fichier GLB principal : ils viennent avec lui. Pour exporter une animation ou un matériau seul : `mcp/guides/elements`."
+      }
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "generator_list",
+  "category": "create",
+  "since": "1.0.0",
+  "availability": "stable",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "create",
+      "action": "choose what to create"
+    },
+    {
+      "page": "create-texture",
+      "action": "choose what to create"
+    },
+    {
+      "page": "create-animation",
+      "action": "choose what to create"
+    },
+    {
+      "page": "create-hud",
+      "action": "choose what to create"
+    },
+    {
+      "page": "studio-3d",
+      "action": "processes offered for this model"
+    },
+    {
+      "page": "studio-texture",
+      "action": "processes offered for this texture"
+    }
+  ],
+  "access": {
+    "scope": "read"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": true,
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "List what can be generated",
+    "fr": "Lister ce qui peut être généré"
+  },
+  "description": {
+    "en": "Read this before saying that something cannot be made. New asset: 3D model, texture, sky, animation, image, HUD, visual effect. New version of an asset: skeleton, real size and orientation, edit by a sentence, LOD, finish, weapon grip, face. No sound, no game. Pages: follow next_cursor. With asset_id: what applies to this asset and kind. Then generator_get. Recipe: mcp/guides/generate.",
+    "fr": "À lire avant de dire « impossible ». Nouvel asset : modèle 3D, texture, ciel, animation, image, HUD, effet visuel. Nouvelle version d'un asset : squelette, taille réelle et sens, retouche par une phrase, LOD, finition, prise d'arme, visage. Ni son ni jeu. Pages : suivre next_cursor. Avec asset_id : ce qui vaut pour cet asset. Puis generator_get. Recette : mcp/guides/generate."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "asset_id": {
+        "type": "string",
+        "description": "Only the generators that can start from this asset.",
+        "x-fr": "Seulement les générateurs qui peuvent partir de cet asset."
+      },
+      "studio": {
+        "type": "string",
+        "description": "Only the generators of this studio. Example: 3d, texture, animation, hud.",
+        "x-fr": "Seulement les générateurs de ce studio. Exemple : 3d, texture, animation, hud."
+      },
+      "response_format": {
+        "type": "string",
+        "enum": ["concise", "detailed"],
+        "default": "concise",
+        "description": "detailed adds the names of the parameters.",
+        "x-fr": "detailed ajoute les noms des paramètres."
+      },
+      "cursor": {
+        "$ref": "../../shapes/page.schema.json#/$defs/cursor"
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["generators", "next_cursor", "warnings"],
+    "properties": {
+      "generators": {
+        "type": "array",
+        "items": {
+          "$ref": "../../shapes/generator.schema.json#/$defs/generator"
+        },
+        "maxItems": 10
+      },
+      "next_cursor": {
+        "$ref": "../../shapes/page.schema.json#/$defs/nextCursor"
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "asset.not_found",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "animations",
+      "given": "minimal",
+      "title": {
+        "en": "What the Animation studio can generate",
+        "fr": "Ce que le studio Animation sait générer"
+      },
+      "input": {
+        "studio": "animation"
+      },
+      "output": {
+        "generators": [
+          {
+            "generator": "animation.generate",
+            "title": "$any",
+            "studio": "animation",
+            "needs_asset": false,
+            "result": "new_asset",
+            "from_cost": 3,
+            "duration_s": 90
+          }
+        ],
+        "next_cursor": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "for-a-texture",
+      "given": "minimal",
+      "title": {
+        "en": "What applies to a texture",
+        "fr": "Ce qui s'applique à une texture"
+      },
+      "input": {
+        "asset_id": "$fixture.texture"
+      },
+      "output": {
+        "generators": [
+          {
+            "generator": "texture.maps",
+            "title": "$any",
+            "studio": "texture",
+            "needs_asset": true,
+            "result": "new_version",
+            "from_cost": "$any",
+            "duration_s": 15
+          },
+          {
+            "generator": "texture.edit",
+            "title": "$any",
+            "studio": "texture",
+            "needs_asset": true,
+            "result": "new_version",
+            "from_cost": "$any",
+            "duration_s": 60
+          }
+        ],
+        "next_cursor": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "huds",
+      "given": "minimal",
+      "title": {
+        "en": "What the HUD studio can generate, assets or values",
+        "fr": "Ce que le studio HUD sait générer, assets ou valeurs"
+      },
+      "input": {
+        "studio": "hud"
+      },
+      "output": {
+        "generators": [
+          {
+            "generator": "hud.concept",
+            "title": "$any",
+            "studio": "hud",
+            "needs_asset": false,
+            "result": "new_asset",
+            "from_cost": 2,
+            "duration_s": 60
+          },
+          {
+            "generator": "hud.detect",
+            "title": "$any",
+            "studio": "hud",
+            "needs_asset": true,
+            "result": "values",
+            "from_cost": 1,
+            "duration_s": 20
+          },
+          {
+            "generator": "hud.generate",
+            "title": "$any",
+            "studio": "hud",
+            "needs_asset": true,
+            "result": "new_asset",
+            "from_cost": 4,
+            "duration_s": 120
+          },
+          {
+            "generator": "hud.edit",
+            "title": "$any",
+            "studio": "hud",
+            "needs_asset": true,
+            "result": "new_version",
+            "from_cost": 2,
+            "duration_s": 90
+          },
+          {
+            "generator": "hud.theme",
+            "title": "$any",
+            "studio": "hud",
+            "needs_asset": false,
+            "result": "values",
+            "from_cost": 1,
+            "duration_s": 25
+          }
+        ],
+        "next_cursor": null,
+        "warnings": []
+      }
+    }
+  ]
+}

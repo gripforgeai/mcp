@@ -1,0 +1,136 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "sdk_download",
+  "category": "game",
+  "since": "1.0.0",
+  "availability": "stable",
+  "runs": "local",
+  "reflects": [
+    {
+      "need": "sdk"
+    }
+  ],
+  "access": {
+    "scope": "none"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "title": {
+    "en": "Install the SDK of games",
+    "fr": "Installer le SDK de jeux"
+  },
+  "description": {
+    "en": "Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side; none changes by itself. While status is downloading, call again after poll_after_s seconds.",
+    "fr": "Télécharge une version du SDK GripForge, la vérifie et l'installe sur ce poste. Seulement quand l'utilisateur le demande : lui dire la taille et le dossier, lus dans sdk_list. Sans version : la courante. Les versions restent côte à côte, et aucune ne change seule. Tant que status vaut downloading, rappeler après poll_after_s secondes."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "version": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "A version of sdk_list, such as v1.2.0. A branch, only when the user names it.",
+        "x-fr": "Une version de sdk_list, comme v1.2.0. Une branche, seulement si l'utilisateur la nomme."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "version",
+      "status",
+      "path",
+      "size_bytes",
+      "received_bytes",
+      "poll_after_s",
+      "warnings"
+    ],
+    "properties": {
+      "version": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": ["downloading", "installed"]
+      },
+      "path": {
+        "type": "string"
+      },
+      "size_bytes": {
+        "type": "integer"
+      },
+      "received_bytes": {
+        "type": "integer"
+      },
+      "poll_after_s": {
+        "type": ["integer", "null"]
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "sdk.system_unsupported",
+    "sdk.channel_unavailable",
+    "sdk.version_unknown",
+    "sdk.disk_space",
+    "sdk.folder_taken",
+    "sdk.archive_refused",
+    "transfer.failed",
+    "file.write_failed"
+  ],
+  "examples": [
+    {
+      "id": "current",
+      "given": "minimal",
+      "title": {
+        "en": "Install the current version",
+        "fr": "Installer la version courante"
+      },
+      "input": {},
+      "output": {
+        "version": "v1.2.0",
+        "status": "downloading",
+        "path": "/data/gripforge/sdk/v1.2.0",
+        "size_bytes": 94000000,
+        "received_bytes": 52000000,
+        "poll_after_s": 5,
+        "warnings": []
+      }
+    },
+    {
+      "id": "one-version",
+      "given": "minimal",
+      "title": {
+        "en": "Install a given version",
+        "fr": "Installer une version précise"
+      },
+      "input": {
+        "version": "v1.1.0"
+      },
+      "output": {
+        "version": "v1.1.0",
+        "status": "installed",
+        "path": "/data/gripforge/sdk/v1.1.0",
+        "size_bytes": 93000000,
+        "received_bytes": 93000000,
+        "poll_after_s": null,
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "asset_publish",
+  "category": "assets",
+  "since": "1.0.0",
+  "availability": "stable",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "asset",
+      "action": "publish and withdraw buttons"
+    },
+    {
+      "need": "hud"
+    }
+  ],
+  "access": {
+    "scope": "publish"
+  },
+  "cost": "free",
+  "long": "none",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Publish or withdraw an asset",
+    "fr": "Publier ou retirer un asset"
+  },
+  "description": {
+    "en": "Publish one version of an asset to the community, where anyone may see and add it, or withdraw it. First the user chooses its licenses; then get a clear yes from the user for this asset and version. Imported file: have them confirm the right to share it. Pack: tell them the items nobody else will see. Copies stay after withdrawal. Recipe: mcp/guides/publish.",
+    "fr": "Publie une version d'un asset à la communauté, où chacun la voit et l'ajoute, ou la retire. Avant, l'utilisateur choisit ses licences ; puis obtenir un oui clair de l'utilisateur pour cet asset et cette version. Fichier importé : faire confirmer le droit de partage. Pack : dire d'abord les éléments que nul autre ne verra. Les copies restent après retrait. Recette : mcp/guides/publish."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset_id", "version", "published"],
+    "properties": {
+      "asset_id": {
+        "type": "string",
+        "description": "Asset of this space, from asset_search.",
+        "x-fr": "Asset de l'espace de cette clé, lu dans asset_search."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version to publish or withdraw. asset_get lists them.",
+        "x-fr": "Version à publier ou à retirer. asset_get les liste."
+      },
+      "published": {
+        "type": "boolean",
+        "description": "true: publish. false: withdraw.",
+        "x-fr": "true : publier. false : retirer."
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset", "published", "community_id", "url", "warnings"],
+    "properties": {
+      "asset": {
+        "$ref": "../../shapes/asset.schema.json#/$defs/asset"
+      },
+      "published": {
+        "type": "boolean"
+      },
+      "community_id": {
+        "type": ["string", "null"],
+        "description": "Null once withdrawn.",
+        "x-fr": "Null une fois retirée."
+      },
+      "url": {
+        "type": ["string", "null"],
+        "description": "Public page. Null once withdrawn.",
+        "x-fr": "Page publique. Null une fois retirée."
+      },
+      "warnings": {
+        "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
+      }
+    }
+  },
+  "errors": [
+    "validation.failed",
+    "asset.not_found",
+    "asset.version_not_found",
+    "asset.version_not_ready",
+    "asset.license_private",
+    "asset.license_invalid",
+    "asset.license_conflict",
+    "asset.license_source",
+    "asset.hud_use_unpublished",
+    "asset.hud_use_unavailable",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable",
+    "tool.outcome_unknown"
+  ],
+  "examples": [
+    {
+      "id": "publish",
+      "given": "minimal",
+      "title": {
+        "en": "Publish the first version",
+        "fr": "Publier la première version"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "version": 1,
+        "published": true
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "$any",
+          "category": "3d",
+          "studio_url": "$any"
+        },
+        "published": true,
+        "community_id": "$any",
+        "url": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "withdraw",
+      "given": "minimal",
+      "title": {
+        "en": "Withdraw it",
+        "fr": "La retirer"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "version": 1,
+        "published": false
+      },
+      "output": {
+        "asset": {
+          "asset_id": "$fixture.asset3d",
+          "version": 1,
+          "name": "$any",
+          "category": "3d",
+          "studio_url": "$any"
+        },
+        "published": false,
+        "community_id": null,
+        "url": null,
+        "warnings": []
+      }
+    }
+  ]
+}

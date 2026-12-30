@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An asset, as every tool names it.",
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id", "name", "category"],
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "description": "3d, texture, sky, hud, animation…",
+          "x-fr": "3d, texture, sky, hud, animation…"
+        },
+        "studio_url": {
+          "type": ["string", "null"]
+        },
+        "proposal": {
+          "type": "boolean",
+          "description": "True for a generated image that is not kept yet.",
+          "x-fr": "Vrai pour une image générée qui n'est pas encore gardée."
+        }
+      },
+      "x-short": {
+        "whole_in": "job_get",
+        "schema": {
+          "type": "object",
+          "description": "asset_id, version, name, category, studio_url, proposal, as in job_get.",
+          "x-fr": "asset_id, version, name, category, studio_url, proposal (une image générée pas encore gardée), comme dans job_get."
+        }
+      }
+    }
+  }
+}

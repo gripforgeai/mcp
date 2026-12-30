@@ -1,51 +1,64 @@
 {
-  "name": "@gripforgeai/mcp",
-  "version": "0.1.168",
-  "description": "The tools your AI needs to make your games. Turn prompts into production-ready game assets \u2014 animated characters with their weapons attached, seamless textures, terrain, VFX, HUDs \u2014 and shared game creation for the GripForge player, Unity, Godot and Unreal.",
+  "name": "gripforge-mcp-workspace",
+  "private": true,
+  "description": "Workspace of the GripForge MCP client. The published package lives in packages/mcp.",
   "license": "MIT",
   "type": "module",
-  "bin": {
-    "gripforge-mcp": "dist/server.js"
-  },
   "engines": {
-    "node": ">=20.3.0"
+    "node": ">=22.13.0"
   },
-  "files": [
-    "dist",
-    "runtime/unreal-scene-import.py",
-    "runtime/unreal-scene-export.py",
-    "runtime/unreal-scene-upload.mjs",
-    "runtime/unreal_scene_math.py",
-    "runtime/unreal_spawn_review.py",
-    "README.md",
-    "runtime/game-import-normalize.py"
+  "workspaces": [
+    "packages/contract",
+    "packages/core",
+    "packages/mcp"
   ],
+  "imports": {
+    "#contract/*": "./contract/*",
+    "#docs/*": "./docs/*",
+    "#generated/*": "./generated/*",
+    "#mcp/*": "./packages/mcp/dist/*",
+    "#studio-window/*": "./apps/studio-window/*",
+    "#tools/*": "./tools/*",
+    "#support/*": "./test/support/*"
+  },
   "scripts": {
-    "build": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/server.js', 0o755)\"",
-    "prepare": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/server.js', 0o755)\"",
-    "prepublishOnly": "npm run build",
-    "test": "node --test test/*.test.mjs"
-  },
-  "keywords": [
-    "mcp",
-    "model-context-protocol",
-    "3d",
-    "gamedev",
-    "rigging",
-    "weapon",
-    "bone-attach"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/gripforgeai/mcp"
-  },
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.30.0",
-    "zod": "^3.25.76"
+    "build": "tsc --build && node tools/bundle.mjs",
+    "zip": "tsc --build && node tools/zip.mjs",
+    "copy:urls": "tsc --build packages/contract && node tools/copy-studio-urls.mjs",
+    "gen": "tsc --build packages/contract && node tools/gen.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
+    "trial:window": "npm run build && node --test test/trials/studio-window.mjs",
+    "explorer:build": "node apps/explorer/build.mjs",
+    "explorer:test": "tsc --build && node apps/explorer/build.mjs && tsc --project apps/explorer/tsconfig.json && node --import ./test/support/no-network.mjs --test \"apps/explorer/test/*.test.mjs\"",
+    "explorer:trial": "tsc --build && node --test apps/explorer/test/trial/isolation.mjs",
+    "pin:browser": "node tools/pin-browser.mjs",
+    "guard": "npm run guard:public && npm run guard:readme && npm run guard:repo && npm run guard:contract && npm run guard:gen && npm run guard:pack",
+    "guard:public": "node tools/check-public.mjs",
+    "guard:readme": "node tools/check-readme.mjs",
+    "guard:repo": "node tools/check-repo.mjs",
+    "guard:contract": "node tools/check-contract.mjs",
+    "guard:gen": "node tools/gen.mjs --check",
+    "guard:pack": "node tools/check-pack.mjs",
+    "test": "npm run build && node --import ./test/support/no-network.mjs --test \"test/**/*.test.mjs\"",
+    "check": "npm run format:check && npm run lint && npm run build && npm run guard && npm test"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "typescript": "^5"
-  },
-  "mcpName": "io.github.gripforgeai/mcp"
+    "@eslint/js": "10.0.1",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/node": "2.1.3",
+    "@modelcontextprotocol/server": "2.6.0",
+    "@types/node": "22.20.8",
+    "ajv-formats": "3.0.1",
+    "content-type": "1.0.5",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "fflate": "0.8.4",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "yaml": "2.9.1"
+  }
 }

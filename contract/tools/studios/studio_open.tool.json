@@ -1,0 +1,293 @@
+{
+  "$schema": "../../schema/tool.schema.json",
+  "schema": "gripforge.mcp-tool/1",
+  "name": "studio_open",
+  "category": "studios",
+  "since": "1.0.0",
+  "availability": "stable",
+  "runs": "hosted",
+  "reflects": [
+    {
+      "page": "studio-embed",
+      "action": "open a studio on an asset"
+    },
+    {
+      "page": "studio-place",
+      "action": "show a place"
+    },
+    {
+      "page": "studio-3d",
+      "action": "open"
+    },
+    {
+      "page": "studio-texture",
+      "action": "open"
+    },
+    {
+      "page": "studio-animation",
+      "action": "open"
+    },
+    {
+      "page": "studio-hud",
+      "action": "open"
+    },
+    {
+      "page": "studio-theme",
+      "action": "open"
+    },
+    {
+      "page": "studio-vfx",
+      "action": "open"
+    }
+  ],
+  "access": {
+    "scope": "write"
+  },
+  "cost": "free",
+  "long": "job",
+  "always_load": false,
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "title": {
+    "en": "Open a studio",
+    "fr": "Ouvrir un studio"
+  },
+  "description": {
+    "en": "Open an asset by hand: 3D model, texture, sky, animation, HUD, theme, visual effect. Unless opened says window, give url to the user. Some tabs open without signing in, with a job: job_get says what was saved or shown. Tab place: the user shows a spot (image, texture, model). Tab face: a character. Animation: a rigged model. Skeleton, size, LOD not by hand, or no screen: generator_list.",
+    "fr": "Ouvre un asset à la main : modèle 3D, texture, ciel, animation, HUD, thème, effet visuel. Donner url à l'utilisateur sauf si opened = window. Certains s'ouvrent sans connexion : job_get dit ce qui est enregistré ou montré. Onglet place : il montre un endroit (image, texture, modèle). Onglet face : personnage ; animation : riggé. Squelette, taille, LOD sans la main ou sans écran : generator_list."
+  },
+  "input": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["asset_id"],
+    "properties": {
+      "asset_id": {
+        "type": "string",
+        "description": "Asset of this space, from asset_search.",
+        "x-fr": "Asset de l'espace de cette clé, lu dans asset_search."
+      },
+      "tab": {
+        "$ref": "../../studio-urls.json#/$defs/tab",
+        "description": "Tab to show first, of the studio of this asset: doc_search \"studio settings\". place: the user shows a spot instead.",
+        "x-fr": "Onglet à montrer en premier, du studio de cet asset : doc_search « réglages du studio ». place : l'utilisateur montre un endroit."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Version to open. Left out: the latest one, the only one that dressing and edit open: another gives validation.failed.",
+        "x-fr": "Version à ouvrir. Absent : la plus récente, la seule que dressing et edit ouvrent : une autre rend validation.failed."
+      },
+      "settings": {
+        "type": "object",
+        "propertyNames": {
+          "$ref": "../../studio-urls.json#/$defs/settingName"
+        },
+        "additionalProperties": {
+          "type": ["string", "number", "boolean", "array", "object"]
+        },
+        "description": "View and settings already in place. Their values, by studio and tab: doc_search \"studio settings\". Example: {\"light\": \"sunset\"}.",
+        "x-fr": "Vue et réglages déjà en place. Leurs valeurs, par studio et onglet : doc_search « réglages du studio ». Exemple : {\"light\": \"sunset\"}."
+      }
+    }
+  },
+  "output": {
+    "$ref": "../../shapes/open.schema.json#/$defs/openResult"
+  },
+  "errors": [
+    "validation.failed",
+    "asset.not_found",
+    "asset.version_not_found",
+    "asset.version_not_ready",
+    "auth.scope",
+    "http.forbidden",
+    "rate.limited",
+    "tool.unavailable"
+  ],
+  "examples": [
+    {
+      "id": "paint-a-model",
+      "given": "minimal",
+      "title": {
+        "en": "Let the user paint a model",
+        "fr": "Laisser l'utilisateur peindre un modèle"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "tab": "texture",
+        "settings": {
+          "light": "sunset"
+        }
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "studio",
+          "status": "waiting_user",
+          "progress": null,
+          "poll_after_s": 30
+        },
+        "url": "$any",
+        "opened": "link",
+        "expires_at": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "watch-the-motions",
+      "given": "minimal",
+      "title": {
+        "en": "Show a model and its motions",
+        "fr": "Montrer un modèle et ses mouvements"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "tab": "preview"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "studio",
+          "status": "waiting_user",
+          "progress": null,
+          "poll_after_s": 30
+        },
+        "url": "$any",
+        "opened": "link",
+        "expires_at": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "adjust-an-animation",
+      "given": "minimal",
+      "title": {
+        "en": "Let the user change the motions of an animation",
+        "fr": "Laisser l'utilisateur modifier les mouvements d'une animation"
+      },
+      "input": {
+        "asset_id": "$fixture.animation",
+        "tab": "edit"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "studio",
+          "status": "waiting_user",
+          "progress": null,
+          "poll_after_s": 30
+        },
+        "url": "$any",
+        "opened": "link",
+        "expires_at": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "show-a-place",
+      "given": "minimal",
+      "title": {
+        "en": "Ask the user to show a spot on a model",
+        "fr": "Demander à l'utilisateur de montrer un endroit d'un modèle"
+      },
+      "input": {
+        "asset_id": "$fixture.asset3d",
+        "tab": "place"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "studio",
+          "status": "waiting_user",
+          "progress": null,
+          "poll_after_s": 30
+        },
+        "url": "$any",
+        "opened": "link",
+        "expires_at": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "repeat-a-texture",
+      "given": "minimal",
+      "title": {
+        "en": "Show how a texture repeats",
+        "fr": "Montrer comment une texture se répète"
+      },
+      "input": {
+        "asset_id": "$fixture.texture",
+        "version": 1,
+        "settings": {
+          "seamless": true,
+          "tile": 2
+        }
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "studio",
+          "status": "waiting_user",
+          "progress": null,
+          "poll_after_s": 30
+        },
+        "url": "$any",
+        "opened": "link",
+        "expires_at": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "hud-without-tab",
+      "given": "minimal",
+      "title": {
+        "en": "A HUD, without a tab: the normal page of the site, on the request, and no job",
+        "fr": "Un HUD, sans onglet : la page normale du site, sur la demande, et aucun travail"
+      },
+      "input": {
+        "asset_id": "$fixture.hud"
+      },
+      "output": {
+        "job": null,
+        "url": "$any",
+        "opened": "link",
+        "expires_at": null,
+        "warnings": [
+          {
+            "code": "page.login_required",
+            "message": "$any",
+            "how_to_fix": "$any"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit-an-effect",
+      "given": "minimal",
+      "title": {
+        "en": "Let the user change a visual effect",
+        "fr": "Laisser l'utilisateur modifier un effet visuel"
+      },
+      "input": {
+        "asset_id": "$fixture.vfx",
+        "tab": "editor"
+      },
+      "output": {
+        "job": {
+          "id": "$any",
+          "kind": "studio",
+          "status": "waiting_user",
+          "progress": null,
+          "poll_after_s": 30
+        },
+        "url": "$any",
+        "opened": "link",
+        "expires_at": "$any",
+        "warnings": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What uploaded files become.",
+  "$defs": {
+    "assetId": {
+      "type": "string",
+      "description": "Asset that receives a new version, which does not become the current one. Left out: a new asset.",
+      "x-fr": "Asset qui reçoit une nouvelle version, qui ne devient pas la courante. Absent : un nouvel asset."
+    },
+    "category": {
+      "type": "string",
+      "description": "Needed for a new asset, except pack. Example: 3d, texture, sky, hud, animation, vfx, image, sound.",
+      "x-fr": "Nécessaire pour un nouvel asset, sauf pack. Exemple : 3d, texture, sky, hud, animation, vfx, image, sound."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Needed for a new asset.",
+      "x-fr": "Nécessaire pour un nouvel asset."
+    },
+    "kind": {
+      "type": "string",
+      "description": "New asset only: main type inside the category. Example: humanoid.",
+      "x-fr": "Nouvel asset seulement : type principal dans la catégorie. Exemple : humanoid."
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 40
+      },
+      "maxItems": 30,
+      "description": "New asset only.",
+      "x-fr": "Nouvel asset seulement."
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "What this version changes.",
+      "x-fr": "Ce que cette version change."
+    },
+    "fileAs": {
+      "type": "string",
+      "enum": [
+        "color",
+        "normal",
+        "height",
+        "roughness",
+        "gloss",
+        "metallic",
+        "occlusion",
+        "opacity",
+        "emissive",
+        "orm",
+        "px",
+        "nx",
+        "py",
+        "ny",
+        "pz",
+        "nz",
+        "blend"
+      ],
+      "description": "A map of a texture, a face of a sky, or blend, the Blender source of a model. Needed, except with analyze.",
+      "x-fr": "Ce que c'est : une carte de texture, une face de ciel, ou blend, la source Blender d'un modèle. Nécessaire, sauf avec analyze."
+    },
+    "zipPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "Instead of a file: path of an image inside the main file, a ZIP of maps. Then every map is given this way, color included.",
+      "x-fr": "À la place d'un fichier : chemin d'une image dans le fichier principal, un ZIP de cartes. Toutes les cartes se donnent alors ainsi, couleur comprise."
+    },
+    "normalFormat": {
+      "type": "string",
+      "enum": ["opengl", "directx"],
+      "description": "Convention of the normal map sent. Needed when there is one: ask the user rather than guess.",
+      "x-fr": "Convention de la carte normale envoyée. Nécessaire s'il y en a une : demander à l'utilisateur plutôt que deviner."
+    },
+    "uses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "description": "HUD only: version_id of each HUD it uses, from an analysis or asset_get. Left out: as before.",
+      "x-fr": "HUD seulement : version_id de chaque HUD qu'il utilise, lu dans une analyse ou asset_get. Absent : ceux de la version d'avant."
+    },
+    "analyze": {
+      "type": "boolean",
+      "description": "true: only looks at the files. No asset is made: the job gives advice in result.values. Then call again without it, same files.",
+      "x-fr": "true : regarde seulement les fichiers. Aucun asset n'est créé : le travail donne ses conseils dans result.values. Rappeler ensuite sans lui, mêmes fichiers."
+    },
+    "analysisId": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "New asset only: job id of the analysis of these files. What it measured is kept.",
+      "x-fr": "Nouvel asset seulement : id du travail d'analyse de ces fichiers. Ce qu'elle a mesuré est gardé."
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Who made it.",
+          "x-fr": "Qui l'a fait."
+        },
+        "license": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "License of the file as received. Example: CC-BY-4.0.",
+          "x-fr": "Licence du fichier tel qu'il a été reçu. Exemple : CC-BY-4.0."
+        },
+        "copyright": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Copyright notice.",
+          "x-fr": "Mention de copyright."
+        },
+        "ai_made": {
+          "type": "string",
+          "enum": ["yes", "no", "unknown"],
+          "description": "Made by an AI.",
+          "x-fr": "Fait par une IA."
+        },
+        "ai_tool": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "AI or software that made it.",
+          "x-fr": "IA ou logiciel qui l'a fait."
+        }
+      },
+      "description": "New asset only: where the file comes from, as the user says. Never invent it: an analysis may suggest it.",
+      "x-fr": "Nouvel asset seulement : d'où vient le fichier, selon l'utilisateur. Ne jamais l'inventer : une analyse peut le suggérer."
+    },
+    "licenses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 10,
+      "description": "New asset only: license codes chosen by the user, which add up. Left out: gripforge-only, which can be published; private-only cannot.",
+      "x-fr": "Nouvel asset seulement : codes des licences choisies par l'utilisateur, qui se cumulent. Absent : gripforge-only, publiable ; private-only ne l'est pas."
+    }
+  }
+}
