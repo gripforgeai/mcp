@@ -7,10 +7,6 @@ description: "Make a game with GripForge on this computer: plan it from an idea 
 
 Plan a game, install the SDK, then create the base project, follow the plan, check and play on this computer.
 
-> **Planned.** Not available yet: `game_plan`. A step that calls one of them can only be done once the tool is in your list.
-
-> Not available yet, and only named on this page: `game_list`, `game_publish`, `game_save`, `game_sync`. No step calls them.
-
 **Which engine?** Today, a game is coded with GripForge and its gamekits only. Godot, Unreal and Unity are coming soon. If the user wants one of them, say so before starting anything: see the section on other engines.
 
 The SDK holds the kits, the templates to read, the compiler that checks, and the player for the browser. Its tools need the local program: the hosted server alone has none of them. Only the plan needs a key; the rest needs none, and sends nothing. Today the SDK exists for Linux x64 only: when `supported` is false, say so and stop.

@@ -4,7 +4,7 @@
 
 **Take a game on this computer, send it back**
 
-> **Planned.** This tool is not available yet.
+> **Preview.** This tool may still change.
 
 Take a game of GripForge on this computer and send the changes back, with Git: clone, pull, push. With a subscription, or the game unlocked. Never replaces a change of either side. Recipe: mcp/guides/game.
 
@@ -61,7 +61,7 @@ Take a game of GripForge on this computer and send the changes back, with Git: c
 | `game.subscriber_only` | Having this game on a computer takes the subscription, or unlocking it with credits, on the site. Tell the user, give them message and the link in "url". Never pay for it yourself, and do not look for another way. |
 | `game.free_not_cloned` | A game made for free cannot be cloned: it can be played and changed on the site. Tell the user, give them message and the link in "url". Never pay for anything yourself, and do not look for another way. |
 | `game_project.no_room` | The space has no room left for this. Tell the user: they can empty the trash or delete assets on the site. Reading and cloning still work. |
-| `game_project.git_unavailable` | The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made. |
+| `game_project.git_unavailable` | Give message to the user. If it says that games are not open yet, stop there: trying again changes nothing. Otherwise, read game_list before trying again later: the change may have been made. |
 | `file.write_failed` | Check that the disk has room left and that this folder can be written, or choose another folder, then call again. |
 | `service.no_answer` | Check the internet connection. If the call starts or changes something, it may have worked: look with job_list or asset_get first. To start a generation again, use the same idempotency_key. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |

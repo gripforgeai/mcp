@@ -504,7 +504,8 @@ test('a push that GripForge refuses says why, and changes nothing', async (t) =>
 
 for (const [code, message] of [
 	['game.subscriber_only', 'Subscribe, or unlock this game.'],
-	['game.free_not_cloned', 'This game was made for free.']
+	['game.free_not_cloned', 'This game was made for free.'],
+	['game_project.git_unavailable', 'Making games is not open yet.']
 ])
 	test(`the refusal of the server is the answer, with its reason and its address: ${code}`, async (t) => {
 		const how_to_fix = 'Tell the user.'

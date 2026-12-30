@@ -4,7 +4,7 @@
   "name": "game_list",
   "category": "game",
   "since": "1.0.0",
-  "availability": "planned",
+  "availability": "preview",
   "runs": "hosted",
   "reflects": [
     {

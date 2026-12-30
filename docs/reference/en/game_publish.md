@@ -4,7 +4,7 @@
 
 **Publish a game**
 
-> **Planned.** This tool is not available yet.
+> **Preview.** This tool may still change.
 
 Publish a game as it is now: a numbered version, one archive with the targets asked for. Always in credits: tell the cost per target, get a clear yes from the user, then call again with confirm. Then job_get; web ready: offer game_save share. Recipe: mcp/guides/game.
 
@@ -92,7 +92,7 @@ Publish a game as it is now: a numbered version, one archive with the targets as
 | `game_project.not_found` | No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean. |
 | `game_project.trashed` | This game is in the trash. Ask the user whether to take it out: game_save, command restore. |
 | `revision_stale` | The game has changed since the user saw it. Read it again with game_list, show what is new, and ask again before calling with its new head. |
-| `game_project.git_unavailable` | The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made. |
+| `game_project.git_unavailable` | Give message to the user. If it says that games are not open yet, stop there: trying again changes nothing. Otherwise, read game_list before trying again later: the change may have been made. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `game.export_soon` | This target is coming soon. Tell the user, give no date, and offer those that are available in game_list. |
 | `game.export_no_price` | This target has no price yet, so it cannot be asked for. Tell the user: it is not free, and there is no date. Offer those that are available in game_list. |

@@ -972,8 +972,8 @@
     {
       "code": "game_project.git_unavailable",
       "how_to_fix": {
-        "en": "The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made.",
-        "fr": "Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait."
+        "en": "Give message to the user. If it says that games are not open yet, stop there: trying again changes nothing. Otherwise, read game_list before trying again later: the change may have been made.",
+        "fr": "Donner message à l'utilisateur. S'il dit que les jeux ne sont pas encore ouverts, s'arrêter là : réessayer n'y change rien. Sinon, lire game_list avant de réessayer plus tard : le changement a pu être fait."
       }
     },
     {

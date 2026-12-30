@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:11e8b799c8f7fa1cfe81efebb1d68171692465b94e86a98cebfc9ad63746ada4",
+  "fingerprint": "sha256:e42caae927a193596bb53ff8293dc7d4f3ce7b092840f43214811421cb8fbb20",
   "language": "en",
   "categories": [
     {
@@ -11819,7 +11819,7 @@
           "name": "game_list",
           "title": "List games, or read one",
           "description": "Games that the user keeps on GripForge. With game_id: that game in full, with the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.",
-          "availability": "planned",
+          "availability": "preview",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",
@@ -12200,7 +12200,7 @@
             },
             {
               "code": "game_project.git_unavailable",
-              "how_to_fix": "The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made."
+              "how_to_fix": "Give message to the user. If it says that games are not open yet, stop there: trying again changes nothing. Otherwise, read game_list before trying again later: the change may have been made."
             },
             {
               "code": "auth.scope",
@@ -12287,7 +12287,7 @@
           "name": "game_plan",
           "title": "Plan a game",
           "description": "Plan a game before making it: suggests templates and kits, then composes the plan from your choices. Then job_get. Questions and calculated plans are free; with the subscription, ask nothing. A cost to confirm needs a clear yes from the user. Recipe: mcp/guides/game.",
-          "availability": "planned",
+          "availability": "preview",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "spend",
@@ -12741,6 +12741,10 @@
             {
               "code": "game.plan_failed",
               "how_to_fix": "Tell the user that this plan could not be written and that they pay nothing for it. Do not start it again by yourself: offer a calculated plan, free (calculated_only), or another attempt, a new request with a new idempotency_key."
+            },
+            {
+              "code": "game_project.git_unavailable",
+              "how_to_fix": "Give message to the user. If it says that games are not open yet, stop there: trying again changes nothing. Otherwise, read game_list before trying again later: the change may have been made."
             },
             {
               "code": "game.simpler",
@@ -13509,7 +13513,7 @@
           "name": "game_publish",
           "title": "Publish a game",
           "description": "Publish a game as it is now: a numbered version, one archive with the targets asked for. Always in credits: tell the cost per target, get a clear yes from the user, then call again with confirm. Then job_get; web ready: offer game_save share. Recipe: mcp/guides/game.",
-          "availability": "planned",
+          "availability": "preview",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "spend",
@@ -13868,7 +13872,7 @@
             },
             {
               "code": "game_project.git_unavailable",
-              "how_to_fix": "The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made."
+              "how_to_fix": "Give message to the user. If it says that games are not open yet, stop there: trying again changes nothing. Otherwise, read game_list before trying again later: the change may have been made."
             },
             {
               "code": "disk_usage.over",
@@ -13989,7 +13993,7 @@
           "name": "game_save",
           "title": "Create or change a game",
           "description": "Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.",
-          "availability": "planned",
+          "availability": "preview",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -14344,7 +14348,7 @@
             },
             {
               "code": "game_project.git_unavailable",
-              "how_to_fix": "The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made."
+              "how_to_fix": "Give message to the user. If it says that games are not open yet, stop there: trying again changes nothing. Otherwise, read game_list before trying again later: the change may have been made."
             },
             {
               "code": "game_project.push_refused",
@@ -14636,7 +14640,7 @@
           "name": "game_sync",
           "title": "Take a game on this computer, send it back",
           "description": "Take a game of GripForge on this computer and send the changes back, with Git: clone, pull, push. With a subscription, or the game unlocked. Never replaces a change of either side. Recipe: mcp/guides/game.",
-          "availability": "planned",
+          "availability": "preview",
           "since": "1.0.0",
           "runs": "local",
           "scope": "project_read",
@@ -14789,7 +14793,7 @@
             },
             {
               "code": "game_project.git_unavailable",
-              "how_to_fix": "The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made."
+              "how_to_fix": "Give message to the user. If it says that games are not open yet, stop there: trying again changes nothing. Otherwise, read game_list before trying again later: the change may have been made."
             },
             {
               "code": "file.write_failed",

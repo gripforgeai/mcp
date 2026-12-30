@@ -5,7 +5,7 @@ description: "What GripForge can make and which tool to use for what: 3D models,
 
 # GripForge
 
-GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor publish a game: say so, and offer the assets.
+GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds: say so, and offer the assets.
 Start with account_get. Find assets with asset_search. Before saying "not possible", read generator_list, every page.
 
 Which tool:
@@ -23,7 +23,8 @@ Rules:
 4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.
 5. Never guess parameters: generator_get gives the schema.
 6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.
-Recipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team, game. All: mcp/guides. More: doc_search.
+Recipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team. All: mcp/guides. More: doc_search.
+Games: read mcp/guides/game first.
 
 ## Recipes
 
@@ -45,7 +46,8 @@ One recipe per task that takes several tools: the calls in order, what to ask th
 
 ## What an agent cannot do
 
-- No sound is generated, and no game is published as long as `game_publish` is not in your list: say so, and offer the assets. A game is made on the computer of the user, with the local program and the gamekits of GripForge: `mcp/guides/game`. Coding one in Godot, Unreal or Unity is coming soon: say so before starting.
+- No sound is generated: say so, and offer the assets.
+- No game is published as long as `game_publish` is not in your list: say so. A game is made on the computer of the user, with the local program and the gamekits of GripForge: `mcp/guides/game`. Coding one in Godot, Unreal or Unity is coming soon: say so before starting.
 - Subscription, payment and buying credits: on the site, by the user. `account_get` gives the link in `buy_url`.
 - Signing in, the password, the API keys and their scopes: on the site, by the user.
 - Giving a space to someone else, or leaving it: on the site, by the user.

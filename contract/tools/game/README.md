@@ -3,11 +3,12 @@
 Making a game: its plan, the game kept on GripForge, its publication, and the GripForge SDK on the computer of the user. The three tools of the SDK are local: the hosted
 server lists none of them. They need no key and send nothing. The plan is made by the hosted server, with a key.
 
-- [game_plan](game_plan.tool.json): plans a game from a few words, many, or a plan to complete. Planned: no server gives it yet.
+- [game_plan](game_plan.tool.json): plans a game from a few words, many, or a plan to complete.
 - [game_list](game_list.tool.json), [game_save](game_save.tool.json), [game_publish](game_publish.tool.json): a game kept on
-  GripForge, see below. Planned too.
-- [game_sync](game_sync.tool.json): the same game in a folder of the computer, with Git. Local, with a key. Planned: it is written,
-  and waits for the server.
+  GripForge, see below.
+- [game_sync](game_sync.tool.json): the same game in a folder of the computer, with Git. Local, with a key.
+
+These five tools are in preview. A server where games are not open yet does not list them, and a call says so.
 
 - [sdk_list](sdk_list.tool.json): the versions that exist, those installed, the games being played. Reads only.
 - [sdk_download](sdk_download.tool.json): downloads a version, checks it, installs it. Only when the user asks.
@@ -126,7 +127,7 @@ agent reads the result of a tool, and so does the journal of its client. Git sen
 serveur hébergé n'en liste aucun. Ils ne demandent pas de clé et n'envoient rien. Le plan est fait par le serveur hébergé, avec
 une clé.
 
-`game_plan` prépare un jeu depuis peu ou beaucoup de mots, ou un plan à compléter. Il est prévu : aucun serveur ne le donne encore.
+`game_plan` prépare un jeu depuis peu ou beaucoup de mots, ou un plan à compléter. Il est en préversion, comme les quatre autres outils d'un jeu : un serveur où les jeux ne sont pas encore ouverts ne les liste pas, et un appel le dit.
 Il rend ce que rend `generation_start`, un `job` ou une `confirmation`, avec les mêmes règles d'argent : voir
 [create](../create/README.md). Le plan est dans `result.values` du travail, à la forme `planned` de
 [game.schema.json](../../shapes/game.schema.json) ; un plan seulement calculé peut revenir déjà fini.

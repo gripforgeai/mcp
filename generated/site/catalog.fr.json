@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:11e8b799c8f7fa1cfe81efebb1d68171692465b94e86a98cebfc9ad63746ada4",
+  "fingerprint": "sha256:e42caae927a193596bb53ff8293dc7d4f3ce7b092840f43214811421cb8fbb20",
   "language": "fr",
   "categories": [
     {
@@ -11819,7 +11819,7 @@
           "name": "game_list",
           "title": "Lister les jeux, ou en lire un",
           "description": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, avec le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.",
-          "availability": "planned",
+          "availability": "preview",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "read",
@@ -12200,7 +12200,7 @@
             },
             {
               "code": "game_project.git_unavailable",
-              "how_to_fix": "Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait."
+              "how_to_fix": "Donner message à l'utilisateur. S'il dit que les jeux ne sont pas encore ouverts, s'arrêter là : réessayer n'y change rien. Sinon, lire game_list avant de réessayer plus tard : le changement a pu être fait."
             },
             {
               "code": "auth.scope",
@@ -12287,7 +12287,7 @@
           "name": "game_plan",
           "title": "Préparer le plan d'un jeu",
           "description": "Prépare un jeu avant de le faire : propose des templates et des kits, puis compose le plan avec vos choix. Rend un travail : job_get. Questions et plans calculés sont gratuits ; avec l'abonnement, ne rien demander. Si des crédits ou une création incluse paieraient, rien ne part : dire le coût, obtenir un oui clair de l'utilisateur, rappeler avec confirm. Recette : mcp/guides/game.",
-          "availability": "planned",
+          "availability": "preview",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "spend",
@@ -12741,6 +12741,10 @@
             {
               "code": "game.plan_failed",
               "how_to_fix": "Dire à l'utilisateur que ce plan n'a pas pu être écrit et qu'il n'est débité de rien. Ne pas relancer de soi-même : proposer un plan calculé, gratuit (calculated_only), ou un autre essai, une nouvelle demande avec une nouvelle idempotency_key."
+            },
+            {
+              "code": "game_project.git_unavailable",
+              "how_to_fix": "Donner message à l'utilisateur. S'il dit que les jeux ne sont pas encore ouverts, s'arrêter là : réessayer n'y change rien. Sinon, lire game_list avant de réessayer plus tard : le changement a pu être fait."
             },
             {
               "code": "game.simpler",
@@ -13509,7 +13513,7 @@
           "name": "game_publish",
           "title": "Publier un jeu",
           "description": "Publie un jeu tel qu'il est maintenant : une version numérotée, une seule archive avec les cibles demandées. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get ; web prête : proposer game_save share, la mise en ligne, gratuite. Recette : mcp/guides/game.",
-          "availability": "planned",
+          "availability": "preview",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "spend",
@@ -13868,7 +13872,7 @@
             },
             {
               "code": "game_project.git_unavailable",
-              "how_to_fix": "Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait."
+              "how_to_fix": "Donner message à l'utilisateur. S'il dit que les jeux ne sont pas encore ouverts, s'arrêter là : réessayer n'y change rien. Sinon, lire game_list avant de réessayer plus tard : le changement a pu être fait."
             },
             {
               "code": "disk_usage.over",
@@ -13989,7 +13993,7 @@
           "name": "game_save",
           "title": "Créer ou modifier un jeu",
           "description": "Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne gratuitement ou l'en retire (share, unshare). Avant share, unshare, trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur.",
-          "availability": "planned",
+          "availability": "preview",
           "since": "1.0.0",
           "runs": "hosted",
           "scope": "write",
@@ -14344,7 +14348,7 @@
             },
             {
               "code": "game_project.git_unavailable",
-              "how_to_fix": "Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait."
+              "how_to_fix": "Donner message à l'utilisateur. S'il dit que les jeux ne sont pas encore ouverts, s'arrêter là : réessayer n'y change rien. Sinon, lire game_list avant de réessayer plus tard : le changement a pu être fait."
             },
             {
               "code": "game_project.push_refused",
@@ -14636,7 +14640,7 @@
           "name": "game_sync",
           "title": "Prendre un jeu sur ce poste, le renvoyer",
           "description": "Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : clone dans un nouveau dossier, pull, push. Avec l'abonnement, ou le jeu débloqué. Ne remplace jamais un changement fait d'un côté ou de l'autre. Recette : mcp/guides/game.",
-          "availability": "planned",
+          "availability": "preview",
           "since": "1.0.0",
           "runs": "local",
           "scope": "project_read",
@@ -14789,7 +14793,7 @@
             },
             {
               "code": "game_project.git_unavailable",
-              "how_to_fix": "Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait."
+              "how_to_fix": "Donner message à l'utilisateur. S'il dit que les jeux ne sont pas encore ouverts, s'arrêter là : réessayer n'y change rien. Sinon, lire game_list avant de réessayer plus tard : le changement a pu être fait."
             },
             {
               "code": "file.write_failed",

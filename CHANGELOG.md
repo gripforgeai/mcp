@@ -281,6 +281,9 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Fixed: `push` of `game_sync` gets Git LFS ready before Git reads any file. In a game that was empty when it was cloned, the first models went into
   the history itself. A commit that holds such a model is no longer sent: the error gives the command that undoes it, without
   touching a file, and keeps it in a branch `work/…`. With a `pre-push` hook of the user, which is never replaced, the big files are sent first.
+- Changed: the five planned tools for a game, `game_list`, `game_plan`, `game_save`, `game_publish` and `game_sync`, are declared
+  `preview`: served, and they may still change. A server where games are not open yet neither lists nor documents them, and a call
+  says so.
 
 ## 0.1.168
 
