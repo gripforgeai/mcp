@@ -4,7 +4,7 @@
 
 **Lister les jeux, ou en lire un**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
+> **Aperçu.** Cet outil peut encore changer.
 
 Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, avec le prix de chaque cible, ou son serveur hébergé. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.
 
@@ -97,7 +97,7 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | --- | --- |
 | `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
 | `game_project.not_found` | Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut. |
-| `game_project.git_unavailable` | Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait. |
+| `game_project.git_unavailable` | Donner message à l'utilisateur. S'il dit que les jeux ne sont pas encore ouverts, s'arrêter là : réessayer n'y change rien. Sinon, lire game_list avant de réessayer plus tard : le changement a pu être fait. |
 | `server.none` | Ce jeu n'a pas de serveur pour le moment : rien à démarrer, à régler ni à payer. Un jeu en a un quand son projet contient du code de serveur et que sa version web est en ligne : game_save avec share. Le dire à l'utilisateur. |
 | `server.closed` | L'hébergement des serveurs n'est pas ouvert en ce moment. Rien n'a été lancé. Le dire à l'utilisateur, sans date, et ne pas réessayer. |
 | `server.backup_unknown` | Cette sauvegarde n'existe pas, ou plus. Rien n'a été fait. Relire la liste, game_list avec server backups, et dire à l'utilisateur celles qui restent. Ne jamais en choisir une autre à sa place. |

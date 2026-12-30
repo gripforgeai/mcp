@@ -11,7 +11,7 @@ import {
 	type Tool
 } from '@modelcontextprotocol/server'
 import { LocalFailure, type LocalTools } from '../local/index.js'
-import { localRecipe } from '../local/recipe.js'
+import { localGuide, localRecipe } from '../local/recipe.js'
 import { isStudioTool, type ClosedWindows, type OpenStudio } from '../studio/index.js'
 import { failureOf } from './failure.js'
 import type { Hosted } from './hosted.js'
@@ -54,14 +54,35 @@ export function createRelay({
 		own.filter(({ access }) => access.scope === 'none').map(({ name }) => name)
 	)
 	const isAbsent = (name: string) => !studios && isStudioTool(name)
-	const withOwn = (hostedTools: Tool[]) => [
+	const previews = manifest.tools.filter(({ availability }) => availability === 'preview')
+	/**
+	 * Those in preview that the hosted server lists, by its last list: a server may not have opened them yet. `null`: it did
+	 * not answer. `undefined`: not asked yet.
+	 */
+	let opened: ReadonlySet<string> | null | undefined
+	/** A tool of this computer in preview works with those of its category on the server: it is listed with them. */
+	const openedBy = (hostedTools: Tool[]): ReadonlySet<string> => {
+		const listed = previews.filter(({ name }) => hostedTools.some((tool) => tool.name === name))
+		const categories = new Set(listed.map(({ category }) => category))
+		return new Set(
+			previews
+				.filter(({ runs, category }) => runs === 'local' && categories.has(category))
+				.concat(listed)
+				.map(({ name }) => name)
+		)
+	}
+	const withOwn = (hostedTools: Tool[], open: ReadonlySet<string>) => [
 		...hostedTools.filter(({ name }) => !hidden.has(name) && !isAbsent(name)),
-		...own.map((tool) => toolListEntry(tool) as Tool)
+		...own
+			.filter(({ name, availability }) => availability !== 'preview' || open.has(name))
+			.map((tool) => toolListEntry(tool) as Tool)
 	]
+	/** What is listed when the hosted server says nothing: never a tool in preview, which only the server can open. */
 	const embedded = withOwn(
 		manifest.tools
-			.filter(({ runs, availability }) => runs === 'hosted' && availability !== 'planned')
-			.map((tool) => toolListEntry(tool) as Tool)
+			.filter(({ runs, availability }) => runs === 'hosted' && availability === 'stable')
+			.map((tool) => toolListEntry(tool) as Tool),
+		new Set()
 	)
 
 	const failed = (name: string, failure: Failure): CallToolResult =>
@@ -73,8 +94,11 @@ export function createRelay({
 	async function listTools(signal: AbortSignal): Promise<Tool[]> {
 		if (refusal) return embedded
 		try {
-			return withOwn(hideKey(await hosted.listTools(signal)))
+			const listed = hideKey(await hosted.listTools(signal))
+			opened = openedBy(listed)
+			return withOwn(listed, opened)
 		} catch (error) {
+			opened = null
 			const { code, detail } = failureOf(error)
 			log(
 				`the list of the tools could not be read (${detail ?? code}); showing the one of this package`
@@ -92,12 +116,16 @@ export function createRelay({
 		if (isAbsent(name) || (refusal && !isListed()))
 			throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown tool: ${name}`)
 		try {
-			const recipe = name === 'doc_get' ? localRecipe(manifest, input) : null
-			if (recipe)
+			const guide = name === 'doc_get' ? localGuide(manifest, input) : null
+			if (guide) {
+				// Asked once: a silent server would hold back every recipe.
+				if (opened === undefined) await listTools(signal)
+				const recipe = localRecipe(manifest, guide, input, opened ?? new Set())
 				return {
 					content: [{ type: 'text', text: JSON.stringify(recipe) }],
 					structuredContent: { ...recipe }
 				}
+			}
 			if (refusal && !free.has(name)) return failed(name, { code: refusal })
 			const run = local.get(name)
 			if (run) return hideKey(await run(input ?? {}, signal))

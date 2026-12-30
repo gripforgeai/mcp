@@ -4,7 +4,7 @@
   "name": "game_plan",
   "category": "game",
   "since": "1.0.0",
-  "availability": "planned",
+  "availability": "preview",
   "runs": "hosted",
   "reflects": [
     {
@@ -151,6 +151,7 @@
     "game.sdk_unavailable",
     "game.sdk_publishing",
     "game.plan_failed",
+    "game_project.git_unavailable",
     "game.simpler",
     "credits.cannot_pay",
     "credits.payment_changed",

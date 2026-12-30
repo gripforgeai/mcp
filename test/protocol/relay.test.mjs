@@ -89,6 +89,53 @@ test('the package as it is lists its available tools', async (t) => {
 	assert.deepEqual(names((await client.listTools()).tools), served)
 })
 
+/** The whole package, with a server that has opened the games or not. */
+async function gamesOn(t, { opened, keys = { [KEY]: ['read'] } }) {
+	const real = readManifest()
+	const tools = real.tools.filter(({ availability }) => opened || availability === 'stable')
+	const backend = await startFakeBackend({ manifest: { ...real, tools }, keys })
+	t.after(() => backend.close())
+	const { client } = await connectProgram(t, { env: env(backend.url) })
+	const listed = async () => names((await client.listTools()).tools)
+	const recipe = async () => {
+		const call = { name: 'doc_get', arguments: { doc_id: 'mcp/guides/game' } }
+		return (await client.callTool(call)).structuredContent.text
+	}
+	return { listed, recipe }
+}
+const GAMES = ['game_list', 'game_plan', 'game_publish', 'game_save', 'game_sync']
+const gamesOf = (listed) => listed.filter((name) => name.startsWith('game_')).sort()
+
+test('a server that has opened the games lists their tools, and the one of this computer comes with them', async (t) => {
+	const { listed, recipe } = await gamesOn(t, { opened: true })
+	// Before any list is asked for: the program looks by itself.
+	assert.match(await recipe(), /"tool":"game_plan"/)
+	assert.deepEqual(gamesOf(await listed()), GAMES)
+})
+
+test('as long as the server does not say that games are open, no tool of a game is listed', async (t) => {
+	for (const options of [{ opened: false }, { opened: true, keys: {} }]) {
+		const { listed, recipe } = await gamesOn(t, options)
+		const all = await listed()
+		assert.deepEqual(gamesOf(all), [])
+		// Those of the SDK need no server.
+		assert.ok(all.includes('sdk_run'))
+		assert.doesNotMatch(await recipe(), /"tool":"game_plan"/)
+	}
+	const { client } = await connectProgram(t, {})
+	assert.deepEqual(gamesOf(names((await client.listTools()).tools)), [])
+	await assert.rejects(client.callTool({ name: 'game_sync' }), /Unknown tool: game_sync/)
+})
+
+test('a server that does not answer holds back the recipe of a game once at most', async (t) => {
+	const backend = await startFakeBackend({ manifest: readManifest(), keys: { [KEY]: ['read'] } })
+	const { client, journal } = await connectProgram(t, { env: env(backend.url) })
+	await backend.close()
+	const call = { name: 'doc_get', arguments: { doc_id: 'mcp/guides/game' } }
+	for (let i = 0; i < 2; i++) assert.ok((await client.callTool(call)).structuredContent.text)
+	assert.equal(journal().split('could not be read').length - 1, 1)
+})
+
 test('errors of the hosted server keep their form', async (t) => {
 	const failures = { asset_get: { code: 'rate.limited', retry_after_s: 5 } }
 	const { url } = await backendFor(t, { failures })

@@ -4,7 +4,7 @@
 
 **List games, or read one**
 
-> **Planned.** This tool is not available yet.
+> **Preview.** This tool may still change.
 
 Games kept on GripForge. With game_id: one in full, with its prices, or its hosted server. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.
 
@@ -97,7 +97,7 @@ Games kept on GripForge. With game_id: one in full, with its prices, or its host
 | --- | --- |
 | `validation.failed` | Correct the arguments listed in "fields" to match the input schema of the tool, then call it again. |
 | `game_project.not_found` | No game has this game_id in the space of this key. Read game_list, also with trashed, and ask the user which one they mean. |
-| `game_project.git_unavailable` | The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made. |
+| `game_project.git_unavailable` | Give message to the user. If it says that games are not open yet, stop there: trying again changes nothing. Otherwise, read game_list before trying again later: the change may have been made. |
 | `server.none` | This game has no server for now: nothing to start, set or pay. A game has one when its project holds server code and its web version is online: game_save with share. Tell the user. |
 | `server.closed` | The hosting of servers is not open now. Nothing was started. Tell the user, give no date, and do not try again. |
 | `server.backup_unknown` | This backup is not there, or no longer. Nothing was done. Read the list again, game_list with server backups, and tell the user which ones are left. Never choose another one for them. |

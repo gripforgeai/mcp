@@ -4,7 +4,7 @@
 
 **Créer ou modifier un jeu**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
+> **Aperçu.** Cet outil peut encore changer.
 
 Crée ou renomme un jeu, écrit sa page (present), le met à la corbeille ou l'en sort, accepte une branche, revient à une version, met sa version web en ligne gratuitement ou l'en retire (share, unshare), fait tourner son serveur, en crédits par heure (…\_server). Avant share, unshare, trash, accept, roll_back, confirm, retirer une image : montrer ce qui change, obtenir un oui clair de l'utilisateur.
 
@@ -107,7 +107,7 @@ Crée ou renomme un jeu, écrit sa page (present), le met à la corbeille ou l'e
 | `studio.build_starting` | La construction est en train de démarrer, et n'a pas été arrêtée. Attendre quelques secondes, puis rappeler game_save avec les mêmes arguments. |
 | `studio.nothing_to_stop` | Rien n'est en construction dans ce jeu, et rien n'a changé : la construction vient peut-être de finir. Lire le jeu avec game_list, et dire à l'utilisateur ce qu'il contient. |
 | `game_project.no_room` | L'espace n'a plus de place pour cela. Le dire à l'utilisateur : il peut vider la corbeille ou supprimer des assets sur le site. Lire et cloner marchent toujours. |
-| `game_project.git_unavailable` | Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait. |
+| `game_project.git_unavailable` | Donner message à l'utilisateur. S'il dit que les jeux ne sont pas encore ouverts, s'arrêter là : réessayer n'y change rien. Sinon, lire game_list avant de réessayer plus tard : le changement a pu être fait. |
 | `game_project.push_refused` | GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger, ou le dire à l'utilisateur, puis renvoyer. |
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
 | `server.none` | Ce jeu n'a pas de serveur pour le moment : rien à démarrer, à régler ni à payer. Un jeu en a un quand son projet contient du code de serveur et que sa version web est en ligne : game_save avec share. Le dire à l'utilisateur. |

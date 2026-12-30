@@ -390,6 +390,17 @@ test('a slow page is in a window all the same; a program that shows none is stop
 	await silent.until(({ ended }) => ended)
 })
 
+test('a browser that starts slowly is waited for, longer than a page', async (t) => {
+	const { signal } = new AbortController()
+	const slow = { lines: [OPENED, loaded()], stays: true, starting: 1500 }
+	const early = await windowOf(fakeStudioWindow(t, slow)).open(PAGE, 500, signal)
+	assert.equal(early.detail, 'timeout')
+	assert.equal(
+		(await windowOf(fakeStudioWindow(t, slow)).open(PAGE, 500, signal, 10_000)).inWindow,
+		true
+	)
+})
+
 test('a call that is cancelled closes the window that was opening', async (t) => {
 	const program = fakeStudioWindow(t, { lines: [OPENED], stays: true })
 	const call = new AbortController()
@@ -417,7 +428,7 @@ test('a slow server and a silent window: the link is given before the client giv
 		manifest,
 		program: silent.path,
 		window: windowOf(silent),
-		limits: { open: 30_000, call: 2000 }
+		limits: { start: 30_000, open: 30_000, call: 2000 }
 	})
 	const start = performance.now()
 	const { structuredContent } = await openStudio(

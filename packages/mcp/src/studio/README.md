@@ -25,14 +25,14 @@ is `studio.window_failed`, with the name of the setting.
 when the page is there, or when the window is and the page is slow. Otherwise it is `link`, with a warning whose code is in
 `contract/errors.json`:
 
-| Code                     | When                                                                                   |
-| ------------------------ | -------------------------------------------------------------------------------------- |
-| `studio.window_off`      | `GRIPFORGE_STUDIO_WINDOW` is `off`                                                     |
-| `studio.window_missing`  | The program is not there                                                               |
-| `studio.display_missing` | No graphical session                                                                   |
-| `studio.browser_missing` | No Chrome or Chromium. The advice of the program goes with it, for the user to decide  |
-| `studio.window_refused`  | A page that is not embedded, such as the ordinary page of a studio                     |
-| `studio.window_failed`   | Anything else, such as a browser that stops, or a page that is not there in 15 seconds |
+| Code                     | When                                                                                     |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `studio.window_off`      | `GRIPFORGE_STUDIO_WINDOW` is `off`                                                       |
+| `studio.window_missing`  | The program is not there                                                                 |
+| `studio.display_missing` | No graphical session                                                                     |
+| `studio.browser_missing` | No Chrome or Chromium. The advice of the program goes with it, for the user to decide    |
+| `studio.window_refused`  | A page that is not embedded, such as the ordinary page of a studio                       |
+| `studio.window_failed`   | Anything else, such as a browser that stops, or a window that is not there in 35 seconds |
 
 **A tab that a window shows.** When the agent chose no tab and the answer is a page of the site, without a job, the first
 embedded tab of that studio in `contract/studio-urls.json` is asked for. If that gives no job, the first answer stays.
