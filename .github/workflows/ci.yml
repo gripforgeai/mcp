@@ -33,8 +33,11 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
 
+      # A tool of the checks asks for a newer Node.js than the package does: only the oldest version lets it through.
       - name: Install
         run: npm ci --ignore-scripts --no-audit --no-fund
+        env:
+          npm_config_engine_strict: ${{ matrix.node != '22.13.0' }}
 
       - name: Format
         run: npm run format:check
