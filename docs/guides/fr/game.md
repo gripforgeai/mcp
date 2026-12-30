@@ -262,6 +262,8 @@ Une cible qui échoue a une `reason`, et ses crédits sont rendus ; les autres s
 
 **Ensuite, en ligne.** Publier donne l'archive et ne met rien en ligne tout seul. Ne jamais s'arrêter là : dès que `web` est `ready`, donner l'archive et proposer de mettre le jeu en ligne. Dire que c'est gratuit, et que toute personne qui a le lien pourra jouer, et voir la page du jeu. Après un oui clair, `game_save` avec `share` et `base`, le `head` qu'il a vu ; puis donner `play_url` de `game_list`. Comme cela rend le jeu public, la clé doit avoir aussi la portée `publish` ; pas pour `unshare`. `unshare` le retire, après un oui clair aussi. Les deux sont gratuits.
 
+**Seulement pour l'essayer.** `game_save` avec `preview` et le `game_id` donne un lien pour jouer au jeu tel qu'il est maintenant, sans le publier : aucun coût, aucun accord à demander. Tant que `state` vaut `building`, rappeler toutes les 30 secondes. `ready` : donner `url`, et dire que toute personne qui l'a peut jouer jusqu'à `expires_at`, une heure au plus. Ensuite, la page peut cesser de charger : rappeler pour un nouveau lien. `failed` : dire `note`. Quand la raison est dans le jeu, le modifier avant de redemander. Un aperçu n'est jamais une version : il ne se met pas en ligne et ne se télécharge pas.
+
 **Chez soi.** Pour un projet sur ce poste, `sdk_run` avec `export` fait aussi une archive web, gratuite, à poser sur n'importe quel hébergement de fichiers : `result.archives` donne son chemin. Un jeu qui a son propre Rust se compile d'abord, par `sdk compile` du SDK. Une version sans `export` le refuse : en proposer une plus récente. `game_publish` ne prend pas cette archive.
 
 ## Versions et limites du SDK

@@ -89,6 +89,9 @@ Four tools, and no more: reading, changing, publishing, and the folder of the co
 - **Online.** Publishing gives the archive, and the agent then offers `share`: nothing goes online by itself. `game_save` with `share` puts the web version of the game online, `unshare` takes it off: both are
   free, and both wait for a clear yes. `share` makes the game public, so the key also needs the scope `publish`; so does `present` while the game is online, as everybody sees its page. `unshare` stays in `write`. `play_url` is null as long as the game is not online. `studio.web_missing`: the web version of the game as
   it is now is not ready. `studio.share_unavailable`: the server cannot put games online yet.
+- **Preview.** `game_save` with `preview` answers `preview`: a link of one hour to try the game as it is now, built once per commit, free. The
+  link needs no account, so whoever has it can play; it is never made longer, a new one closes it. One build at a time in a workspace
+  (`game.preview_running`) and 10 a day (`rate.limited`). It is no version: `share`, `game_publish` and `game_list` never see it. `write` is enough.
 - **`details.clone`.** What `game_sync` would answer, known beforehand: `allowed`, `can_push`, the `reason` and the `url`. `unlock_credits` is null as
   long as no price is set: unlocking is then unavailable, never free.
 - **`game_project.merged_to_try`.** A warning of `accept`: the change is merged, and both sides took the same name or the same key somewhere. `message` says where.

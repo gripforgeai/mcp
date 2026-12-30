@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:c959c7b53dc936e321a27eb93be1d21d0ca6e4bf7bd9df37ae7aa771db9da34c",
+  "fingerprint": "sha256:ed92eed357f02607de680ec025cf382b661c71ba39176bafc8e2f3faccb18c8f",
   "language": "fr",
   "categories": [
     {
@@ -13992,7 +13992,7 @@
         {
           "name": "game_save",
           "title": "Créer ou modifier un jeu",
-          "description": "Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne gratuitement ou l'en retire (share, unshare). Avant share, unshare, trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur.",
+          "description": "Crée un jeu GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne ou l'en retire (share, unshare), donne un lien d'une heure pour l'essayer (preview). Gratuit. Avant share, unshare, trash, accept, roll_back ou retirer une image : montrer ce qui change, avoir un oui clair.",
           "availability": "preview",
           "since": "1.0.0",
           "runs": "hosted",
@@ -14002,7 +14002,7 @@
           "arguments": [
             {
               "name": "command",
-              "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\" | \"share\" | \"unshare\" | \"stop\"",
+              "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\" | \"share\" | \"unshare\" | \"stop\" | \"preview\"",
               "required": true,
               "description": "share : portée publish en plus. stop : la construction en cours, lancée d'ici ou du site."
             },
@@ -14247,6 +14247,36 @@
               "type": "string",
               "required": true,
               "description": ""
+            },
+            {
+              "name": "preview",
+              "type": "object",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "preview.state",
+              "type": "\"building\" | \"ready\" | \"failed\"",
+              "required": true,
+              "description": ""
+            },
+            {
+              "name": "preview.url",
+              "type": "string",
+              "required": false,
+              "description": "Toute personne qui l'a peut jouer."
+            },
+            {
+              "name": "preview.expires_at",
+              "type": "string",
+              "required": false,
+              "description": ""
+            },
+            {
+              "name": "preview.note",
+              "type": "string",
+              "required": false,
+              "description": ""
             }
           ],
           "errors": [
@@ -14341,6 +14371,14 @@
             {
               "code": "studio.nothing_to_stop",
               "how_to_fix": "Rien n'est en construction dans ce jeu, et rien n'a changé : la construction vient peut-être de finir. Lire le jeu avec game_list, et dire à l'utilisateur ce qu'il contient."
+            },
+            {
+              "code": "game.preview_running",
+              "how_to_fix": "Un aperçu se prépare déjà dans cet espace, un seul à la fois. Rien n'est parti, et rien n'est payé : rappeler dans quelques minutes."
+            },
+            {
+              "code": "game.export_service_down",
+              "how_to_fix": "Le service de construction est injoignable pour le moment. Le dire à l'utilisateur, et relire game_list plus tard : ne pas renvoyer la demande en boucle."
             },
             {
               "code": "game_project.no_room",
@@ -14630,6 +14668,29 @@
                   "updated_at": "$any",
                   "trashed_at": null,
                   "url": "$any"
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "preview",
+              "title": "Essayer le jeu sans le mettre en ligne",
+              "input": {
+                "command": "preview",
+                "game_id": "$fixture.game"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "$any",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "preview": {
+                  "state": "building"
                 },
                 "warnings": []
               }
