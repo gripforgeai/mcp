@@ -29,7 +29,7 @@ export function createValidator(schemas: Record<string, JsonSchema> = {}): Valid
 			required: ['whole_in', 'schema'],
 			properties: {
 				whole_in: { type: 'string', minLength: 1 },
-				schema: { type: 'object', required: ['description', 'x-fr'] }
+				schema: { type: 'object' }
 			}
 		}
 	})

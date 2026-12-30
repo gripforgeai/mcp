@@ -46,6 +46,15 @@ export function withoutKeyword(schema: JsonSchema, keyword: string): JsonSchema 
 }
 
 /**
+ * The same schema without `additionalProperties: false`: an object accepts a field that it does not name. A list of free
+ * keys (`additionalProperties: { … }`) stays, and so does a condition (`if`, `not`): opened, its verdict would change.
+ */
+export function withoutClosing(schema: JsonSchema): JsonSchema {
+	const { additionalProperties, ...rest } = schema
+	return mapSchemas(additionalProperties === false ? rest : schema, withoutClosing, SINGLES)
+}
+
+/**
  * Keyword that gives the short form of a schema: `{ whole_in, schema }`. A form that several tools repeat is
  * then sent whole by the tool `whole_in` only. Its value is defined in validator.ts.
  */

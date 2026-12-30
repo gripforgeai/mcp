@@ -20,17 +20,24 @@ import {
 } from '#support/contract.mjs'
 import { fillPlaceholders } from '#support/fake-backend/examples.mjs'
 
-const { tools, shapes } = loadContract(CONTRACT)
+const { tools, shapes, instructions } = loadContract(CONTRACT)
 const toolNamed = (name) => tools.find((tool) => tool.name === name)
 const outputOf = (name) => toolListEntry(toolNamed(name)).outputSchema
 
 /** The value without some keywords, at any depth: no property of a result is called like them. */
 const without = (keywords, value) =>
 	JSON.parse(JSON.stringify(value, (key, item) => (keywords.includes(key) ? undefined : item)))
+/** The value where no object is closed, at any depth. */
+const open = (value) =>
+	JSON.parse(
+		JSON.stringify(value, (key, item) =>
+			key === 'additionalProperties' && item === false ? undefined : item
+		)
+	)
 /** What `tools/list` would send without any short form. */
 const wholeEntry = (tool) => ({
 	...toolListEntry(tool),
-	outputSchema: without(['x-fr', 'x-short'], tool.output)
+	outputSchema: open(without(['x-fr', 'x-short'], tool.output))
 })
 const bytes = (entries) => Buffer.byteLength(JSON.stringify({ tools: entries }))
 
@@ -132,17 +139,80 @@ test('tools/list: a tool that may spend says what cost, charged and next hold', 
 	}
 })
 
-test('tools/list: short warnings never block and send to job_get, in every tool but this one', () => {
+test('tools/list: the instructions say once that warnings never block, and only job_get describes them', () => {
+	assert.match(instructions, /Warnings never block\./)
+	assert.match(outputOf('job_get').properties.warnings.description, /Never blocks/)
 	for (const { name } of tools.filter((tool) => tool.name !== 'job_get')) {
 		const { warnings } = outputOf(name).properties
-		assert.deepEqual(warnings.items, { type: 'object' }, name)
-		for (const word of ['Never blocks', 'job_get'])
-			assert.ok(warnings.description.includes(word), `${name}: ${word}`)
+		assert.deepEqual(warnings, { type: 'array', items: { type: 'object' } }, name)
 	}
 })
 
 test('tools/list: no keyword of the contract goes out', () => {
 	assert.doesNotMatch(JSON.stringify(tools.map(toolListEntry)), /"x-|whole_in/)
+})
+
+const LISTED = tools.map((tool) => [tool, toolListEntry(tool)])
+/** Every schema directly or deeply inside a value, with its path. */
+function* nodes(value, path = '') {
+	if (typeof value !== 'object' || value === null) return
+	yield [path, value]
+	for (const [key, child] of Object.entries(value)) yield* nodes(child, `${path}/${key}`)
+}
+
+test('tools/list: a result accepts a field that it does not name, an argument that nobody knows is refused', () => {
+	const validator = createValidator()
+	for (const [{ name, input, output, examples }, entry] of LISTED) {
+		assert.deepEqual(entry.inputSchema, without(['x-fr'], input), name)
+		assert.equal(entry.inputSchema.additionalProperties, false, name)
+		for (const [path, node] of nodes(entry.outputSchema))
+			assert.notEqual(node.additionalProperties, false, `${name}${path}`)
+		// The contract itself stays closed: the server checks its answers against it.
+		assert.equal(output.additionalProperties, false, name)
+		const [closed, listed] = [output, entry.outputSchema].map((it) => validator.compile(it))
+		for (const { output: answer } of examples) {
+			const filled = fillPlaceholders(answer, output)
+			assert.deepEqual(problemsOf(listed, filled), [], name)
+			const later = { ...filled, added_later: true }
+			assert.deepEqual(problemsOf(listed, later), [], name)
+			assert.notDeepEqual(problemsOf(closed, later), [], name)
+		}
+	}
+})
+
+test('tools/list: opening a result never makes two alternatives of a oneOf true at once, nor changes a condition', () => {
+	for (const [{ name }, { outputSchema }] of LISTED)
+		for (const [path, { oneOf, not, if: condition }] of nodes(outputSchema)) {
+			// One type each, all different: only then is the choice the same without the closing.
+			if (Array.isArray(oneOf)) {
+				const types = oneOf.map(({ type }) => type)
+				assert.ok(
+					types.every((type) => typeof type === 'string'),
+					`${name}${path}`
+				)
+				assert.equal(new Set(types).size, types.length, `${name}${path}`)
+			}
+			for (const it of [not, condition])
+				assert.doesNotMatch(
+					JSON.stringify(it ?? {}),
+					/additionalProperties/,
+					`${name}${path}`
+				)
+		}
+})
+
+test('tools/list: only the closing goes, free keys and conditions stay as written', () => {
+	const closed = { type: 'object', additionalProperties: false }
+	const free = { type: 'object', additionalProperties: { ...closed, properties: {} } }
+	const output = { ...closed, properties: { free, list: { items: closed } }, if: closed }
+	assert.deepEqual(toolListEntry({ ...toolNamed('job_get'), output }).outputSchema, {
+		type: 'object',
+		properties: {
+			free: { type: 'object', additionalProperties: { type: 'object', properties: {} } },
+			list: { items: { type: 'object' } }
+		},
+		if: closed
+	})
 })
 
 test('a complete answer passes the short form', () => {
@@ -241,7 +311,6 @@ test('x-short: accepted in a result, and only the tool it names sends the whole 
 	assert.deepEqual(asset, { type: 'object', description: 'Sizes, as in job_get.' })
 	assert.deepEqual(job, {
 		type: 'object',
-		additionalProperties: false,
 		properties: { width: { type: 'integer' } }
 	})
 })
@@ -275,7 +344,7 @@ const refused = {
 	],
 	'a form that refuses what the whole form accepts': [
 		/short form/,
-		readTool(sizes(short({ schema: { ...schema, additionalProperties: false } })))
+		readTool(sizes(short({ schema: { ...schema, required: ['height'] } })))
 	],
 	'a form in the arguments: a call needs all of them': [
 		/arguments/,
