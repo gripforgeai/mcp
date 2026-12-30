@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:fd5499250e2866ff39f8a4f1444581b310d6bf76b105ba4e24d7aadb7f39ad5f",
+  "fingerprint": "sha256:a37f8dce1d4306a6b72139ee9171bf4f70d82574df7bda4babeae404be520691",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job: job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team, game. All: mcp/guides. More: doc_search.",
   "categories": [
@@ -5327,6 +5327,13 @@
       "how_to_fix": {
         "en": "This game has no server for now: nothing to start, set or pay. A game has one when its project holds server code and its web version is online: game_save with share. Tell the user.",
         "fr": "Ce jeu n'a pas de serveur pour le moment : rien à démarrer, à régler ni à payer. Un jeu en a un quand son projet contient du code de serveur et que sa version web est en ligne : game_save avec share. Le dire à l'utilisateur."
+      }
+    },
+    {
+      "code": "server.broken",
+      "how_to_fix": {
+        "en": "The machine of this server is broken, and calling again does not start it: the GripForge team is told and restarts it. Its disk and its backups are kept, and nothing is charged meanwhile. Tell the user, and read its state later with game_list.",
+        "fr": "La machine de ce serveur est en panne, et rappeler ne la relance pas : l'équipe GripForge est prévenue et la remet en route. Son disque et ses sauvegardes sont gardés, et rien n'est débité pendant ce temps. Le dire à l'utilisateur, et relire son état plus tard par game_list."
       }
     },
     {
@@ -31523,6 +31530,7 @@
         "game_project.push_refused",
         "disk_usage.over",
         "server.none",
+        "server.broken",
         "server.closed",
         "server.agreement_needed",
         "server.price_changed",

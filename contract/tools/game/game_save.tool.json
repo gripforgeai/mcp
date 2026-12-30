@@ -260,6 +260,7 @@
     "game_project.push_refused",
     "disk_usage.over",
     "server.none",
+    "server.broken",
     "server.closed",
     "server.agreement_needed",
     "server.price_changed",

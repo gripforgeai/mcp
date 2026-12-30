@@ -94,7 +94,8 @@ function fakeServer({ price = 0.25, balance = 40, agreed = true } = {}) {
 		},
 		start_server(input) {
 			// Already open: its state, and nothing more to pay.
-			if (!['off', 'paused'].includes(server.state)) return answer()
+			if (!['off', 'paused', 'failed'].includes(server.state)) return answer()
+			if (server.broken) return refuse('server.broken')
 			if (server.price === null) return refuse('server.price_missing')
 			if (needsAgreement()) return refuse('server.agreement_needed')
 			if (balance < server.price) return refuse('server.no_credits')
@@ -302,6 +303,20 @@ for (const [why, options, code] of [
 		assert.equal((await act('start_server')).error.code, code)
 		assert.equal((await read('state')).state, 'off')
 	})
+
+test('a machine that is broken is not started again by a call, and nothing is announced', async (t) => {
+	const { fake, act, read } = await play(t)
+	Object.assign(fake.server, { state: 'failed', broken: true })
+	const { error, confirm } = await act('start_server')
+	assert.equal(error.code, 'server.broken')
+	assert.equal(confirm, undefined)
+	assert.match(error.how_to_fix, /team/)
+	assert.equal((await read('state')).state, 'failed')
+	// Another failure starts again, as a server that is off does.
+	fake.server.broken = false
+	const again = await act('start_server')
+	assert.equal((await act('start_server', { confirm: again.confirm })).server.state, 'starting')
+})
 
 test('no agreement is kept when the machine has no price, even one that goes away before the yes', async (t) => {
 	const { fake, act, read } = await play(t, { agreed: false })

@@ -19,6 +19,8 @@ struct Fake {
 	downloads: Option<PathBuf>,
 	/// The page tells its events: a real one only does once it has answered.
 	listens: Arc<AtomicBool>,
+	/// The busy page has made the program wait once.
+	listened: bool,
 	/// What the program must still do before the user closes the window.
 	expected: Vec<&'static str>,
 }
@@ -59,6 +61,7 @@ fn main() {
 		address: String::new(),
 		downloads: None,
 		listens: Arc::default(),
+		listened: false,
 		expected: vec![],
 	};
 	let mut input = BufReader::new(input);
@@ -95,6 +98,14 @@ fn pipes(args: &[String]) -> (File, File) {
 		unsafe { File::from_raw_handle(number.parse::<usize>().unwrap() as _) }
 	};
 	(file(input), file(output))
+}
+
+/// What the page sees of the card.
+fn card() -> Value {
+	json!({ "result": { "value": {
+		"webgpu": { "vendor": "nvidia", "architecture": "a", "description": "", "software": false },
+		"webgl": "ANGLE (NVIDIA)",
+	} } })
 }
 
 impl Fake {
@@ -140,6 +151,19 @@ impl Fake {
 			self.closes_later();
 			return;
 		}
+		let expression = message["params"]["expression"].as_str().unwrap_or_default();
+		let asks_card = expression.contains("requestAdapter");
+		if self.incident.starts_with("late-card") && asks_card {
+			self.answers_when_told(message);
+			return;
+		}
+		if self.incident == "busy-page" && method == "Runtime.evaluate" && !self.listened {
+			self.listened = true;
+			// Longer than what the program waits for the card.
+			std::thread::sleep(std::time::Duration::from_secs(6));
+			// The end, if the program gave up before this answer.
+			self.closes_later();
+		}
 		// A refused window. A real one that is closed before this answer leaves the page frozen.
 		if method == "Runtime.runIfWaitingForDebugger" && message["sessionId"] == "session-2" {
 			if self.incident == "wanders" {
@@ -152,11 +176,15 @@ impl Fake {
 			"Browser.getVersion" => json!({ "product": "Chrome/159.0.8100.0" }),
 			"Page.navigate" if self.incident == "unreachable" => json!({ "errorText": "net::ERR" }),
 			"Page.createIsolatedWorld" => json!({ "executionContextId": 7 }),
-			"Runtime.evaluate" => json!({ "result": { "value": {
-				"webgpu": { "vendor": "nvidia", "architecture": "a", "description": "", "software": false },
-				"webgl": "ANGLE (NVIDIA)",
-				"http_status": 200,
-			} } }),
+			"Runtime.evaluate" if asks_card => card(),
+			"Runtime.evaluate" if expression.contains("responseStatus") => {
+				let status = if self.incident == "late-card-refused" {
+					403
+				} else {
+					200
+				};
+				json!({ "result": { "value": status } })
+			}
 			"SystemInfo.getInfo" => {
 				json!({ "gpu": { "auxAttributes": { "glRenderer": "ANGLE" } } })
 			}
@@ -207,6 +235,26 @@ impl Fake {
 			std::thread::sleep(std::time::Duration::from_millis(500));
 			listens.store(true, Ordering::SeqCst);
 			let _ = output.write_all(format!("{message}\0").as_bytes());
+		});
+	}
+
+	/// The card answers once the test has put a file there, and not after a delay: whatever the speed of the computer,
+	/// it is too late.
+	fn answers_when_told(&self, asked: &Value) {
+		let (mut output, mut log) = (
+			self.output.try_clone().unwrap(),
+			self.log.try_clone().unwrap(),
+		);
+		let log_file = std::env::var_os("FAKE_BROWSER_LOG").expect("a file");
+		let told = PathBuf::from(log_file).with_file_name("card");
+		let message =
+			json!({ "id": asked["id"], "sessionId": asked["sessionId"], "result": card() });
+		std::thread::spawn(move || {
+			while !told.exists() {
+				std::thread::sleep(std::time::Duration::from_millis(20));
+			}
+			let _ = output.write_all(format!("{message}\0").as_bytes());
+			writeln!(log, "{}", json!({ "method": "card told" })).unwrap();
 		});
 	}
 

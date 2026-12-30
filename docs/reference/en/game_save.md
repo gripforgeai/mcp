@@ -110,6 +110,7 @@ Create or rename a game, write its page (present), trash or restore it, accept a
 | `game_project.push_refused` | GripForge refused what was sent, and nothing in the game changed: message says why. Correct it, or tell the user, then send it again. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `server.none` | This game has no server for now: nothing to start, set or pay. A game has one when its project holds server code and its web version is online: game_save with share. Tell the user. |
+| `server.broken` | The machine of this server is broken, and calling again does not start it: the GripForge team is told and restarts it. Its disk and its backups are kept, and nothing is charged meanwhile. Tell the user, and read its state later with game_list. |
 | `server.closed` | The hosting of servers is not open now. Nothing was started. Tell the user, give no date, and do not try again. |
 | `server.agreement_needed` | The user has not accepted the cost of this server yet, or one of its prices went up since. Nobody can open it, and nothing is paid. Call set_server with the machine and a limit, capDay, tell the user the cost, and send its confirm only after a clear yes. |
 | `server.price_changed` | The price changed since it was told. Nothing was set nor paid. Call again without confirm, tell the user the new cost, and wait for a clear yes. |
