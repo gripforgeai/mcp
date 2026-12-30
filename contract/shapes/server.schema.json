@@ -71,7 +71,7 @@
         "agreement": {
           "type": ["object", "null"],
           "additionalProperties": false,
-          "required": ["at", "creditsPerHour"],
+          "required": ["at", "creditsPerHour", "creditsPerGibSent", "diskCreditsPerMonth"],
           "properties": {
             "at": {
               "type": "string"
@@ -79,15 +79,23 @@
             "creditsPerHour": {
               "type": "number",
               "minimum": 0
+            },
+            "creditsPerGibSent": {
+              "type": ["number", "null"],
+              "minimum": 0
+            },
+            "diskCreditsPerMonth": {
+              "type": ["number", "null"],
+              "minimum": 0
             }
           },
-          "description": "When the user accepted the cost, and at which price. Null: no agreement.",
-          "x-fr": "Quand l'utilisateur a accepté le coût, et à quel prix. Null : pas d'accord."
+          "description": "When the user accepted the cost, and at which three prices. Null: no agreement.",
+          "x-fr": "Quand l'utilisateur a accepté le coût, et à quels trois prix. Null : pas d'accord."
         },
         "needsAgreement": {
           "type": "boolean",
-          "description": "true: the cost was never accepted, or it went up since. Nobody can open the server, and nothing is paid.",
-          "x-fr": "true : le coût n'a jamais été accepté, ou il a monté depuis. Personne ne peut ouvrir le serveur, et rien n'est payé."
+          "description": "true: the cost was never accepted, or one of its three prices went up since. Nobody can open the server, and nothing is paid.",
+          "x-fr": "true : le coût n'a jamais été accepté, ou l'un de ses trois prix a monté depuis. Personne ne peut ouvrir le serveur, et rien n'est payé."
         }
       }
     },

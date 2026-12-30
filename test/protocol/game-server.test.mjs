@@ -20,15 +20,23 @@ const CONFIRM_MS = 10 * 60_000
 /** One game, online, and its server. `price` null: no price yet. `agreed` false: the user has never accepted a cost. */
 function fakeServer({ price = 0.25, balance = 40, agreed = true } = {}) {
 	const at = '2026-12-30T18:00:00Z'
-	const server = { state: 'off', settings: SETTINGS, price, now: 0, agreement: null }
-	if (agreed) server.agreement = { at, creditsPerHour: price ?? 0.25 }
+	const server = { state: 'off', settings: SETTINGS, now: 0, agreement: null }
+	Object.assign(server, { price, sent: 0.5, disk: 0.25 })
+	/** What the user pays: the machine, the data sent, the disk. */
+	const prices = () => ({
+		...{ creditsPerHour: server.price, creditsPerGibSent: server.sent },
+		diskCreditsPerMonth: server.disk
+	})
+	if (agreed) server.agreement = { at, ...prices(), creditsPerHour: price ?? 0.25 }
 	const backups = [
 		{
 			...{ id: 'b1', createdAt: '2026-12-29T21:00:00Z', kind: 'closing' },
 			...{ sizeBytes: 16384, version: '2', current: true }
 		}
 	]
-	const needsAgreement = () => !server.agreement || server.price > server.agreement.creditsPerHour
+	const needsAgreement = () =>
+		!server.agreement ||
+		Object.entries(prices()).some(([name, price]) => price > server.agreement[name])
 	const state = () => {
 		const { agreement, settings } = server
 		const autoWake = settings.autoWake && !needsAgreement()
@@ -43,9 +51,9 @@ function fakeServer({ price = 0.25, balance = 40, agreed = true } = {}) {
 		const id = `b${backups.length + 1}`
 		backups.unshift({ ...backups[0], id, kind, current: true })
 	}
-	/** What a yes is given to: this very call, the price, the settings, and the server as it is. */
+	/** What a yes is given to: this very call, the three prices, the settings, and the server as it is. */
 	const told = (input) =>
-		JSON.stringify([{ ...input, confirm: null }, server.price, server.settings, server.state])
+		JSON.stringify([{ ...input, confirm: null }, prices(), server.settings, server.state])
 	const waiting = new Map()
 	/** @returns whether this yes is good. It leaves here: it is never good twice. */
 	const said = (input) => {
@@ -59,7 +67,7 @@ function fakeServer({ price = 0.25, balance = 40, agreed = true } = {}) {
 		return answer({ ...more, confirm })
 	}
 	const estimate = ({ capDay } = server.settings) => ({
-		...{ creditsPerHour: server.price, creditsPerGibSent: 0.5, diskCreditsPerMonth: 0.25 },
+		...prices(),
 		...{ creditsPerDayMax: capDay ?? server.price * 24, balance },
 		hoursLeft: balance / server.price
 	})
@@ -75,12 +83,12 @@ function fakeServer({ price = 0.25, balance = 40, agreed = true } = {}) {
 			const settings = { ...server.settings, ...input.settings }
 			if (!said(input)) return announce(input, { estimate: estimate(settings) })
 			server.settings = settings
-			server.agreement = { at, creditsPerHour: server.price }
+			server.agreement = { at, ...prices() }
 			return answer()
 		},
 		start_server(input) {
 			// Already open: its state, and nothing more to pay.
-			if (server.state !== 'off') return answer()
+			if (!['off', 'paused'].includes(server.state)) return answer()
 			if (server.price === null) return refuse('server.price_missing')
 			if (needsAgreement()) return refuse('server.agreement_needed')
 			if (balance < server.price) return refuse('server.no_credits')
@@ -185,6 +193,31 @@ test('starting tells the cost first, and only the yes to that cost opens the ser
 	assert.ok(!('confirm' in started))
 	const twice = await act('start_server', { confirm })
 	assert.deepEqual([twice.server.state, 'confirm' in twice], ['starting', false])
+})
+
+test('each of the three prices counts: a yes does not hold when one moves, nor the agreement when one goes up', async (t) => {
+	const { fake, act, read } = await play(t)
+	const settings = { capDay: 10 }
+	for (const name of ['price', 'sent', 'disk']) {
+		const before = fake.server[name]
+		const { confirm } = await act('set_server', { settings })
+		fake.server[name] = before / 2
+		assert.ok((await act('set_server', { settings, confirm })).confirm)
+		assert.equal((await read('state')).needsAgreement, false)
+		fake.server[name] = before * 2
+		assert.equal((await read('state')).needsAgreement, true)
+		assert.equal((await act('start_server')).error.code, 'server.agreement_needed')
+		fake.server[name] = before
+	}
+	assert.equal((await read('state')).settings.capDay, 5)
+})
+
+test('a paused server is started like a closed one: told first, opened after the yes', async (t) => {
+	const { fake, act } = await play(t)
+	fake.server.state = 'paused'
+	const { confirm, server } = await act('start_server')
+	assert.equal(server.state, 'paused')
+	assert.equal((await act('start_server', { confirm })).server.state, 'starting')
 })
 
 test('a yes is good once: start, stop, then the same yes only announces the cost again', async (t) => {

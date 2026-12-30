@@ -926,12 +926,14 @@ export interface Shapes {
 		creditsPerHour: number | null
 		/** May this account set, start and stop it? */
 		canManage: boolean
-		/** When the user accepted the cost, and at which price. Null: no agreement. */
+		/** When the user accepted the cost, and at which three prices. Null: no agreement. */
 		agreement: {
 			at: string
 			creditsPerHour: number
+			creditsPerGibSent: number | null
+			diskCreditsPerMonth: number | null
 		} | null
-		/** true: the cost was never accepted, or it went up since. Nobody can open the server, and nothing is paid. */
+		/** true: the cost was never accepted, or one of its three prices went up since. Nobody can open the server, and nothing is paid. */
 		needsAgreement: boolean
 	}
 	'server/usage': {

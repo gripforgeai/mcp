@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:4f5df7424be5a0fa54fcbc1404f4207570263082a6a013cecf274ebcd314ae1f",
+  "fingerprint": "sha256:e3cbc328a7585af8a6617c7ba90458940175d0c03e299d74872b7920bef5a616",
   "language": "en",
   "categories": [
     {
@@ -12353,7 +12353,9 @@
                   "canManage": true,
                   "agreement": {
                     "at": "$any",
-                    "creditsPerHour": 0.25
+                    "creditsPerHour": 0.25,
+                    "creditsPerGibSent": 0.5,
+                    "diskCreditsPerMonth": 0.25
                   },
                   "needsAgreement": false
                 },
@@ -14701,7 +14703,7 @@
             },
             {
               "code": "server.agreement_needed",
-              "how_to_fix": "The user has not accepted the cost of this server yet, or its price went up since. Nobody can open it, and nothing is paid. Call set_server with the machine and a limit, capDay, tell the user the cost, and send its confirm only after a clear yes."
+              "how_to_fix": "The user has not accepted the cost of this server yet, or one of its prices went up since. Nobody can open it, and nothing is paid. Call set_server with the machine and a limit, capDay, tell the user the cost, and send its confirm only after a clear yes."
             },
             {
               "code": "server.price_changed",
@@ -15062,7 +15064,9 @@
                   "canManage": true,
                   "agreement": {
                     "at": "$any",
-                    "creditsPerHour": 0.25
+                    "creditsPerHour": 0.25,
+                    "creditsPerGibSent": 0.5,
+                    "diskCreditsPerMonth": 0.25
                   },
                   "needsAgreement": false
                 },
@@ -15118,7 +15122,9 @@
                   "canManage": true,
                   "agreement": {
                     "at": "$any",
-                    "creditsPerHour": 0.25
+                    "creditsPerHour": 0.25,
+                    "creditsPerGibSent": 0.5,
+                    "diskCreditsPerMonth": 0.25
                   },
                   "needsAgreement": false
                 },
@@ -15168,7 +15174,9 @@
                   "canManage": true,
                   "agreement": {
                     "at": "$any",
-                    "creditsPerHour": 0.25
+                    "creditsPerHour": 0.25,
+                    "creditsPerGibSent": 0.5,
+                    "diskCreditsPerMonth": 0.25
                   },
                   "needsAgreement": false
                 },
@@ -15228,7 +15236,9 @@
                   "canManage": true,
                   "agreement": {
                     "at": "$any",
-                    "creditsPerHour": 0.25
+                    "creditsPerHour": 0.25,
+                    "creditsPerGibSent": 0.5,
+                    "diskCreditsPerMonth": 0.25
                   },
                   "needsAgreement": false
                 },
@@ -15274,7 +15284,9 @@
                   "canManage": true,
                   "agreement": {
                     "at": "$any",
-                    "creditsPerHour": 0.25
+                    "creditsPerHour": 0.25,
+                    "creditsPerGibSent": 0.5,
+                    "diskCreditsPerMonth": 0.25
                   },
                   "needsAgreement": false
                 },
@@ -15320,7 +15332,9 @@
                   "canManage": true,
                   "agreement": {
                     "at": "$any",
-                    "creditsPerHour": 0.25
+                    "creditsPerHour": 0.25,
+                    "creditsPerGibSent": 0.5,
+                    "diskCreditsPerMonth": 0.25
                   },
                   "needsAgreement": false
                 },
@@ -15367,7 +15381,9 @@
                   "canManage": true,
                   "agreement": {
                     "at": "$any",
-                    "creditsPerHour": 0.25
+                    "creditsPerHour": 0.25,
+                    "creditsPerGibSent": 0.5,
+                    "diskCreditsPerMonth": 0.25
                   },
                   "needsAgreement": false
                 },
@@ -15416,7 +15432,9 @@
                   "canManage": true,
                   "agreement": {
                     "at": "$any",
-                    "creditsPerHour": 0.25
+                    "creditsPerHour": 0.25,
+                    "creditsPerGibSent": 0.5,
+                    "diskCreditsPerMonth": 0.25
                   },
                   "needsAgreement": false
                 },

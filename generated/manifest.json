@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:4f5df7424be5a0fa54fcbc1404f4207570263082a6a013cecf274ebcd314ae1f",
+  "fingerprint": "sha256:e3cbc328a7585af8a6617c7ba90458940175d0c03e299d74872b7920bef5a616",
   "version": "1.0.0-dev.0",
   "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor publish a game: say so, and offer the assets.\nStart with account_get. Find assets with asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, the user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job: job_get after poll_after_s seconds.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get gives the schema.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team, game. All: mcp/guides. More: doc_search.",
   "categories": [
@@ -5290,7 +5290,7 @@
     {
       "code": "server.agreement_needed",
       "how_to_fix": {
-        "en": "The user has not accepted the cost of this server yet, or its price went up since. Nobody can open it, and nothing is paid. Call set_server with the machine and a limit, capDay, tell the user the cost, and send its confirm only after a clear yes.",
+        "en": "The user has not accepted the cost of this server yet, or one of its prices went up since. Nobody can open it, and nothing is paid. Call set_server with the machine and a limit, capDay, tell the user the cost, and send its confirm only after a clear yes.",
         "fr": "L'utilisateur n'a pas encore accepté le coût de ce serveur, ou son prix a monté depuis. Personne ne peut l'ouvrir, et rien n'est payé. Appeler set_server avec la machine et une limite, capDay, dire le coût, et n'envoyer son confirm qu'après un oui clair."
       }
     },
@@ -12399,7 +12399,9 @@
           "additionalProperties": false,
           "required": [
             "at",
-            "creditsPerHour"
+            "creditsPerHour",
+            "creditsPerGibSent",
+            "diskCreditsPerMonth"
           ],
           "properties": {
             "at": {
@@ -12408,15 +12410,29 @@
             "creditsPerHour": {
               "type": "number",
               "minimum": 0
+            },
+            "creditsPerGibSent": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "diskCreditsPerMonth": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
             }
           },
-          "description": "When the user accepted the cost, and at which price. Null: no agreement.",
-          "x-fr": "Quand l'utilisateur a accepté le coût, et à quel prix. Null : pas d'accord."
+          "description": "When the user accepted the cost, and at which three prices. Null: no agreement.",
+          "x-fr": "Quand l'utilisateur a accepté le coût, et à quels trois prix. Null : pas d'accord."
         },
         "needsAgreement": {
           "type": "boolean",
-          "description": "true: the cost was never accepted, or it went up since. Nobody can open the server, and nothing is paid.",
-          "x-fr": "true : le coût n'a jamais été accepté, ou il a monté depuis. Personne ne peut ouvrir le serveur, et rien n'est payé."
+          "description": "true: the cost was never accepted, or one of its three prices went up since. Nobody can open the server, and nothing is paid.",
+          "x-fr": "true : le coût n'a jamais été accepté, ou l'un de ses trois prix a monté depuis. Personne ne peut ouvrir le serveur, et rien n'est payé."
         }
       }
     },
@@ -28615,7 +28631,9 @@
               "canManage": true,
               "agreement": {
                 "at": "$any",
-                "creditsPerHour": 0.25
+                "creditsPerHour": 0.25,
+                "creditsPerGibSent": 0.5,
+                "diskCreditsPerMonth": 0.25
               },
               "needsAgreement": false
             },
@@ -31786,7 +31804,9 @@
               "canManage": true,
               "agreement": {
                 "at": "$any",
-                "creditsPerHour": 0.25
+                "creditsPerHour": 0.25,
+                "creditsPerGibSent": 0.5,
+                "diskCreditsPerMonth": 0.25
               },
               "needsAgreement": false
             },
@@ -31846,7 +31866,9 @@
               "canManage": true,
               "agreement": {
                 "at": "$any",
-                "creditsPerHour": 0.25
+                "creditsPerHour": 0.25,
+                "creditsPerGibSent": 0.5,
+                "diskCreditsPerMonth": 0.25
               },
               "needsAgreement": false
             },
@@ -31900,7 +31922,9 @@
               "canManage": true,
               "agreement": {
                 "at": "$any",
-                "creditsPerHour": 0.25
+                "creditsPerHour": 0.25,
+                "creditsPerGibSent": 0.5,
+                "diskCreditsPerMonth": 0.25
               },
               "needsAgreement": false
             },
@@ -31964,7 +31988,9 @@
               "canManage": true,
               "agreement": {
                 "at": "$any",
-                "creditsPerHour": 0.25
+                "creditsPerHour": 0.25,
+                "creditsPerGibSent": 0.5,
+                "diskCreditsPerMonth": 0.25
               },
               "needsAgreement": false
             },
@@ -32014,7 +32040,9 @@
               "canManage": true,
               "agreement": {
                 "at": "$any",
-                "creditsPerHour": 0.25
+                "creditsPerHour": 0.25,
+                "creditsPerGibSent": 0.5,
+                "diskCreditsPerMonth": 0.25
               },
               "needsAgreement": false
             },
@@ -32064,7 +32092,9 @@
               "canManage": true,
               "agreement": {
                 "at": "$any",
-                "creditsPerHour": 0.25
+                "creditsPerHour": 0.25,
+                "creditsPerGibSent": 0.5,
+                "diskCreditsPerMonth": 0.25
               },
               "needsAgreement": false
             },
@@ -32115,7 +32145,9 @@
               "canManage": true,
               "agreement": {
                 "at": "$any",
-                "creditsPerHour": 0.25
+                "creditsPerHour": 0.25,
+                "creditsPerGibSent": 0.5,
+                "diskCreditsPerMonth": 0.25
               },
               "needsAgreement": false
             },
@@ -32168,7 +32200,9 @@
               "canManage": true,
               "agreement": {
                 "at": "$any",
-                "creditsPerHour": 0.25
+                "creditsPerHour": 0.25,
+                "creditsPerGibSent": 0.5,
+                "diskCreditsPerMonth": 0.25
               },
               "needsAgreement": false
             },

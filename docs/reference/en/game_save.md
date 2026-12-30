@@ -109,7 +109,7 @@ Create or rename a game, write its page (present), trash or restore it, accept a
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `server.none` | This game has no server for now: nothing to start, set or pay. A game has one when its project holds server code and its web version is online: game_save with share. Tell the user. |
 | `server.closed` | The hosting of servers is not open now. Nothing was started. Tell the user, give no date, and do not try again. |
-| `server.agreement_needed` | The user has not accepted the cost of this server yet, or its price went up since. Nobody can open it, and nothing is paid. Call set_server with the machine and a limit, capDay, tell the user the cost, and send its confirm only after a clear yes. |
+| `server.agreement_needed` | The user has not accepted the cost of this server yet, or one of its prices went up since. Nobody can open it, and nothing is paid. Call set_server with the machine and a limit, capDay, tell the user the cost, and send its confirm only after a clear yes. |
 | `server.price_changed` | The price changed since it was told. Nothing was set nor paid. Call again without confirm, tell the user the new cost, and wait for a clear yes. |
 | `server.price_missing` | This machine has no price yet, so nothing was started. It is not free. Offer one that has a price: game_list with server machines. |
 | `server.no_credits` | Not enough credits: the server stays closed, and its backups are kept. Tell the user, who buys credits on the site: account_get gives buy_url. Never buy for them. |
@@ -562,7 +562,9 @@ Result:
     "canManage": true,
     "agreement": {
       "at": "$any",
-      "creditsPerHour": 0.25
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
     },
     "needsAgreement": false
   },
@@ -631,7 +633,9 @@ Result:
     "canManage": true,
     "agreement": {
       "at": "$any",
-      "creditsPerHour": 0.25
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
     },
     "needsAgreement": false
   },
@@ -694,7 +698,9 @@ Result:
     "canManage": true,
     "agreement": {
       "at": "$any",
-      "creditsPerHour": 0.25
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
     },
     "needsAgreement": false
   },
@@ -767,7 +773,9 @@ Result:
     "canManage": true,
     "agreement": {
       "at": "$any",
-      "creditsPerHour": 0.25
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
     },
     "needsAgreement": false
   },
@@ -826,7 +834,9 @@ Result:
     "canManage": true,
     "agreement": {
       "at": "$any",
-      "creditsPerHour": 0.25
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
     },
     "needsAgreement": false
   },
@@ -885,7 +895,9 @@ Result:
     "canManage": true,
     "agreement": {
       "at": "$any",
-      "creditsPerHour": 0.25
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
     },
     "needsAgreement": false
   },
@@ -945,7 +957,9 @@ Result:
     "canManage": true,
     "agreement": {
       "at": "$any",
-      "creditsPerHour": 0.25
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
     },
     "needsAgreement": false
   },
@@ -1007,7 +1021,9 @@ Result:
     "canManage": true,
     "agreement": {
       "at": "$any",
-      "creditsPerHour": 0.25
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
     },
     "needsAgreement": false
   },

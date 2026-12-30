@@ -562,7 +562,9 @@ Résultat :
     "canManage": true,
     "agreement": {
       "at": "$any",
-      "creditsPerHour": 0.25
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
     },
     "needsAgreement": false
   },
@@ -631,7 +633,9 @@ Résultat :
     "canManage": true,
     "agreement": {
       "at": "$any",
-      "creditsPerHour": 0.25
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
     },
     "needsAgreement": false
   },
@@ -694,7 +698,9 @@ Résultat :
     "canManage": true,
     "agreement": {
       "at": "$any",
-      "creditsPerHour": 0.25
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
     },
     "needsAgreement": false
   },
@@ -767,7 +773,9 @@ Résultat :
     "canManage": true,
     "agreement": {
       "at": "$any",
-      "creditsPerHour": 0.25
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
     },
     "needsAgreement": false
   },
@@ -826,7 +834,9 @@ Résultat :
     "canManage": true,
     "agreement": {
       "at": "$any",
-      "creditsPerHour": 0.25
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
     },
     "needsAgreement": false
   },
@@ -885,7 +895,9 @@ Résultat :
     "canManage": true,
     "agreement": {
       "at": "$any",
-      "creditsPerHour": 0.25
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
     },
     "needsAgreement": false
   },
@@ -945,7 +957,9 @@ Résultat :
     "canManage": true,
     "agreement": {
       "at": "$any",
-      "creditsPerHour": 0.25
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
     },
     "needsAgreement": false
   },
@@ -1007,7 +1021,9 @@ Résultat :
     "canManage": true,
     "agreement": {
       "at": "$any",
-      "creditsPerHour": 0.25
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
     },
     "needsAgreement": false
   },
