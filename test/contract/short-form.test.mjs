@@ -391,6 +391,20 @@ test('x-short, refused: a tool that does not exist, or does not have the same wh
 	assert.deepEqual(findings(readTool({ ...other, ...sizes(short()) })), [])
 })
 
+test('x-short without a description: only for a field that the instructions name', () => {
+	const silent = sizes(short({ schema: { type: 'object' } }))
+	const tools = [readTool(silent), readTool({ name: 'job_get', category: 'jobs', ...silent })]
+	const findings = (text) =>
+		findingsOf({ tools, files: { 'instructions.en.md': text } })
+			.filter(({ rule }) => rule === 'short-form')
+			.map(({ file, message }) => [file, /"sizes"/.test(message)])
+	assert.deepEqual(findings('Sizes are in meters.'), [])
+	assert.deepEqual(findings('Resizes a model.'), [
+		['tools/assets/asset_get.tool.json', true],
+		['tools/jobs/job_get.tool.json', true]
+	])
+})
+
 for (const [name, [message, tool]] of Object.entries(refused)) {
 	test(`x-short, refused: ${name}`, () => {
 		const findings = findingsOf({ tools: [tool] })

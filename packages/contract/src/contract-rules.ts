@@ -3,7 +3,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import { citedTools, PRICE } from './cited.js'
 import { citedGuides, docIdOf } from './guide-rules.js'
-import { shortFormOf, visitSchemas, withShortForms } from './json-schema.js'
+import { mapSchemas, shortFormOf, visitSchemas, withShortForms } from './json-schema.js'
 import { hiddenBy, toolListEntry } from './listing.js'
 import { checkStudioUrls } from './studio-urls.js'
 import type { Contract, Finding, JsonSchema, Tool } from './types.js'
@@ -44,6 +44,7 @@ export function checkWhole(contract: Contract, state: ContractState): Finding[] 
 		...checkStudioUrls(contract),
 		...checkPairs(contract.tools.map(({ name }) => name)),
 		...checkWholeForms(contract.tools),
+		...checkSilentForms(contract),
 		...checkInstructions(contract, state.awaited),
 		...checkGuideLinks(contract),
 		...checkReleased(contract, state.version)
@@ -154,6 +155,29 @@ function checkWholeForms(tools: Tool[]): Finding[] {
 			file,
 			rule: 'short-form',
 			message: `a short form sends to ${name}, which does not have the whole form in its result`
+		}))
+	})
+}
+
+/** A short form without a description: nothing says how to read its field, unless the instructions name it. */
+function checkSilentForms({ tools, instructions }: Contract): Finding[] {
+	const words = new Set(instructions.toLowerCase().match(/[a-z0-9_]+/g))
+	return tools.flatMap(({ file, output }) => {
+		const silent = new Set<string>()
+		const visit = (schema: JsonSchema, field: string): JsonSchema => {
+			const short = shortFormOf(schema)
+			if (short && short.schema.description === undefined && !words.has(field.toLowerCase()))
+				silent.add(field)
+			const { properties, ...rest } = schema
+			for (const [name, child] of Object.entries(properties ?? {}))
+				visit(child as JsonSchema, name)
+			return mapSchemas(rest, (child) => visit(child, field))
+		}
+		visit(output, 'output')
+		return [...silent].map((field) => ({
+			file,
+			rule: 'short-form',
+			message: `the short form of "${field}" has no description: write one, or name "${field}" in the instructions`
 		}))
 	})
 }

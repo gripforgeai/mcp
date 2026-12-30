@@ -452,7 +452,7 @@ test('the instructions keep what an agent must know without reading a recipe', (
 	assert.match(instructions, /studio_open, if listed\. No job: look with asset_get\./)
 	assert.match(
 		instructions,
-		/Errors carry how_to_fix: do it, then retry\. Warnings never block\./
+		/Errors carry how_to_fix: do it before any retry\. Warnings never block\./
 	)
 	// Room is kept for the next change: the ceiling is not the target.
 	assert.ok([...instructions].length <= LIMITS.instructions - 10, [...instructions].length)
