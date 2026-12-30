@@ -812,6 +812,8 @@ export interface Shapes {
 			kind: "closing" | "auto" | "update" | "manual" | "restore"
 			sizeBytes: number
 			version: string | null
+			/** The number of that version, the one to say. Null: it is not kept any more. */
+			versionNumber: number | null
 			/** The one that the next opening brings back. */
 			current: boolean
 		})[]
@@ -920,6 +922,8 @@ export interface Shapes {
 		address: string | null
 		/** Version of the game that it runs. */
 		version: string | null
+		/** The number of that version, the one to say. Null: it is not kept any more. */
+		versionNumber: number | null
 		/** Null: not known. */
 		players: number | null
 		/** A decimal number. Null: no price yet, never free. */

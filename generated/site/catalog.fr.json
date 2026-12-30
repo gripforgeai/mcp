@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:156c53c84d016271d8d4a98ff7117603e6a09e99cfec1d41a8881d989182a036",
+  "fingerprint": "sha256:fd5499250e2866ff39f8a4f1444581b310d6bf76b105ba4e24d7aadb7f39ad5f",
   "language": "fr",
   "categories": [
     {
@@ -12348,6 +12348,7 @@
                   },
                   "address": "$any",
                   "version": "$any",
+                  "versionNumber": 3,
                   "players": 0,
                   "creditsPerHour": 0.25,
                   "canManage": true,
@@ -12539,6 +12540,7 @@
                       "kind": "closing",
                       "sizeBytes": 20480,
                       "version": "$any",
+                      "versionNumber": 3,
                       "current": true
                     },
                     {
@@ -12547,6 +12549,7 @@
                       "kind": "closing",
                       "sizeBytes": 16384,
                       "version": "$any",
+                      "versionNumber": 3,
                       "current": false
                     }
                   ]
@@ -15075,6 +15078,7 @@
                   },
                   "address": "$any",
                   "version": "$any",
+                  "versionNumber": 3,
                   "players": 0,
                   "creditsPerHour": 0.25,
                   "canManage": true,
@@ -15133,6 +15137,7 @@
                   },
                   "address": "$any",
                   "version": "$any",
+                  "versionNumber": 3,
                   "players": 0,
                   "creditsPerHour": 0.25,
                   "canManage": true,
@@ -15185,6 +15190,7 @@
                   },
                   "address": "$any",
                   "version": "$any",
+                  "versionNumber": 3,
                   "players": 0,
                   "creditsPerHour": 0.25,
                   "canManage": true,
@@ -15247,6 +15253,7 @@
                   },
                   "address": "$any",
                   "version": "$any",
+                  "versionNumber": 3,
                   "players": 0,
                   "creditsPerHour": 0.25,
                   "canManage": true,
@@ -15295,6 +15302,7 @@
                   },
                   "address": "$any",
                   "version": "$any",
+                  "versionNumber": 3,
                   "players": 2,
                   "creditsPerHour": 0.25,
                   "canManage": true,
@@ -15343,6 +15351,7 @@
                   },
                   "address": "$any",
                   "version": "$any",
+                  "versionNumber": 3,
                   "players": 2,
                   "creditsPerHour": 0.25,
                   "canManage": true,
@@ -15392,6 +15401,7 @@
                   },
                   "address": "$any",
                   "version": "$any",
+                  "versionNumber": 3,
                   "players": 0,
                   "creditsPerHour": 0.25,
                   "canManage": true,
@@ -15443,6 +15453,7 @@
                   },
                   "address": "$any",
                   "version": "$any",
+                  "versionNumber": 3,
                   "players": 0,
                   "creditsPerHour": 0.25,
                   "canManage": true,
