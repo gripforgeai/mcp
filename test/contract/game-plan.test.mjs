@@ -429,3 +429,51 @@ test('a step shows what to install and what to write, and each content is in the
 	assert.deepEqual(valuesOf(example('kits-only')).summary.steps, [])
 	assert.match(shape.properties.status.description, /steps, except for a part alone \(scope\)/)
 })
+
+test('what the user wants comes first: their plan kept, ours a help, nothing imposed, nothing added without a yes', () => {
+	const { steps, sections } = contract.guides.find(({ id }) => id === 'game')
+	const { text } = sections.find(({ id }) => id === 'what-the-user-wants')
+	for (const [said, words] of [
+		[
+			text.en,
+			[
+				/keep it as it is.*how to make it.*Suggestion.*How.*Useful kits/s,
+				/No plan.*propose one.*a help.*change/s,
+				/Impose nothing.*goal.*ending.*levels.*score.*difficulty.*maximum/s,
+				/Their request comes first.*`project\.gripforge`.*use the kits as much as you can.*exception.*Keys are written in the game/s,
+				/Nothing is added without their agreement/,
+				/whole and in their words.*`plan`.*`planJobId`/s,
+				/https:\/\/gripforge\.ai\/docs\/games\/kits\//
+			]
+		],
+		[
+			text.fr,
+			[
+				/le garder tel quel.*comment le réaliser.*Suggestion.*Comment.*Kits utiles/s,
+				/Pas de plan.*en proposer un.*une aide.*changer/s,
+				/Ne rien imposer.*but.*fin.*niveaux.*score.*difficulté.*maximum/s,
+				/Sa demande passe avant tout.*`project\.gripforge`.*utilise les kits au maximum.*exception.*Les touches s'écrivent dans le jeu/s,
+				/Rien n'est ajouté sans son accord/,
+				/entiers et dans ses mots.*`plan`.*`planJobId`/s,
+				/https:\/\/gripforge\.ai\/docs\/games\/kits\//
+			]
+		]
+	]) {
+		for (const word of words) assert.match(said, word)
+		// The essential kits, then the advised ones, by their name.
+		for (const kit of [
+			...['game.engine', 'core.input', 'core.camera', 'core.light', 'core.webui'],
+			...['core.settings', 'menu.main', 'asset.preload', 'core.scene', 'core.render'],
+			...['input.virtual_joypad', 'settings.graphics', 'settings.input', 'core.physics'],
+			...['core.audio', 'audio.cues', 'core.animation', 'core.i18n', 'render.post']
+		])
+			assert.ok(said.includes(`\`${kit}\``), kit)
+	}
+	// The first calls of the recipe send the agent there, and none of its words binds the user to our plan.
+	for (const { text: step } of steps.slice(0, 2))
+		for (const said of [step.en, step.fr]) assert.ok(said.includes('`what-the-user-wants`'))
+	const all = JSON.stringify([steps, sections])
+	assert.doesNotMatch(all, /that this game really needs|every check must be true/)
+	assert.match(plan.input.properties.plan.description, /agreed to.*whole.*never rewritten/)
+	assert.match(plan.input.properties.plan['x-fr'], /accept.*entier.*jamais réécrit/)
+})

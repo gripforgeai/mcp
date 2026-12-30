@@ -287,6 +287,9 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Added: the manifest gives the ceilings of `tools/list` in `limits`, so that a server checks its own list with the same numbers.
 - Fixed: the studio window is waited for 35 seconds instead of 15, when the browser starts slowly. It was closed, and the user got the link.
 - Added: `game_save` with `preview` gives a free link of one hour to try a game without putting it online.
+- Changed: the recipe of a game puts what the user wants first. Their own plan is kept as it is, ours is a help, nothing is
+  imposed and nothing is added without their agreement. It names the essential and the advised kits, and says that their
+  request and the plan they agreed to go whole to the creation, in `prompt` and `plan` of `game_plan`.
 
 ## 0.1.168
 
