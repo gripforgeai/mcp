@@ -5,7 +5,7 @@ The package [@gripforgeai/mcp](../../packages/mcp/README.md) gives two commands,
 - `gripforge-mcp`, without argument, is what an agent starts;
 - `gripforge <command>` is for you, or for a script.
 
-> From the [archive](../../packages/mcp/zip/README.md), write `node <folder>/gripforge-mcp/gripforge-mcp.mjs` in place of
+> From the [archive of version 1.0.0](https://media.gripforge.ai/mcp/v1.0.0/gripforge-mcp-1.0.0.zip), once [unzipped](../../packages/mcp/zip/README.md), write `node <folder>/gripforge-mcp/gripforge-mcp.mjs` in place of
 > `gripforge`. From the source, after `npm ci` and `npm run build`, write
 > `node <repository>/packages/mcp/bin/gripforge-mcp.js`. The package is not on npm yet: once it is,
 > `npm install -g @gripforgeai/mcp` will give the command.
@@ -84,7 +84,7 @@ An agent, or a command of the SDK, gives its own exit code.
 Le paquet [@gripforgeai/mcp](../../packages/mcp/README.md) donne deux commandes, qui sont le même programme : `gripforge-mcp`,
 sans argument, est ce que lance un agent ; `gripforge <commande>` est pour vous, ou pour un script.
 
-> Depuis l'[archive](../../packages/mcp/zip/README.fr.md), écrire `node <dossier>/gripforge-mcp/gripforge-mcp.mjs` à la place de
+> Depuis l'[archive de la version 1.0.0](https://media.gripforge.ai/mcp/v1.0.0/gripforge-mcp-1.0.0.zip), une fois [dézippée](../../packages/mcp/zip/README.fr.md), écrire `node <dossier>/gripforge-mcp/gripforge-mcp.mjs` à la place de
 > `gripforge`. Depuis les sources, après `npm ci` et `npm run build`, écrire
 > `node <dépôt>/packages/mcp/bin/gripforge-mcp.js`. Le paquet n'est pas encore sur npm : une fois qu'il y sera,
 > `npm install -g @gripforgeai/mcp` donnera la commande.

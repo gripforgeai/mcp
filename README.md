@@ -20,6 +20,16 @@ This is the public home of `@gripforgeai/mcp`, the client that connects an AI ag
 - `smithery.yaml`, `glama.json` and `Dockerfile` still describe the previous version.
   The `Dockerfile` does not build on this branch, since it copies the previous code.
 
+## Install version 1.0.0
+
+- [gripforge-mcp-1.0.0.zip](https://media.gripforge.ai/mcp/v1.0.0/gripforge-mcp-1.0.0.zip): the local program. It only needs Node.js 22.13 or later.
+  [How to use it](packages/mcp/zip/README.md).
+- [gripforge-studio-window-1.0.0-linux-x64.zip](https://media.gripforge.ai/mcp/v1.0.0/gripforge-studio-window-1.0.0-linux-x64.zip): the
+  studio window, for Linux x64 only. You can do without it: the agent then gives you a link to the studio.
+  [Where to put it](packages/mcp/zip/studio-window/README.md).
+
+[latest.json](https://media.gripforge.ai/mcp/latest.json) gives the current version, with the size and the SHA-256 of each archive.
+
 ## What is in this repository
 
 | Folder                            | Content                                                        |
