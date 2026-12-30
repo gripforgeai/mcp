@@ -14,7 +14,8 @@ export const TEXTS = {
 		state: 'State',
 		states: { stable: 'Available', preview: 'Preview', planned: 'Planned' },
 		notice: {
-			preview: '**Preview.** This tool may still change.',
+			preview:
+				'**Preview.** Not open to everyone yet: it works only once it is in your list. It may still change.',
 			planned: '**Planned.** This tool is not available yet.'
 		},
 		deprecated: ({ since, link }) => `**Deprecated** since ${since}. Use ${link}.`,
@@ -145,7 +146,8 @@ export const TEXTS = {
 		state: 'État',
 		states: { stable: 'Disponible', preview: 'Aperçu', planned: 'Prévu' },
 		notice: {
-			preview: '**Aperçu.** Cet outil peut encore changer.',
+			preview:
+				"**Aperçu.** Pas encore ouvert à tous : cet outil ne marche que s'il figure dans votre liste. Il peut encore changer.",
 			planned: "**Prévu.** Cet outil n'est pas encore disponible."
 		},
 		deprecated: ({ since, link }) => `**Déprécié** depuis la ${since}. Utiliser ${link}.`,

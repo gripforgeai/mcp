@@ -4,7 +4,7 @@
 
 **Publish a game**
 
-> **Preview.** This tool may still change.
+> **Preview.** Not open to everyone yet: it works only once it is in your list. It may still change.
 
 Publish a game as it is now: a numbered version, one archive with the targets asked for. Always in credits: tell the cost per target, get a clear yes from the user, then call again with confirm. Then job_get; web ready: offer game_save share. Recipe: mcp/guides/game.
 

@@ -4,7 +4,7 @@
 
 **Plan a game**
 
-> **Preview.** This tool may still change.
+> **Preview.** Not open to everyone yet: it works only once it is in your list. It may still change.
 
 Plan a game before making it: suggests templates and kits, then composes the plan from your choices. Then job_get. Questions and calculated plans are free; with the subscription, ask nothing. A cost to confirm needs a clear yes from the user. Recipe: mcp/guides/game.
 

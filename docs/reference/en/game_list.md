@@ -4,7 +4,7 @@
 
 **List games, or read one**
 
-> **Preview.** This tool may still change.
+> **Preview.** Not open to everyone yet: it works only once it is in your list. It may still change.
 
 Games that the user keeps on GripForge. With game_id: that game in full, with the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.
 

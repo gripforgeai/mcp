@@ -4,7 +4,7 @@
 
 **Prendre un jeu sur ce poste, le renvoyer**
 
-> **Aperçu.** Cet outil peut encore changer.
+> **Aperçu.** Pas encore ouvert à tous : cet outil ne marche que s'il figure dans votre liste. Il peut encore changer.
 
 Prend un jeu de GripForge sur ce poste et renvoie les changements, avec Git : clone dans un nouveau dossier, pull, push. Avec l'abonnement, ou le jeu débloqué. Ne remplace jamais un changement fait d'un côté ou de l'autre. Recette : mcp/guides/game.
 
