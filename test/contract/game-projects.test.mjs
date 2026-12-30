@@ -401,11 +401,11 @@ test('what is seen by everybody needs the scope publish too: share, and present 
 	assert.equal(access.scope, 'write')
 	assert.match(
 		input.properties.command.description,
-		/^share: needs the publish scope\. stop: its build\. set_, start_server: spend too\.$/
+		/^share: needs the publish scope\. stop: its build\. set_, start_server: spend too\./
 	)
 	assert.match(
 		input.properties.command['x-fr'],
-		/^share : portée publish en plus\. stop : la construction en cours/
+		/^share : portée publish en plus\. stop : la construction\./
 	)
 	const { text } = recipe.sections.find((part) => part.id === 'publish-the-game')
 	assert.match(text.en, /key also needs the scope `publish`; `unshare` does not/)

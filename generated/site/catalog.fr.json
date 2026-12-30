@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:72e650bdcade47fc0ecf2e4036436a942a6a7fb950fff36eb5d652fd521b12f5",
+  "fingerprint": "sha256:9c0812154ae4949b8f19d05fe17bf9661d0fa2468d7d8cb4138044d747527e02",
   "language": "fr",
   "categories": [
     {
@@ -11842,7 +11842,7 @@
               "name": "server",
               "type": "\"state\" | \"machines\" | \"usage\" | \"logs\" | \"backups\"",
               "required": false,
-              "description": "Avec game_id : ce qui est à lire de son serveur, à la place de details."
+              "description": "Avec game_id : ce qui est à lire de son serveur, à la place de details. Peut-être pas encore ouvert : si server.closed, le dire et s'arrêter."
             },
             {
               "name": "backup_id",
@@ -14322,7 +14322,7 @@
               "name": "command",
               "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\" | \"share\" | \"unshare\" | \"stop\" | \"set_server\" | \"start_server\" | \"stop_server\" | \"back_up_server\" | \"restore_server\"",
               "required": true,
-              "description": "share : portée publish en plus. stop : la construction en cours, lancée d'ici ou du site. set_server, start_server : portée spend en plus."
+              "description": "share : portée publish en plus. stop : la construction. set_, start_server : spend aussi. …_server : peut-être pas ouvert ; si server.closed, le dire, arrêter."
             },
             {
               "name": "game_id",

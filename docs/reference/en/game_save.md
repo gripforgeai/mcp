@@ -23,7 +23,7 @@ Create or rename a game, write its page (present), trash or restore it, accept a
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare" \| "stop" \| "set_server" \| "start_server" \| "stop_server" \| "back_up_server" \| "restore_server"` | yes | share: needs the publish scope. stop: its build. set\_, start_server: spend too. |
+| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare" \| "stop" \| "set_server" \| "start_server" \| "stop_server" \| "back_up_server" \| "restore_server"` | yes | share: needs the publish scope. stop: its build. set\_, start_server: spend too. …\_server may not be open yet: on server.closed, tell the user, stop. |
 | `game_id` | `string` | no | From game_list. All but create. |
 | `name` | `string` | no | create, rename. |
 | `branch` | `string` | no | accept: branch to merge. |

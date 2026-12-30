@@ -58,8 +58,8 @@
           "back_up_server",
           "restore_server"
         ],
-        "description": "share: needs the publish scope. stop: its build. set_, start_server: spend too.",
-        "x-fr": "share : portée publish en plus. stop : la construction en cours, lancée d'ici ou du site. set_server, start_server : portée spend en plus."
+        "description": "share: needs the publish scope. stop: its build. set_, start_server: spend too. …_server may not be open yet: on server.closed, tell the user, stop.",
+        "x-fr": "share : portée publish en plus. stop : la construction. set_, start_server : spend aussi. …_server : peut-être pas ouvert ; si server.closed, le dire, arrêter."
       },
       "game_id": {
         "type": "string",

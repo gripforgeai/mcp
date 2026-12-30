@@ -24,7 +24,7 @@ Games kept on GripForge. With game_id: one in full, with its prices, or its host
 | --- | --- | --- | --- |
 | `game_id` | `string` | no | The game to read. Left out: the list. |
 | `trashed` | `boolean` | no | true: the trash, kept 30 days. |
-| `server` | `"state" \| "machines" \| "usage" \| "logs" \| "backups"` | no | With game_id: its server. |
+| `server` | `"state" \| "machines" \| "usage" \| "logs" \| "backups"` | no | With game_id: its server. May not be open yet: on server.closed, tell the user, stop. |
 | `backup_id` | `string` | no | With backups: a link to it. |
 | `cursor` | `string` | no | The last next_cursor. |
 

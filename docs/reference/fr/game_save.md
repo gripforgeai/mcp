@@ -23,7 +23,7 @@ Crée ou renomme un jeu, écrit sa page (present), le met à la corbeille ou l'e
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare" \| "stop" \| "set_server" \| "start_server" \| "stop_server" \| "back_up_server" \| "restore_server"` | oui | share : portée publish en plus. stop : la construction en cours, lancée d'ici ou du site. set_server, start_server : portée spend en plus. |
+| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare" \| "stop" \| "set_server" \| "start_server" \| "stop_server" \| "back_up_server" \| "restore_server"` | oui | share : portée publish en plus. stop : la construction. set\_, start_server : spend aussi. …\_server : peut-être pas ouvert ; si server.closed, le dire, arrêter. |
 | `game_id` | `string` | non | Lu dans game_list. Tout sauf create. |
 | `name` | `string` | non | create, rename. |
 | `branch` | `string` | non | accept : branche à fusionner. |

@@ -132,6 +132,17 @@ test('each refusal of the server has its text, and none sends an agent to buy or
 	assert.match(fix('server.price_missing').en, /not free/)
 })
 
+test('an agent reads that the hosting may be closed before it chooses, not only in a refusal', () => {
+	for (const argument of [act.input.properties.command, read.input.properties.server]) {
+		assert.match(
+			argument.description,
+			/[Mm]ay not be open yet: on server\.closed, tell the user, stop\./
+		)
+		assert.match(argument['x-fr'], /[Pp]eut-être pas (?:encore )?ouvert/)
+		assert.match(argument['x-fr'], /si server\.closed, le dire/)
+	}
+})
+
 test('the recipe says what is told before a yes, how to stop, and what can be lost', () => {
 	for (const text of Object.values(section))
 		for (const word of [

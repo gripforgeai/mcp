@@ -55,8 +55,8 @@
       "server": {
         "type": "string",
         "enum": ["state", "machines", "usage", "logs", "backups"],
-        "description": "With game_id: its server.",
-        "x-fr": "Avec game_id : ce qui est à lire de son serveur, à la place de details."
+        "description": "With game_id: its server. May not be open yet: on server.closed, tell the user, stop.",
+        "x-fr": "Avec game_id : ce qui est à lire de son serveur, à la place de details. Peut-être pas encore ouvert : si server.closed, le dire et s'arrêter."
       },
       "backup_id": {
         "type": "string",

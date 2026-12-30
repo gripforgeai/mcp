@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:72e650bdcade47fc0ecf2e4036436a942a6a7fb950fff36eb5d652fd521b12f5",
+  "fingerprint": "sha256:9c0812154ae4949b8f19d05fe17bf9661d0fa2468d7d8cb4138044d747527e02",
   "version": "1.0.0-dev.0",
   "limits": {
     "hostedTools": 35,
@@ -28099,8 +28099,8 @@
               "logs",
               "backups"
             ],
-            "description": "With game_id: its server.",
-            "x-fr": "Avec game_id : ce qui est à lire de son serveur, à la place de details."
+            "description": "With game_id: its server. May not be open yet: on server.closed, tell the user, stop.",
+            "x-fr": "Avec game_id : ce qui est à lire de son serveur, à la place de details. Peut-être pas encore ouvert : si server.closed, le dire et s'arrêter."
           },
           "backup_id": {
             "type": "string",
@@ -31157,8 +31157,8 @@
               "back_up_server",
               "restore_server"
             ],
-            "description": "share: needs the publish scope. stop: its build. set_, start_server: spend too.",
-            "x-fr": "share : portée publish en plus. stop : la construction en cours, lancée d'ici ou du site. set_server, start_server : portée spend en plus."
+            "description": "share: needs the publish scope. stop: its build. set_, start_server: spend too. …_server may not be open yet: on server.closed, tell the user, stop.",
+            "x-fr": "share : portée publish en plus. stop : la construction. set_, start_server : spend aussi. …_server : peut-être pas ouvert ; si server.closed, le dire, arrêter."
           },
           "game_id": {
             "type": "string",
