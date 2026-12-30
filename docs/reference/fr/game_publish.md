@@ -24,7 +24,7 @@ Publie un jeu tel qu'il est maintenant : une version numérotée, une seule arch
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `game_id` | `string` | oui | Lu dans game_list. |
-| `targets` | `("web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab" \| "server")[]` | oui | Seulement celles que l'utilisateur demande, parmi les available de game_list. apk, aab : Android. server : son serveur en ligne. |
+| `targets` | `("web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab" \| "server")[]` | oui | Seulement celles que l'utilisateur demande, parmi les available de game_list. apk, aab : Android. |
 | `confirm` | `string` | non | Comme dans generation_start, pour 15 minutes : seulement après un oui clair de l'utilisateur au coût. |
 
 ## Résultat

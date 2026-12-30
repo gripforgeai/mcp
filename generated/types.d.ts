@@ -2087,7 +2087,7 @@ export interface Tools {
 		input: {
 			/** From game_list. */
 			game_id: string
-			/** Only those the user asks for, available in game_list. apk, aab: Android. server: its server. */
+			/** Only those the user asks for, available in game_list. apk, aab: Android. */
 			targets: ("web" | "windows" | "macos" | "linux" | "apk" | "aab" | "server")[]
 			/** As in generation_start, 15 minutes, after a clear yes to the cost. */
 			confirm?: string

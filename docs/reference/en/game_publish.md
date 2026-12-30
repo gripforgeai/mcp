@@ -24,7 +24,7 @@ Publish a game as it is now: a numbered version, one archive with the targets as
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `game_id` | `string` | yes | From game_list. |
-| `targets` | `("web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab" \| "server")[]` | yes | Only those the user asks for, available in game_list. apk, aab: Android. server: its server. |
+| `targets` | `("web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab" \| "server")[]` | yes | Only those the user asks for, available in game_list. apk, aab: Android. |
 | `confirm` | `string` | no | As in generation_start, 15 minutes, after a clear yes to the cost. |
 
 ## Result

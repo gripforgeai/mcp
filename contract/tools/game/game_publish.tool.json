@@ -49,8 +49,8 @@
           "type": "string",
           "enum": ["web", "windows", "macos", "linux", "apk", "aab", "server"]
         },
-        "description": "Only those the user asks for, available in game_list. apk, aab: Android. server: its server.",
-        "x-fr": "Seulement celles que l'utilisateur demande, parmi les available de game_list. apk, aab : Android. server : son serveur en ligne."
+        "description": "Only those the user asks for, available in game_list. apk, aab: Android.",
+        "x-fr": "Seulement celles que l'utilisateur demande, parmi les available de game_list. apk, aab : Android."
       },
       "confirm": {
         "type": "string",

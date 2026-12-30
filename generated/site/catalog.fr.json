@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:935415a20eeae9567bd4933e059e3cc5857ef90b794b2911cef7053ca0dab97a",
+  "fingerprint": "sha256:8497e2dbf8e91167c4896cff0a6fc631f9fd27da53cdf2bccc559df74eccc60a",
   "language": "fr",
   "categories": [
     {
@@ -13836,7 +13836,7 @@
               "name": "targets",
               "type": "(\"web\" | \"windows\" | \"macos\" | \"linux\" | \"apk\" | \"aab\" | \"server\")[]",
               "required": true,
-              "description": "Seulement celles que l'utilisateur demande, parmi les available de game_list. apk, aab : Android. server : son serveur en ligne."
+              "description": "Seulement celles que l'utilisateur demande, parmi les available de game_list. apk, aab : Android."
             },
             {
               "name": "confirm",
