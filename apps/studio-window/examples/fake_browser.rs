@@ -19,6 +19,8 @@ struct Fake {
 	downloads: Option<PathBuf>,
 	/// The page tells its events: a real one only does once it has answered.
 	listens: Arc<AtomicBool>,
+	/// The busy page has made the program wait once.
+	listened: bool,
 	/// What the program must still do before the user closes the window.
 	expected: Vec<&'static str>,
 }
@@ -59,6 +61,7 @@ fn main() {
 		address: String::new(),
 		downloads: None,
 		listens: Arc::default(),
+		listened: false,
 		expected: vec![],
 	};
 	let mut input = BufReader::new(input);
@@ -140,6 +143,17 @@ impl Fake {
 			self.closes_later();
 			return;
 		}
+		let expression = message["params"]["expression"].as_str().unwrap_or_default();
+		let asks_card = expression.contains("requestAdapter");
+		if self.incident == "silent-adapter" && asks_card {
+			self.closes_later();
+			return;
+		}
+		if self.incident == "busy-page" && method == "Runtime.evaluate" && !self.listened {
+			self.listened = true;
+			// Longer than what the program waits for the card.
+			std::thread::sleep(std::time::Duration::from_secs(6));
+		}
 		// A refused window. A real one that is closed before this answer leaves the page frozen.
 		if method == "Runtime.runIfWaitingForDebugger" && message["sessionId"] == "session-2" {
 			if self.incident == "wanders" {
@@ -152,11 +166,13 @@ impl Fake {
 			"Browser.getVersion" => json!({ "product": "Chrome/159.0.8100.0" }),
 			"Page.navigate" if self.incident == "unreachable" => json!({ "errorText": "net::ERR" }),
 			"Page.createIsolatedWorld" => json!({ "executionContextId": 7 }),
-			"Runtime.evaluate" => json!({ "result": { "value": {
+			"Runtime.evaluate" if asks_card => json!({ "result": { "value": {
 				"webgpu": { "vendor": "nvidia", "architecture": "a", "description": "", "software": false },
 				"webgl": "ANGLE (NVIDIA)",
-				"http_status": 200,
 			} } }),
+			"Runtime.evaluate" if expression.contains("responseStatus") => {
+				json!({ "result": { "value": 200 } })
+			}
 			"SystemInfo.getInfo" => {
 				json!({ "gpu": { "auxAttributes": { "glRenderer": "ANGLE" } } })
 			}

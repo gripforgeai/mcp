@@ -59,6 +59,32 @@ fn a_card_that_does_not_answer_does_not_hide_the_page() {
 	assert!(outcome.events[1]["adapter"]["browser"].is_null());
 }
 
+/// The answer of the server is known long before the card says its name.
+#[test]
+fn a_card_that_never_answers_the_page_does_not_hide_its_status() {
+	let home = Home::new();
+	let outcome = run(home.open("silent-adapter", &[]), ADDRESS);
+	assert_eq!(
+		(outcome.code, outcome.types()),
+		(Some(0), vec!["opened", "loaded", "closed"])
+	);
+	assert_eq!(outcome.events[1]["http_status"], 200);
+	assert!(outcome.events[1]["adapter"]["webgl"].is_null());
+}
+
+/// The delay is for the card: it does not start before the page has answered.
+#[test]
+fn a_page_that_is_busy_once_loaded_still_tells_its_status() {
+	let home = Home::new();
+	let outcome = run(home.open("busy-page", &[]), ADDRESS);
+	assert_eq!(
+		(outcome.code, outcome.types()),
+		(Some(0), vec!["opened", "loaded", "closed"])
+	);
+	assert_eq!(outcome.events[1]["http_status"], 200);
+	assert_eq!(outcome.events[1]["adapter"]["nvidia"], true);
+}
+
 #[test]
 fn the_address_waits_for_a_page_that_is_slow_to_start() {
 	let home = Home::new();
