@@ -28,10 +28,9 @@ your own diff.
 
 ## State of the project
 
-The repository is being rebuilt. The tools of version 1.0.0 are declared as stable: the server that comes with that
-version answers each of them, and its tests play the examples of the contract. The local program is there too: it
-passes calls on, sends files, saves assets, and installs and runs the SDK of games. **Version 1.0.0 is not out yet**, neither the package nor the
-server. Do not document, announce or imply a feature that is not in the code. A tool declared as planned appears in
+Version 1.0.0 is out, as an archive: the package is not on npm yet. Its tools are declared as stable: the server
+answers each of them, and its tests play the examples of the contract. The local program
+passes calls on, sends files, saves assets, and installs and runs the SDK of games. Do not document, announce or imply a feature that is not in the code. A tool declared as planned appears in
 the reference, marked as such.
 
 ## Where things live
