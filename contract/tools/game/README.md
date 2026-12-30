@@ -85,6 +85,8 @@ Four tools, and no more: reading, changing, publishing, and the folder of the co
   own for a full page: `game_presentation.media_limit`. The page is kept beside the game: no cost, no version, nothing to publish again. An image
   taken off is deleted for good, which is why `game_save` says it is destructive. Fixtures of `games`: `$fixture.gamemedia` and
   `$fixture.gamemedia2` are two images of the page of `$fixture.game`.
+- **`game.summary_suggested`.** A warning of `share`: the game has no summary, and `message` suggests the first sentence of the request that
+  made it. A request can hold something personal, so the server never writes it by itself: only `present`, once the user has read it.
 - **`sources`**, in `game_plan` and `game.build`: other games and assets of the user to draw from. Read, never changed.
 - **Online.** Publishing gives the archive, and the agent then offers `share`: nothing goes online by itself. `game_save` with `share` puts the web version of the game online, `unshare` takes it off: both are
   free, and both wait for a clear yes. `share` makes the game public, so the key also needs the scope `publish`; so does `present` while the game is online, as everybody sees its page. `unshare` stays in `write`. `play_url` is null as long as the game is not online. `studio.web_missing`: the web version of the game as

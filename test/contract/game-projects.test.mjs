@@ -486,6 +486,17 @@ test('what is simpler is told as a warning when nothing is to confirm, and nothi
 	assert.match(fr, /Rien n'est bloqué.*sans rien demander/)
 })
 
+test('a summary taken from the request is suggested, never public before the user has read it', () => {
+	assert.ok(tool('game_save').errors.includes('game.summary_suggested'))
+	const { en, fr } = contract.errors.find(
+		({ code }) => code === 'game.summary_suggested'
+	).how_to_fix
+	assert.match(en, /it is not public\. Show it to them.*only as they accept or correct it/)
+	assert.match(fr, /elle n'est pas publique\. La lui montrer.*seulement telle qu'il l'accepte/)
+	const { text } = recipe.sections.find(({ text }) => text.en.includes('`details.page`'))
+	for (const one of Object.values(text)) assert.match(one, /game\.summary_suggested/)
+})
+
 test('the branch of the examples is at one commit', () => {
 	const { branches } = tool('game_list').examples.find(({ id }) => id === 'one').output.details
 	assert.equal(

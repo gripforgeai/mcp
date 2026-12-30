@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:c959c7b53dc936e321a27eb93be1d21d0ca6e4bf7bd9df37ae7aa771db9da34c",
+  "fingerprint": "sha256:98edbabb74e498a727c2533efca527d54742466b43ccad806a42d169270b2d43",
   "language": "en",
   "categories": [
     {
@@ -14325,6 +14325,10 @@
             {
               "code": "upload.content_refused",
               "how_to_fix": "The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media."
+            },
+            {
+              "code": "game.summary_suggested",
+              "how_to_fix": "The game is online, without a sentence to introduce it. message suggests one, taken from the request of the user: it is not public. Show it to them, since it can hold something personal. Write it with game_save, the command present and page.summary, only as they accept or correct it. If they do not want it, write nothing."
             },
             {
               "code": "studio.share_unavailable",
