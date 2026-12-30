@@ -291,8 +291,8 @@ standard input (-).
 What costs, invites or deletes is announced first, and nothing is done. In a terminal, you are asked for your yes. In a
 script, the exit code is 3: call again with the same arguments and the "confirm" of the answer. --yes does not replace it.
 A tool that publishes, changes what pays, the current version or the licenses of an asset, or a file of yours, asks before.
-The same to remove an image, and to share a game, stop sharing it, put it in the trash, take it back to a version or merge a
-branch into it. --yes answers in a script.
+The same to remove an image, to move assets to another project or out of theirs, and to share a game, stop sharing it, put it
+in the trash, take it back to a version or merge a branch into it. --yes answers in a script.
 
 When a game is served or a studio window is open, the command stays until it is stopped or closed.
 
@@ -307,8 +307,8 @@ Exit codes: 0 done, 1 refused or failed, 2 badly written, 3 waits for your yes, 
 Ce qui coûte, invite ou supprime est d'abord annoncé, et rien n'est fait. Dans un terminal, votre oui est demandé. Dans un
 script, le code de sortie est 3 : relancer avec les mêmes arguments et le « confirm » de la réponse. --yes ne le remplace pas.
 Un outil qui publie, change ce qui paie, la version courante ou les licences d'un asset, ou un fichier à vous, demande avant.
-De même pour retirer une image, et pour mettre un jeu en ligne, l'en retirer, le mettre à la corbeille, le ramener à une
-version ou y fusionner une branche. --yes répond dans un script.
+De même pour retirer une image, ranger des assets dans un autre projet ou les sortir du leur, et pour mettre un jeu en ligne,
+l'en retirer, le mettre à la corbeille, le ramener à une version ou y fusionner une branche. --yes répond dans un script.
 
 Quand un jeu est servi ou qu'une fenêtre de studio est ouverte, la commande reste jusqu'à leur arrêt.
 

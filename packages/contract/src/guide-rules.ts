@@ -52,7 +52,10 @@ const CALLS_WITH_YES: Record<string, (given: Record<string, unknown>) => boolean
 	asset_update: ({ licenses, media }) => licenses !== undefined || removesOne(media),
 	game_save: ({ command, page }) =>
 		GAME_COMMANDS_WITH_YES.includes(String(command)) ||
-		(isObject(page) && removesOne(page.media))
+		(isObject(page) && removesOne(page.media)),
+	// Moved into another project or into none, an asset leaves the one where it was, and the call does not say which: a pack
+	// can no longer be changed once its items are apart.
+	project_save: ({ asset_ids }) => asset_ids !== undefined
 }
 
 /** An image taken off a page is deleted for good. */

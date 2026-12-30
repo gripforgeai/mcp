@@ -56,7 +56,7 @@ Any other word goes to the SDK, with its arguments, its outputs and its exit cod
   nothing is done and the exit code is 3: call again with the same arguments and the `confirm` of the answer. `--yes` does not
   replace it;
 - a tool that publishes, or changes what pays, the current version or the licenses of an asset, or a file of yours, asks before it
-  is called. The same to remove an image from a page, and to share a game, stop sharing it, put it in the trash, take it back to a
+  is called. The same to remove an image from a page, to move assets to another project or out of theirs, and to share a game, stop sharing it, put it in the trash, take it back to a
   version or merge a branch into it. In a script, `--yes` answers.
 
 As for an agent, a generation starts at once when the weekly usage of your subscription pays for it.
@@ -118,7 +118,7 @@ de l'agent, s'en passe. Codex n'a de place que pour un seul texte de ce genre : 
   n'est fait et le code de sortie est 3 : relancer avec les mêmes arguments et le `confirm` de la réponse. `--yes` ne le remplace
   pas.
 - Un outil qui publie, ou change ce qui paie, la version courante ou les licences d'un asset, ou un fichier à vous, demande avant
-  l'appel. De même pour retirer une image d'une page, et pour mettre un jeu en ligne, l'en retirer, le mettre à la corbeille, le
+  l'appel. De même pour retirer une image d'une page, ranger des assets dans un autre projet ou les sortir du leur, et pour mettre un jeu en ligne, l'en retirer, le mettre à la corbeille, le
   ramener à une version ou y fusionner une branche. Dans un script, `--yes` répond.
 
 Comme pour un agent, une génération part tout de suite quand l'usage hebdomadaire de votre abonnement la paie. Les arguments sont un

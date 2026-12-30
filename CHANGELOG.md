@@ -274,7 +274,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   start `claude` or `codex` connected, install the SDK of games and run its commands with `sdk`, list the `tools` and `call` one with the
   same confirmations as an agent, and `doctor`. Help in English and in French, `--json`, exit codes.
 - Changed: `gripforge call` and the recipes ask for a clear yes before `share`, `unshare`, `trash`, `roll_back` and `accept` of `game_save`,
-  before `asset_update` changes the licenses, and before either takes an image off a page, as their descriptions already said.
+  before `asset_update` changes the licenses, before either takes an image off a page, and before `project_save` moves assets, which leave
+  the project where they were, as their descriptions already said. `gripforge help call` lists them.
 - Fixed: Ctrl+C reached twice the program started by `gripforge sdk`, `claude` or `codex` when their input was a file or a pipe.
 - Changed: `gripforge-mcp` with an argument, or typed in a terminal, runs as `gripforge` instead of waiting for an agent.
 - Fixed: `push` of `game_sync` gets Git LFS ready before Git reads any file. In a game that was empty when it was cloned, the first models went into

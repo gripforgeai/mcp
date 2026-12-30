@@ -251,6 +251,9 @@ test('the calls of a game and of an asset that decide for the user wait for a ye
 	assert.equal(asks('asset_update', { asset_id: 'a', licenses: ['cc0'] }), true)
 	// A new asset has no license yet: nothing is replaced.
 	assert.equal(asks('upload_finish', { upload_id: 'a', licenses: ['cc0'] }), false)
+	assert.equal(asks('project_save', { project_id: 'none', asset_ids: ['a'] }), true)
+	assert.equal(asks('project_save', { project_id: 'b', asset_ids: ['a'] }), true)
+	assert.equal(asks('project_save', { project_id: 'b', name: 'Castle' }), false)
 	// The command does not check the arguments before: the server refuses them.
 	for (const given of [{}, { page: null }, { page: { media: {} } }, { media: [null] }])
 		for (const name of ['game_save', 'asset_update']) assert.equal(asks(name, given), false)

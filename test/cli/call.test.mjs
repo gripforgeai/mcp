@@ -135,19 +135,25 @@ test('a yes that is no longer worth anything does not pass for done', async (t) 
 
 test('the yes that the contract asks of an agent is asked, and no other', async (t) => {
 	const error = () => ({ error: { code: 'asset.not_found' } })
-	const { env, calls } = await server(t, { account_update: error, asset_update: error })
+	const { env, calls } = await server(t, {
+		account_update: error,
+		asset_update: error,
+		project_save: error
+	})
 	const id = '0b8f2c1e-5a5d-4a57-9a52-7a3b1c9d2e4f'
 	for (const [name, input, exit] of [
 		['account_update', { spend_first: 'credits' }, 3],
 		['asset_update', { asset_id: id, current_version: 2 }, 3],
 		['asset_update', { asset_id: id, licenses: ['cc0'] }, 3],
 		['asset_update', { asset_id: id, media: [{ media_id: id, remove: true }] }, 3],
-		['asset_update', { asset_id: id, notes: 'Sword' }, 1]
+		['project_save', { project_id: 'none', asset_ids: [id] }, 3],
+		['asset_update', { asset_id: id, notes: 'Sword' }, 1],
+		['project_save', { name: 'Castle' }, 1]
 	]) {
 		const { code } = await gripforge(t, ['call', name, JSON.stringify(input)], { env })
 		assert.equal(code, exit, JSON.stringify(input))
 	}
-	assert.equal(calls.length, 1)
+	assert.equal(calls.length, 2)
 })
 
 test('a cost is announced, and nothing starts', async (t) => {
