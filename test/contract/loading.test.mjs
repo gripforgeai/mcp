@@ -20,7 +20,7 @@ test('the closed lists hold what the documentation says', () => {
 		['space', 'assets', 'create', 'studios', 'jobs', 'game', 'docs']
 	)
 	assert.equal(contract.verbs.length, 19)
-	assert.equal(contract.needs.length, 14)
+	assert.equal(contract.needs.length, 15)
 	assert.deepEqual(Object.keys(contract.shapes).sort(), [
 		'asset/asset',
 		'error/error',
@@ -55,6 +55,15 @@ test('the closed lists hold what the documentation says', () => {
 		'page/nextCursor',
 		'place/shown',
 		'project/project',
+		'server/backups',
+		'server/download',
+		'server/estimate',
+		'server/logs',
+		'server/machines',
+		'server/settings',
+		'server/settingsChange',
+		'server/state',
+		'server/usage',
 		'spend/confirmation',
 		'spend/spendResult',
 		'upload/analysisId',

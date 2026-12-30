@@ -23,7 +23,7 @@ Jobs of the account of this key, in its space, latest first: generations, import
 | --- | --- | --- | --- |
 | `state` | `"active" \| "finished"` | no | active: queued, running or waiting for the user. Left out: all. |
 | `kind` | `"generation" \| "import" \| "studio"` | no | Only this kind of job. |
-| `cursor` | `string` | no | next_cursor of the previous page. First one: leave out. |
+| `cursor` | `string` | no | The last next_cursor. |
 
 ## Result
 
@@ -60,7 +60,7 @@ Jobs of the account of this key, in its space, latest first: generations, import
 | `jobs[].next` | `object \| null` | no | The next call, ready to send. |
 | `jobs[].next.tool` | `string` | yes |  |
 | `jobs[].next.args` | `object` | yes |  |
-| `next_cursor` | `string \| null` | yes | Pass as cursor. Null: last page. |
+| `next_cursor` | `string \| null` | yes | For cursor. Null: last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |

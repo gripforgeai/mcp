@@ -22,7 +22,7 @@ Asset details: description, tags, kind, licenses, versions, files, images, link 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `asset_id` | `string` | no | Asset of the space of this key. Give either asset_id or community_id. |
-| `community_id` | `string` | no | Published version, from asset_search. Give either asset_id or community_id. |
+| `community_id` | `string` | no | Published version, from asset_search. |
 | `version` | `integer` | no | Version whose files are listed, with asset_id. Left out: the current one. |
 | `download_urls` | `boolean` | no | true: give a temporary address to each file listed. Each one counts as a download: choose with roles. |
 | `roles` | `string[]` | no | Only the files with these roles. Example: main. Left out: every file. |

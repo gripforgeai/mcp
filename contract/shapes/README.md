@@ -21,6 +21,7 @@ the tool is served.
 | [game](game.schema.json)           | `planned`: what a job of `game_plan` gives, `gripforge.game-planned/1`, read in `result.values` of a job                                                                                                                                                                     |
 |                                    | `game`, `details`, `page`, `publication`, `target`: a game kept on GripForge. `buildParams`, `built`: what `game.build` takes and gives. `sources`: what to draw from. `notes`: what is simplified, postponed or assumed. `gitAccess`: what the local program alone receives |
 | [place](place.schema.json)         | `shown`: what a user showed on an image or a 3D model, `gripforge.place/1`, read in `result.values` of a job                                                                                                                                                                 |
+| [server](server.schema.json)       | `state`, `settings`, `machines`, `estimate`, `usage`, `logs`, `backups`, `download`: the hosted server of a game, with the names of the site. No tool points to it, so `tools/list` does not carry it: [game](../tools/game/README.md) says which one is given when          |
 
 In an error, `fields` goes from the path of a value in the arguments (`/params/type`) to its messages.
 The error of a tool is a `refusal`: the fields of `error`, and three more for a game that could not be merged (`pieces`, `pieces_total`,
@@ -63,4 +64,5 @@ en trois formes fermées : sur une image, sur un modèle 3D, ou rien de montré 
 question, ou un moteur qui n'est pas encore ouvert ; les exemples de `game_plan` lui sont comparés. Dans `tools/list`, seul
 `job_get` dit ce que contient chaque champ d'un travail et d'un avertissement, et seul `generation_start` chaque champ d'une
 `confirmation`, dont `parts` donne le prix de chaque chose quand plusieurs se paient à la fois, comme les cibles d'un jeu ; les autres outils envoient une forme courte qui y renvoie, voir
-`x-short` dans [schema/](../schema/README.md). Les réponses ne changent pas.
+`x-short` dans [schema/](../schema/README.md). Les réponses ne changent pas. `server` décrit le serveur hébergé d'un jeu avec les noms du site ; aucun outil n'y
+mène, et [game](../tools/game/README.md) dit laquelle de ses formes est donnée, et quand.

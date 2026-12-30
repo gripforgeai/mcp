@@ -25,13 +25,13 @@ Publish a game as it is now: a numbered version, one archive with the targets as
 | --- | --- | --- | --- |
 | `game_id` | `string` | yes | From game_list. |
 | `targets` | `("web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab")[]` | yes | Only those the user asks for, available in game_list. apk, aab: Android. |
-| `confirm` | `string` | no | As in generation_start, for 15 minutes: only after a clear yes to the cost. |
+| `confirm` | `string` | no | As in generation_start, for 15 minutes, after a clear yes to the cost. |
 
 ## Result
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `job` | `object \| null` | yes | Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. |
+| `job` | `object \| null` | yes | Null: see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. |
 | `job.id` | `string` | yes | Pass it as job_id. |
 | `job.kind` | `"generation" \| "import" \| "studio"` | yes |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | yes |  |
@@ -62,7 +62,7 @@ Publish a game as it is now: a numbered version, one archive with the targets as
 | `job.next` | `object \| null` | no | The next call, ready to send. |
 | `job.next.tool` | `string` | yes |  |
 | `job.next.args` | `object` | yes |  |
-| `confirmation` | `object \| null` | yes | A cost to tell the user first. Null once started. |
+| `confirmation` | `object \| null` | yes | To tell the user first. Null once started. |
 | `confirmation.pays` | `"credits" \| "included"` | yes | credits: purchased credits. included: a creation given by the subscription or bought in a pack. |
 | `confirmation.credits` | `number \| null` | yes | Purchased credits it costs, never charged above: say "N credits". Null when an included creation pays. |
 | `confirmation.units` | `object \| null` | yes | Included creations it costs: say "1 model, 4 of 5 left". Null when credits pay. |

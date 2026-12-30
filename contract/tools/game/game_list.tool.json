@@ -12,6 +12,9 @@
     },
     {
       "need": "keep"
+    },
+    {
+      "need": "host"
     }
   ],
   "access": {
@@ -31,8 +34,8 @@
     "fr": "Lister les jeux, ou en lire un"
   },
   "description": {
-    "en": "Games that the user keeps on GripForge. With game_id: that game in full, with the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.",
-    "fr": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, avec le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game."
+    "en": "Games kept on GripForge. With game_id: one in full, with its prices, or its hosted server. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.",
+    "fr": "Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, avec le prix de chaque cible, ou son serveur hébergé. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game."
   },
   "input": {
     "type": "object",
@@ -41,13 +44,24 @@
     "properties": {
       "game_id": {
         "type": "string",
-        "description": "The game to read in full. Left out: the list.",
+        "description": "The game to read. Left out: the list.",
         "x-fr": "Le jeu à lire en entier. Absent : la liste."
       },
       "trashed": {
         "type": "boolean",
-        "description": "true: those in the trash, kept 30 days.",
+        "description": "true: the trash, kept 30 days.",
         "x-fr": "true : ceux de la corbeille, gardés 30 jours."
+      },
+      "server": {
+        "type": "string",
+        "enum": ["state", "machines", "usage", "logs", "backups"],
+        "description": "With game_id: its server.",
+        "x-fr": "Avec game_id : ce qui est à lire de son serveur, à la place de details."
+      },
+      "backup_id": {
+        "type": "string",
+        "description": "With backups: a link to it.",
+        "x-fr": "Avec server backups : un lien vers celle-ci."
       },
       "cursor": {
         "$ref": "../../shapes/page.schema.json#/$defs/cursor"
@@ -77,6 +91,11 @@
           }
         ]
       },
+      "server": {
+        "type": "object",
+        "description": "Asked by server.",
+        "x-fr": "Ce que server a demandé. Forme : contract/shapes/server.schema.json, expliquée dans la recette."
+      },
       "next_cursor": {
         "$ref": "../../shapes/page.schema.json#/$defs/nextCursor"
       },
@@ -89,6 +108,9 @@
     "validation.failed",
     "game_project.not_found",
     "game_project.git_unavailable",
+    "server.none",
+    "server.closed",
+    "server.backup_unknown",
     "auth.scope",
     "http.forbidden",
     "rate.limited",
@@ -159,6 +181,303 @@
             },
             "play_url": "$any"
           }
+        },
+        "next_cursor": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "server",
+      "given": "servers",
+      "title": {
+        "en": "The hosted server of a game: closed, nobody plays",
+        "fr": "Le serveur hébergé d'un jeu : fermé, personne ne joue"
+      },
+      "input": {
+        "game_id": "$fixture.game",
+        "server": "state"
+      },
+      "output": {
+        "games": [
+          {
+            "game_id": "$any",
+            "name": "Castle",
+            "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+            "size_bytes": "$any",
+            "updated_at": "$any",
+            "trashed_at": null,
+            "url": "$any"
+          }
+        ],
+        "details": null,
+        "server": {
+          "state": "off",
+          "reason": null,
+          "settings": {
+            "machine": "small",
+            "region": "europe",
+            "idleMinutes": 2,
+            "maxMatchMinutes": 60,
+            "playersPerMatch": 8,
+            "keepReady": false,
+            "backupMinutes": 5,
+            "autoWake": true,
+            "capDay": 5,
+            "capMonth": null
+          },
+          "address": "$any",
+          "version": "$any",
+          "players": 0,
+          "creditsPerHour": 0.25,
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25,
+            "creditsPerGibSent": 0.5,
+            "diskCreditsPerMonth": 0.25
+          },
+          "needsAgreement": false
+        },
+        "next_cursor": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "server-machines",
+      "given": "servers",
+      "title": {
+        "en": "The machines, their price by the hour, and the one suggested",
+        "fr": "Les machines, leur prix par heure, et celle qui est suggérée"
+      },
+      "input": {
+        "game_id": "$fixture.game",
+        "server": "machines"
+      },
+      "output": {
+        "games": [
+          {
+            "game_id": "$any",
+            "name": "Castle",
+            "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+            "size_bytes": "$any",
+            "updated_at": "$any",
+            "trashed_at": null,
+            "url": "$any"
+          }
+        ],
+        "details": null,
+        "server": {
+          "machines": [
+            {
+              "id": "small",
+              "label": "Small",
+              "cpus": 1,
+              "memoryMb": 1024,
+              "regions": [
+                {
+                  "id": "europe",
+                  "label": "Europe",
+                  "creditsPerHour": 0.25,
+                  "creditsPerGibSent": 0.5,
+                  "diskCreditsPerMonth": 0.25
+                }
+              ]
+            },
+            {
+              "id": "large",
+              "label": "Large",
+              "cpus": 4,
+              "memoryMb": 8192,
+              "regions": [
+                {
+                  "id": "europe",
+                  "label": "Europe",
+                  "creditsPerHour": null,
+                  "creditsPerGibSent": null,
+                  "diskCreditsPerMonth": null
+                }
+              ]
+            }
+          ],
+          "suggestion": {
+            "machine": "small",
+            "region": "europe",
+            "reason": "$any"
+          }
+        },
+        "next_cursor": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "server-usage",
+      "given": "servers",
+      "title": {
+        "en": "What the server used, day by day",
+        "fr": "Ce que le serveur a consommé, jour par jour"
+      },
+      "input": {
+        "game_id": "$fixture.game",
+        "server": "usage"
+      },
+      "output": {
+        "games": [
+          {
+            "game_id": "$any",
+            "name": "Castle",
+            "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+            "size_bytes": "$any",
+            "updated_at": "$any",
+            "trashed_at": null,
+            "url": "$any"
+          }
+        ],
+        "details": null,
+        "server": {
+          "data": [
+            {
+              "date": "$any",
+              "minutes": 90,
+              "matches": 3,
+              "sentBytes": 52428800,
+              "credits": 1,
+              "hours": [
+                {
+                  "start": "$any",
+                  "minutes": 30,
+                  "matches": 1,
+                  "sentBytes": 10485760,
+                  "credits": 0
+                },
+                {
+                  "start": "$any",
+                  "minutes": 60,
+                  "matches": 2,
+                  "sentBytes": 41943040,
+                  "credits": 1
+                }
+              ]
+            }
+          ]
+        },
+        "next_cursor": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "server-logs",
+      "given": "servers",
+      "title": {
+        "en": "Its last lines",
+        "fr": "Ses dernières lignes"
+      },
+      "input": {
+        "game_id": "$fixture.game",
+        "server": "logs"
+      },
+      "output": {
+        "games": [
+          {
+            "game_id": "$any",
+            "name": "Castle",
+            "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+            "size_bytes": "$any",
+            "updated_at": "$any",
+            "trashed_at": null,
+            "url": "$any"
+          }
+        ],
+        "details": null,
+        "server": {
+          "data": [
+            {
+              "at": "$any",
+              "level": "info",
+              "source": "match",
+              "text": "Match 1 started."
+            }
+          ]
+        },
+        "next_cursor": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "server-backups",
+      "given": "servers",
+      "title": {
+        "en": "The backups of its database",
+        "fr": "Les sauvegardes de sa base"
+      },
+      "input": {
+        "game_id": "$fixture.game",
+        "server": "backups"
+      },
+      "output": {
+        "games": [
+          {
+            "game_id": "$any",
+            "name": "Castle",
+            "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+            "size_bytes": "$any",
+            "updated_at": "$any",
+            "trashed_at": null,
+            "url": "$any"
+          }
+        ],
+        "details": null,
+        "server": {
+          "data": [
+            {
+              "id": "$any",
+              "createdAt": "$any",
+              "kind": "closing",
+              "sizeBytes": 20480,
+              "version": "$any",
+              "current": true
+            },
+            {
+              "id": "$any",
+              "createdAt": "$any",
+              "kind": "closing",
+              "sizeBytes": 16384,
+              "version": "$any",
+              "current": false
+            }
+          ]
+        },
+        "next_cursor": null,
+        "warnings": []
+      }
+    },
+    {
+      "id": "server-backup-link",
+      "given": "servers",
+      "title": {
+        "en": "A link to download one backup",
+        "fr": "Un lien pour télécharger une sauvegarde"
+      },
+      "input": {
+        "game_id": "$fixture.game",
+        "server": "backups",
+        "backup_id": "$fixture.backup"
+      },
+      "output": {
+        "games": [
+          {
+            "game_id": "$any",
+            "name": "Castle",
+            "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+            "size_bytes": "$any",
+            "updated_at": "$any",
+            "trashed_at": null,
+            "url": "$any"
+          }
+        ],
+        "details": null,
+        "server": {
+          "url": "$any",
+          "expiresAt": "$any"
         },
         "next_cursor": null,
         "warnings": []

@@ -1403,7 +1403,7 @@
         },
         "head": {
           "type": ["string", "null"],
-          "description": "Last commit of main: the game as it is now. Null: empty.",
+          "description": "Last commit of main: the game now. Null: empty.",
           "x-fr": "Dernier commit de main : le jeu tel qu'il est maintenant. Null : vide."
         },
         "size_bytes": {
@@ -1437,7 +1437,7 @@
         "version": {
           "type": ["integer", "null"],
           "minimum": 1,
-          "description": "Null: never published as it is now.",
+          "description": "Null: not published as it is.",
           "x-fr": "Null : jamais publié tel qu'il est maintenant."
         },
         "commit": {
@@ -1503,7 +1503,7 @@
               }
             }
           },
-          "description": "Not main. ia/…: proposed by GripForge, to accept with game_save.",
+          "description": "Not main. ia/…: proposed by GripForge: game_save accept.",
           "x-fr": "Sans main. ia/… : ce que GripForge propose, à accepter avec game_save."
         },
         "versions": {
