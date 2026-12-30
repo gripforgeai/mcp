@@ -95,6 +95,8 @@ Publish a game as it is now: a numbered version, one archive with the targets as
 | `game_project.git_unavailable` | The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `game.export_soon` | This target is coming soon. Tell the user, give no date, and offer those that are available in game_list. |
+| `game.export_no_server` | This game has no server, so there is no server to build, and nothing was started. Tell the user; the other targets do not need it. |
+| `game.export_not_online` | This game has a server, and a version to install has to know where to reach it. If its build had started, its credits are given back. Put the game online first, with share of game_save if the user agrees, then ask for this target again. |
 | `game.export_no_price` | This target has no price yet, so it cannot be asked for. Tell the user: it is not free, and there is no date. Offer those that are available in game_list. |
 | `game.export_service_down` | The build service cannot be reached for the moment. Tell the user, and read game_list again later: do not send the request in a loop. |
 | `credits.cannot_pay` | Nothing was started. Give the user the message and the link in "url" to unblock the account, then call again with the same arguments. |
