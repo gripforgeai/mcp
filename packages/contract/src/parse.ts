@@ -310,7 +310,8 @@ function checkShortForms(output: JsonSchema, add: (message: string) => void) {
 		if (!short || !isObject(short.schema)) return
 		const { whole_in, schema } = short
 		checkFields(schema, add)
-		if (!String(schema.description).includes(whole_in))
+		// Without a text, the instructions say how to read the field: see contract/schema/README.md.
+		if (schema.description !== undefined && !String(schema.description).includes(whole_in))
 			add(`the description of ${SHORT_KEYWORD} must name ${whole_in}`)
 		visitSchemas(schema, ({ $ref }) => {
 			if ($ref !== undefined) add(`no $ref in ${SHORT_KEYWORD}: ${String($ref)}`)

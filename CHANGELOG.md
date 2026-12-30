@@ -286,6 +286,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   a key, or when the server does not answer, it lists none of them, `game_sync` included.
 - Added: the manifest gives the ceilings of `tools/list` in `limits`, so that a server checks its own list with the same numbers.
 - Fixed: the studio window is waited for 35 seconds instead of 15, when the browser starts slowly. It was closed, and the user got the link.
+- Changed: `tools/list` is about 4 KB lighter. Results no longer carry `additionalProperties: false`, so a client also accepts a field added
+  later; arguments still refuse an unknown one. "Never blocks" is said once, in the instructions, instead of in every tool.
 
 ## 0.1.168
 

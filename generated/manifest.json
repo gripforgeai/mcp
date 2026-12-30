@@ -1,12 +1,12 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:c959c7b53dc936e321a27eb93be1d21d0ca6e4bf7bd9df37ae7aa771db9da34c",
+  "fingerprint": "sha256:99182b32d0f67d097e30dd4824b18e2b5628787dc1a48e95e5e5345479113752",
   "version": "1.0.0-dev.0",
   "limits": {
     "hostedTools": 35,
     "toolListBytes": 102400
   },
-  "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor publish a game without a listed tool: say so, offer the assets.\nStart with account_get. Find assets: asset_search. Before saying \"not possible\", read generator_list, every page.\n\nWhich tool:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from a text: image.generate, user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work returns a job: job_get after poll_after_s.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next one starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: see generator_get.\n6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team. All: mcp/guides. More: doc_search.\nGames: mcp/guides/game.",
+  "instructions": "GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor publish a game without a listed tool: say so, offer the assets.\nStart with account_get. Find assets: asset_search. Before \"not possible\", read generator_list, every page.\n\nTools:\n- Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.\n- Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.\n- 3D from text: image.generate, user picks one, then model3d.generate.\n- Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.\n- Import: analyze first; never guess an origin or a license.\n- By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.\n\nRules:\n1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.\n2. Never buy. Change what pays first only when the user explicitly asks.\n3. Long work gives a job: job_get after poll_after_s.\n4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next one starts from the latest ready version, even a refused one: give versionId, or warn first.\n5. Never guess parameters: generator_get.\n6. Errors carry how_to_fix: do it before any retry. Warnings never block. Never repeat by yourself what may have been charged or made.\nRecipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team. All: mcp/guides. More: doc_search.\nGames: mcp/guides/game.",
   "categories": [
     {
       "id": "space",
@@ -10374,9 +10374,7 @@
               "type": "array",
               "items": {
                 "type": "object"
-              },
-              "description": "Never blocks: see job_get.",
-              "x-fr": "Ne bloque jamais : voir job_get."
+              }
             }
           }
         }
@@ -10900,9 +10898,7 @@
               "type": "array",
               "items": {
                 "type": "object"
-              },
-              "description": "Never blocks: see job_get.",
-              "x-fr": "Ne bloque jamais : voir job_get."
+              }
             }
           }
         }
@@ -12240,9 +12236,7 @@
               "type": "array",
               "items": {
                 "type": "object"
-              },
-              "description": "Never blocks: see job_get.",
-              "x-fr": "Ne bloque jamais : voir job_get."
+              }
             }
           }
         }
@@ -12469,9 +12463,7 @@
           "type": "array",
           "items": {
             "type": "object"
-          },
-          "description": "Never blocks: see job_get.",
-          "x-fr": "Ne bloque jamais : voir job_get."
+          }
         }
       }
     }
@@ -12855,9 +12847,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -13192,9 +13182,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -13463,9 +13451,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -13761,9 +13747,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -14048,9 +14032,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -14343,9 +14325,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -14701,9 +14681,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -15114,9 +15092,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -15777,9 +15753,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -16197,9 +16171,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -16579,9 +16551,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -17069,9 +17039,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -17859,9 +17827,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -18633,9 +18599,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -19107,9 +19071,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -19498,9 +19460,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -19977,9 +19937,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -20490,9 +20448,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -20790,9 +20746,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -21033,9 +20987,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -21355,9 +21307,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -21560,9 +21510,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -21778,9 +21726,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -22474,9 +22420,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -23015,9 +22959,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -23299,9 +23241,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -23999,9 +23939,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -24527,9 +24465,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -24847,9 +24783,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -25510,9 +25444,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -26064,9 +25996,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -26981,9 +26911,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -27578,9 +27506,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -28313,9 +28239,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -29658,9 +29582,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -30154,9 +30076,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -30636,9 +30556,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -30844,9 +30762,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -31078,9 +30994,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -31251,9 +31165,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -31534,9 +31446,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }
@@ -31809,9 +31719,7 @@
                 "type": "array",
                 "items": {
                   "type": "object"
-                },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                }
               }
             }
           }

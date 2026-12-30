@@ -288,7 +288,7 @@ export function guide(changes = {}) {
 
 /** The instructions that name these recipes: one that nothing names is refused. */
 export const naming = (...guides) => ({
-	'instructions.en.md': `Recipes: ${guides.map(({ id }) => `mcp/guides/${id}`).join(', ')}.`
+	'instructions.en.md': `Recipes: ${guides.map(({ id }) => `mcp/guides/${id}`).join(', ')}.\nWarnings never block.`
 })
 
 /**
@@ -305,7 +305,7 @@ export function contractFiles({ tools = [readTool()], guides = [], files = {} } 
 			? result.delete(path)
 			: result.set(path, typeof value === 'string' ? value : JSON.stringify(value))
 	for (const [path, value] of Object.entries(lists)) put(path, value)
-	put('instructions.en.md', 'Hello.')
+	put('instructions.en.md', 'Hello. Warnings never block.')
 	for (const tool of tools) put(`tools/${tool.category}/${tool.name}.tool.json`, tool)
 	for (const recipe of guides) put(`guides/${recipe.id}.guide.json`, recipe)
 	for (const [path, value] of Object.entries(files)) put(path, value)
