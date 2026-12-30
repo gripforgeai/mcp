@@ -251,6 +251,8 @@
     "upload.content_refused",
     "studio.share_unavailable",
     "studio.web_missing",
+    "studio.server_missing",
+    "studio.server_updating",
     "studio.build_starting",
     "studio.nothing_to_stop",
     "game_project.no_room",

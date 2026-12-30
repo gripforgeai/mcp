@@ -148,11 +148,11 @@ test('a target without a price is unavailable, and every way to fail has its tex
 	const soon = { target: 'apk', state: 'unavailable', credits: null, note: 'Coming soon.' }
 	assert.deepEqual(problemsOf(target, { ...soon, reason: 'game.export_soon' }), [])
 	const reasons = contract.errors.filter(({ code }) => code.startsWith('game.export_'))
-	assert.equal(reasons.length, 12)
+	assert.equal(reasons.length, 15)
 	// Why a target is not open: nothing was started, so there is nothing to give back.
-	const closed = /_(soon|no_price|service_down)$/
+	const closed = /_(soon|no_price|service_down|no_server)$/
 	const refused = tool('game_publish').errors.filter((code) => closed.test(code))
-	assert.equal(refused.length, 3)
+	assert.equal(refused.length, 4)
 	for (const { code, how_to_fix: fix } of reasons.filter(({ code }) => !closed.test(code))) {
 		assert.match(fix.en, /credits are given back/, code)
 		assert.match(fix.fr, /crédits sont rendus/, code)

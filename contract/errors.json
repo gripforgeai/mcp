@@ -921,6 +921,34 @@
       }
     },
     {
+      "code": "studio.server_missing",
+      "how_to_fix": {
+        "en": "This game has a server, which is not built for this version, and nothing new was put online. It is built from the page of the game, on the site: give the user its url, then call game_save again.",
+        "fr": "Ce jeu a un serveur, qui n'est pas construit pour cette version, et rien de nouveau n'est mis en ligne. Il se construit sur la page du jeu, sur le site : donner son url à l'utilisateur, puis rappeler game_save."
+      }
+    },
+    {
+      "code": "studio.server_updating",
+      "how_to_fix": {
+        "en": "The server of this game is still changing to the version put online before, and the game online stays as it is. Tell the user, wait a few minutes, read game_list, then call again.",
+        "fr": "Le serveur de ce jeu passe encore à la version mise en ligne avant, et le jeu en ligne reste tel qu'il est. Le dire à l'utilisateur, attendre quelques minutes, relire game_list, puis rappeler."
+      }
+    },
+    {
+      "code": "game.online_pending",
+      "how_to_fix": {
+        "en": "Not an error: the server of this game is changing to that version, and players keep the one before until it is done. Tell the user, do not call share again, and read game_list with this game in a few minutes: once this warning is gone, the new version is online.",
+        "fr": "Ce n'est pas une erreur : le serveur de ce jeu passe à cette version, et les joueurs gardent celle d'avant jusqu'à la fin. Le dire à l'utilisateur, ne pas rappeler share, et relire game_list avec ce jeu dans quelques minutes : une fois cet avertissement parti, la nouvelle version est en ligne."
+      }
+    },
+    {
+      "code": "game.online_refused",
+      "how_to_fix": {
+        "en": "The server of this game did not change to that version, and players keep the one before. If another warning says why, do what it says first. Tell the user, and call game_save with share again only if they agree.",
+        "fr": "Le serveur de ce jeu n'est pas passé à cette version, et les joueurs gardent celle d'avant. Si un autre avertissement dit pourquoi, faire d'abord ce qu'il dit. Le dire à l'utilisateur, et ne rappeler game_save avec share qu'avec son accord."
+      }
+    },
+    {
       "code": "studio.build_starting",
       "how_to_fix": {
         "en": "The build is still starting, and was not stopped. Wait a few seconds, then call game_save again with the same arguments.",
@@ -1009,6 +1037,27 @@
       "how_to_fix": {
         "en": "The game has its own code, which cannot be compiled for this target yet. Its credits are given back, and the other targets are kept. Tell the user, and do not start it again by yourself.",
         "fr": "Le jeu a son propre code, qui ne peut pas encore être compilé pour cette cible. Ses crédits sont rendus, et les autres cibles sont gardées. Le dire à l'utilisateur, et ne pas la relancer de soi-même."
+      }
+    },
+    {
+      "code": "game.export_no_server",
+      "how_to_fix": {
+        "en": "This game has no server, so there is no server to build, and nothing was started. Tell the user; the other targets do not need it.",
+        "fr": "Ce jeu n'a pas de serveur, il n'y a donc pas de serveur à construire, et rien n'a été lancé. Le dire à l'utilisateur ; les autres cibles n'en ont pas besoin."
+      }
+    },
+    {
+      "code": "game.export_server_build",
+      "how_to_fix": {
+        "en": "The code of the server of this game does not build. Its credits are given back. Tell the user, correct that code in the game, then ask again only if they agree.",
+        "fr": "Le code du serveur de ce jeu ne se construit pas. Ses crédits sont rendus. Le dire à l'utilisateur, corriger ce code dans le jeu, puis redemander seulement avec son accord."
+      }
+    },
+    {
+      "code": "game.export_not_online",
+      "how_to_fix": {
+        "en": "This game has a server, and a version to install has to know where to reach it. If its build had started, its credits are given back. Put the game online first, with share of game_save if the user agrees, then ask for this target again.",
+        "fr": "Ce jeu a un serveur, et une version à installer doit savoir où le joindre. Si sa construction avait commencé, ses crédits sont rendus. Mettre d'abord le jeu en ligne, par share de game_save si l'utilisateur est d'accord, puis redemander cette cible."
       }
     },
     {
@@ -1173,7 +1222,7 @@
       "code": "server.agreement_needed",
       "how_to_fix": {
         "en": "The user has not accepted the cost of this server yet, or one of its prices went up since. Nobody can open it, and nothing is paid. Call set_server with the machine and a limit, capDay, tell the user the cost, and send its confirm only after a clear yes.",
-        "fr": "L'utilisateur n'a pas encore accepté le coût de ce serveur, ou son prix a monté depuis. Personne ne peut l'ouvrir, et rien n'est payé. Appeler set_server avec la machine et une limite, capDay, dire le coût, et n'envoyer son confirm qu'après un oui clair."
+        "fr": "L'utilisateur n'a pas encore accepté le coût de ce serveur, ou l'un de ses prix a monté depuis. Personne ne peut l'ouvrir, et rien n'est payé. Appeler set_server avec la machine et une limite, capDay, dire le coût, et n'envoyer son confirm qu'après un oui clair."
       }
     },
     {

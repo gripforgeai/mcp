@@ -72,6 +72,8 @@
     "game_project.git_unavailable",
     "disk_usage.over",
     "game.export_soon",
+    "game.export_no_server",
+    "game.export_not_online",
     "game.export_no_price",
     "game.export_service_down",
     "credits.cannot_pay",

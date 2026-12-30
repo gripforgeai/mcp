@@ -101,6 +101,8 @@ Create or rename a game, write its page (present), trash or restore it, accept a
 | `upload.content_refused` | The content of the file does not match its type, and the upload was removed. Check the file, then start again with upload_start, or asset_upload in the local package. For an image of an asset page, with media_upload, or upload_start with use: media. |
 | `studio.share_unavailable` | Putting games online is not open yet, and nothing was changed. Tell the user, without a date. |
 | `studio.web_missing` | The web version of the game as it is now is not ready, and nothing was put online. Read publication.targets in game_list: if web is running, wait; if not, offer game_publish with web, whose price is told first. |
+| `studio.server_missing` | This game has a server, which is not built for this version, and nothing new was put online. It is built from the page of the game, on the site: give the user its url, then call game_save again. |
+| `studio.server_updating` | The server of this game is still changing to the version put online before, and the game online stays as it is. Tell the user, wait a few minutes, read game_list, then call again. |
 | `studio.build_starting` | The build is still starting, and was not stopped. Wait a few seconds, then call game_save again with the same arguments. |
 | `studio.nothing_to_stop` | Nothing is being built in this game, and nothing was changed: the build may have just ended. Read the game with game_list, and tell the user what it holds. |
 | `game_project.no_room` | The space has no room left for this. Tell the user: they can empty the trash or delete assets on the site. Reading and cloning still work. |

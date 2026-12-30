@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:e3cbc328a7585af8a6617c7ba90458940175d0c03e299d74872b7920bef5a616",
+  "fingerprint": "sha256:156c53c84d016271d8d4a98ff7117603e6a09e99cfec1d41a8881d989182a036",
   "language": "fr",
   "categories": [
     {
@@ -14182,6 +14182,14 @@
               "how_to_fix": "Cette cible arrive bientôt. Le dire à l'utilisateur, sans donner de date, et proposer celles qui sont available dans game_list."
             },
             {
+              "code": "game.export_no_server",
+              "how_to_fix": "Ce jeu n'a pas de serveur, il n'y a donc pas de serveur à construire, et rien n'a été lancé. Le dire à l'utilisateur ; les autres cibles n'en ont pas besoin."
+            },
+            {
+              "code": "game.export_not_online",
+              "how_to_fix": "Ce jeu a un serveur, et une version à installer doit savoir où le joindre. Si sa construction avait commencé, ses crédits sont rendus. Mettre d'abord le jeu en ligne, par share de game_save si l'utilisateur est d'accord, puis redemander cette cible."
+            },
+            {
               "code": "game.export_no_price",
               "how_to_fix": "Cette cible n'a pas encore de prix, elle ne peut donc pas être demandée. Le dire à l'utilisateur : elle n'est pas gratuite, et il n'y a pas de date. Proposer celles qui sont available dans game_list."
             },
@@ -14670,6 +14678,14 @@
               "how_to_fix": "La version web du jeu tel qu'il est maintenant n'est pas prête, et rien n'est mis en ligne. Lire publication.targets dans game_list : si web est running, attendre ; sinon, proposer game_publish avec web, dont le prix est dit d'abord."
             },
             {
+              "code": "studio.server_missing",
+              "how_to_fix": "Ce jeu a un serveur, qui n'est pas construit pour cette version, et rien de nouveau n'est mis en ligne. Il se construit sur la page du jeu, sur le site : donner son url à l'utilisateur, puis rappeler game_save."
+            },
+            {
+              "code": "studio.server_updating",
+              "how_to_fix": "Le serveur de ce jeu passe encore à la version mise en ligne avant, et le jeu en ligne reste tel qu'il est. Le dire à l'utilisateur, attendre quelques minutes, relire game_list, puis rappeler."
+            },
+            {
               "code": "studio.build_starting",
               "how_to_fix": "La construction est en train de démarrer, et n'a pas été arrêtée. Attendre quelques secondes, puis rappeler game_save avec les mêmes arguments."
             },
@@ -14703,7 +14719,7 @@
             },
             {
               "code": "server.agreement_needed",
-              "how_to_fix": "L'utilisateur n'a pas encore accepté le coût de ce serveur, ou son prix a monté depuis. Personne ne peut l'ouvrir, et rien n'est payé. Appeler set_server avec la machine et une limite, capDay, dire le coût, et n'envoyer son confirm qu'après un oui clair."
+              "how_to_fix": "L'utilisateur n'a pas encore accepté le coût de ce serveur, ou l'un de ses prix a monté depuis. Personne ne peut l'ouvrir, et rien n'est payé. Appeler set_server avec la machine et une limite, capDay, dire le coût, et n'envoyer son confirm qu'après un oui clair."
             },
             {
               "code": "server.price_changed",
