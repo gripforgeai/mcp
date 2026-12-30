@@ -7,7 +7,7 @@ import {
 	loadContract,
 	problemsOf
 } from '@gripforgeai/mcp-contract'
-import { localRecipe } from '#mcp/local/recipe.js'
+import { localGuide, localRecipe } from '#mcp/local/recipe.js'
 import { CONTRACT } from '#support/contract.mjs'
 import { fillPlaceholders } from '#support/fake-backend/examples.mjs'
 
@@ -24,10 +24,10 @@ const given = plan.examples.filter(valuesOf)
 /** The values of an example, with real ones in place of the placeholders. */
 const filled = (id) => fillPlaceholders(valuesOf(example(id)), shape)
 
-test('game_plan is announced, not served, and says what it costs as generation_start does', () => {
+test('game_plan is in preview, and says what it costs as generation_start does', () => {
 	assert.deepEqual(
 		[plan.availability, plan.runs, plan.access.scope, plan.cost, plan.long],
-		['planned', 'hosted', 'spend', 'confirmed', 'job']
+		['preview', 'hosted', 'spend', 'confirmed', 'job']
 	)
 	assert.deepEqual(plan.output, start.output)
 	assert.deepEqual(plan.annotations, start.annotations)
@@ -392,16 +392,16 @@ test('the recipe starts with the plan, follows its steps with a check each time,
 
 test('the local program gives this recipe by itself, with the step of the plan once a server has the tool', () => {
 	const manifest = JSON.parse(JSON.stringify(createManifest(contract, '1.0.0')))
-	const stepsOf = () =>
-		localRecipe(manifest, { doc_id: 'mcp/guides/game', section: 'steps' }).text.match(
-			/^\d+\. /gm
-		)
+	const input = { doc_id: 'mcp/guides/game', section: 'steps' }
+	const guide = localGuide(manifest, input)
+	const stepsOf = (...opened) =>
+		localRecipe(manifest, guide, input, new Set(opened)).text.match(/^\d+\. /gm)
 	assert.equal(stepsOf().length, 7)
-	manifest.tools.find(({ name }) => name === 'game_plan').availability = 'stable'
-	assert.equal(stepsOf().length, 9)
+	assert.equal(stepsOf('game_list').length, 7)
+	assert.equal(stepsOf('game_plan').length, 9)
 	// The other recipes call the hosted server: it gives them.
 	for (const { doc_id } of manifest.guides.filter(({ id }) => id !== 'game'))
-		assert.equal(localRecipe(manifest, { doc_id }), null, doc_id)
+		assert.equal(localGuide(manifest, { doc_id }), null, doc_id)
 })
 
 test('remaining counts every question left: engine, view, platforms', () => {

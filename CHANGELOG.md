@@ -287,7 +287,11 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Changed: the texts that several tools repeat in `tools/list`, and some of `game_plan`, are shorter. The answers are the same.
 - Added: `game_publish` takes the target `server`, the online server of a game. `game_save` puts a game online without its
   server and says so (`studio.server_absent`); it refuses only when players already use one.
+- Changed: the five planned tools for a game, `game_list`, `game_plan`, `game_save`, `game_publish` and `game_sync`, are declared
+  `preview`: they may still change, and are listed only by a server that has opened them. The local program does the same: without
+  a key, or when the server does not answer, it lists none of them, `game_sync` included.
 - Added: the manifest gives the ceilings of `tools/list` in `limits`, so that a server checks its own list with the same numbers.
+- Fixed: the studio window is waited for 35 seconds instead of 15, when the browser starts slowly. It was closed, and the user got the link.
 
 ## 0.1.168
 

@@ -23,9 +23,9 @@ const { text: section } = contract.guides
 	.sections.find(({ id }) => id === 'the-server-of-the-game')
 const serverExamples = ({ examples }) => examples.filter(({ given }) => given === 'servers')
 
-test('no tool of its own: game_list reads the server, game_save acts on it, both planned', () => {
+test('no tool of its own: game_list reads the server, game_save acts on it, both in preview', () => {
 	assert.ok(!contract.tools.some(({ name }) => name.startsWith('server_')))
-	assert.deepEqual([read.availability, act.availability], ['planned', 'planned'])
+	assert.deepEqual([read.availability, act.availability], ['preview', 'preview'])
 	assert.deepEqual([read.access.scope, act.access.scope], ['read', 'write'])
 	assert.deepEqual(read.input.properties.server.enum, [
 		...['state', 'machines', 'usage', 'logs', 'backups']

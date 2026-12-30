@@ -4,7 +4,7 @@
 
 **Create or change a game**
 
-> **Planned.** This tool is not available yet.
+> **Preview.** This tool may still change.
 
 Create or rename a game, write its page (present), trash or restore it, accept a branch, go back to a version, put its web version online for free or take it off (share, unshare), run its server, credits by the hour (…\_server). Before share, unshare, trash, accept, roll_back, confirm, removing an image: show what changes, get a clear yes from the user.
 
@@ -107,7 +107,7 @@ Create or rename a game, write its page (present), trash or restore it, accept a
 | `studio.build_starting` | The build is still starting, and was not stopped. Wait a few seconds, then call game_save again with the same arguments. |
 | `studio.nothing_to_stop` | Nothing is being built in this game, and nothing was changed: the build may have just ended. Read the game with game_list, and tell the user what it holds. |
 | `game_project.no_room` | The space has no room left for this. Tell the user: they can empty the trash or delete assets on the site. Reading and cloning still work. |
-| `game_project.git_unavailable` | The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made. |
+| `game_project.git_unavailable` | Give message to the user. If it says that games are not open yet, stop there: trying again changes nothing. Otherwise, read game_list before trying again later: the change may have been made. |
 | `game_project.push_refused` | GripForge refused what was sent, and nothing in the game changed: message says why. Correct it, or tell the user, then send it again. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `server.none` | This game has no server for now: nothing to start, set or pay. A game has one when its project holds server code and its web version is online: game_save with share. Tell the user. |

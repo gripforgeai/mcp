@@ -20,7 +20,7 @@ import { createValidator, problemsOf, toolListEntry } from '@gripforgeai/mcp-con
 import { createLocalTools } from '#mcp/local/index.js'
 import { readManifest, startFakeBackend } from '#support/fake-backend/index.mjs'
 import { sha256, startFakeStorage } from '#support/fake-storage.mjs'
-import { connectProgram, leaveDuringCall, REVISIONS } from '#support/mcp-client.mjs'
+import { connectProgram, leaveDuringCall, REVISIONS, toolsOfProgram } from '#support/mcp-client.mjs'
 
 const KEY = ['gf', 'test', 'only'].join('_')
 const manifest = readManifest()
@@ -31,6 +31,7 @@ const ON_DISK = [
 	'asset_download',
 	'asset_upload',
 	'media_upload',
+	'game_sync',
 	'sdk_download',
 	'sdk_list',
 	'sdk_run'
@@ -84,19 +85,21 @@ for (const revision of Object.keys(REVISIONS)) {
 	test(`${revision}: the tools of the computer are listed, and hide what they replace`, async (t) => {
 		const backend = await startFakeBackend({ manifest, keys: { [KEY]: ['read'] } })
 		t.after(() => backend.close())
-		const expected = manifest.tools
-			.filter(({ name, runs }) => runs === 'hosted' && !name.startsWith('upload_'))
-			// A planned tool is declared, and not listed: nothing serves it yet.
-			.filter(({ availability }) => availability !== 'planned')
-			.map(({ name }) => name)
-		for (const variables of [env(backend.url), {}]) {
+		for (const [variables, opened] of [
+			[env(backend.url), true],
+			[{}, false]
+		]) {
+			const expected = toolsOfProgram(manifest, { opened }).map(({ name }) => name)
+			const onDisk = ON_DISK.filter((name) => expected.includes(name))
 			const { client } = await connectProgram(t, { env: variables, manifest, revision })
 			const { tools } = await client.listTools()
 			assert.deepEqual(
 				tools.map(({ name }) => name),
-				[...expected, ...ON_DISK]
+				expected
 			)
-			for (const name of ON_DISK)
+			assert.deepEqual(expected.slice(-onDisk.length), onDisk)
+			assert.ok(!expected.some((name) => name.startsWith('upload_')))
+			for (const name of onDisk)
 				assert.deepEqual(
 					tools.find((tool) => tool.name === name),
 					entry(name)

@@ -117,6 +117,8 @@ export const TEXTS = {
 				`**Planned.** Not available yet: ${tools}. A step that calls one of them can only be done once the tool is in your list.`,
 			plannedNamed: (tools) =>
 				`Not available yet, and only named on this page: ${tools}. No step calls them.`,
+			preview: (tools) =>
+				`**Preview.** ${tools}: only once they are in your list. Until then, skip the steps that call them.`,
 			steps: 'Steps',
 			needsYes: '**Only after a clear yes from the user, for this exact action.**',
 			fixture:
@@ -254,6 +256,8 @@ export const TEXTS = {
 				`**Prévu.** Pas encore disponible : ${tools}. Une étape qui en appelle un ne se fait qu'une fois l'outil dans votre liste.`,
 			plannedNamed: (tools) =>
 				`Pas encore disponibles, et seulement nommés dans cette page : ${tools}. Aucune étape ne les appelle.`,
+			preview: (tools) =>
+				`**Aperçu.** ${tools} : seulement une fois dans votre liste. D'ici là, sauter les étapes qui les appellent.`,
 			steps: 'Étapes',
 			needsYes:
 				"**Seulement après un oui clair de l'utilisateur, pour cette action précise.**",
