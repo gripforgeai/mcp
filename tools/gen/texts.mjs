@@ -147,7 +147,7 @@ export const TEXTS = {
 		states: { stable: 'Disponible', preview: 'Aperçu', planned: 'Prévu' },
 		notice: {
 			preview:
-				"**Aperçu.** Pas encore ouvert à tous : cet outil ne marche qu'une fois dans votre liste. Il peut encore changer.",
+				"**Aperçu.** Pas encore ouvert à tous : cet outil ne marche que s'il figure dans votre liste. Il peut encore changer.",
 			planned: "**Prévu.** Cet outil n'est pas encore disponible."
 		},
 		deprecated: ({ since, link }) => `**Déprécié** depuis la ${since}. Utiliser ${link}.`,

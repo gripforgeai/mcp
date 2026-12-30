@@ -4,7 +4,7 @@
 
 **Lister les jeux, ou en lire un**
 
-> **Aperçu.** Pas encore ouvert à tous : cet outil ne marche qu'une fois dans votre liste. Il peut encore changer.
+> **Aperçu.** Pas encore ouvert à tous : cet outil ne marche que s'il figure dans votre liste. Il peut encore changer.
 
 Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, avec le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.
 

@@ -4,7 +4,7 @@
 
 **Publier un jeu**
 
-> **Aperçu.** Pas encore ouvert à tous : cet outil ne marche qu'une fois dans votre liste. Il peut encore changer.
+> **Aperçu.** Pas encore ouvert à tous : cet outil ne marche que s'il figure dans votre liste. Il peut encore changer.
 
 Publie un jeu tel qu'il est maintenant : une version numérotée, une seule archive avec les cibles demandées. Toujours en crédits : dire le coût, donné par cible, obtenir un oui clair de l'utilisateur, puis rappeler avec confirm. Puis job_get ; web prête : proposer game_save share, la mise en ligne, gratuite. Recette : mcp/guides/game.
 
