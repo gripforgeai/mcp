@@ -1,5 +1,117 @@
 {
   "schema": "gripforge.mcp-released/1",
-  "version": null,
-  "tools": []
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "account_get"
+    },
+    {
+      "name": "account_update"
+    },
+    {
+      "name": "asset_add"
+    },
+    {
+      "name": "asset_delete"
+    },
+    {
+      "name": "asset_download"
+    },
+    {
+      "name": "asset_get"
+    },
+    {
+      "name": "asset_publish"
+    },
+    {
+      "name": "asset_search"
+    },
+    {
+      "name": "asset_update"
+    },
+    {
+      "name": "asset_upload"
+    },
+    {
+      "name": "clip_add"
+    },
+    {
+      "name": "clip_extract"
+    },
+    {
+      "name": "doc_get"
+    },
+    {
+      "name": "doc_search"
+    },
+    {
+      "name": "element_list"
+    },
+    {
+      "name": "generation_open"
+    },
+    {
+      "name": "generation_start"
+    },
+    {
+      "name": "generator_get"
+    },
+    {
+      "name": "generator_list"
+    },
+    {
+      "name": "job_get"
+    },
+    {
+      "name": "job_list"
+    },
+    {
+      "name": "material_extract"
+    },
+    {
+      "name": "material_update"
+    },
+    {
+      "name": "media_upload"
+    },
+    {
+      "name": "member_delete"
+    },
+    {
+      "name": "member_list"
+    },
+    {
+      "name": "member_save"
+    },
+    {
+      "name": "pack_save"
+    },
+    {
+      "name": "project_delete"
+    },
+    {
+      "name": "project_list"
+    },
+    {
+      "name": "project_save"
+    },
+    {
+      "name": "sdk_download"
+    },
+    {
+      "name": "sdk_list"
+    },
+    {
+      "name": "sdk_run"
+    },
+    {
+      "name": "studio_open"
+    },
+    {
+      "name": "upload_finish"
+    },
+    {
+      "name": "upload_start"
+    }
+  ]
 }

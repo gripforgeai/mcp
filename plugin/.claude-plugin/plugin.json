@@ -1,6 +1,6 @@
 {
   "name": "gripforge",
-  "version": "1.0.0-dev.0",
+  "version": "1.0.0",
   "description": "What GripForge can make and which tool to use for what: 3D models, textures, skies, animations, images, HUD, visual effects, imports, versions, exports, packs, credits, team, games on this computer. Use before any work with the GripForge tools, or when the user asks what GripForge can do.",
   "homepage": "https://gripforge.ai",
   "repository": "https://github.com/gripforgeai/mcp",
