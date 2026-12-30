@@ -4,7 +4,7 @@
 
 **Take a game on this computer, send it back**
 
-> **Preview.** This tool may still change.
+> **Preview.** Not open to everyone yet: it works only once it is in your list. It may still change.
 
 Take a game of GripForge on this computer and send the changes back, with Git: clone, pull, push. With a subscription, or the game unlocked. Never replaces a change of either side. Recipe: mcp/guides/game.
 

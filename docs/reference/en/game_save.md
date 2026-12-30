@@ -4,7 +4,7 @@
 
 **Create or change a game**
 
-> **Preview.** This tool may still change.
+> **Preview.** Not open to everyone yet: it works only once it is in your list. It may still change.
 
 Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.
 
