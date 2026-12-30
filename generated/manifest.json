@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:c959c7b53dc936e321a27eb93be1d21d0ca6e4bf7bd9df37ae7aa771db9da34c",
+  "fingerprint": "sha256:98edbabb74e498a727c2533efca527d54742466b43ccad806a42d169270b2d43",
   "version": "1.0.0-dev.0",
   "limits": {
     "hostedTools": 35,
@@ -5019,6 +5019,13 @@
       "how_to_fix": {
         "en": "Nothing is blocked. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing.",
         "fr": "Rien n'est bloqué. Dire à l'utilisateur ce que liste message : les parties du jeu plus simples, ou remises à plus tard. Puis continuer, sans rien demander."
+      }
+    },
+    {
+      "code": "game.summary_suggested",
+      "how_to_fix": {
+        "en": "The game is online, without a sentence to introduce it. message suggests one, taken from the request of the user: it is not public. Show it to them, since it can hold something personal. Write it with game_save, the command present and page.summary, only as they accept or correct it. If they do not want it, write nothing.",
+        "fr": "Le jeu est en ligne, sans phrase pour le présenter. message en propose une, tirée de la demande de l'utilisateur : elle n'est pas publique. La lui montrer, car elle peut contenir quelque chose de personnel. L'écrire avec game_save, la commande present et page.summary, seulement telle qu'il l'accepte ou la corrige. S'il n'en veut pas, ne rien écrire."
       }
     },
     {
@@ -30182,6 +30189,7 @@
         "upload.not_pending",
         "upload.wrong_use",
         "upload.content_refused",
+        "game.summary_suggested",
         "studio.share_unavailable",
         "studio.web_missing",
         "studio.build_starting",
@@ -32548,8 +32556,8 @@
             "fr": "La page du jeu"
           },
           "text": {
-            "en": "When `game_save` is in your list. A game has a page: a title, a summary, a description, images and videos. All of it is optional, and shown while the game is online. It is kept beside the game, not in its files: writing it costs nothing, makes no version, and nothing has to be published again.\n\nRead it with `game_list` and its `game_id`: `details.page`. Change it with `game_save`, the command `present` and `page`. What is left out stays as it is, and `null` empties a text. Write only what the user says or agrees to. When the game is online (`play_url` is not null), everybody sees its page: `present` also needs the scope `publish`.\n\n`media` is a list of changes, done in order, exactly as for the page of an asset. Each one names one thing only:\n\n- an image already sent: `upload_id`, from `upload_start` with `use: \"media\"`, without `upload_finish`;\n- a video: `video_url`, the address of its page;\n- one already there: `media_id`, to change its `caption`, its `position` (0 is first) or to make it the `cover`. A video is never the cover;\n- one to take off: `media_id` with `remove: true`, and nothing else. The image is deleted for good: ask first.\n\n30 at most. The address of an image lasts ten minutes: read again, never keep it.",
-            "fr": "Quand `game_save` est dans votre liste. Un jeu a une page : un titre, un résumé, une description, des images et des vidéos. Tout est facultatif, et montré tant que le jeu est en ligne. Elle est gardée à côté du jeu, pas dans ses fichiers : l'écrire ne coûte rien, ne fait pas de version, et rien n'est à republier.\n\nLa lire avec `game_list` et son `game_id` : `details.page`. La changer avec `game_save`, la commande `present` et `page`. Ce qui est absent reste tel quel, et `null` vide un texte. N'écrire que ce que l'utilisateur dit ou accepte. Quand le jeu est en ligne (`play_url` n'est pas null), tout le monde voit sa page : `present` demande aussi la portée `publish`.\n\n`media` est une liste de changements, faits dans l'ordre, exactement comme pour la fiche d'un asset. Chacun nomme une seule chose :\n\n- une image déjà envoyée : `upload_id`, d'`upload_start` avec `use: \"media\"`, sans `upload_finish` ;\n- une vidéo : `video_url`, l'adresse de sa page ;\n- une déjà là : `media_id`, pour changer sa `caption`, sa `position` (0 en premier) ou en faire la couverture (`cover`). Une vidéo n'est jamais la couverture ;\n- une à retirer : `media_id` avec `remove: true`, et rien d'autre. L'image est supprimée définitivement : demander d'abord.\n\n30 au plus. L'adresse d'une image vaut dix minutes : relire, ne jamais la garder."
+            "en": "When `game_save` is in your list. A game has a page: a title, a summary, a description, images and videos. All of it is optional, and shown while the game is online. It is kept beside the game, not in its files: writing it costs nothing, makes no version, and nothing has to be published again.\n\nRead it with `game_list` and its `game_id`: `details.page`. Change it with `game_save`, the command `present` and `page`. What is left out stays as it is, and `null` empties a text. Write only what the user says or agrees to. When the game goes online without a summary, the warning `game.summary_suggested` gives a sentence taken from their request: show it to them, and write it only if they agree. When the game is online (`play_url` is not null), everybody sees its page: `present` also needs the scope `publish`.\n\n`media` is a list of changes, done in order, exactly as for the page of an asset. Each one names one thing only:\n\n- an image already sent: `upload_id`, from `upload_start` with `use: \"media\"`, without `upload_finish`;\n- a video: `video_url`, the address of its page;\n- one already there: `media_id`, to change its `caption`, its `position` (0 is first) or to make it the `cover`. A video is never the cover;\n- one to take off: `media_id` with `remove: true`, and nothing else. The image is deleted for good: ask first.\n\n30 at most. The address of an image lasts ten minutes: read again, never keep it.",
+            "fr": "Quand `game_save` est dans votre liste. Un jeu a une page : un titre, un résumé, une description, des images et des vidéos. Tout est facultatif, et montré tant que le jeu est en ligne. Elle est gardée à côté du jeu, pas dans ses fichiers : l'écrire ne coûte rien, ne fait pas de version, et rien n'est à republier.\n\nLa lire avec `game_list` et son `game_id` : `details.page`. La changer avec `game_save`, la commande `present` et `page`. Ce qui est absent reste tel quel, et `null` vide un texte. N'écrire que ce que l'utilisateur dit ou accepte. Quand le jeu passe en ligne sans résumé, l'avertissement `game.summary_suggested` donne une phrase tirée de sa demande : la lui montrer, et ne l'écrire que s'il est d'accord. Quand le jeu est en ligne (`play_url` n'est pas null), tout le monde voit sa page : `present` demande aussi la portée `publish`.\n\n`media` est une liste de changements, faits dans l'ordre, exactement comme pour la fiche d'un asset. Chacun nomme une seule chose :\n\n- une image déjà envoyée : `upload_id`, d'`upload_start` avec `use: \"media\"`, sans `upload_finish` ;\n- une vidéo : `video_url`, l'adresse de sa page ;\n- une déjà là : `media_id`, pour changer sa `caption`, sa `position` (0 en premier) ou en faire la couverture (`cover`). Une vidéo n'est jamais la couverture ;\n- une à retirer : `media_id` avec `remove: true`, et rien d'autre. L'image est supprimée définitivement : demander d'abord.\n\n30 au plus. L'adresse d'une image vaut dix minutes : relire, ne jamais la garder."
           }
         },
         {

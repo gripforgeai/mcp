@@ -907,6 +907,13 @@
       }
     },
     {
+      "code": "game.summary_suggested",
+      "how_to_fix": {
+        "en": "The game is online, without a sentence to introduce it. message suggests one, taken from the request of the user: it is not public. Show it to them, since it can hold something personal. Write it with game_save, the command present and page.summary, only as they accept or correct it. If they do not want it, write nothing.",
+        "fr": "Le jeu est en ligne, sans phrase pour le présenter. message en propose une, tirée de la demande de l'utilisateur : elle n'est pas publique. La lui montrer, car elle peut contenir quelque chose de personnel. L'écrire avec game_save, la commande present et page.summary, seulement telle qu'il l'accepte ou la corrige. S'il n'en veut pas, ne rien écrire."
+      }
+    },
+    {
       "code": "studio.share_unavailable",
       "how_to_fix": {
         "en": "Putting games online is not open yet, and nothing was changed. Tell the user, without a date.",

@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:c959c7b53dc936e321a27eb93be1d21d0ca6e4bf7bd9df37ae7aa771db9da34c",
+  "fingerprint": "sha256:98edbabb74e498a727c2533efca527d54742466b43ccad806a42d169270b2d43",
   "language": "fr",
   "categories": [
     {
@@ -14325,6 +14325,10 @@
             {
               "code": "upload.content_refused",
               "how_to_fix": "Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, avec media_upload, ou upload_start avec use : media."
+            },
+            {
+              "code": "game.summary_suggested",
+              "how_to_fix": "Le jeu est en ligne, sans phrase pour le présenter. message en propose une, tirée de la demande de l'utilisateur : elle n'est pas publique. La lui montrer, car elle peut contenir quelque chose de personnel. L'écrire avec game_save, la commande present et page.summary, seulement telle qu'il l'accepte ou la corrige. S'il n'en veut pas, ne rien écrire."
             },
             {
               "code": "studio.share_unavailable",

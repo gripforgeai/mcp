@@ -209,6 +209,7 @@
     "upload.not_pending",
     "upload.wrong_use",
     "upload.content_refused",
+    "game.summary_suggested",
     "studio.share_unavailable",
     "studio.web_missing",
     "studio.build_starting",
