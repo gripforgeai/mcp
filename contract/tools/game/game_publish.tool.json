@@ -56,7 +56,7 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 200,
-        "description": "As in generation_start, for 15 minutes: only after a clear yes to the cost.",
+        "description": "As in generation_start, for 15 minutes, after a clear yes to the cost.",
         "x-fr": "Comme dans generation_start, pour 15 minutes : seulement après un oui clair de l'utilisateur au coût."
       }
     }

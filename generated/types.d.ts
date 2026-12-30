@@ -127,7 +127,7 @@ export interface Shapes {
 		page: Shapes['game/page']
 		/** For game_sync. url: where to unlock. */
 		clone: Shapes['game/clone']
-		/** Not main. ia/…: proposed by GripForge, to accept with game_save. */
+		/** Not main. ia/…: proposed by GripForge: game_save accept. */
 		branches: {
 			name: string
 			commit: string
@@ -2063,7 +2063,7 @@ export interface Tools {
 			game_id: string
 			/** Only those the user asks for, available in game_list. apk, aab: Android. */
 			targets: ("web" | "windows" | "macos" | "linux" | "apk" | "aab")[]
-			/** As in generation_start, for 15 minutes: only after a clear yes to the cost. */
+			/** As in generation_start, for 15 minutes, after a clear yes to the cost. */
 			confirm?: string
 		}
 		output: Shapes['spend/spendResult']

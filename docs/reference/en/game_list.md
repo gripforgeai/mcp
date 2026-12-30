@@ -57,7 +57,7 @@ Games kept on GripForge. With game_id: one in full, with its prices, or its host
 | `details.clone.reason` | `"generation_unpaid" \| "unlock_required" \| "subscription_required" \| null` | yes |  |
 | `details.clone.unlock_credits` | `number \| null` | yes | Null: not sold. |
 | `details.clone.url` | `string \| null` | yes |  |
-| `details.branches` | `object[]` | yes | Not main. ia/…: proposed by GripForge, to accept with game_save. |
+| `details.branches` | `object[]` | yes | Not main. ia/…: proposed by GripForge: game_save accept. |
 | `details.branches[].name` | `string` | yes |  |
 | `details.branches[].commit` | `string` | yes |  |
 | `details.versions` | `object[]` | yes | Latest first. |

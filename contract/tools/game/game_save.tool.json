@@ -181,7 +181,6 @@
       },
       "settings": {
         "type": "object",
-        "minProperties": 1,
         "description": "set_server: what changes, as in server state.",
         "x-fr": "set_server : ceux qui changent, nommés comme dans game_list avec server state."
       },

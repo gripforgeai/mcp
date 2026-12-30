@@ -25,7 +25,7 @@ Publish a game as it is now: a numbered version, one archive with the targets as
 | --- | --- | --- | --- |
 | `game_id` | `string` | yes | From game_list. |
 | `targets` | `("web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab")[]` | yes | Only those the user asks for, available in game_list. apk, aab: Android. |
-| `confirm` | `string` | no | As in generation_start, for 15 minutes: only after a clear yes to the cost. |
+| `confirm` | `string` | no | As in generation_start, for 15 minutes, after a clear yes to the cost. |
 
 ## Result
 
