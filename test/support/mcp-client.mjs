@@ -35,10 +35,14 @@ const newClient = (revision) =>
 
 /**
  * Tools of a manifest that the program lists: those of the hosted server, then its own, which hide what they replace.
+ * Without `opened`, as without a server: those in preview are not there.
  * @param {import('@gripforgeai/mcp-contract').Manifest} manifest
+ * @param {{ opened?: boolean }} [options]
  */
-export function toolsOfProgram({ tools }) {
-	const served = tools.filter(({ availability }) => availability !== 'planned')
+export function toolsOfProgram({ tools }, { opened = false } = {}) {
+	const served = tools.filter(
+		({ availability }) => availability === 'stable' || (opened && availability === 'preview')
+	)
 	const own = served.filter(({ runs }) => runs === 'local')
 	const hidden = own.flatMap(({ hides = [] }) => hides)
 	const hosted = served.filter(({ name, runs }) => runs === 'hosted' && !hidden.includes(name))

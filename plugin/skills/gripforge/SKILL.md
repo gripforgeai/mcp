@@ -5,13 +5,13 @@ description: "What GripForge can make and which tool to use for what: 3D models,
 
 # GripForge
 
-GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds: say so, and offer the assets.
-Start with account_get. Find assets with asset_search. Before saying "not possible", read generator_list, every page.
+GripForge makes and processes game assets: 3D models, textures, skies, animations, images, HUD. It does not generate sounds, nor publish a game without a listed tool: say so, offer the assets.
+Start with account_get. Find assets: asset_search. Before saying "not possible", read generator_list, every page.
 
 Which tool:
 - Skeleton: model3d.autorig. Real height or orientation: model3d.etalon.
 - Movement: animation.generate, a new asset. On a rigged model, by hand: studio_open, tab animation.
-- 3D from a text: image.generate, the user picks one, then model3d.generate.
+- 3D from a text: image.generate, user picks one, then model3d.generate.
 - Visual effect: vfx.generate, a new asset. LOD, finish, weapon grip, face: processes of generator_list.
 - Import: analyze first; never guess an origin or a license.
 - By hand, by the user (paint, bones, face), or to be shown an unclear spot (tab place): studio_open, if listed. No job: look with asset_get. User creates on the site: generation_open.
@@ -19,12 +19,12 @@ Which tool:
 Rules:
 1. Publishing and deleting each need a clear yes from the user, each time. generation_start starts at once when the weekly usage of the subscription pays: ask nothing. If it returns confirmation, nothing started: tell the user that cost, get a clear yes, then call again with confirm. One yes, one start.
 2. Never buy. Change what pays first only when the user explicitly asks.
-3. Long work returns a job: job_get after poll_after_s seconds.
-4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next process starts from the latest ready version, even a refused one: give versionId, or warn first.
-5. Never guess parameters: generator_get gives the schema.
+3. Long work returns a job: job_get after poll_after_s.
+4. A process on an asset adds a version, which does not become the current one. Read it by its number, from the job. asset_update makes it current, only if the user accepts. The next one starts from the latest ready version, even a refused one: give versionId, or warn first.
+5. Never guess parameters: see generator_get.
 6. An error carries how_to_fix: do it before retrying. Never repeat by yourself what may have been charged or made.
 Recipes (doc_get mcp/guides/<name>): import, versions, export, publish, generate, rig, studio, place, credits, elements, packs, team. All: mcp/guides. More: doc_search.
-Games: read mcp/guides/game first.
+Games: mcp/guides/game.
 
 ## Recipes
 
@@ -46,8 +46,8 @@ One recipe per task that takes several tools: the calls in order, what to ask th
 
 ## What an agent cannot do
 
-- No sound is generated: say so, and offer the assets.
-- No game is published as long as `game_publish` is not in your list: say so. A game is made on the computer of the user, with the local program and the gamekits of GripForge: `mcp/guides/game`. Coding one in Godot, Unreal or Unity is coming soon: say so before starting.
+- No sound is generated, and no game is published as long as `game_publish` is not in your list: say so, and offer the assets.
+- A game is made on the computer of the user, with the local program and the gamekits of GripForge: `mcp/guides/game`. Coding one in Godot, Unreal or Unity is coming soon: say so before starting.
 - Subscription, payment and buying credits: on the site, by the user. `account_get` gives the link in `buy_url`.
 - Signing in, the password, the API keys and their scopes: on the site, by the user.
 - Giving a space to someone else, or leaving it: on the site, by the user.

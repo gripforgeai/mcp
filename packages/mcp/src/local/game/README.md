@@ -1,7 +1,8 @@
 # game
 
 `game_sync`: a game of GripForge in a folder of this computer, with the Git that the user has. The hosted
-server gives the access. Where games are not open yet, it refuses, and its answer says so.
+server gives the access. The tool is in preview: it is listed only when that server lists those of a game. Where games are not open
+yet, a direct call is refused, and the answer says so.
 
 | File           | Role                                                                                          |
 | -------------- | --------------------------------------------------------------------------------------------- |
@@ -40,7 +41,8 @@ model that `git add` took without it is read again, and a commit that holds one 
 GripForge already has in Git stops nothing. These commits are also kept in a branch `work/…`. A `pre-push` hook of the user is never replaced: `push` then sends the big files itself first, and sends no commit when that fails.
 
 **Français.** `game_sync` : un jeu de GripForge dans un dossier du poste, avec le Git de l'utilisateur. Le serveur
-hébergé donne l'accès. Là où les jeux ne sont pas encore ouverts, il refuse, et sa réponse le dit. `sync.ts` porte les trois commandes, `access.ts` le droit de lire ou d'écrire un jeu, `git.ts` lance Git.
+hébergé donne l'accès. L'outil est en préversion : il n'est listé que quand ce serveur liste ceux d'un jeu. Là où les jeux ne sont pas
+encore ouverts, un appel direct est refusé, et la réponse le dit. `sync.ts` porte les trois commandes, `access.ts` le droit de lire ou d'écrire un jeu, `git.ts` lance Git.
 
 - **Le jeton.** Un par commande, pour un jeu, et pour une branche quand il écrit. Il va à Git par l'environnement de ce processus, comme un
   réglage qui ne vaut que pour l'adresse du jeu : ni dans l'adresse du dépôt, ni dans un argument, que tout utilisateur du poste peut

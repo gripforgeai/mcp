@@ -24,8 +24,8 @@ One recipe per task that takes several tools: the calls in order, what to ask th
 
 ## What an agent cannot do
 
-- No sound is generated: say so, and offer the assets.
-- No game is published as long as `game_publish` is not in your list: say so. A game is made on the computer of the user, with the local program and the gamekits of GripForge: `mcp/guides/game`. Coding one in Godot, Unreal or Unity is coming soon: say so before starting.
+- No sound is generated, and no game is published as long as `game_publish` is not in your list: say so, and offer the assets.
+- A game is made on the computer of the user, with the local program and the gamekits of GripForge: `mcp/guides/game`. Coding one in Godot, Unreal or Unity is coming soon: say so before starting.
 - Subscription, payment and buying credits: on the site, by the user. `account_get` gives the link in `buy_url`.
 - Signing in, the password, the API keys and their scopes: on the site, by the user.
 - Giving a space to someone else, or leaving it: on the site, by the user.

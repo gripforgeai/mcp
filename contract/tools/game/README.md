@@ -8,7 +8,8 @@ server lists none of them. They need no key and send nothing. The plan is made b
   GripForge, see below.
 - [game_sync](game_sync.tool.json): the same game in a folder of the computer, with Git. Local, with a key.
 
-These five tools are in preview. A server where games are not open yet does not list them, and a call says so.
+These five tools are in preview. A server where games are not open yet does not list them, and a call says so. The local program lists
+them only when the server does: without a key, it lists none.
 
 - [sdk_list](sdk_list.tool.json): the versions that exist, those installed, the games being played. Reads only.
 - [sdk_download](sdk_download.tool.json): downloads a version, checks it, installs it. Only when the user asks.

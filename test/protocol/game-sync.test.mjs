@@ -1,5 +1,5 @@
-// game_sync: the real Git of the computer, and a repository served as GripForge serves it. The tool is planned: the
-// program does not list it, so it is called here from a manifest where it is served.
+// game_sync: the real Git of the computer, and a repository served as GripForge serves it. The tool is in preview: the
+// program lists it with the tools of the server, so it is called here from a manifest where it is served.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'

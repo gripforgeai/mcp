@@ -8,6 +8,8 @@ Généré depuis le contrat par `npm run gen` : [ne pas modifier](../README.md).
 
 Préparer le plan d'un jeu, installer le SDK, créer le projet de base, suivre le plan, vérifier et jouer sur ce poste.
 
+> **Aperçu.** `game_list`, `game_plan`, `game_publish`, `game_save`, `game_sync` : seulement une fois dans votre liste. D'ici là, sauter les étapes qui les appellent.
+
 **Quel moteur ?** Aujourd'hui, un jeu se code seulement avec GripForge et ses gamekits. Godot, Unreal et Unity arrivent très prochainement. Si l'utilisateur veut l'un d'eux, le dire avant de commencer quoi que ce soit : voir la section sur les autres moteurs.
 
 Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et le lecteur pour le navigateur. Ses outils demandent le programme local : le serveur hébergé seul n'en a aucun. Seul le plan demande une clé ; le reste n'en demande pas et n'envoie rien. Le SDK n'existe aujourd'hui que pour Linux x64 : quand `supported` est faux, le dire et s'arrêter.
