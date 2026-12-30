@@ -17,6 +17,7 @@ import { join } from 'node:path'
 import { homedir, tmpdir } from 'node:os'
 import test from 'node:test'
 import { setTimeout } from 'node:timers/promises'
+import { fileURLToPath } from 'node:url'
 import {
 	createClosedWindows,
 	createOpenStudio,
@@ -421,7 +422,7 @@ test('studio_open waits for a window that starts slowly, longer than for its pag
 
 test('the window is given more time than the program gives its browser, within one call', () => {
 	const source = readFileSync(
-		new URL('../../apps/studio-window/src/window.rs', import.meta.url),
+		fileURLToPath(import.meta.resolve('#studio-window/src/window.rs')),
 		'utf8'
 	)
 	const [, seconds] = source.match(/const START: Duration = Duration::from_secs\((\d+)\)/)
