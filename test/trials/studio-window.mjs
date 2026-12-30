@@ -17,52 +17,58 @@ const processes = () =>
 	execFileSync('ps', ['-ww', '-eo', 'pid=,args='], { encoding: 'utf8', maxBuffer: 2 ** 26 })
 const isOpen = () => processes().includes('--url-stdin --close-with-stdin')
 
-test('a real window shows the page, and closes with the client', { timeout: 60_000 }, async (t) => {
-	const visits = []
-	const site = createServer((request, response) => {
-		visits.push(request.url)
-		response.writeHead(200, { 'content-type': 'text/html' })
-		response.end('<!doctype html><title>GripForge</title><h1>Studio window trial</h1>')
-	}).listen(0, '127.0.0.1')
-	await once(site, 'listening')
-	t.after(() => {
-		site.closeAllConnections()
-		site.close()
-	})
-	const real = readManifest()
-	const manifest = {
-		...real,
-		tools: real.tools.map((tool) => ({ ...tool, availability: 'stable' }))
+test(
+	'a real window shows the page, and closes with the client',
+	{ timeout: 120_000 },
+	async (t) => {
+		const visits = []
+		const site = createServer((request, response) => {
+			visits.push(request.url)
+			response.writeHead(200, { 'content-type': 'text/html' })
+			response.end('<!doctype html><title>GripForge</title><h1>Studio window trial</h1>')
+		}).listen(0, '127.0.0.1')
+		await once(site, 'listening')
+		t.after(() => {
+			site.closeAllConnections()
+			site.close()
+		})
+		const real = readManifest()
+		const manifest = {
+			...real,
+			tools: real.tools.map((tool) => ({ ...tool, availability: 'stable' }))
+		}
+		const answer = {
+			job: { id: 'stu_1', kind: 'studio', status: 'waiting_user', progress: null },
+			url: `http://127.0.0.1:${site.address().port}/embed?token=SECRET`,
+			opened: 'link',
+			expires_at: '2026-12-23T10:00:00Z',
+			warnings: []
+		}
+		const backend = await startFakeBackend({ manifest, answers: { studio_open: () => answer } })
+		t.after(() => backend.close())
+		const { client, journal } = await connectProgram(t, {
+			// As a client that passes on the variables of the graphical session.
+			env: {
+				...process.env,
+				GRIPFORGE_API_URL: backend.url,
+				GRIPFORGE_API_KEY: ['gf', 'test', 'only'].join('_')
+			},
+			manifest,
+			program: unzipped
+		})
+		const call = { name: 'studio_open', arguments: { asset_id: 'a' } }
+		const { structuredContent } = await client.callTool(call)
+		console.log(JSON.stringify(structuredContent))
+		assert.deepEqual(structuredContent, { ...answer, opened: 'window' })
+		// The window may be there before its page.
+		for (let i = 0; i < 300 && visits.length === 0; i++) await setTimeout(100)
+		assert.ok(visits.includes('/embed?token=SECRET'))
+		assert.ok(isOpen())
+		assert.ok(!processes().includes('token=SECRET'), 'the address is in the list of processes')
+		assert.ok(!journal().includes('SECRET'))
+		await client.close()
+		for (let i = 0; i < 100 && isOpen(); i++) await setTimeout(100)
+		assert.ok(!isOpen(), 'the window outlives the client')
+		console.log('window closed with the client')
 	}
-	const answer = {
-		job: { id: 'stu_1', kind: 'studio', status: 'waiting_user', progress: null },
-		url: `http://127.0.0.1:${site.address().port}/embed?token=SECRET`,
-		opened: 'link',
-		expires_at: '2026-12-23T10:00:00Z',
-		warnings: []
-	}
-	const backend = await startFakeBackend({ manifest, answers: { studio_open: () => answer } })
-	t.after(() => backend.close())
-	const { client, journal } = await connectProgram(t, {
-		// As a client that passes on the variables of the graphical session.
-		env: {
-			...process.env,
-			GRIPFORGE_API_URL: backend.url,
-			GRIPFORGE_API_KEY: ['gf', 'test', 'only'].join('_')
-		},
-		manifest,
-		program: unzipped
-	})
-	const call = { name: 'studio_open', arguments: { asset_id: 'a' } }
-	const { structuredContent } = await client.callTool(call)
-	console.log(JSON.stringify(structuredContent))
-	assert.deepEqual(structuredContent, { ...answer, opened: 'window' })
-	assert.ok(visits.includes('/embed?token=SECRET'))
-	assert.ok(isOpen())
-	assert.ok(!processes().includes('token=SECRET'), 'the address is in the list of processes')
-	assert.ok(!journal().includes('SECRET'))
-	await client.close()
-	for (let i = 0; i < 100 && isOpen(); i++) await setTimeout(100)
-	assert.ok(!isOpen(), 'the window outlives the client')
-	console.log('window closed with the client')
-})
+)

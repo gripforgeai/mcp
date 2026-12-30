@@ -285,6 +285,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   `preview`: they may still change, and are listed only by a server that has opened them. The local program does the same: without
   a key, or when the server does not answer, it lists none of them, `game_sync` included.
 - Added: the manifest gives the ceilings of `tools/list` in `limits`, so that a server checks its own list with the same numbers.
+- Fixed: the studio window is waited for 35 seconds instead of 15, when the browser starts slowly. It was closed, and the user got the link.
 
 ## 0.1.168
 

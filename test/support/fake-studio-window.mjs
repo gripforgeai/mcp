@@ -60,7 +60,7 @@ export const examined = (available) => ({
 /** What it does, in a file of its own: it is started by its path alone, as the real one is. */
 const PROGRAM = `
 const { appendFileSync } = require('node:fs')
-const { lines, stays, deaf, cleaning } = SCENARIO
+const { lines, stays, deaf, cleaning, starting } = SCENARIO
 const tell = (event) => appendFileSync(__filename + '.log', JSON.stringify(event) + '\\n')
 if (process.argv[2] === 'doctor') {
 	tell({ args: process.argv.slice(2), env: process.env, pid: process.pid })
@@ -75,7 +75,7 @@ process.stdin.setEncoding('utf8').on('data', (chunk) => {
 	input += chunk
 	if (!isFirst || !input.includes('\\n')) return
 	tell({ args: process.argv.slice(2), env: process.env, input, pid: process.pid })
-	for (const line of lines) process.stdout.write(line)
+	setTimeout(() => { for (const line of lines) process.stdout.write(line) }, starting)
 	if (!stays && !deaf) process.exitCode = 1, process.stdin.destroy()
 })
 process.stdin.on('end', () => {
@@ -91,12 +91,16 @@ process.stdin.on('end', () => {
  * @param {boolean} [scenario.stays] it goes on until its input is closed, like a window
  * @param {boolean} [scenario.deaf] it goes on even then
  * @param {number} [scenario.cleaning] milliseconds it then needs to end, as the real one does to delete its profile
+ * @param {number} [scenario.starting] milliseconds before it says anything, as a browser that starts slowly
  * @returns {{ path: string, journal: () => any[], until: (is: (event: any) => boolean) => Promise<any> }}
  */
-export function fakeStudioWindow(t, { lines, stays = false, deaf = false, cleaning = 0 }) {
+export function fakeStudioWindow(
+	t,
+	{ lines, stays = false, deaf = false, cleaning = 0, starting = 0 }
+) {
 	const folder = mkdtempSync(join(tmpdir(), 'studio-window-'))
 	const path = join(folder, 'gripforge-studio-window')
-	const scenario = JSON.stringify({ lines: lines.map(line), stays, deaf, cleaning })
+	const scenario = JSON.stringify({ lines: lines.map(line), stays, deaf, cleaning, starting })
 	writeFileSync(path, `#!${process.execPath}${PROGRAM.replace('SCENARIO', () => scenario)}`)
 	chmodSync(path, 0o755)
 	writeFileSync(`${path}.log`, '')
