@@ -31,7 +31,7 @@ Add an image of this computer to the page of an asset of the user, after those a
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `asset_id` | `string` | yes |  |
-| `media` | `object[]` | yes | The whole page, in order, the new image included. |
+| `media` | `object[]` | yes |  |
 | `media[].media_id` | `string` | yes |  |
 | `media[].kind` | `"image" \| "video"` | yes |  |
 | `media[].url` | `string` | yes | The image (may expire), or the page of the video. |

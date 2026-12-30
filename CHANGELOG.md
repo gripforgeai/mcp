@@ -285,6 +285,9 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   its cost, sets, starts and stops it, saves its database and brings a backup back. Starting, setting and restoring wait for a clear yes; an agent never buys
   credits. The recipe of a game has a section for it.
 - Changed: the texts that several tools repeat in `tools/list`, and some of `game_plan`, are shorter. The answers are the same.
+- Added: `game_publish` takes the target `server`, the online server of a game. `game_save` puts a game online without its
+  server and says so (`studio.server_absent`); it refuses only when players already use one.
+- Added: the manifest gives the ceilings of `tools/list` in `limits`, so that a server checks its own list with the same numbers.
 
 ## 0.1.168
 

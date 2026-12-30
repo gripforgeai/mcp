@@ -68,7 +68,7 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | `details.publication.version` | `integer \| null` | oui | Null : jamais publié tel qu'il est maintenant. |
 | `details.publication.commit` | `string \| null` | oui |  |
 | `details.publication.targets` | `object[]` | oui | unavailable : à ne pas demander. reason : pourquoi, ou le dernier échec. |
-| `details.publication.targets[].target` | `"web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab"` | oui |  |
+| `details.publication.targets[].target` | `"web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab" \| "server"` | oui |  |
 | `details.publication.targets[].state` | `"available" \| "unavailable" \| "running" \| "ready"` | oui |  |
 | `details.publication.targets[].credits` | `number \| null` | oui |  |
 | `details.publication.targets[].note` | `string` | oui |  |

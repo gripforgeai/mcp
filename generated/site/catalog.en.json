@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:6952c4618cdc686bf10b7b9e938890836807178f71635168bba58eccee8f8f0b",
+  "fingerprint": "sha256:b4f604f7ba6e212ac7275af5205b1299a89c43d672e88a9552a5fcd31087a7de",
   "language": "en",
   "categories": [
     {
@@ -2045,7 +2045,7 @@
               "name": "files",
               "type": "object[]",
               "required": true,
-              "description": "Files saved."
+              "description": ""
             },
             {
               "name": "files[].file_id",
@@ -2063,7 +2063,7 @@
               "name": "files[].path",
               "type": "string",
               "required": true,
-              "description": "Where the file was saved."
+              "description": ""
             },
             {
               "name": "files[].size_bytes",
@@ -2075,7 +2075,7 @@
               "name": "files[].sha256",
               "type": "string",
               "required": true,
-              "description": "Fingerprint of what was saved."
+              "description": ""
             },
             {
               "name": "files[].verified",
@@ -6842,7 +6842,7 @@
               "name": "media",
               "type": "object[]",
               "required": true,
-              "description": "The whole page, in order, the new image included."
+              "description": ""
             },
             {
               "name": "media[].media_id",
@@ -12076,7 +12076,7 @@
             },
             {
               "name": "details.publication.targets[].target",
-              "type": "\"web\" | \"windows\" | \"macos\" | \"linux\" | \"apk\" | \"aab\"",
+              "type": "\"web\" | \"windows\" | \"macos\" | \"linux\" | \"apk\" | \"aab\" | \"server\"",
               "required": true,
               "description": ""
             },
@@ -13830,9 +13830,9 @@
             },
             {
               "name": "targets",
-              "type": "(\"web\" | \"windows\" | \"macos\" | \"linux\" | \"apk\" | \"aab\")[]",
+              "type": "(\"web\" | \"windows\" | \"macos\" | \"linux\" | \"apk\" | \"aab\" | \"server\")[]",
               "required": true,
-              "description": "Only those the user asks for, available in game_list. apk, aab: Android."
+              "description": "Only those the user asks for, available in game_list. apk, aab: Android. server: its online server."
             },
             {
               "name": "confirm",
@@ -14190,7 +14190,7 @@
             },
             {
               "code": "game.export_server_late",
-              "how_to_fix": "The web version of this game was built without its server, so both have to be built together, and nothing was started nor charged. It is done from the page of the game, on the site, where the cost of both is shown: give the user its url."
+              "how_to_fix": "The web version of this game was built without its server, so both have to be built together, and nothing was started nor charged. Tell the user, and if they want it, call game_publish again with web and server: the cost of both is told first."
             },
             {
               "code": "game.export_not_online",
@@ -14686,7 +14686,11 @@
             },
             {
               "code": "studio.server_missing",
-              "how_to_fix": "This game has a server, which is not built for this version, and nothing new was put online. It is built from the page of the game, on the site: give the user its url, then call game_save again."
+              "how_to_fix": "Players are using the server of the version online, and the one of this version is not built: the game online stays as it is. Tell the user. For the game as it is now, offer game_publish with web and server, whose cost is told first, then call share again. For an older version, go back to it in the game first, with roll_back."
+            },
+            {
+              "code": "studio.server_absent",
+              "how_to_fix": "The game is online: tell the user what does not work yet. Current version of the game: offer to build its server, with game_publish and server, with no need to put it online again. Older version: go back to it in the game first, with roll_back, or keep the current game; build web and server, then put it online with share. The cost is told first."
             },
             {
               "code": "studio.server_updating",
@@ -15720,7 +15724,7 @@
         {
           "name": "sdk_download",
           "title": "Install the SDK of games",
-          "description": "Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side; none changes by itself. While status is downloading, call again after poll_after_s seconds.",
+          "description": "Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side. While status is downloading, call again after poll_after_s seconds.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "local",

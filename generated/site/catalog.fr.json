@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:6952c4618cdc686bf10b7b9e938890836807178f71635168bba58eccee8f8f0b",
+  "fingerprint": "sha256:b4f604f7ba6e212ac7275af5205b1299a89c43d672e88a9552a5fcd31087a7de",
   "language": "fr",
   "categories": [
     {
@@ -1965,7 +1965,7 @@
               "name": "community_id",
               "type": "string",
               "required": false,
-              "description": "Version publiée, lue dans asset_search. Donner asset_id ou community_id, pas les deux."
+              "description": "Version publiée, lue dans asset_search."
             },
             {
               "name": "version",
@@ -2045,7 +2045,7 @@
               "name": "files",
               "type": "object[]",
               "required": true,
-              "description": "Fichiers enregistrés."
+              "description": ""
             },
             {
               "name": "files[].file_id",
@@ -2063,7 +2063,7 @@
               "name": "files[].path",
               "type": "string",
               "required": true,
-              "description": "Où le fichier a été enregistré."
+              "description": ""
             },
             {
               "name": "files[].size_bytes",
@@ -2075,7 +2075,7 @@
               "name": "files[].sha256",
               "type": "string",
               "required": true,
-              "description": "Empreinte de ce qui a été enregistré."
+              "description": ""
             },
             {
               "name": "files[].verified",
@@ -6842,7 +6842,7 @@
               "name": "media",
               "type": "object[]",
               "required": true,
-              "description": "Toutes les images et vidéos de la fiche, dans leur ordre, la nouvelle image comprise."
+              "description": ""
             },
             {
               "name": "media[].media_id",
@@ -12076,7 +12076,7 @@
             },
             {
               "name": "details.publication.targets[].target",
-              "type": "\"web\" | \"windows\" | \"macos\" | \"linux\" | \"apk\" | \"aab\"",
+              "type": "\"web\" | \"windows\" | \"macos\" | \"linux\" | \"apk\" | \"aab\" | \"server\"",
               "required": true,
               "description": ""
             },
@@ -13830,9 +13830,9 @@
             },
             {
               "name": "targets",
-              "type": "(\"web\" | \"windows\" | \"macos\" | \"linux\" | \"apk\" | \"aab\")[]",
+              "type": "(\"web\" | \"windows\" | \"macos\" | \"linux\" | \"apk\" | \"aab\" | \"server\")[]",
               "required": true,
-              "description": "Seulement celles que l'utilisateur demande, parmi les available de game_list. apk, aab : Android."
+              "description": "Seulement celles que l'utilisateur demande, parmi les available de game_list. apk, aab : Android. server : son serveur en ligne."
             },
             {
               "name": "confirm",
@@ -14190,7 +14190,7 @@
             },
             {
               "code": "game.export_server_late",
-              "how_to_fix": "La version web de ce jeu a été construite sans son serveur : les deux doivent être construits ensemble, et rien n'a été lancé ni débité. Cela se fait sur la page du jeu, sur le site, qui montre le coût des deux : donner son url à l'utilisateur."
+              "how_to_fix": "La version web de ce jeu a été construite sans son serveur : les deux doivent être construits ensemble, et rien n'a été lancé ni débité. Le dire à l'utilisateur et, s'il le veut, rappeler game_publish avec web et server : le coût des deux est dit d'abord."
             },
             {
               "code": "game.export_not_online",
@@ -14686,7 +14686,11 @@
             },
             {
               "code": "studio.server_missing",
-              "how_to_fix": "Ce jeu a un serveur, qui n'est pas construit pour cette version, et rien de nouveau n'est mis en ligne. Il se construit sur la page du jeu, sur le site : donner son url à l'utilisateur, puis rappeler game_save."
+              "how_to_fix": "Des joueurs utilisent le serveur de la version en ligne, et celui de cette version n'est pas construit : le jeu en ligne reste tel qu'il est. Le dire à l'utilisateur. Pour le jeu actuel, proposer game_publish avec web et server, dont le coût est dit d'abord, puis rappeler share. Pour une ancienne version, revenir d'abord à elle dans le jeu, par roll_back."
+            },
+            {
+              "code": "studio.server_absent",
+              "how_to_fix": "Le jeu est en ligne : dire à l'utilisateur ce qui ne marche pas encore. Version actuelle du jeu : proposer de construire son serveur, par game_publish avec server, sans la remettre en ligne ensuite. Ancienne version : revenir d'abord à elle dans le jeu, par roll_back, ou garder le jeu actuel ; construire web et server, puis le mettre en ligne par share. Le coût est dit d'abord."
             },
             {
               "code": "studio.server_updating",
@@ -15720,7 +15724,7 @@
         {
           "name": "sdk_download",
           "title": "Installer le SDK de jeux",
-          "description": "Télécharge une version du SDK GripForge, la vérifie et l'installe sur ce poste. Seulement quand l'utilisateur le demande : lui dire la taille et le dossier, lus dans sdk_list. Sans version : la courante. Les versions restent côte à côte, et aucune ne change seule. Tant que status vaut downloading, rappeler après poll_after_s secondes.",
+          "description": "Télécharge une version du SDK GripForge, la vérifie et l'installe sur ce poste. Seulement quand l'utilisateur le demande : lui dire la taille et le dossier, lus dans sdk_list. Sans version : la courante. Les versions restent côte à côte. Tant que status vaut downloading, rappeler après poll_after_s secondes.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "local",

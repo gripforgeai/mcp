@@ -540,7 +540,7 @@ export interface Shapes {
 		assets?: string[]
 	}
 	'game/target': {
-		target: "web" | "windows" | "macos" | "linux" | "apk" | "aab"
+		target: "web" | "windows" | "macos" | "linux" | "apk" | "aab" | "server"
 		state: "available" | "unavailable" | "running" | "ready"
 		credits: number | null
 		note: string
@@ -1296,14 +1296,11 @@ export interface Tools {
 		}
 		output: {
 			asset: Shapes['asset/asset']
-			/** Files saved. */
 			files: {
 				file_id: string
 				role: string
-				/** Where the file was saved. */
 				path: string
 				size_bytes: number
-				/** Fingerprint of what was saved. */
 				sha256: string
 				/** False: no fingerprint was given, only the size was checked. */
 				verified: boolean
@@ -1715,7 +1712,6 @@ export interface Tools {
 		}
 		output: {
 			asset_id: string
-			/** The whole page, in order, the new image included. */
 			media: Shapes['media/media'][]
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -2084,8 +2080,8 @@ export interface Tools {
 		input: {
 			/** From game_list. */
 			game_id: string
-			/** Only those the user asks for, available in game_list. apk, aab: Android. */
-			targets: ("web" | "windows" | "macos" | "linux" | "apk" | "aab")[]
+			/** Only those the user asks for, available in game_list. apk, aab: Android. server: its online server. */
+			targets: ("web" | "windows" | "macos" | "linux" | "apk" | "aab" | "server")[]
 			/** As in generation_start, for 15 minutes, after a clear yes to the cost. */
 			confirm?: string
 		}
@@ -2181,7 +2177,7 @@ export interface Tools {
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side; none changes by itself. While status is downloading, call again after poll_after_s seconds. */
+	/** Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side. While status is downloading, call again after poll_after_s seconds. */
 	sdk_download: {
 		input: {
 			/** A version of sdk_list, such as v1.2.0. A branch, only when the user names it. */
