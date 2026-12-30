@@ -242,6 +242,7 @@ Résultat :
     },
     "address": "$any",
     "version": "$any",
+    "versionNumber": 3,
     "players": 0,
     "creditsPerHour": 0.25,
     "canManage": true,
@@ -485,6 +486,7 @@ Résultat :
         "kind": "closing",
         "sizeBytes": 20480,
         "version": "$any",
+        "versionNumber": 3,
         "current": true
       },
       {
@@ -493,6 +495,7 @@ Résultat :
         "kind": "closing",
         "sizeBytes": 16384,
         "version": "$any",
+        "versionNumber": 3,
         "current": false
       }
     ]

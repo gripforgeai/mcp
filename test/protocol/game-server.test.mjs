@@ -31,7 +31,7 @@ function fakeServer({ price = 0.25, balance = 40, agreed = true } = {}) {
 	const backups = [
 		{
 			...{ id: 'b1', createdAt: '2026-12-29T21:00:00Z', kind: 'closing' },
-			...{ sizeBytes: 16384, version: '2', current: true }
+			...{ sizeBytes: 16384, version: 'v2', versionNumber: 2, current: true }
 		}
 	]
 	const needsAgreement = () =>
@@ -42,7 +42,13 @@ function fakeServer({ price = 0.25, balance = 40, agreed = true } = {}) {
 		const autoWake = settings.autoWake && !needsAgreement()
 		return {
 			...{ state: server.state, reason: null, settings: { ...settings, autoWake } },
-			...{ address: null, version: '3', players: 0, creditsPerHour: server.price },
+			...{
+				address: null,
+				version: 'v3',
+				versionNumber: 3,
+				players: 0,
+				creditsPerHour: server.price
+			},
 			...{ canManage: true, agreement, needsAgreement: needsAgreement() }
 		}
 	}
