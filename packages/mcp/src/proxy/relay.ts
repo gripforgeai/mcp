@@ -55,8 +55,11 @@ export function createRelay({
 	)
 	const isAbsent = (name: string) => !studios && isStudioTool(name)
 	const previews = manifest.tools.filter(({ availability }) => availability === 'preview')
-	/** Those in preview that the hosted server lists, by its last list: a server may not have opened them yet. */
-	let opened: ReadonlySet<string> | null = null
+	/**
+	 * Those in preview that the hosted server lists, by its last list: a server may not have opened them yet. `null`: it did
+	 * not answer. `undefined`: not asked yet.
+	 */
+	let opened: ReadonlySet<string> | null | undefined
 	/** A tool of this computer in preview works with those of its category on the server: it is listed with them. */
 	const openedBy = (hostedTools: Tool[]): ReadonlySet<string> => {
 		const listed = previews.filter(({ name }) => hostedTools.some((tool) => tool.name === name))
@@ -115,7 +118,8 @@ export function createRelay({
 		try {
 			const guide = name === 'doc_get' ? localGuide(manifest, input) : null
 			if (guide) {
-				if (!opened) await listTools(signal)
+				// Asked once: a silent server would hold back every recipe.
+				if (opened === undefined) await listTools(signal)
 				const recipe = localRecipe(manifest, guide, input, opened ?? new Set())
 				return {
 					content: [{ type: 'text', text: JSON.stringify(recipe) }],

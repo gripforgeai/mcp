@@ -158,7 +158,7 @@ test('the third-party tool is closed in its frame', { timeout: TIMEOUT }, async 
 
 	await t.test('the tool lists the tools the server gave', async () => {
 		const served = site.manifest.tools
-			.filter((tool) => tool.runs === 'hosted' && tool.availability === 'stable')
+			.filter((tool) => tool.runs === 'hosted' && tool.availability !== 'planned')
 			.map((tool) => tool.name)
 		const shown = await run(
 			`[...document.querySelectorAll('.mcpi-pick')].map((pick) => pick.textContent)`,

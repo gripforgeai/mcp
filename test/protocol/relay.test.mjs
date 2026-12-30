@@ -127,6 +127,15 @@ test('as long as the server does not say that games are open, no tool of a game 
 	await assert.rejects(client.callTool({ name: 'game_sync' }), /Unknown tool: game_sync/)
 })
 
+test('a server that does not answer holds back the recipe of a game once at most', async (t) => {
+	const backend = await startFakeBackend({ manifest: readManifest(), keys: { [KEY]: ['read'] } })
+	const { client, journal } = await connectProgram(t, { env: env(backend.url) })
+	await backend.close()
+	const call = { name: 'doc_get', arguments: { doc_id: 'mcp/guides/game' } }
+	for (let i = 0; i < 2; i++) assert.ok((await client.callTool(call)).structuredContent.text)
+	assert.equal(journal().split('could not be read').length - 1, 1)
+})
+
 test('errors of the hosted server keep their form', async (t) => {
 	const failures = { asset_get: { code: 'rate.limited', retry_after_s: 5 } }
 	const { url } = await backendFor(t, { failures })
