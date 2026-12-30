@@ -17,7 +17,7 @@ const processes = () =>
 	execFileSync('ps', ['-ww', '-eo', 'pid=,args='], { encoding: 'utf8', maxBuffer: 2 ** 26 })
 const isOpen = () => processes().includes('--url-stdin --close-with-stdin')
 
-test('a real window shows the page, and closes with the client', { timeout: 60_000 }, async (t) => {
+test('a real window shows the page, and closes with the client', { timeout: 90_000 }, async (t) => {
 	const visits = []
 	const site = createServer((request, response) => {
 		visits.push(request.url)
@@ -57,6 +57,8 @@ test('a real window shows the page, and closes with the client', { timeout: 60_0
 	const { structuredContent } = await client.callTool(call)
 	console.log(JSON.stringify(structuredContent))
 	assert.deepEqual(structuredContent, { ...answer, opened: 'window' })
+	// The window may be there before its page.
+	for (let i = 0; i < 300 && visits.length === 0; i++) await setTimeout(100)
 	assert.ok(visits.includes('/embed?token=SECRET'))
 	assert.ok(isOpen())
 	assert.ok(!processes().includes('token=SECRET'), 'the address is in the list of processes')
