@@ -1,6 +1,6 @@
 // Run in the page, out of reach of its own scripts: which graphics card does it really get?
 ;(async () => {
-	const seen = { webgpu: null, webgl: null, http_status: null }
+	const seen = { webgpu: null, webgl: null }
 	try {
 		const late = new Promise((resolve) => setTimeout(resolve, 3000))
 		const adapter = await Promise.race([navigator.gpu?.requestAdapter(), late])
@@ -21,6 +21,5 @@
 	} catch {
 		// No WebGL either.
 	}
-	seen.http_status = performance.getEntriesByType('navigation')[0]?.responseStatus || null
 	return seen
 })()

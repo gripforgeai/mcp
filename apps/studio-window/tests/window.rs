@@ -2,6 +2,7 @@
 
 mod support;
 
+use std::io::{BufRead, BufReader};
 use support::{Home, eventually, read, run, start};
 
 const ADDRESS: &str = "https://embed.gripforge.ai/embed/studio/1/?token=SECRET\n";
@@ -57,6 +58,46 @@ fn a_card_that_does_not_answer_does_not_hide_the_page() {
 	);
 	assert_eq!(outcome.events[1]["http_status"], 200);
 	assert!(outcome.events[1]["adapter"]["browser"].is_null());
+}
+
+/// The answer of the server is known long before the card says its name: a refused page must be told as refused.
+#[test]
+fn a_card_that_answers_too_late_does_not_hide_the_status_of_the_page() {
+	for (incident, status) in [("late-card", 200), ("late-card-refused", 403)] {
+		let home = Home::new();
+		let told = home.path().join("card");
+		let mut child = start(home.open(incident, &["--close-with-stdin"]), ADDRESS);
+		let mut types = Vec::new();
+		for line in BufReader::new(child.stdout.take().unwrap()).lines() {
+			let event = support::check(&line.unwrap());
+			if event["type"] == "loaded" {
+				assert_eq!(event["http_status"], status, "{incident}");
+				assert!(event["adapter"]["webgl"].is_null(), "{incident}");
+				// Only now does the card answer. Nothing more must be told.
+				std::fs::write(&told, "").unwrap();
+				eventually("the card answers", || {
+					!home.received("card told").is_empty()
+				});
+				drop(child.stdin.take());
+			}
+			types.push(event["type"].as_str().unwrap().to_string());
+		}
+		assert!(child.wait().unwrap().success(), "{incident}");
+		assert_eq!(types, ["opened", "loaded", "closed"], "{incident}");
+	}
+}
+
+/// The delay is for the card: it does not start before the page has answered.
+#[test]
+fn a_page_that_is_busy_once_loaded_still_tells_its_status() {
+	let home = Home::new();
+	let outcome = run(home.open("busy-page", &[]), ADDRESS);
+	assert_eq!(
+		(outcome.code, outcome.types()),
+		(Some(0), vec!["opened", "loaded", "closed"])
+	);
+	assert_eq!(outcome.events[1]["http_status"], 200);
+	assert_eq!(outcome.events[1]["adapter"]["nvidia"], true);
 }
 
 #[test]
@@ -225,7 +266,7 @@ fn the_window_says_what_became_of_a_file() {
 
 	let home = Home::new();
 	let mut child = start(home.open("wanders", &["--close-with-stdin"]), ADDRESS);
-	eventually("it is told", || home.received("Runtime.evaluate").len() > 1);
+	eventually("it is told", || home.received("Runtime.evaluate").len() > 2);
 	drop(child.stdin.take());
 	child.wait().unwrap();
 	assert_eq!(shown(&home), r#"gripforgeNotice({"what":"off"})"#);
