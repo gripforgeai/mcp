@@ -1,5 +1,6 @@
 // The manifest: the whole contract in one file, for readers that must not run or parse anything else.
 import { createHash } from 'node:crypto'
+import { LIMITS } from './contract-rules.js'
 import { docIdOf, GUIDES_DOC_ID, namedToolsOfGuide, toolsOfGuide } from './guide-rules.js'
 import { ownParamsOf } from './studio-urls.js'
 import type {
@@ -32,6 +33,8 @@ export interface Manifest extends Omit<
 	version: string
 	/** See {@link fingerprintOf}. */
 	fingerprint: string
+	/** What a server may list at most, so that it measures its own answer with the same numbers. */
+	limits: { hostedTools: number; toolListBytes: number }
 	/** By page of `studioUrls`: the parameters that the server fills. The others are settings. */
 	ownParams: Record<string, string[]>
 	/** Pages of `studioUrls` that the site does not serve yet: a server that reads this must not open them. */
@@ -52,6 +55,7 @@ export function createManifest(contract: Contract, version: string): Manifest {
 	const content = {
 		schema: 'gripforge.mcp-manifest/1' as const,
 		version,
+		limits: { hostedTools: LIMITS.hosted, toolListBytes: LIMITS.toolListBytes },
 		instructions,
 		categories,
 		pages,

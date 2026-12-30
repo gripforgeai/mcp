@@ -4,7 +4,7 @@
 
 **Créer ou modifier un jeu**
 
-> **Prévu.** Cet outil n'est pas encore disponible.
+> **Aperçu.** Cet outil peut encore changer.
 
 Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne gratuitement ou l'en retire (share, unshare). Avant share, unshare, trash, accept, roll_back, ou de retirer une image : montrer ce qui change et obtenir un oui clair de l'utilisateur.
 
@@ -98,7 +98,7 @@ Crée un jeu sur GripForge, le renomme, écrit sa page et ses images (present), 
 | `studio.build_starting` | La construction est en train de démarrer, et n'a pas été arrêtée. Attendre quelques secondes, puis rappeler game_save avec les mêmes arguments. |
 | `studio.nothing_to_stop` | Rien n'est en construction dans ce jeu, et rien n'a changé : la construction vient peut-être de finir. Lire le jeu avec game_list, et dire à l'utilisateur ce qu'il contient. |
 | `game_project.no_room` | L'espace n'a plus de place pour cela. Le dire à l'utilisateur : il peut vider la corbeille ou supprimer des assets sur le site. Lire et cloner marchent toujours. |
-| `game_project.git_unavailable` | Les jeux sont injoignables pour le moment. Lire game_list avant de réessayer plus tard : le changement a pu être fait. |
+| `game_project.git_unavailable` | Donner message à l'utilisateur. S'il dit que les jeux ne sont pas encore ouverts, s'arrêter là : réessayer n'y change rien. Sinon, lire game_list avant de réessayer plus tard : le changement a pu être fait. |
 | `game_project.push_refused` | GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger, ou le dire à l'utilisateur, puis renvoyer. |
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
 | `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte. |

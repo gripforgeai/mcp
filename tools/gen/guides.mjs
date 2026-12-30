@@ -61,17 +61,19 @@ function guidePage(guide, context) {
  * @returns {string[]} blocks of Markdown
  */
 export function guideBody(guide, { language, t, manifest }) {
-	const isPlanned = (name) =>
-		manifest.tools.find((tool) => tool.name === name).availability === 'planned'
+	const isIn = (availability) => (name) =>
+		manifest.tools.find((tool) => tool.name === name).availability === availability
 	const names = (list) => list.map((name) => `\`${name}\``).join(', ')
-	const planned = guide.tools.filter(isPlanned)
-	const named = guide.named.filter(isPlanned)
+	const planned = guide.tools.filter(isIn('planned'))
+	const named = guide.named.filter(isIn('planned'))
+	const previews = [...guide.tools, ...guide.named].filter(isIn('preview')).sort()
 	const calls = guide.steps.flatMap(({ call }) => (call ? [JSON.stringify(call)] : []))
 	return [
 		// First, the line that doc_search shows.
 		guide.summary[language],
 		planned.length > 0 && `> ${t.guides.planned(names(planned))}`,
 		named.length > 0 && `> ${t.guides.plannedNamed(names(named))}`,
+		previews.length > 0 && `> ${t.guides.preview(names(previews))}`,
 		guide.intro[language],
 		`## ${t.guides.steps}`,
 		guide.steps.map((step, index) => stepBlock(step, index, { language, t })).join('\n\n'),

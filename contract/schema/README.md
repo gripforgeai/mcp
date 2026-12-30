@@ -17,7 +17,7 @@ What `tool.schema.json` says:
 | Field            | Rule                                                                                                                                                                   |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`           | `<object>_<verb>`, 32 characters at most, without the name of the product                                                                                              |
-| `availability`   | `stable`, `preview`, or `planned`: documented as coming, not served                                                                                                    |
+| `availability`   | `stable`; `preview`: it may still change, and only a server that has opened it lists it; `planned`: documented as coming, not served                                   |
 | `runs`           | `hosted`, or `local`: in the npm package                                                                                                                               |
 | `reflects`       | at least one page of `studios.json` or need of `needs.json`                                                                                                            |
 | `access.scope`   | what the key must allow: `read`, `write`, `spend`, `publish`, `delete`, `team`, `project_read` or `project_write`; `none` for a local tool that never calls the server |

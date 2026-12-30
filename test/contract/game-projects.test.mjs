@@ -16,10 +16,10 @@ const HEAD = 'a'.repeat(40)
 const recipe = contract.guides.find(({ id }) => id === 'game')
 const section = (id) => recipe.sections.find((item) => item.id === id).text
 
-test('four tools, all planned, and none that deletes: a trash and a version can be undone', () => {
+test('four tools, all in preview, and none that deletes: a trash and a version can be undone', () => {
 	for (const name of NAMES) {
 		const { availability, annotations } = tool(name)
-		assert.equal(availability, 'planned', name)
+		assert.equal(availability, 'preview', name)
 		// Only an image taken off the page of a game is gone for good, as for an asset.
 		assert.equal(annotations.destructiveHint, name === 'game_save', name)
 	}

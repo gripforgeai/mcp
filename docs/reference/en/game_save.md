@@ -4,7 +4,7 @@
 
 **Create or change a game**
 
-> **Planned.** This tool is not available yet.
+> **Preview.** This tool may still change.
 
 Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.
 
@@ -98,7 +98,7 @@ Create a game on GripForge, rename it, write its page and images (present), tras
 | `studio.build_starting` | The build is still starting, and was not stopped. Wait a few seconds, then call game_save again with the same arguments. |
 | `studio.nothing_to_stop` | Nothing is being built in this game, and nothing was changed: the build may have just ended. Read the game with game_list, and tell the user what it holds. |
 | `game_project.no_room` | The space has no room left for this. Tell the user: they can empty the trash or delete assets on the site. Reading and cloning still work. |
-| `game_project.git_unavailable` | The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made. |
+| `game_project.git_unavailable` | Give message to the user. If it says that games are not open yet, stop there: trying again changes nothing. Otherwise, read game_list before trying again later: the change may have been made. |
 | `game_project.push_refused` | GripForge refused what was sent, and nothing in the game changed: message says why. Correct it, or tell the user, then send it again. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |

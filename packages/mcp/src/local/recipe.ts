@@ -3,21 +3,31 @@ import { STEPS_SECTION, type Manifest } from '@gripforgeai/mcp-contract'
 import type { ToolOutput } from '#generated/types.js'
 import { wrongArgument } from './tool.js'
 
-/**
- * The page of a recipe that calls tools which work without a key, or null for any other page. A step that needs one, such
- * as the plan of a game, says how to go on without it. A step whose tool is still planned is left out.
- */
-export function localRecipe(
-	{ guides, tools }: Manifest,
-	input: Record<string, unknown> | undefined
-): ToolOutput<'doc_get'> | null {
-	const guide = guides.find(({ doc_id }) => doc_id === input?.doc_id)
+type Input = Record<string, unknown> | undefined
+type Guide = Manifest['guides'][number]
+
+/** The recipe that is asked for, when it calls tools which work without a key. Null for any other page. */
+export function localGuide({ guides, tools }: Manifest, input: Input): Guide | null {
 	const isFree = (name: string) =>
 		tools.some((tool) => tool.name === name && tool.access.scope === 'none')
-	if (!guide || !guide.tools.some(isFree)) return null
-	const isPlanned = (name: string) =>
-		tools.some((tool) => tool.name === name && tool.availability === 'planned')
-	const steps = guide.steps.filter(({ call }) => !call || !isPlanned(call.tool))
+	const guide = guides.find(({ doc_id }) => doc_id === input?.doc_id)
+	return guide?.tools.some(isFree) ? guide : null
+}
+
+/**
+ * The page of that recipe. A step that needs a key, such as the plan of a game, says how to go on without it. A step is
+ * left out when its tool is still planned, or in preview and not among those that the hosted server has `opened`.
+ */
+export function localRecipe(
+	{ tools }: Manifest,
+	guide: Guide,
+	input: Input,
+	opened: ReadonlySet<string>
+): ToolOutput<'doc_get'> {
+	const isThere = (name: string) =>
+		opened.has(name) ||
+		tools.some((tool) => tool.name === name && tool.availability === 'stable')
+	const steps = guide.steps.filter(({ call }) => !call || isThere(call.tool))
 
 	const language = input?.language === 'fr' ? 'fr' : 'en'
 	const sections = [

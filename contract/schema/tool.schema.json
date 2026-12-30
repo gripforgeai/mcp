@@ -49,7 +49,7 @@
     "availability": {
       "type": "string",
       "enum": ["stable", "preview", "planned"],
-      "description": "planned: documented as coming, absent from tools/list."
+      "description": "planned: documented as coming, absent from tools/list. preview: may still change, and listed only by a server that has opened it."
     },
     "runs": {
       "type": "string",

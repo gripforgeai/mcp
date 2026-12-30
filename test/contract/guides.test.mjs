@@ -395,7 +395,7 @@ test('a game in another engine is said to come soon, before anything starts, wit
 	const section = sections.find(({ id }) => id === 'other-engines')
 	for (const engine of ['Godot', 'Unreal', 'Unity']) {
 		assert.match(skill.description, new RegExp(engine))
-		for (const { en, fr } of [intro, steps[0].text, section.text, limits[0]]) {
+		for (const { en, fr } of [intro, steps[0].text, section.text, limits[1]]) {
 			assert.match(en, new RegExp(`${engine}.*coming soon`), engine)
 			assert.match(fr, new RegExp(`${engine}.*très prochainement`), engine)
 		}
@@ -429,7 +429,9 @@ test('one recipe per task asked for, each named in the instructions', () => {
 	const [, listed] = instructions.match(
 		/\nRecipes \(doc_get mcp\/guides\/<name>\): ([^.]*)\. All: mcp\/guides\./
 	)
-	assert.deepEqual(listed.split(', ').sort(), guides.map(({ id }) => id).sort())
+	// The one of a game has its own line: a server that has not opened the games leaves that line out.
+	assert.match(instructions, /^Games: mcp\/guides\/game\.$/m)
+	assert.deepEqual([...listed.split(', '), 'game'].sort(), guides.map(({ id }) => id).sort())
 	const { description } = tools.find(({ name }) => name === 'doc_get')
 	assert.match(
 		description.en,
@@ -590,6 +592,10 @@ test('what an agent cannot do is told with the list of the recipes, and sends to
 	for (const words of [/No sound/, /no game/, /Subscription, payment/, /password/, /API keys/])
 		assert.match(limits, words)
 	assert.match(limits, /Giving a space to someone else/)
+	// Said on a line that names no recipe of a game: it stays on a server that has not opened the games.
+	const [first] = limits.split('\n')
+	assert.match(first, /no game is published as long as `game_publish` is not in your list/)
+	assert.doesNotMatch(first, /mcp\/guides/)
 	assert.equal(limits.match(/on the site/g).length, 4)
 })
 

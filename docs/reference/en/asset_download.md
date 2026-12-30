@@ -23,7 +23,7 @@ Save the files of an asset in a folder of this computer. Each file is checked be
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `asset_id` | `string` | no | Asset of the space of this key. Give either asset_id or community_id. |
-| `community_id` | `string` | no | Published version, from asset_search. Give either asset_id or community_id. |
+| `community_id` | `string` | no | Published version, from asset_search. |
 | `version` | `integer` | no | Version to save, with asset_id. Left out: the current one. |
 | `folder` | `string` | yes | Absolute path of an existing folder. Nothing is written outside it. |
 | `roles` | `string[]` | no | Only the files with these roles, as asset_get gives them. main: the asset itself. compiled: the HUD as the game takes it. Left out: every file. |
@@ -41,12 +41,12 @@ Save the files of an asset in a folder of this computer. Each file is checked be
 | `asset.category` | `string` | yes | 3d, texture, sky, hud, animation… |
 | `asset.studio_url` | `string \| null` | no |  |
 | `asset.proposal` | `boolean` | no | True for a generated image that is not kept yet. |
-| `files` | `object[]` | yes | Files saved. |
+| `files` | `object[]` | yes |  |
 | `files[].file_id` | `string` | yes |  |
 | `files[].role` | `string` | yes |  |
-| `files[].path` | `string` | yes | Where the file was saved. |
+| `files[].path` | `string` | yes |  |
 | `files[].size_bytes` | `integer` | yes |  |
-| `files[].sha256` | `string` | yes | Fingerprint of what was saved. |
+| `files[].sha256` | `string` | yes |  |
 | `files[].verified` | `boolean` | yes | False: no fingerprint was given, only the size was checked. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
