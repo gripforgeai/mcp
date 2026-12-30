@@ -9,7 +9,7 @@ Versions follow semantic versioning. Dates are written year-month-day.
   a key, or when the server does not answer, it lists none of them, `game_sync` included.
 - Added: the manifest gives the ceilings of `tools/list` in `limits`, so that a server checks its own list with the same numbers.
 
-## 1.0.0 - 2026-12-31
+## 1.0.0 - 2026-12-30
 
 The client was rebuilt from an empty repository.
 
