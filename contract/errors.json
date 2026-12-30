@@ -1156,6 +1156,69 @@
       }
     },
     {
+      "code": "server.none",
+      "how_to_fix": {
+        "en": "This game has no server: nothing to start, set or pay. A game has one when its project holds server code. Tell the user.",
+        "fr": "Ce jeu n'a pas de serveur : rien à démarrer, à régler ni à payer. Un jeu en a un quand son projet contient du code de serveur. Le dire à l'utilisateur."
+      }
+    },
+    {
+      "code": "server.closed",
+      "how_to_fix": {
+        "en": "The hosting of servers is not open now. Nothing was started. Tell the user, give no date, and do not try again.",
+        "fr": "L'hébergement des serveurs n'est pas ouvert en ce moment. Rien n'a été lancé. Le dire à l'utilisateur, sans date, et ne pas réessayer."
+      }
+    },
+    {
+      "code": "server.price_missing",
+      "how_to_fix": {
+        "en": "This machine has no price yet, so nothing was started. It is not free. Offer one that has a price: game_list with server machines.",
+        "fr": "Cette machine n'a pas encore de prix : rien n'a été lancé. Elle n'est pas gratuite. En proposer une qui a un prix : game_list avec server machines."
+      }
+    },
+    {
+      "code": "server.no_credits",
+      "how_to_fix": {
+        "en": "Not enough credits: the server stays closed, and its backups are kept. Tell the user, who buys credits on the site: account_get gives buy_url. Never buy for them.",
+        "fr": "Pas assez de crédits : le serveur reste fermé, et ses sauvegardes sont gardées. Le dire à l'utilisateur, qui achète des crédits sur le site : account_get donne buy_url. Ne jamais acheter à sa place."
+      }
+    },
+    {
+      "code": "server.cap_reached",
+      "how_to_fix": {
+        "en": "The limit that the user set, capDay or capMonth, is reached: the server stays closed. Tell them. Raise it only if they ask, with set_server and a clear yes to its estimate.",
+        "fr": "La limite fixée par l'utilisateur, capDay ou capMonth, est atteinte : le serveur reste fermé. Le lui dire. Ne la relever que s'il le demande, par set_server et un oui clair à son estimation."
+      }
+    },
+    {
+      "code": "server.starting",
+      "how_to_fix": {
+        "en": "The server is on its way. Do not start it again: read its state with game_list and server state, about every 10 seconds.",
+        "fr": "Le serveur est en train d'ouvrir. Ne pas le relancer : lire son état avec game_list et server state, toutes les 10 secondes environ."
+      }
+    },
+    {
+      "code": "server.paused",
+      "how_to_fix": {
+        "en": "The server is paused. Read reason with game_list and server state: credits or cap, the user decides; trash, take the game out first; anything else, only GripForge can open it again. Tell the user.",
+        "fr": "Le serveur est en pause. Lire reason avec game_list et server state : credits ou cap, l'utilisateur décide ; trash, sortir d'abord le jeu de la corbeille ; autre chose, seul GripForge peut le rouvrir. Le dire à l'utilisateur."
+      }
+    },
+    {
+      "code": "server.lease_lost",
+      "how_to_fix": {
+        "en": "The server was closed or opened again meanwhile: this call changed nothing. Read its state with game_list and server state, and tell the user before anything else.",
+        "fr": "Le serveur a été fermé ou rouvert entre-temps : cet appel n'a rien changé. Lire son état avec game_list et server state, et le dire à l'utilisateur avant toute autre chose."
+      }
+    },
+    {
+      "code": "server.backup_failed",
+      "how_to_fix": {
+        "en": "The backup did not work, and no older one was replaced. Read the state and the backups with game_list, and tell the user. Do not start nor restore anything by yourself.",
+        "fr": "La sauvegarde n'a pas marché, et aucune plus ancienne n'a été remplacée. Lire l'état et les sauvegardes avec game_list, et le dire à l'utilisateur. Ne rien démarrer ni remettre de soi-même."
+      }
+    },
+    {
       "code": "sdk.system_unsupported",
       "how_to_fix": {
         "en": "Tell the user that no version exists for this system yet. Do not look for another way: there is none.",

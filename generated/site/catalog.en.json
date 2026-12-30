@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:11e8b799c8f7fa1cfe81efebb1d68171692465b94e86a98cebfc9ad63746ada4",
+  "fingerprint": "sha256:1eac4278a1fea8c2c0952ac31fb4dea4a75243d89419e829a3e855d6b132784c",
   "language": "en",
   "categories": [
     {
@@ -850,7 +850,7 @@
               "name": "cursor",
               "type": "string",
               "required": false,
-              "description": "next_cursor of the previous page. First one: leave out."
+              "description": "The last next_cursor."
             }
           ],
           "result": [
@@ -930,7 +930,7 @@
               "name": "next_cursor",
               "type": "string | null",
               "required": true,
-              "description": "Pass as cursor. Null: last page."
+              "description": "For cursor. Null: last page."
             },
             {
               "name": "warnings",
@@ -1965,7 +1965,7 @@
               "name": "community_id",
               "type": "string",
               "required": false,
-              "description": "Published version, from asset_search. Give either asset_id or community_id."
+              "description": "Published version, from asset_search."
             },
             {
               "name": "version",
@@ -2283,7 +2283,7 @@
               "name": "community_id",
               "type": "string",
               "required": false,
-              "description": "Published version, from asset_search. Give either asset_id or community_id."
+              "description": "Published version, from asset_search."
             },
             {
               "name": "version",
@@ -3216,7 +3216,7 @@
               "name": "cursor",
               "type": "string",
               "required": false,
-              "description": "next_cursor of the previous page. First one: leave out."
+              "description": "The last next_cursor."
             }
           ],
           "result": [
@@ -3326,7 +3326,7 @@
               "name": "next_cursor",
               "type": "string | null",
               "required": true,
-              "description": "Pass as cursor. Null: last page."
+              "description": "For cursor. Null: last page."
             },
             {
               "name": "warnings",
@@ -7502,7 +7502,7 @@
               "name": "cursor",
               "type": "string",
               "required": false,
-              "description": "next_cursor of the previous page. First one: leave out."
+              "description": "The last next_cursor."
             }
           ],
           "result": [
@@ -7540,7 +7540,7 @@
               "name": "next_cursor",
               "type": "string | null",
               "required": true,
-              "description": "Pass as cursor. Null: last page."
+              "description": "For cursor. Null: last page."
             },
             {
               "name": "warnings",
@@ -9175,7 +9175,7 @@
               "name": "job",
               "type": "object | null",
               "required": true,
-              "description": "Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args."
+              "description": "Null: see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args."
             },
             {
               "name": "job.id",
@@ -9361,7 +9361,7 @@
               "name": "confirmation",
               "type": "object | null",
               "required": true,
-              "description": "A cost to tell the user first. Null once started."
+              "description": "To tell the user first. Null once started."
             },
             {
               "name": "confirmation.pays",
@@ -10038,7 +10038,7 @@
               "name": "cursor",
               "type": "string",
               "required": false,
-              "description": "next_cursor of the previous page. First one: leave out."
+              "description": "The last next_cursor."
             }
           ],
           "result": [
@@ -10106,7 +10106,7 @@
               "name": "next_cursor",
               "type": "string | null",
               "required": true,
-              "description": "Pass as cursor. Null: last page."
+              "description": "For cursor. Null: last page."
             },
             {
               "name": "warnings",
@@ -11513,7 +11513,7 @@
               "name": "cursor",
               "type": "string",
               "required": false,
-              "description": "next_cursor of the previous page. First one: leave out."
+              "description": "The last next_cursor."
             }
           ],
           "result": [
@@ -11707,7 +11707,7 @@
               "name": "next_cursor",
               "type": "string | null",
               "required": true,
-              "description": "Pass as cursor. Null: last page."
+              "description": "For cursor. Null: last page."
             },
             {
               "name": "warnings",
@@ -11818,7 +11818,7 @@
         {
           "name": "game_list",
           "title": "List games, or read one",
-          "description": "Games that the user keeps on GripForge. With game_id: that game in full, with the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.",
+          "description": "Games kept on GripForge. With game_id: one in full, with its prices, or its hosted server. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -11830,19 +11830,31 @@
               "name": "game_id",
               "type": "string",
               "required": false,
-              "description": "The game to read in full. Left out: the list."
+              "description": "The game to read. Left out: the list."
             },
             {
               "name": "trashed",
               "type": "boolean",
               "required": false,
-              "description": "true: those in the trash, kept 30 days."
+              "description": "true: the trash, kept 30 days."
+            },
+            {
+              "name": "server",
+              "type": "\"state\" | \"machines\" | \"usage\" | \"logs\" | \"backups\"",
+              "required": false,
+              "description": "With game_id: its server."
+            },
+            {
+              "name": "backup_id",
+              "type": "string",
+              "required": false,
+              "description": "With backups: a link to it."
             },
             {
               "name": "cursor",
               "type": "string",
               "required": false,
-              "description": "next_cursor of the previous page. First one: leave out."
+              "description": "The last next_cursor."
             }
           ],
           "result": [
@@ -11868,7 +11880,7 @@
               "name": "games[].head",
               "type": "string | null",
               "required": true,
-              "description": "Last commit of main: the game as it is now. Null: empty."
+              "description": "Last commit of main: the game now. Null: empty."
             },
             {
               "name": "games[].size_bytes",
@@ -12048,7 +12060,7 @@
               "name": "details.publication.version",
               "type": "integer | null",
               "required": true,
-              "description": "Null: never published as it is now."
+              "description": "Null: not published as it is."
             },
             {
               "name": "details.publication.commit",
@@ -12159,10 +12171,16 @@
               "description": ""
             },
             {
+              "name": "server",
+              "type": "object",
+              "required": false,
+              "description": "Asked by server."
+            },
+            {
               "name": "next_cursor",
               "type": "string | null",
               "required": true,
-              "description": "Pass as cursor. Null: last page."
+              "description": "For cursor. Null: last page."
             },
             {
               "name": "warnings",
@@ -12201,6 +12219,14 @@
             {
               "code": "game_project.git_unavailable",
               "how_to_fix": "The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made."
+            },
+            {
+              "code": "server.none",
+              "how_to_fix": "This game has no server: nothing to start, set or pay. A game has one when its project holds server code. Tell the user."
+            },
+            {
+              "code": "server.closed",
+              "how_to_fix": "The hosting of servers is not open now. Nothing was started. Tell the user, give no date, and do not try again."
             },
             {
               "code": "auth.scope",
@@ -12280,6 +12306,261 @@
                 "next_cursor": null,
                 "warnings": []
               }
+            },
+            {
+              "id": "server",
+              "title": "The hosted server of a game: closed, nobody plays",
+              "input": {
+                "game_id": "$fixture.game",
+                "server": "state"
+              },
+              "output": {
+                "games": [
+                  {
+                    "game_id": "$any",
+                    "name": "Castle",
+                    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                    "size_bytes": "$any",
+                    "updated_at": "$any",
+                    "trashed_at": null,
+                    "url": "$any"
+                  }
+                ],
+                "details": null,
+                "server": {
+                  "state": "off",
+                  "reason": null,
+                  "settings": {
+                    "machine": "small",
+                    "region": "europe",
+                    "idleMinutes": 2,
+                    "maxMatchMinutes": 60,
+                    "playersPerMatch": 8,
+                    "keepReady": false,
+                    "backupMinutes": 5,
+                    "autoWake": true,
+                    "capDay": 5,
+                    "capMonth": null
+                  },
+                  "address": null,
+                  "version": "3",
+                  "players": 0,
+                  "creditsPerHour": 0.25,
+                  "canManage": true
+                },
+                "next_cursor": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "server-machines",
+              "title": "The machines, their price by the hour, and the one suggested",
+              "input": {
+                "game_id": "$fixture.game",
+                "server": "machines"
+              },
+              "output": {
+                "games": [
+                  {
+                    "game_id": "$any",
+                    "name": "Castle",
+                    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                    "size_bytes": "$any",
+                    "updated_at": "$any",
+                    "trashed_at": null,
+                    "url": "$any"
+                  }
+                ],
+                "details": null,
+                "server": {
+                  "machines": [
+                    {
+                      "id": "small",
+                      "label": "Small",
+                      "cpus": 1,
+                      "memoryMb": 1024,
+                      "regions": [
+                        {
+                          "id": "europe",
+                          "label": "Europe",
+                          "creditsPerHour": 0.25
+                        }
+                      ]
+                    },
+                    {
+                      "id": "large",
+                      "label": "Large",
+                      "cpus": 4,
+                      "memoryMb": 8192,
+                      "regions": [
+                        {
+                          "id": "europe",
+                          "label": "Europe",
+                          "creditsPerHour": null
+                        }
+                      ]
+                    }
+                  ],
+                  "suggestion": {
+                    "machine": "small",
+                    "region": "europe",
+                    "reason": "Enough for 8 players."
+                  }
+                },
+                "next_cursor": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "server-usage",
+              "title": "What the server used, day by day",
+              "input": {
+                "game_id": "$fixture.game",
+                "server": "usage"
+              },
+              "output": {
+                "games": [
+                  {
+                    "game_id": "$any",
+                    "name": "Castle",
+                    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                    "size_bytes": "$any",
+                    "updated_at": "$any",
+                    "trashed_at": null,
+                    "url": "$any"
+                  }
+                ],
+                "details": null,
+                "server": {
+                  "data": [
+                    {
+                      "date": "2026-12-30",
+                      "minutes": 90,
+                      "matches": 3,
+                      "sentBytes": 52428800,
+                      "credits": 1,
+                      "hours": [
+                        {
+                          "start": "2026-12-30T18:00:00Z",
+                          "minutes": 90,
+                          "matches": 3,
+                          "sentBytes": 52428800,
+                          "credits": 1
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "next_cursor": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "server-logs",
+              "title": "Its last lines",
+              "input": {
+                "game_id": "$fixture.game",
+                "server": "logs"
+              },
+              "output": {
+                "games": [
+                  {
+                    "game_id": "$any",
+                    "name": "Castle",
+                    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                    "size_bytes": "$any",
+                    "updated_at": "$any",
+                    "trashed_at": null,
+                    "url": "$any"
+                  }
+                ],
+                "details": null,
+                "server": {
+                  "data": [
+                    {
+                      "at": "2026-12-30T18:00:03Z",
+                      "level": "info",
+                      "source": "game",
+                      "text": "Match 1 started."
+                    }
+                  ]
+                },
+                "next_cursor": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "server-backups",
+              "title": "The backups of its database",
+              "input": {
+                "game_id": "$fixture.game",
+                "server": "backups"
+              },
+              "output": {
+                "games": [
+                  {
+                    "game_id": "$any",
+                    "name": "Castle",
+                    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                    "size_bytes": "$any",
+                    "updated_at": "$any",
+                    "trashed_at": null,
+                    "url": "$any"
+                  }
+                ],
+                "details": null,
+                "server": {
+                  "data": [
+                    {
+                      "id": "backup-2",
+                      "createdAt": "2026-12-30T19:30:00Z",
+                      "kind": "closing",
+                      "sizeBytes": 20480,
+                      "version": "3",
+                      "current": true
+                    },
+                    {
+                      "id": "backup-1",
+                      "createdAt": "2026-12-29T21:00:00Z",
+                      "kind": "closing",
+                      "sizeBytes": 16384,
+                      "version": "2",
+                      "current": false
+                    }
+                  ]
+                },
+                "next_cursor": null,
+                "warnings": []
+              }
+            },
+            {
+              "id": "server-backup-link",
+              "title": "A link to download one backup",
+              "input": {
+                "game_id": "$fixture.game",
+                "server": "backups",
+                "backup_id": "$fixture.backup"
+              },
+              "output": {
+                "games": [
+                  {
+                    "game_id": "$any",
+                    "name": "Castle",
+                    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                    "size_bytes": "$any",
+                    "updated_at": "$any",
+                    "trashed_at": null,
+                    "url": "$any"
+                  }
+                ],
+                "details": null,
+                "server": {
+                  "url": "$any",
+                  "expiresAt": "2026-12-30T19:45:00Z"
+                },
+                "next_cursor": null,
+                "warnings": []
+              }
             }
           ]
         },
@@ -12310,7 +12591,7 @@
               "name": "mode",
               "type": "\"full\" | \"step\"",
               "required": false,
-              "description": "step: always free, with scope all only. full by default."
+              "description": "full by default. step: free, with scope all only."
             },
             {
               "name": "answers",
@@ -12334,7 +12615,7 @@
               "name": "plan",
               "type": "string",
               "required": false,
-              "description": "A plan already written, to complete: kept word for word."
+              "description": "A written plan to complete, kept word for word."
             },
             {
               "name": "assets",
@@ -12364,13 +12645,13 @@
               "name": "sdk_version",
               "type": "string",
               "required": false,
-              "description": "As in sdk_list; of a branch, its current build. The current version by default."
+              "description": "As in sdk_list, the current one by default. A branch: its current build."
             },
             {
               "name": "language",
               "type": "string",
               "required": false,
-              "description": "Language of the plan: two letters, en by default."
+              "description": "Two letters, en by default."
             },
             {
               "name": "calculated_only",
@@ -12382,7 +12663,7 @@
               "name": "confirm",
               "type": "string",
               "required": false,
-              "description": "As in generation_start: only after a clear yes of the user to the cost of confirmation."
+              "description": "As in generation_start, after a clear yes of the user to the cost."
             },
             {
               "name": "idempotency_key",
@@ -12396,7 +12677,7 @@
               "name": "job",
               "type": "object | null",
               "required": true,
-              "description": "Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args."
+              "description": "Null: see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args."
             },
             {
               "name": "job.id",
@@ -12582,7 +12863,7 @@
               "name": "confirmation",
               "type": "object | null",
               "required": true,
-              "description": "A cost to tell the user first. Null once started."
+              "description": "To tell the user first. Null once started."
             },
             {
               "name": "confirmation.pays",
@@ -13540,7 +13821,7 @@
               "name": "job",
               "type": "object | null",
               "required": true,
-              "description": "Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args."
+              "description": "Null: see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args."
             },
             {
               "name": "job.id",
@@ -13726,7 +14007,7 @@
               "name": "confirmation",
               "type": "object | null",
               "required": true,
-              "description": "A cost to tell the user first. Null once started."
+              "description": "To tell the user first. Null once started."
             },
             {
               "name": "confirmation.pays",
@@ -13988,7 +14269,7 @@
         {
           "name": "game_save",
           "title": "Create or change a game",
-          "description": "Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.",
+          "description": "Create or rename a game, write its page (present), trash or restore it, accept a branch, go back to a version, put its web version online for free or take it off (share, unshare), run its server, credits by the hour (…_server). Before share, unshare, trash, accept, roll_back, confirm, removing an image: show what changes, get a clear yes from the user.",
           "availability": "planned",
           "since": "1.0.0",
           "runs": "hosted",
@@ -13998,9 +14279,9 @@
           "arguments": [
             {
               "name": "command",
-              "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\" | \"share\" | \"unshare\" | \"stop\"",
+              "type": "\"create\" | \"rename\" | \"present\" | \"trash\" | \"restore\" | \"accept\" | \"roll_back\" | \"share\" | \"unshare\" | \"stop\" | \"set_server\" | \"start_server\" | \"stop_server\" | \"back_up_server\" | \"restore_server\"",
               "required": true,
-              "description": "share: needs the publish scope. stop: its build."
+              "description": "share: needs the publish scope. stop: its build. set_, start_server: spend too."
             },
             {
               "name": "game_id",
@@ -14109,6 +14390,24 @@
               "type": "true",
               "required": false,
               "description": "Gone for good."
+            },
+            {
+              "name": "settings",
+              "type": "object",
+              "required": false,
+              "description": "set_server: what changes, as in server state."
+            },
+            {
+              "name": "backup_id",
+              "type": "string",
+              "required": false,
+              "description": "restore_server: from game_list."
+            },
+            {
+              "name": "confirm",
+              "type": "string",
+              "required": false,
+              "description": "…_server: the confirm received, after a clear yes."
             }
           ],
           "result": [
@@ -14134,7 +14433,7 @@
               "name": "game.head",
               "type": "string | null",
               "required": true,
-              "description": "Last commit of main: the game as it is now. Null: empty."
+              "description": "Last commit of main: the game now. Null: empty."
             },
             {
               "name": "game.size_bytes",
@@ -14219,6 +14518,24 @@
               "type": "boolean",
               "required": true,
               "description": "The image of the card. One at most; without one, the first image."
+            },
+            {
+              "name": "server",
+              "type": "object",
+              "required": false,
+              "description": "Its state now."
+            },
+            {
+              "name": "estimate",
+              "type": "object",
+              "required": false,
+              "description": "Cost to tell."
+            },
+            {
+              "name": "confirm",
+              "type": "string",
+              "required": false,
+              "description": "Nothing done yet."
             },
             {
               "name": "warnings",
@@ -14353,6 +14670,42 @@
             {
               "code": "disk_usage.over",
               "how_to_fix": "The storage of the account is over its limit. Ask the user to free space or to get more, then call again."
+            },
+            {
+              "code": "server.none",
+              "how_to_fix": "This game has no server: nothing to start, set or pay. A game has one when its project holds server code. Tell the user."
+            },
+            {
+              "code": "server.closed",
+              "how_to_fix": "The hosting of servers is not open now. Nothing was started. Tell the user, give no date, and do not try again."
+            },
+            {
+              "code": "server.price_missing",
+              "how_to_fix": "This machine has no price yet, so nothing was started. It is not free. Offer one that has a price: game_list with server machines."
+            },
+            {
+              "code": "server.no_credits",
+              "how_to_fix": "Not enough credits: the server stays closed, and its backups are kept. Tell the user, who buys credits on the site: account_get gives buy_url. Never buy for them."
+            },
+            {
+              "code": "server.cap_reached",
+              "how_to_fix": "The limit that the user set, capDay or capMonth, is reached: the server stays closed. Tell them. Raise it only if they ask, with set_server and a clear yes to its estimate."
+            },
+            {
+              "code": "server.starting",
+              "how_to_fix": "The server is on its way. Do not start it again: read its state with game_list and server state, about every 10 seconds."
+            },
+            {
+              "code": "server.paused",
+              "how_to_fix": "The server is paused. Read reason with game_list and server state: credits or cap, the user decides; trash, take the game out first; anything else, only GripForge can open it again. Tell the user."
+            },
+            {
+              "code": "server.lease_lost",
+              "how_to_fix": "The server was closed or opened again meanwhile: this call changed nothing. Read its state with game_list and server state, and tell the user before anything else."
+            },
+            {
+              "code": "server.backup_failed",
+              "how_to_fix": "The backup did not work, and no older one was replaced. Read the state and the backups with game_list, and tell the user. Do not start nor restore anything by yourself."
             },
             {
               "code": "auth.scope",
@@ -14626,6 +14979,362 @@
                   "updated_at": "$any",
                   "trashed_at": null,
                   "url": "$any"
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "server-cost",
+              "title": "The cost of the server by the hour: nothing has started",
+              "input": {
+                "command": "start_server",
+                "game_id": "$fixture.game"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "server": {
+                  "state": "off",
+                  "reason": null,
+                  "settings": {
+                    "machine": "small",
+                    "region": "europe",
+                    "idleMinutes": 2,
+                    "maxMatchMinutes": 60,
+                    "playersPerMatch": 8,
+                    "keepReady": false,
+                    "backupMinutes": 5,
+                    "autoWake": true,
+                    "capDay": 5,
+                    "capMonth": null
+                  },
+                  "address": null,
+                  "version": "3",
+                  "players": 0,
+                  "creditsPerHour": 0.25,
+                  "canManage": true
+                },
+                "estimate": {
+                  "creditsPerHour": 0.25,
+                  "creditsPerDayMax": 6,
+                  "balance": 40,
+                  "hoursLeft": 160
+                },
+                "confirm": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "server-start",
+              "title": "The user said yes: the server opens",
+              "input": {
+                "command": "start_server",
+                "confirm": "$fixture.confirm",
+                "game_id": "$fixture.game"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "server": {
+                  "state": "starting",
+                  "reason": null,
+                  "settings": {
+                    "machine": "small",
+                    "region": "europe",
+                    "idleMinutes": 2,
+                    "maxMatchMinutes": 60,
+                    "playersPerMatch": 8,
+                    "keepReady": false,
+                    "backupMinutes": 5,
+                    "autoWake": true,
+                    "capDay": 5,
+                    "capMonth": null
+                  },
+                  "address": null,
+                  "version": "3",
+                  "players": 0,
+                  "creditsPerHour": 0.25,
+                  "canManage": true
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "server-settings-cost",
+              "title": "What other settings would cost: nothing has changed",
+              "input": {
+                "command": "set_server",
+                "settings": {
+                  "keepReady": true,
+                  "capDay": 10
+                },
+                "game_id": "$fixture.game"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "server": {
+                  "state": "off",
+                  "reason": null,
+                  "settings": {
+                    "machine": "small",
+                    "region": "europe",
+                    "idleMinutes": 2,
+                    "maxMatchMinutes": 60,
+                    "playersPerMatch": 8,
+                    "keepReady": false,
+                    "backupMinutes": 5,
+                    "autoWake": true,
+                    "capDay": 5,
+                    "capMonth": null
+                  },
+                  "address": null,
+                  "version": "3",
+                  "players": 0,
+                  "creditsPerHour": 0.25,
+                  "canManage": true
+                },
+                "estimate": {
+                  "creditsPerHour": 0.25,
+                  "creditsPerDayMax": 6,
+                  "balance": 40,
+                  "hoursLeft": 160
+                },
+                "confirm": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "server-settings",
+              "title": "The user said yes to these settings",
+              "input": {
+                "command": "set_server",
+                "settings": {
+                  "keepReady": true,
+                  "capDay": 10
+                },
+                "confirm": "$fixture.confirm",
+                "game_id": "$fixture.game"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "server": {
+                  "state": "off",
+                  "reason": null,
+                  "settings": {
+                    "machine": "small",
+                    "region": "europe",
+                    "idleMinutes": 2,
+                    "maxMatchMinutes": 60,
+                    "playersPerMatch": 8,
+                    "keepReady": true,
+                    "backupMinutes": 5,
+                    "autoWake": true,
+                    "capDay": 10,
+                    "capMonth": null
+                  },
+                  "address": null,
+                  "version": "3",
+                  "players": 0,
+                  "creditsPerHour": 0.25,
+                  "canManage": true
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "server-stop",
+              "title": "Stop the server: it saves first",
+              "input": {
+                "command": "stop_server",
+                "game_id": "$fixture.game"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "server": {
+                  "state": "draining",
+                  "reason": null,
+                  "settings": {
+                    "machine": "small",
+                    "region": "europe",
+                    "idleMinutes": 2,
+                    "maxMatchMinutes": 60,
+                    "playersPerMatch": 8,
+                    "keepReady": false,
+                    "backupMinutes": 5,
+                    "autoWake": true,
+                    "capDay": 5,
+                    "capMonth": null
+                  },
+                  "address": "$any",
+                  "version": "3",
+                  "players": 2,
+                  "creditsPerHour": 0.25,
+                  "canManage": true
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "server-backup",
+              "title": "Save its database now",
+              "input": {
+                "command": "back_up_server",
+                "game_id": "$fixture.game"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "server": {
+                  "state": "ready",
+                  "reason": null,
+                  "settings": {
+                    "machine": "small",
+                    "region": "europe",
+                    "idleMinutes": 2,
+                    "maxMatchMinutes": 60,
+                    "playersPerMatch": 8,
+                    "keepReady": false,
+                    "backupMinutes": 5,
+                    "autoWake": true,
+                    "capDay": 5,
+                    "capMonth": null
+                  },
+                  "address": "$any",
+                  "version": "3",
+                  "players": 2,
+                  "creditsPerHour": 0.25,
+                  "canManage": true
+                },
+                "warnings": []
+              }
+            },
+            {
+              "id": "server-restore-asked",
+              "title": "Before an older backup comes back: nothing has changed",
+              "input": {
+                "command": "restore_server",
+                "backup_id": "$fixture.backup",
+                "game_id": "$fixture.game"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "server": {
+                  "state": "off",
+                  "reason": null,
+                  "settings": {
+                    "machine": "small",
+                    "region": "europe",
+                    "idleMinutes": 2,
+                    "maxMatchMinutes": 60,
+                    "playersPerMatch": 8,
+                    "keepReady": false,
+                    "backupMinutes": 5,
+                    "autoWake": true,
+                    "capDay": 5,
+                    "capMonth": null
+                  },
+                  "address": null,
+                  "version": "3",
+                  "players": 0,
+                  "creditsPerHour": 0.25,
+                  "canManage": true
+                },
+                "confirm": "$any",
+                "warnings": []
+              }
+            },
+            {
+              "id": "server-restore",
+              "title": "The user said yes: the backup comes back",
+              "input": {
+                "command": "restore_server",
+                "backup_id": "$fixture.backup",
+                "confirm": "$fixture.confirm",
+                "game_id": "$fixture.game"
+              },
+              "output": {
+                "game": {
+                  "game_id": "$any",
+                  "name": "Castle",
+                  "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+                  "size_bytes": "$any",
+                  "updated_at": "$any",
+                  "trashed_at": null,
+                  "url": "$any"
+                },
+                "server": {
+                  "state": "off",
+                  "reason": null,
+                  "settings": {
+                    "machine": "small",
+                    "region": "europe",
+                    "idleMinutes": 2,
+                    "maxMatchMinutes": 60,
+                    "playersPerMatch": 8,
+                    "keepReady": false,
+                    "backupMinutes": 5,
+                    "autoWake": true,
+                    "capDay": 5,
+                    "capMonth": null
+                  },
+                  "address": null,
+                  "version": "3",
+                  "players": 0,
+                  "creditsPerHour": 0.25,
+                  "canManage": true
                 },
                 "warnings": []
               }
@@ -15646,7 +16355,7 @@
               "name": "cursor",
               "type": "string",
               "required": false,
-              "description": "next_cursor of the previous page. First one: leave out."
+              "description": "The last next_cursor."
             }
           ],
           "result": [
@@ -15690,7 +16399,7 @@
               "name": "next_cursor",
               "type": "string | null",
               "required": true,
-              "description": "Pass as cursor. Null: last page."
+              "description": "For cursor. Null: last page."
             },
             {
               "name": "warnings",

@@ -6,7 +6,7 @@
 
 > **Planned.** This tool is not available yet.
 
-Create a game on GripForge, rename it, write its page and images (present), trash or restore it, accept a branch GripForge proposes, go back to a version, put its web version online for free or take it off (share, unshare). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes from the user.
+Create or rename a game, write its page (present), trash or restore it, accept a branch, go back to a version, put its web version online for free or take it off (share, unshare), run its server, credits by the hour (…\_server). Before share, unshare, trash, accept, roll_back, confirm, removing an image: show what changes, get a clear yes from the user.
 
 |  |  |
 | --- | --- |
@@ -17,13 +17,13 @@ Create a game on GripForge, rename it, write its page and images (present), tras
 | Effect | Deletes or stops something |
 | Called twice with the same arguments | Acts twice |
 | Since version | 1.0.0 |
-| Need it answers | Keep a game on GripForge: name it, go back to a version, accept a change, take it on a computer and send it back. |
+| Need it answers | Keep a game on GripForge: name it, go back to a version, accept a change, take it on a computer and send it back. Run the server of a game online, and know what it costs. |
 
 ## Arguments
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare" \| "stop"` | yes | share: needs the publish scope. stop: its build. |
+| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare" \| "stop" \| "set_server" \| "start_server" \| "stop_server" \| "back_up_server" \| "restore_server"` | yes | share: needs the publish scope. stop: its build. set\_, start_server: spend too. |
 | `game_id` | `string` | no | From game_list. All but create. |
 | `name` | `string` | no | create, rename. |
 | `branch` | `string` | no | accept: branch to merge. |
@@ -42,6 +42,9 @@ Create a game on GripForge, rename it, write its page and images (present), tras
 | `page.media[].cover` | `boolean` | no | Image only. |
 | `page.media[].position` | `integer` | no | 0: first. |
 | `page.media[].remove` | `true` | no | Gone for good. |
+| `settings` | `object` | no | set_server: what changes, as in server state. |
+| `backup_id` | `string` | no | restore_server: from game_list. |
+| `confirm` | `string` | no | …\_server: the confirm received, after a clear yes. |
 
 ## Result
 
@@ -50,7 +53,7 @@ Create a game on GripForge, rename it, write its page and images (present), tras
 | `game` | `object` | yes |  |
 | `game.game_id` | `string` | yes |  |
 | `game.name` | `string` | yes |  |
-| `game.head` | `string \| null` | yes | Last commit of main: the game as it is now. Null: empty. |
+| `game.head` | `string \| null` | yes | Last commit of main: the game now. Null: empty. |
 | `game.size_bytes` | `integer` | yes |  |
 | `game.updated_at` | `string` | yes |  |
 | `game.trashed_at` | `string \| null` | yes |  |
@@ -65,6 +68,9 @@ Create a game on GripForge, rename it, write its page and images (present), tras
 | `page.media[].url` | `string` | yes | The image (may expire), or the page of the video. |
 | `page.media[].caption` | `string \| null` | yes |  |
 | `page.media[].cover` | `boolean` | yes | The image of the card. One at most; without one, the first image. |
+| `server` | `object` | no | Its state now. |
+| `estimate` | `object` | no | Cost to tell. |
+| `confirm` | `string` | no | Nothing done yet. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |
@@ -101,6 +107,15 @@ Create a game on GripForge, rename it, write its page and images (present), tras
 | `game_project.git_unavailable` | The games cannot be reached for the moment. Read game_list before trying again later: the change may have been made. |
 | `game_project.push_refused` | GripForge refused what was sent, and nothing in the game changed: message says why. Correct it, or tell the user, then send it again. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
+| `server.none` | This game has no server: nothing to start, set or pay. A game has one when its project holds server code. Tell the user. |
+| `server.closed` | The hosting of servers is not open now. Nothing was started. Tell the user, give no date, and do not try again. |
+| `server.price_missing` | This machine has no price yet, so nothing was started. It is not free. Offer one that has a price: game_list with server machines. |
+| `server.no_credits` | Not enough credits: the server stays closed, and its backups are kept. Tell the user, who buys credits on the site: account_get gives buy_url. Never buy for them. |
+| `server.cap_reached` | The limit that the user set, capDay or capMonth, is reached: the server stays closed. Tell them. Raise it only if they ask, with set_server and a clear yes to its estimate. |
+| `server.starting` | The server is on its way. Do not start it again: read its state with game_list and server state, about every 10 seconds. |
+| `server.paused` | The server is paused. Read reason with game_list and server state: credits or cap, the user decides; trash, take the game out first; anything else, only GripForge can open it again. Tell the user. |
+| `server.lease_lost` | The server was closed or opened again meanwhile: this call changed nothing. Read its state with game_list and server state, and tell the user before anything else. |
+| `server.backup_failed` | The backup did not work, and no older one was replaced. Read the state and the backups with game_list, and tell the user. Do not start nor restore anything by yourself. |
 | `auth.scope` | This key does not have the "{scope}" scope. Ask the user to create a key that has it, on the page "API keys" of their account. |
 | `http.forbidden` | The account of the user may not do this in this space, and another key would change nothing. Tell the user to ask someone who manages the space. |
 | `rate.limited` | Wait {retry_after_s} seconds, then call again with the same arguments. |
@@ -486,6 +501,466 @@ Result:
     "updated_at": "$any",
     "trashed_at": null,
     "url": "$any"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### The cost of the server by the hour: nothing has started
+
+Call:
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "start_server",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "server": {
+    "state": "off",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": false,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 5,
+      "capMonth": null
+    },
+    "address": null,
+    "version": "3",
+    "players": 0,
+    "creditsPerHour": 0.25,
+    "canManage": true
+  },
+  "estimate": {
+    "creditsPerHour": 0.25,
+    "creditsPerDayMax": 6,
+    "balance": 40,
+    "hoursLeft": 160
+  },
+  "confirm": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### The user said yes: the server opens
+
+Call:
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "start_server",
+    "confirm": "$fixture.confirm",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "server": {
+    "state": "starting",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": false,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 5,
+      "capMonth": null
+    },
+    "address": null,
+    "version": "3",
+    "players": 0,
+    "creditsPerHour": 0.25,
+    "canManage": true
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### What other settings would cost: nothing has changed
+
+Call:
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "set_server",
+    "settings": {
+      "keepReady": true,
+      "capDay": 10
+    },
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "server": {
+    "state": "off",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": false,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 5,
+      "capMonth": null
+    },
+    "address": null,
+    "version": "3",
+    "players": 0,
+    "creditsPerHour": 0.25,
+    "canManage": true
+  },
+  "estimate": {
+    "creditsPerHour": 0.25,
+    "creditsPerDayMax": 6,
+    "balance": 40,
+    "hoursLeft": 160
+  },
+  "confirm": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### The user said yes to these settings
+
+Call:
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "set_server",
+    "settings": {
+      "keepReady": true,
+      "capDay": 10
+    },
+    "confirm": "$fixture.confirm",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "server": {
+    "state": "off",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": true,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 10,
+      "capMonth": null
+    },
+    "address": null,
+    "version": "3",
+    "players": 0,
+    "creditsPerHour": 0.25,
+    "canManage": true
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Stop the server: it saves first
+
+Call:
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "stop_server",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "server": {
+    "state": "draining",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": false,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 5,
+      "capMonth": null
+    },
+    "address": "$any",
+    "version": "3",
+    "players": 2,
+    "creditsPerHour": 0.25,
+    "canManage": true
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Save its database now
+
+Call:
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "back_up_server",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "server": {
+    "state": "ready",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": false,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 5,
+      "capMonth": null
+    },
+    "address": "$any",
+    "version": "3",
+    "players": 2,
+    "creditsPerHour": 0.25,
+    "canManage": true
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### Before an older backup comes back: nothing has changed
+
+Call:
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "restore_server",
+    "backup_id": "$fixture.backup",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "server": {
+    "state": "off",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": false,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 5,
+      "capMonth": null
+    },
+    "address": null,
+    "version": "3",
+    "players": 0,
+    "creditsPerHour": 0.25,
+    "canManage": true
+  },
+  "confirm": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` stands for a value of your own, such as an identifier. `$any` stands for any value.
+
+### The user said yes: the backup comes back
+
+Call:
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "restore_server",
+    "backup_id": "$fixture.backup",
+    "confirm": "$fixture.confirm",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Result:
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "server": {
+    "state": "off",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": false,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 5,
+      "capMonth": null
+    },
+    "address": null,
+    "version": "3",
+    "players": 0,
+    "creditsPerHour": 0.25,
+    "canManage": true
   },
   "warnings": []
 }

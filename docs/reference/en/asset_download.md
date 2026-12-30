@@ -23,7 +23,7 @@ Save the files of an asset in a folder of this computer. Each file is checked be
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `asset_id` | `string` | no | Asset of the space of this key. Give either asset_id or community_id. |
-| `community_id` | `string` | no | Published version, from asset_search. Give either asset_id or community_id. |
+| `community_id` | `string` | no | Published version, from asset_search. |
 | `version` | `integer` | no | Version to save, with asset_id. Left out: the current one. |
 | `folder` | `string` | yes | Absolute path of an existing folder. Nothing is written outside it. |
 | `roles` | `string[]` | no | Only the files with these roles, as asset_get gives them. main: the asset itself. compiled: the HUD as the game takes it. Left out: every file. |

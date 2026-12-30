@@ -281,6 +281,10 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Fixed: `push` of `game_sync` gets Git LFS ready before Git reads any file. In a game that was empty when it was cloned, the first models went into
   the history itself. A commit that holds such a model is no longer sent: the error gives the command that undoes it, without
   touching a file, and keeps it in a branch `work/…`. With a `pre-push` hook of the user, which is never replaced, the big files are sent first.
+- Added, planned: the hosted server of a game. `server` of `game_list` reads its state, machines, usage, logs and backups. `game_save` estimates
+  its cost, sets, starts and stops it, saves its database and brings a backup back. Starting, setting and restoring wait for a clear yes; an agent never buys
+  credits. The recipe of a game has a section for it.
+- Changed: the texts that several tools repeat in `tools/list`, and some of `game_plan`, are shorter. The answers are the same.
 
 ## 0.1.168
 

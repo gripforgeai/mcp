@@ -63,7 +63,9 @@ test('every command of a game has an argument to say it, and nothing else is tak
 
 test('the page of a game is read and changed as the one of an asset, and costs nothing', () => {
 	const { input, output, access, cost, errors, examples } = tool('game_save')
-	assert.deepEqual([access.scope, cost, 'confirm' in input.properties], ['write', 'free', false])
+	assert.deepEqual([access.scope, cost], ['write', 'free'])
+	// confirm is for the server of a game only.
+	assert.match(input.properties.confirm.description, /^…_server: /)
 	const { title, summary, description, media } = input.properties.page.properties
 	assert.deepEqual(
 		[title, summary, description].map((text) => text.maxLength),
@@ -381,7 +383,7 @@ test('what is seen by everybody needs the scope publish too: share, and present 
 	assert.equal(access.scope, 'write')
 	assert.match(
 		input.properties.command.description,
-		/^share: needs the publish scope\. stop: its build\.$/
+		/^share: needs the publish scope\. stop: its build\. set_, start_server: spend too\.$/
 	)
 	assert.match(
 		input.properties.command['x-fr'],
