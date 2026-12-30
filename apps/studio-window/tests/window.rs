@@ -266,7 +266,7 @@ fn the_window_says_what_became_of_a_file() {
 
 	let home = Home::new();
 	let mut child = start(home.open("wanders", &["--close-with-stdin"]), ADDRESS);
-	eventually("it is told", || home.received("Runtime.evaluate").len() > 1);
+	eventually("it is told", || home.received("Runtime.evaluate").len() > 2);
 	drop(child.stdin.take());
 	child.wait().unwrap();
 	assert_eq!(shown(&home), r#"gripforgeNotice({"what":"off"})"#);
