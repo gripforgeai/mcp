@@ -24,7 +24,7 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | --- | --- | --- | --- |
 | `game_id` | `string` | non | Le jeu à lire en entier. Absent : la liste. |
 | `trashed` | `boolean` | non | true : ceux de la corbeille, gardés 30 jours. |
-| `server` | `"state" \| "machines" \| "usage" \| "logs" \| "backups"` | non | Avec game_id : ce qui est à lire de son serveur, à la place de details. |
+| `server` | `"state" \| "machines" \| "usage" \| "logs" \| "backups"` | non | Avec game_id : ce qui est à lire de son serveur, à la place de details. Peut-être pas encore ouvert : si server.closed, le dire et s'arrêter. |
 | `backup_id` | `string` | non | Avec server backups : un lien vers celle-ci. |
 | `cursor` | `string` | non | next_cursor de la page précédente. À omettre pour la première. |
 

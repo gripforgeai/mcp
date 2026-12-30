@@ -2021,7 +2021,7 @@ export interface Tools {
 			game_id?: string
 			/** true: the trash, kept 30 days. */
 			trashed?: boolean
-			/** With game_id: its server. */
+			/** With game_id: its server. May not be open yet: on server.closed, tell the user, stop. */
 			server?: "state" | "machines" | "usage" | "logs" | "backups"
 			/** With backups: a link to it. */
 			backup_id?: string
@@ -2090,7 +2090,7 @@ export interface Tools {
 	/** Create or rename a game, write its page (present), trash or restore it, accept a branch, go back to a version, put its web version online for free or take it off (share, unshare), run its server, credits by the hour (…_server). Before share, unshare, trash, accept, roll_back, confirm, removing an image: show what changes, get a clear yes from the user. */
 	game_save: {
 		input: {
-			/** share: needs the publish scope. stop: its build. set_, start_server: spend too. */
+			/** share: needs the publish scope. stop: its build. set_, start_server: spend too. …_server may not be open yet: on server.closed, tell the user, stop. */
 			command: "create" | "rename" | "present" | "trash" | "restore" | "accept" | "roll_back" | "share" | "unshare" | "stop" | "set_server" | "start_server" | "stop_server" | "back_up_server" | "restore_server"
 			/** From game_list. All but create. */
 			game_id?: string
