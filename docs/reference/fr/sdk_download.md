@@ -4,7 +4,7 @@
 
 **Installer le SDK de jeux**
 
-Télécharge une version du SDK GripForge, la vérifie et l'installe sur ce poste. Seulement quand l'utilisateur le demande : lui dire la taille et le dossier, lus dans sdk_list. Sans version : la courante. Les versions restent côte à côte, et aucune ne change seule. Tant que status vaut downloading, rappeler après poll_after_s secondes.
+Télécharge une version du SDK GripForge, la vérifie et l'installe sur ce poste. Seulement quand l'utilisateur le demande : lui dire la taille et le dossier, lus dans sdk_list. Sans version : la courante. Les versions restent côte à côte. Tant que status vaut downloading, rappeler après poll_after_s secondes.
 
 |  |  |
 | --- | --- |

@@ -31,7 +31,7 @@ Envoie une image du poste et l'ajoute à la fiche d'un asset de l'utilisateur, a
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `asset_id` | `string` | oui |  |
-| `media` | `object[]` | oui | Toutes les images et vidéos de la fiche, dans leur ordre, la nouvelle image comprise. |
+| `media` | `object[]` | oui |  |
 | `media[].media_id` | `string` | oui |  |
 | `media[].kind` | `"image" \| "video"` | oui |  |
 | `media[].url` | `string` | oui | Adresse de l'image, qui peut expirer, ou de la page de la vidéo. |

@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:c5236679e171cdfb456d9c72b29d85d5b53a99cea25bdeebed8d48aa31cfa670",
+  "fingerprint": "sha256:c959c7b53dc936e321a27eb93be1d21d0ca6e4bf7bd9df37ae7aa771db9da34c",
   "language": "fr",
   "categories": [
     {
@@ -1965,7 +1965,7 @@
               "name": "community_id",
               "type": "string",
               "required": false,
-              "description": "Version publiée, lue dans asset_search. Donner asset_id ou community_id, pas les deux."
+              "description": "Version publiée, lue dans asset_search."
             },
             {
               "name": "version",
@@ -2045,7 +2045,7 @@
               "name": "files",
               "type": "object[]",
               "required": true,
-              "description": "Fichiers enregistrés."
+              "description": ""
             },
             {
               "name": "files[].file_id",
@@ -2063,7 +2063,7 @@
               "name": "files[].path",
               "type": "string",
               "required": true,
-              "description": "Où le fichier a été enregistré."
+              "description": ""
             },
             {
               "name": "files[].size_bytes",
@@ -2075,7 +2075,7 @@
               "name": "files[].sha256",
               "type": "string",
               "required": true,
-              "description": "Empreinte de ce qui a été enregistré."
+              "description": ""
             },
             {
               "name": "files[].verified",
@@ -6842,7 +6842,7 @@
               "name": "media",
               "type": "object[]",
               "required": true,
-              "description": "Toutes les images et vidéos de la fiche, dans leur ordre, la nouvelle image comprise."
+              "description": ""
             },
             {
               "name": "media[].media_id",
@@ -14878,7 +14878,7 @@
         {
           "name": "sdk_download",
           "title": "Installer le SDK de jeux",
-          "description": "Télécharge une version du SDK GripForge, la vérifie et l'installe sur ce poste. Seulement quand l'utilisateur le demande : lui dire la taille et le dossier, lus dans sdk_list. Sans version : la courante. Les versions restent côte à côte, et aucune ne change seule. Tant que status vaut downloading, rappeler après poll_after_s secondes.",
+          "description": "Télécharge une version du SDK GripForge, la vérifie et l'installe sur ce poste. Seulement quand l'utilisateur le demande : lui dire la taille et le dossier, lus dans sdk_list. Sans version : la courante. Les versions restent côte à côte. Tant que status vaut downloading, rappeler après poll_after_s secondes.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "local",

@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:c5236679e171cdfb456d9c72b29d85d5b53a99cea25bdeebed8d48aa31cfa670",
+  "fingerprint": "sha256:c959c7b53dc936e321a27eb93be1d21d0ca6e4bf7bd9df37ae7aa771db9da34c",
   "language": "en",
   "categories": [
     {
@@ -1965,7 +1965,7 @@
               "name": "community_id",
               "type": "string",
               "required": false,
-              "description": "Published version, from asset_search. Give either asset_id or community_id."
+              "description": "Published version, from asset_search."
             },
             {
               "name": "version",
@@ -2045,7 +2045,7 @@
               "name": "files",
               "type": "object[]",
               "required": true,
-              "description": "Files saved."
+              "description": ""
             },
             {
               "name": "files[].file_id",
@@ -2063,7 +2063,7 @@
               "name": "files[].path",
               "type": "string",
               "required": true,
-              "description": "Where the file was saved."
+              "description": ""
             },
             {
               "name": "files[].size_bytes",
@@ -2075,7 +2075,7 @@
               "name": "files[].sha256",
               "type": "string",
               "required": true,
-              "description": "Fingerprint of what was saved."
+              "description": ""
             },
             {
               "name": "files[].verified",
@@ -6842,7 +6842,7 @@
               "name": "media",
               "type": "object[]",
               "required": true,
-              "description": "The whole page, in order, the new image included."
+              "description": ""
             },
             {
               "name": "media[].media_id",
@@ -14878,7 +14878,7 @@
         {
           "name": "sdk_download",
           "title": "Install the SDK of games",
-          "description": "Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side; none changes by itself. While status is downloading, call again after poll_after_s seconds.",
+          "description": "Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side. While status is downloading, call again after poll_after_s seconds.",
           "availability": "stable",
           "since": "1.0.0",
           "runs": "local",

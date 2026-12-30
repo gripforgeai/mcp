@@ -23,7 +23,7 @@ Enregistrer les fichiers d'un asset dans un dossier de ce poste. Donner asset_id
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `asset_id` | `string` | non | Asset de l'espace de cette clé. Donner asset_id ou community_id, pas les deux. |
-| `community_id` | `string` | non | Version publiée, lue dans asset_search. Donner asset_id ou community_id, pas les deux. |
+| `community_id` | `string` | non | Version publiée, lue dans asset_search. |
 | `version` | `integer` | non | Version à enregistrer, avec asset_id. Absent : la version courante. |
 | `folder` | `string` | oui | Chemin absolu d'un dossier existant. Rien n'est écrit en dehors. |
 | `roles` | `string[]` | non | Seulement les fichiers de ces rôles, donnés par asset_get. main : l'asset lui-même. compiled : le HUD prêt pour le jeu. Absent : tous les fichiers. |
@@ -41,12 +41,12 @@ Enregistrer les fichiers d'un asset dans un dossier de ce poste. Donner asset_id
 | `asset.category` | `string` | oui | 3d, texture, sky, hud, animation… |
 | `asset.studio_url` | `string \| null` | non |  |
 | `asset.proposal` | `boolean` | non | Vrai pour une image générée qui n'est pas encore gardée. |
-| `files` | `object[]` | oui | Fichiers enregistrés. |
+| `files` | `object[]` | oui |  |
 | `files[].file_id` | `string` | oui |  |
 | `files[].role` | `string` | oui |  |
-| `files[].path` | `string` | oui | Où le fichier a été enregistré. |
+| `files[].path` | `string` | oui |  |
 | `files[].size_bytes` | `integer` | oui |  |
-| `files[].sha256` | `string` | oui | Empreinte de ce qui a été enregistré. |
+| `files[].sha256` | `string` | oui |  |
 | `files[].verified` | `boolean` | oui | Faux quand GripForge n'a pas donné d'empreinte : seule la taille est alors vérifiée. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
 | `warnings[].code` | `string` | oui |  |

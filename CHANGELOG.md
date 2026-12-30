@@ -284,6 +284,7 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Changed: the five planned tools for a game, `game_list`, `game_plan`, `game_save`, `game_publish` and `game_sync`, are declared
   `preview`: they may still change, and are listed only by a server that has opened them. The local program does the same: without
   a key, or when the server does not answer, it lists none of them, `game_sync` included.
+- Added: the manifest gives the ceilings of `tools/list` in `limits`, so that a server checks its own list with the same numbers.
 
 ## 0.1.168
 

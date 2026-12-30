@@ -4,7 +4,7 @@
 
 **Install the SDK of games**
 
-Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side; none changes by itself. While status is downloading, call again after poll_after_s seconds.
+Download a version of the GripForge SDK, check it and install it on this computer. Only when the user asks for it: tell them the size and the folder, from sdk_list. Without version: the current one. Versions stay side by side. While status is downloading, call again after poll_after_s seconds.
 
 |  |  |
 | --- | --- |

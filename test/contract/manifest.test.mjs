@@ -19,6 +19,7 @@ test('a manifest holds what its readers need, and nothing that is only for the c
 		'schema',
 		'fingerprint',
 		'version',
+		'limits',
 		'instructions',
 		'categories',
 		'pages',
@@ -33,6 +34,10 @@ test('a manifest holds what its readers need, and nothing that is only for the c
 		'guides'
 	])
 	assert.equal(read.version, '1.2.3')
+	assert.deepEqual(read.limits, {
+		hostedTools: LIMITS.hosted,
+		toolListBytes: LIMITS.toolListBytes
+	})
 	assert.ok(!JSON.stringify(read).includes('$ref'))
 	for (const key of ['schema', '$schema', 'file']) assert.ok(!(key in read.tools[0]), key)
 })
