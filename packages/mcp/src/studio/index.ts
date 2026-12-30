@@ -27,7 +27,12 @@ export type OpenStudio = (
 
 /** In milliseconds. */
 const LIMITS = {
-	/** For the page to be there. */
+	/**
+	 * For the window to be there: a browser that starts for the first time on a slow disk needs more than 15 seconds. Longer than
+	 * what the program gives it, START in window.rs of apps/studio-window, so that the program says why it gave up.
+	 */
+	start: 35_000,
+	/** For the page to be there, once the window is. */
 	open: 15_000,
 	/** For the whole call: some clients wait for a minute, and the link must not be lost. */
 	call: 58_000
@@ -98,7 +103,8 @@ export function createOpenStudio({
 
 		if (!window) return asLink(contractWarning(manifest, { code: 'studio.window_off' }))
 		const left = limits.call - (performance.now() - start)
-		const opening = await window.open(url, Math.min(limits.open, left), signal)
+		const page = Math.min(limits.open, left / 2)
+		const opening = await window.open(url, page, signal, Math.min(limits.start, left - page))
 		if (!opening.inWindow) return asLink(warningOf(opening))
 		if (output.job) closed?.follow(output.job.id, opening.ended)
 		return withOutput(result, { ...output, opened: 'window' })

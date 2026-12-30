@@ -43,8 +43,11 @@ const REFUSALS = {
 export interface StudioWindow {
 	/** Whether the program finds a graphical session, or null when it cannot be asked. No window opens. */
 	findsSession(): Promise<boolean | null>
-	/** `limit`, in milliseconds, is how long to wait for the page. */
-	open(url: URL, limit: number, signal: AbortSignal): Promise<Opening>
+	/**
+	 * In milliseconds, `limit` is how long to wait for the page once the window is there, and `start`, the same when it is
+	 * left out, how long to wait for the window.
+	 */
+	open(url: URL, limit: number, signal: AbortSignal, start?: number): Promise<Opening>
 	/** Closes every window, for good. */
 	close(): void
 }
@@ -146,7 +149,7 @@ export function createStudioWindow({
 				return null
 			}
 		},
-		async open(url, limit, signal) {
+		async open(url, limit, signal, patience = limit) {
 			if (!isAbsolute(program))
 				return failed(MISSING, 'GRIPFORGE_STUDIO_WINDOW must be a complete path')
 			if (gpu && !CARDS.includes(gpu))
@@ -164,12 +167,13 @@ export function createStudioWindow({
 			child.once('close', () => running.delete(child))
 
 			return new Promise((resolve) => {
-				let isThere = false
 				const shown = {
 					inWindow: true as const,
 					ended: new Promise<void>((end) => child.once('close', () => end()))
 				}
+				let answered = false
 				const answer = (opening: Opening) => {
+					answered = true
 					clearTimeout(timer)
 					signal.removeEventListener('abort', giveUp)
 					resolve(opening)
@@ -179,11 +183,7 @@ export function createStudioWindow({
 					answer(failed(STOPPED, detail))
 				}
 				const giveUp = () => abandon('cancelled')
-				// A page that is slow to come is still in a window.
-				const timer = setTimeout(
-					() => (isThere ? answer(shown) : abandon('timeout')),
-					limit
-				)
+				let timer = setTimeout(() => abandon('timeout'), patience)
 				signal.addEventListener('abort', giveUp)
 
 				child.once('error', (error) => {
@@ -195,8 +195,11 @@ export function createStudioWindow({
 				// Read until the end, even once the answer is given: a full pipe would freeze the program.
 				createInterface({ input: child.stdout }).on('line', (line) => {
 					const { type, http_status: status, code, how_to_fix: advice } = parse(line)
-					if (type === 'opened') isThere = true
-					else if (type === 'loaded' && typeof status === 'number' && status >= 400)
+					if (type === 'opened' && !answered) {
+						clearTimeout(timer)
+						// A page that is slow to come is still in a window.
+						timer = setTimeout(() => answer(shown), limit)
+					} else if (type === 'loaded' && typeof status === 'number' && status >= 400)
 						abandon(`HTTP ${status}`)
 					else if (type === 'loaded') answer(shown)
 					else if (type === 'error' && typeof code === 'string')
