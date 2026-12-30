@@ -31,7 +31,7 @@ Start a generation or an asset process of generator_list. It starts at once when
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `job` | `object \| null` | yes | Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. |
+| `job` | `object \| null` | yes | Null: see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. |
 | `job.id` | `string` | yes | Pass it as job_id. |
 | `job.kind` | `"generation" \| "import" \| "studio"` | yes |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | yes |  |
@@ -62,7 +62,7 @@ Start a generation or an asset process of generator_list. It starts at once when
 | `job.next` | `object \| null` | no | The next call, ready to send. |
 | `job.next.tool` | `string` | yes |  |
 | `job.next.args` | `object` | yes |  |
-| `confirmation` | `object \| null` | yes | A cost to tell the user first. Null once started. |
+| `confirmation` | `object \| null` | yes | To tell the user first. Null once started. |
 | `confirmation.pays` | `"credits" \| "included"` | yes | credits: purchased credits. included: a creation given by the subscription or bought in a pack. |
 | `confirmation.credits` | `number \| null` | yes | Purchased credits it costs, never charged above: say "N credits". Null when an included creation pays. |
 | `confirmation.units` | `object \| null` | yes | Included creations it costs: say "1 model, 4 of 5 left". Null when credits pay. |

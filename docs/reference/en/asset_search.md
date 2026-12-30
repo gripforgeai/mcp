@@ -32,7 +32,7 @@ Find assets (3D models, textures, skies, animations, HUD, images, sounds) among 
 | `project_id` | `string` | no | Only the assets of this project, from project_list. "none": those in no project. Only with scope mine. |
 | `order` | `"recent" \| "oldest" \| "updated" \| "name" \| "name_desc" \| "kind" \| "size" \| "status" \| "popular"` | no | popular: scope community, the most added first. recent: both. The others: scope mine; size, the largest first. |
 | `response_format` | `"concise" \| "detailed"` | no | detailed adds tags, size, preview, publisher and licenses. |
-| `cursor` | `string` | no | next_cursor of the previous page. First one: leave out. |
+| `cursor` | `string` | no | The last next_cursor. |
 
 ## Result
 
@@ -55,7 +55,7 @@ Find assets (3D models, textures, skies, animations, HUD, images, sounds) among 
 | `assets[].published_by` | `string \| null` | no |  |
 | `assets[].licenses` | `string[]` | no |  |
 | `total` | `integer` | yes |  |
-| `next_cursor` | `string \| null` | yes | Pass as cursor. Null: last page. |
+| `next_cursor` | `string \| null` | yes | For cursor. Null: last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |

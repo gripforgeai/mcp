@@ -6,7 +6,7 @@
 
 > **Aperçu.** Pas encore ouvert à tous : cet outil ne marche que s'il figure dans votre liste. Il peut encore changer.
 
-Crée un jeu GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne ou l'en retire (share, unshare), donne un lien d'une heure pour l'essayer (preview). Gratuit. Avant share, unshare, trash, accept, roll_back ou retirer une image : montrer ce qui change, avoir un oui clair.
+Crée ou renomme un jeu, écrit sa page (present), le met à la corbeille ou l'en sort, accepte une branche, revient à une version, met son web en ligne ou l'en retire, gratuit (share, unshare), donne un lien d'essai d'une heure (preview), lance son serveur, à l'heure (…\_server). Avant share, unshare, trash, accept, roll_back, confirm, retirer une image : montrer ce qui change, avoir un oui clair.
 
 |  |  |
 | --- | --- |
@@ -17,13 +17,13 @@ Crée un jeu GripForge, le renomme, écrit sa page et ses images (present), le m
 | Effet | Supprime ou arrête quelque chose |
 | Appelé deux fois avec les mêmes arguments | Agit deux fois |
 | Depuis la version | 1.0.0 |
-| Besoin auquel il répond | Garder un jeu sur GripForge : le nommer, revenir à une version, accepter une modification, le prendre sur un poste et le renvoyer. |
+| Besoin auquel il répond | Garder un jeu sur GripForge : le nommer, revenir à une version, accepter une modification, le prendre sur un poste et le renvoyer. Faire tourner le serveur d'un jeu en ligne, et savoir ce qu'il coûte. |
 
 ## Arguments
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare" \| "stop" \| "preview"` | oui | share : portée publish en plus. stop : la construction en cours, lancée d'ici ou du site. |
+| `command` | `"create" \| "rename" \| "present" \| "trash" \| "restore" \| "accept" \| "roll_back" \| "share" \| "unshare" \| "stop" \| "preview" \| "set_server" \| "start_server" \| "stop_server" \| "back_up_server" \| "restore_server"` | oui | share : portée publish en plus. stop : la construction. set\_, start_server : spend. …\_server : peut-être pas encore ouvert ; si server.closed, le dire, arrêter. |
 | `game_id` | `string` | non | Lu dans game_list. Tout sauf create. |
 | `name` | `string` | non | create, rename. |
 | `branch` | `string` | non | accept : branche à fusionner. |
@@ -42,6 +42,9 @@ Crée un jeu GripForge, le renomme, écrit sa page et ses images (present), le m
 | `page.media[].cover` | `boolean` | non | Image seulement. |
 | `page.media[].position` | `integer` | non | 0 : en premier. |
 | `page.media[].remove` | `true` | non | Définitif. |
+| `settings` | `object` | non | set_server : ceux qui changent, nommés comme dans game_list avec server state. |
+| `backup_id` | `string` | non | restore_server : lu dans game_list avec server backups. |
+| `confirm` | `string` | non | set_server, start_server, restore_server : le confirm de la réponse, après un oui clair de l'utilisateur. |
 
 ## Résultat
 
@@ -65,6 +68,9 @@ Crée un jeu GripForge, le renomme, écrit sa page et ses images (present), le m
 | `page.media[].url` | `string` | oui | Adresse de l'image, qui peut expirer, ou de la page de la vidéo. |
 | `page.media[].caption` | `string \| null` | oui |  |
 | `page.media[].cover` | `boolean` | oui | Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image. |
+| `server` | `object` | non |  |
+| `estimate` | `object` | non |  |
+| `confirm` | `string` | non | Présent : rien n'est encore fait. À renvoyer avec les mêmes arguments, après un oui clair. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
 | `warnings[].code` | `string` | oui |  |
 | `warnings[].message` | `string` | oui |  |
@@ -100,6 +106,9 @@ Crée un jeu GripForge, le renomme, écrit sa page et ses images (present), le m
 | `upload.content_refused` | Le contenu du fichier ne correspond pas à son type, et l'envoi a été supprimé. Vérifier le fichier, puis recommencer avec upload_start, ou asset_upload dans le paquet local. Pour une image de fiche, avec media_upload, ou upload_start avec use : media. |
 | `studio.share_unavailable` | La mise en ligne des jeux n'est pas encore ouverte, et rien n'a changé. Le dire à l'utilisateur, sans date. |
 | `studio.web_missing` | La version web du jeu tel qu'il est maintenant n'est pas prête, et rien n'est mis en ligne. Lire publication.targets dans game_list : si web est running, attendre ; sinon, proposer game_publish avec web, dont le prix est dit d'abord. |
+| `studio.server_missing` | Des joueurs utilisent le serveur de la version en ligne, et celui de cette version n'est pas construit : le jeu en ligne reste tel qu'il est. Le dire à l'utilisateur. Pour le jeu actuel, proposer game_publish avec web et server, dont le coût est dit d'abord, puis rappeler share. Pour une ancienne version, revenir d'abord à elle dans le jeu, par roll_back. |
+| `studio.server_absent` | Le jeu est en ligne : dire à l'utilisateur ce qui ne marche pas encore. Version actuelle du jeu : proposer de construire son serveur, par game_publish avec server, sans la remettre en ligne ensuite. Ancienne version : revenir d'abord à elle dans le jeu, par roll_back, ou garder le jeu actuel ; construire web et server, puis le mettre en ligne par share. Le coût est dit d'abord. |
+| `studio.server_updating` | Le serveur de ce jeu passe encore à la version mise en ligne avant, et le jeu en ligne reste tel qu'il est. Le dire à l'utilisateur, attendre quelques minutes, relire game_list, puis rappeler. |
 | `studio.build_starting` | La construction est en train de démarrer, et n'a pas été arrêtée. Attendre quelques secondes, puis rappeler game_save avec les mêmes arguments. |
 | `studio.nothing_to_stop` | Rien n'est en construction dans ce jeu, et rien n'a changé : la construction vient peut-être de finir. Lire le jeu avec game_list, et dire à l'utilisateur ce qu'il contient. |
 | `game.preview_running` | Un aperçu se prépare déjà dans cet espace, un seul à la fois. Rien n'est parti, et rien n'est payé : rappeler dans quelques minutes. |
@@ -108,6 +117,21 @@ Crée un jeu GripForge, le renomme, écrit sa page et ses images (present), le m
 | `game_project.git_unavailable` | Donner message à l'utilisateur. S'il dit que les jeux ne sont pas encore ouverts, s'arrêter là : réessayer n'y change rien. Sinon, lire game_list avant de réessayer plus tard : le changement a pu être fait. |
 | `game_project.push_refused` | GripForge a refusé l'envoi, et rien n'a changé dans le jeu : message dit pourquoi. Le corriger, ou le dire à l'utilisateur, puis renvoyer. |
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
+| `server.none` | Ce jeu n'a pas de serveur pour le moment : rien à démarrer, à régler ni à payer. Un jeu en a un quand son projet contient du code de serveur et que sa version web est en ligne : game_save avec share. Le dire à l'utilisateur. |
+| `server.broken` | La machine de ce serveur est en panne, et rappeler ne la relance pas : l'équipe GripForge est prévenue et la remet en route. Son disque et ses sauvegardes sont gardés, et rien n'est débité pendant ce temps. Le dire à l'utilisateur, et relire son état plus tard par game_list. |
+| `server.closed` | L'hébergement des serveurs n'est pas ouvert en ce moment. Rien n'a été lancé. Le dire à l'utilisateur, sans date, et ne pas réessayer. |
+| `server.agreement_needed` | L'utilisateur n'a pas encore accepté le coût de ce serveur, ou l'un de ses prix a monté depuis. Personne ne peut l'ouvrir, et rien n'est payé. Appeler set_server avec la machine et une limite, capDay, dire le coût, et n'envoyer son confirm qu'après un oui clair. |
+| `server.price_changed` | Le prix a changé depuis qu'il a été dit. Rien n'a été réglé ni payé. Rappeler sans confirm, dire le nouveau coût à l'utilisateur, et attendre un oui clair. |
+| `server.price_missing` | Cette machine n'a pas encore de prix : rien n'a été lancé. Elle n'est pas gratuite. En proposer une qui a un prix : game_list avec server machines. |
+| `server.no_credits` | Pas assez de crédits : le serveur reste fermé, et ses sauvegardes sont gardées. Le dire à l'utilisateur, qui achète des crédits sur le site : account_get donne buy_url. Ne jamais acheter à sa place. |
+| `server.cap_reached` | La limite fixée par l'utilisateur, capDay ou capMonth, est atteinte : le serveur reste fermé. Le lui dire. Ne la relever que s'il le demande, par set_server et un oui clair à son estimation. |
+| `server.paused` | Le serveur est en pause, ou le jeu n'est pas en ligne. Hors ligne : proposer d'abord share. Sinon, lire reason avec game_list et server state : credits ou cap, l'utilisateur décide ; trash, sortir d'abord le jeu de la corbeille ; autre chose, seul GripForge peut le rouvrir. Le dire à l'utilisateur. |
+| `server.backup_failed` | La sauvegarde n'a pas marché, et aucune plus ancienne n'a été remplacée. Lire l'état et les sauvegardes avec game_list, et le dire à l'utilisateur. Ne rien démarrer ni remettre de soi-même. |
+| `server.backup_unknown` | Cette sauvegarde n'existe pas, ou plus. Rien n'a été fait. Relire la liste, game_list avec server backups, et dire à l'utilisateur celles qui restent. Ne jamais en choisir une autre à sa place. |
+| `server.not_ready` | Seul un serveur en service (ready) peut être sauvegardé maintenant. Lire son état : éteint, sa dernière sauvegarde contient déjà tout. Ne pas le démarrer pour cela : le dire à l'utilisateur. |
+| `server.starts_limited` | Trop de serveurs démarrent en même temps. Rien n'a été lancé ni débité. Attendre retry_after_s, puis rappeler une seule fois. Ne pas insister en boucle : le dire à l'utilisateur. |
+| `server.too_many` | Ce compte a déjà autant de serveurs ouverts qu'il le peut. Rien n'a été lancé. Le dire à l'utilisateur, qui choisit lequel arrêter : ne jamais en arrêter un à sa place. |
+| `server.update_running` | Le jeu est en cours de mise à jour, et son serveur avec lui : impossible de l'arrêter ou de lui remettre une sauvegarde maintenant. Lire son état toutes les dix secondes environ, puis redemander. Le dire à l'utilisateur. |
 | `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte. |
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
@@ -529,6 +553,534 @@ Résultat :
   },
   "preview": {
     "state": "building"
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Le coût du serveur par heure : rien n'est lancé
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "start_server",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "server": {
+    "state": "off",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": false,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 5,
+      "capMonth": null
+    },
+    "address": "$any",
+    "version": "$any",
+    "versionNumber": 3,
+    "players": 0,
+    "creditsPerHour": 0.25,
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
+    },
+    "needsAgreement": false
+  },
+  "estimate": {
+    "creditsPerHour": 0.25,
+    "creditsPerGibSent": 0.5,
+    "diskCreditsPerMonth": 0.25,
+    "creditsPerDayMax": 5,
+    "balance": 40,
+    "hoursLeft": 160
+  },
+  "confirm": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### L'utilisateur a dit oui : le serveur s'ouvre
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "start_server",
+    "confirm": "$fixture.confirm",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "server": {
+    "state": "starting",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": false,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 5,
+      "capMonth": null
+    },
+    "address": "$any",
+    "version": "$any",
+    "versionNumber": 3,
+    "players": 0,
+    "creditsPerHour": 0.25,
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
+    },
+    "needsAgreement": false
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Ce que coûteraient d'autres réglages : rien n'a changé
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "set_server",
+    "settings": {
+      "keepReady": true,
+      "capDay": 10
+    },
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "server": {
+    "state": "off",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": false,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 5,
+      "capMonth": null
+    },
+    "address": "$any",
+    "version": "$any",
+    "versionNumber": 3,
+    "players": 0,
+    "creditsPerHour": 0.25,
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
+    },
+    "needsAgreement": false
+  },
+  "estimate": {
+    "creditsPerHour": 0.25,
+    "creditsPerGibSent": 0.5,
+    "diskCreditsPerMonth": 0.25,
+    "creditsPerDayMax": 10,
+    "balance": 40,
+    "hoursLeft": 160
+  },
+  "confirm": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### L'utilisateur a dit oui à ces réglages
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "set_server",
+    "settings": {
+      "keepReady": true,
+      "capDay": 10
+    },
+    "confirm": "$fixture.confirm",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "server": {
+    "state": "off",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": true,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 10,
+      "capMonth": null
+    },
+    "address": "$any",
+    "version": "$any",
+    "versionNumber": 3,
+    "players": 0,
+    "creditsPerHour": 0.25,
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
+    },
+    "needsAgreement": false
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Arrêter le serveur : il sauvegarde d'abord
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "stop_server",
+    "game_id": "$fixture.opengame"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "server": {
+    "state": "draining",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": false,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 5,
+      "capMonth": null
+    },
+    "address": "$any",
+    "version": "$any",
+    "versionNumber": 3,
+    "players": 2,
+    "creditsPerHour": 0.25,
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
+    },
+    "needsAgreement": false
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Sauvegarder sa base maintenant
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "back_up_server",
+    "game_id": "$fixture.opengame"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "server": {
+    "state": "ready",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": false,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 5,
+      "capMonth": null
+    },
+    "address": "$any",
+    "version": "$any",
+    "versionNumber": 3,
+    "players": 2,
+    "creditsPerHour": 0.25,
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
+    },
+    "needsAgreement": false
+  },
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Avant de remettre une sauvegarde plus ancienne : rien n'a changé
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "restore_server",
+    "backup_id": "$fixture.backup",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "server": {
+    "state": "off",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": false,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 5,
+      "capMonth": null
+    },
+    "address": "$any",
+    "version": "$any",
+    "versionNumber": 3,
+    "players": 0,
+    "creditsPerHour": 0.25,
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
+    },
+    "needsAgreement": false
+  },
+  "confirm": "$any",
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### L'utilisateur a dit oui : la sauvegarde est remise
+
+Appel :
+
+```json
+{
+  "name": "game_save",
+  "arguments": {
+    "command": "restore_server",
+    "backup_id": "$fixture.backup",
+    "confirm": "$fixture.confirm",
+    "game_id": "$fixture.game"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "game": {
+    "game_id": "$any",
+    "name": "Castle",
+    "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+    "size_bytes": "$any",
+    "updated_at": "$any",
+    "trashed_at": null,
+    "url": "$any"
+  },
+  "server": {
+    "state": "off",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": false,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 5,
+      "capMonth": null
+    },
+    "address": "$any",
+    "version": "$any",
+    "versionNumber": 3,
+    "players": 0,
+    "creditsPerHour": 0.25,
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
+    },
+    "needsAgreement": false
   },
   "warnings": []
 }

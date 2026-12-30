@@ -9,6 +9,9 @@
   "reflects": [
     {
       "need": "keep"
+    },
+    {
+      "need": "host"
     }
   ],
   "access": {
@@ -28,8 +31,8 @@
     "fr": "Créer ou modifier un jeu"
   },
   "description": {
-    "en": "Create a game, rename it, write its page and images (present), trash or restore it, accept a proposed branch, go back to a version, put its web version online for free or take it off (share, unshare), or give a one-hour link to try it (preview). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes.",
-    "fr": "Crée un jeu GripForge, le renomme, écrit sa page et ses images (present), le met à la corbeille ou l'en sort, accepte une branche proposée, revient à une version, met sa version web en ligne ou l'en retire (share, unshare), donne un lien d'une heure pour l'essayer (preview). Gratuit. Avant share, unshare, trash, accept, roll_back ou retirer une image : montrer ce qui change, avoir un oui clair."
+    "en": "Create or rename a game, write its page (present), trash or restore it, accept a branch, go back to a version, put it online for free or take it off (share, unshare), give a one-hour link to try it (preview), run its server, credits by the hour (…_server). Before share, unshare, trash, accept, roll_back, confirm, removing an image: show what changes, get a clear yes.",
+    "fr": "Crée ou renomme un jeu, écrit sa page (present), le met à la corbeille ou l'en sort, accepte une branche, revient à une version, met son web en ligne ou l'en retire, gratuit (share, unshare), donne un lien d'essai d'une heure (preview), lance son serveur, à l'heure (…_server). Avant share, unshare, trash, accept, roll_back, confirm, retirer une image : montrer ce qui change, avoir un oui clair."
   },
   "input": {
     "type": "object",
@@ -49,10 +52,15 @@
           "share",
           "unshare",
           "stop",
-          "preview"
+          "preview",
+          "set_server",
+          "start_server",
+          "stop_server",
+          "back_up_server",
+          "restore_server"
         ],
-        "description": "share: needs the publish scope. stop: its build.",
-        "x-fr": "share : portée publish en plus. stop : la construction en cours, lancée d'ici ou du site."
+        "description": "share: needs the publish scope. stop: its build. set_, start_server: spend too. …_server may not be open yet: on server.closed, tell the user, stop.",
+        "x-fr": "share : portée publish en plus. stop : la construction. set_, start_server : spend. …_server : peut-être pas encore ouvert ; si server.closed, le dire, arrêter."
       },
       "game_id": {
         "type": "string",
@@ -77,7 +85,7 @@
       "commit": {
         "type": "string",
         "pattern": "^[0-9a-f]{40}$",
-        "description": "accept: its commit the user saw.",
+        "description": "accept: the one the user saw.",
         "x-fr": "accept : commit de branch vu par l'utilisateur."
       },
       "version_id": {
@@ -101,7 +109,7 @@
           "title": {
             "type": ["string", "null"],
             "maxLength": 120,
-            "description": "null: name of the game.",
+            "description": "null: its name.",
             "x-fr": "null : le nom du jeu."
           },
           "summary": {
@@ -171,6 +179,23 @@
             }
           }
         }
+      },
+      "settings": {
+        "type": "object",
+        "description": "set_server: what changes.",
+        "x-fr": "set_server : ceux qui changent, nommés comme dans game_list avec server state."
+      },
+      "backup_id": {
+        "type": "string",
+        "description": "restore_server.",
+        "x-fr": "restore_server : lu dans game_list avec server backups."
+      },
+      "confirm": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "…_server: after a yes.",
+        "x-fr": "set_server, start_server, restore_server : le confirm de la réponse, après un oui clair de l'utilisateur."
       }
     }
   },
@@ -184,6 +209,17 @@
       },
       "page": {
         "$ref": "../../shapes/game.schema.json#/$defs/page"
+      },
+      "server": {
+        "type": "object"
+      },
+      "estimate": {
+        "type": "object"
+      },
+      "confirm": {
+        "type": "string",
+        "description": "Nothing done yet.",
+        "x-fr": "Présent : rien n'est encore fait. À renvoyer avec les mêmes arguments, après un oui clair."
       },
       "warnings": {
         "$ref": "../../shapes/warning.schema.json#/$defs/warnings"
@@ -215,6 +251,9 @@
     "upload.content_refused",
     "studio.share_unavailable",
     "studio.web_missing",
+    "studio.server_missing",
+    "studio.server_absent",
+    "studio.server_updating",
     "studio.build_starting",
     "studio.nothing_to_stop",
     "game.preview_running",
@@ -223,6 +262,21 @@
     "game_project.git_unavailable",
     "game_project.push_refused",
     "disk_usage.over",
+    "server.none",
+    "server.broken",
+    "server.closed",
+    "server.agreement_needed",
+    "server.price_changed",
+    "server.price_missing",
+    "server.no_credits",
+    "server.cap_reached",
+    "server.paused",
+    "server.backup_failed",
+    "server.backup_unknown",
+    "server.not_ready",
+    "server.starts_limited",
+    "server.too_many",
+    "server.update_running",
     "auth.scope",
     "http.forbidden",
     "rate.limited",
@@ -547,6 +601,462 @@
         },
         "preview": {
           "state": "building"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "server-cost",
+      "given": "servers",
+      "title": {
+        "en": "The cost of the server by the hour: nothing has started",
+        "fr": "Le coût du serveur par heure : rien n'est lancé"
+      },
+      "input": {
+        "command": "start_server",
+        "game_id": "$fixture.game"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "server": {
+          "state": "off",
+          "reason": null,
+          "settings": {
+            "machine": "small",
+            "region": "europe",
+            "idleMinutes": 2,
+            "maxMatchMinutes": 60,
+            "playersPerMatch": 8,
+            "keepReady": false,
+            "backupMinutes": 5,
+            "autoWake": true,
+            "capDay": 5,
+            "capMonth": null
+          },
+          "address": "$any",
+          "version": "$any",
+          "versionNumber": 3,
+          "players": 0,
+          "creditsPerHour": 0.25,
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25,
+            "creditsPerGibSent": 0.5,
+            "diskCreditsPerMonth": 0.25
+          },
+          "needsAgreement": false
+        },
+        "estimate": {
+          "creditsPerHour": 0.25,
+          "creditsPerGibSent": 0.5,
+          "diskCreditsPerMonth": 0.25,
+          "creditsPerDayMax": 5,
+          "balance": 40,
+          "hoursLeft": 160
+        },
+        "confirm": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "server-start",
+      "given": "servers",
+      "title": {
+        "en": "The user said yes: the server opens",
+        "fr": "L'utilisateur a dit oui : le serveur s'ouvre"
+      },
+      "input": {
+        "command": "start_server",
+        "confirm": "$fixture.confirm",
+        "game_id": "$fixture.game"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "server": {
+          "state": "starting",
+          "reason": null,
+          "settings": {
+            "machine": "small",
+            "region": "europe",
+            "idleMinutes": 2,
+            "maxMatchMinutes": 60,
+            "playersPerMatch": 8,
+            "keepReady": false,
+            "backupMinutes": 5,
+            "autoWake": true,
+            "capDay": 5,
+            "capMonth": null
+          },
+          "address": "$any",
+          "version": "$any",
+          "versionNumber": 3,
+          "players": 0,
+          "creditsPerHour": 0.25,
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25,
+            "creditsPerGibSent": 0.5,
+            "diskCreditsPerMonth": 0.25
+          },
+          "needsAgreement": false
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "server-settings-cost",
+      "given": "servers",
+      "title": {
+        "en": "What other settings would cost: nothing has changed",
+        "fr": "Ce que coûteraient d'autres réglages : rien n'a changé"
+      },
+      "input": {
+        "command": "set_server",
+        "settings": {
+          "keepReady": true,
+          "capDay": 10
+        },
+        "game_id": "$fixture.game"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "server": {
+          "state": "off",
+          "reason": null,
+          "settings": {
+            "machine": "small",
+            "region": "europe",
+            "idleMinutes": 2,
+            "maxMatchMinutes": 60,
+            "playersPerMatch": 8,
+            "keepReady": false,
+            "backupMinutes": 5,
+            "autoWake": true,
+            "capDay": 5,
+            "capMonth": null
+          },
+          "address": "$any",
+          "version": "$any",
+          "versionNumber": 3,
+          "players": 0,
+          "creditsPerHour": 0.25,
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25,
+            "creditsPerGibSent": 0.5,
+            "diskCreditsPerMonth": 0.25
+          },
+          "needsAgreement": false
+        },
+        "estimate": {
+          "creditsPerHour": 0.25,
+          "creditsPerGibSent": 0.5,
+          "diskCreditsPerMonth": 0.25,
+          "creditsPerDayMax": 10,
+          "balance": 40,
+          "hoursLeft": 160
+        },
+        "confirm": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "server-settings",
+      "given": "servers",
+      "title": {
+        "en": "The user said yes to these settings",
+        "fr": "L'utilisateur a dit oui à ces réglages"
+      },
+      "input": {
+        "command": "set_server",
+        "settings": {
+          "keepReady": true,
+          "capDay": 10
+        },
+        "confirm": "$fixture.confirm",
+        "game_id": "$fixture.game"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "server": {
+          "state": "off",
+          "reason": null,
+          "settings": {
+            "machine": "small",
+            "region": "europe",
+            "idleMinutes": 2,
+            "maxMatchMinutes": 60,
+            "playersPerMatch": 8,
+            "keepReady": true,
+            "backupMinutes": 5,
+            "autoWake": true,
+            "capDay": 10,
+            "capMonth": null
+          },
+          "address": "$any",
+          "version": "$any",
+          "versionNumber": 3,
+          "players": 0,
+          "creditsPerHour": 0.25,
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25,
+            "creditsPerGibSent": 0.5,
+            "diskCreditsPerMonth": 0.25
+          },
+          "needsAgreement": false
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "server-stop",
+      "given": "servers",
+      "title": {
+        "en": "Stop the server: it saves first",
+        "fr": "Arrêter le serveur : il sauvegarde d'abord"
+      },
+      "input": {
+        "command": "stop_server",
+        "game_id": "$fixture.opengame"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "server": {
+          "state": "draining",
+          "reason": null,
+          "settings": {
+            "machine": "small",
+            "region": "europe",
+            "idleMinutes": 2,
+            "maxMatchMinutes": 60,
+            "playersPerMatch": 8,
+            "keepReady": false,
+            "backupMinutes": 5,
+            "autoWake": true,
+            "capDay": 5,
+            "capMonth": null
+          },
+          "address": "$any",
+          "version": "$any",
+          "versionNumber": 3,
+          "players": 2,
+          "creditsPerHour": 0.25,
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25,
+            "creditsPerGibSent": 0.5,
+            "diskCreditsPerMonth": 0.25
+          },
+          "needsAgreement": false
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "server-backup",
+      "given": "servers",
+      "title": {
+        "en": "Save its database now",
+        "fr": "Sauvegarder sa base maintenant"
+      },
+      "input": {
+        "command": "back_up_server",
+        "game_id": "$fixture.opengame"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "server": {
+          "state": "ready",
+          "reason": null,
+          "settings": {
+            "machine": "small",
+            "region": "europe",
+            "idleMinutes": 2,
+            "maxMatchMinutes": 60,
+            "playersPerMatch": 8,
+            "keepReady": false,
+            "backupMinutes": 5,
+            "autoWake": true,
+            "capDay": 5,
+            "capMonth": null
+          },
+          "address": "$any",
+          "version": "$any",
+          "versionNumber": 3,
+          "players": 2,
+          "creditsPerHour": 0.25,
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25,
+            "creditsPerGibSent": 0.5,
+            "diskCreditsPerMonth": 0.25
+          },
+          "needsAgreement": false
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "server-restore-asked",
+      "given": "servers",
+      "title": {
+        "en": "Before an older backup comes back: nothing has changed",
+        "fr": "Avant de remettre une sauvegarde plus ancienne : rien n'a changé"
+      },
+      "input": {
+        "command": "restore_server",
+        "backup_id": "$fixture.backup",
+        "game_id": "$fixture.game"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "server": {
+          "state": "off",
+          "reason": null,
+          "settings": {
+            "machine": "small",
+            "region": "europe",
+            "idleMinutes": 2,
+            "maxMatchMinutes": 60,
+            "playersPerMatch": 8,
+            "keepReady": false,
+            "backupMinutes": 5,
+            "autoWake": true,
+            "capDay": 5,
+            "capMonth": null
+          },
+          "address": "$any",
+          "version": "$any",
+          "versionNumber": 3,
+          "players": 0,
+          "creditsPerHour": 0.25,
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25,
+            "creditsPerGibSent": 0.5,
+            "diskCreditsPerMonth": 0.25
+          },
+          "needsAgreement": false
+        },
+        "confirm": "$any",
+        "warnings": []
+      }
+    },
+    {
+      "id": "server-restore",
+      "given": "servers",
+      "title": {
+        "en": "The user said yes: the backup comes back",
+        "fr": "L'utilisateur a dit oui : la sauvegarde est remise"
+      },
+      "input": {
+        "command": "restore_server",
+        "backup_id": "$fixture.backup",
+        "confirm": "$fixture.confirm",
+        "game_id": "$fixture.game"
+      },
+      "output": {
+        "game": {
+          "game_id": "$any",
+          "name": "Castle",
+          "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+          "size_bytes": "$any",
+          "updated_at": "$any",
+          "trashed_at": null,
+          "url": "$any"
+        },
+        "server": {
+          "state": "off",
+          "reason": null,
+          "settings": {
+            "machine": "small",
+            "region": "europe",
+            "idleMinutes": 2,
+            "maxMatchMinutes": 60,
+            "playersPerMatch": 8,
+            "keepReady": false,
+            "backupMinutes": 5,
+            "autoWake": true,
+            "capDay": 5,
+            "capMonth": null
+          },
+          "address": "$any",
+          "version": "$any",
+          "versionNumber": 3,
+          "players": 0,
+          "creditsPerHour": 0.25,
+          "canManage": true,
+          "agreement": {
+            "at": "$any",
+            "creditsPerHour": 0.25,
+            "creditsPerGibSent": 0.5,
+            "diskCreditsPerMonth": 0.25
+          },
+          "needsAgreement": false
         },
         "warnings": []
       }

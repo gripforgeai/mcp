@@ -64,7 +64,9 @@ test('every command of a game has an argument to say it, and nothing else is tak
 
 test('the page of a game is read and changed as the one of an asset, and costs nothing', () => {
 	const { input, output, access, cost, errors, examples } = tool('game_save')
-	assert.deepEqual([access.scope, cost, 'confirm' in input.properties], ['write', 'free', false])
+	assert.deepEqual([access.scope, cost], ['write', 'free'])
+	// confirm is for the server of a game only.
+	assert.match(input.properties.confirm.description, /^…_server: /)
 	const { title, summary, description, media } = input.properties.page.properties
 	assert.deepEqual(
 		[title, summary, description].map((text) => text.maxLength),
@@ -121,7 +123,7 @@ test('the page of a game is read and changed as the one of an asset, and costs n
 test('one publication takes several targets, and its cost gives the price of each', () => {
 	const publish = asks('game_publish')
 	const base = { game_id: 'g1' }
-	const targets = ['web', 'windows', 'macos', 'linux', 'apk', 'aab']
+	const targets = ['web', 'windows', 'macos', 'linux', 'apk', 'aab', 'server']
 	assert.deepEqual(publish({ ...base, targets }), [])
 	assert.deepEqual(contract.shapes['game/target'].properties.target.enum, targets)
 	// The server freezes the game as it is and numbers the version: nobody chooses either.
@@ -142,16 +144,34 @@ test('one publication takes several targets, and its cost gives the price of eac
 	assert.ok(errors.includes('game.export_soon'))
 })
 
+test('the server of a game is asked for like any target, and going online without it is said', () => {
+	const text = (code) => contract.errors.find((error) => error.code === code).how_to_fix
+	for (const lang of ['en', 'fr']) {
+		// An agent can do what is advised: no detour by the site.
+		for (const code of [
+			'studio.server_missing',
+			'studio.server_absent',
+			'game.export_server_late'
+		])
+			assert.match(text(code)[lang], /game_publish.*web (and|et) server/, code)
+		for (const code of ['studio.server_missing', 'studio.server_absent'])
+			assert.ok(section('publish-the-game')[lang].includes(`\`${code}\``), code)
+	}
+	assert.match(text('studio.server_absent').en, /^The game is online/)
+	assert.match(text('studio.server_missing').en, /^Players are using the server/)
+	assert.ok(tool('game_save').errors.includes('studio.server_absent'))
+})
+
 test('a target without a price is unavailable, and every way to fail has its text', () => {
 	const target = validator.compile(contract.shapes['game/target'])
 	const soon = { target: 'apk', state: 'unavailable', credits: null, note: 'Coming soon.' }
 	assert.deepEqual(problemsOf(target, { ...soon, reason: 'game.export_soon' }), [])
 	const reasons = contract.errors.filter(({ code }) => code.startsWith('game.export_'))
-	assert.equal(reasons.length, 12)
+	assert.equal(reasons.length, 16)
 	// Why a target is not open: nothing was started, so there is nothing to give back.
-	const closed = /_(soon|no_price|service_down)$/
+	const closed = /_(soon|no_price|service_down|no_server|server_late)$/
 	const refused = tool('game_publish').errors.filter((code) => closed.test(code))
-	assert.equal(refused.length, 3)
+	assert.equal(refused.length, 5)
 	for (const { code, how_to_fix: fix } of reasons.filter(({ code }) => !closed.test(code))) {
 		assert.match(fix.en, /credits are given back/, code)
 		assert.match(fix.fr, /crédits sont rendus/, code)
@@ -382,11 +402,11 @@ test('what is seen by everybody needs the scope publish too: share, and present 
 	assert.equal(access.scope, 'write')
 	assert.match(
 		input.properties.command.description,
-		/^share: needs the publish scope\. stop: its build\.$/
+		/^share: needs the publish scope\. stop: its build\. set_, start_server: spend too\./
 	)
 	assert.match(
 		input.properties.command['x-fr'],
-		/^share : portée publish en plus\. stop : la construction en cours/
+		/^share : portée publish en plus\. stop : la construction\./
 	)
 	const { text } = recipe.sections.find((part) => part.id === 'publish-the-game')
 	assert.match(text.en, /key also needs the scope `publish`; `unshare` does not/)

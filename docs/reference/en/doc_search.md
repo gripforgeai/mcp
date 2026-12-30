@@ -23,7 +23,7 @@ Search the GripForge documentation and guides, with the categories, tags and lic
 | `query` | `string` | yes | A few words. Example: cost of a generation. |
 | `language` | `"en" \| "fr"` | no | Language of the texts. |
 | `response_format` | `"concise" \| "detailed"` | no | detailed adds the passage found. |
-| `cursor` | `string` | no | next_cursor of the previous page. First one: leave out. |
+| `cursor` | `string` | no | The last next_cursor. |
 
 ## Result
 
@@ -35,7 +35,7 @@ Search the GripForge documentation and guides, with the categories, tags and lic
 | `results[].summary` | `string` | yes |  |
 | `results[].section` | `string \| null` | no | Section where it was found. |
 | `results[].passage` | `string` | no |  |
-| `next_cursor` | `string \| null` | yes | Pass as cursor. Null: last page. |
+| `next_cursor` | `string \| null` | yes | For cursor. Null: last page. |
 | `warnings` | `object[]` | yes | Advice. Never blocks. |
 | `warnings[].code` | `string` | yes |  |
 | `warnings[].message` | `string` | yes |  |

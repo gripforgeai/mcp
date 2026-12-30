@@ -91,7 +91,7 @@
         "whole_in": "generation_start",
         "schema": {
           "type": "object",
-          "description": "pays, credits (never charged above) or units to say to the user, out_of_pack, parts, notes, and confirm to send after their yes: as in generation_start.",
+          "description": "As in generation_start: pays, credits (never charged above) or units to tell, out_of_pack, parts, notes, confirm to send after a yes.",
           "x-fr": "pays, credits (jamais débité au-delà) ou units à dire à l'utilisateur, out_of_pack, parts, notes, confirm à envoyer après son oui : voir generation_start."
         }
       }
@@ -102,7 +102,7 @@
       "required": ["job", "confirmation", "warnings"],
       "properties": {
         "job": {
-          "description": "Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args.",
+          "description": "Null: see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args.",
           "x-fr": "Null : rien de lancé, voir confirmation. cost, charged : en crédits, null si l'abonnement paie ; échec non débité. next : le prochain appel, outil et args.",
           "anyOf": [
             {
@@ -114,7 +114,7 @@
           ]
         },
         "confirmation": {
-          "description": "A cost to tell the user first. Null once started.",
+          "description": "To tell the user first. Null once started.",
           "x-fr": "Un coût à annoncer à l'utilisateur avant tout lancement. Null quand le travail a été lancé.",
           "anyOf": [
             {

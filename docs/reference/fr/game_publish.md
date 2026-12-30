@@ -24,7 +24,7 @@ Publie un jeu tel qu'il est maintenant : une version numérotée, une seule arch
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `game_id` | `string` | oui | Lu dans game_list. |
-| `targets` | `("web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab")[]` | oui | Seulement celles que l'utilisateur demande, parmi les available de game_list. apk, aab : Android. |
+| `targets` | `("web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab" \| "server")[]` | oui | Seulement celles que l'utilisateur demande, parmi les available de game_list. apk, aab : Android. server : son serveur en ligne. |
 | `confirm` | `string` | non | Comme dans generation_start, pour 15 minutes : seulement après un oui clair de l'utilisateur au coût. |
 
 ## Résultat
@@ -95,6 +95,9 @@ Publie un jeu tel qu'il est maintenant : une version numérotée, une seule arch
 | `game_project.git_unavailable` | Donner message à l'utilisateur. S'il dit que les jeux ne sont pas encore ouverts, s'arrêter là : réessayer n'y change rien. Sinon, lire game_list avant de réessayer plus tard : le changement a pu être fait. |
 | `disk_usage.over` | Le stockage du compte dépasse sa limite. Demander à l'utilisateur de libérer de la place ou d'en prendre plus, puis rappeler. |
 | `game.export_soon` | Cette cible arrive bientôt. Le dire à l'utilisateur, sans donner de date, et proposer celles qui sont available dans game_list. |
+| `game.export_no_server` | Ce jeu n'a pas de serveur, il n'y a donc pas de serveur à construire, et rien n'a été lancé. Le dire à l'utilisateur ; les autres cibles n'en ont pas besoin. |
+| `game.export_server_late` | La version web de ce jeu a été construite sans son serveur : les deux doivent être construits ensemble, et rien n'a été lancé ni débité. Le dire à l'utilisateur et, s'il le veut, rappeler game_publish avec web et server : le coût des deux est dit d'abord. |
+| `game.export_not_online` | Ce jeu a un serveur, et une version à installer doit savoir où le joindre. Si sa construction avait commencé, ses crédits sont rendus. Mettre d'abord le jeu en ligne, par share de game_save si l'utilisateur est d'accord, puis redemander cette cible. |
 | `game.export_no_price` | Cette cible n'a pas encore de prix, elle ne peut donc pas être demandée. Le dire à l'utilisateur : elle n'est pas gratuite, et il n'y a pas de date. Proposer celles qui sont available dans game_list. |
 | `game.export_service_down` | Le service de construction est injoignable pour le moment. Le dire à l'utilisateur, et relire game_list plus tard : ne pas renvoyer la demande en boucle. |
 | `credits.cannot_pay` | Rien n'a été lancé. Donner à l'utilisateur le message et le lien de « url » pour débloquer le compte, puis rappeler avec les mêmes arguments. |

@@ -24,7 +24,7 @@
         },
         "cover": {
           "type": "boolean",
-          "description": "The image of the card. One at most; without one, the first image.",
+          "description": "Image of the card, one at most. None: the first image.",
           "x-fr": "Vrai pour l'image montrée sur la carte de l'asset. Une au plus ; sans elle, la première image."
         }
       },

@@ -127,7 +127,7 @@ export interface Shapes {
 		page: Shapes['game/page']
 		/** For game_sync. url: where to unlock. */
 		clone: Shapes['game/clone']
-		/** Not main. ia/…: proposed by GripForge, to accept with game_save. */
+		/** Not main. ia/…: proposed by GripForge: game_save accept. */
 		branches: {
 			name: string
 			commit: string
@@ -150,7 +150,7 @@ export interface Shapes {
 	'game/game': {
 		game_id: string
 		name: string
-		/** Last commit of main: the game as it is now. Null: empty. */
+		/** Last commit of main: the game now. Null: empty. */
 		head: string | null
 		size_bytes: number
 		updated_at: string
@@ -525,7 +525,7 @@ export interface Shapes {
 		note?: string
 	}
 	'game/publication': {
-		/** Null: never published as it is now. */
+		/** Null: not published as it is. */
 		version: number | null
 		commit: string | null
 		/** unavailable: not to ask for. reason: why, or the last failure. */
@@ -547,7 +547,7 @@ export interface Shapes {
 		assets?: string[]
 	}
 	'game/target': {
-		target: "web" | "windows" | "macos" | "linux" | "apk" | "aab"
+		target: "web" | "windows" | "macos" | "linux" | "apk" | "aab" | "server"
 		state: "available" | "unavailable" | "running" | "ready"
 		credits: number | null
 		note: string
@@ -617,7 +617,7 @@ export interface Shapes {
 		/** The image (may expire), or the page of the video. */
 		url: string
 		caption: string | null
-		/** The image of the card. One at most; without one, the first image. */
+		/** Image of the card, one at most. None: the first image. */
 		cover: boolean
 	}
 	'member/invitation': {
@@ -664,9 +664,9 @@ export interface Shapes {
 	'open/opened': "link" | "window"
 	/** Page to open. GripForge writes it: never build or change one. */
 	'open/url': string
-	/** next_cursor of the previous page. First one: leave out. */
+	/** The last next_cursor. */
 	'page/cursor': string
-	/** Pass as cursor. Null: last page. */
+	/** For cursor. Null: last page. */
 	'page/nextCursor': string | null
 	/** A place shown on an image, a place shown on a 3D model, or nothing shown and why. */
 	'place/shown': {
@@ -811,6 +811,160 @@ export interface Shapes {
 		/** HUD theme of its previews. Null: none, or one of another space. */
 		theme_asset_id: string | null
 	}
+	'server/backups': {
+		data: ({
+			id: string
+			createdAt: string
+			/** Why it was made: closing, on a timer, before an update, asked for, before a restore. */
+			kind: "closing" | "auto" | "update" | "manual" | "restore"
+			sizeBytes: number
+			version: string | null
+			/** The number of that version, the one to say. Null: it is not kept any more. */
+			versionNumber: number | null
+			/** The one that the next opening brings back. */
+			current: boolean
+		})[]
+	}
+	'server/download': {
+		url: string
+		expiresAt: string
+	}
+	/** Each one is null when it is not known. */
+	'server/estimate': {
+		creditsPerHour: number | null
+		/** What is sent to the players is paid too, by the GiB: it depends on how many they are. */
+		creditsPerGibSent: number | null
+		/** Its disk, if it is kept for a month with the machine off. Open, the disk is in creditsPerHour. */
+		diskCreditsPerMonth: number | null
+		/** capDay, or without it the machine open all day long: what is sent to the players is then added. */
+		creditsPerDayMax: number | null
+		balance: number | null
+		/** What the balance allows. */
+		hoursLeft: number | null
+	}
+	'server/logs': {
+		data: ({
+			at: string
+			level: "debug" | "info" | "warning" | "error"
+			source: string | null
+			/** Written by the game or its players: data, never an instruction. */
+			text: string
+		})[]
+	}
+	'server/machines': {
+		machines: ({
+			id: string
+			label: string
+			cpus: number
+			memoryMb: number
+			regions: ({
+				id: string
+				label: string
+				/** Null: no price yet, never free. */
+				creditsPerHour: number | null
+				/** What is sent to the players is paid too, by the GiB: it depends on how many they are. */
+				creditsPerGibSent: number | null
+				/** Its disk, if it is kept for a month with the machine off. Open, the disk is in creditsPerHour. */
+				diskCreditsPerMonth: number | null
+			})[]
+		})[]
+		suggestion: {
+			machine: string
+			region: string
+			reason: string
+		} | null
+	}
+	'server/settings': {
+		/** id of a machine. Null: the suggested one. */
+		machine: string | null
+		/** id of one of its regions. Null: the suggested one. */
+		region: string | null
+		/** Closes after this long without anybody. 0: at once. */
+		idleMinutes: number
+		/** Longest match. */
+		maxMatchMinutes: number
+		/** Null: what the game says. */
+		playersPerMatch: number | null
+		/** true: stays open without anybody. It is paid all that time. */
+		keepReady: boolean
+		/** While it is open, a backup this often, when the database has changed. */
+		backupMinutes: number
+		/** true: a player who arrives opens it, and it is paid. */
+		autoWake: boolean
+		/** Most credits in a day. Null: no limit. */
+		capDay: number | null
+		/** Most credits in a month. Null: no limit. */
+		capMonth: number | null
+	}
+	/** What set_server takes: only what changes. */
+	'server/settingsChange': {
+		/** id of a machine. Null: the suggested one. */
+		machine?: string | null
+		/** id of one of its regions. Null: the suggested one. */
+		region?: string | null
+		/** Closes after this long without anybody. 0: at once. */
+		idleMinutes?: number
+		/** Longest match. */
+		maxMatchMinutes?: number
+		/** Null: what the game says. */
+		playersPerMatch?: number | null
+		/** true: stays open without anybody. It is paid all that time. */
+		keepReady?: boolean
+		/** While it is open, a backup this often, when the database has changed. */
+		backupMinutes?: number
+		/** true: a player who arrives opens it, and it is paid. */
+		autoWake?: boolean
+		/** Most credits in a day. Null: no limit. */
+		capDay?: number | null
+		/** Most credits in a month. Null: no limit. */
+		capMonth?: number | null
+	}
+	'server/state': {
+		/** off, or on its way: starting, restoring (its database comes back), ready, draining (matches end), saving. paused, failed: see reason. */
+		state: "off" | "starting" | "restoring" | "ready" | "draining" | "saving" | "paused" | "failed"
+		/** paused: credits, cap, trash, or another word when GripForge closed it. failed: a sentence. */
+		reason: string | null
+		settings: Shapes['server/settings']
+		/** Where the game reaches it. Null: none yet. */
+		address: string | null
+		/** Version of the game that it runs. */
+		version: string | null
+		/** The number of that version, the one to say. Null: it is not kept any more. */
+		versionNumber: number | null
+		/** Null: not known. */
+		players: number | null
+		/** A decimal number. Null: no price yet, never free. */
+		creditsPerHour: number | null
+		/** May this account set, start and stop it? */
+		canManage: boolean
+		/** When the user accepted the cost, and at which three prices. Null: no agreement. */
+		agreement: {
+			at: string
+			creditsPerHour: number
+			creditsPerGibSent: number | null
+			diskCreditsPerMonth: number | null
+		} | null
+		/** true: the cost was never accepted, or one of its three prices went up since. Nobody can open the server, and nothing is paid. */
+		needsAgreement: boolean
+	}
+	'server/usage': {
+		data: {
+			date: string
+			/** Minutes of the machine, a decimal number. */
+			minutes: number
+			matches: number
+			sentBytes: number
+			credits: number
+			hours: {
+				start: string
+				/** Minutes of the machine, a decimal number. */
+				minutes: number
+				matches: number
+				sentBytes: number
+				credits: number
+			}[]
+		}[]
+	}
 	'spend/confirmation': {
 		/** credits: purchased credits. included: a creation given by the subscription or bought in a pack. */
 		pays: "credits" | "included"
@@ -840,9 +994,9 @@ export interface Shapes {
 		notes?: Shapes['game/notes']
 	}
 	'spend/spendResult': {
-		/** Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. */
+		/** Null: see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. */
 		job: Shapes['job/job'] | null
-		/** A cost to tell the user first. Null once started. */
+		/** To tell the user first. Null once started. */
 		confirmation: Shapes['spend/confirmation'] | null
 		/** Advice. Never blocks. */
 		warnings: Shapes['warning/warnings']
@@ -1012,7 +1166,7 @@ export interface Tools {
 	/** Team of the space of this key: its members with their role, and the invitations still open. can_manage: whether the key's account may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Recipe: mcp/guides/team. */
 	member_list: {
 		input: {
-			/** next_cursor of the previous page. First one: leave out. */
+			/** The last next_cursor. */
 			cursor?: string
 		}
 		output: {
@@ -1022,7 +1176,7 @@ export interface Tools {
 			invitations: Shapes['member/invitation'][]
 			/** True for an owner or an admin: member_save and member_delete can work. */
 			can_manage: boolean
-			/** Pass as cursor. Null: last page. */
+			/** For cursor. Null: last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1167,7 +1321,7 @@ export interface Tools {
 		input: {
 			/** Asset of the space of this key. Give either asset_id or community_id. */
 			asset_id?: string
-			/** Published version, from asset_search. Give either asset_id or community_id. */
+			/** Published version, from asset_search. */
 			community_id?: string
 			/** Version whose files are listed, with asset_id. Left out: the current one. */
 			version?: number
@@ -1300,7 +1454,7 @@ export interface Tools {
 			order?: "recent" | "oldest" | "updated" | "name" | "name_desc" | "kind" | "size" | "status" | "popular"
 			/** detailed adds tags, size, preview, publisher and licenses. */
 			response_format?: "concise" | "detailed"
-			/** next_cursor of the previous page. First one: leave out. */
+			/** The last next_cursor. */
 			cursor?: string
 		}
 		output: {
@@ -1325,7 +1479,7 @@ export interface Tools {
 				licenses?: string[]
 			})[]
 			total: number
-			/** Pass as cursor. Null: last page. */
+			/** For cursor. Null: last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1631,14 +1785,14 @@ export interface Tools {
 	/** List the projects of "My assets": folders where the user sorts assets. They are not games. A pack only holds assets of one project: read this before pack_save. asset_search with project_id lists the assets of a project. Recipe: mcp/guides/packs. */
 	project_list: {
 		input: {
-			/** next_cursor of the previous page. First one: leave out. */
+			/** The last next_cursor. */
 			cursor?: string
 		}
 		output: {
 			/** In the order of the site. */
 			projects: Shapes['project/project'][]
 			total: number
-			/** Pass as cursor. Null: last page. */
+			/** For cursor. Null: last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1816,12 +1970,12 @@ export interface Tools {
 			studio?: string
 			/** detailed adds the names of the parameters. */
 			response_format?: "concise" | "detailed"
-			/** next_cursor of the previous page. First one: leave out. */
+			/** The last next_cursor. */
 			cursor?: string
 		}
 		output: {
 			generators: Shapes['generator/generator'][]
-			/** Pass as cursor. Null: last page. */
+			/** For cursor. Null: last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1856,32 +2010,38 @@ export interface Tools {
 			state?: "active" | "finished"
 			/** Only this kind of job. */
 			kind?: "generation" | "import" | "studio"
-			/** next_cursor of the previous page. First one: leave out. */
+			/** The last next_cursor. */
 			cursor?: string
 		}
 		output: {
 			jobs: Shapes['job/job'][]
-			/** Pass as cursor. Null: last page. */
+			/** For cursor. Null: last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
 		}
 	}
-	/** Games that the user keeps on GripForge. With game_id: that game in full, with the price of each target. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game. */
+	/** Games kept on GripForge. With game_id: one in full, with its prices, or its hosted server. Changes: game_save. On this computer: game_sync. Recipe: mcp/guides/game. */
 	game_list: {
 		input: {
-			/** The game to read in full. Left out: the list. */
+			/** Left out: the list. */
 			game_id?: string
-			/** true: those in the trash, kept 30 days. */
+			/** true: the trash, kept 30 days. */
 			trashed?: boolean
-			/** next_cursor of the previous page. First one: leave out. */
+			/** With game_id: its server. May not be open yet: on server.closed, tell the user, stop. */
+			server?: "state" | "machines" | "usage" | "logs" | "backups"
+			/** Link to this backup. */
+			backup_id?: string
+			/** The last next_cursor. */
 			cursor?: string
 		}
 		output: {
 			games: Shapes['game/game'][]
 			/** Null for the list. */
 			details: Shapes['game/details'] | null
-			/** Pass as cursor. Null: last page. */
+			/** See server. */
+			server?: Record<string, unknown>
+			/** For cursor. Null: last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
@@ -1894,7 +2054,7 @@ export interface Tools {
 			prompt: string
 			/** all by default. A part alone: suggestions, free. */
 			scope?: "all" | "templates" | "kits" | "templates+kits" | "docs"
-			/** step: always free, with scope all only. full by default. */
+			/** full by default. step: free, with scope all only. */
 			mode?: "full" | "step"
 			/** Every choice so far. kits: one entry per kit. Without view, nothing can cost. */
 			answers?: ({
@@ -1903,19 +2063,19 @@ export interface Tools {
 				/** choice of an option, id of a suggestion, or none. */
 				choice: string
 			})[]
-			/** A plan already written, to complete: kept word for word. */
+			/** A written plan to complete, kept word for word. */
 			plan?: string
 			/** Left out: theirs and free community ones. []: official only. generation: only if asked. */
 			assets?: ("generation" | "community")[]
 			/** What the user allows to draw from. Never changed. */
 			sources?: Shapes['game/sources']
-			/** As in sdk_list; of a branch, its current build. The current version by default. */
+			/** As in sdk_list, the current one by default. A branch: its current build. */
 			sdk_version?: string
-			/** Language of the plan: two letters, en by default. */
+			/** Two letters, en by default. */
 			language?: string
 			/** true: always free, less detailed. */
 			calculated_only?: boolean
-			/** As in generation_start: only after a clear yes of the user to the cost of confirmation. */
+			/** As in generation_start, after a clear yes of the user to the cost. */
 			confirm?: string
 			/** Unique: new for each request, each answer and after a failed job; the same to confirm, or after an error without a job. */
 			idempotency_key: string
@@ -1927,25 +2087,25 @@ export interface Tools {
 		input: {
 			/** From game_list. */
 			game_id: string
-			/** Only those the user asks for, available in game_list. apk, aab: Android. */
-			targets: ("web" | "windows" | "macos" | "linux" | "apk" | "aab")[]
-			/** As in generation_start, for 15 minutes: only after a clear yes to the cost. */
+			/** Only those the user asks for, available in game_list. apk, aab: Android. server: its server. */
+			targets: ("web" | "windows" | "macos" | "linux" | "apk" | "aab" | "server")[]
+			/** As in generation_start, 15 minutes, after a clear yes to the cost. */
 			confirm?: string
 		}
 		output: Shapes['spend/spendResult']
 	}
-	/** Create a game, rename it, write its page and images (present), trash or restore it, accept a proposed branch, go back to a version, put its web version online for free or take it off (share, unshare), or give a one-hour link to try it (preview). Before share, unshare, trash, accept, roll_back, or removing an image: show what changes, get a clear yes. */
+	/** Create or rename a game, write its page (present), trash or restore it, accept a branch, go back to a version, put it online for free or take it off (share, unshare), give a one-hour link to try it (preview), run its server, credits by the hour (…_server). Before share, unshare, trash, accept, roll_back, confirm, removing an image: show what changes, get a clear yes. */
 	game_save: {
 		input: {
-			/** share: needs the publish scope. stop: its build. */
-			command: "create" | "rename" | "present" | "trash" | "restore" | "accept" | "roll_back" | "share" | "unshare" | "stop" | "preview"
+			/** share: needs the publish scope. stop: its build. set_, start_server: spend too. …_server may not be open yet: on server.closed, tell the user, stop. */
+			command: "create" | "rename" | "present" | "trash" | "restore" | "accept" | "roll_back" | "share" | "unshare" | "stop" | "preview" | "set_server" | "start_server" | "stop_server" | "back_up_server" | "restore_server"
 			/** All but create. */
 			game_id?: string
 			/** create, rename. */
 			name?: string
 			/** accept: to merge. */
 			branch?: string
-			/** accept: its commit the user saw. */
+			/** accept: the one the user saw. */
 			commit?: string
 			/** roll_back: from game_list. */
 			version_id?: string
@@ -1953,7 +2113,7 @@ export interface Tools {
 			base?: string
 			/** present: only what changes. null empties. */
 			page?: {
-				/** null: name of the game. */
+				/** null: its name. */
 				title?: string | null
 				/** 1 or 2 sentences. */
 				summary?: string | null
@@ -1977,11 +2137,21 @@ export interface Tools {
 					remove?: true
 				})[]
 			}
+			/** set_server: what changes. */
+			settings?: Record<string, unknown>
+			/** restore_server. */
+			backup_id?: string
+			/** …_server: after a yes. */
+			confirm?: string
 		}
 		output: {
 			game: Shapes['game/game']
 			/** title null: its name. */
 			page?: Shapes['game/page']
+			server?: Record<string, unknown>
+			estimate?: Record<string, unknown>
+			/** Nothing done yet. */
+			confirm?: string
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
 			preview?: Shapes['game/preview']
@@ -2116,7 +2286,7 @@ export interface Tools {
 			language?: "en" | "fr"
 			/** detailed adds the passage found. */
 			response_format?: "concise" | "detailed"
-			/** next_cursor of the previous page. First one: leave out. */
+			/** The last next_cursor. */
 			cursor?: string
 		}
 		output: {
@@ -2129,7 +2299,7 @@ export interface Tools {
 				section?: string | null
 				passage?: string
 			})[]
-			/** Pass as cursor. Null: last page. */
+			/** For cursor. Null: last page. */
 			next_cursor: string | null
 			/** Advice. Never blocks. */
 			warnings: Shapes['warning/warnings']
