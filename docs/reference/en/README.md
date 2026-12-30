@@ -4,7 +4,7 @@
 
 Generated from the contract by `npm run gen`: [do not edit](../README.md).
 
-The tools of version 1.0.0-dev.0 of the contract, by category.
+The tools of version 1.0.0 of the contract, by category.
 
 ## [Space](space.md)
 

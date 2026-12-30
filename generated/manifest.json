@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:c959c7b53dc936e321a27eb93be1d21d0ca6e4bf7bd9df37ae7aa771db9da34c",
-  "version": "1.0.0-dev.0",
+  "fingerprint": "sha256:977fff32a01f21468eb08f7e1cbfb3c64118c53f0d6a14ec8965d6b46deda1a9",
+  "version": "1.0.0",
   "limits": {
     "hostedTools": 35,
     "toolListBytes": 102400

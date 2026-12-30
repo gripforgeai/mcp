@@ -5,8 +5,8 @@
 A program that opens **one window** on a page of [GripForge](https://gripforge.ai) made to be embedded, such as a studio,
 and stops when that window is closed.
 
-> **Not useful yet.** The GripForge MCP client starts this program when an agent opens a studio, but the server that gives
-> the address of the page is not out yet.
+The GripForge MCP client starts this program when an agent opens a studio. You do not start it yourself. Without it, the agent
+gives you a link to the studio instead.
 
 ## What it needs
 

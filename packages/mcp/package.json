@@ -1,6 +1,6 @@
 {
   "name": "@gripforgeai/mcp",
-  "version": "1.0.0-dev.0",
+  "version": "1.0.0",
   "private": true,
   "description": "MCP client for GripForge.",
   "license": "MIT",
@@ -31,7 +31,7 @@
     "smol-toml": "1.9.1"
   },
   "devDependencies": {
-    "@gripforgeai/mcp-contract": "1.0.0-dev.0",
-    "@gripforgeai/mcp-core": "1.0.0-dev.0"
+    "@gripforgeai/mcp-contract": "1.0.0",
+    "@gripforgeai/mcp-core": "1.0.0"
   }
 }
