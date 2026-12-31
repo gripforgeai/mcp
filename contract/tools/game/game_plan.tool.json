@@ -43,8 +43,8 @@
         "type": "string",
         "minLength": 3,
         "maxLength": 20000,
-        "description": "The game in the words of the user. With scope docs: the subject.",
-        "x-fr": "Le jeu avec les mots de l'utilisateur. Avec scope docs : le sujet."
+        "description": "The game in the words of the user, whole. With scope docs: the subject.",
+        "x-fr": "Le jeu avec les mots de l'utilisateur, en entier. Avec scope docs : le sujet."
       },
       "scope": {
         "type": "string",
@@ -88,8 +88,8 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 60000,
-        "description": "A plan already written, to complete: kept word for word.",
-        "x-fr": "Un plan déjà écrit, à compléter : gardé mot pour mot."
+        "description": "Their plan or one agreed to, whole: kept, never rewritten.",
+        "x-fr": "Son plan, ou celui qu'il a accepté, entier : gardé, jamais réécrit."
       },
       "assets": {
         "type": "array",

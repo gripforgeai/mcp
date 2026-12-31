@@ -23,13 +23,13 @@ Prépare un jeu avant de le faire : propose des templates et des kits, puis comp
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `prompt` | `string` | oui | Le jeu avec les mots de l'utilisateur. Avec scope docs : le sujet. |
+| `prompt` | `string` | oui | Le jeu avec les mots de l'utilisateur, en entier. Avec scope docs : le sujet. |
 | `scope` | `"all" \| "templates" \| "kits" \| "templates+kits" \| "docs"` | non | all par défaut. Une partie seule : des suggestions, gratuites. |
 | `mode` | `"full" \| "step"` | non | step : toujours gratuit, avec scope all seulement. full par défaut. |
 | `answers` | `object[]` | non | Tous les choix déjà faits. kits : une entrée par kit. Sans view, rien ne peut coûter. |
 | `answers[].question_id` | `"engine" \| "view" \| "template" \| "kits" \| "platforms"` | oui | Une question, ou votre propre choix. engine : seul gripforge est ouvert ; godot, unreal, unity : très prochainement, gratuit. |
 | `answers[].choice` | `string` | oui | choice d'une option, id d'une suggestion, ou none. |
-| `plan` | `string` | non | Un plan déjà écrit, à compléter : gardé mot pour mot. |
+| `plan` | `string` | non | Son plan, ou celui qu'il a accepté, entier : gardé, jamais réécrit. |
 | `assets` | `("generation" \| "community")[]` | non | Absent : les siens et les gratuits de la communauté. \[\] : les officiels seuls. generation : seulement s'il le demande. |
 | `sources` | `object` | non | Ce où l'utilisateur permet de puiser. Jamais modifié. |
 | `sources.games` | `string[]` | non | game_id de ses jeux. |

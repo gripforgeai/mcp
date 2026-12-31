@@ -495,12 +495,12 @@ export interface Shapes {
 			/** The sentence to tell. */
 			text: string
 		}[]
-		/** What the game will not have yet, or in a simpler way. It plays without it. Tell the user now. */
+		/** What the game will not have yet. It plays without it. Tell the user now. */
 		later: ({
 			title: string
 			/** What this part will bring, or empty. */
 			what: string
-			/** true: made now, in a simpler way. false: left for later. */
+			/** false: left for later. true is no longer made. */
 			simpler: boolean
 			/** Step of the plan. Null: the whole game. */
 			step: string | null
@@ -1890,7 +1890,7 @@ export interface Tools {
 	/** Plan a game before making it: suggests templates and kits, then composes the plan from your choices. Then job_get. Questions and calculated plans are free; with the subscription, ask nothing. A cost to confirm needs a clear yes from the user. Recipe: mcp/guides/game. */
 	game_plan: {
 		input: {
-			/** The game in the words of the user. With scope docs: the subject. */
+			/** The game in the words of the user, whole. With scope docs: the subject. */
 			prompt: string
 			/** all by default. A part alone: suggestions, free. */
 			scope?: "all" | "templates" | "kits" | "templates+kits" | "docs"
@@ -1903,7 +1903,7 @@ export interface Tools {
 				/** choice of an option, id of a suggestion, or none. */
 				choice: string
 			})[]
-			/** A plan already written, to complete: kept word for word. */
+			/** Their plan or one agreed to, whole: kept, never rewritten. */
 			plan?: string
 			/** Left out: theirs and free community ones. []: official only. generation: only if asked. */
 			assets?: ("generation" | "community")[]
