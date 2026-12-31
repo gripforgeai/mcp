@@ -500,8 +500,6 @@ export interface Shapes {
 			title: string
 			/** What this part will bring, or empty. */
 			what: string
-			/** false: left for later. true is no longer made. */
-			simpler: boolean
 			/** Step of the plan. Null: the whole game. */
 			step: string | null
 		})[]

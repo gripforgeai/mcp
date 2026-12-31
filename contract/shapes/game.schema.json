@@ -360,7 +360,7 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["title", "what", "simpler", "step"],
+            "required": ["title", "what", "step"],
             "properties": {
               "title": {
                 "type": "string"
@@ -369,11 +369,6 @@
                 "type": "string",
                 "description": "What this part will bring, or empty.",
                 "x-fr": "Ce que cette partie apportera, ou vide."
-              },
-              "simpler": {
-                "type": "boolean",
-                "description": "false: left for later. true is no longer made.",
-                "x-fr": "false : laissé pour plus tard. true n'est plus produit."
               },
               "step": {
                 "type": ["string", "null"],

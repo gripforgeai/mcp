@@ -166,11 +166,12 @@ test('what the plan assumed, and what comes later, is told with the plan, free, 
 	assert.equal(told.plan, null)
 	told.assumptions = [{ id: 'view', choice: 'flight', text: 'The ship is seen from behind.' }]
 	told.later = [
-		{ title: 'Two players', what: 'Playing together online.', simpler: false, step: null },
-		{ title: 'Boats', what: 'Waves that carry them.', simpler: true, step: 'boats' }
+		{ title: 'Two players', what: 'Playing together online.', step: null },
+		{ title: 'Boats', what: 'Waves that carry them.', step: 'boats' }
 	]
 	assert.deepEqual(problemsOf(planned, told), [])
-	delete told.later[0].simpler
+	// Nothing is made simpler than asked: the answer of a plan has no word for it.
+	told.later[0].simpler = true
 	assert.notDeepEqual(problemsOf(planned, told), [])
 	// The request goes with the plan that a builder reads again, word for word.
 	const values = filled('calculated')

@@ -479,12 +479,15 @@ test('game_list gives the automatic try of a game: null, left out, or whole', ()
 	assert.match(text.fr, /`not_played`.*pas un défaut du jeu : ne rien corriger/)
 })
 
-test('what is simpler is told as a warning when nothing is to confirm, and nothing is asked', () => {
+test('what is partly made is told as a warning when nothing is to confirm, and nothing is asked', () => {
 	for (const name of ['game_plan', 'generation_start'])
 		assert.ok(tool(name).errors.includes('game.simpler'), name)
 	const { en, fr } = contract.errors.find(({ code }) => code === 'game.simpler').how_to_fix
 	assert.match(en, /Nothing is blocked.*ask nothing/)
 	assert.match(fr, /Rien n'est bloqué.*sans rien demander/)
+	// Never « simpler than asked »: what is missing is partly made, or later.
+	assert.match(en, /partly made, or left for later/)
+	assert.match(fr, /faites en partie, ou remises à plus tard/)
 })
 
 test('the branch of the examples is at one commit', () => {

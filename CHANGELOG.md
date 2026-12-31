@@ -291,6 +291,8 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   is imposed. Suggested ideas may be taken while the game is built, and are told; who wants none writes it in the request. A
   game is no longer said to be made simpler: what cannot be made yet is said as partly made. The essential and the advised
   kits are named, and the request and the agreed plan go whole to the creation, in `prompt` and `plan` of `game_plan`.
+- Removed: `simpler` from the parts left for later in the answer of `game_plan`. Nothing produces it: a part that is
+  missing is left for later, or partly made.
 
 ## 0.1.168
 
