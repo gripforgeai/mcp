@@ -662,7 +662,7 @@ export interface Shapes {
 	'open/opened': "link" | "window"
 	/** Page to open. GripForge writes it: never build or change one. */
 	'open/url': string
-	/** next_cursor of the previous page. First one: leave out. */
+	/** Previous next_cursor; omit first. */
 	'page/cursor': string
 	/** Pass as cursor. Null: last page. */
 	'page/nextCursor': string | null
@@ -1010,7 +1010,7 @@ export interface Tools {
 	/** Team of the space of this key: its members with their role, and the invitations still open. can_manage: whether the key's account may invite, change a role or remove someone. It gives the e-mail addresses of other people: use them only for what the user asks. Recipe: mcp/guides/team. */
 	member_list: {
 		input: {
-			/** next_cursor of the previous page. First one: leave out. */
+			/** Previous next_cursor; omit first. */
 			cursor?: string
 		}
 		output: {
@@ -1298,7 +1298,7 @@ export interface Tools {
 			order?: "recent" | "oldest" | "updated" | "name" | "name_desc" | "kind" | "size" | "status" | "popular"
 			/** detailed adds tags, size, preview, publisher and licenses. */
 			response_format?: "concise" | "detailed"
-			/** next_cursor of the previous page. First one: leave out. */
+			/** Previous next_cursor; omit first. */
 			cursor?: string
 		}
 		output: {
@@ -1629,7 +1629,7 @@ export interface Tools {
 	/** List the projects of "My assets": folders where the user sorts assets. They are not games. A pack only holds assets of one project: read this before pack_save. asset_search with project_id lists the assets of a project. Recipe: mcp/guides/packs. */
 	project_list: {
 		input: {
-			/** next_cursor of the previous page. First one: leave out. */
+			/** Previous next_cursor; omit first. */
 			cursor?: string
 		}
 		output: {
@@ -1814,7 +1814,7 @@ export interface Tools {
 			studio?: string
 			/** detailed adds the names of the parameters. */
 			response_format?: "concise" | "detailed"
-			/** next_cursor of the previous page. First one: leave out. */
+			/** Previous next_cursor; omit first. */
 			cursor?: string
 		}
 		output: {
@@ -1854,7 +1854,7 @@ export interface Tools {
 			state?: "active" | "finished"
 			/** Only this kind of job. */
 			kind?: "generation" | "import" | "studio"
-			/** next_cursor of the previous page. First one: leave out. */
+			/** Previous next_cursor; omit first. */
 			cursor?: string
 		}
 		output: {
@@ -1872,7 +1872,7 @@ export interface Tools {
 			game_id?: string
 			/** true: those in the trash, kept 30 days. */
 			trashed?: boolean
-			/** next_cursor of the previous page. First one: leave out. */
+			/** Previous next_cursor; omit first. */
 			cursor?: string
 		}
 		output: {
@@ -2114,7 +2114,7 @@ export interface Tools {
 			language?: "en" | "fr"
 			/** detailed adds the passage found. */
 			response_format?: "concise" | "detailed"
-			/** next_cursor of the previous page. First one: leave out. */
+			/** Previous next_cursor; omit first. */
 			cursor?: string
 		}
 		output: {

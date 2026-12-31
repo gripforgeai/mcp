@@ -24,7 +24,7 @@ Games that the user keeps on GripForge. With game_id: that game in full, with th
 | --- | --- | --- | --- |
 | `game_id` | `string` | no | The game to read in full. Left out: the list. |
 | `trashed` | `boolean` | no | true: those in the trash, kept 30 days. |
-| `cursor` | `string` | no | next_cursor of the previous page. First one: leave out. |
+| `cursor` | `string` | no | Previous next_cursor; omit first. |
 
 ## Result
 

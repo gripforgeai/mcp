@@ -4,8 +4,8 @@
   "$defs": {
     "cursor": {
       "type": "string",
-      "description": "next_cursor of the previous page. First one: leave out.",
-      "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+      "description": "Previous next_cursor; omit first.",
+      "x-fr": "next_cursor précédent ; omis au début."
     },
     "nextCursor": {
       "type": ["string", "null"],

@@ -23,7 +23,7 @@ Jobs of the account of this key, in its space, latest first: generations, import
 | --- | --- | --- | --- |
 | `state` | `"active" \| "finished"` | no | active: queued, running or waiting for the user. Left out: all. |
 | `kind` | `"generation" \| "import" \| "studio"` | no | Only this kind of job. |
-| `cursor` | `string` | no | next_cursor of the previous page. First one: leave out. |
+| `cursor` | `string` | no | Previous next_cursor; omit first. |
 
 ## Result
 

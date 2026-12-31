@@ -32,8 +32,8 @@
           "items": {
             "type": "object"
           },
-          "description": "Never blocks: see job_get.",
-          "x-fr": "Ne bloque jamais : voir job_get."
+          "description": "Never blocks (job_get).",
+          "x-fr": "Ne bloque jamais (job_get)."
         }
       }
     }

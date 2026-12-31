@@ -20,7 +20,7 @@ Liste les projets de « Mes assets » : les dossiers où l'utilisateur range ses
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `cursor` | `string` | non | next_cursor de la page précédente. À omettre pour la première. |
+| `cursor` | `string` | non | next_cursor précédent ; omis au début. |
 
 ## Résultat
 

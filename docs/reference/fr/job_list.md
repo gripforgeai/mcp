@@ -23,7 +23,7 @@ Travaux du compte de cette clé, dans son espace, les plus récents en premier :
 | --- | --- | --- | --- |
 | `state` | `"active" \| "finished"` | non | active : en file, en cours ou en attente de l'utilisateur. Absent : tous. |
 | `kind` | `"generation" \| "import" \| "studio"` | non | Seulement ce type de travail. |
-| `cursor` | `string` | non | next_cursor de la page précédente. À omettre pour la première. |
+| `cursor` | `string` | non | next_cursor précédent ; omis au début. |
 
 ## Résultat
 

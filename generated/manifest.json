@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:f887ad4e08545ab29a5c0482966ba5a66c3b61bde6e54da242ce2a790b4ff58b",
+  "fingerprint": "sha256:0047518fb9eb54785b33a67f3188524ba481a3cfd8db34aaf7e433f11d39eb85",
   "version": "1.0.0-dev.0",
   "limits": {
     "hostedTools": 35,
@@ -10404,8 +10404,8 @@
               "items": {
                 "type": "object"
               },
-              "description": "Never blocks: see job_get.",
-              "x-fr": "Ne bloque jamais : voir job_get."
+              "description": "Never blocks (job_get).",
+              "x-fr": "Ne bloque jamais (job_get)."
             }
           }
         }
@@ -10930,8 +10930,8 @@
               "items": {
                 "type": "object"
               },
-              "description": "Never blocks: see job_get.",
-              "x-fr": "Ne bloque jamais : voir job_get."
+              "description": "Never blocks (job_get).",
+              "x-fr": "Ne bloque jamais (job_get)."
             }
           }
         }
@@ -10953,8 +10953,8 @@
     },
     "page/cursor": {
       "type": "string",
-      "description": "next_cursor of the previous page. First one: leave out.",
-      "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+      "description": "Previous next_cursor; omit first.",
+      "x-fr": "next_cursor précédent ; omis au début."
     },
     "page/nextCursor": {
       "type": [
@@ -12270,8 +12270,8 @@
               "items": {
                 "type": "object"
               },
-              "description": "Never blocks: see job_get.",
-              "x-fr": "Ne bloque jamais : voir job_get."
+              "description": "Never blocks (job_get).",
+              "x-fr": "Ne bloque jamais (job_get)."
             }
           }
         }
@@ -12499,8 +12499,8 @@
           "items": {
             "type": "object"
           },
-          "description": "Never blocks: see job_get.",
-          "x-fr": "Ne bloque jamais : voir job_get."
+          "description": "Never blocks (job_get).",
+          "x-fr": "Ne bloque jamais (job_get)."
         }
       }
     }
@@ -12885,8 +12885,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -13222,8 +13222,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -13493,8 +13493,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -13628,8 +13628,8 @@
         "properties": {
           "cursor": {
             "type": "string",
-            "description": "next_cursor of the previous page. First one: leave out.",
-            "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+            "description": "Previous next_cursor; omit first.",
+            "x-fr": "next_cursor précédent ; omis au début."
           }
         }
       },
@@ -13791,8 +13791,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -14078,8 +14078,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -14373,8 +14373,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -14731,8 +14731,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -15144,8 +15144,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -15807,8 +15807,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -16227,8 +16227,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -16447,8 +16447,8 @@
           },
           "cursor": {
             "type": "string",
-            "description": "next_cursor of the previous page. First one: leave out.",
-            "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+            "description": "Previous next_cursor; omit first.",
+            "x-fr": "next_cursor précédent ; omis au début."
           }
         }
       },
@@ -16609,8 +16609,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -17099,8 +17099,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -17889,8 +17889,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -18663,8 +18663,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -19137,8 +19137,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -19528,8 +19528,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -20007,8 +20007,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -20520,8 +20520,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -20820,8 +20820,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -21063,8 +21063,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -21385,8 +21385,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -21493,8 +21493,8 @@
         "properties": {
           "cursor": {
             "type": "string",
-            "description": "next_cursor of the previous page. First one: leave out.",
-            "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+            "description": "Previous next_cursor; omit first.",
+            "x-fr": "next_cursor précédent ; omis au début."
           }
         }
       },
@@ -21590,8 +21590,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -21808,8 +21808,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -22504,8 +22504,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -23045,8 +23045,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -23329,8 +23329,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -24029,8 +24029,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -24557,8 +24557,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -24735,8 +24735,8 @@
           },
           "cursor": {
             "type": "string",
-            "description": "next_cursor of the previous page. First one: leave out.",
-            "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+            "description": "Previous next_cursor; omit first.",
+            "x-fr": "next_cursor précédent ; omis au début."
           }
         }
       },
@@ -24877,8 +24877,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -25540,8 +25540,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -26094,8 +26094,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -26697,8 +26697,8 @@
           },
           "cursor": {
             "type": "string",
-            "description": "next_cursor of the previous page. First one: leave out.",
-            "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+            "description": "Previous next_cursor; omit first.",
+            "x-fr": "next_cursor précédent ; omis au début."
           }
         }
       },
@@ -27011,8 +27011,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -27137,8 +27137,8 @@
           },
           "cursor": {
             "type": "string",
-            "description": "next_cursor of the previous page. First one: leave out.",
-            "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+            "description": "Previous next_cursor; omit first.",
+            "x-fr": "next_cursor précédent ; omis au début."
           }
         }
       },
@@ -27608,8 +27608,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -28343,8 +28343,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -29687,8 +29687,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -30184,8 +30184,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           },
@@ -30723,8 +30723,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -30931,8 +30931,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -31165,8 +31165,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -31338,8 +31338,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -31621,8 +31621,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }
@@ -31805,8 +31805,8 @@
           },
           "cursor": {
             "type": "string",
-            "description": "next_cursor of the previous page. First one: leave out.",
-            "x-fr": "next_cursor de la page précédente. À omettre pour la première."
+            "description": "Previous next_cursor; omit first.",
+            "x-fr": "next_cursor précédent ; omis au début."
           }
         }
       },
@@ -31896,8 +31896,8 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
-                "x-fr": "Ne bloque jamais : voir job_get."
+                "description": "Never blocks (job_get).",
+                "x-fr": "Ne bloque jamais (job_get)."
               }
             }
           }

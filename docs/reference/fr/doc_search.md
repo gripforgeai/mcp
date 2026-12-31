@@ -23,7 +23,7 @@ Cherche dans la documentation et les guides de GripForge : outils, générations
 | `query` | `string` | oui | Quelques mots. Exemple : coût d'une génération. |
 | `language` | `"en" \| "fr"` | non | Langue des textes. |
 | `response_format` | `"concise" \| "detailed"` | non | detailed ajoute le passage trouvé. |
-| `cursor` | `string` | non | next_cursor de la page précédente. À omettre pour la première. |
+| `cursor` | `string` | non | next_cursor précédent ; omis au début. |
 
 ## Résultat
 

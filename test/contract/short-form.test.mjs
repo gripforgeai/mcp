@@ -55,6 +55,8 @@ test('tools/list: the short forms free 8 KB, under the ceiling of the longest li
 	const lists = Object.values(toolLists(tools)).map((list) => bytes(list.map(toolListEntry)))
 	assert.deepEqual([measured.value, measured.limit], [Math.max(...lists), 100 * 1024])
 	assert.ok(measured.value < after)
+	// The real contract: a list over the ceiling is refused here too, not only by the guard.
+	assert.ok(measured.value <= measured.limit, `${measured.value} bytes in tools/list`)
 	assert.equal(LIMITS.toolListBytes, 100 * 1024)
 	assert.ok(before - after >= 8 * 1024, `${before} bytes before, ${after} after`)
 	for (const name of Object.keys(JOBS)) {

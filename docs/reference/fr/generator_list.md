@@ -23,7 +23,7 @@
 | `asset_id` | `string` | non | Seulement les générateurs qui peuvent partir de cet asset. |
 | `studio` | `string` | non | Seulement les générateurs de ce studio. Exemple : 3d, texture, animation, hud. |
 | `response_format` | `"concise" \| "detailed"` | non | detailed ajoute les noms des paramètres. |
-| `cursor` | `string` | non | next_cursor de la page précédente. À omettre pour la première. |
+| `cursor` | `string` | non | next_cursor précédent ; omis au début. |
 
 ## Résultat
 
