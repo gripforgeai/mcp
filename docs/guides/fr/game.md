@@ -147,7 +147,7 @@ Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et 
 
 **Pas de plan :** en proposer un, comme une aide, à changer librement.
 
-Sa demande et son plan passent d'abord et ne sont pas changés. Pendant la fabrication, des idées suggérées peuvent être prises : elles sont dites dans le `summary` du résultat. S'il n'en veut pas, l'écrire dans sa demande : l'IA qui fabrique n'en prend alors aucune et les laisse en `possible`. Ne rien imposer : ni but, ni fin, ni niveaux, ni score, ni difficulté, ni nombre maximal d'étapes, de kits ou d'idées. Chacun n'existe que si CE jeu le demande.
+Sa demande et son plan passent d'abord et ne sont pas changés. Pendant que `game.build` fabrique le jeu, des idées suggérées peuvent être prises : elles sont dites dans le `summary` du résultat. S'il n'en veut pas, l'écrire dans sa demande : l'IA qui fabrique n'en prend alors aucune et les laisse en `possible`. Ne rien imposer : ni but, ni fin, ni niveaux, ni score, ni difficulté, ni nombre maximal d'étapes, de kits ou d'idées. Chacun n'existe que si CE jeu le demande.
 
 **Sa demande passe avant tout.** Écrire le jeu dans `project.gripforge`, et **utilise les kits au maximum** : du Rust à soi, dans `game_code.rs`, est l'exception, pour ce qu'aucun kit ne fait. Les touches s'écrivent dans le jeu : ce qu'un kit suggère n'est qu'un départ. Rappeler ceux-ci par leur nom :
 

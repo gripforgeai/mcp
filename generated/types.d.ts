@@ -495,12 +495,12 @@ export interface Shapes {
 			/** The sentence to tell. */
 			text: string
 		}[]
-		/** What the game will not have yet, or in a simpler way. It plays without it. Tell the user now. */
+		/** What the game will not have yet. It plays without it. Tell the user now. */
 		later: ({
 			title: string
 			/** What this part will bring, or empty. */
 			what: string
-			/** true: made now, in a simpler way. false: left for later. */
+			/** false: left for later. true is no longer made. */
 			simpler: boolean
 			/** Step of the plan. Null: the whole game. */
 			step: string | null

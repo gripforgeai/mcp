@@ -492,6 +492,7 @@ test('a game is never made simpler to save work: what stays impossible is said a
 	)
 	for (const word of ['`done`', '`partial`', '`todo`', '`possible`', '`sheet`'])
 		for (const said of [text.en, text.fr]) assert.ok(said.includes(word), word)
+	assert.doesNotMatch(shape.properties.later.description, /simpler/)
 	// Code written for one game is not in service yet: it is not promised.
 	assert.doesNotMatch(`${text.en} ${text.fr}`, /added in code|ajouté en code/)
 	assert.doesNotMatch(

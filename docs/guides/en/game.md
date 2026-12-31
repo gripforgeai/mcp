@@ -147,7 +147,7 @@ The SDK holds the kits, the templates to read, the compiler that checks, and the
 
 **No plan:** propose one, as a help, that they change freely.
 
-Their request and their plan come first and are not changed. While the game is made, suggested ideas may be taken: they are told in the `summary` of the result. When they want none, write it in their request: the AI that makes the game is then to take none, and to leave them `possible`. Impose nothing: no goal, no ending, no levels, no score, no difficulty, no maximum number of steps, kits or ideas. Each exists only if THIS game asks for it.
+Their request and their plan come first and are not changed. While `game.build` makes the game, suggested ideas may be taken: they are told in the `summary` of the result. When they want none, write it in their request: the AI that makes the game is then to take none, and to leave them `possible`. Impose nothing: no goal, no ending, no levels, no score, no difficulty, no maximum number of steps, kits or ideas. Each exists only if THIS game asks for it.
 
 **Their request comes first.** Write the game in `project.gripforge`, and **use the kits as much as you can**: Rust of your own, in `game_code.rs`, is the exception, for what no kit does. Keys are written in the game: what a kit suggests is only a start. Recall these by name:
 
