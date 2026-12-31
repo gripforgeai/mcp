@@ -170,7 +170,9 @@ test('what the plan assumed, and what comes later, is told with the plan, free, 
 		{ title: 'Boats', what: 'Waves that carry them.', step: 'boats' }
 	]
 	assert.deepEqual(problemsOf(planned, told), [])
-	// Nothing is made simpler than asked: the answer of a plan has no word for it.
+	// Deprecated: a server may still send false. Nothing is made simpler than asked, so true is refused.
+	told.later[0].simpler = false
+	assert.deepEqual(problemsOf(planned, told), [])
 	told.later[0].simpler = true
 	assert.notDeepEqual(problemsOf(planned, told), [])
 	// The request goes with the plan that a builder reads again, word for word.

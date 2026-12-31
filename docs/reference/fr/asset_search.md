@@ -32,7 +32,7 @@ Trouve des assets (modèles 3D, textures, ciels, animations, HUD, images, sons) 
 | `project_id` | `string` | non | Seulement les assets de ce projet, lu dans project_list. « none » : ceux sans projet. Seulement avec scope mine. |
 | `order` | `"recent" \| "oldest" \| "updated" \| "name" \| "name_desc" \| "kind" \| "size" \| "status" \| "popular"` | non | popular : scope community, les plus ajoutés en premier. recent : les deux. Les autres : scope mine ; size, les plus lourds en premier. |
 | `response_format` | `"concise" \| "detailed"` | non | detailed ajoute étiquettes, taille, aperçu, auteur et licences. |
-| `cursor` | `string` | non | next_cursor précédent ; omis au début. |
+| `cursor` | `string` | non | next_cursor de la page précédente. À omettre pour la première. |
 
 ## Résultat
 

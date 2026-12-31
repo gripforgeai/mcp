@@ -362,6 +362,13 @@
             "additionalProperties": false,
             "required": ["title", "what", "step"],
             "properties": {
+              "simpler": {
+                "type": "boolean",
+                "const": false,
+                "deprecated": true,
+                "description": "Deprecated, always false.",
+                "x-fr": "Déprécié, toujours faux."
+              },
               "title": {
                 "type": "string"
               },

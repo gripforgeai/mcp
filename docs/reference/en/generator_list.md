@@ -23,7 +23,7 @@ Read this before saying that something cannot be made. New asset: 3D model, text
 | `asset_id` | `string` | no | Only the generators that can start from this asset. |
 | `studio` | `string` | no | Only the generators of this studio. Example: 3d, texture, animation, hud. |
 | `response_format` | `"concise" \| "detailed"` | no | detailed adds the names of the parameters. |
-| `cursor` | `string` | no | Previous next_cursor; omit first. |
+| `cursor` | `string` | no | next_cursor of the previous page. First one: leave out. |
 
 ## Result
 

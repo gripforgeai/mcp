@@ -23,7 +23,7 @@ Search the GripForge documentation and guides, with the categories, tags and lic
 | `query` | `string` | yes | A few words. Example: cost of a generation. |
 | `language` | `"en" \| "fr"` | no | Language of the texts. |
 | `response_format` | `"concise" \| "detailed"` | no | detailed adds the passage found. |
-| `cursor` | `string` | no | Previous next_cursor; omit first. |
+| `cursor` | `string` | no | next_cursor of the previous page. First one: leave out. |
 
 ## Result
 

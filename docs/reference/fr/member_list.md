@@ -20,7 +20,7 @@
 
 | Nom | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `cursor` | `string` | non | next_cursor précédent ; omis au début. |
+| `cursor` | `string` | non | next_cursor de la page précédente. À omettre pour la première. |
 
 ## Résultat
 

@@ -20,7 +20,7 @@ Team of the space of this key: its members with their role, and the invitations 
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cursor` | `string` | no | Previous next_cursor; omit first. |
+| `cursor` | `string` | no | next_cursor of the previous page. First one: leave out. |
 
 ## Result
 

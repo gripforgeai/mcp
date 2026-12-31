@@ -20,7 +20,7 @@ List the projects of "My assets": folders where the user sorts assets. They are 
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cursor` | `string` | no | Previous next_cursor; omit first. |
+| `cursor` | `string` | no | next_cursor of the previous page. First one: leave out. |
 
 ## Result
 

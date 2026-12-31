@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:0047518fb9eb54785b33a67f3188524ba481a3cfd8db34aaf7e433f11d39eb85",
+  "fingerprint": "sha256:da63988e0f03ec98b2fafbc1cd9b3acb3a212e636da42df8eb205341ffe15db8",
   "language": "fr",
   "categories": [
     {
@@ -850,7 +850,7 @@
               "name": "cursor",
               "type": "string",
               "required": false,
-              "description": "next_cursor précédent ; omis au début."
+              "description": "next_cursor de la page précédente. À omettre pour la première."
             }
           ],
           "result": [
@@ -3216,7 +3216,7 @@
               "name": "cursor",
               "type": "string",
               "required": false,
-              "description": "next_cursor précédent ; omis au début."
+              "description": "next_cursor de la page précédente. À omettre pour la première."
             }
           ],
           "result": [
@@ -7502,7 +7502,7 @@
               "name": "cursor",
               "type": "string",
               "required": false,
-              "description": "next_cursor précédent ; omis au début."
+              "description": "next_cursor de la page précédente. À omettre pour la première."
             }
           ],
           "result": [
@@ -10038,7 +10038,7 @@
               "name": "cursor",
               "type": "string",
               "required": false,
-              "description": "next_cursor précédent ; omis au début."
+              "description": "next_cursor de la page précédente. À omettre pour la première."
             }
           ],
           "result": [
@@ -11513,7 +11513,7 @@
               "name": "cursor",
               "type": "string",
               "required": false,
-              "description": "next_cursor précédent ; omis au début."
+              "description": "next_cursor de la page précédente. À omettre pour la première."
             }
           ],
           "result": [
@@ -11842,7 +11842,7 @@
               "name": "cursor",
               "type": "string",
               "required": false,
-              "description": "next_cursor précédent ; omis au début."
+              "description": "next_cursor de la page précédente. À omettre pour la première."
             }
           ],
           "result": [
@@ -15710,7 +15710,7 @@
               "name": "cursor",
               "type": "string",
               "required": false,
-              "description": "next_cursor précédent ; omis au début."
+              "description": "next_cursor de la page précédente. À omettre pour la première."
             }
           ],
           "result": [

@@ -24,7 +24,7 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | --- | --- | --- | --- |
 | `game_id` | `string` | non | Le jeu à lire en entier. Absent : la liste. |
 | `trashed` | `boolean` | non | true : ceux de la corbeille, gardés 30 jours. |
-| `cursor` | `string` | non | next_cursor précédent ; omis au début. |
+| `cursor` | `string` | non | next_cursor de la page précédente. À omettre pour la première. |
 
 ## Résultat
 
