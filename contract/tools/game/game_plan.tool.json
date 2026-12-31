@@ -403,7 +403,6 @@
                 {
                   "title": "$any",
                   "what": "$any",
-                  "simpler": false,
                   "step": null
                 }
               ],

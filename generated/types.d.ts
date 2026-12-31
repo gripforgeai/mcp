@@ -497,11 +497,11 @@ export interface Shapes {
 		}[]
 		/** What the game will not have yet. It plays without it. Tell the user now. */
 		later: ({
+			/** Deprecated, always false. */
+			simpler?: false
 			title: string
 			/** What this part will bring, or empty. */
 			what: string
-			/** false: left for later. true is no longer made. */
-			simpler: boolean
 			/** Step of the plan. Null: the whole game. */
 			step: string | null
 		})[]

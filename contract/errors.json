@@ -902,8 +902,8 @@
     {
       "code": "game.simpler",
       "how_to_fix": {
-        "en": "Nothing is blocked. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing.",
-        "fr": "Rien n'est bloqué. Dire à l'utilisateur ce que liste message : les parties du jeu plus simples, ou remises à plus tard. Puis continuer, sans rien demander."
+        "en": "Nothing is blocked. Tell the user what message lists: the parts of the game that are only partly made, or left for later. Then go on, and ask nothing.",
+        "fr": "Rien n'est bloqué. Dire à l'utilisateur ce que liste message : les parties du jeu faites en partie, ou remises à plus tard. Puis continuer, sans rien demander."
       }
     },
     {

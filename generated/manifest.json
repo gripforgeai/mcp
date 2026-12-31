@@ -1,6 +1,6 @@
 {
   "schema": "gripforge.mcp-manifest/1",
-  "fingerprint": "sha256:4697d6ef2f6a881694bb26c57124aef35c672fcfaec4f569330fb7bc7fe4201f",
+  "fingerprint": "sha256:da63988e0f03ec98b2fafbc1cd9b3acb3a212e636da42df8eb205341ffe15db8",
   "version": "1.0.0-dev.0",
   "limits": {
     "hostedTools": 35,
@@ -5017,8 +5017,8 @@
     {
       "code": "game.simpler",
       "how_to_fix": {
-        "en": "Nothing is blocked. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing.",
-        "fr": "Rien n'est bloqué. Dire à l'utilisateur ce que liste message : les parties du jeu plus simples, ou remises à plus tard. Puis continuer, sans rien demander."
+        "en": "Nothing is blocked. Tell the user what message lists: the parts of the game that are only partly made, or left for later. Then go on, and ask nothing.",
+        "fr": "Rien n'est bloqué. Dire à l'utilisateur ce que liste message : les parties du jeu faites en partie, ou remises à plus tard. Puis continuer, sans rien demander."
       }
     },
     {
@@ -9351,10 +9351,16 @@
             "required": [
               "title",
               "what",
-              "simpler",
               "step"
             ],
             "properties": {
+              "simpler": {
+                "type": "boolean",
+                "const": false,
+                "deprecated": true,
+                "description": "Deprecated, always false.",
+                "x-fr": "Déprécié, toujours faux."
+              },
               "title": {
                 "type": "string"
               },
@@ -9362,11 +9368,6 @@
                 "type": "string",
                 "description": "What this part will bring, or empty.",
                 "x-fr": "Ce que cette partie apportera, ou vide."
-              },
-              "simpler": {
-                "type": "boolean",
-                "description": "false: left for later. true is no longer made.",
-                "x-fr": "false : laissé pour plus tard. true n'est plus produit."
               },
               "step": {
                 "type": [
@@ -10410,7 +10411,7 @@
               "items": {
                 "type": "object"
               },
-              "description": "Never blocks: see job_get.",
+              "description": "Never blocks: job_get.",
               "x-fr": "Ne bloque jamais : voir job_get."
             }
           }
@@ -10936,7 +10937,7 @@
               "items": {
                 "type": "object"
               },
-              "description": "Never blocks: see job_get.",
+              "description": "Never blocks: job_get.",
               "x-fr": "Ne bloque jamais : voir job_get."
             }
           }
@@ -12276,7 +12277,7 @@
               "items": {
                 "type": "object"
               },
-              "description": "Never blocks: see job_get.",
+              "description": "Never blocks: job_get.",
               "x-fr": "Ne bloque jamais : voir job_get."
             }
           }
@@ -12505,7 +12506,7 @@
           "items": {
             "type": "object"
           },
-          "description": "Never blocks: see job_get.",
+          "description": "Never blocks: job_get.",
           "x-fr": "Ne bloque jamais : voir job_get."
         }
       }
@@ -12891,7 +12892,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -13228,7 +13229,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -13499,7 +13500,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -13797,7 +13798,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -14084,7 +14085,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -14379,7 +14380,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -14737,7 +14738,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -15150,7 +15151,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -15813,7 +15814,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -16233,7 +16234,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -16615,7 +16616,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -17105,7 +17106,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -17895,7 +17896,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -18669,7 +18670,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -19143,7 +19144,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -19534,7 +19535,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -20013,7 +20014,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -20526,7 +20527,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -20826,7 +20827,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -21069,7 +21070,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -21391,7 +21392,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -21596,7 +21597,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -21814,7 +21815,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -22510,7 +22511,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -23051,7 +23052,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -23335,7 +23336,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -24035,7 +24036,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -24563,7 +24564,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -24883,7 +24884,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -25546,7 +25547,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -26100,7 +26101,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -27017,7 +27018,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -27614,7 +27615,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -28349,7 +28350,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -28647,7 +28648,6 @@
                     {
                       "title": "$any",
                       "what": "$any",
-                      "simpler": false,
                       "step": null
                     }
                   ],
@@ -29694,7 +29694,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -30191,7 +30191,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -30730,7 +30730,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -30938,7 +30938,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -31172,7 +31172,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -31345,7 +31345,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -31628,7 +31628,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }
@@ -31903,7 +31903,7 @@
                 "items": {
                   "type": "object"
                 },
-                "description": "Never blocks: see job_get.",
+                "description": "Never blocks: job_get.",
                 "x-fr": "Ne bloque jamais : voir job_get."
               }
             }

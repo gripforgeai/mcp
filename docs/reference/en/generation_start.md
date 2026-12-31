@@ -93,7 +93,7 @@ Start a generation or an asset process of generator_list. It starts at once when
 | `generation.invalid_params` | Correct the parameters listed in "fields", each by its path (example: /params/type). generator_get gives the exact schema of this generator. |
 | `generation.option_inactive` | This generator is not available for the moment. Choose another one with generator_list. |
 | `generation.category_unavailable` | Nothing was started: the category that would receive the result is not available for the moment. Tell the user, and try again later. |
-| `game.simpler` | Nothing is blocked. Tell the user what message lists: the parts of the game that are simpler, or left for later. Then go on, and ask nothing. |
+| `game.simpler` | Nothing is blocked. Tell the user what message lists: the parts of the game that are only partly made, or left for later. Then go on, and ask nothing. |
 | `credits.cannot_pay` | Nothing was started. Give the user the message and the link in "url" to unblock the account, then call again with the same arguments. |
 | `credits.payment_changed` | Nothing was started nor charged: what would pay changed while it was being started. Call again with the same arguments and the same idempotency_key, without confirm. If it has a cost to confirm, the answer announces it: tell the user, and confirm only once they agree. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |

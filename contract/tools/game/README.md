@@ -100,7 +100,7 @@ Four tools, and no more: reading, changing, publishing, and the folder of the co
   only. The session of an embedded page does not call this tool.
 - **`details.playtest`.** The automatic try of the last work, or null. `passed` only says that the game starts and that the hero moves. `not_played` is
   no fault of the game, and asks for no correction. `message` is in the language of the caller. A server may leave the field out: it is not required.
-- **`game.simpler`.** A warning of `game_plan` and `generation_start`: `message` lists what is simpler or postponed. It is
+- **`game.simpler`.** A warning of `game_plan` and `generation_start`: `message` lists what is only partly made or postponed. It is
   told to the user, and nothing is asked.
 - **Publishing.** The game as it is now: the server freezes its commit and numbers the version, so neither is an argument. One
   archive, several targets among `web`, `windows`, `macos`, `linux`, `apk`, `aab`. `game_list` gives the state and the price of each: only the
@@ -185,7 +185,7 @@ attendent un oui clair. `share` rend le jeu public : la clé doit avoir aussi la
 n'est pas prête. `studio.share_unavailable` : le serveur ne peut pas encore mettre de jeu en ligne. `details.clone` dit d'avance ce que `game_sync`
 répondrait : `allowed`, `can_push`, la `reason` et l'`url` ; `unlock_credits` est null tant qu'aucun prix n'est fixé, et le déblocage est alors
 indisponible, jamais gratuit. `game.simpler`, avertissement de `game_plan` et `generation_start` : `message` liste ce qui est
-plus simple ou reporté. Le dire à l'utilisateur, sans rien demander.
+fait en partie ou reporté. Le dire à l'utilisateur, sans rien demander.
 `game_project.merged_to_try`, avertissement d'`accept` : le changement est fusionné, et les deux côtés ont pris le même nom ou la même touche quelque part. `message` dit où.
 `stop`, de `game_save`, met fin à la construction en cours du jeu, qui que ce soit qui l'ait lancée dans l'espace : ce programme, le site, un autre agent. La réponse vient une fois
 l'arrêt écrit : plus rien ne part tout seul. Les étapes déjà faites restent dans le jeu, ou dans la branche de la modification. Une modification prête, qui attend un oui, n'est pas touchée. Rien en cours : `studio.nothing_to_stop`. Encore en train de démarrer : `studio.build_starting`, à rappeler un instant après. La clé a besoin de `write` ; limitée à un projet, elle n'arrête
