@@ -220,7 +220,7 @@ Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, ave
 
 **Avec l'abonnement, ni prix ni accord.** Faire un jeu, le continuer ou le modifier part tout de suite, à chaque étape. Seulement quand la réponse a `confirmation`, parce que des crédits ou une création incluse paieraient, dire ce coût et attendre un oui clair.
 
-**Dire ce que le jeu ne sera pas.** Un jeu n'est jamais refusé parce qu'il est trop ambitieux : un jeu plus simple, qui se joue, est fait. Le plan gratuit le dit, dans `assumptions` et `later` : le dire à ce moment, et continuer. Une `confirmation` le redit dans `notes` : ce qui est simplifié (`simplified`), reporté (`postponed`) ou supposé (`assumed`). Sans elle, l'avertissement `game.simpler` le dit : le répéter, et continuer.
+**La demande est suivie en entier.** Ce que les kits ne font pas est ajouté en code, seulement si c'est vraiment nécessaire. Rien n'est simplifié par facilité. Quand une partie reste impossible, elle est dite clairement, comme faite en partie (`partial`), avec ce qui manque (`missing`), et le reste du jeu marche. Dans la fiche du jeu (`sheet`, dans `game-plan.json`), un point est `done` (fait), `partial` (en partie) ou `possible` (suggéré, pas fait) : le dire. Un jeu n'est jamais refusé parce qu'il est trop ambitieux. Dire `assumptions` et `later` du plan gratuit, puis continuer. Une `confirmation` le redit dans `notes` : ce qui est simplifié (`simplified`), reporté (`postponed`) ou supposé (`assumed`). Sans elle, l'avertissement `game.simpler` le dit : le répéter, et continuer.
 
 `result.values` a un `state` :
 

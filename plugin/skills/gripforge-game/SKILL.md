@@ -219,7 +219,7 @@ When `game_list` is in your list, a game can be kept on GripForge, with its vers
 
 **With the subscription, no price and no agreement.** Making, going on with or changing a game starts at once, at every step. Only when the answer has `confirmation`, because credits or an included creation would pay, say that cost and wait for a clear yes.
 
-**Say what the game will not be.** A game is never refused because it is too ambitious: a simpler one that plays is made. The free plan says it, in `assumptions` and `later`: tell it then, and go on. A `confirmation` says it again in `notes`: what is `simplified`, `postponed` or `assumed`. Without one, the warning `game.simpler` does: tell it, and go on.
+**The request is followed whole.** What the kits do not do is added in code, only when it is really needed. Nothing is made simpler to save work. When a part stays impossible, it is said clearly, as partly made (`partial`), with what is missing (`missing`), and the rest of the game plays. In the sheet of the game (`sheet`, in `game-plan.json`), a point is `done`, `partial` or `possible` (suggested, not made): tell it. A game is never refused because it is too ambitious. Tell `assumptions` and `later` of the free plan, and go on. A `confirmation` says it again in `notes`: what is `simplified`, `postponed` or `assumed`. Without one, the warning `game.simpler` does: tell it, and go on.
 
 `result.values` has a `state`:
 

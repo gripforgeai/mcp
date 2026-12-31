@@ -477,3 +477,23 @@ test('what the user wants comes first: their plan kept, ours a help, nothing imp
 	assert.match(plan.input.properties.plan.description, /agreed to.*whole.*never rewritten/)
 	assert.match(plan.input.properties.plan['x-fr'], /accept.*entier.*jamais réécrit/)
 })
+
+test('a game is never made simpler to save work: what stays impossible is said as partly made', () => {
+	const { text } = contract.guides
+		.find(({ id }) => id === 'game')
+		.sections.find(({ id }) => id === 'make-and-change-a-game-on-gripforge')
+	assert.match(
+		text.en,
+		/followed whole.*added in code, only when.*Nothing is made simpler to save work.*partly made \(`partial`\).*what is missing.*the rest of the game plays/s
+	)
+	assert.match(
+		text.fr,
+		/suivie en entier.*ajouté en code, seulement si.*Rien n'est simplifié par facilité.*en partie \(`partial`\).*ce qui manque.*le reste du jeu marche/s
+	)
+	for (const word of ['`done`', '`partial`', '`possible`', '`sheet`'])
+		for (const said of [text.en, text.fr]) assert.ok(said.includes(word), word)
+	assert.doesNotMatch(
+		`${text.en} ${text.fr}`,
+		/a simpler one that plays|une version plus simple qui se joue/
+	)
+})
