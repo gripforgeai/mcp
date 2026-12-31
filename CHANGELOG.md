@@ -293,8 +293,9 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
   kits are named, and the request and the agreed plan go whole to the creation, in `prompt` and `plan` of `game_plan`.
 - Shorter repeated texts in `tools/list` (warnings, cursors), to keep room under its
   ceiling. Nothing changes in what the tools take or return.
-- Removed: `simpler` from the parts left for later in the answer of `game_plan`. Nothing produces it: a part that is
-  missing is left for later, or partly made.
+- Removed: `simpler` from the parts left for later in the answer of `game_plan`. Its value was always false: a part
+  that is missing is left for later, or partly made. The server must stop sending the field before this version is
+  published.
 
 ## 0.1.168
 
