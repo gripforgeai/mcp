@@ -372,8 +372,8 @@
               },
               "simpler": {
                 "type": "boolean",
-                "description": "true: made now, in a simpler way. false: left for later.",
-                "x-fr": "true : fait maintenant, en plus simple. false : laissé pour plus tard."
+                "description": "false: left for later. true is no longer made.",
+                "x-fr": "false : laissé pour plus tard. true n'est plus produit."
               },
               "step": {
                 "type": ["string", "null"],
@@ -382,8 +382,8 @@
               }
             }
           },
-          "description": "What the game will not have yet, or in a simpler way. It plays without it. Tell the user now.",
-          "x-fr": "Ce que le jeu n'aura pas encore, ou en plus simple. Il se joue sans. Le dire à l'utilisateur dès maintenant."
+          "description": "What the game will not have yet. It plays without it. Tell the user now.",
+          "x-fr": "Ce que le jeu n'aura pas encore. Il se joue sans. Le dire à l'utilisateur dès maintenant."
         },
         "coming_soon": {
           "description": "The engine asked for is not open yet: free, and no date is given.",

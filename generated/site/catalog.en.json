@@ -1,7 +1,7 @@
 {
   "schema": "gripforge.mcp-catalog/1",
   "version": "1.0.0-dev.0",
-  "fingerprint": "sha256:8497e2dbf8e91167c4896cff0a6fc631f9fd27da53cdf2bccc559df74eccc60a",
+  "fingerprint": "sha256:87a40fa52c1ff5ac19ba5ff706de2a59204200964bf98ee16d8c5f3dc230bad2",
   "language": "en",
   "categories": [
     {
@@ -12604,7 +12604,7 @@
               "name": "prompt",
               "type": "string",
               "required": true,
-              "description": "The game in the words of the user. With scope docs: the subject."
+              "description": "The game in the words of the user, whole. With scope docs: the subject."
             },
             {
               "name": "scope",
@@ -12640,7 +12640,7 @@
               "name": "plan",
               "type": "string",
               "required": false,
-              "description": "A written plan to complete, kept word for word."
+              "description": "Their plan or one agreed to, whole: kept, never rewritten."
             },
             {
               "name": "assets",

@@ -23,13 +23,13 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `prompt` | `string` | yes | The game in the words of the user. With scope docs: the subject. |
+| `prompt` | `string` | yes | The game in the words of the user, whole. With scope docs: the subject. |
 | `scope` | `"all" \| "templates" \| "kits" \| "templates+kits" \| "docs"` | no | all by default. A part alone: suggestions, free. |
 | `mode` | `"full" \| "step"` | no | full by default. step: free, with scope all only. |
 | `answers` | `object[]` | no | Every choice so far. kits: one entry per kit. Without view, nothing can cost. |
 | `answers[].question_id` | `"engine" \| "view" \| "template" \| "kits" \| "platforms"` | yes | A question, or your own choice. engine: only gripforge is open; godot, unreal, unity: coming soon, free. |
 | `answers[].choice` | `string` | yes | choice of an option, id of a suggestion, or none. |
-| `plan` | `string` | no | A written plan to complete, kept word for word. |
+| `plan` | `string` | no | Their plan or one agreed to, whole: kept, never rewritten. |
 | `assets` | `("generation" \| "community")[]` | no | Left out: theirs and free community ones. \[\]: official only. generation: only if asked. |
 | `sources` | `object` | no | What the user allows to draw from. Never changed. |
 | `sources.games` | `string[]` | no | game_id of their games. |
