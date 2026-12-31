@@ -22,7 +22,7 @@ Asset details: description, tags, kind, licenses, versions, files, images, link 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `asset_id` | `string` | no | Asset of the space of this key. Give either asset_id or community_id. |
-| `community_id` | `string` | no | Published version, from asset_search. Give either asset_id or community_id. |
+| `community_id` | `string` | no | Published version, from asset_search. |
 | `version` | `integer` | no | Version whose files are listed, with asset_id. Left out: the current one. |
 | `download_urls` | `boolean` | no | true: give a temporary address to each file listed. Each one counts as a download: choose with roles. |
 | `roles` | `string[]` | no | Only the files with these roles. Example: main. Left out: every file. |
@@ -75,7 +75,7 @@ Asset details: description, tags, kind, licenses, versions, files, images, link 
 | `media[].kind` | `"image" \| "video"` | yes |  |
 | `media[].url` | `string` | yes | The image (may expire), or the page of the video. |
 | `media[].caption` | `string \| null` | yes |  |
-| `media[].cover` | `boolean` | yes | The image of the card. One at most; without one, the first image. |
+| `media[].cover` | `boolean` | yes | Image of the card, one at most. None: the first image. |
 | `pack_version_id` | `string \| null` | no | Pack of the user: version read, the base_version_id of pack_save. |
 | `pack_items` | `object[]` | no | Packs only. Read an item with asset_id and version, or community_id. Both null: deleted. |
 | `pack_items[].asset_id` | `string \| null` | yes | Asset of this space. |

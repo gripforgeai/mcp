@@ -23,28 +23,28 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `prompt` | `string` | yes | The game in the words of the user. With scope docs: the subject. |
+| `prompt` | `string` | yes | The game in the words of the user, whole. With scope docs: the subject. |
 | `scope` | `"all" \| "templates" \| "kits" \| "templates+kits" \| "docs"` | no | all by default. A part alone: suggestions, free. |
-| `mode` | `"full" \| "step"` | no | step: always free, with scope all only. full by default. |
+| `mode` | `"full" \| "step"` | no | full by default. step: free, with scope all only. |
 | `answers` | `object[]` | no | Every choice so far. kits: one entry per kit. Without view, nothing can cost. |
 | `answers[].question_id` | `"engine" \| "view" \| "template" \| "kits" \| "platforms"` | yes | A question, or your own choice. engine: only gripforge is open; godot, unreal, unity: coming soon, free. |
 | `answers[].choice` | `string` | yes | choice of an option, id of a suggestion, or none. |
-| `plan` | `string` | no | A plan already written, to complete: kept word for word. |
+| `plan` | `string` | no | Their plan or one agreed to, whole: kept, never rewritten. |
 | `assets` | `("generation" \| "community")[]` | no | Left out: theirs and free community ones. \[\]: official only. generation: only if asked. |
 | `sources` | `object` | no | What the user allows to draw from. Never changed. |
 | `sources.games` | `string[]` | no | game_id of their games. |
 | `sources.assets` | `string[]` | no | asset_id of their assets. |
-| `sdk_version` | `string` | no | As in sdk_list; of a branch, its current build. The current version by default. |
-| `language` | `string` | no | Language of the plan: two letters, en by default. |
+| `sdk_version` | `string` | no | As in sdk_list, the current one by default. A branch: its current build. |
+| `language` | `string` | no | Two letters, en by default. |
 | `calculated_only` | `boolean` | no | true: always free, less detailed. |
-| `confirm` | `string` | no | As in generation_start: only after a clear yes of the user to the cost of confirmation. |
+| `confirm` | `string` | no | As in generation_start, after a clear yes of the user to the cost. |
 | `idempotency_key` | `string` | yes | Unique: new for each request, each answer and after a failed job; the same to confirm, or after an error without a job. |
 
 ## Result
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `job` | `object \| null` | yes | Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. |
+| `job` | `object \| null` | yes | Null: see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. |
 | `job.id` | `string` | yes | Pass it as job_id. |
 | `job.kind` | `"generation" \| "import" \| "studio"` | yes |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | yes |  |
@@ -75,7 +75,7 @@ Plan a game before making it: suggests templates and kits, then composes the pla
 | `job.next` | `object \| null` | no | The next call, ready to send. |
 | `job.next.tool` | `string` | yes |  |
 | `job.next.args` | `object` | yes |  |
-| `confirmation` | `object \| null` | yes | A cost to tell the user first. Null once started. |
+| `confirmation` | `object \| null` | yes | To tell the user first. Null once started. |
 | `confirmation.pays` | `"credits" \| "included"` | yes | credits: purchased credits. included: a creation given by the subscription or bought in a pack. |
 | `confirmation.credits` | `number \| null` | yes | Purchased credits it costs, never charged above: say "N credits". Null when an included creation pays. |
 | `confirmation.units` | `object \| null` | yes | Included creations it costs: say "1 model, 4 of 5 left". Null when credits pay. |

@@ -24,14 +24,14 @@ Publish a game as it is now: a numbered version, one archive with the targets as
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `game_id` | `string` | yes | From game_list. |
-| `targets` | `("web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab")[]` | yes | Only those the user asks for, available in game_list. apk, aab: Android. |
-| `confirm` | `string` | no | As in generation_start, for 15 minutes: only after a clear yes to the cost. |
+| `targets` | `("web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab" \| "server")[]` | yes | Only those the user asks for, available in game_list. apk, aab: Android. |
+| `confirm` | `string` | no | As in generation_start, 15 minutes, after a clear yes to the cost. |
 
 ## Result
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| `job` | `object \| null` | yes | Null: not started, see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. |
+| `job` | `object \| null` | yes | Null: see confirmation. cost, charged: in credits, null if the subscription pays; a failure is not charged. next: the next call, tool and args. |
 | `job.id` | `string` | yes | Pass it as job_id. |
 | `job.kind` | `"generation" \| "import" \| "studio"` | yes |  |
 | `job.status` | `"queued" \| "running" \| "waiting_user" \| "succeeded" \| "failed" \| "cancelled"` | yes |  |
@@ -62,7 +62,7 @@ Publish a game as it is now: a numbered version, one archive with the targets as
 | `job.next` | `object \| null` | no | The next call, ready to send. |
 | `job.next.tool` | `string` | yes |  |
 | `job.next.args` | `object` | yes |  |
-| `confirmation` | `object \| null` | yes | A cost to tell the user first. Null once started. |
+| `confirmation` | `object \| null` | yes | To tell the user first. Null once started. |
 | `confirmation.pays` | `"credits" \| "included"` | yes | credits: purchased credits. included: a creation given by the subscription or bought in a pack. |
 | `confirmation.credits` | `number \| null` | yes | Purchased credits it costs, never charged above: say "N credits". Null when an included creation pays. |
 | `confirmation.units` | `object \| null` | yes | Included creations it costs: say "1 model, 4 of 5 left". Null when credits pay. |
@@ -95,6 +95,9 @@ Publish a game as it is now: a numbered version, one archive with the targets as
 | `game_project.git_unavailable` | Give message to the user. If it says that games are not open yet, stop there: trying again changes nothing. Otherwise, read game_list before trying again later: the change may have been made. |
 | `disk_usage.over` | The storage of the account is over its limit. Ask the user to free space or to get more, then call again. |
 | `game.export_soon` | This target is coming soon. Tell the user, give no date, and offer those that are available in game_list. |
+| `game.export_no_server` | This game has no server, so there is no server to build, and nothing was started. Tell the user; the other targets do not need it. |
+| `game.export_server_late` | The web version of this game was built without its server, so both have to be built together, and nothing was started nor charged. Tell the user, and if they want it, call game_publish again with web and server: the cost of both is told first. |
+| `game.export_not_online` | This game has a server, and a version to install has to know where to reach it. If its build had started, its credits are given back. Put the game online first, with share of game_save if the user agrees, then ask for this target again. |
 | `game.export_no_price` | This target has no price yet, so it cannot be asked for. Tell the user: it is not free, and there is no date. Offer those that are available in game_list. |
 | `game.export_service_down` | The build service cannot be reached for the moment. Tell the user, and read game_list again later: do not send the request in a loop. |
 | `credits.cannot_pay` | Nothing was started. Give the user the message and the link in "url" to unblock the account, then call again with the same arguments. |

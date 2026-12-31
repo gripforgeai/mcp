@@ -6,7 +6,7 @@
 
 > **Aperçu.** Pas encore ouvert à tous : cet outil ne marche que s'il figure dans votre liste. Il peut encore changer.
 
-Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, avec le prix de chaque cible. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.
+Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier, avec le prix de chaque cible, ou son serveur hébergé. Modifier : game_save. Sur ce poste : game_sync. Recette : mcp/guides/game.
 
 |  |  |
 | --- | --- |
@@ -16,7 +16,7 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | Réponse | Tout de suite |
 | Effet | Lit seulement |
 | Depuis la version | 1.0.0 |
-| Besoin auquel il répond | Lire l'état d'un projet de jeu. Garder un jeu sur GripForge : le nommer, revenir à une version, accepter une modification, le prendre sur un poste et le renvoyer. |
+| Besoin auquel il répond | Lire l'état d'un projet de jeu. Garder un jeu sur GripForge : le nommer, revenir à une version, accepter une modification, le prendre sur un poste et le renvoyer. Faire tourner le serveur d'un jeu en ligne, et savoir ce qu'il coûte. |
 
 ## Arguments
 
@@ -24,6 +24,8 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | --- | --- | --- | --- |
 | `game_id` | `string` | non | Le jeu à lire en entier. Absent : la liste. |
 | `trashed` | `boolean` | non | true : ceux de la corbeille, gardés 30 jours. |
+| `server` | `"state" \| "machines" \| "usage" \| "logs" \| "backups"` | non | Avec game_id : ce qui est à lire de son serveur, à la place de details. Peut-être pas encore ouvert : si server.closed, le dire et s'arrêter. |
+| `backup_id` | `string` | non | Avec server backups : un lien vers celle-ci. |
 | `cursor` | `string` | non | next_cursor de la page précédente. À omettre pour la première. |
 
 ## Résultat
@@ -66,7 +68,7 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | `details.publication.version` | `integer \| null` | oui | Null : jamais publié tel qu'il est maintenant. |
 | `details.publication.commit` | `string \| null` | oui |  |
 | `details.publication.targets` | `object[]` | oui | unavailable : à ne pas demander. reason : pourquoi, ou le dernier échec. |
-| `details.publication.targets[].target` | `"web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab"` | oui |  |
+| `details.publication.targets[].target` | `"web" \| "windows" \| "macos" \| "linux" \| "apk" \| "aab" \| "server"` | oui |  |
 | `details.publication.targets[].state` | `"available" \| "unavailable" \| "running" \| "ready"` | oui |  |
 | `details.publication.targets[].credits` | `number \| null` | oui |  |
 | `details.publication.targets[].note` | `string` | oui |  |
@@ -82,6 +84,7 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | `details.playtest.message` | `string` | oui |  |
 | `details.playtest.branch` | `string` | oui |  |
 | `details.playtest.commit` | `string \| null` | oui |  |
+| `server` | `object` | non | Ce que server a demandé. Forme : contract/shapes/server.schema.json, expliquée dans la recette. |
 | `next_cursor` | `string \| null` | oui | À passer dans cursor pour lire la suite. Null sur la dernière page. |
 | `warnings` | `object[]` | oui | Conseils. Ne bloquent jamais. |
 | `warnings[].code` | `string` | oui |  |
@@ -95,6 +98,9 @@ Les jeux que l'utilisateur garde sur GripForge. Avec game_id : ce jeu en entier,
 | `validation.failed` | Corriger les arguments listés dans « fields » pour suivre le schéma d'entrée de l'outil, puis le rappeler. |
 | `game_project.not_found` | Aucun jeu n'a ce game_id dans l'espace de cette clé. Lire game_list, aussi avec trashed, et demander à l'utilisateur lequel il veut. |
 | `game_project.git_unavailable` | Donner message à l'utilisateur. S'il dit que les jeux ne sont pas encore ouverts, s'arrêter là : réessayer n'y change rien. Sinon, lire game_list avant de réessayer plus tard : le changement a pu être fait. |
+| `server.none` | Ce jeu n'a pas de serveur pour le moment : rien à démarrer, à régler ni à payer. Un jeu en a un quand son projet contient du code de serveur et que sa version web est en ligne : game_save avec share. Le dire à l'utilisateur. |
+| `server.closed` | L'hébergement des serveurs n'est pas ouvert en ce moment. Rien n'a été lancé. Le dire à l'utilisateur, sans date, et ne pas réessayer. |
+| `server.backup_unknown` | Cette sauvegarde n'existe pas, ou plus. Rien n'a été fait. Relire la liste, game_list avec server backups, et dire à l'utilisateur celles qui restent. Ne jamais en choisir une autre à sa place. |
 | `auth.scope` | Cette clé n'a pas la portée « {scope} ». Demander à l'utilisateur de créer une clé qui l'a, dans la page « Clés d'API » de son compte. |
 | `http.forbidden` | Le compte de l'utilisateur n'a pas le droit de faire cela dans cet espace, et une autre clé n'y changerait rien. Lui dire de demander à une personne qui gère l'espace. |
 | `rate.limited` | Attendre {retry_after_s} secondes, puis rappeler avec les mêmes arguments. |
@@ -181,6 +187,360 @@ Résultat :
       },
       "play_url": "$any"
     }
+  },
+  "next_cursor": null,
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Le serveur hébergé d'un jeu : fermé, personne ne joue
+
+Appel :
+
+```json
+{
+  "name": "game_list",
+  "arguments": {
+    "game_id": "$fixture.game",
+    "server": "state"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "games": [
+    {
+      "game_id": "$any",
+      "name": "Castle",
+      "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+      "size_bytes": "$any",
+      "updated_at": "$any",
+      "trashed_at": null,
+      "url": "$any"
+    }
+  ],
+  "details": null,
+  "server": {
+    "state": "off",
+    "reason": null,
+    "settings": {
+      "machine": "small",
+      "region": "europe",
+      "idleMinutes": 2,
+      "maxMatchMinutes": 60,
+      "playersPerMatch": 8,
+      "keepReady": false,
+      "backupMinutes": 5,
+      "autoWake": true,
+      "capDay": 5,
+      "capMonth": null
+    },
+    "address": "$any",
+    "version": "$any",
+    "versionNumber": 3,
+    "players": 0,
+    "creditsPerHour": 0.25,
+    "canManage": true,
+    "agreement": {
+      "at": "$any",
+      "creditsPerHour": 0.25,
+      "creditsPerGibSent": 0.5,
+      "diskCreditsPerMonth": 0.25
+    },
+    "needsAgreement": false
+  },
+  "next_cursor": null,
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Les machines, leur prix par heure, et celle qui est suggérée
+
+Appel :
+
+```json
+{
+  "name": "game_list",
+  "arguments": {
+    "game_id": "$fixture.game",
+    "server": "machines"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "games": [
+    {
+      "game_id": "$any",
+      "name": "Castle",
+      "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+      "size_bytes": "$any",
+      "updated_at": "$any",
+      "trashed_at": null,
+      "url": "$any"
+    }
+  ],
+  "details": null,
+  "server": {
+    "machines": [
+      {
+        "id": "small",
+        "label": "Small",
+        "cpus": 1,
+        "memoryMb": 1024,
+        "regions": [
+          {
+            "id": "europe",
+            "label": "Europe",
+            "creditsPerHour": 0.25,
+            "creditsPerGibSent": 0.5,
+            "diskCreditsPerMonth": 0.25
+          }
+        ]
+      },
+      {
+        "id": "large",
+        "label": "Large",
+        "cpus": 4,
+        "memoryMb": 8192,
+        "regions": [
+          {
+            "id": "europe",
+            "label": "Europe",
+            "creditsPerHour": null,
+            "creditsPerGibSent": null,
+            "diskCreditsPerMonth": null
+          }
+        ]
+      }
+    ],
+    "suggestion": {
+      "machine": "small",
+      "region": "europe",
+      "reason": "$any"
+    }
+  },
+  "next_cursor": null,
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Ce que le serveur a consommé, jour par jour
+
+Appel :
+
+```json
+{
+  "name": "game_list",
+  "arguments": {
+    "game_id": "$fixture.game",
+    "server": "usage"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "games": [
+    {
+      "game_id": "$any",
+      "name": "Castle",
+      "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+      "size_bytes": "$any",
+      "updated_at": "$any",
+      "trashed_at": null,
+      "url": "$any"
+    }
+  ],
+  "details": null,
+  "server": {
+    "data": [
+      {
+        "date": "$any",
+        "minutes": 90,
+        "matches": 3,
+        "sentBytes": 52428800,
+        "credits": 1,
+        "hours": [
+          {
+            "start": "$any",
+            "minutes": 30,
+            "matches": 1,
+            "sentBytes": 10485760,
+            "credits": 0
+          },
+          {
+            "start": "$any",
+            "minutes": 60,
+            "matches": 2,
+            "sentBytes": 41943040,
+            "credits": 1
+          }
+        ]
+      }
+    ]
+  },
+  "next_cursor": null,
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Ses dernières lignes
+
+Appel :
+
+```json
+{
+  "name": "game_list",
+  "arguments": {
+    "game_id": "$fixture.game",
+    "server": "logs"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "games": [
+    {
+      "game_id": "$any",
+      "name": "Castle",
+      "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+      "size_bytes": "$any",
+      "updated_at": "$any",
+      "trashed_at": null,
+      "url": "$any"
+    }
+  ],
+  "details": null,
+  "server": {
+    "data": [
+      {
+        "at": "$any",
+        "level": "info",
+        "source": "match",
+        "text": "Match 1 started."
+      }
+    ]
+  },
+  "next_cursor": null,
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Les sauvegardes de sa base
+
+Appel :
+
+```json
+{
+  "name": "game_list",
+  "arguments": {
+    "game_id": "$fixture.game",
+    "server": "backups"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "games": [
+    {
+      "game_id": "$any",
+      "name": "Castle",
+      "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+      "size_bytes": "$any",
+      "updated_at": "$any",
+      "trashed_at": null,
+      "url": "$any"
+    }
+  ],
+  "details": null,
+  "server": {
+    "data": [
+      {
+        "id": "$any",
+        "createdAt": "$any",
+        "kind": "closing",
+        "sizeBytes": 20480,
+        "version": "$any",
+        "versionNumber": 3,
+        "current": true
+      },
+      {
+        "id": "$any",
+        "createdAt": "$any",
+        "kind": "closing",
+        "sizeBytes": 16384,
+        "version": "$any",
+        "versionNumber": 3,
+        "current": false
+      }
+    ]
+  },
+  "next_cursor": null,
+  "warnings": []
+}
+```
+
+`$fixture.…` remplace une valeur à vous, comme un identifiant. `$any` remplace n'importe quelle valeur.
+
+### Un lien pour télécharger une sauvegarde
+
+Appel :
+
+```json
+{
+  "name": "game_list",
+  "arguments": {
+    "game_id": "$fixture.game",
+    "server": "backups",
+    "backup_id": "$fixture.backup"
+  }
+}
+```
+
+Résultat :
+
+```json
+{
+  "games": [
+    {
+      "game_id": "$any",
+      "name": "Castle",
+      "head": "4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c4f1c",
+      "size_bytes": "$any",
+      "updated_at": "$any",
+      "trashed_at": null,
+      "url": "$any"
+    }
+  ],
+  "details": null,
+  "server": {
+    "url": "$any",
+    "expiresAt": "$any"
   },
   "next_cursor": null,
   "warnings": []

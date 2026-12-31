@@ -47,7 +47,7 @@
         "uniqueItems": true,
         "items": {
           "type": "string",
-          "enum": ["web", "windows", "macos", "linux", "apk", "aab"]
+          "enum": ["web", "windows", "macos", "linux", "apk", "aab", "server"]
         },
         "description": "Only those the user asks for, available in game_list. apk, aab: Android.",
         "x-fr": "Seulement celles que l'utilisateur demande, parmi les available de game_list. apk, aab : Android."
@@ -56,7 +56,7 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 200,
-        "description": "As in generation_start, for 15 minutes: only after a clear yes to the cost.",
+        "description": "As in generation_start, 15 minutes, after a clear yes to the cost.",
         "x-fr": "Comme dans generation_start, pour 15 minutes : seulement après un oui clair de l'utilisateur au coût."
       }
     }
@@ -72,6 +72,9 @@
     "game_project.git_unavailable",
     "disk_usage.over",
     "game.export_soon",
+    "game.export_no_server",
+    "game.export_server_late",
+    "game.export_not_online",
     "game.export_no_price",
     "game.export_service_down",
     "credits.cannot_pay",

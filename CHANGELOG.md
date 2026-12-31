@@ -281,12 +281,22 @@ The client is being rebuilt from an empty repository. Nothing is usable yet.
 - Fixed: `push` of `game_sync` gets Git LFS ready before Git reads any file. In a game that was empty when it was cloned, the first models went into
   the history itself. A commit that holds such a model is no longer sent: the error gives the command that undoes it, without
   touching a file, and keeps it in a branch `work/…`. With a `pre-push` hook of the user, which is never replaced, the big files are sent first.
+- Added, planned: the hosted server of a game. `server` of `game_list` reads its state, machines, usage, logs and backups. `game_save` estimates
+  its cost, sets, starts and stops it, saves its database and brings a backup back. Starting, setting and restoring wait for a clear yes; an agent never buys
+  credits. The recipe of a game has a section for it.
+- Changed: the texts that several tools repeat in `tools/list`, and some of `game_plan`, are shorter. The answers are the same.
+- Added: `game_publish` takes the target `server`, the online server of a game. `game_save` puts a game online without its
+  server and says so (`studio.server_absent`); it refuses only when players already use one.
 - Changed: the five planned tools for a game, `game_list`, `game_plan`, `game_save`, `game_publish` and `game_sync`, are declared
   `preview`: they may still change, and are listed only by a server that has opened them. The local program does the same: without
   a key, or when the server does not answer, it lists none of them, `game_sync` included.
 - Added: the manifest gives the ceilings of `tools/list` in `limits`, so that a server checks its own list with the same numbers.
 - Fixed: the studio window is waited for 35 seconds instead of 15, when the browser starts slowly. It was closed, and the user got the link.
 - Added: `game_save` with `preview` gives a free link of one hour to try a game without putting it online.
+- Changed: the recipe of a game puts what the user wants first. Their own plan is kept as it is, ours is a help, and nothing
+  is imposed. Suggested ideas may be taken while the game is built, and are told; who wants none writes it in the request. A
+  game is no longer said to be made simpler: what cannot be made yet is said as partly made. The essential and the advised
+  kits are named, and the request and the agreed plan go whole to the creation, in `prompt` and `plan` of `game_plan`.
 
 ## 0.1.168
 

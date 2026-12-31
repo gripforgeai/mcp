@@ -58,7 +58,14 @@ export function sheetsOf(manifest, notPlayed = settingsOf().notPlayed) {
 				{
 					play: playOf(tool, notPlayed),
 					// A tool that fails answers with the error of the contract, which may give a page too.
-					addresses: addressMaskOf(tool.output, manifest.shapes?.['error/errorResult']),
+					// The server of a game is an open object in the result: its shape says where the link to a backup is.
+					addresses: addressMaskOf(
+						tool.output,
+						manifest.shapes?.['error/errorResult'],
+						tool.output?.properties?.server && {
+							properties: { server: manifest.shapes?.['server/download'] }
+						}
+					),
 					examples: (tool.examples ?? []).map((example) => ({
 						label: example.title,
 						args: blankPlaceholders(example.input ?? {})

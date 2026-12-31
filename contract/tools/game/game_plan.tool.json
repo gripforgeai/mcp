@@ -43,8 +43,8 @@
         "type": "string",
         "minLength": 3,
         "maxLength": 20000,
-        "description": "The game in the words of the user. With scope docs: the subject.",
-        "x-fr": "Le jeu avec les mots de l'utilisateur. Avec scope docs : le sujet."
+        "description": "The game in the words of the user, whole. With scope docs: the subject.",
+        "x-fr": "Le jeu avec les mots de l'utilisateur, en entier. Avec scope docs : le sujet."
       },
       "scope": {
         "type": "string",
@@ -55,7 +55,7 @@
       "mode": {
         "type": "string",
         "enum": ["full", "step"],
-        "description": "step: always free, with scope all only. full by default.",
+        "description": "full by default. step: free, with scope all only.",
         "x-fr": "step : toujours gratuit, avec scope all seulement. full par défaut."
       },
       "answers": {
@@ -88,8 +88,8 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 60000,
-        "description": "A plan already written, to complete: kept word for word.",
-        "x-fr": "Un plan déjà écrit, à compléter : gardé mot pour mot."
+        "description": "Their plan or one agreed to, whole: kept, never rewritten.",
+        "x-fr": "Son plan, ou celui qu'il a accepté, entier : gardé, jamais réécrit."
       },
       "assets": {
         "type": "array",
@@ -108,13 +108,13 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 100,
-        "description": "As in sdk_list; of a branch, its current build. The current version by default.",
+        "description": "As in sdk_list, the current one by default. A branch: its current build.",
         "x-fr": "Comme dans sdk_list ; pour une branche, son build courant. La version courante par défaut."
       },
       "language": {
         "type": "string",
         "pattern": "^[a-z]{2}$",
-        "description": "Language of the plan: two letters, en by default.",
+        "description": "Two letters, en by default.",
         "x-fr": "Langue du plan : deux lettres, en par défaut."
       },
       "calculated_only": {
@@ -126,7 +126,7 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 200,
-        "description": "As in generation_start: only after a clear yes of the user to the cost of confirmation.",
+        "description": "As in generation_start, after a clear yes of the user to the cost.",
         "x-fr": "Comme dans generation_start : seulement après un oui clair de l'utilisateur au coût de confirmation."
       },
       "idempotency_key": {

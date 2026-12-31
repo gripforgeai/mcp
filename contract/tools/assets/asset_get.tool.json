@@ -54,7 +54,7 @@
       },
       "community_id": {
         "type": "string",
-        "description": "Published version, from asset_search. Give either asset_id or community_id.",
+        "description": "Published version, from asset_search.",
         "x-fr": "Version publiée, lue dans asset_search. Donner asset_id ou community_id, pas les deux."
       },
       "version": {

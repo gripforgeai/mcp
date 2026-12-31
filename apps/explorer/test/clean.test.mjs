@@ -251,3 +251,20 @@ test('the key written with escapes in a text that is not JSON does not come thro
 	// A text with a backslash and no key stays as it is.
 	assert.equal(cleaner.text('an \\u0041 and a \\n are kept'), 'an \\u0041 and a \\n are kept')
 })
+
+test('the server of a game: reading it is played, acting on it is not, and the link to a backup stays in the page', async () => {
+	const { readManifest } = await fakeBackend()
+	const sheets = sheetsOf(readManifest())
+	assert.equal(sheets.game_list.play, 'read')
+	assert.equal(sheets.game_save.play, null)
+	assert.ok(sheets.game_list.examples.some(({ args }) => args.server === 'backups'))
+	for (const url of FORMS) {
+		const { message, kept } = cleanerOf()
+		const shown = message(
+			{ games: [], server: { url, expiresAt: '2026-12-30T19:45:00Z' } },
+			sheets.game_list.addresses
+		)
+		assert.doesNotMatch(JSON.stringify(shown), new RegExp(TOKEN), url)
+		assert.ok(kept.has(url))
+	}
+})

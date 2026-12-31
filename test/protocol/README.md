@@ -12,6 +12,7 @@ Tests that speak MCP, with the real client of the official SDK, in the revisions
   before an archive is opened, downloads that are cut or shared, versions side by side, commands, and games that stop with the program.
 - `game-sync.test.mjs`: `game_sync`, with the Git of the computer and a [repository](../support/README.md) served on the loopback: clone, pull,
   push, what is refused, big files, and the token that stays nowhere. It needs Git, and not Git LFS.
+- `game-server.test.mjs`: the hosted server of a game, on a fake one that remembers: a cost announced, a yes, a stop that saves, a restore.
 - `studio-window.test.mjs`: `studio_open` with a [fake window](../support/README.md): opened, absent, without a browser, without a graphical session,
   turned off, where the address goes, and the window that closes with the client.
 - `zip.test.mjs`: the program of the ZIP, unzipped in an empty folder, without `node_modules`.
@@ -29,6 +30,7 @@ parties, échecs, fichiers et dossiers refusés, et où va la clé.
 refusé avant d'ouvrir une archive, téléchargements coupés ou partagés, versions côte à côte, commandes, jeux arrêtés avec le programme.
 `game-sync.test.mjs` : `game_sync`, avec le Git du poste et un [dépôt](../support/README.md) servi sur la boucle locale : clone, pull, push,
 refus, gros fichiers, et le jeton qui ne reste nulle part. Il demande Git, pas Git LFS.
+`game-server.test.mjs` : le serveur hébergé d'un jeu, sur un faux qui se souvient : coût annoncé, oui, arrêt qui sauvegarde, remise.
 `studio-window.test.mjs` : `studio_open` avec une [fausse fenêtre](../support/README.md) : ouverte, absente, sans session graphique, sans
 navigateur, coupée, où va l'adresse, et la fenêtre qui se ferme avec le client.
 `zip.test.mjs` : le programme du ZIP, dézippé dans un dossier vide, sans `node_modules`.
