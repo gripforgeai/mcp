@@ -110,7 +110,7 @@ Four tools, and no more: reading, changing, publishing, and the folder of the co
   and gives the link. Sending the same `confirm` twice pays once, so there is no `idempotency_key`.
 - **A target that fails** does not take the others with it: it has a `reason`, one of the `game.export_…` codes of
   [errors.json](../../errors.json), and its credits are given back.
-- **No game is refused for being too ambitious.** What is assumed, simplified or postponed comes with the free plan (`assumptions` and `later`, beside `plan`, so that a plan
+- **No game is refused for being too ambitious.** What is assumed or left for later comes with the free plan (`assumptions` and `later`, beside `plan`, so that a plan
   too long to be given still has them), what is left undone in `later` and the `steps` of the result (`partial`: it plays, parts wait). `notes`, optional in a `confirmation`, is the place to say it again beside
   the cost.
 - **With the subscription, planning, making and changing a game show no price and wait for no agreement.** A cost is
@@ -176,7 +176,7 @@ sont `unavailable`, avec une `reason` (bientôt, pas encore de prix, service arr
 15 minutes. Tant que le jeu n'a pas changé, une autre cible complète la même version et se paie seule. Toujours en crédits ici : `game.first_free`
 dit que le premier jeu pour le web est gratuit sur le site, avec le lien. Le même `confirm` envoyé deux fois paie une fois : pas
 d'`idempotency_key`. Une cible qui échoue a une `reason`, un des codes `game.export_…`, et ses crédits sont rendus. Aucun jeu n'est refusé
-parce qu'il est trop ambitieux : ce qui est supposé, simplifié ou reporté vient avec le plan
+parce qu'il est trop ambitieux : ce qui est supposé ou reporté vient avec le plan
 gratuit (`assumptions` et `later`, à côté de `plan`, donc aussi quand il est trop long pour être donné), ce qui n'est pas fait dans `later` et les `steps` du résultat (`partial` : il se joue, des parties attendent), et `notes`, facultatif dans une
 `confirmation`, le redit à côté du coût.
 

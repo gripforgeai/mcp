@@ -147,7 +147,7 @@ Le SDK contient les kits, les templates à lire, le compilateur qui vérifie et 
 
 **Pas de plan :** en proposer un, comme une aide, à changer librement.
 
-Rien n'est ajouté sans son accord, donné dans cet échange. Ne rien imposer : ni but, ni fin, ni niveaux, ni score, ni difficulté, ni nombre maximal d'étapes, de kits ou d'idées. Chacun n'existe que si CE jeu le demande.
+Sa demande et son plan passent d'abord et ne sont pas changés. Pendant la fabrication, des idées suggérées peuvent être prises : elles sont dites dans le `summary` du résultat. S'il n'en veut pas, l'écrire dans sa demande : l'IA qui fabrique n'en prend alors aucune et les laisse en `possible`. Ne rien imposer : ni but, ni fin, ni niveaux, ni score, ni difficulté, ni nombre maximal d'étapes, de kits ou d'idées. Chacun n'existe que si CE jeu le demande.
 
 **Sa demande passe avant tout.** Écrire le jeu dans `project.gripforge`, et **utilise les kits au maximum** : du Rust à soi, dans `game_code.rs`, est l'exception, pour ce qu'aucun kit ne fait. Les touches s'écrivent dans le jeu : ce qu'un kit suggère n'est qu'un départ. Rappeler ceux-ci par leur nom :
 
@@ -166,7 +166,7 @@ Quand `game_plan` est dans votre liste, il répond par un travail. S'il n'est pa
 - `question` : **le plan n'est pas fini : il n'a pas d'étapes, et ne se suit pas encore.** Vient quand le moteur n'est pas clair, ou quand personne n'a dit comment le jeu se voit. Ne pas répondre à la place de l'utilisateur. Poser `question`, avec ses options et celle qui est conseillée, s'il y en a une. La question suivante, si `remaining` en annonce, vient avec la réponse d'après. Puis rappeler avec toutes les réponses déjà données dans `answers`, et une nouvelle `idempotency_key` : chaque réponse est une nouvelle demande. La même clé avec d'autres arguments est refusée par `validation.failed`.
 - `coming_soon` : le moteur n'est pas encore ouvert. Donner `message`, et proposer ce que dit `next`.
 
-Avec `planned`, `questions` peut encore en contenir une : le plan tient sans elle. **Dire à l'utilisateur** `assumptions`, ce que le plan a choisi pour lui, et `later`, ce que le jeu n'aura pas encore, ou en plus simple.
+Avec `planned`, `questions` peut encore en contenir une : le plan tient sans elle. **Dire à l'utilisateur** `assumptions`, ce que le plan a choisi pour lui, et `later`, ce que le jeu n'aura pas encore.
 
 **Une question vient toujours avant un coût.** Sans le choix `view`, rien ne peut coûter : la réponse est la gratuite, même sans `calculated_only`. Une réponse gratuite peut encore demander le moteur quand les mots le laissent incertain, même avec `view`. Un plan qui peut coûter ne demande jamais rien : il est fait pour GripForge, pour le web si aucune plateforme n'a été dite (l'avertissement `game.platform_web` le dit avec le coût, et en changer est gratuit), et ses `questions` sont vides. Si la demande nomme un autre moteur sans `engine` dans `answers`, un tel plan ne part pas : la réponse est la gratuite, avec l'avertissement `game.engine_unclear`. Personne ne paie pour recevoir ensuite une question.
 
@@ -220,7 +220,7 @@ Quand `game_list` est dans votre liste, un jeu peut se garder sur GripForge, ave
 
 **Avec l'abonnement, ni prix ni accord.** Faire un jeu, le continuer ou le modifier part tout de suite, à chaque étape. Seulement quand la réponse a `confirmation`, parce que des crédits ou une création incluse paieraient, dire ce coût et attendre un oui clair.
 
-**La demande est suivie en entier.** Ce que les kits ne font pas est ajouté en code, seulement si c'est vraiment nécessaire. Rien n'est simplifié par facilité. Quand une partie reste impossible, elle est dite clairement, comme faite en partie (`partial`), avec ce qui manque (`missing`), et le reste du jeu marche. Dans la fiche du jeu (`sheet`, dans `game-plan.json`), un point est `done` (fait), `partial` (en partie) ou `possible` (suggéré, pas fait) : le dire. Un jeu n'est jamais refusé parce qu'il est trop ambitieux. Dire `assumptions` et `later` du plan gratuit, puis continuer. Une `confirmation` le redit dans `notes` : ce qui est simplifié (`simplified`), reporté (`postponed`) ou supposé (`assumed`). Sans elle, l'avertissement `game.simpler` le dit : le répéter, et continuer.
+**La demande est suivie en entier.** Rien n'est simplifié par facilité. Ce que ni les kits ni les règles du jeu ne font encore est dit clairement, comme fait en partie (`partial`), avec ce qui manque (`missing`), et le reste du jeu marche. Dans la fiche du jeu (`sheet`, dans `game-plan.json`), un point est `done` (fait), `partial` (en partie), `todo` (une étape suivante s'en charge) ou `possible` (suggéré, pas pris) : le dire. Un jeu n'est jamais refusé parce qu'il est trop ambitieux. Dire `assumptions` et `later` du plan gratuit, puis continuer. Une `confirmation` le redit dans `notes` : ce qui est simplifié (`simplified`), reporté (`postponed`) ou supposé (`assumed`). Sans elle, l'avertissement `game.simpler` le dit : le répéter, et continuer.
 
 `result.values` a un `state` :
 

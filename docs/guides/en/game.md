@@ -147,7 +147,7 @@ The SDK holds the kits, the templates to read, the compiler that checks, and the
 
 **No plan:** propose one, as a help, that they change freely.
 
-Nothing is added without their agreement, given in this conversation. Impose nothing: no goal, no ending, no levels, no score, no difficulty, no maximum number of steps, kits or ideas. Each exists only if THIS game asks for it.
+Their request and their plan come first and are not changed. While the game is made, suggested ideas may be taken: they are told in the `summary` of the result. When they want none, write it in their request: the AI that makes the game is then to take none, and to leave them `possible`. Impose nothing: no goal, no ending, no levels, no score, no difficulty, no maximum number of steps, kits or ideas. Each exists only if THIS game asks for it.
 
 **Their request comes first.** Write the game in `project.gripforge`, and **use the kits as much as you can**: Rust of your own, in `game_code.rs`, is the exception, for what no kit does. Keys are written in the game: what a kit suggests is only a start. Recall these by name:
 
@@ -166,7 +166,7 @@ When `game_plan` is in your list, it answers with a job. If it is not over, read
 - `question`: **the plan is not finished: it has no steps, and must not be followed yet.** It comes when the engine is not clear, or when nobody said how the game is seen. Do not answer in place of the user. Ask `question`, with its options and the one that is recommended, if any. The next question, if `remaining` says so, comes with the next answer. Then call again with every answer so far in `answers`, and a new `idempotency_key`: each answer is a new request. The same key with other arguments is refused with `validation.failed`.
 - `coming_soon`: the engine is not open yet. Give `message`, and offer what `next` says.
 
-With `planned`, `questions` may still hold one: the plan stands without it. **Tell the user** `assumptions`, what the plan chose for them, and `later`, what the game will not have yet, or in a simpler way.
+With `planned`, `questions` may still hold one: the plan stands without it. **Tell the user** `assumptions`, what the plan chose for them, and `later`, what the game will not have yet.
 
 **A question always comes before a cost.** Without the choice `view`, nothing can cost: the answer is the free one, even without `calculated_only`. A free answer may still ask for the engine when the words leave it unclear, even with `view`. A plan that may cost never asks: it is made for GripForge, for the web when no platform was said (the warning `game.platform_web` says so with the cost, and changing it is free), and its `questions` is empty. If the request names another engine and `answers` has no `engine`, no such plan is made: the answer is the free one, with the warning `game.engine_unclear`. Nobody ever pays, then receives a question.
 
@@ -220,7 +220,7 @@ When `game_list` is in your list, a game can be kept on GripForge, with its vers
 
 **With the subscription, no price and no agreement.** Making, going on with or changing a game starts at once, at every step. Only when the answer has `confirmation`, because credits or an included creation would pay, say that cost and wait for a clear yes.
 
-**The request is followed whole.** What the kits do not do is added in code, only when it is really needed. Nothing is made simpler to save work. When a part stays impossible, it is said clearly, as partly made (`partial`), with what is missing (`missing`), and the rest of the game plays. In the sheet of the game (`sheet`, in `game-plan.json`), a point is `done`, `partial` or `possible` (suggested, not made): tell it. A game is never refused because it is too ambitious. Tell `assumptions` and `later` of the free plan, and go on. A `confirmation` says it again in `notes`: what is `simplified`, `postponed` or `assumed`. Without one, the warning `game.simpler` does: tell it, and go on.
+**The request is followed whole.** Nothing is made simpler to save work. What neither the kits nor the rules of the game can do yet is said clearly, as partly made (`partial`), with what is missing (`missing`), and the rest of the game plays. In the sheet of the game (`sheet`, in `game-plan.json`), a point is `done`, `partial`, `todo` (a later step takes it) or `possible` (suggested, not taken): tell it. A game is never refused because it is too ambitious. Tell `assumptions` and `later` of the free plan, and go on. A `confirmation` says it again in `notes`: what is `simplified`, `postponed` or `assumed`. Without one, the warning `game.simpler` does: tell it, and go on.
 
 `result.values` has a `state`:
 

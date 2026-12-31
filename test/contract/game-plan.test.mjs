@@ -430,7 +430,7 @@ test('a step shows what to install and what to write, and each content is in the
 	assert.match(shape.properties.status.description, /steps, except for a part alone \(scope\)/)
 })
 
-test('what the user wants comes first: their plan kept, ours a help, nothing imposed, nothing added without a yes', () => {
+test('what the user wants comes first: their plan kept, ours a help, nothing imposed, suggestions told', () => {
 	const { steps, sections } = contract.guides.find(({ id }) => id === 'game')
 	const { text } = sections.find(({ id }) => id === 'what-the-user-wants')
 	for (const [said, words] of [
@@ -441,7 +441,7 @@ test('what the user wants comes first: their plan kept, ours a help, nothing imp
 				/No plan.*propose one.*a help.*change/s,
 				/Impose nothing.*goal.*ending.*levels.*score.*difficulty.*maximum/s,
 				/Their request comes first.*`project\.gripforge`.*use the kits as much as you can.*exception.*Keys are written in the game/s,
-				/Nothing is added without their agreement/,
+				/request and their plan come first and are not changed.*may be taken.*told in.*`summary`.*want none.*in their request/s,
 				/whole and in their words.*`plan`.*`planJobId`/s,
 				/https:\/\/gripforge\.ai\/docs\/games\/kits\//
 			]
@@ -453,7 +453,7 @@ test('what the user wants comes first: their plan kept, ours a help, nothing imp
 				/Pas de plan.*en proposer un.*une aide.*changer/s,
 				/Ne rien imposer.*but.*fin.*niveaux.*score.*difficulté.*maximum/s,
 				/Sa demande passe avant tout.*`project\.gripforge`.*utilise les kits au maximum.*exception.*Les touches s'écrivent dans le jeu/s,
-				/Rien n'est ajouté sans son accord/,
+				/demande et son plan passent d'abord et ne sont pas changés.*peuvent être prises.*dites dans.*`summary`.*n'en veut pas.*dans sa demande/s,
 				/entiers et dans ses mots.*`plan`.*`planJobId`/s,
 				/https:\/\/gripforge\.ai\/docs\/games\/kits\//
 			]
@@ -484,14 +484,16 @@ test('a game is never made simpler to save work: what stays impossible is said a
 		.sections.find(({ id }) => id === 'make-and-change-a-game-on-gripforge')
 	assert.match(
 		text.en,
-		/followed whole.*added in code, only when.*Nothing is made simpler to save work.*partly made \(`partial`\).*what is missing.*the rest of the game plays/s
+		/followed whole.*Nothing is made simpler to save work.*partly made \(`partial`\).*what is missing.*the rest of the game plays/s
 	)
 	assert.match(
 		text.fr,
-		/suivie en entier.*ajouté en code, seulement si.*Rien n'est simplifié par facilité.*en partie \(`partial`\).*ce qui manque.*le reste du jeu marche/s
+		/suivie en entier.*Rien n'est simplifié par facilité.*en partie \(`partial`\).*ce qui manque.*le reste du jeu marche/s
 	)
-	for (const word of ['`done`', '`partial`', '`possible`', '`sheet`'])
+	for (const word of ['`done`', '`partial`', '`todo`', '`possible`', '`sheet`'])
 		for (const said of [text.en, text.fr]) assert.ok(said.includes(word), word)
+	// Code written for one game is not in service yet: it is not promised.
+	assert.doesNotMatch(`${text.en} ${text.fr}`, /added in code|ajouté en code/)
 	assert.doesNotMatch(
 		`${text.en} ${text.fr}`,
 		/a simpler one that plays|une version plus simple qui se joue/
